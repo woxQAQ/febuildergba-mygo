@@ -4,6 +4,7 @@ import (
 	"image"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 )
 
 type Kind string
@@ -26,7 +27,11 @@ type Region struct {
 type Preview struct {
 	Image   *image.RGBA
 	Regions []Region
+	binding edit.Stamp
 }
+
+// Current checks the document and interpretation captured by Editor.Preview.
+func (p Preview) Current(e *Editor) bool { return p.binding.Current(e.context) }
 
 // Encoding includes the format's canonical pixels for prospective validation.
 // Palette quantization belongs to the native encoder that chooses the palette.

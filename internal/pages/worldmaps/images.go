@@ -19,7 +19,8 @@ func (p *Page) imageControls(c *ui.Context) {
 			Children(func() {
 				ui.Tabs(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
 					Label(locales.WorldmapBackgroundTone()).
-					Disabled(p.state.Busy)
+					Disabled(p.state.Busy).
+					OnChange(p.cancelBackgroundImports)
 				ui.Button(c.Key("image-files"), locales.WorldmapImageFiles()).
 					Bind(&p.imageFiles).
 					Selected(p.imagesOpen).

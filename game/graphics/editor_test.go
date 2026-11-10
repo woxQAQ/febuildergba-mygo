@@ -95,6 +95,10 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 						replacement.SetRGBA(point.X, point.Y, ink)
 						expected.SetRGBA(point.X, point.Y, wantInk)
 					}
+					source, err := s.Images.Preview(ref)
+					if err != nil {
+						t.Fatal(err)
+					}
 					before := s.Document.Snapshot()
 					plan, err := s.Images.Plan(
 						ref,
@@ -103,7 +107,8 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if len(plan.Uses()) != wantUses ||
+					if !source.Current(s.Images) || !plan.Current(s.Images) ||
+						len(plan.Uses()) != wantUses ||
 						!bytes.Equal(plan.Image().Pix, expected.Pix) ||
 						!bytes.Equal(s.Document.Snapshot().Data, before.Data) {
 						t.Fatal(
@@ -119,6 +124,9 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 						t.Fatal(err)
 					}
 					after := s.Document.Snapshot()
+					if source.Current(s.Images) || plan.Current(s.Images) {
+						t.Fatal("applied image review retained its old binding")
+					}
 					preserved := bytes.Clone(after.Data[:len(before.Data)])
 					allowed := []int{format.IconPointer}
 					if ref.Kind == graphics.Portrait {
@@ -249,13 +257,28 @@ func TestAssetImportRejections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	source, err := s.Images.Preview(
+		graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
 	other := testutil.Open(t, testutil.ImageFixture(t, 0))
+	if source.Current(other.Images) || plan.Current(other.Images) {
+		t.Fatal("image review matched a foreign document")
+	}
 	if err := other.Images.Apply(plan); !errors.Is(err, rom.ErrStale) {
 		t.Fatal("foreign preview was accepted")
 	}
 	layout := s.Records.Table(records.Items).Layout
 	if err := s.Records.UseLayout(records.Items, layout); err != nil {
 		t.Fatal(err)
+	}
+	if source.Current(s.Images) || plan.Current(s.Images) ||
+		s.Document.State().Revision != before.Revision {
+		t.Fatal(
+			"layout change did not invalidate the image review independently of ROM revision",
+		)
 	}
 	if err := s.Images.Apply(plan); !errors.Is(err, rom.ErrStale) {
 		t.Fatal("preview survived a layout change")

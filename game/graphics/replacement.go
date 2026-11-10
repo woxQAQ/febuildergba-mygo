@@ -204,6 +204,10 @@ type Plan struct {
 
 func (e *Plan) Ref() Ref { return e.ref }
 
+func (e *Plan) Current(editor *Editor) bool {
+	return e != nil && e.commit.Current(editor.context)
+}
+
 func (e *Plan) Revision() uint64 { return e.commit.Revision() }
 
 func (e *Plan) Uses() []Use { return slices.Clone(e.uses) }

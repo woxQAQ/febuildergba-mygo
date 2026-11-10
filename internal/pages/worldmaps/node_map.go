@@ -90,7 +90,8 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 					Width(115)
 				ui.Tabs(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
 					Label(locales.WorldmapBackgroundTone()).
-					Disabled(p.state.Busy)
+					Disabled(p.state.Busy).
+					OnChange(p.cancelBackgroundImports)
 				ui.Checkbox(c.Key("place"), &v.placing, locales.WorldmapPlaceNode()).
 					Disabled(disabled).
 					OnClick(func() {

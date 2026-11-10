@@ -16,109 +16,144 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
 
-// AssetActions delegates native file dialogs to the owning window. Import
-// publishes bytes on the UI thread; the editor previews before applying them.
+// AssetActions delegates file dialogs and I/O to the owning window. Results
+// return on the UI thread, where the captured target is checked again.
 type AssetActions struct {
 	Import func(func([]byte, error))
 	Export func(graphics.Ref)
 }
 
-// AssetEditor shares the PNG preview/apply workflow between resource pages.
-// State contains only the bound source and persistent resource/widget data.
+// assetImport identifies one request by its original document and layout.
+type assetImport struct{ source graphics.Preview }
+
+// AssetEditor retains a completed review across revisions. Changing its target
+// clears the old review; leaving the page only invalidates in-flight imports.
 type AssetEditor struct {
 	session  *game.Session
 	ref      graphics.Ref
-	revision uint64
 	edit     *graphics.Plan
 	imported *ui.Bitmap
+	request  *assetImport
+	file     ui.Handle
 }
 
-func (editor *AssetEditor) Render(
-	c *ui.Context,
-	state *editor.State,
-	ref graphics.Ref,
-	actions AssetActions,
-) {
-	editor.RenderButtons(c, state, ref, actions)
-	editor.RenderPreview(c, state)
-}
-
-func (editor *AssetEditor) RenderButtons(
-	c *ui.Context,
-	state *editor.State,
-	ref graphics.Ref,
-	actions AssetActions,
-) {
-	revision := state.Session.Document.State().Revision
-	if editor.session != state.Session || editor.ref != ref ||
-		editor.revision != revision {
-		*editor = AssetEditor{
-			session:  state.Session,
-			ref:      ref,
-			revision: revision,
-		}
+func (view *AssetEditor) SetTarget(state *editor.State, ref graphics.Ref) {
+	if view.session != state.Session || view.ref != ref {
+		view.Deactivate()
+		view.session, view.ref = state.Session, ref
+		view.edit, view.imported = nil, nil
 	}
-	ui.Row(c).Gap(8).Children(func() {
+}
+
+func (view *AssetEditor) Deactivate() { view.request = nil }
+
+func (view *AssetEditor) Render(
+	c *ui.Context,
+	state *editor.State,
+	ref graphics.Ref,
+	actions AssetActions,
+) {
+	view.RenderButtons(c, state, ref, actions)
+	view.RenderPreview(c, state)
+}
+
+func (view *AssetEditor) RenderButtons(
+	c *ui.Context,
+	state *editor.State,
+	ref graphics.Ref,
+	actions AssetActions,
+) {
+	view.SetTarget(state, ref)
+	ui.Row(c).Wrap().Gap(8).Children(func() {
 		ui.Button(c, locales.ExportPng()).
 			Disabled(state.Busy || actions.Export == nil).
 			OnClick(func() { actions.Export(ref) })
-		ui.Button(c, locales.ReplacePng()).
+		ui.Button(c, locales.ReplacePng()).Bind(&view.file).
 			Disabled(state.Busy || actions.Import == nil).
-			OnClick(func() { editor.importPNG(state, actions) })
+			OnClick(func() { view.importPNG(state, actions) })
 	})
 }
 
-func (editor *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
-	if editor.edit == nil {
+func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
+	plan := view.edit
+	if plan == nil || state.Session == nil || view.session != state.Session {
 		return
 	}
-	ref := editor.ref
-	ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
-		bounds := editor.edit.Bounds()
-		scale := float32(2)
-		if ref.Kind == graphics.ItemIcon {
-			scale = 4
+	stale := !plan.Current(state.Session.Images)
+	ui.Column(c).Gap(8).Children(func() {
+		if stale {
+			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
 		}
-		ui.Image(c, editor.imported).
-			Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
-			Label(locales.ImportedImage())
-		ui.Column(c).Gap(6).Grow(1).Children(func() {
-			ui.Text(c, locales.ImportedImage()).Bold()
-			if ref.Kind == graphics.Portrait {
-				ui.Text(c, locales.PortraitColors()).
-					FontSize(FontCaption).
-					TextColor(c.Theme().TextMuted)
+		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
+			bounds := plan.Bounds()
+			scale := float32(2)
+			if view.ref.Kind == graphics.ItemIcon {
+				scale = 4
 			}
-			assetUses(c, editor.edit)
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Button(c, locales.ApplyImage()).
-					Disabled(state.Busy).
-					OnClick(func() {
-						if err := state.Edit(func() error {
-							return state.Session.Images.Apply(
-								editor.edit,
-							)
-						}); err != nil {
-							state.SetErr(err)
-							return
-						}
-						state.SetErr(nil)
-						editor.edit, editor.imported = nil, nil
-					})
-				ui.Button(c, locales.Cancel()).
-					Disabled(state.Busy).
-					OnClick(func() { editor.edit, editor.imported = nil, nil })
+			ui.Image(c, view.imported).
+				Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
+				Label(locales.ImportedImage())
+			ui.Column(c).Gap(6).Grow(1).Children(func() {
+				ui.Text(c, locales.ImportedImage()).Bold()
+				if view.ref.Kind == graphics.Portrait {
+					ui.Text(c, locales.PortraitColors()).
+						FontSize(FontCaption).
+						TextColor(c.Theme().TextMuted)
+				}
+				assetUses(c, plan)
+				ui.Row(c).Wrap().Gap(8).Children(func() {
+					ui.PrimaryButton(c, locales.ApplyImage()).
+						Disabled(state.Busy || stale).
+						OnClick(func() {
+							if state.Busy || view.edit != plan ||
+								view.session != state.Session ||
+								!plan.Current(state.Session.Images) {
+								state.SetErr(rom.ErrStale)
+								return
+							}
+							if err := state.Edit(
+								func() error { return state.Session.Images.Apply(plan) },
+							); err != nil {
+								state.SetErr(err)
+								return
+							}
+							state.SetErr(nil)
+							view.edit, view.imported, view.request = nil, nil, nil
+							view.file.Focus(c)
+						})
+					ui.Button(c, locales.Cancel()).Disabled(state.Busy).
+						OnClick(func() {
+							view.edit, view.imported, view.request = nil, nil, nil
+							view.file.Focus(c)
+						})
+				})
 			})
 		})
 	})
 }
 
-func (editor *AssetEditor) importPNG(
-	state *editor.State,
-	actions AssetActions,
-) {
-	session, ref, revision := editor.session, editor.ref, editor.revision
+func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
+	if state.Busy || actions.Import == nil || state.Session != view.session {
+		return
+	}
+	session, ref := view.session, view.ref
+	source, err := session.Images.Preview(ref)
+	if err != nil {
+		state.SetErr(err)
+		return
+	}
+	request := &assetImport{source: source}
+	view.request = request
 	actions.Import(func(content []byte, err error) {
+		if view.request != request || state.Session != session ||
+			view.session != session ||
+			view.ref != ref {
+			return
+		}
+		view.request = nil
+		if !request.source.Current(session.Images) {
+			return
+		}
 		if err != nil {
 			state.SetErr(err)
 			return
@@ -126,18 +161,9 @@ func (editor *AssetEditor) importPNG(
 		if len(content) == 0 {
 			return
 		}
-		if state.Session != session ||
-			session.Document.State().Revision != revision {
-			state.SetErr(rom.ErrStale)
-			return
-		}
-		if editor.session != session || editor.ref != ref {
-			return
-		}
 		plan, err := session.Images.Plan(ref, content)
 		if errors.Is(err, edit.ErrValue) {
 			state.SetErr(nil)
-			editor.edit, editor.imported = nil, nil
 			return
 		}
 		if err != nil {
@@ -145,9 +171,10 @@ func (editor *AssetEditor) importPNG(
 			return
 		}
 		state.SetErr(nil)
-		editor.edit = plan
-		editor.imported = ui.NewBitmap(plan.Image())
-		editor.imported.Pixelated()
+		view.edit = plan
+		view.imported = ui.NewBitmap(plan.Image())
+		view.imported.Pixelated()
+		view.file.Focus()
 	})
 }
 

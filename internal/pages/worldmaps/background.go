@@ -12,6 +12,7 @@ import (
 )
 
 type backgroundState struct {
+	request *worldmap.Background
 	draft   *worldmap.BackgroundDraft
 	plan    *worldmap.BackgroundPlan
 	image   *image.RGBA
@@ -52,13 +53,20 @@ func (p *Page) backgroundFiles(c *ui.Context) {
 					if err != nil {
 						return
 					}
-					session := p.state.Session
+					session, tab := p.state.Session, p.tab
+					b.request = source
 					p.importBackground(
 						source,
 						func(draft *worldmap.BackgroundDraft, err error) {
 							if p.state.Session != session ||
-								p.backgrounds[tone] != b ||
-								!source.Current(e) {
+								p.backgrounds[tone] != b || b.request != source || p.tab != tab ||
+								worldmap.BackgroundTone(
+									p.backgroundTone,
+								) != tone {
+								return
+							}
+							b.request = nil
+							if !source.Current(e) {
 								return
 							}
 							b.err = err
@@ -95,7 +103,7 @@ func (p *Page) backgroundPreview(c *ui.Context) {
 		}
 		stale := !b.draft.Current(e)
 		if stale {
-			ui.Text(c, locales.WorldmapStale()).TextColor(c.Theme().Danger)
+			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
 		}
 		scope := locales.WorldmapBackgroundScope()
 		if tone == worldmap.Darkened {

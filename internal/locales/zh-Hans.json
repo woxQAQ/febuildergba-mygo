@@ -1061,6 +1061,7 @@
   "imported_image": "替换预览",
   "apply_image": "应用图片",
   "portrait_colors": "最多 15 种不透明颜色及透明色；预览显示转换为 GBA 颜色后的结果。",
+  "asset_import_stale": "ROM 或布局已变化，导入审核已过期。请重新导入或取消。",
   "asset_edit_summary": "{count} 个已知字段引用此素材 ID；相同 ID 的其他用途也会更新。",
   "game_unsupported_asset_format": "此头像使用扩展格式，完整素材表的导入导出尚不支持；仍可查看原有预览。",
   "game_invalid_asset_size": "请选择不超过 1 MiB、尺寸与导出素材一致的 PNG：图标为 16×16，普通头像素材表为 128×112，职业卡使用原有尺寸。",

@@ -12,6 +12,7 @@ import (
 )
 
 type roadTilesetState struct {
+	request         *worldmap.RoadTileset
 	draft           *worldmap.RoadTilesetDraft
 	plan            *worldmap.RoadTilesetPlan
 	image           *image.RGBA
@@ -57,13 +58,17 @@ func (p *Page) roadTilesetFiles(c *ui.Context) {
 					if err != nil {
 						return
 					}
-					session := p.state.Session
+					session, tab := p.state.Session, p.tab
+					s.request = source
 					p.importRoadTileset(
 						source,
 						func(draft *worldmap.RoadTilesetDraft, err error) {
 							if p.state.Session != session ||
-								p.roadTileset != s ||
-								!source.Current(e) {
+								p.roadTileset != s || s.request != source || p.tab != tab {
+								return
+							}
+							s.request = nil
+							if !source.Current(e) {
 								return
 							}
 							s.err = err
@@ -103,7 +108,7 @@ func (p *Page) roadTilesetPreview(c *ui.Context) {
 		}
 		stale := !s.draft.Current(e)
 		if stale {
-			ui.Text(c, locales.WorldmapStale()).TextColor(c.Theme().Danger)
+			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
 		}
 		ui.Text(c, locales.WorldmapRoadTilesetScope()).
 			FontSize(components.FontCaption)

@@ -100,12 +100,27 @@ func (p *Page) Reset() {
 	p.importRoadTileset, p.exportRoadTileset = importRoadTileset, exportRoadTileset
 }
 
-// Deactivate ends map positioning when another workspace page is shown.
+// Deactivate ends placement and pending file requests while retaining reviews.
 func (p *Page) Deactivate() {
 	p.nodeCanvas.placing = false
+	p.cancelImageImports()
+}
+
+func (p *Page) cancelBackgroundImports() {
+	for _, background := range p.backgrounds {
+		background.request = nil
+	}
+}
+
+func (p *Page) cancelImageImports() {
+	p.cancelBackgroundImports()
+	p.roadTileset.request = nil
 }
 
 func (p *Page) Open(id int) {
+	if p.tab != 0 {
+		p.cancelImageImports()
+	}
 	p.tab = 0
 	p.query = ""
 	if p.refresh() != nil {
@@ -162,9 +177,10 @@ func (p *Page) View(c *ui.Context) {
 	ui.Column(c.Key("worldmap")).Grow(1).Children(func() {
 		ui.Tabs(c.Key("mode"), &p.tab, locales.WorldmapNodes(), locales.WorldmapRoutes()).
 			Shrink(0).
-			Disabled(p.state.Busy)
+			Disabled(p.state.Busy).
+			OnChange(p.cancelImageImports)
 		if p.tab == 1 {
-			p.Deactivate()
+			p.nodeCanvas.placing = false
 			p.viewRoutes(c)
 		} else {
 			p.activateRoute(nil)

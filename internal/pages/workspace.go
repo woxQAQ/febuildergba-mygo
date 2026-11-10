@@ -437,6 +437,9 @@ func (w *Workspace) View(c *ui.Context) {
 		if w.tab != len(records.Kinds)+textTab {
 			w.texts.Deactivate()
 		}
+		if w.tab != len(records.Kinds)+portraitsTab {
+			w.portraits.Deactivate()
+		}
 		if w.tab != len(records.Kinds)+worldmapTab {
 			w.worldmap.Deactivate()
 		}

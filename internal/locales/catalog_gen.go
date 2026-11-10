@@ -10592,6 +10592,16 @@ func (msgs Messages) PortraitColors() string {
 	return Catalog.Format(msgs.locale, "portrait_colors", nil)
 }
 
+// AssetImportStale says "The ROM or layout changed. This import review is out of date; import again or cancel."
+// in the language the app shows.
+func AssetImportStale() string { return In(i18n.Locale()).AssetImportStale() }
+
+// AssetImportStale says "The ROM or layout changed. This import review is out of date; import again or cancel."
+// in the language of msgs.
+func (msgs Messages) AssetImportStale() string {
+	return Catalog.Format(msgs.locale, "asset_import_stale", nil)
+}
+
 // AssetEditSummary says "{count} known fields reference this asset ID. Other uses of the same ID also change."
 // in the language the app shows.
 func AssetEditSummary(count int) string { return In(i18n.Locale()).AssetEditSummary(count) }

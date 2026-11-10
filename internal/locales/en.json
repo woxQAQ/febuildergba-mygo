@@ -1062,6 +1062,7 @@
   "imported_image": "Replacement preview",
   "apply_image": "Apply image",
   "portrait_colors": "Up to 15 opaque colours plus transparency. The preview shows the resulting GBA colours.",
+  "asset_import_stale": "The ROM or layout changed. This import review is out of date; import again or cancel.",
   "asset_edit_summary": "{count} known fields reference this asset ID. Other uses of the same ID also change.",
   "game_unsupported_asset_format": "This portrait uses an extension whose full sheet cannot yet be imported or exported. Its existing preview remains available.",
   "game_invalid_asset_size": "Choose a PNG of at most 1 MiB matching the exported asset: 16×16 for icons, 128×112 for standard portrait sheets, or the original class-card size.",

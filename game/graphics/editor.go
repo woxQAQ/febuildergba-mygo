@@ -70,7 +70,9 @@ func (s *Editor) Preview(ref Ref) (result Preview, err error) {
 	if err != nil {
 		return Preview{}, err
 	}
-	return backend.Preview(s.image.Data, ref.ID)
+	result, err = backend.Preview(s.image.Data, ref.ID)
+	result.binding = s.binding
+	return result, err
 }
 
 func (s *Editor) PNG(ref Ref) (content []byte, err error) {

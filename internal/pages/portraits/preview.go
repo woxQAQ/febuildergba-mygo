@@ -110,9 +110,7 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 			})
 		})
 	}
-	if page.sheet != nil {
-		page.editor.RenderPreview(c, page.state)
-	}
+	page.editor.RenderPreview(c, page.state)
 	ui.Column(c).Gap(8).Children(func() {
 		ui.Text(c, locales.PortraitUses()).Bold()
 		if len(p.Entry.Uses) == 0 {

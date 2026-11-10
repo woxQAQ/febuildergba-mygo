@@ -81,6 +81,8 @@ func (page *Page) Reset() {
 	page.sidebar = sidebar
 }
 
+func (page *Page) Deactivate() { page.editor.Deactivate() }
+
 func (page *Page) refresh() {
 	selectedID := -1
 	if page.selected >= 0 && page.selected < len(page.rows) {
@@ -121,6 +123,7 @@ func (page *Page) refresh() {
 }
 
 func (page *Page) Open(id int) {
+	page.editor.Deactivate()
 	page.query = ""
 	page.selected = -1
 	page.refresh()
@@ -260,13 +263,20 @@ func (page *Page) load(id int) {
 
 func (page *Page) detail(c *ui.Context) {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
+		page.editor.Deactivate()
 		ui.Text(c, locales.NoResults()).Padding(24)
 		return
 	}
 	entry := page.rows[page.selected]
+	ref := graphics.Ref{Kind: graphics.Portrait, ID: entry.ID}
+	page.editor.SetTarget(page.state, ref)
 	page.load(entry.ID)
 	if page.err != nil || page.portrait == nil {
-		ui.Text(c, components.ErrorText(page.err)).Padding(24)
+		ui.Column(c).Padding(16).Gap(8).Children(func() {
+			ui.Text(c, components.ErrorText(page.err))
+			page.editor.RenderButtons(c, page.state, ref, page.actions)
+			page.editor.RenderPreview(c, page.state)
+		})
 		return
 	}
 	p, v := page.portrait, page.viewFor(entry.ID)

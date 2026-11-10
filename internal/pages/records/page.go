@@ -90,7 +90,7 @@ func (a *Page) Deactivate() {
 	a.form.chapter.Deactivate()
 	a.form.textChoice = nil
 	a.icons.target = nil
-	a.cancelIconEdit()
+	a.icons.imageEditor.Deactivate()
 	for index := range a.panes {
 		a.panes[index].layout.move = nil
 	}
@@ -103,7 +103,7 @@ func (a *Page) View(c *ui.Context, tab int) {
 	a.tab = tab
 	if records.Kinds[tab] != records.Items {
 		a.icons.target = nil
-		a.cancelIconEdit()
+		a.icons.imageEditor.Deactivate()
 	}
 	if records.Kinds[tab] != records.Chapters {
 		a.form.chapter.Deactivate()
@@ -298,7 +298,7 @@ func (a *Page) Open(kind records.Kind, id int) {
 	if kind == records.Items {
 		a.itemMode = itemRecords
 		a.icons.target = nil
-		a.cancelIconEdit()
+		a.icons.imageEditor.Deactivate()
 	}
 	for i, k := range records.Kinds {
 		if k != kind {

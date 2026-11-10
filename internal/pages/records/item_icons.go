@@ -32,7 +32,6 @@ type itemIconState struct {
 	usesErr     error
 	target      *itemIconTarget
 	imageEditor components.AssetEditor
-	assetSource itemicon.Table
 	assetBound  bool
 	assetIcon   int
 	generation  uint64
@@ -81,7 +80,7 @@ func (a *Page) itemNavigation(c *ui.Context) {
 					a.panes[a.tab].layout.move = nil
 					if a.itemMode == itemRecords {
 						a.icons.target = nil
-						a.cancelIconEdit()
+						a.icons.imageEditor.Deactivate()
 					}
 				})
 		})
@@ -215,23 +214,28 @@ func (a *Page) iconDetails(c *ui.Context) {
 		Gap(16).
 		Children(func() {
 			if state.source.Err != nil {
+				state.imageEditor.Deactivate()
 				ui.Text(c, components.ErrorText(state.source.Err)).
 					TextColor(c.Theme().Danger)
 				return
 			}
 			if len(rows) == 0 || state.selected < 0 ||
 				state.selected >= len(rows) {
+				state.imageEditor.Deactivate()
 				ui.Text(c, locales.NoResults())
 				return
 			}
 			id := rows[state.selected]
 			preview := state.preview(a, id)
-			if !state.assetBound || state.assetIcon != id ||
-				!state.assetSource.Current(a.state.Session.ItemIcons) {
+			if !state.assetBound || state.assetIcon != id {
 				a.cancelIconEdit()
-				state.assetBound, state.assetIcon, state.assetSource = true, id, state.source
+				state.assetBound, state.assetIcon = true, id
 				state.usesList, state.useSelected = ui.ListState{}, -1
 			}
+			state.imageEditor.SetTarget(
+				a.state,
+				graphics.Ref{Kind: graphics.ItemIcon, ID: id},
+			)
 			ui.Textf(c, "%s %02X", locales.ItemIconTable(), id).
 				FontSize(components.FontPanelTitle).
 				Bold()
@@ -380,7 +384,7 @@ func (a *Page) cancelIconEdit() {
 
 func (a *Page) iconAssetActions() components.AssetActions {
 	state := &a.icons
-	session, icon, source := a.state.Session, state.assetIcon, state.assetSource
+	session, icon, source := a.state.Session, state.assetIcon, state.source
 	actions := components.AssetActions{Export: a.assets.Export}
 	if a.assets.Import != nil {
 		actions.Import = func(done func([]byte, error)) {
@@ -423,7 +427,7 @@ func (a *Page) openItemIcon(icon, item int) {
 		a.state.SetErr(err)
 		return
 	}
-	a.cancelIconEdit()
+	a.icons.imageEditor.Deactivate()
 	a.panes[a.tab].layout.move = nil
 	a.itemMode = itemIconTable
 	a.form.textChoice = nil
