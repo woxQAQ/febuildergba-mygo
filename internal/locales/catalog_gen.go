@@ -13234,14 +13234,14 @@ func (msgs Messages) ItemRangeAll() string {
 	return Catalog.Format(msgs.locale, "item_range_all", nil)
 }
 
-// ItemChooseText says "Choose {field}"
+// TextChoiceTitle says "Choose {field}"
 // in the language the app shows.
-func ItemChooseText(field string) string { return In(i18n.Locale()).ItemChooseText(field) }
+func TextChoiceTitle(field string) string { return In(i18n.Locale()).TextChoiceTitle(field) }
 
-// ItemChooseText says "Choose {field}"
+// TextChoiceTitle says "Choose {field}"
 // in the language of msgs.
-func (msgs Messages) ItemChooseText(field string) string {
-	return Catalog.Format(msgs.locale, "item_choose_text", map[string]any{"field": field})
+func (msgs Messages) TextChoiceTitle(field string) string {
+	return Catalog.Format(msgs.locale, "text_choice_title", map[string]any{"field": field})
 }
 
 // ItemTextActions says "{field} actions"
@@ -13264,34 +13264,34 @@ func (msgs Messages) ItemChangeText() string {
 	return Catalog.Format(msgs.locale, "item_change_text", nil)
 }
 
-// ItemTextSearch says "Search text or hexadecimal ID"
+// TextChoiceSearch says "Search text or hexadecimal ID"
 // in the language the app shows.
-func ItemTextSearch() string { return In(i18n.Locale()).ItemTextSearch() }
+func TextChoiceSearch() string { return In(i18n.Locale()).TextChoiceSearch() }
 
-// ItemTextSearch says "Search text or hexadecimal ID"
+// TextChoiceSearch says "Search text or hexadecimal ID"
 // in the language of msgs.
-func (msgs Messages) ItemTextSearch() string {
-	return Catalog.Format(msgs.locale, "item_text_search", nil)
+func (msgs Messages) TextChoiceSearch() string {
+	return Catalog.Format(msgs.locale, "text_choice_search", nil)
 }
 
-// ItemUseText says "Use this text"
+// TextChoiceUse says "Use this text"
 // in the language the app shows.
-func ItemUseText() string { return In(i18n.Locale()).ItemUseText() }
+func TextChoiceUse() string { return In(i18n.Locale()).TextChoiceUse() }
 
-// ItemUseText says "Use this text"
+// TextChoiceUse says "Use this text"
 // in the language of msgs.
-func (msgs Messages) ItemUseText() string {
-	return Catalog.Format(msgs.locale, "item_use_text", nil)
+func (msgs Messages) TextChoiceUse() string {
+	return Catalog.Format(msgs.locale, "text_choice_use", nil)
 }
 
-// ItemClearText says "Use no text"
+// TextChoiceClear says "Use no text"
 // in the language the app shows.
-func ItemClearText() string { return In(i18n.Locale()).ItemClearText() }
+func TextChoiceClear() string { return In(i18n.Locale()).TextChoiceClear() }
 
-// ItemClearText says "Use no text"
+// TextChoiceClear says "Use no text"
 // in the language of msgs.
-func (msgs Messages) ItemClearText() string {
-	return Catalog.Format(msgs.locale, "item_clear_text", nil)
+func (msgs Messages) TextChoiceClear() string {
+	return Catalog.Format(msgs.locale, "text_choice_clear", nil)
 }
 
 // ItemTextDiscardDraft says "Changing the text discards this field’s unapplied edits."
@@ -17818,36 +17818,6 @@ func (msgs Messages) DefeatVariants() string {
 	return Catalog.Format(msgs.locale, "defeat_variants", nil)
 }
 
-// DefeatEditText says "Edit dialogue"
-// in the language the app shows.
-func DefeatEditText() string { return In(i18n.Locale()).DefeatEditText() }
-
-// DefeatEditText says "Edit dialogue"
-// in the language of msgs.
-func (msgs Messages) DefeatEditText() string {
-	return Catalog.Format(msgs.locale, "defeat_edit_text", nil)
-}
-
-// DefeatChangeText says "Change dialogue…"
-// in the language the app shows.
-func DefeatChangeText() string { return In(i18n.Locale()).DefeatChangeText() }
-
-// DefeatChangeText says "Change dialogue…"
-// in the language of msgs.
-func (msgs Messages) DefeatChangeText() string {
-	return Catalog.Format(msgs.locale, "defeat_change_text", nil)
-}
-
-// DefeatActions says "Dialogue actions"
-// in the language the app shows.
-func DefeatActions() string { return In(i18n.Locale()).DefeatActions() }
-
-// DefeatActions says "Dialogue actions"
-// in the language of msgs.
-func (msgs Messages) DefeatActions() string {
-	return Catalog.Format(msgs.locale, "defeat_actions", nil)
-}
-
 // DefeatAddText says "Add defeat dialogue…"
 // in the language the app shows.
 func DefeatAddText() string { return In(i18n.Locale()).DefeatAddText() }
@@ -17928,24 +17898,24 @@ func (msgs Messages) DefeatPending() string {
 	return Catalog.Format(msgs.locale, "defeat_pending", nil)
 }
 
-// DefeatApplyThenEdit says "Apply before editing dialogue"
+// QuoteApplyThenEdit says "Apply before editing dialogue"
 // in the language the app shows.
-func DefeatApplyThenEdit() string { return In(i18n.Locale()).DefeatApplyThenEdit() }
+func QuoteApplyThenEdit() string { return In(i18n.Locale()).QuoteApplyThenEdit() }
 
-// DefeatApplyThenEdit says "Apply before editing dialogue"
+// QuoteApplyThenEdit says "Apply before editing dialogue"
 // in the language of msgs.
-func (msgs Messages) DefeatApplyThenEdit() string {
-	return Catalog.Format(msgs.locale, "defeat_apply_then_edit", nil)
+func (msgs Messages) QuoteApplyThenEdit() string {
+	return Catalog.Format(msgs.locale, "quote_apply_then_edit", nil)
 }
 
-// DefeatApplyAndEdit says "Apply and edit dialogue"
+// QuoteApplyAndEdit says "Apply and edit dialogue"
 // in the language the app shows.
-func DefeatApplyAndEdit() string { return In(i18n.Locale()).DefeatApplyAndEdit() }
+func QuoteApplyAndEdit() string { return In(i18n.Locale()).QuoteApplyAndEdit() }
 
-// DefeatApplyAndEdit says "Apply and edit dialogue"
+// QuoteApplyAndEdit says "Apply and edit dialogue"
 // in the language of msgs.
-func (msgs Messages) DefeatApplyAndEdit() string {
-	return Catalog.Format(msgs.locale, "defeat_apply_and_edit", nil)
+func (msgs Messages) QuoteApplyAndEdit() string {
+	return Catalog.Format(msgs.locale, "quote_apply_and_edit", nil)
 }
 
 // DefeatNeedsScope says "Choose a chapter or route for this conditional dialogue."
@@ -17966,16 +17936,6 @@ func DefeatNeedsContent() string { return In(i18n.Locale()).DefeatNeedsContent()
 // in the language of msgs.
 func (msgs Messages) DefeatNeedsContent() string {
 	return Catalog.Format(msgs.locale, "defeat_needs_content", nil)
-}
-
-// DefeatUseText says "Use dialogue text…"
-// in the language the app shows.
-func DefeatUseText() string { return In(i18n.Locale()).DefeatUseText() }
-
-// DefeatUseText says "Use dialogue text…"
-// in the language of msgs.
-func (msgs Messages) DefeatUseText() string {
-	return Catalog.Format(msgs.locale, "defeat_use_text", nil)
 }
 
 // DefeatUseScript says "Use a script…"

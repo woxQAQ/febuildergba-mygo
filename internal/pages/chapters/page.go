@@ -33,6 +33,7 @@ type Page struct {
 	selections             map[int]*chapterSelection
 	events                 map[eventKey]*eventState
 	triggers               map[int]*triggerState
+	textChoice             *dialogueTextChoice
 	openScript             func(int, int)
 	mapDrafts              map[int]*mapState
 	changeDrafts           map[int]*mapChangesState
@@ -51,7 +52,9 @@ type Page struct {
 // Deactivate cancels pending placement while keeping the chapter drafts.
 func (v *Page) Deactivate() {
 	v.resourceEpoch++
+	v.textChoice = nil
 	for _, entry := range v.events {
+		entry.editText = nil
 		entry.location = locationInteraction{}
 	}
 }
@@ -91,6 +94,7 @@ func (v *Page) load(state *editor.State, row records.Row) {
 	}
 	if v.loaded && row.ID != v.chapter {
 		v.resourceEpoch++
+		v.textChoice = nil
 	}
 	s.Refresh()
 	revision := s.Document.State().Revision
@@ -117,7 +121,20 @@ func (v *Page) Render(
 	v.openScript = openScript
 	v.tabs(c, width)
 	mode := v.mode()
+	dialogueMode := mode == talkMode || mode == locationMode
+	dialogueTable := event.TalkEvents
+	if mode == locationMode {
+		dialogueTable = event.LocationEvents
+	}
+	if !dialogueMode ||
+		v.textChoice != nil && v.textChoice.target.key.table != dialogueTable {
+		v.textChoice = nil
+	}
 	for key, entry := range v.events {
+		if !dialogueMode || key.chapter != row.ID ||
+			key.table != dialogueTable {
+			entry.editText = nil
+		}
 		if mode != locationMode || key.chapter != row.ID {
 			entry.location = locationInteraction{}
 		}

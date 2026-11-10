@@ -16,12 +16,11 @@ import (
 )
 
 type defeatState struct {
-	choice                          string
-	kind                            quote.Kind
-	row                             uint64
-	edit                            *defeatEdit
-	openText                        uint16
-	actions, text, scope, flag, end ui.Handle
+	choice           string
+	kind             quote.Kind
+	row              uint64
+	edit             *defeatEdit
+	scope, flag, end ui.Handle
 }
 
 type defeatVariant struct {
@@ -86,20 +85,21 @@ func (p *Page) ViewDefeat(c *ui.Context, available float32) {
 					table *tableState
 					row   uint64
 				}{entry, entry.rows[index].ID})).Gap(8).Children(func() {
-					p.defeatBody(c, entry, index, disabled)
+					p.dialogueBody(c, entry, index, disabled)
 				})
 			} else {
 				ui.Text(c, locales.QuoteNoDefeat()).
 					TextColor(c.Theme().TextMuted)
 				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.Button(c, locales.DefeatAddText()).Bind(&p.defeat.text).
+					ui.Button(c, locales.DefeatAddText()).
+						Bind(p.dialog.ChooseHandle()).
 						Disabled(disabled || !p.canAddDefeat(entry)).
 						OnClick(func() {
 							p.startDefeatAddition(
 								entry,
 								-1,
 								false,
-								&p.defeat.text,
+								p.dialog.ChooseHandle(),
 							)
 						})
 					p.defeatCommands(c, entry, index, disabled)
@@ -107,6 +107,7 @@ func (p *Page) ViewDefeat(c *ui.Context, available float32) {
 			}
 			p.actions(c, entry, stale)
 		})
+	p.textChoiceView(c)
 	p.defeatTask(c)
 }
 
@@ -216,7 +217,7 @@ func (p *Page) defeatVariantChoice(
 		OnChange(func() {
 			for _, variant := range variants {
 				if variant.label == p.defeat.choice {
-					p.defeat.openText = 0
+					entry.editText, variant.entry.editText = nil, nil
 					p.category = variant.category
 					p.selectIndex(variant.entry, variant.index)
 					return
@@ -225,67 +226,25 @@ func (p *Page) defeatVariantChoice(
 		})
 }
 
-func (p *Page) defeatBody(
+func (p *Page) defeatDetails(
 	c *ui.Context,
 	entry *tableState,
 	index int,
 	disabled bool,
 ) {
-	textID, textErr := entry.draft.Value(index, quote.Text)
 	script, _ := entry.draft.Value(index, quote.Script)
+	textID, _ := entry.draft.Value(index, quote.Text)
+	flag, _ := entry.draft.Value(index, quote.Flag)
+	finalText, _ := entry.draft.Value(index, quote.FinalText)
+	usesScript := script != 0 && textID == 0
+	if !usesScript && flag == 0 && finalText == 0 {
+		return
+	}
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		if textID != 0 && textErr == nil {
-			label := locales.DefeatEditText()
-			if entry.draft.Modified() {
-				label = locales.DefeatApplyThenEdit()
-			}
-			ui.PrimaryButton(c, label).
-				Disabled(disabled || textID > 65535 || p.openText == nil).
-				OnClick(func() {
-					chosenID := textID
-					if chosenID == 0 || chosenID > 65535 || p.state.Busy ||
-						!entry.draft.Current(p.state.Session.Quotes) {
-						return
-					}
-					id := uint16(chosenID)
-					if entry.draft.Modified() {
-						entry.preview, entry.err = p.state.Session.Quotes.Plan(
-							entry.draft,
-						)
-						p.state.Report("quote.preview", entry.err)
-						if entry.err == nil {
-							p.defeat.openText = id
-						}
-					} else {
-						p.openText(id)
-					}
-				})
-		} else if script != 0 {
-			p.scriptLink(c, entry, index, disabled)
+		if usesScript {
+			p.scriptLink(c.Key("script"), entry, index, disabled)
 		}
-		if textErr == nil {
-			label := locales.DefeatChangeText()
-			if textID == 0 && script != 0 {
-				label = locales.DefeatUseText()
-			}
-			ui.Button(c, label).Bind(&p.defeat.text).
-				Disabled(disabled).OnClick(func() {
-				p.startDefeatEdit(
-					entry,
-					index,
-					label,
-					[]string{quote.Text},
-					&p.defeat.text,
-				)
-			})
-		}
-		p.defeatCommands(c, entry, index, disabled)
-		ui.Box(c).Grow(1)
-		if flag, err := entry.draft.Value(
-			index,
-			quote.Flag,
-		); err == nil &&
-			flag != 0 {
+		if flag != 0 {
 			control := ui.Button(c, fmt.Sprintf("%s 0x%X", locales.QuoteDefeatFlag(), flag)).
 				Bind(&p.defeat.flag).
 				Disabled(disabled).
@@ -302,11 +261,7 @@ func (p *Page) defeatBody(
 				control.Tooltip(locales.QuoteDeathHelp())
 			}
 		}
-		if final, err := entry.draft.Value(
-			index,
-			quote.FinalText,
-		); err == nil &&
-			final != 0 {
+		if finalText != 0 {
 			ui.Button(c, locales.Label(quote.FinalText)).
 				Bind(&p.defeat.end).
 				Disabled(disabled).
@@ -321,19 +276,6 @@ func (p *Page) defeatBody(
 				})
 		}
 	})
-	switch {
-	case textErr == nil && textID != 0:
-		components.TextPreview(c, p.state.Session.Texts, textID)
-	case script != 0:
-		ui.Textf(c, "%s · 0x%08X", locales.Label(quote.Script), script).
-			Selectable()
-	default:
-		label := locales.QuoteNoText()
-		if p.state.Session.Quotes.SilentDeath() {
-			label = locales.DefeatSilent()
-		}
-		ui.Text(c, label)
-	}
 }
 
 func (p *Page) canAddDefeat(entry *tableState) bool {
@@ -349,122 +291,130 @@ func (p *Page) defeatCommands(
 	index int,
 	disabled bool,
 ) {
-	ui.PopoverMenuButton(c.Key("defeat-actions"), locales.DefeatActions(), func(menu *ui.Menu) {
-		if menu.Item(locales.DefeatAddSpecial()).
-			Disabled(disabled || index < 0 || !p.canAddDefeat(entry)).
-			Chosen() {
-			p.startDefeatAddition(entry, index, true, &p.defeat.actions)
+	p.dialog.RenderMenu(c, disabled, func(menu *ui.Menu) {
+		p.defeatMenu(menu, entry, index, disabled)
+	})
+}
+
+func (p *Page) defeatMenu(
+	menu *ui.Menu,
+	entry *tableState,
+	index int,
+	disabled bool,
+) {
+	if menu.Item(locales.DefeatAddSpecial()).
+		Disabled(disabled || index < 0 || !p.canAddDefeat(entry)).
+		Chosen() {
+		p.startDefeatAddition(entry, index, true, p.dialog.MenuHandle())
+	}
+	for _, table := range p.tables {
+		target := p.draft(table)
+		if len(target.filtered) > 0 {
+			continue
 		}
-		for _, table := range p.tables {
-			target := p.draft(table)
-			if len(target.filtered) > 0 {
+		label := locales.DefeatAddTable(p.tableLabel(table.Kind))
+		if menu.Item(label).
+			Disabled(p.state.Busy || target.draft == nil || !target.draft.Current(p.state.Session.Quotes) || !p.canAddDefeat(target)).
+			Chosen() {
+			p.startDefeatAddition(target, -1, false, p.dialog.MenuHandle())
+		}
+	}
+	menu.Separator()
+	if menu.Item(locales.DefeatEditScope()).
+		Disabled(disabled || index < 0).
+		Chosen() {
+		p.startDefeatEdit(
+			entry,
+			index,
+			locales.DefeatEditScope(),
+			[]string{quote.Chapter, quote.Route},
+			p.dialog.MenuHandle(),
+		)
+	}
+	if entry.draft != nil {
+		for _, field := range entry.draft.Fields() {
+			if field.ID != quote.Flag && field.ID != quote.Script &&
+				field.ID != quote.FinalText {
 				continue
 			}
-			label := locales.DefeatAddTable(p.tableLabel(table.Kind))
-			if menu.Item(label).
-				Disabled(p.state.Busy || target.draft == nil || !target.draft.Current(p.state.Session.Quotes) || !p.canAddDefeat(target)).
-				Chosen() {
-				p.startDefeatAddition(target, -1, false, &p.defeat.actions)
-			}
-		}
-		menu.Separator()
-		if menu.Item(locales.DefeatEditScope()).
-			Disabled(disabled || index < 0).
-			Chosen() {
-			p.startDefeatEdit(
-				entry,
-				index,
-				locales.DefeatEditScope(),
-				[]string{quote.Chapter, quote.Route},
-				&p.defeat.actions,
-			)
-		}
-		if entry.draft != nil {
-			for _, field := range entry.draft.Fields() {
-				if field.ID != quote.Flag && field.ID != quote.Script &&
-					field.ID != quote.FinalText {
-					continue
-				}
-				label := fieldLabel(entry.draft.Kind(), field.ID)
-				if field.ID == quote.Script {
-					label = locales.DefeatChangeScript()
-					if textID, _ := entry.draft.Value(
-						index,
-						quote.Text,
-					); textID != 0 {
-						label = locales.DefeatFallbackScript()
-						if menu.Item(locales.DefeatUseScript()).
-							Disabled(disabled || index < 0).
-							Chosen() {
-							task := p.startDefeatEdit(
-								entry,
-								index,
-								locales.DefeatUseScript(),
-								[]string{quote.Script},
-								&p.defeat.actions,
-							)
-							task.clearText = true
-							task.values[quote.Text] = 0
-						}
+			label := fieldLabel(entry.draft.Kind(), field.ID)
+			if field.ID == quote.Script {
+				label = locales.DefeatChangeScript()
+				if textID, _ := entry.draft.Value(
+					index,
+					quote.Text,
+				); textID != 0 {
+					label = locales.DefeatFallbackScript()
+					if menu.Item(locales.DefeatUseScript()).
+						Disabled(disabled || index < 0).
+						Chosen() {
+						task := p.startDefeatEdit(
+							entry,
+							index,
+							locales.DefeatUseScript(),
+							[]string{quote.Script},
+							p.dialog.MenuHandle(),
+						)
+						task.clearText = true
+						task.values[quote.Text] = 0
 					}
 				}
-				if menu.Item(label + "…").
-					Disabled(disabled || index < 0).
-					Chosen() {
-					p.startDefeatEdit(
-						entry,
-						index,
-						label,
-						[]string{field.ID},
-						&p.defeat.actions,
-					)
-				}
 			}
-		}
-		menu.Separator()
-		for _, direction := range []int{-1, 1} {
-			label := locales.MoveUp()
-			if direction > 0 {
-				label = locales.MoveDown()
-			}
-			position := entry.selected + direction
-			if menu.Item(label).
-				Disabled(disabled || index < 0 || position < 0 || position >= len(entry.filtered)).
+			if menu.Item(label + "…").
+				Disabled(disabled || index < 0).
 				Chosen() {
-				p.state.SetErr(
-					entry.draft.Move(index, entry.filtered[position]),
+				p.startDefeatEdit(
+					entry,
+					index,
+					label,
+					[]string{field.ID},
+					p.dialog.MenuHandle(),
 				)
-				entry.preview = nil
 			}
 		}
-		if menu.Item(locales.QuoteCopy()).
-			Disabled(disabled || index < 0 || !p.canAddDefeat(entry)).
-			Chosen() {
-			p.state.SetErr(entry.draft.Duplicate(index))
-			if p.state.Err == nil {
-				entry.preview = nil
-				p.selectIndex(entry, index+1)
-			}
+	}
+	menu.Separator()
+	for _, direction := range []int{-1, 1} {
+		label := locales.MoveUp()
+		if direction > 0 {
+			label = locales.MoveDown()
 		}
-		if menu.Item(locales.DefeatRemove()).
-			Disabled(disabled || index < 0).
+		position := entry.selected + direction
+		if menu.Item(label).
+			Disabled(disabled || index < 0 || position < 0 || position >= len(entry.filtered)).
 			Chosen() {
-			p.state.SetErr(entry.draft.Remove(index))
-			entry.preview, entry.filtered = nil, nil
-			entry.rows = entry.draft.Entries()
-		}
-		menu.Separator()
-		if menu.Item(locales.QuoteMatchingRules()).Chosen() {
-			p.startDefeatEdit(
-				entry,
-				index,
-				locales.QuoteMatchingRules(),
-				nil,
-				&p.defeat.actions,
+			p.state.SetErr(
+				entry.draft.Move(index, entry.filtered[position]),
 			)
+			entry.preview = nil
 		}
-	}).
-		Bind(&p.defeat.actions)
+	}
+	if menu.Item(locales.QuoteCopy()).
+		Disabled(disabled || index < 0 || !p.canAddDefeat(entry)).
+		Chosen() {
+		p.state.SetErr(entry.draft.Duplicate(index))
+		if p.state.Err == nil {
+			entry.preview = nil
+			p.selectIndex(entry, index+1)
+		}
+	}
+	if menu.Item(locales.DefeatRemove()).
+		Disabled(disabled || index < 0).
+		Chosen() {
+		p.state.SetErr(entry.draft.Remove(index))
+		entry.preview, entry.filtered = nil, nil
+		entry.rows = entry.draft.Entries()
+	}
+	menu.Separator()
+	if menu.Item(locales.QuoteMatchingRules()).Chosen() {
+		p.startDefeatEdit(
+			entry,
+			index,
+			locales.QuoteMatchingRules(),
+			nil,
+			p.dialog.MenuHandle(),
+		)
+	}
 }
 
 func (p *Page) startDefeatEdit(
@@ -834,8 +784,7 @@ func (p *Page) commitDefeatTask(task *defeatEdit) {
 		}
 		index = destination
 	}
-	entry.preview, entry.err = nil, nil
-	p.defeat.openText = 0
+	entry.preview, entry.err, entry.editText = nil, nil, nil
 	if !task.creating {
 		for _, id := range fields {
 			delete(entry.inputs, fieldKey{task.row, id})

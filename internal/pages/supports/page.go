@@ -3,6 +3,7 @@ package supports
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,27 +18,17 @@ import (
 
 type (
 	valueInput struct {
-		text      string
-		reference components.TextReferenceState
-		invalid   bool
+		text    string
+		invalid bool
 	}
 	dialogueState struct {
 		draft    *support.TalkDraft
 		original []support.Talk
 		plan     *support.Plan
 		err      error
-		inputs   map[string]*valueInput
+		editText *dialogueTextNavigation
 	}
 )
-
-func (s *dialogueState) invalid() bool {
-	for _, value := range s.inputs {
-		if value.invalid {
-			return true
-		}
-	}
-	return false
-}
 
 type Page struct {
 	section       int
@@ -52,6 +43,9 @@ type Page struct {
 	list          ui.ListState
 	rows          []support.Talk
 	entry         *dialogueState
+	rank          int
+	content       components.DialogueContent
+	choice        *dialogueTextChoice
 }
 
 func New(
@@ -73,6 +67,10 @@ func (p *Page) Reset() {
 }
 
 func (p *Page) OpenPair(unit, partner int) {
+	p.choice = nil
+	if p.entry != nil {
+		p.entry.editText = nil
+	}
 	p.section = 0
 	p.unit, p.partner, p.query = unit, partner, ""
 	p.selected = 0
@@ -80,8 +78,12 @@ func (p *Page) OpenPair(unit, partner int) {
 	p.list = ui.ListState{}
 }
 
-func (p *Page) OpenTalk(index int) {
+func (p *Page) OpenTalk(index int, field string) {
 	p.OpenPair(0, 0)
+	p.rank = max(
+		0,
+		slices.Index([]string{"support_c", "support_b", "support_a"}, field),
+	)
 	p.query = fmt.Sprintf("#%03X", index)
 }
 
@@ -89,12 +91,11 @@ func (p *Page) draft() *dialogueState {
 	e := p.entry
 	if e != nil && e.draft != nil &&
 		!e.draft.Current(p.state.Session.Supports) &&
-		!e.draft.Modified() &&
-		!e.invalid() {
+		!e.draft.Modified() {
 		e = nil
 	}
 	if e == nil {
-		e = &dialogueState{inputs: make(map[string]*valueInput)}
+		e = &dialogueState{}
 		e.draft, e.err = p.state.Session.Supports.NewTalkDraft()
 		if e.draft != nil {
 			e.original = e.draft.Talks()
@@ -198,12 +199,9 @@ func (p *Page) dialogView(c *ui.Context) {
 	stale := !entry.draft.Current(p.state.Session.Supports)
 	p.sidebar.Render(c, 280, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-			components.TextDraft(
-				p.state,
-				ui.TextInput(c, &p.query).
-					Label(locales.SupportSearch()).
-					Placeholder(locales.SupportSearch()),
-			)
+			ui.SearchField(c.Key("search"), &p.query).
+				Label(locales.SupportSearch()).
+				Placeholder(locales.SupportSearch()).Disabled(p.state.Busy)
 			if p.unit != 0 {
 				caption := fmt.Sprintf("%02X %s", p.unit, p.name(p.unit))
 				if p.partner != 0 {
@@ -222,8 +220,7 @@ func (p *Page) dialogView(c *ui.Context) {
 			ui.Table(c, &p.list, []ui.TableColumn{{ID: "pair", Title: locales.SupportDialogues()}}, len(p.rows), func(row, _ int) {
 				r := p.rows[row]
 				caption := p.talkCaption(r)
-				if r.Texts != entry.original[r.Index].Texts ||
-					p.rowInvalid(entry, r.Index) {
+				if r.Texts != entry.original[r.Index].Texts {
 					caption += " *"
 				}
 				ui.Text(c, caption).SingleLine()
@@ -251,16 +248,7 @@ func (p *Page) dialogView(c *ui.Context) {
 			p.actions(c, entry, stale)
 		})
 	})
-}
-
-func (p *Page) rowInvalid(entry *dialogueState, index int) bool {
-	for rank := range 3 {
-		if v := entry.inputs[fmt.Sprintf("%d/%d", index, rank)]; v != nil &&
-			v.invalid {
-			return true
-		}
-	}
-	return false
+	p.textChoiceView(c)
 }
 
 func (p *Page) detail(
@@ -270,78 +258,62 @@ func (p *Page) detail(
 	stale bool,
 ) {
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Textf(c, "%03X", row.Index).
-			TextColor(c.Theme().TextMuted)
+		ui.Textf(c, "%03X", row.Index).TextColor(c.Theme().TextMuted)
 		for _, id := range []uint16{row.Unit, row.Partner} {
 			ui.Button(c, fmt.Sprintf("%02X %s", id, p.name(int(id)))).
 				Tooltip(locales.SupportOpenUnit()).
-				Disabled(p.state.Busy || id == 0 || id > 255).
+				Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
 				OnClick(func() { p.openSupport(int(id)) })
 		}
 	})
 	ui.Text(c, locales.SupportDialogueHelp()).
 		FontSize(components.FontCaption).
 		TextColor(c.Theme().TextMuted)
-	for rank, id := range row.Texts {
-		ui.Column(c.Key(rank)).Gap(4).Children(func() {
-			label := []string{locales.SupportC(), locales.SupportB(), locales.SupportA()}[rank]
-			key := fmt.Sprintf("%d/%d", row.Index, rank)
-			current := entry.inputs[key]
-			if current == nil {
-				current = &valueInput{}
-				entry.inputs[key] = current
-			}
-			ui.Text(c, label).Bold()
-			components.TextReference(
-				c,
-				p.state,
-				&current.reference,
-				id,
-				locales.SupportDialogues()+" / "+label,
-				stale,
-				func(id uint16) {
-					entry.plan = nil
-					entry.err = entry.draft.SetText(row.Index, rank, id)
-					current.invalid = entry.err != nil
-				},
-				p.openText,
-			)
-		})
+	ui.Tabs(c.Key("rank"), &p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
+		Disabled(p.state.Busy)
+	target := dialogueTextTarget{entry: entry, index: row.Index, rank: p.rank}
+	actions := components.DialogueActions{
+		Choose: func() { p.chooseDialogueText(target) },
 	}
+	if p.openText != nil {
+		actions.Edit = func() { p.editDialogueText(target) }
+	}
+	if entry.draft.Modified() {
+		actions.EditLabel = locales.QuoteApplyThenEdit()
+	}
+	p.content.Render(
+		c.Key("text"),
+		p.state,
+		row.Texts[p.rank],
+		"",
+		stale,
+		actions,
+	)
 }
 
 func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
+	p.checkTextNavigation(entry, stale)
+	if !entry.draft.Modified() && !stale && entry.err == nil {
+		return
+	}
 	ui.Row(c).Wrap().Gap(8).Children(func() {
 		ui.Button(c, locales.SupportPreview()).
-			Disabled(p.state.Busy || stale || !entry.draft.Modified() || entry.invalid()).
+			Disabled(p.state.Busy || stale || !entry.draft.Modified()).
 			OnClick(func() {
+				entry.editText = nil
 				entry.plan, entry.err = p.state.Session.Supports.PlanTalks(
 					entry.draft,
 				)
 				p.state.Report("editor.operation", entry.err)
 			})
 		label := locales.QuoteReload()
-		if entry.draft.Modified() || entry.invalid() {
+		if entry.draft.Modified() {
 			label = locales.DeployReload()
 		}
 		ui.Button(c, label).
 			Disabled(p.state.Busy).
 			OnClick(func() { p.entry = nil })
 	})
-	if entry.invalid() {
-		for _, row := range entry.draft.Talks() {
-			if !p.rowInvalid(entry, row.Index) ||
-				p.selected >= 0 && p.selected < len(p.rows) &&
-					p.rows[p.selected].Index == row.Index {
-				continue
-			}
-			ui.Button(c, fmt.Sprintf("%s · %03X", locales.SupportInvalidInput(), row.Index)).
-				AlignSelf(ui.Start).
-				Disabled(p.state.Busy).
-				OnClick(func() { p.OpenTalk(row.Index) })
-			break
-		}
-	}
 	if entry.plan == nil {
 		return
 	}
@@ -366,10 +338,15 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 			}
 			ui.Text(c, locales.SupportTalkApplyHelp()).
 				FontSize(components.FontCaption)
-			ui.Button(c, locales.SupportApply()).
+			label := locales.SupportApply()
+			if entry.editText != nil {
+				label = locales.QuoteApplyAndEdit()
+			}
+			ui.PrimaryButton(c, label).
 				AlignSelf(ui.Start).
-				Disabled(p.state.Busy || stale || entry.invalid() || !entry.plan.Current(p.state.Session.Supports)).
+				Disabled(p.state.Busy || stale || !entry.plan.Current(p.state.Session.Supports)).
 				OnClick(func() {
+					next := entry.editText
 					entry.err = p.state.Edit(
 						func() error { return p.state.Session.Supports.Apply(entry.plan) },
 					)
@@ -377,6 +354,9 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 						p.entry = nil
 						p.state.HistoryEpoch++
 						p.state.Session.Refresh()
+						if next != nil && p.openText != nil {
+							p.openText(next.id)
+						}
 					}
 				})
 		})

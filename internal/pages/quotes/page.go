@@ -37,8 +37,8 @@ type (
 		filtered []int
 		selected int
 		list     ui.ListState
-		content  map[uint64]*battleContent
-		editText uint16
+		scripts  map[uint64]bool
+		editText *textNavigation
 	}
 )
 
@@ -78,8 +78,8 @@ type Page struct {
 	thumbnails     components.Thumbnails
 	battleScope    int
 	scopeChoice    string
-	textEdit       *battleTextEdit
-	textAction     ui.Handle
+	dialog         components.DialogueContent
+	textChoice     *dialogueTextChoice
 }
 
 func New(
@@ -149,7 +149,7 @@ func (p *Page) draft(table quote.Table) *tableState {
 		entry = &tableState{
 			selected: 0,
 			inputs:   make(map[fieldKey]*valueInput),
-			content:  make(map[uint64]*battleContent),
+			scripts:  make(map[uint64]bool),
 		}
 		entry.draft, entry.err = p.state.Session.Quotes.NewDraft(table.Kind)
 		p.drafts[table.Kind] = entry
@@ -256,7 +256,7 @@ func (p *Page) View(c *ui.Context) {
 		func() { p.navigation(c, entry) },
 		func() { p.detail(c, table, entry) },
 	)
-	p.battleTextTask(c)
+	p.textChoiceView(c)
 }
 
 func (p *Page) navigation(c *ui.Context, entry *tableState) {
@@ -783,6 +783,16 @@ func (p *Page) field(
 }
 
 func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
+	if next := entry.editText; next != nil {
+		index := entry.index()
+		id, err := entry.draft.Value(index, quote.Text)
+		if stale || entry.preview == nil || index < 0 ||
+			entry.rows[index].ID != next.row ||
+			err != nil ||
+			id != uint32(next.id) {
+			entry.editText = nil
+		}
+	}
 	modified := entry.draft != nil && entry.draft.Modified()
 	invalid := entry.invalid()
 	if !modified && !invalid && !stale && entry.err == nil {
@@ -808,7 +818,7 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 											key.field,
 										),
 										[]string{key.field},
-										&p.defeat.actions,
+										p.dialog.MenuHandle(),
 									)
 								}
 								return
@@ -821,8 +831,7 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 			ui.Button(c, locales.QuotePreview()).
 				Disabled(p.state.Busy || stale || !modified || invalid).
 				OnClick(func() {
-					p.defeat.openText = 0
-					entry.editText = 0
+					entry.editText = nil
 					preview, err := p.state.Session.Quotes.Plan(entry.draft)
 					entry.preview, entry.err = preview, err
 					p.state.SetErr(err)
@@ -835,7 +844,6 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 		ui.Button(c, reload).
 			Disabled(p.state.Busy).
 			OnClick(func() {
-				p.defeat.openText = 0
 				delete(p.drafts, p.tables[p.category].Kind)
 			})
 	})
@@ -870,13 +878,13 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 			}
 			ui.Row(c).Children(func() {
 				label := locales.QuoteApply()
-				if entry.editText != 0 ||
-					p.unit >= 0 && p.defeat.openText != 0 {
-					label = locales.DefeatApplyAndEdit()
+				if entry.editText != nil {
+					label = locales.QuoteApplyAndEdit()
 				}
 				ui.PrimaryButton(c, label).
 					Disabled(p.state.Busy || stale || entry.invalid() || !plan.Current(p.state.Session.Quotes)).
 					OnClick(func() {
+						next := entry.editText
 						p.state.SetErr(
 							p.state.Edit(
 								func() error { return p.state.Session.Quotes.Apply(plan) },
@@ -888,14 +896,8 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 							fresh := p.draft(p.tables[p.category])
 							p.selectIndex(fresh, selected)
 							p.state.HistoryEpoch++
-							if entry.editText != 0 && p.openText != nil {
-								p.openText(entry.editText)
-							}
-							if id := p.defeat.openText; p.unit >= 0 &&
-								id != 0 &&
-								p.openText != nil {
-								p.defeat.openText = 0
-								p.openText(id)
+							if next != nil && p.openText != nil {
+								p.openText(next.id)
 							}
 						}
 					})

@@ -90,6 +90,7 @@ func (v *Page) locationEditor(
 			v.eventActions(c, state, row, entry)
 		})
 	})
+	v.dialogueChoiceView(c, state)
 }
 
 func (v *Page) locationRows(
@@ -108,6 +109,8 @@ func (v *Page) locationRows(
 			OnClick(func() {
 				state.SetErr(entry.data.CopyLocation(entry.selected))
 				if state.Err == nil {
+					entry.topology++
+					entry.editText = nil
 					entry.selected = len(entry.data.Events()) - 1
 					entry.preview, entry.lastSelected = nil, -1
 					entry.location = locationInteraction{}
@@ -205,6 +208,10 @@ func (v *Page) placeLocation(
 			_ = entry.data.Remove(index)
 		}
 		return
+	}
+	if entry.location.adding {
+		entry.topology++
+		entry.editText = nil
 	}
 	delete(entry.inputs, inputKey{index, event.LocationX})
 	delete(entry.inputs, inputKey{index, event.LocationY})
@@ -359,7 +366,7 @@ func (v *Page) locationInspector(
 					if id, created := entry.data.Dialog(
 						entry.selected,
 					); created {
-						v.dialoguePicker(c, state, entry, id, openText)
+						v.dialogueContent(c, state, entry, id, openText)
 					} else {
 						if condition.Script == 1 {
 							ui.Text(c, locales.LocationNativeAction())

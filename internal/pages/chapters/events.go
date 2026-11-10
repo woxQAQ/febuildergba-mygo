@@ -30,7 +30,9 @@ type eventState struct {
 	inputs                 map[inputKey]*numberDraft
 	units                  map[*deployment.Draft]*entryDraft
 	generations            map[*deployment.Draft]uint64
-	textChoices            []dialogueChoice
+	content                components.DialogueContent
+	topology               uint64
+	editText               *dialogueTextNavigation
 	textReference          string
 	location               locationInteraction
 	positionFocus          ui.Handle
@@ -167,6 +169,8 @@ func (e *eventState) removeSelected() error {
 	if err := e.data.Remove(e.selected); err != nil {
 		return err
 	}
+	e.topology++
+	e.editText = nil
 	delete(e.units, units)
 	delete(e.shops, inventory)
 	delete(e.generations, units)
@@ -230,6 +234,8 @@ func (v *Page) talkEditor(
 					if state.SetErr(
 						entry.data.Add(state.Session.Events),
 					); state.Err == nil {
+						entry.topology++
+						entry.editText = nil
 						entry.selected = len(entry.data.Events()) - 1
 						entry.preview = nil
 					}
@@ -244,6 +250,7 @@ func (v *Page) talkEditor(
 		}
 		v.eventActions(c, state, row, entry)
 	})
+	v.dialogueChoiceView(c, state)
 }
 
 func (v *Page) eventTable(
@@ -360,6 +367,7 @@ func (v *Page) eventActions(
 	entry *eventState,
 ) {
 	stale := !entry.data.Current(state.Session.Events)
+	v.checkDialogueNavigation(state, entry)
 	if !entry.data.Modified() && !stale && !entry.invalid() {
 		return
 	}
@@ -374,6 +382,7 @@ func (v *Page) eventActions(
 		previewButton(c.Key("preview"), labels.preview).
 			Disabled(state.Busy || stale || entry.invalid() || !entry.data.Modified()).
 			OnClick(func() {
+				entry.editText = nil
 				preview, err := state.Session.Events.PlanConditions(
 					entry.data,
 				)
@@ -430,9 +439,15 @@ func (v *Page) eventActions(
 		if table == event.LocationEvents {
 			applyButton = ui.PrimaryButton
 		}
-		applyButton(c.Key("apply"), labels.apply).
+		applyLabel := labels.apply
+		if entry.editText != nil {
+			applyLabel = locales.QuoteApplyAndEdit()
+			applyButton = ui.PrimaryButton
+		}
+		applyButton(c.Key("apply"), applyLabel).
 			Disabled(state.Busy || stale || entry.invalid()).
 			OnClick(func() {
+				next := entry.editText
 				if state.SetErr(state.Edit(func() error {
 					return state.Session.Events.ApplyConditions(
 						preview,
@@ -453,6 +468,9 @@ func (v *Page) eventActions(
 					}
 				}
 				state.HistoryEpoch++
+				if next != nil && next.open != nil {
+					next.open(next.id)
+				}
 			})
 	})
 }

@@ -17,17 +17,12 @@ import (
 )
 
 type itemTextChoice struct {
-	open      bool
-	key       fieldKey
-	session   *game.Session
-	revision  uint64
-	layout    records.Layout
-	original  uint16
-	selected  uint16
-	reference components.TextReferenceState
-	search    ui.Handle
-	returnTo  ui.Handle
-	err       error
+	view     components.TextChoice
+	key      fieldKey
+	session  *game.Session
+	revision uint64
+	layout   records.Layout
+	original uint16
 }
 
 func (a *form) itemTextAction(
@@ -38,8 +33,7 @@ func (a *form) itemTextAction(
 ) {
 	action := &a.textReferenceDraft(key).input
 	if id == 0 {
-		ui.Button(c, locales.ItemChooseText(label)+"…").
-			Bind(action).
+		ui.Button(c, locales.TextChoiceTitle(label)+"…").Bind(action).
 			Disabled(a.state.Busy).
 			OnClick(func() { a.beginItemTextChoice(key) })
 		return
@@ -84,21 +78,19 @@ func (a *form) beginItemTextChoice(key fieldKey) {
 		return
 	}
 	choice := &itemTextChoice{
-		open:     true,
-		key:      key,
-		session:  a.state.Session,
+		key: key, session: a.state.Session,
 		revision: a.state.Session.Document.State().Revision,
-		layout:   table.Layout,
-		original: uint16(value),
-		selected: uint16(value),
-		returnTo: a.textReferenceDraft(key).input,
+		layout:   table.Layout, original: uint16(value),
 	}
+	choice.view.Open(
+		uint32(value),
+		func() { a.textReferenceDraft(key).input.Focus() },
+	)
 	a.textChoice = choice
-	choice.search.Focus()
 }
 
 func (choice *itemTextChoice) current(state *editor.State) bool {
-	if !choice.open || state.Session != choice.session ||
+	if !choice.view.IsOpen() || state.Session != choice.session ||
 		state.Session.Document.State().Revision != choice.revision {
 		return false
 	}
@@ -114,101 +106,49 @@ func (choice *itemTextChoice) current(state *editor.State) bool {
 	return err == nil && value == int64(choice.original)
 }
 
-func (a *form) closeItemTextChoice(c *ui.Context) {
-	if choice := a.textChoice; choice != nil {
-		choice.open = false
-		choice.search.CancelFocus(c)
-		choice.returnTo.Focus(c)
-		a.textChoice = nil
-	}
-}
-
 func (a *form) chooseItemText(c *ui.Context) {
 	choice := a.textChoice
 	if choice == nil {
 		return
 	}
-	width, height := c.Size()
-	modal := ui.Modal(c.Key(choice), &choice.open, func() {
-		ui.Column(c).
-			Width(min(float32(520), max(float32(0), width-80))).
-			Gap(12).
-			Children(func() {
-				label := locales.Label(
-					strings.TrimSuffix(choice.key.Field, "_id"),
+	notice := ""
+	if draft := a.texts[choice.key]; draft != nil &&
+		draft.text != draft.original {
+		notice = locales.ItemTextDiscardDraft()
+	}
+	choice.view.Render(c, a.state, components.TextChoiceTask{
+		Field: locales.Label(
+			strings.TrimSuffix(choice.key.Field, "_id"),
+		),
+		ChangedNotice: notice,
+		Check: func() error {
+			if a.textChoice != choice || !choice.current(a.state) {
+				return rom.ErrStale
+			}
+			return nil
+		},
+		Choose: func(id uint16) error {
+			if a.textChoice != choice || !choice.current(a.state) {
+				return rom.ErrStale
+			}
+			if id == choice.original {
+				return nil
+			}
+			if err := a.state.Edit(func() error {
+				return a.state.Session.Records.Set(
+					choice.key.Kind,
+					[]int{choice.key.Record},
+					choice.key.Field,
+					int64(id),
 				)
-				ui.Text(c, locales.ItemChooseText(label)).
-					FontSize(components.FontPanelTitle).
-					Bold()
-				current := choice.current(a.state)
-				ui.Scroll(c).
-					MaxHeight(max(float32(80), height-220)).
-					Gap(10).
-					Children(func() {
-						if !current {
-							ui.Text(c, components.ErrorText(rom.ErrStale)).
-								TextColor(c.Theme().Danger)
-						}
-						components.TextReference(c, a.state, &choice.reference, uint32(choice.selected),
-							locales.ItemTextSearch(),
-							!current, func(id uint16) {
-								choice.selected, choice.err = id, nil
-							}, nil).
-							Bind(&choice.search)
-						if draft := a.texts[choice.key]; draft != nil &&
-							choice.selected != choice.original && draft.text != draft.original {
-							ui.Text(c, locales.ItemTextDiscardDraft()).
-								FontSize(components.FontCaption)
-						}
-						if choice.err != nil {
-							ui.Text(c, components.ErrorText(choice.err)).
-								TextColor(c.Theme().Danger)
-						}
-					})
-				_, readErr := a.state.Session.Texts.Value(choice.selected)
-				ui.Row(c).Gap(8).Children(func() {
-					label := locales.ItemUseText()
-					if choice.selected == 0 {
-						label = locales.ItemClearText()
-					}
-					ui.PrimaryButton(c, label).
-						Disabled(a.state.Busy || !current || readErr != nil).
-						OnClick(func() { a.commitItemTextChoice(c, choice) })
-					ui.Button(c, locales.Cancel()).
-						OnClick(func() { a.closeItemTextChoice(c) })
-				})
-			})
+			}); err != nil {
+				return err
+			}
+			delete(a.texts, choice.key)
+			return nil
+		},
 	})
-	if modal.Dismissed() {
-		a.closeItemTextChoice(c)
+	if !choice.view.IsOpen() {
+		a.textChoice = nil
 	}
-}
-
-func (a *form) commitItemTextChoice(c *ui.Context, choice *itemTextChoice) {
-	if a.textChoice != choice || a.state.Busy {
-		return
-	}
-	if !choice.current(a.state) {
-		choice.err = rom.ErrStale
-		return
-	}
-	if choice.selected != choice.original {
-		if _, err := a.state.Session.Texts.Value(choice.selected); err != nil {
-			choice.err = err
-			return
-		}
-		if err := a.state.Edit(func() error {
-			return a.state.Session.Records.Set(
-				choice.key.Kind,
-				[]int{choice.key.Record},
-				choice.key.Field,
-				int64(choice.selected),
-			)
-		}); err != nil {
-			choice.err = err
-			return
-		}
-		delete(a.texts, choice.key)
-	}
-	a.closeItemTextChoice(c)
 }

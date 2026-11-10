@@ -112,7 +112,7 @@ func New() *Workspace {
 			}
 			if string(kind) == support.TalkUse {
 				w.tab = len(records.Kinds) + supportsTab
-				w.supports.OpenTalk(id)
+				w.supports.OpenTalk(id, use.Field)
 				return
 			}
 			for _, table := range w.Editor.Session.Quotes.Tables() {
