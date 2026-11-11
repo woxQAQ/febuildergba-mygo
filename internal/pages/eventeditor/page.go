@@ -302,11 +302,11 @@ func (page *Page) navigation(c *ui.Context) {
 				})
 			components.TextDraft(
 				state,
-				ui.TextInput(c, &page.query).
+				ui.SearchField(c.Key("search"), &page.query).
 					Label(locales.ScriptSearch()).
 					Placeholder(locales.ScriptSearch()).
 					Disabled(state.Busy).
-					OnChange(func() { page.selected = -1; page.site = 0; page.list = ui.ListState{} }),
+					OnChange(func() { page.list = ui.ListState{} }),
 			)
 			if page.err != nil {
 				ui.Text(c, components.ErrorText(page.err)).

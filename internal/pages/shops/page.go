@@ -196,10 +196,13 @@ func (page *Page) navigation(c *ui.Context) {
 				page.selected = -1
 				page.list = ui.ListState{}
 			})
-		components.TextDraft(page.state, ui.TextInput(c, &page.query).
-			Label(locales.ShopSearch()).
-			Placeholder(locales.ShopSearch()).Disabled(page.state.Busy).
-			OnChange(func() { page.selected = -1; page.list = ui.ListState{} }))
+		components.TextDraft(
+			page.state,
+			ui.SearchField(c.Key("search"), &page.query).
+				Label(locales.ShopSearch()).
+				Placeholder(locales.ShopSearch()).Disabled(page.state.Busy).
+				OnChange(func() { page.list = ui.ListState{} }),
+		)
 		if (page.category == 0 || page.category == int(shop.WorldMap)+1) &&
 			slices.ContainsFunc(
 				page.all,

@@ -200,10 +200,11 @@ func (p *Page) viewRoutes(c *ui.Context) {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,
-				ui.TextInput(c.Key("search-routes"), &r.query).
+				ui.SearchField(c.Key("search-routes"), &r.query).
 					Label(locales.WorldmapSearch()).
 					Placeholder(locales.WorldmapSearch()).
-					Disabled(p.state.Busy),
+					Disabled(p.state.Busy).
+					OnChange(func() { r.list = ui.ListState{} }),
 			)
 			if r.nodeFilter >= 0 {
 				ui.Text(c, p.nodeCaption(r.nodeFilter))

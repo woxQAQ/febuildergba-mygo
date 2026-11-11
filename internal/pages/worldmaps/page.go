@@ -199,7 +199,7 @@ func (p *Page) viewNodes(c *ui.Context) {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,
-				ui.TextInput(c.Key("search"), &p.query).
+				ui.SearchField(c.Key("search"), &p.query).
 					Label(locales.WorldmapSearch()).
 					Placeholder(locales.WorldmapSearch()).
 					Disabled(p.state.Busy).
@@ -246,6 +246,7 @@ func (p *Page) draft(id int) *nodeState {
 
 func (p *Page) detail(c *ui.Context) {
 	if p.selected < 0 || p.selected >= len(p.rows) {
+		p.nodeCanvas.placing = false
 		return
 	}
 	node := p.rows[p.selected]
