@@ -21,6 +21,7 @@ type portraitChoice struct {
 	record   int
 	source   records.PortraitSelection
 	entries  []portrait.Entry
+	rows     []portrait.Entry
 	query    string
 	selected int
 	list     ui.ListState
@@ -187,6 +188,7 @@ func (a *form) beginPortraitChoice(
 		}
 		choice.entries = append(choice.entries, entry)
 	}
+	choice.rows = choice.entries
 	if choice.selected >= 0 {
 		choice.list.ScrollTo(choice.selected, ui.Center)
 	}
@@ -227,18 +229,16 @@ func (a *form) choosePortrait(c *ui.Context) {
 						}
 						components.TextDraft(
 							a.state,
-							ui.TextInput(c.Key("portrait-search"), &choice.query).
+							ui.SearchField(c.Key("portrait-search"), &choice.query).
 								Bind(&choice.search).
 								Label(locales.PortraitSearch()).
 								Placeholder(locales.PortraitSearch()).
 								Disabled(a.state.Busy).
-								OnChange(func() { choice.selected = -1; choice.list = ui.ListState{} }).
+								OnChange(func() { choice.list = ui.ListState{} }).
 								OnSubmit(func() { a.commitPortraitChoice(choice) }),
 						)
-						rows := choice.rows()
-						if len(rows) == 1 && choice.query != "" {
-							choice.selected = 0
-						}
+						choice.refresh()
+						rows := choice.rows
 						choice.list.Selected = &choice.selected
 						choice.list.Key = func(index int) any { return rows[index].ID }
 						choice.list.Label = func(index int) string {
@@ -332,18 +332,28 @@ func portraitChoiceName(entry portrait.Entry) string {
 	return locales.PortraitFace()
 }
 
-func (choice *portraitChoice) rows() []portrait.Entry {
+func (choice *portraitChoice) refresh() {
+	selected := -1
+	if choice.selected >= 0 && choice.selected < len(choice.rows) {
+		selected = choice.rows[choice.selected].ID
+	}
 	query := strings.ToLower(strings.TrimSpace(choice.query))
 	id, idErr := strconv.ParseUint(strings.TrimPrefix(query, "0x"), 16, 16)
-	var rows []portrait.Entry
+	choice.rows = nil
+	choice.selected = -1
 	for _, entry := range choice.entries {
 		if query == "" ||
 			strings.Contains(strings.ToLower(entry.Name), query) ||
 			idErr == nil && entry.ID == int(id) {
-			rows = append(rows, entry)
+			if entry.ID == selected {
+				choice.selected = len(choice.rows)
+			}
+			choice.rows = append(choice.rows, entry)
 		}
 	}
-	return rows
+	if choice.selected < 0 && len(choice.rows) == 1 && query != "" {
+		choice.selected = 0
+	}
 }
 
 func (choice *portraitChoice) preview(a *form, id int) *portraitChoicePreview {
@@ -378,11 +388,10 @@ func (choice *portraitChoice) canApply(a *form) bool {
 	if !choice.open || !choice.source.Current(a.state.Session.Records) {
 		return false
 	}
-	rows := choice.rows()
-	if choice.selected < 0 || choice.selected >= len(rows) {
+	if choice.selected < 0 || choice.selected >= len(choice.rows) {
 		return false
 	}
-	preview := choice.preview(a, rows[choice.selected].ID)
+	preview := choice.preview(a, choice.rows[choice.selected].ID)
 	return preview.main != nil && preview.err == nil
 }
 
@@ -390,7 +399,7 @@ func (a *form) commitPortraitChoice(choice *portraitChoice) {
 	if a.portraitChoice != choice || a.state.Busy || !choice.canApply(a) {
 		return
 	}
-	candidate := choice.rows()[choice.selected]
+	candidate := choice.rows[choice.selected]
 	if err := a.setProfilePortrait(
 		choice.kind,
 		choice.record,

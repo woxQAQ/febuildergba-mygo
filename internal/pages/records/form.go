@@ -21,6 +21,7 @@ type form struct {
 	portraitChoice  *portraitChoice
 	textChoice      *itemTextChoice
 	itemChoices     map[fieldKey]*itemFieldChoice
+	itemIcon        ui.Handle
 	chapter         chapters.Page
 	profiles        map[fieldKey]*profileState
 	largePreview    bool
@@ -72,6 +73,7 @@ func (a *form) Reset() {
 	a.ClearDrafts()
 	a.profiles = nil
 	a.preview = assetPreview{}
+	a.itemIcon = ui.Handle{}
 	a.thumbnails = components.Thumbnails{}
 	a.chapter.Reset()
 }

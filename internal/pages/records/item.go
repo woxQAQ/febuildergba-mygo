@@ -47,6 +47,7 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 						Children(func() {
 							if preview != nil {
 								ui.ButtonBase(c.Key("icon-link")).
+									Bind(&a.itemIcon).
 									Size(36, 36).
 									Padding(2).
 									FocusRing(true).

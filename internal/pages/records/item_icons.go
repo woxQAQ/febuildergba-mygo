@@ -26,6 +26,8 @@ type itemIconState struct {
 	query       string
 	selected    int
 	list        ui.ListState
+	visible     []int
+	search      ui.Handle
 	source      itemicon.Table
 	previews    map[int]*itemIconPreview
 	uses        map[int][]records.Row
@@ -122,6 +124,24 @@ func (state *itemIconState) rows() []int {
 	return rows
 }
 
+func (state *itemIconState) refresh() {
+	selected := -1
+	if state.selected >= 0 && state.selected < len(state.visible) {
+		selected = state.visible[state.selected]
+	}
+	state.visible = state.rows()
+	state.selected = -1
+	for index, id := range state.visible {
+		if id == selected {
+			state.selected = index
+			break
+		}
+	}
+	if state.selected < 0 && len(state.visible) > 0 {
+		state.selected = 0
+	}
+}
+
 func (state *itemIconState) preview(a *Page, id int) *itemIconPreview {
 	if preview := state.previews[id]; preview != nil {
 		return preview
@@ -159,20 +179,20 @@ func (a *Page) iconRecords(c *ui.Context) {
 	ui.Column(c.Key("icon-records")).Fill().Gap(8).Padding(12).Children(func() {
 		components.TextDraft(
 			a.state,
-			ui.TextInput(c.Key("search"), &state.query).
+			ui.SearchField(c.Key("search"), &state.query).
+				Bind(&state.search).
 				Label(locales.ItemIconSearch()).
 				Placeholder(locales.ItemIconSearch()).
-				OnChange(func() { state.selected = 0; state.list = ui.ListState{} }),
+				Disabled(a.state.Busy).
+				OnChange(func() { state.list = ui.ListState{} }),
 		)
 		if state.source.Err != nil {
 			ui.Text(c, components.ErrorText(state.source.Err)).
 				TextColor(c.Theme().Danger)
 			return
 		}
-		rows := state.rows()
-		if state.selected < 0 || state.selected >= len(rows) {
-			state.selected = 0
-		}
+		state.refresh()
+		rows := state.visible
 		state.list.Selected = &state.selected
 		state.list.Key = func(index int) any { return rows[index] }
 		columns := []ui.TableColumn{
@@ -204,7 +224,7 @@ func (a *Page) iconRecords(c *ui.Context) {
 
 func (a *Page) iconDetails(c *ui.Context) {
 	state := a.iconSource()
-	rows := state.rows()
+	rows := state.visible
 	width, _ := c.Size()
 	wide := width-a.panes[a.tab].sidebar.Width()-32 >= 680
 	ui.Column(c.Key("icon-details")).
@@ -311,6 +331,9 @@ func (a *Page) iconTargetActions(
 		ui.Button(c, locales.ItemIconUseFor(target.name)).
 			Disabled(a.state.Busy || preview.err != nil || !target.current(a.state)).
 			OnClick(func() {
+				if a.state.Busy {
+					return
+				}
 				if !target.current(a.state) {
 					a.state.SetErr(rom.ErrStale)
 					return
@@ -327,9 +350,13 @@ func (a *Page) iconTargetActions(
 					return
 				}
 				a.Open(records.Items, target.item)
+				a.form.itemIcon.Focus()
 			})
 		ui.Button(c, locales.ItemIconReturn()).
-			OnClick(func() { a.Open(records.Items, target.item) })
+			OnClick(func() {
+				a.Open(records.Items, target.item)
+				a.form.itemIcon.Focus()
+			})
 	})
 	if !target.current(a.state) {
 		ui.Text(c, components.ErrorText(rom.ErrStale)).
@@ -391,7 +418,7 @@ func (a *Page) iconAssetActions() components.AssetActions {
 			state.generation++
 			generation := state.generation
 			a.assets.Import(func(content []byte, err error) {
-				rows := state.rows()
+				rows := state.visible
 				if a.state.Session != session || a.itemMode != itemIconTable ||
 					!state.assetBound ||
 					state.generation != generation ||
@@ -432,8 +459,11 @@ func (a *Page) openItemIcon(icon, item int) {
 	a.itemMode = itemIconTable
 	a.form.textChoice = nil
 	a.icons.query = ""
+	a.iconSource()
+	a.icons.visible = a.icons.rows()
 	a.icons.selected = icon
 	a.icons.list.ScrollTo(icon, ui.Center)
+	a.icons.search.Focus()
 	a.icons.target = &itemIconTarget{
 		session:  a.state.Session,
 		revision: a.state.Session.Document.State().Revision,
