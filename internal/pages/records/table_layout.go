@@ -266,6 +266,7 @@ func (a *Page) applyTableLayout(c *ui.Context) {
 func (a *Page) tableLayoutChanged() {
 	pane := &a.panes[a.tab]
 	pane.layout.move = nil
+	pane.visible = nil
 	pane.selected = 0
 	pane.chosen.Clear()
 	pane.initialized = false

@@ -92,15 +92,17 @@ func (p *Page) refresh() {
 			p.rows = append(p.rows, entry)
 		}
 	}
-	p.selected = 0
-	if p.query == p.lastQuery {
-		for i, entry := range p.rows {
-			if entry.ID == selectedID {
-				p.selected = i
-				break
-			}
+	p.selected = -1
+	for i, entry := range p.rows {
+		if entry.ID == selectedID {
+			p.selected = i
+			break
 		}
-	} else {
+	}
+	if p.selected < 0 && len(p.rows) > 0 {
+		p.selected = 0
+	}
+	if p.query != p.lastQuery {
 		p.list = ui.ListState{}
 	}
 	p.lastQuery = p.query
@@ -143,7 +145,7 @@ func (p *Page) View(c *ui.Context) {
 
 func (p *Page) navigation(c *ui.Context) {
 	ui.Column(c.Key("text-list")).Fill().Gap(8).Padding(12).Children(func() {
-		ui.SearchField(c, &p.query).
+		ui.SearchField(c.Key("search"), &p.query).
 			Placeholder(locales.SearchText()).
 			Label(locales.SearchText()).
 			Disabled(p.state.Busy).

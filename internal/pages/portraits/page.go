@@ -100,7 +100,10 @@ func (page *Page) refresh() {
 			page.rows = append(page.rows, entry)
 		}
 	}
-	page.selected = 0
+	page.selected = -1
+	if len(page.rows) > 0 {
+		page.selected = 0
+	}
 	if selectedID < 0 {
 		for index, entry := range page.rows {
 			if !entry.Empty {
@@ -154,11 +157,11 @@ func (page *Page) navigation(c *ui.Context) {
 	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 		components.TextDraft(
 			page.state,
-			ui.SearchField(c, &page.query).
+			ui.SearchField(c.Key("search"), &page.query).
 				Placeholder(locales.PortraitSearch()).
 				Label(locales.PortraitSearch()).
 				Disabled(page.state.Busy).
-				OnChange(func() { page.selected = -1; page.list = ui.ListState{} }),
+				OnChange(func() { page.list = ui.ListState{} }),
 		)
 		if page.err != nil {
 			ui.Text(c, components.ErrorText(page.err)).

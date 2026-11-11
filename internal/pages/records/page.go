@@ -19,6 +19,7 @@ type pane struct {
 	query       string
 	sidebar     components.Sidebar
 	selected    int
+	visible     []records.Row
 	initialized bool
 	list        ui.ListState
 	chosen      ui.Selection[int]
@@ -156,7 +157,7 @@ func (a *Page) details(c *ui.Context) {
 		ui.Text(c, components.ErrorText(table.Err)).Padding(24)
 		return
 	}
-	rows := a.rows()
+	rows := a.panes[a.tab].visible
 	ids := a.panes[a.tab].selectedIDs(rows)
 	if len(ids) > 1 {
 		a.form.textChoice = nil
@@ -198,17 +199,31 @@ func (a *Page) rows() []records.Row {
 func (a *Page) records(c *ui.Context) {
 	pane := &a.panes[a.tab]
 	ui.Column(c.Key(a.tab)).Fill().Gap(8).Padding(12).Children(func() {
-		if ui.SearchField(c.Key("search"), &pane.query).
-			Placeholder(locales.Search()).
-			Label(locales.Search()).
-			Changed() {
-			pane.selected = 0
+		if components.TextDraft(
+			a.state,
+			ui.SearchField(c.Key("search"), &pane.query).
+				Placeholder(locales.Search()).
+				Label(locales.Search()).
+				Disabled(a.state.Busy),
+		).Changed() {
 			pane.chosen.Clear()
 			pane.initialized = false
 			pane.list = ui.ListState{}
 		}
+		selectedID := -1
+		if pane.selected >= 0 && pane.selected < len(pane.visible) {
+			selectedID = pane.visible[pane.selected].ID
+		}
 		rows := a.rows()
-		if pane.selected >= len(rows) {
+		pane.visible = rows
+		pane.selected = -1
+		for index, row := range rows {
+			if row.ID == selectedID {
+				pane.selected = index
+				break
+			}
+		}
+		if pane.selected < 0 && len(rows) > 0 {
 			pane.selected = 0
 		}
 		if !pane.initialized && len(rows) > 0 {
@@ -314,6 +329,7 @@ func (a *Page) Open(kind records.Kind, id int) {
 				a.tab = i
 				a.selectKind(kind)
 				a.panes[i].query = ""
+				a.panes[i].visible = table.Rows
 				a.panes[i].selected = index
 				a.panes[i].chosen.Clear()
 				a.panes[i].chosen.Add(id)
