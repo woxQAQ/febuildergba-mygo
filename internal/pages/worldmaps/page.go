@@ -30,6 +30,8 @@ type nodeState struct {
 	inputs     map[worldmap.Field]*valueInput
 	name       components.TextReferenceState
 	eventsOpen bool
+	review     components.DraftReview
+	focus      ui.Handle
 }
 
 func (s *nodeState) invalid() bool {
@@ -251,7 +253,13 @@ func (p *Page) detail(c *ui.Context) {
 	}
 	node := p.rows[p.selected]
 	entry := p.draft(node.ID)
-	reload := func() { delete(p.drafts, node.ID) }
+	reload := func() {
+		if p.state.Busy || p.drafts[node.ID] != entry {
+			return
+		}
+		delete(p.drafts, node.ID)
+		p.draft(node.ID).focus.Focus()
+	}
 	ui.Scroll(c.Key("node-detail")).
 		Fill().
 		MinWidth(0).
@@ -270,6 +278,7 @@ func (p *Page) detail(c *ui.Context) {
 					ui.Text(c, components.ErrorText(entry.err)).
 						TextColor(c.Theme().Danger)
 					ui.Button(c, locales.QuoteReload()).
+						Bind(&entry.focus).
 						Disabled(p.state.Busy).
 						OnClick(reload)
 					return
@@ -277,20 +286,45 @@ func (p *Page) detail(c *ui.Context) {
 				e := p.state.Session.WorldMap
 				stale := !entry.draft.Current(e)
 				disabled := p.state.Busy || stale
-				if stale {
-					entry.plan = nil
+				if stale && entry.plan == nil {
 					ui.Text(c, locales.WorldmapStale()).
 						TextColor(c.Theme().Danger)
 				}
 				if entry.draft.Modified() || entry.invalid() || stale {
-					ui.Row(c).Wrap().Gap(8).Children(func() {
-						ui.Button(c.Key("preview"), locales.WorldmapPreview()).
-							Disabled(disabled || entry.invalid() || !entry.draft.Modified()).
-							OnClick(func() { entry.plan, entry.err = e.Plan(entry.draft); p.state.Report("editor.operation", entry.err) })
-						ui.Button(c, locales.DeployReload()).
-							Disabled(p.state.Busy).
-							OnClick(reload)
-					})
+					entry.review.Render(
+						c,
+						p.state,
+						components.DraftReviewActions{
+							PreviewLabel: locales.WorldmapPreview(),
+							Reviewed:     entry.plan != nil,
+							Stale:        stale,
+							CanPreview: !entry.invalid() &&
+								entry.draft.Modified(),
+							Preview: func() bool {
+								if p.drafts[node.ID] != entry ||
+									!entry.draft.Current(
+										p.state.Session.WorldMap,
+									) {
+									return false
+								}
+								entry.plan, entry.err = p.state.Session.WorldMap.Plan(
+									entry.draft,
+								)
+								p.state.Report("editor.operation", entry.err)
+								return entry.plan != nil
+							},
+							Edit: func() {
+								if p.drafts[node.ID] == entry &&
+									entry.draft.Current(
+										p.state.Session.WorldMap,
+									) {
+									entry.plan = nil
+									entry.focus.Focus()
+								}
+							},
+							Reload: reload,
+						},
+					)
 				}
 				if entry.invalid() {
 					ui.Text(c, locales.SupportInvalidInput()).
@@ -466,6 +500,9 @@ func (p *Page) fields(
 									TextAlign(ui.End)
 							}
 							control.Grow(1).MinWidth(0)
+							if field == worldmap.X {
+								control.Bind(&entry.focus)
+							}
 							components.TextDraft(
 								p.state,
 								control.Label(label).Tooltip(fieldHelp(field)).
@@ -592,11 +629,15 @@ func (p *Page) preview(c *ui.Context, entry *nodeState, reload func()) {
 			ui.PrimaryButton(c, locales.WorldmapApply()).
 				Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.WorldMap)).
 				OnClick(func() {
+					if p.state.Busy || entry.plan != plan ||
+						!plan.Current(p.state.Session.WorldMap) {
+						return
+					}
 					entry.err = p.state.Edit(
 						func() error { return p.state.Session.WorldMap.Apply(plan) },
 					)
-					entry.plan = nil
 					if entry.err == nil {
+						entry.plan = nil
 						p.state.HistoryEpoch++
 						reload()
 					}

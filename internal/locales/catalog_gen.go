@@ -2274,14 +2274,24 @@ func (msgs Messages) ArenaRules() string {
 	return Catalog.Format(msgs.locale, "arena_rules", nil)
 }
 
-// ArenaEdit says "Continue editing"
+// DraftReviewEdit says "Continue editing"
 // in the language the app shows.
-func ArenaEdit() string { return In(i18n.Locale()).ArenaEdit() }
+func DraftReviewEdit() string { return In(i18n.Locale()).DraftReviewEdit() }
 
-// ArenaEdit says "Continue editing"
+// DraftReviewEdit says "Continue editing"
 // in the language of msgs.
-func (msgs Messages) ArenaEdit() string {
-	return Catalog.Format(msgs.locale, "arena_edit", nil)
+func (msgs Messages) DraftReviewEdit() string {
+	return Catalog.Format(msgs.locale, "draft_review_edit", nil)
+}
+
+// DraftReviewStale says "The ROM or layout changed, so this review is out of date. The original comparison is retained; discard the draft and …"
+// in the language the app shows.
+func DraftReviewStale() string { return In(i18n.Locale()).DraftReviewStale() }
+
+// DraftReviewStale says "The ROM or layout changed, so this review is out of date. The original comparison is retained; discard the draft and …"
+// in the language of msgs.
+func (msgs Messages) DraftReviewStale() string {
+	return Catalog.Format(msgs.locale, "draft_review_stale", nil)
 }
 
 // ArenaPointerSites says "Pointer locations"

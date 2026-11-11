@@ -28,6 +28,8 @@ type (
 		placing    bool
 		road       roadPainter
 		eventsOpen bool
+		review     components.DraftReview
+		focus      ui.Handle
 	}
 )
 
@@ -244,7 +246,13 @@ func (p *Page) routeDetail(c *ui.Context) {
 	current := r.rows[r.selected]
 	entry := p.routeDraft(current.ID)
 	p.activateRoute(entry)
-	reload := func() { delete(r.drafts, current.ID) }
+	reload := func() {
+		if p.state.Busy || r.drafts[current.ID] != entry {
+			return
+		}
+		delete(r.drafts, current.ID)
+		p.routeDraft(current.ID).focus.Focus()
+	}
 	ui.Scroll(c.Key(entry)).
 		Fill().
 		MinWidth(0).
@@ -258,6 +266,7 @@ func (p *Page) routeDetail(c *ui.Context) {
 				ui.Text(c, components.ErrorText(entry.err)).
 					TextColor(c.Theme().Danger)
 				ui.Button(c, locales.DeployReload()).
+					Bind(&entry.focus).
 					Disabled(p.state.Busy).
 					OnClick(reload)
 				return
@@ -265,23 +274,36 @@ func (p *Page) routeDetail(c *ui.Context) {
 			e := p.state.Session.WorldMap
 			stale := !entry.draft.Current(e)
 			disabled := p.state.Busy || stale
-			if stale {
-				entry.plan = nil
+			if stale && entry.plan == nil {
 				ui.Text(c, locales.WorldmapStale()).TextColor(c.Theme().Danger)
 			}
 			ui.Text(c, locales.WorldmapRouteScope()).
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().TextMuted)
-			ui.Row(c.Key("route-actions")).Wrap().Gap(8).Children(func() {
-				ui.Button(c.Key("preview-route"), locales.WorldmapPreviewRoute()).
-					Disabled(disabled || entry.invalid() || !entry.draft.Modified()).
-					OnClick(func() {
-						entry.plan, entry.err = e.PlanRoute(entry.draft)
-						p.state.Report("editor.operation", entry.err)
-					})
-				ui.Button(c, locales.DeployReload()).
-					Disabled(p.state.Busy).
-					OnClick(reload)
+			entry.review.Render(c, p.state, components.DraftReviewActions{
+				PreviewLabel: locales.WorldmapPreviewRoute(),
+				Reviewed:     entry.plan != nil,
+				Stale:        stale,
+				CanPreview:   !entry.invalid() && entry.draft.Modified(),
+				Preview: func() bool {
+					if r.drafts[current.ID] != entry ||
+						!entry.draft.Current(p.state.Session.WorldMap) {
+						return false
+					}
+					entry.plan, entry.err = p.state.Session.WorldMap.PlanRoute(
+						entry.draft,
+					)
+					p.state.Report("editor.operation", entry.err)
+					return entry.plan != nil
+				},
+				Edit: func() {
+					if r.drafts[current.ID] == entry &&
+						entry.draft.Current(p.state.Session.WorldMap) {
+						entry.plan = nil
+						entry.focus.Focus()
+					}
+				},
+				Reload: reload,
 			})
 			if entry.err != nil {
 				ui.Text(c, components.ErrorText(entry.err)).
@@ -347,6 +369,9 @@ func (p *Page) routeEndpoints(c *ui.Context, s *routeState, disabled bool) {
 										s.err = s.draft.SetNode(i, int(id))
 									}
 								})
+							if i == 0 {
+								control.Bind(&s.focus)
+							}
 							components.TextDraft(p.state, control)
 							if s.nodes[i].invalid {
 								control.Error(
@@ -589,11 +614,15 @@ func (p *Page) routePreview(c *ui.Context, s *routeState, reload func()) {
 			ui.PrimaryButton(c.Key("apply-route"), locales.WorldmapApplyRoute()).
 				Disabled(p.state.Busy || s.invalid() || !plan.Current(p.state.Session.WorldMap)).
 				OnClick(func() {
+					if p.state.Busy || s.plan != plan ||
+						!plan.Current(p.state.Session.WorldMap) {
+						return
+					}
 					s.err = p.state.Edit(
 						func() error { return p.state.Session.WorldMap.ApplyRoute(plan) },
 					)
-					s.plan = nil
 					if s.err == nil {
+						s.plan = nil
 						p.state.HistoryEpoch++
 						reload()
 					}

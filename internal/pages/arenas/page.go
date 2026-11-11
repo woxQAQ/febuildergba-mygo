@@ -27,14 +27,15 @@ type (
 		invalid bool
 	}
 	draftState struct {
-		draft         *arena.Draft
-		plan          *arena.Plan
-		err           error
-		inputs        map[rowKey]*valueInput
-		selected      map[arena.Kind]*int
-		lists         map[arena.Kind]*ui.ListState
-		previewAction ui.Handle
-		editAction    ui.Handle
+		draft       *arena.Draft
+		plan        *arena.Plan
+		err         error
+		inputs      map[rowKey]*valueInput
+		selected    map[arena.Kind]*int
+		lists       map[arena.Kind]*ui.ListState
+		review      components.DraftReview
+		reviewNames map[arena.Kind]map[uint16]string
+		focus       ui.Handle
 	}
 )
 
@@ -144,55 +145,62 @@ func (p *Page) View(c *ui.Context) {
 			ui.Tabs(c, &p.group, labels...).Tooltip(help).Disabled(p.state.Busy)
 		})
 		entry := p.draft(group)
-		reload := func() { delete(p.entries, group) }
+		reload := func() {
+			if p.state.Busy || p.entries[group] != entry {
+				return
+			}
+			delete(p.entries, group)
+			fresh := p.draft(group)
+			for kind, selected := range entry.selected {
+				fresh.selected[kind] = new(*selected)
+			}
+			fresh.focus.Focus()
+		}
 		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
 			if entry.draft == nil {
 				ui.Text(c, components.ErrorText(entry.err)).
 					TextColor(c.Theme().Danger)
 				ui.Button(c, locales.QuoteReload()).
+					Bind(&entry.focus).
 					Disabled(p.state.Busy).
 					OnClick(reload)
 				return
 			}
 			e := p.state.Session.Arena
 			stale := !entry.draft.Current(e)
-			if stale {
-				entry.plan = nil
+			if stale && entry.plan == nil {
 				ui.Text(c, locales.SupportStale()).TextColor(c.Theme().Danger)
 			}
 			if entry.draft.Modified() || entry.invalid() || stale {
-				ui.Row(c.Key("actions")).
-					Wrap().
-					Gap(8).
-					AlignItems(ui.Center).
-					Children(func() {
-						if entry.plan == nil {
-							ui.Button(c.Key("preview"), locales.ArenaPreview()).
-								Bind(&entry.previewAction).
-								Disabled(p.state.Busy || stale || entry.invalid() || !entry.draft.Modified()).
-								OnClick(func() {
-									entry.plan, entry.err = e.Plan(entry.draft)
-									p.state.Report(
-										"editor.operation",
-										entry.err,
-									)
-									if entry.plan != nil {
-										entry.editAction.Focus(c)
-									}
-								})
-						} else {
-							ui.Button(c.Key("edit"), locales.ArenaEdit()).
-								Bind(&entry.editAction).
-								Disabled(p.state.Busy).
-								OnClick(func() {
-									entry.plan = nil
-									entry.previewAction.Focus(c)
-								})
+				entry.review.Render(c, p.state, components.DraftReviewActions{
+					PreviewLabel: locales.ArenaPreview(),
+					Reviewed:     entry.plan != nil,
+					Stale:        stale,
+					CanPreview:   !entry.invalid() && entry.draft.Modified(),
+					Preview: func() bool {
+						if p.entries[group] != entry ||
+							!entry.draft.Current(p.state.Session.Arena) {
+							return false
 						}
-						ui.Button(c, locales.DeployReload()).
-							Disabled(p.state.Busy).
-							OnClick(reload)
-					})
+						entry.plan, entry.err = p.state.Session.Arena.Plan(
+							entry.draft,
+						)
+						p.state.Report("editor.operation", entry.err)
+						if entry.plan == nil {
+							return false
+						}
+						p.captureReviewNames(entry)
+						return true
+					},
+					Edit: func() {
+						if p.entries[group] == entry &&
+							entry.draft.Current(p.state.Session.Arena) {
+							entry.plan, entry.reviewNames = nil, nil
+							entry.focus.Focus()
+						}
+					},
+					Reload: reload,
+				})
 			}
 			if entry.invalid() {
 				ui.Text(c, locales.SupportInvalidInput()).
@@ -247,7 +255,7 @@ func (p *Page) table(
 		if kind == arena.BaseWeapons {
 			indexTitle, indexWidth, indexAlign = locales.WeaponType(), 100, ui.Start
 		}
-		ui.Table(c.Key("rows"), list, []ui.TableColumn{{ID: "id", Title: indexTitle, Width: indexWidth, Align: indexAlign}, {ID: "value", Title: locales.Label(string(recordKind(kind)))}}, len(rows), func(index, column int) {
+		table := ui.Table(c.Key("rows"), list, []ui.TableColumn{{ID: "id", Title: indexTitle, Width: indexWidth, Align: indexAlign}, {ID: "value", Title: locales.Label(string(recordKind(kind)))}}, len(rows), func(index, column int) {
 			row := rows[index]
 			if column == 0 {
 				label := strconv.Itoa(index + 1)
@@ -270,6 +278,9 @@ func (p *Page) table(
 			ui.Text(c, label).SingleLine()
 		}).
 			Height(min(float32(240), float32(len(rows)*28+32)))
+		if kind == entry.draft.Kinds()[0] && !rows[selected].Editable {
+			table.Bind(&entry.focus)
+		}
 	}
 	if kind.ClassList() {
 		p.structure(c, entry, kind, rows, selected, disabled || entry.invalid())
@@ -338,6 +349,9 @@ func (p *Page) field(
 					field.invalid = entry.err != nil
 				}),
 		)
+		if kind == entry.draft.Kinds()[0] {
+			control.Bind(&entry.focus)
+		}
 		if field.invalid {
 			control.Error(locales.ArenaValueHelp())
 		}
@@ -420,7 +434,21 @@ func (p *Page) structure(
 	})
 }
 
+func (p *Page) captureReviewNames(entry *draftState) {
+	entry.reviewNames = make(map[arena.Kind]map[uint16]string)
+	for _, change := range entry.plan.Changes() {
+		names := make(map[uint16]string)
+		for _, values := range [][]uint16{change.BeforeValues, change.AfterValues} {
+			for _, value := range values {
+				names[value] = p.name(change.Kind, value)
+			}
+		}
+		entry.reviewNames[change.Kind] = names
+	}
+}
+
 func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
+	plan := entry.plan
 	ui.Column(c.Key("preview")).
 		Gap(12).
 		Children(func() {
@@ -429,7 +457,7 @@ func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
 				help = locales.ArenaWeaponApplyHelp()
 			}
 			ui.Text(c, help)
-			for _, change := range entry.plan.Changes() {
+			for _, change := range plan.Changes() {
 				ui.Column(c.Key(change.Kind)).Gap(4).Children(func() {
 					ui.Text(c, caption(change.Kind)).Bold()
 					var changed []int
@@ -459,7 +487,7 @@ func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
 						}
 						value := "—"
 						if row < len(values) {
-							value = p.name(change.Kind, values[row])
+							value = entry.reviewNames[change.Kind][values[row]]
 						}
 						ui.Text(c, value).
 							SingleLine().
@@ -477,10 +505,14 @@ func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
 			}
 			ui.PrimaryButton(c, locales.ArenaApply()).
 				AlignSelf(ui.Start).
-				Disabled(p.state.Busy || entry.invalid() || !entry.plan.Current(p.state.Session.Arena)).
+				Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.Arena)).
 				OnClick(func() {
+					if p.state.Busy || entry.plan != plan ||
+						!plan.Current(p.state.Session.Arena) {
+						return
+					}
 					entry.err = p.state.Edit(
-						func() error { return p.state.Session.Arena.Apply(entry.plan) },
+						func() error { return p.state.Session.Arena.Apply(plan) },
 					)
 					if entry.err == nil {
 						reload()
