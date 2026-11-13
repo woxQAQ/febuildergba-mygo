@@ -23,16 +23,14 @@ func (g Format) plan(
 	if err != nil {
 		return romwrite.WritePlan{}, err
 	}
-	return g.planReplacements(data, []replacement{
-		{
-			id:         id,
-			role:       role,
-			entry:      entry,
-			encoded:    encoded,
-			expected:   expected,
-			references: references,
-		},
-	})
+	return g.planReplacements(data, []replacement{{
+		id:         id,
+		role:       role,
+		entry:      entry,
+		encoded:    encoded,
+		expected:   expected,
+		references: references,
+	}})
 }
 
 type replacement struct {

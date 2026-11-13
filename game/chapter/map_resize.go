@@ -87,22 +87,6 @@ func (r *mapImpactReport) add(item maps.Impact) {
 	r.items = append(r.items, item)
 }
 
-func (r *mapImpactReport) point(
-	kind maps.ImpactKind,
-	chapter, reference, address, index, step int,
-	point image.Point,
-) {
-	r.add(maps.Impact{
-		Kind:      kind,
-		Chapter:   chapter,
-		Reference: reference,
-		Address:   address,
-		Index:     index,
-		Step:      step,
-		Bounds:    image.Rectangle{Min: point, Max: point.Add(image.Pt(1, 1))},
-	})
-}
-
 func (s *Editor) mapResizeImpacts(
 	format Config,
 	request maps.Resize,
@@ -234,39 +218,43 @@ func (r *mapImpactReport) deploymentGroups(
 				return
 			}
 			address := group.Address + index*group.Stride
-			r.point(
-				maps.UnitStart,
-				chapter,
-				group.Pointer,
-				address,
-				index,
-				-1,
-				unit.Start,
-			)
+			r.add(maps.Impact{
+				Kind:      maps.UnitStart,
+				Chapter:   chapter,
+				Reference: group.Pointer,
+				Address:   address,
+				Index:     index,
+				Bounds: image.Rectangle{
+					Min: unit.Start, Max: unit.Start.Add(image.Pt(1, 1)),
+				},
+			})
 			if group.Stride != 20 {
-				r.point(
-					maps.UnitEnd,
-					chapter,
-					group.Pointer,
-					address,
-					index,
-					-1,
-					unit.End,
-				)
+				r.add(maps.Impact{
+					Kind:      maps.UnitEnd,
+					Chapter:   chapter,
+					Reference: group.Pointer,
+					Address:   address,
+					Index:     index,
+					Bounds: image.Rectangle{
+						Min: unit.End, Max: unit.End.Add(image.Pt(1, 1)),
+					},
+				})
 				continue
 			}
 			origin, nodes := group.Movement(index)
 			for step, node := range nodes {
 				at := origin + step*8
-				r.point(
-					maps.MovementNode,
-					chapter,
-					group.Pointer,
-					at,
-					index,
-					step,
-					node.Position,
-				)
+				r.add(maps.Impact{
+					Kind:      maps.MovementNode,
+					Chapter:   chapter,
+					Reference: group.Pointer,
+					Address:   at,
+					Index:     index,
+					Step:      step,
+					Bounds: image.Rectangle{
+						Min: node.Position, Max: node.Position.Add(image.Pt(1, 1)),
+					},
+				})
 			}
 		}
 	}
@@ -383,15 +371,18 @@ func (s *Editor) mapScriptPrefix(
 				report.warn(entry.Chapter, trace.Address, kind, coordinate.Err)
 				continue
 			}
-			report.point(
-				kind,
-				entry.Chapter,
-				entry.Pointer,
-				trace.Address,
-				trace.Instruction,
-				coordinate.Step,
-				coordinate.Position,
-			)
+			report.add(maps.Impact{
+				Kind:      kind,
+				Chapter:   entry.Chapter,
+				Reference: entry.Pointer,
+				Address:   trace.Address,
+				Index:     trace.Instruction,
+				Step:      coordinate.Step,
+				Bounds: image.Rectangle{
+					Min: coordinate.Position,
+					Max: coordinate.Position.Add(image.Pt(1, 1)),
+				},
+			})
 		}
 	}
 }

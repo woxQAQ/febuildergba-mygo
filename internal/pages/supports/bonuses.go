@@ -12,11 +12,21 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
+type bonusInput struct {
+	text    string
+	invalid bool
+	focus   ui.Handle
+}
+
 type bonusState struct {
-	draft  *support.BonusDraft
-	plan   *support.BonusPlan
-	err    error
-	inputs map[string]*valueInput
+	draft        *support.BonusDraft
+	plan         *support.BonusPlan
+	err          error
+	inputs       map[string]*bonusInput
+	review       components.DraftReview
+	retry        ui.Handle
+	focusKey     string
+	restoreFocus bool
 }
 
 func (s *bonusState) invalid() bool {
@@ -56,7 +66,7 @@ func bonusLabels() [6]string {
 	}
 }
 
-func (p *Page) bonusView(c *ui.Context) {
+func (p *Page) bonusDraft() *bonusState {
 	e := p.state.Session.Supports
 	entry := p.bonuses
 	if entry != nil && entry.draft != nil && !entry.draft.Current(e) &&
@@ -65,23 +75,58 @@ func (p *Page) bonusView(c *ui.Context) {
 		entry = nil
 	}
 	if entry == nil {
-		entry = &bonusState{inputs: make(map[string]*valueInput)}
+		entry = &bonusState{inputs: make(map[string]*bonusInput)}
 		entry.draft, entry.err = e.NewBonusDraft()
 		p.bonuses = entry
 	}
-	reload := func() { p.bonuses = nil }
+	return entry
+}
+
+func (p *Page) focusBonusEditor(c *ui.Context, entry *bonusState) {
+	if field := entry.inputs[entry.focusKey]; field != nil &&
+		c.Resolve(field.focus).Valid() {
+		field.focus.Focus(c)
+		return
+	}
+	if entry.draft != nil {
+		if rows := entry.draft.Rows(); len(rows) > 0 {
+			key := fmt.Sprintf("%d/%d", rows[0].Index, support.AttackBonus)
+			if field := entry.inputs[key]; field != nil &&
+				c.Resolve(field.focus).Valid() {
+				field.focus.Focus(c)
+				return
+			}
+		}
+	}
+	if c.Resolve(entry.retry).Valid() {
+		entry.retry.Focus(c)
+		return
+	}
+	p.sections.Focus(c)
+}
+
+func (p *Page) bonusView(c *ui.Context) {
+	entry := p.bonusDraft()
+	reload := func() {
+		if p.state.Busy || p.bonuses != entry {
+			return
+		}
+		p.bonuses = nil
+		fresh := p.bonusDraft()
+		fresh.focusKey, fresh.restoreFocus = entry.focusKey, true
+	}
 	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
 		if entry.draft == nil {
 			ui.Text(c, components.ErrorText(entry.err)).
 				TextColor(c.Theme().Danger)
 			ui.Button(c, locales.QuoteReload()).
+				Bind(&entry.retry).
 				Disabled(p.state.Busy).
 				OnClick(reload)
 			return
 		}
-		stale := !entry.draft.Current(e)
-		if stale {
-			entry.plan = nil
+		stale := !entry.draft.Current(p.state.Session.Supports)
+		if stale && entry.plan == nil {
 			ui.Text(c, locales.SupportStale()).TextColor(c.Theme().Danger)
 		}
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
@@ -89,22 +134,36 @@ func (p *Page) bonusView(c *ui.Context) {
 				Tooltip(locales.SupportBonusScope())
 		})
 		if entry.draft.Modified() || entry.invalid() || stale {
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				ui.Button(c, locales.SupportPreview()).
-					Disabled(p.state.Busy || stale || entry.invalid() || !entry.draft.Modified()).
-					OnClick(func() {
-						entry.plan, entry.err = e.PlanBonuses(entry.draft)
-						p.state.Report("editor.operation", entry.err)
-					})
-				ui.Button(c, locales.DeployReload()).
-					Disabled(p.state.Busy).
-					OnClick(reload)
-				if entry.invalid() {
-					ui.Text(c, locales.SupportBonusRange()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
-				}
+			entry.review.Render(c, p.state, components.DraftReviewActions{
+				PreviewLabel: locales.SupportPreview(),
+				Reviewed:     entry.plan != nil,
+				Stale:        stale,
+				CanPreview:   !entry.invalid() && entry.draft.Modified(),
+				Preview: func() bool {
+					if p.bonuses != entry ||
+						!entry.draft.Current(p.state.Session.Supports) {
+						return false
+					}
+					entry.plan, entry.err = p.state.Session.Supports.PlanBonuses(
+						entry.draft,
+					)
+					p.state.Report("editor.operation", entry.err)
+					return entry.plan != nil
+				},
+				Edit: func() {
+					if p.bonuses == entry &&
+						entry.draft.Current(p.state.Session.Supports) {
+						entry.plan = nil
+						p.focusBonusEditor(c, entry)
+					}
+				},
+				Reload: reload,
 			})
+			if entry.invalid() {
+				ui.Text(c, locales.SupportBonusRange()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().Danger)
+			}
 		}
 		if entry.err != nil {
 			ui.Text(c, components.ErrorText(entry.err)).
@@ -161,6 +220,10 @@ func (p *Page) bonusView(c *ui.Context) {
 					})
 			})
 	})
+	if entry.restoreFocus {
+		p.focusBonusEditor(c, entry)
+		entry.restoreFocus = false
+	}
 }
 
 func (p *Page) bonusField(
@@ -175,7 +238,7 @@ func (p *Page) bonusField(
 	key := fmt.Sprintf("%d/%d", row.Index, kind)
 	field := entry.inputs[key]
 	if field == nil {
-		field = &valueInput{text: strconv.Itoa(int(value))}
+		field = &bonusInput{text: strconv.Itoa(int(value))}
 		entry.inputs[key] = field
 	}
 	help := locales.SupportBonusScope()
@@ -185,9 +248,11 @@ func (p *Page) bonusField(
 	control := components.TextDraft(
 		p.state,
 		ui.TextInput(c.Key(key), &field.text).
+			Bind(&field.focus).
 			Height(26).
 			Padding(3, 6).FontFeatures("tnum").TextAlign(ui.End).
-			Label(caption+" / "+bonusLabels()[kind]).Tooltip(help).
+			Label(fmt.Sprintf("%s / %s / #%d", caption, bonusLabels()[kind], row.Index+1)).
+			Tooltip(help).
 			Disabled(p.state.Busy || stale).OnChange(func() {
 			entry.plan = nil
 			parsed, err := input.ParseInteger(field.text)
@@ -197,12 +262,16 @@ func (p *Page) bonusField(
 			}
 		}),
 	)
+	if control.Focused() {
+		entry.focusKey = key
+	}
 	if field.invalid {
 		control.Error(locales.SupportBonusRange())
 	}
 }
 
 func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
+	plan := entry.plan
 	ui.Column(c.Key("bonus-preview")).
 		Gap(8).
 		Padding(8, 0).
@@ -211,11 +280,11 @@ func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
 		Children(func() {
 			ui.Text(c, locales.SupportBonusApplyHelp()).
 				FontSize(components.FontCaption)
-			if entry.plan.UsesError() != nil {
-				ui.Text(c, locales.SupportBonusUsersIncomplete()+" "+components.ErrorText(entry.plan.UsesError())).
+			if plan.UsesError() != nil {
+				ui.Text(c, locales.SupportBonusUsersIncomplete()+" "+components.ErrorText(plan.UsesError())).
 					FontSize(components.FontCaption)
 			}
-			for _, change := range entry.plan.Changes() {
+			for _, change := range plan.Changes() {
 				ui.Column(c.Key(change.Index)).Gap(4).Children(func() {
 					ui.Text(c, affinityCaption(change.Affinity)).
 						Bold()
@@ -244,11 +313,16 @@ func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
 				})
 			}
 			ui.Button(c, locales.SupportApply()).AlignSelf(ui.Start).
-				Disabled(p.state.Busy || entry.invalid() || !entry.plan.Current(p.state.Session.Supports)).
+				Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.Supports)).
 				OnClick(func() {
+					if p.state.Busy || p.bonuses != entry ||
+						entry.plan != plan ||
+						!plan.Current(p.state.Session.Supports) {
+						return
+					}
 					entry.err = p.state.Edit(func() error {
 						return p.state.Session.Supports.ApplyBonuses(
-							entry.plan,
+							plan,
 						)
 					})
 					if entry.err == nil {

@@ -17,15 +17,21 @@ import (
 type terrainInput struct {
 	text    string
 	invalid bool
+	focus   ui.Handle
 }
 
 type terrainState struct {
-	draft      *terrain.Draft
-	plan       *terrain.Plan
-	err        error
-	query      string
-	inputs     map[string]*terrainInput
-	generation int
+	draft        *terrain.Draft
+	plan         *terrain.Plan
+	err          error
+	query        string
+	inputs       map[string]*terrainInput
+	generation   int
+	format       terrain.Format
+	review       components.DraftReview
+	search       ui.Handle
+	focusKey     string
+	restoreFocus bool
 }
 
 func (v *terrainState) invalid() bool {
@@ -35,6 +41,15 @@ func (v *terrainState) invalid() bool {
 		}
 	}
 	return false
+}
+
+func (v *terrainState) focusEditor(c *ui.Context) {
+	if field := v.inputs[v.focusKey]; field != nil &&
+		c.Resolve(field.focus).Valid() {
+		field.focus.Focus(c)
+		return
+	}
+	v.search.Focus(c)
 }
 
 func terrainColumn(
@@ -56,9 +71,20 @@ func (a *form) profileTerrain(
 	}
 	if v.inputs == nil {
 		v.inputs = make(map[string]*terrainInput)
+		v.format = editor.Format()
 		v.draft, v.err = editor.NewDraft(row.ID)
 	}
-	reload := func() { *v = terrainState{query: v.query, generation: v.generation + 1} }
+	source, generation := v.draft, v.generation
+	sameDraft := func() bool { return v.draft == source && v.generation == generation }
+	reload := func() {
+		if a.state.Busy || !sameDraft() {
+			return
+		}
+		*v = terrainState{
+			query: v.query, generation: generation + 1,
+			focusKey: v.focusKey, restoreFocus: true,
+		}
+	}
 	ui.Column(c.Key(fmt.Sprintf("terrain/%d", v.generation))).
 		Gap(10).
 		Children(func() {
@@ -66,46 +92,59 @@ func (a *form) profileTerrain(
 				ui.Text(c, components.ErrorText(v.err)).
 					TextColor(c.Theme().Danger)
 				ui.Button(c, locales.TerrainReload()).
+					Bind(&v.search).
 					Disabled(a.state.Busy).
 					OnClick(reload)
 				return
 			}
 			current := v.draft.Current(editor)
-			if !current {
-				v.plan = nil
+			if !current && v.plan == nil {
 				ui.Text(c, locales.TerrainStale()).
 					TextColor(c.Theme().Danger)
 			}
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				components.TextDraft(
 					a.state,
-					ui.TextInput(c.Key("search"), &v.query).
+					ui.SearchField(c.Key("search"), &v.query).
+						Bind(&v.search).
 						Width(190).
 						Height(26).
 						Label(locales.TerrainSearch()).
 						Placeholder(locales.TerrainSearch()).
-						Tooltip(locales.TerrainNamesHelp()),
+						Tooltip(locales.TerrainNamesHelp()).
+						Disabled(a.state.Busy),
 				)
 			})
 			if v.draft.Modified() || v.invalid() || !current {
-				ui.Row(c.Key("actions")).
-					Wrap().
-					Gap(8).
-					AlignItems(ui.Center).
-					Children(func() {
-						ui.Button(c, locales.TerrainPreview()).
-							Tooltip(locales.TerrainScope()).
-							Disabled(a.state.Busy || !current || v.invalid() || !v.draft.Modified()).
-							OnClick(func() { v.plan, v.err = editor.Plan(v.draft); a.state.Report("editor.operation", v.err) })
-						ui.Button(c, locales.TerrainReload()).
-							Disabled(a.state.Busy).
-							OnClick(reload)
-						if v.invalid() {
-							ui.Text(c, locales.TerrainRange()).
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().Danger)
+				v.review.Render(c, a.state, components.DraftReviewActions{
+					PreviewLabel: locales.TerrainPreview(),
+					PreviewHelp:  locales.TerrainScope(),
+					Reviewed:     v.plan != nil,
+					Stale:        !current,
+					CanPreview:   !v.invalid() && v.draft.Modified(),
+					Preview: func() bool {
+						if !sameDraft() ||
+							!source.Current(a.state.Session.Terrain) {
+							return false
 						}
-					})
+						v.plan, v.err = a.state.Session.Terrain.Plan(source)
+						a.state.Report("editor.operation", v.err)
+						return v.plan != nil
+					},
+					Edit: func() {
+						if sameDraft() &&
+							source.Current(a.state.Session.Terrain) {
+							v.plan = nil
+							v.focusEditor(c)
+						}
+					},
+					Reload: reload,
+				})
+				if v.invalid() {
+					ui.Text(c, locales.TerrainRange()).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().Danger)
+				}
 			}
 			if v.err != nil {
 				ui.Text(c, components.ErrorText(v.err)).
@@ -126,9 +165,10 @@ func (a *form) profileTerrain(
 						TextColor(c.Theme().TextMuted)
 				}
 			}
-			format := editor.Format()
+			format := v.format
 			width, _ := c.Size()
 			available := max(float32(300), width-a.sidebar-40)
+			matched := false
 			ui.ScrollHorizontal(c.Key("tables")).
 				Width(available).
 				MaxWidthPercent(100).
@@ -175,6 +215,7 @@ func (a *form) profileTerrain(
 									) {
 									continue
 								}
+								matched = true
 								ui.Textf(c, "%02X  %s", id, name).
 									SingleLine().
 									Tooltip(name)
@@ -197,7 +238,14 @@ func (a *form) profileTerrain(
 							}
 						})
 				})
+			if !matched {
+				ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+			}
 		})
+	if v.restoreFocus {
+		v.focusEditor(c)
+		v.restoreFocus = false
+	}
 }
 
 func (a *form) terrainField(
@@ -224,6 +272,7 @@ func (a *form) terrainField(
 	control := components.TextDraft(
 		a.state,
 		ui.TextInput(c.Key(key), &field.text).
+			Bind(&field.focus).
 			Height(26).
 			Padding(3, 6).FontFeatures("tnum").TextAlign(ui.End).
 			Label(fmt.Sprintf("%02X %s / %s", id, name, terrainColumn(table.Kind))).
@@ -238,23 +287,27 @@ func (a *form) terrainField(
 				}
 			}),
 	)
+	if control.Focused() {
+		v.focusKey = key
+	}
 	if field.invalid {
 		control.Error(locales.TerrainRange()).Tooltip(locales.TerrainRange())
 	}
 }
 
 func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
+	plan := v.plan
 	ui.Column(c.Key("preview")).
 		Gap(8).
 		Padding(8, 0).
 		BorderWidth(1, 0).
 		BorderColor(c.Theme().Border).
 		Children(func() {
-			for _, move := range v.plan.Moves() {
+			for _, move := range plan.Moves() {
 				ui.Text(c, terrainColumn(move.Kind)).Bold()
 				ui.Row(c).Wrap().Gap(12).Children(func() {
 					for _, change := range move.Changes {
-						ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(a.state.Session.Terrain.Format().NameKey(change.Terrain)), change.Before, change.After).
+						ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
 							FontSize(components.FontCaption)
 					}
 				})
@@ -276,10 +329,14 @@ func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
 			ui.Text(c, locales.TerrainApplyHelp()).
 				FontSize(components.FontCaption)
 			ui.Button(c, locales.TerrainApply()).
-				Disabled(a.state.Busy || v.invalid() || !v.plan.Current(a.state.Session.Terrain)).
+				Disabled(a.state.Busy || v.invalid() || !plan.Current(a.state.Session.Terrain)).
 				OnClick(func() {
+					if a.state.Busy || v.plan != plan ||
+						!plan.Current(a.state.Session.Terrain) {
+						return
+					}
 					v.err = a.state.Edit(
-						func() error { return a.state.Session.Terrain.Apply(v.plan) },
+						func() error { return a.state.Session.Terrain.Apply(plan) },
 					)
 					if v.err == nil {
 						a.state.Session.Refresh()

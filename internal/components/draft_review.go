@@ -15,6 +15,7 @@ type DraftReview struct {
 
 type DraftReviewActions struct {
 	PreviewLabel string
+	PreviewHelp  string
 	Reviewed     bool
 	Stale        bool
 	CanPreview   bool
@@ -50,6 +51,7 @@ func (view *DraftReview) Render(
 						})
 				} else {
 					ui.Button(c.Key("preview"), actions.PreviewLabel).
+						Tooltip(actions.PreviewHelp).
 						Bind(&view.preview).
 						Disabled(state.Busy || actions.Stale || !actions.CanPreview || actions.Preview == nil).
 						OnClick(func() {

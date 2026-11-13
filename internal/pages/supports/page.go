@@ -16,22 +16,17 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-type (
-	valueInput struct {
-		text    string
-		invalid bool
-	}
-	dialogueState struct {
-		draft    *support.TalkDraft
-		original []support.Talk
-		plan     *support.Plan
-		err      error
-		editText *dialogueTextNavigation
-	}
-)
+type dialogueState struct {
+	draft    *support.TalkDraft
+	original []support.Talk
+	plan     *support.Plan
+	err      error
+	editText *dialogueTextNavigation
+}
 
 type Page struct {
 	section       int
+	sections      ui.Handle
 	bonuses       *bonusState
 	state         *editor.State
 	openSupport   func(int)
@@ -133,6 +128,7 @@ func (p *Page) talkCaption(row support.Talk) string {
 func (p *Page) View(c *ui.Context) {
 	ui.Column(c).Grow(1).Children(func() {
 		ui.Tabs(c.Key("support-section"), &p.section, locales.SupportDialogues(), locales.SupportBonuses()).
+			Bind(&p.sections).
 			Shrink(0).
 			Disabled(p.state.Busy)
 		ui.Column(c.Key(p.section)).Grow(1).Children(func() {
