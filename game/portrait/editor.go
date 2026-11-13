@@ -161,20 +161,22 @@ func portraitCrop(src image.Image, r image.Rectangle) *image.RGBA {
 	return out
 }
 
-func portraitPart(
-	data []byte,
-	at, width, size int,
-	compressed bool,
-	palette []byte,
-) (*image.RGBA, error) {
-	if !gba.Within(data, at, 4) || gba.Uint32(data, at) == 0 {
+func portraitPart(data []byte, part assetPart) (*image.RGBA, error) {
+	if !gba.Within(data, part.pointer, 4) ||
+		gba.Uint32(data, part.pointer) == 0 {
 		return nil, nil
 	}
-	part, err := readAssetPart(data, at, width, size, compressed, nil)
+	part.length *= 2
+	read, err := readAssetPart(data, part)
 	if err != nil {
 		return nil, err
 	}
-	return gba.Tiles4BPP(part.data, palette, width, size*2/width)
+	return gba.Tiles4BPP(
+		read.data,
+		read.palette,
+		part.width,
+		part.length/part.width,
+	)
 }
 
 func portraitResource(
@@ -279,14 +281,13 @@ func (s *Editor) Read(id int) (*Portrait, error) {
 		p.MainErr = p.loadFace(f, data, at, pal)
 	}
 	if !entry.ClassCard {
-		p.Mini, p.MiniErr = portraitPart(
-			data,
-			at+4,
-			32,
-			512,
-			f.MiniOptional,
-			pal,
-		)
+		p.Mini, p.MiniErr = portraitPart(data, assetPart{
+			pointer:    at + 4,
+			width:      32,
+			length:     256,
+			compressed: f.MiniOptional,
+			palette:    pal,
+		})
 	}
 	sheet, sheetErr := f.sheet(data, id)
 	p.SheetErr = sheetErr
@@ -327,14 +328,12 @@ func (p *Portrait) loadFace(
 	}
 	p.mouths = make([]*image.RGBA, f.MouthFrames)
 	p.mouths[f.MouthFrames-1] = portraitCrop(tiles, image.Rect(224, 0, 256, 16))
-	mouth, err := portraitPart(
-		data,
-		at+f.MouthTilesOffset,
-		32,
-		1536,
-		false,
-		pal,
-	)
+	mouth, err := portraitPart(data, assetPart{
+		pointer: at + f.MouthTilesOffset,
+		width:   32,
+		length:  768,
+		palette: pal,
+	})
 	if err != nil || mouth == nil {
 		return nil
 	}

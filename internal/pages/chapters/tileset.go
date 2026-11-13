@@ -142,7 +142,6 @@ func (v *Page) tilesetControls(
 	c *ui.Context,
 	state *editor.State,
 	row records.Row,
-	jump func(records.Kind, int),
 	selectDefinition func(int),
 ) {
 	entry := v.tilesetDraft(state, row)
@@ -182,7 +181,7 @@ func (v *Page) tilesetControls(
 			ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
 		}
 		if entry.imported != nil {
-			v.tilesetImportReview(c, state, entry, jump, reload)
+			v.tilesetImportReview(c, state, entry, reload)
 			return
 		}
 		v.tilesetFiles(c, state, row, entry, disabled)
@@ -209,7 +208,6 @@ func (v *Page) tilesetControls(
 				c,
 				state,
 				entry,
-				jump,
 				locales.MapBackToEdit(),
 				reload,
 				func() {
@@ -366,7 +364,6 @@ func (v *Page) tilesetImportReview(
 	c *ui.Context,
 	state *editor.State,
 	entry *tilesetState,
-	jump func(records.Kind, int),
 	reload func(),
 ) {
 	next := entry.imported
@@ -378,7 +375,7 @@ func (v *Page) tilesetImportReview(
 			ui.Text(c, components.ErrorText(next.err)).
 				TextColor(c.Theme().Danger)
 		}
-		v.tilesetReview(c, state, next, jump, locales.Cancel(), reload, func() {
+		v.tilesetReview(c, state, next, locales.Cancel(), reload, func() {
 			entry.imported, entry.err = nil, nil
 			entry.filesFocus.Focus(c)
 		})
@@ -414,7 +411,6 @@ func (s *tilesetState) definitionFields(
 			locales.MapTerrainId(),
 			0,
 			255,
-			disabled,
 			func(value int) error { return s.data.SetTerrain(index, value) },
 		)
 	})
@@ -440,7 +436,6 @@ func (s *tilesetState) definitionFields(
 								name+" / "+locales.MapPartTile(),
 								0,
 								min(1023, max(0, s.data.GraphicsCount()-1)),
-								disabled,
 								func(value int) error {
 									current, _ := s.data.Definition(index)
 									current.Parts[i].Tile = value
@@ -465,7 +460,6 @@ func (s *tilesetState) definitionFields(
 								name+" / "+locales.MapPartPalette(),
 								0,
 								s.data.PaletteCount()-1,
-								disabled,
 								func(value int) error {
 									current, _ := s.data.Definition(index)
 									current.Parts[i].Palette = value
@@ -510,7 +504,6 @@ func (s *tilesetState) definitionNumber(
 	field *numberDraft,
 	label string,
 	minimum, maximum int,
-	disabled bool,
 	set func(int) error,
 ) {
 	control := components.TextDraft(
@@ -518,7 +511,8 @@ func (s *tilesetState) definitionNumber(
 		ui.TextInput(c.Key("value"), &field.text).
 			Width(64).
 			TextAlign(ui.End).
-			FontFeatures("tnum").Label(label).Disabled(disabled).
+			FontFeatures("tnum").Label(label).
+			Disabled(state.Busy || !s.data.Current(state.Session.Maps)).
 			OnChange(func() {
 				s.preview, s.err = nil, nil
 				parsed, err := input.ParseInteger(field.text)
@@ -552,7 +546,6 @@ func (v *Page) tilesetReview(
 	c *ui.Context,
 	state *editor.State,
 	entry *tilesetState,
-	jump func(records.Kind, int),
 	backLabel string,
 	reload, back func(),
 ) {
@@ -620,7 +613,13 @@ func (v *Page) tilesetReview(
 				}
 				ui.Text(c, values[column]).Tooltip(values[column])
 			}).Height(float32(min(270, max(72, (len(rows)+1)*32)))).MaxWidthPercent(100)
-			mapUses(c, state, plan.Uses(), locales.MapTilesetScope(), jump)
+			mapUses(
+				c,
+				state,
+				plan.Uses(),
+				locales.MapTilesetScope(),
+				v.nav.Jump,
+			)
 			ui.Text(c, locales.MapTilesetScope()).
 				FontSize(components.FontCaption)
 			ui.Textf(c, "0x%08X → 0x%08X · %d B", plan.Source(), plan.Destination(), plan.Length()).

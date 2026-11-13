@@ -606,12 +606,13 @@ func (p *Page) defeatTaskField(
 				value,
 				inputLabel,
 				disabled,
-				func(id uint16) {
-					task.values[field.ID] = uint32(id)
-					task.contentChosen = true
-					task.message = ""
+				components.TextReferenceActions{
+					Choose: func(id uint16) {
+						task.values[field.ID] = uint32(id)
+						task.contentChosen = true
+						task.message = ""
+					},
 				},
-				nil,
 			)
 			if field.ID == quote.Text && value == 0 &&
 				task.values[quote.Script] != 0 {

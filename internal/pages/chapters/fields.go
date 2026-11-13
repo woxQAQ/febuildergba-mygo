@@ -31,7 +31,6 @@ func (v *Page) fields(
 	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
-	jump func(records.Kind, int),
 ) {
 	ui.Row(c.Key("unit-fields")).
 		Wrap().
@@ -70,7 +69,7 @@ func (v *Page) fields(
 							AlignItems(ui.Center).
 							Children(func() {
 								for _, field := range fields {
-									v.unitField(c, state, entry, field, jump)
+									v.unitField(c, state, entry, field)
 								}
 							})
 					})
@@ -83,7 +82,6 @@ func (v *Page) unitField(
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
-	jump func(records.Kind, int),
 ) {
 	kind := records.Kind("")
 	switch field.ID {
@@ -101,7 +99,7 @@ func (v *Page) unitField(
 			AlignItems(ui.Center).
 			Children(func() {
 				ui.Text(c, locales.Label(field.ID)).Width(60).Shrink(0)
-				v.unitReference(c, state, entry, field, kind, jump)
+				v.unitReference(c, state, entry, field, kind)
 			})
 		return
 	}
@@ -187,7 +185,6 @@ func (v *Page) unitReference(
 	entry *entryDraft,
 	field deployment.Field,
 	kind records.Kind,
-	jump func(records.Kind, int),
 ) {
 	if entry.inputs == nil {
 		entry.inputs = make(map[inputKey]*numberDraft)
@@ -246,8 +243,8 @@ func (v *Page) unitReference(
 	components.ReferenceLink(
 		c,
 		locales.OpenReference(fmt.Sprintf("%02X · %s", value, target.Name)),
-		state.Busy || value == 0 || err != nil || jump == nil,
-		func() { jump(kind, int(value)) },
+		state.Busy || value == 0 || err != nil || v.nav.Jump == nil,
+		func() { v.nav.Jump(kind, int(value)) },
 	)
 }
 
@@ -293,28 +290,18 @@ func (v *Page) number(
 	entry *entryDraft,
 	field deployment.Field,
 ) {
-	unit := entry.selected
-	value, _ := entry.data.Value(unit, field.ID)
-	deploymentNumber(
-		c,
-		state,
-		entry,
-		field,
-		inputKey{unit, field.ID},
-		value,
-		func(value int64) error { return entry.data.Set(unit, field.ID, value) },
-	)
+	v.deploymentNumber(c, state, entry, field)
 }
 
-func deploymentNumber(
+func (v *Page) deploymentNumber(
 	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
-	key inputKey,
-	value int64,
-	set func(int64) error,
-) ui.Element {
+) {
+	unit := entry.selected
+	key := inputKey{unit, field.ID}
+	value, _ := entry.data.Value(unit, field.ID)
 	if entry.inputs == nil {
 		entry.inputs = make(map[inputKey]*numberDraft)
 	}
@@ -336,18 +323,18 @@ func deploymentNumber(
 			Label(locales.Deployments()+" / "+locales.Label(field.ID)).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
 			OnChange(func() {
-				value, err := input.ParseInteger(draft.text)
-				if err != nil || value < field.Min || value > field.Max {
+				parsed, err := input.ParseInteger(draft.text)
+				if err != nil || parsed < field.Min || parsed > field.Max {
 					draft.invalid = true
 					entry.preview = nil
 					return
 				}
-				if err := set(value); err != nil {
+				if err := entry.data.Set(unit, field.ID, parsed); err != nil {
 					state.SetErr(err)
 					draft.invalid = true
 					return
 				}
-				draft.value, draft.invalid = value, false
+				draft.value, draft.invalid = parsed, false
 				entry.preview = nil
 			}),
 	)
@@ -360,7 +347,6 @@ func deploymentNumber(
 		)
 		control.Error(message).Tooltip(message)
 	}
-	return control
 }
 
 func (v *Page) eventNumber(

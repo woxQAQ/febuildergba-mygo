@@ -34,7 +34,7 @@ type Page struct {
 	events                 map[eventKey]*eventState
 	triggers               map[int]*triggerState
 	textChoice             *dialogueTextChoice
-	openScript             func(int, int)
+	nav                    Navigation
 	mapDrafts              map[int]*mapState
 	changeDrafts           map[int]*mapChangesState
 	tilesetDrafts          map[int]*tilesetState
@@ -67,6 +67,7 @@ func (v *Page) Reset() {
 		exportPalette:  v.exportPalette,
 		importGraphics: v.importGraphics,
 		exportGraphics: v.exportGraphics,
+		nav:            v.nav,
 	}
 }
 
@@ -90,6 +91,7 @@ func (v *Page) load(state *editor.State, row records.Row) {
 			exportGraphics: v.exportGraphics,
 			importPalette:  v.importPalette,
 			exportPalette:  v.exportPalette,
+			nav:            v.nav,
 		}
 	}
 	if v.loaded && row.ID != v.chapter {
@@ -105,20 +107,29 @@ func (v *Page) load(state *editor.State, row records.Row) {
 	}
 }
 
+// Navigation names the cross-page openers a chapter page may invoke. The
+// workspace owns them; the page receives them once and keeps them across
+// session reloads.
+type Navigation struct {
+	Jump       func(records.Kind, int)
+	OpenHex    func(int, int)
+	OpenText   func(uint16)
+	OpenScript func(int, int)
+}
+
+func (v *Page) SetNavigation(nav Navigation) { v.nav = nav }
+
+// Render renders the chapter page. The embedded records page supplies only its
+// own configuration panel; navigation openers arrive through SetNavigation.
 func (v *Page) Render(
 	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
-	openHex func(int, int),
-	openText func(uint16),
-	openScript func(int, int),
 	configuration func(*ui.Context),
 ) {
 	v.load(state, row)
 	v.flushPathCells(c)
-	v.openScript = openScript
 	v.tabs(c, width)
 	mode := v.mode()
 	dialogueMode := mode == talkMode || mode == locationMode
@@ -141,19 +152,19 @@ func (v *Page) Render(
 	}
 	switch mode {
 	case mapMode:
-		v.mapEditor(c, state, row, width, jump, openHex)
+		v.mapEditor(c, state, row, width)
 		return
 	case mapChangesMode:
-		v.mapChangesEditor(c, state, row, width, jump)
+		v.mapChangesEditor(c, state, row, width)
 		return
 	case graphicsMode:
-		v.graphicsEditor(c, state, row, width, jump)
+		v.graphicsEditor(c, state, row, width)
 		return
 	case paletteMode:
-		v.paletteEditor(c, state, row, width, jump)
+		v.paletteEditor(c, state, row, width)
 		return
 	case locationMode:
-		v.locationEditor(c, state, row, width, openHex, openText)
+		v.locationEditor(c, state, row, width)
 		return
 	case configurationMode:
 		mapWorkspace(c, width, func(c *ui.Context) {
@@ -165,10 +176,10 @@ func (v *Page) Render(
 		})
 		return
 	case triggerMode:
-		v.triggerEditor(c, state, row, width, jump, openText)
+		v.triggerEditor(c, state, row, width)
 		return
 	case talkMode:
-		v.talkEditor(c, state, row, jump, openText)
+		v.talkEditor(c, state, row)
 		return
 	}
 	ui.Column(c.Key("deployments")).Gap(12).Children(func() {
@@ -194,8 +205,8 @@ func (v *Page) Render(
 				Tooltip(v.resource.Warnings[0].Error())
 		}
 		v.actions(c, state, group, entry)
-		v.preview(c, state, group, entry, jump)
-		v.unitScene(c, state, row, entry, nil, width, jump)
+		v.preview(c, state, group, entry)
+		v.unitScene(c, state, row, entry, width)
 	})
 }
 

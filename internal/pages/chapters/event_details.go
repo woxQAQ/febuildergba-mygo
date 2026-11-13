@@ -18,8 +18,6 @@ func (v *Page) eventDetails(
 	state *editor.State,
 	row records.Row,
 	entry *eventState,
-	jump func(records.Kind, int),
-	openText func(uint16),
 ) {
 	events := entry.data.Events()
 	condition := events[entry.selected]
@@ -28,33 +26,27 @@ func (v *Page) eventDetails(
 	ui.Column(c.Key(fmt.Sprintf("condition-%d", entry.selected))).
 		Gap(8).
 		Children(func() {
-			v.eventFields(c, state, entry, jump)
+			v.eventFields(c, state, entry)
 			switch {
 			case objective:
-				v.objectiveDetails(
-					c,
-					state,
-					entry,
-					condition,
-					openText,
-				)
+				v.objectiveDetails(c, state, entry, condition)
 			case entry.data.Table() == event.TalkEvents:
-				v.talkDetails(c, state, entry, condition, openText)
+				v.talkDetails(c, state, entry, condition)
 			default:
 				v.eventLinks(c, state, condition)
 				if unit := v.eventUnit(entry); unit != nil {
 					ui.Text(c, locales.TurnNewUnits()).
 						Bold().
 						Tooltip(locales.TurnNewHelp())
-					v.unitInspector(c, state, unit, jump)
+					v.unitInspector(c, state, unit)
 				}
 			}
-			if !objective && v.openScript != nil &&
+			if !objective && v.nav.OpenScript != nil &&
 				condition.Address > 0 &&
 				condition.Script >= 0xC0 {
 				ui.Row(c).Children(func() {
 					ui.Button(c, locales.ScriptEditor()).Disabled(state.Busy).
-						OnClick(func() { v.openScript(row.ID, condition.Address+4) })
+						OnClick(func() { v.nav.OpenScript(row.ID, condition.Address+4) })
 				})
 			}
 		})
@@ -104,7 +96,6 @@ func (v *Page) eventFields(
 	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
-	jump func(records.Kind, int),
 ) {
 	fields := entry.data.Fields(entry.selected)
 	if len(fields) == 0 {
@@ -154,8 +145,8 @@ func (v *Page) eventFields(
 										),
 									),
 									state.Busy || value == 0 || err != nil ||
-										jump == nil,
-									func() { jump(records.Units, target.ID) },
+										v.nav.Jump == nil,
+									func() { v.nav.Jump(records.Units, target.ID) },
 								)
 							}
 						})

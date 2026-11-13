@@ -207,8 +207,6 @@ func (v *Page) talkEditor(
 	c *ui.Context,
 	state *editor.State,
 	row records.Row,
-	jump func(records.Kind, int),
-	openText func(uint16),
 ) {
 	key := eventKey{row.ID, event.TalkEvents}
 	entry, err := v.eventDraft(state, key)
@@ -246,7 +244,7 @@ func (v *Page) talkEditor(
 		})
 		v.eventTable(c, entry, events, state.Session)
 		if len(events) > 0 {
-			v.eventDetails(c, state, row, entry, jump, openText)
+			v.eventDetails(c, state, row, entry)
 		}
 		v.eventActions(c, state, row, entry)
 	})

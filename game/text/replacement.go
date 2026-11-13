@@ -13,30 +13,27 @@ import (
 
 func (g Format) plan(
 	data []byte,
-	id uint16,
-	content string,
-	role Role,
-	entry int,
-	references References,
+	item replacement,
 ) (romwrite.WritePlan, error) {
-	encoded, expected, err := g.encodeText(data, entry, id, content, role)
+	encoded, expected, err := g.encodeText(
+		data,
+		item.entry,
+		item.id,
+		item.content,
+		item.role,
+	)
 	if err != nil {
 		return romwrite.WritePlan{}, err
 	}
-	return g.planReplacements(data, []replacement{{
-		id:         id,
-		role:       role,
-		entry:      entry,
-		encoded:    encoded,
-		expected:   expected,
-		references: references,
-	}})
+	item.encoded, item.expected = encoded, expected
+	return g.planReplacements(data, []replacement{item})
 }
 
 type replacement struct {
 	id         uint16
 	role       Role
 	entry      int
+	content    string
 	encoded    []byte
 	expected   string
 	references References
@@ -179,11 +176,13 @@ func (s *Editor) Plan(
 	}
 	plan, err := s.format.plan(
 		s.image.Data,
-		id,
-		content,
-		role,
-		entry,
-		references,
+		replacement{
+			id:         id,
+			role:       role,
+			entry:      entry,
+			content:    content,
+			references: references,
+		},
 	)
 	if err != nil {
 		return nil, err

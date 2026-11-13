@@ -89,7 +89,6 @@ func (v *Page) talkDetails(
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
-	openText func(uint16),
 ) {
 	fields := entry.data.Fields(entry.selected)
 	if len(fields) > 0 && condition.Flag == 0 {
@@ -104,9 +103,9 @@ func (v *Page) talkDetails(
 			TextColor(c.Theme().TextMuted)
 	}
 	if id, created := entry.data.Dialog(entry.selected); created {
-		v.dialogueContent(c, state, entry, id, openText)
+		v.dialogueContent(c, state, entry, id)
 	} else {
 		v.eventLinks(c, state, condition)
-		eventTexts(c, state, entry, condition, openText)
+		eventTexts(c, state, entry, condition, v.nav.OpenText)
 	}
 }

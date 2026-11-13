@@ -8,7 +8,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
-	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
@@ -104,7 +103,6 @@ func (v *Page) unitSidebar(
 	state *editor.State,
 	entry *entryDraft,
 	units []deployment.Unit,
-	jump func(records.Kind, int),
 ) {
 	if len(units) == 0 {
 		return
@@ -123,7 +121,7 @@ func (v *Page) unitSidebar(
 		if entry.pathMode == 1 && entry.data.SupportsPaths() {
 			v.pathEditor(c, state, entry)
 		} else {
-			v.fields(c, state, entry, jump)
+			v.fields(c, state, entry)
 		}
 	})
 }

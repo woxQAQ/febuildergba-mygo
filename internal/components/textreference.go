@@ -35,6 +35,13 @@ type TextReferenceState struct {
 	initialized bool
 }
 
+// TextReferenceActions supplies the selection and reading operations. Choose
+// commits a new reference; Open reads the chosen text in place.
+type TextReferenceActions struct {
+	Choose func(uint16)
+	Open   func(uint16)
+}
+
 // TextReference selects an existing text ID and reads it in place. The domain
 // editor owns the index cache and invalidates it with document/layout changes.
 // Typing filters choices; only choosing an entry changes the reference.
@@ -45,8 +52,7 @@ func TextReference(
 	id uint32,
 	label string,
 	disabled bool,
-	choose func(uint16),
-	open func(uint16),
+	actions TextReferenceActions,
 ) ui.Element {
 	var control ui.Element
 	entries, err := state.Session.Texts.Entries()
@@ -82,17 +88,18 @@ func TextReference(
 					Label(label).Tooltip(locales.QuoteReferenceHelp()).
 					Disabled(state.Busy || disabled || err != nil).
 					OnChange(func() {
-						if value, ok := values[*selected]; ok {
-							choose(value)
+						if value, ok := values[*selected]; ok &&
+							actions.Choose != nil {
+							actions.Choose(value)
 						}
 					}),
 			)
-			if open != nil {
+			if actions.Open != nil {
 				ReferenceLink(
 					c,
 					locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
 					state.Busy || id == 0 || id > 65535,
-					func() { open(uint16(id)) },
+					func() { actions.Open(uint16(id)) },
 				)
 				// #nosec G115 -- Enabled only for bounded IDs.
 			}
@@ -150,7 +157,7 @@ func TextUses(
 	c *ui.Context,
 	state *editor.State,
 	uses []text.Use,
-	complete, disabled bool,
+	complete bool,
 	open func(text.Use),
 ) {
 	ui.Text(c, locales.TextKnownUses(len(uses))).
@@ -214,7 +221,7 @@ func TextUses(
 			ui.Button(c.Key(use), caption).
 				FillWidth().MinWidth(0).
 				Tooltip(tooltip).
-				Disabled(state.Busy || disabled).
+				Disabled(state.Busy).
 				OnClick(func() { open(use) })
 		})
 }

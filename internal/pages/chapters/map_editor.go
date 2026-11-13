@@ -110,8 +110,6 @@ func (v *Page) mapEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
-	openHex func(int, int),
 ) {
 	entry := v.mapDraft(state, row)
 	definitions := v.tilesetDraft(state, row)
@@ -132,7 +130,7 @@ func (v *Page) mapEditor(
 					TextColor(c.Theme().Danger)
 			}
 		}, func(c *ui.Context) {
-			v.tilesetControls(c, state, row, jump, selectDefinition)
+			v.tilesetControls(c, state, row, selectDefinition)
 		})
 		return
 	}
@@ -158,7 +156,7 @@ func (v *Page) mapEditor(
 			}
 			v.mapActions(c, state, row, entry, disabled)
 			if entry.preview != nil {
-				v.mapPreview(c, state, row, entry, jump, openHex)
+				v.mapPreview(c, state, row, entry)
 				return
 			}
 			if entry.resizing {
@@ -201,7 +199,7 @@ func (v *Page) mapEditor(
 					definitions.selectDefinition(int(entry.tile.Tile >> 2))
 				}
 				ui.Text(c, locales.MapTilesetEditor()).Bold()
-				v.tilesetControls(c, state, row, jump, selectDefinition)
+				v.tilesetControls(c, state, row, selectDefinition)
 			})
 		})
 }
@@ -392,8 +390,6 @@ func (v *Page) mapPreview(
 	state *editor.State,
 	row records.Row,
 	entry *mapState,
-	jump func(records.Kind, int),
-	openHex func(int, int),
 ) {
 	preview := entry.preview
 	ui.Column(c.Key("map-edit-preview")).Gap(16).Children(func() {
@@ -412,10 +408,10 @@ func (v *Page) mapPreview(
 					FontFeatures("tnum")
 			})
 		})
-		mapUses(c, state, preview.Uses(), locales.MapCommitScope(), jump)
+		mapUses(c, state, preview.Uses(), locales.MapCommitScope(), v.nav.Jump)
 		if preview.Resized() {
 			ui.Column(c.Key("coordinate-impact")).Gap(6).Children(func() {
-				v.mapImpacts(c, state, entry, jump, openHex)
+				v.mapImpacts(c, state, entry)
 			})
 		}
 		ui.Column(c.Key("details")).Gap(6).Children(func() {

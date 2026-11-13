@@ -53,7 +53,7 @@ func (p *Page) dialogueBody(
 	} else if scriptErr == nil || textID != 0 {
 		actions.Menu = func(menu *ui.Menu) { p.battleContentMenu(menu, entry, index, disabled) }
 	}
-	p.dialog.Render(c, p.state, textID, empty, disabled, actions)
+	p.dialog.Render(c, p.state, textID, disabled, empty, actions)
 	if defeatTable(entry.draft.Kind()) {
 		p.defeatDetails(c.Key("death-details"), entry, index, disabled)
 	} else if scriptErr == nil && (script != 0 || entry.scripts[row.ID]) {
@@ -62,7 +62,6 @@ func (p *Page) dialogueBody(
 				p.field(
 					c.Key(field.ID),
 					entry,
-					index,
 					field,
 					disabled,
 					240,

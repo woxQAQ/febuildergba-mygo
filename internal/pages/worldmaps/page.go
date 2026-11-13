@@ -349,11 +349,16 @@ func (p *Page) detail(c *ui.Context) {
 						uint32(value.Name),
 						locales.WorldmapName(),
 						disabled,
-						func(id uint16) {
-							entry.plan = nil
-							entry.err = entry.draft.Set(worldmap.Name, int(id))
+						components.TextReferenceActions{
+							Choose: func(id uint16) {
+								entry.plan = nil
+								entry.err = entry.draft.Set(
+									worldmap.Name,
+									int(id),
+								)
+							},
+							Open: p.openText,
 						},
-						p.openText,
 					)
 				})
 				p.connectedRoutes(c, node.ID)

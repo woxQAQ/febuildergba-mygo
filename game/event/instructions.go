@@ -301,7 +301,10 @@ func fe6CoreDefinitions() []scriptDefinition {
 	)
 	return append(
 		result,
-		wordFlowDefinitions(0x1B, 0x1C, 0x22, 0x23, 0x12, 0x14)...)
+		wordFlowDefinitions(wordFlowOps{
+			label: 0x1B, goTo: 0x1C, branchOn: 0x22, branchOff: 0x23,
+			load: 0x12, wait: 0x14,
+		})...)
 }
 
 func fe7CoreDefinitions(shift, call uint32) []scriptDefinition {
@@ -339,47 +342,51 @@ func fe7CoreDefinitions(shift, call uint32) []scriptDefinition {
 	)
 	return append(
 		result,
-		wordFlowDefinitions(
-			0x42+shift,
-			0x43+shift,
-			0x4A+shift,
-			0x4B+shift,
-			0x30+shift,
-			0x39+shift,
-		)...)
+		wordFlowDefinitions(wordFlowOps{
+			label:     0x42 + shift,
+			goTo:      0x43 + shift,
+			branchOn:  0x4A + shift,
+			branchOff: 0x4B + shift,
+			load:      0x30 + shift,
+			wait:      0x39 + shift,
+		})...)
 }
 
-func wordFlowDefinitions(
-	label, goTo, branchOn, branchOff, load, wait uint32,
-) []scriptDefinition {
+// wordFlowOps names the opcode words that differ between games for the shared
+// word-based control-flow definitions.
+type wordFlowOps struct {
+	label, goTo, branchOn, branchOff, load, wait uint32
+}
+
+func wordFlowDefinitions(ops wordFlowOps) []scriptDefinition {
 	var result coreDefinitions
 	add := result.add
 	words := scriptWords
 	add(
 		ScriptLoadUnits,
-		words(load, 0),
+		words(ops.load, 0),
 		scriptOperand(ScriptUnitPointer, 4, 4, 0xFFFFFFFF),
 	)
-	add(ScriptWaitUnits, words(wait))
+	add(ScriptWaitUnits, words(ops.wait))
 	add(
 		ScriptLabel,
-		words(label, 0),
+		words(ops.label, 0),
 		scriptOperand(ScriptLabelID, 4, 4, 0xFFFFFFFF),
 	)
 	add(
 		ScriptGoto,
-		words(goTo, 0),
+		words(ops.goTo, 0),
 		scriptOperand(ScriptLabelID, 4, 4, 0xFFFFFFFF),
 	)
 	add(
 		ScriptFlagBranchOn,
-		words(branchOn, 0, 0),
+		words(ops.branchOn, 0, 0),
 		scriptOperand(ScriptLabelID, 4, 4, 0xFFFFFFFF),
 		scriptOperand(ScriptFlagID, 8, 4, 0xFFFF),
 	)
 	add(
 		ScriptFlagBranchOff,
-		words(branchOff, 0, 0),
+		words(ops.branchOff, 0, 0),
 		scriptOperand(ScriptLabelID, 4, 4, 0xFFFFFFFF),
 		scriptOperand(ScriptFlagID, 8, 4, 0xFFFF),
 	)

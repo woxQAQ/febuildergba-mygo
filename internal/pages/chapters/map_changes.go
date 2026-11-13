@@ -179,7 +179,6 @@ func (v *Page) mapChangesEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
 ) {
 	entry := v.changeDraft(state, row.ID)
 	if entry.err != nil {
@@ -227,7 +226,7 @@ func (v *Page) mapChangesEditor(
 				}
 			}
 			if entry.preview != nil {
-				v.changeReview(c, state, row, entry, jump)
+				v.changeReview(c, state, row, entry)
 				return
 			}
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {

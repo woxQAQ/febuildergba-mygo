@@ -102,8 +102,9 @@ func (choice *TextChoice) Render(
 							choice.selected,
 							locales.TextChoiceSearch(),
 							currentErr != nil,
-							func(id uint16) { choice.selected, choice.err = uint32(id), nil },
-							nil,
+							TextReferenceActions{
+								Choose: func(id uint16) { choice.selected, choice.err = uint32(id), nil },
+							},
 						).
 							Bind(&choice.search)
 						if choice.selected != choice.initial &&

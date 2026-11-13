@@ -367,7 +367,6 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 						p.field(
 							c.Key(field.ID),
 							entry,
-							index,
 							field,
 							stale || state.Busy,
 							360,
@@ -578,12 +577,12 @@ func (p *Page) fieldHelp(kind quote.Kind, field string) string {
 func (p *Page) field(
 	c *ui.Context,
 	entry *tableState,
-	index int,
 	field quote.Field,
 	disabled bool,
 	width float32,
 	showLabel bool,
 ) {
+	index := entry.index()
 	value, _ := entry.draft.Value(index, field.ID)
 	extended := !field.Editable(entry.rows[index].Raw)
 	disabled = disabled || extended
@@ -609,12 +608,16 @@ func (p *Page) field(
 				value,
 				locales.QuoteEditor()+" / "+label,
 				disabled,
-				func(id uint16) {
-					entry.preview = nil
-					p.state.SetErr(entry.draft.Set(index, field.ID, uint32(id)))
-					current.invalid = p.state.Err != nil
+				components.TextReferenceActions{
+					Choose: func(id uint16) {
+						entry.preview = nil
+						p.state.SetErr(
+							entry.draft.Set(index, field.ID, uint32(id)),
+						)
+						current.invalid = p.state.Err != nil
+					},
+					Open: p.openText,
 				},
-				p.openText,
 			)
 		})
 		return

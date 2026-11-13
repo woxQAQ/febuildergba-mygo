@@ -91,7 +91,7 @@ func (a *form) profile(
 				Padding(16).
 				Gap(16).
 				Children(func() {
-					a.profileIdentity(c, kind, row, table, entry, preview)
+					a.profileIdentity(c, kind, row)
 					if preview != nil && preview.err != nil {
 						ui.Text(c, components.ErrorText(preview.err)).
 							TextColor(c.Theme().Danger)
@@ -166,10 +166,10 @@ func (a *form) profileIdentity(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
-	entry *profileState,
-	preview *assetPreview,
 ) {
+	table := a.state.Session.Records.Table(kind)
+	entry := a.profileFor(kind, row.ID)
+	preview := a.previewFor(kind, row.ID)
 	ui.Row(c.Key("identity")).
 		WidthPercent(100).
 		MinWidth(0).
@@ -199,7 +199,7 @@ func (a *form) profileIdentity(
 							if kind == records.Classes {
 								field = "promotion_id"
 							}
-							a.profileClass(c, kind, row, table, entry, field).
+							a.profileClass(c, kind, row, entry, field).
 								Width(profileReferenceWidth).
 								MinWidth(0).MaxWidthPercent(100)
 							if kind == records.Units {
@@ -213,12 +213,11 @@ func (a *form) profileIdentity(
 											c,
 											kind,
 											row,
-											table,
 											"level",
 											56,
 										)
 									})
-								a.profileEnum(c, kind, row, table, entry, "affinity", []string{
+								a.profileEnum(c, kind, row, "affinity", []string{
 									"affinity_none",
 									"affinity_fire",
 									"affinity_thunder",
@@ -230,14 +229,8 @@ func (a *form) profileIdentity(
 								}).
 									Width(112)
 							}
-							a.profileMiniatureSource(
-								c,
-								kind,
-								row,
-								table,
-								preview,
-							)
-							a.profileDetails(c, kind, row, table, entry)
+							a.profileMiniatureSource(c, kind, row, preview)
+							a.profileDetails(c, kind, row, entry)
 						})
 				})
 		})
@@ -247,7 +240,6 @@ func (a *form) profileMiniatureSource(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
 	preview *assetPreview,
 ) {
 	if kind != records.Units {
@@ -261,7 +253,7 @@ func (a *form) profileMiniatureSource(
 			ui.Text(c, locales.Label("portrait_mini_source")).
 				FontSize(components.FontCaption)
 			ui.Row(c).Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
-				a.profileNumber(c, kind, row, table, "mini_portrait", 48)
+				a.profileNumber(c, kind, row, "mini_portrait", 48)
 				if preview == nil || preview.source == nil {
 					return
 				}
@@ -290,10 +282,10 @@ func (a *form) profileNumber(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
 	id string,
 	width float32,
 ) {
+	table := a.state.Session.Records.Table(kind)
 	field, exists := profileField(table, id)
 	if !exists {
 		return
@@ -315,11 +307,11 @@ func (a *form) profileDetails(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
 	entry *profileState,
 ) {
+	table := a.state.Session.Records.Table(kind)
 	if kind == records.Classes {
-		a.profileEnum(c, kind, row, table, entry, "movement_speed",
+		a.profileEnum(c, kind, row, "movement_speed",
 			[]string{"record_walk_standard", "record_walk_slow"}).
 			Width(160).MinWidth(0).MaxWidthPercent(100)
 	}
@@ -337,7 +329,7 @@ func (a *form) profileDetails(
 				ui.Text(c, locales.Label(field.ID)).
 					FontSize(components.FontCaption)
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					a.profileNumber(c, kind, row, table, field.ID, 64)
+					a.profileNumber(c, kind, row, field.ID, 64)
 					if kind == records.Classes && field.ID == "map_sprite" {
 						a.thumbnails.Standing(a.state.Session, row.ID).
 							View(c, 26, locales.Label(field.ID))
@@ -359,5 +351,5 @@ func (a *form) profileRaw(
 			fields = append(fields, field)
 		}
 	}
-	a.inlineSection(c, kind, row, records.GroupAdvanced, fields, 2)
+	a.inlineSection(c, kind, row, records.GroupAdvanced, fields)
 }

@@ -237,20 +237,12 @@ func (a *form) recordFields(
 		},
 		extra...)
 	groups = append(groups, records.GroupAdvanced)
-	width, _ := c.Size()
 	ui.Column(c.Key("field-groups")).Gap(24).Children(func() {
 		for _, group := range groups {
 			if len(sections[group]) == 0 {
 				continue
 			}
-			columns := 2
-			if group == records.GroupWeapon {
-				columns = 4
-			}
-			if width-a.sidebar-40 < 440 {
-				columns = max(1, columns/2)
-			}
-			a.inlineSection(c, kind, row, group, sections[group], columns).
+			a.inlineSection(c, kind, row, group, sections[group]).
 				MaxWidth(600)
 		}
 	})
@@ -262,7 +254,6 @@ func (a *form) inlineSection(
 	row records.Row,
 	group string,
 	fields []records.Field,
-	columns int,
 ) ui.Element {
 	// Share input and action widths so each row keeps its values aligned.
 	inputWidth, actionWidth := float32(56), float32(0)
@@ -277,8 +268,13 @@ func (a *form) inlineSection(
 			actionWidth = 26
 		}
 	}
+	raw := group == records.GroupAdvanced
+	columns := 2
+	if group == records.GroupWeapon {
+		columns = 4
+	}
 	width, _ := c.Size()
-	if width-a.sidebar-32 < 680 {
+	if width-a.sidebar-32 < 680 || width-a.sidebar-40 < 440 {
 		columns = 1
 	}
 	return ui.Column(c.Key(group)).Gap(8).Children(func() {
@@ -287,15 +283,7 @@ func (a *form) inlineSection(
 		}
 		ui.Grid(c).Columns(columns).GapX(16).GapY(4).Children(func() {
 			for _, f := range fields {
-				a.inlineField(
-					c,
-					kind,
-					row,
-					f,
-					inputWidth,
-					actionWidth,
-					group == records.GroupAdvanced,
-				)
+				a.inlineField(c, kind, row, f, inputWidth, actionWidth, raw)
 			}
 		})
 	})

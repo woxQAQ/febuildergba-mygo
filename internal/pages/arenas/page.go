@@ -283,7 +283,7 @@ func (p *Page) table(
 		}
 	}
 	if kind.ClassList() {
-		p.structure(c, entry, kind, rows, selected, disabled || entry.invalid())
+		p.structure(c, entry, kind, disabled || entry.invalid())
 	}
 	if selected < len(rows) {
 		row := rows[selected]
@@ -372,10 +372,10 @@ func (p *Page) structure(
 	c *ui.Context,
 	entry *draftState,
 	kind arena.Kind,
-	rows []arena.Row,
-	selected int,
 	disabled bool,
 ) {
+	rows := entry.draft.Rows(kind)
+	selected := min(max(0, *entry.selected[kind]), max(0, len(rows)-1))
 	ui.Row(c.Key("structure")).Wrap().Gap(6).Children(func() {
 		components.ActionButton(c, icons.Lucide.Plus(), locales.ArenaAdd()).
 			Disabled(disabled || len(rows) >= arena.MaxClasses).

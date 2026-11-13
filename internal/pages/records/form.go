@@ -43,17 +43,32 @@ func newForm(
 	openText func(uint16),
 	jump func(records.Kind, int),
 ) *form {
-	return &form{
+	f := &form{
 		state:    state,
 		openHex:  openHex,
 		openText: openText,
 		jump:     jump,
 	}
+	f.chapter.SetNavigation(chapters.Navigation{
+		Jump:       jump,
+		OpenHex:    openHex,
+		OpenText:   openText,
+		OpenScript: f.openScript,
+	})
+	return f
 }
 
 func (a *form) SetPortraitOpener(open func(int)) { a.openPortrait = open }
 
-func (a *form) SetScriptOpener(open func(int, int)) { a.openScript = open }
+func (a *form) SetScriptOpener(open func(int, int)) {
+	a.openScript = open
+	a.chapter.SetNavigation(chapters.Navigation{
+		Jump:       a.jump,
+		OpenHex:    a.openHex,
+		OpenText:   a.openText,
+		OpenScript: a.openScript,
+	})
+}
 
 func (a *form) OpenMapChange(chapter, id int) {
 	a.chapter.OpenMapChange(a.state, chapter, id)
@@ -186,10 +201,6 @@ func (a *form) View(
 							a.state,
 							row,
 							max(0, width-sidebar-40),
-							a.jump,
-							a.openHex,
-							a.openText,
-							a.openScript,
 							func(c *ui.Context) { a.chapterFields(c, row, table) },
 						)
 					} else {

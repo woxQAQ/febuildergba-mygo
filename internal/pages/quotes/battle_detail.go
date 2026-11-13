@@ -64,7 +64,6 @@ func (p *Page) battleDetail(
 					p.battleFields(
 						c.Key("participants"),
 						entry,
-						index,
 						disabled,
 						available,
 						true,
@@ -72,7 +71,6 @@ func (p *Page) battleDetail(
 					p.battleFields(
 						c.Key("conditions"),
 						entry,
-						index,
 						disabled,
 						available,
 						false,
@@ -116,11 +114,11 @@ func (p *Page) battleTitle(entry *tableState) string {
 func (p *Page) battleFields(
 	c *ui.Context,
 	entry *tableState,
-	index int,
 	disabled bool,
 	available float32,
 	participants bool,
 ) {
+	index := entry.index()
 	var fields []quote.Field
 	for _, field := range entry.draft.Fields() {
 		person := field.ID == quote.Unit || field.ID == quote.Opponent
@@ -183,7 +181,6 @@ func (p *Page) battleFields(
 						p.field(
 							c,
 							entry,
-							index,
 							field,
 							disabled,
 							max(100, fieldWidth),

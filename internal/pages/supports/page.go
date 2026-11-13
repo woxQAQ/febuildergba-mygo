@@ -281,8 +281,8 @@ func (p *Page) detail(
 		c.Key("text"),
 		p.state,
 		row.Texts[p.rank],
-		"",
 		stale,
+		"",
 		actions,
 	)
 }

@@ -206,7 +206,6 @@ func (v *Page) preview(
 	state *editor.State,
 	group deployment.Group,
 	entry *entryDraft,
-	jump func(records.Kind, int),
 ) {
 	if entry.preview == nil {
 		return
@@ -225,7 +224,7 @@ func (v *Page) preview(
 			for _, use := range preview.Uses() {
 				ui.Button(c, fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
 					Disabled(state.Busy).
-					OnClick(func() { jump(records.Chapters, use.Chapter) })
+					OnClick(func() { v.nav.Jump(records.Chapters, use.Chapter) })
 			}
 		})
 		ui.Button(c, locales.DeployApply()).

@@ -213,7 +213,6 @@ func (p *Page) bonusView(c *ui.Context) {
 									support.BonusKind(kind),
 									value,
 									caption,
-									stale,
 								)
 							}
 						}
@@ -233,8 +232,8 @@ func (p *Page) bonusField(
 	kind support.BonusKind,
 	value uint8,
 	caption string,
-	stale bool,
 ) {
+	stale := !entry.draft.Current(p.state.Session.Supports)
 	key := fmt.Sprintf("%d/%d", row.Index, kind)
 	field := entry.inputs[key]
 	if field == nil {

@@ -92,71 +92,101 @@ func (f *FixtureBuilder) Save(path string) error {
 
 // Addresses and strides mirror the pinned legacy ROMFE* and form initializers.
 func NewMinimalFE8U() *FixtureBuilder {
-	return gameFixture("BE8E01", 16<<20, 52, 84, 36, 148, 0, [][]int{
-		{0x10108, 0x104EC, 0x10538, 0xA0B40, 0xA0BB8, 0xBE954},
-		{0x17AB8, 0x17DBC, 0x18DAC, 0x19458},
-		{
-			0x177C0,
-			0x16570,
-			0x166D0,
-			0x1671C,
-			0x167E0,
-			0x16A10,
-			0x16B18,
-			0x16BB4,
+	return gameFixture(
+		"BE8E01",
+		16<<20,
+		gameLayout{52, 84, 36, 148, 0},
+		[][]int{
+			{0x10108, 0x104EC, 0x10538, 0xA0B40, 0xA0BB8, 0xBE954},
+			{0x17AB8, 0x17DBC, 0x18DAC, 0x19458},
+			{
+				0x177C0,
+				0x16570,
+				0x166D0,
+				0x1671C,
+				0x167E0,
+				0x16A10,
+				0x16B18,
+				0x16BB4,
+			},
+			{0xB5F98, 0xB61C0, 0xB6328, 0xB6500, 0x3462C, 0xB5E68},
 		},
-		{0xB5F98, 0xB61C0, 0xB6328, 0xB6500, 0x3462C, 0xB5E68},
-	})
+	)
 }
 
 func NewMinimalFE8J() *FixtureBuilder {
-	return gameFixture("BE8J01", 16<<20, 52, 84, 36, 148, 0, [][]int{
-		{
-			0x10650,
-			0x10268,
-			0x1069C,
-			0xA3B64,
-			0xA3CE0,
-			0xA4928,
-			0xA49A0,
-			0xA4C3C,
-			0xA5458,
-			0xA56A8,
-			0xA5860,
-			0xA595C,
-			0xA5BB0,
-			0xA5D28,
-			0xA61F8,
+	return gameFixture(
+		"BE8J01",
+		16<<20,
+		gameLayout{52, 84, 36, 148, 0},
+		[][]int{
+			{
+				0x10650,
+				0x10268,
+				0x1069C,
+				0xA3B64,
+				0xA3CE0,
+				0xA4928,
+				0xA49A0,
+				0xA4C3C,
+				0xA5458,
+				0xA56A8,
+				0xA5860,
+				0xA595C,
+				0xA5BB0,
+				0xA5D28,
+				0xA61F8,
+			},
+			{0x17860, 0x17ADC, 0x18AC0, 0x19130},
+			{0x17568, 0x17554, 0x1753C, 0x17510, 0x172BC},
+			{0xBAB1C, 0x34534, 0xBA9EC, 0xBAD44, 0xBAEAC},
 		},
-		{0x17860, 0x17ADC, 0x18AC0, 0x19130},
-		{0x17568, 0x17554, 0x1753C, 0x17510, 0x172BC},
-		{0xBAB1C, 0x34534, 0xBA9EC, 0xBAD44, 0xBAEAC},
-	})
+	)
 }
 
 func NewMinimalFE7U() *FixtureBuilder {
-	return gameFixture("AE7E01", 16<<20, 52, 84, 36, 152, 0, [][]int{
-		{0x9A274}, {0x178F0}, {0x174D4}, {0x31580},
-	})
+	return gameFixture(
+		"AE7E01",
+		16<<20,
+		gameLayout{52, 84, 36, 152, 0},
+		[][]int{
+			{0x9A274}, {0x178F0}, {0x174D4}, {0x31580},
+		},
+	)
 }
 
 func NewMinimalFE7J() *FixtureBuilder {
-	return gameFixture("AE7J01", 16<<20, 52, 84, 36, 148, 0, [][]int{
-		{0x9AC50}, {0x17CE0}, {0x164DC}, {0x31A6C},
-	})
+	return gameFixture(
+		"AE7J01",
+		16<<20,
+		gameLayout{52, 84, 36, 148, 0},
+		[][]int{
+			{0x9AC50}, {0x17CE0}, {0x164DC}, {0x31A6C},
+		},
+	)
 }
 
 func NewMinimalFE6() *FixtureBuilder {
-	return gameFixture("AFEJ01", 8<<20, 48, 72, 32, 68, 48, [][]int{
+	return gameFixture("AFEJ01", 8<<20, gameLayout{48, 72, 32, 68, 48}, [][]int{
 		{0x17680}, {0x176E0}, {0x16410}, {0x2BB20},
 	})
 }
 
+// gameLayout names the table strides and unit-table offset that differ or
+// stay fixed across the pinned GBA Fire Emblem layouts.
+type gameLayout struct {
+	unitStride, classStride, itemStride, chapterStride, skip int
+}
+
 func gameFixture(
 	id string,
-	size, unitStride, classStride, itemStride, chapterStride, skip int,
+	size int,
+	layout gameLayout,
 	pointers [][]int,
 ) *FixtureBuilder {
+	unitStride, classStride := layout.unitStride, layout.classStride
+	itemStride, chapterStride := layout.itemStride, layout.chapterStride
+	skip := layout.skip
 	f := NewFixture(id, size)
 	const unitBase, classBase, itemBase, chapterBase = 0x200000, 0x204000, 0x208000, 0x20C000
 	for i, name := range []string{"units", "classes", "items", "chapters"} {

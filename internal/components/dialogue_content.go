@@ -41,15 +41,18 @@ func (view *DialogueContent) RenderMenu(
 		Bind(&view.menu).Disabled(disabled).PopoverMenuButton(build)
 }
 
+// DialogueEmptyText overrides the empty-state copy when the owner has more
+// context than "no content", such as a script taking over the dialog.
 func (view *DialogueContent) Render(
 	c *ui.Context,
 	state *editor.State,
 	id uint32,
-	empty string,
 	disabled bool,
+	overrideEmpty string,
 	actions DialogueActions,
 ) {
 	disabled = disabled || state.Busy
+	empty := overrideEmpty
 	ui.Column(c).Gap(10).Children(func() {
 		ui.Row(c.Key("actions")).
 			Wrap().

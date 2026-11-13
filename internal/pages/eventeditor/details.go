@@ -189,12 +189,16 @@ func (page *Page) textOperand(
 			locales.ScriptEditor()+" / "+label,
 			!row.Editable ||
 				!draft.data.Current(page.state.Session.Events),
-			func(id uint16) {
-				draft.preview = nil
-				page.state.SetErr(draft.data.Set(index, field.ID, int64(id)))
-				current.invalid = page.state.Err != nil
+			components.TextReferenceActions{
+				Choose: func(id uint16) {
+					draft.preview = nil
+					page.state.SetErr(
+						draft.data.Set(index, field.ID, int64(id)),
+					)
+					current.invalid = page.state.Err != nil
+				},
+				Open: page.openText,
 			},
-			page.openText,
 		)
 	})
 }

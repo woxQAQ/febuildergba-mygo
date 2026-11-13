@@ -125,8 +125,6 @@ func (v *Page) mapImpacts(
 	c *ui.Context,
 	state *editor.State,
 	entry *mapState,
-	jump func(records.Kind, int),
-	openHex func(int, int),
 ) {
 	if !entry.preview.Resized() {
 		return
@@ -187,12 +185,12 @@ func (v *Page) mapImpacts(
 			Label(locales.MapImpactTitle())
 		if entry.impactSelected >= 0 && entry.impactSelected < len(items) {
 			item := items[entry.impactSelected]
-			canJump := jump != nil
+			canJump := v.nav.Jump != nil
 			switch item.Kind {
 			case maps.ScriptPosition, maps.ScriptPath:
-				canJump = v.openScript != nil
+				canJump = v.nav.OpenScript != nil
 			case maps.ChangeArea:
-				canJump = openHex != nil
+				canJump = v.nav.OpenHex != nil
 			}
 			ui.Row(c).Wrap().Gap(8).Children(func() {
 				ui.Textf(c, "0x%08X · %s", item.Address, mapImpactStatus(item)).
@@ -210,17 +208,17 @@ func (v *Page) mapImpacts(
 								item.Chapter,
 								item.Reference,
 							)
-							jump(records.Chapters, item.Chapter)
+							v.nav.Jump(records.Chapters, item.Chapter)
 						case maps.TriggerLocation:
 							v.selectMode(locationMode)
-							jump(records.Chapters, item.Chapter)
+							v.nav.Jump(records.Chapters, item.Chapter)
 						case maps.TriggerArea:
 							v.selectMode(triggerMode)
-							jump(records.Chapters, item.Chapter)
+							v.nav.Jump(records.Chapters, item.Chapter)
 						case maps.ScriptPosition, maps.ScriptPath:
-							v.openScript(item.Chapter, item.Reference)
+							v.nav.OpenScript(item.Chapter, item.Reference)
 						default:
-							openHex(item.Address, 12)
+							v.nav.OpenHex(item.Address, 12)
 						}
 					})
 			})

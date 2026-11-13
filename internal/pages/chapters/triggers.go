@@ -61,8 +61,6 @@ func (v *Page) triggerEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
-	openText func(uint16),
 ) {
 	selection := v.triggers[row.ID]
 	if selection == nil {
@@ -97,7 +95,7 @@ func (v *Page) triggerEditor(
 	}
 	ui.Column(c.Key(selection)).Gap(12).Children(func() {
 		if entry := entries[event.AlwaysEvents]; entry != nil {
-			v.objectiveSummary(c, state, row, entry, openText)
+			v.objectiveSummary(c, state, row, entry)
 		}
 		mapWorkspace(c, width, func(c *ui.Context) {
 			if len(rows) == 0 {
@@ -158,7 +156,7 @@ func (v *Page) triggerEditor(
 							ui.Text(c, locales.DeployStale()).
 								TextColor(c.Theme().Danger)
 						}
-						v.eventDetails(c, state, row, entry, jump, openText)
+						v.eventDetails(c, state, row, entry)
 					})
 			}
 			for _, table := range []event.Table{event.TurnEvents, event.AlwaysEvents} {

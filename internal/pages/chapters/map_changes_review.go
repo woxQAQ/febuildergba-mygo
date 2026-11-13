@@ -17,7 +17,6 @@ func (v *Page) changeReview(
 	state *editor.State,
 	row records.Row,
 	entry *mapChangesState,
-	jump func(records.Kind, int),
 ) {
 	plan := entry.preview
 	ui.Column(c.Key("changes-review")).Gap(16).Children(func() {
@@ -28,7 +27,7 @@ func (v *Page) changeReview(
 			ui.Textf(c, locales.MapChangesCount(), plan.Before(), plan.After()).
 				FontFeatures("tnum")
 		})
-		mapUses(c, state, plan.Uses(), locales.MapChangesScope(), jump)
+		mapUses(c, state, plan.Uses(), locales.MapChangesScope(), v.nav.Jump)
 		ui.Column(c.Key("references")).
 			Gap(6).
 			Children(func() { v.changeReferences(c, state, entry, plan.References()) })
@@ -125,8 +124,8 @@ func (v *Page) changeReferenceRows(
 		entry.referenceSelected < len(references) {
 		ref := references[entry.referenceSelected]
 		ui.Button(c, locales.MapChangeOpenScript()).
-			Disabled(state.Busy || v.openScript == nil).
-			OnClick(func() { v.openScript(ref.ScriptChapter, ref.Pointer) })
+			Disabled(state.Busy || v.nav.OpenScript == nil).
+			OnClick(func() { v.nav.OpenScript(ref.ScriptChapter, ref.Pointer) })
 	}
 }
 

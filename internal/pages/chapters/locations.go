@@ -39,8 +39,6 @@ func (v *Page) locationEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	openHex func(int, int),
-	openText func(uint16),
 ) {
 	key := eventKey{row.ID, event.LocationEvents}
 	entry, err := v.eventDraft(state, key)
@@ -85,7 +83,7 @@ func (v *Page) locationEditor(
 				ui.Text(c, locales.LocationEmpty()).
 					TextColor(c.Theme().TextMuted)
 			} else {
-				v.locationInspector(c, state, entry, openHex, openText)
+				v.locationInspector(c, state, entry)
 			}
 			v.eventActions(c, state, row, entry)
 		})
@@ -269,8 +267,6 @@ func (v *Page) locationInspector(
 	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
-	openHex func(int, int),
-	openText func(uint16),
 ) {
 	condition := entry.data.Events()[entry.selected]
 	disabled := state.Busy || !entry.data.Current(state.Session.Events)
@@ -366,19 +362,19 @@ func (v *Page) locationInspector(
 					if id, created := entry.data.Dialog(
 						entry.selected,
 					); created {
-						v.dialogueContent(c, state, entry, id, openText)
+						v.dialogueContent(c, state, entry, id)
 					} else {
 						if condition.Script == 1 {
 							ui.Text(c, locales.LocationNativeAction())
 						}
-						v.locationTexts(c, state, entry, condition, openText)
+						v.locationTexts(c, state, entry, condition)
 					}
 					v.eventLinks(c, state, condition)
 					ui.Row(c).Wrap().Gap(8).Children(func() {
 						ui.Button(c, locales.LocationOpenScript()).
 							Tooltip(locales.LocationScriptHelp()).
-							Disabled(disabled || entry.data.Modified() || condition.Script < 0xC0 || condition.Address == 0 || v.openScript == nil).
-							OnClick(func() { v.openScript(v.chapter, condition.Address+4) })
+							Disabled(disabled || entry.data.Modified() || condition.Script < 0xC0 || condition.Address == 0 || v.nav.OpenScript == nil).
+							OnClick(func() { v.nav.OpenScript(v.chapter, condition.Address+4) })
 					})
 					ui.Column(c.Key("change-script")).Children(func() {
 						v.conditionScript(c, state, entry, condition)
@@ -453,7 +449,6 @@ func (v *Page) locationTexts(
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
-	openText func(uint16),
 ) {
-	eventTexts(c, state, entry, condition, openText)
+	eventTexts(c, state, entry, condition, v.nav.OpenText)
 }

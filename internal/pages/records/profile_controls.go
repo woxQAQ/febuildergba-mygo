@@ -31,10 +31,10 @@ func (a *form) profileClass(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
 	entry *profileState,
 	id string,
 ) ui.Element {
+	table := a.state.Session.Records.Table(kind)
 	field, exists := profileField(table, id)
 	if !exists {
 		return ui.Element{}
@@ -123,11 +123,11 @@ func (a *form) profileEnum(
 	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
-	table *records.Table,
-	entry *profileState,
 	id string,
 	keys []string,
 ) ui.Element {
+	table := a.state.Session.Records.Table(kind)
+	entry := a.profileFor(kind, row.ID)
 	field, exists := profileField(table, id)
 	if !exists {
 		return ui.Element{}

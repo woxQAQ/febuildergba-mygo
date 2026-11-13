@@ -157,15 +157,13 @@ func (v *Page) unitScene(
 	state *editor.State,
 	row records.Row,
 	entry *entryDraft,
-	regions []mapview.Region,
 	width float32,
-	jump func(records.Kind, int),
 ) {
 	mapWorkspace(c, width, func(c *ui.Context) {
-		v.renderMap(c, state, row, v.unitMap(entry, regions))
+		v.renderMap(c, state, row, v.unitMap(entry, nil))
 		v.placeActions(c, state, entry)
 	}, func(c *ui.Context) {
-		v.unitInspector(c, state, entry, jump)
+		v.unitInspector(c, state, entry)
 	})
 }
 
@@ -173,7 +171,6 @@ func (v *Page) unitInspector(
 	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
-	jump func(records.Kind, int),
 ) {
 	units := entry.data.Units()
 	ui.Row(c.Key("unit-list-tools")).
@@ -185,7 +182,7 @@ func (v *Page) unitInspector(
 			v.unitActions(c, state, entry)
 		})
 	v.unitList(c, state, entry, units)
-	v.unitSidebar(c, state, entry, units, jump)
+	v.unitSidebar(c, state, entry, units)
 }
 
 func (v *Page) unitActions(

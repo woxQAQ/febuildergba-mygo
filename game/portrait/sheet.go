@@ -22,10 +22,10 @@ var portraitFacePieces = [][6]int{
 }
 
 type assetPart struct {
-	pointer, width int
-	data, header   []byte
-	compressed     bool
-	pieces         [][6]int
+	pointer, width, length int
+	data, header, palette  []byte
+	compressed             bool
+	pieces                 [][6]int
 }
 
 type assetSheet struct {
@@ -35,49 +35,38 @@ type assetSheet struct {
 	parts          []assetPart
 }
 
-func readAssetPart(
-	data []byte,
-	address, width, length int,
-	compressed bool,
-	pieces [][6]int,
-) (assetPart, error) {
-	part := assetPart{
-		pointer:    address,
-		width:      width,
-		compressed: compressed,
-		pieces:     pieces,
-	}
-	if !gba.Within(data, address, 4) {
+func readAssetPart(data []byte, part assetPart) (assetPart, error) {
+	if !gba.Within(data, part.pointer, 4) {
 		return part, graphics.ErrImage
 	}
-	if gba.Uint32(data, address) == 0 {
-		part.data = make([]byte, length)
+	if gba.Uint32(data, part.pointer) == 0 {
+		part.data = make([]byte, part.length)
 		return part, nil
 	}
-	at, ok := gba.Pointer(data, address)
+	at, ok := gba.Pointer(data, part.pointer)
 	if !ok || at < 0xC0 {
 		return part, graphics.ErrImage
 	}
 	switch {
-	case compressed:
+	case part.compressed:
 		var err error
 		part.data, err = gba.DecompressLZ77(data[at:], 8192)
-		if err != nil || len(part.data) < length {
+		if err != nil || len(part.data) < part.length {
 			return part, fault.New(
 				graphics.ErrImage,
 				"game.decompress_asset",
 				fault.Context{
 					Range: &fault.Range{
 						Offset: at,
-						Length: length,
+						Length: part.length,
 						Size:   len(data),
 					},
 				},
 				err,
 			)
 		}
-	case gba.Within(data, at, length):
-		part.data = bytes.Clone(data[at : at+length])
+	case gba.Within(data, at, part.length):
+		part.data = bytes.Clone(data[at : at+part.length])
 	default:
 		return part, graphics.ErrImage
 	}
@@ -100,7 +89,12 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 		data[palette:palette+32],
 	), at+8
 	if gba.Uint32(data, at+f.CardMarker) == 0 {
-		part, err := readAssetPart(data, at+f.CardPointer, 80, 1, true, nil)
+		part, err := readAssetPart(data, assetPart{
+			pointer:    at + f.CardPointer,
+			width:      80,
+			length:     1,
+			compressed: true,
+		})
 		if err != nil || gba.Uint32(data, at+f.CardPointer) == 0 ||
 			len(part.data)%320 != 0 ||
 			len(part.data) > 80*128/2 {
@@ -124,14 +118,13 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 	if err != nil {
 		return sheet, err
 	}
-	mini, err := readAssetPart(
-		data,
-		at+4,
-		32,
-		512,
-		f.MiniOptional,
-		[][6]int{{96, 16, 32, 32, 0, 0}},
-	)
+	mini, err := readAssetPart(data, assetPart{
+		pointer:    at + 4,
+		width:      32,
+		length:     512,
+		compressed: f.MiniOptional,
+		pieces:     [][6]int{{96, 16, 32, 32, 0, 0}},
+	})
 	if err != nil {
 		return sheet, err
 	}
@@ -149,14 +142,12 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 				i * 16,
 			}
 		}
-		mouth, readErr := readAssetPart(
-			data,
-			at+f.MouthTilesOffset,
-			32,
-			1536,
-			false,
-			mouthPieces,
-		)
+		mouth, readErr := readAssetPart(data, assetPart{
+			pointer: at + f.MouthTilesOffset,
+			width:   32,
+			length:  1536,
+			pieces:  mouthPieces,
+		})
 		if readErr != nil {
 			return sheet, readErr
 		}
@@ -174,7 +165,13 @@ func (f Format) facePart(data []byte, at int) (assetPart, error) {
 	length := f.FaceLength
 	pieces = append(pieces, f.FaceTail...)
 	if data[graphic] == 0x10 {
-		return readAssetPart(data, at, 256, length, true, pieces)
+		return readAssetPart(data, assetPart{
+			pointer:    at,
+			width:      256,
+			length:     length,
+			compressed: true,
+			pieces:     pieces,
+		})
 	}
 	if !f.HeaderFace || gba.Uint32(data, graphic) != 0x00100400 ||
 		!gba.Within(data, graphic+4, length) {

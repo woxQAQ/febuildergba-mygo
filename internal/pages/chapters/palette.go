@@ -121,7 +121,6 @@ func (v *Page) paletteEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
 ) {
 	entry := v.paletteDraft(state, row)
 	ui.Column(c.Key(entry)).Gap(12).Children(func() {
@@ -213,7 +212,7 @@ func (v *Page) paletteEditor(
 				FontSize(components.FontCaption)
 		}
 		if replacement.draft != nil {
-			v.paletteReview(c, state, row, entry, replacement, jump)
+			v.paletteReview(c, state, row, entry, replacement)
 		}
 		entry.prepare()
 		mapWorkspace(c, width, func(c *ui.Context) {
@@ -256,7 +255,6 @@ func (v *Page) paletteReview(
 	row records.Row,
 	entry *paletteState,
 	replacement *paletteReplacement,
-	jump func(records.Kind, int),
 ) {
 	ui.Column(c.Key(replacement)).Gap(8).Children(func() {
 		ui.Row(c.Key("actions")).
@@ -308,7 +306,7 @@ func (v *Page) paletteReview(
 			state,
 			replacement.plan.Uses(),
 			locales.MapPaletteScope(),
-			jump,
+			v.nav.Jump,
 		)
 		ui.Text(c, locales.MapPaletteScope()).FontSize(components.FontCaption)
 	})

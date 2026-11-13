@@ -124,7 +124,6 @@ func (a *form) textPreview(
 		a.state,
 		uses,
 		edit.UsesComplete(),
-		unavailable,
 		nil,
 	)
 	ui.Button(c, label).Disabled(a.state.Busy || unavailable).OnClick(func() {
@@ -195,17 +194,19 @@ func (a *form) textReferenceField(
 			uint32(value),
 			a.fieldLabel(kind, field),
 			false,
-			func(id uint16) {
-				a.state.SetErr(a.state.Edit(func() error {
-					return a.state.Session.Records.Set(
-						kind,
-						[]int{row.ID},
-						field.ID,
-						int64(id),
-					)
-				}))
+			components.TextReferenceActions{
+				Choose: func(id uint16) {
+					a.state.SetErr(a.state.Edit(func() error {
+						return a.state.Session.Records.Set(
+							kind,
+							[]int{row.ID},
+							field.ID,
+							int64(id),
+						)
+					}))
+				},
+				Open: a.openText,
 			},
-			a.openText,
 		).
 			Bind(&draft.input)
 	})

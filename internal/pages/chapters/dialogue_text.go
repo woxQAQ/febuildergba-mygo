@@ -52,7 +52,6 @@ func (v *Page) dialogueContent(
 	state *editor.State,
 	entry *eventState,
 	id uint16,
-	openText func(uint16),
 ) {
 	target := dialogueTextTarget{
 		key: eventKey{v.chapter, entry.data.Table()}, entry: entry,
@@ -73,8 +72,8 @@ func (v *Page) dialogueContent(
 			v.textChoice = choice
 		},
 	}
-	if openText != nil && !entry.invalid() {
-		actions.Edit = func() { v.editDialogueText(state, target, openText) }
+	if v.nav.OpenText != nil && !entry.invalid() {
+		actions.Edit = func() { v.editDialogueText(state, target, v.nav.OpenText) }
 	}
 	if entry.data.Modified() {
 		actions.EditLabel = locales.QuoteApplyThenEdit()
@@ -83,8 +82,8 @@ func (v *Page) dialogueContent(
 		c,
 		state,
 		uint32(id),
-		"",
 		!entry.data.Current(state.Session.Events),
+		"",
 		actions,
 	)
 }

@@ -226,14 +226,7 @@ func (a *form) profileTerrain(
 											PaddingX(6)
 										continue
 									}
-									a.terrainField(
-										c,
-										v,
-										table,
-										id,
-										name,
-										!current,
-									)
+									a.terrainField(c, v, table, id, name)
 								}
 							}
 						})
@@ -254,8 +247,8 @@ func (a *form) terrainField(
 	table terrain.Table,
 	id int,
 	name string,
-	stale bool,
 ) {
+	stale := !v.draft.Current(a.state.Session.Terrain)
 	key := fmt.Sprintf("%s/%d", table.Kind, id)
 	field := v.inputs[key]
 	if field == nil {

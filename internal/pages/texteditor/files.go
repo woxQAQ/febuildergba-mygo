@@ -322,7 +322,6 @@ func (p *Page) fileReview(c *ui.Context) {
 							p.state,
 							row.Uses,
 							!row.UsesIncomplete,
-							!current,
 							p.openUse,
 						)
 					}

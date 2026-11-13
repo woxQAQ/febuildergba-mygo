@@ -279,7 +279,6 @@ func (p *Page) editor(c *ui.Context) {
 				p.state,
 				uses,
 				complete,
-				false,
 				p.openUse,
 			)
 		}
@@ -303,7 +302,6 @@ func (p *Page) preview(c *ui.Context, id uint16, d *draft, unavailable bool) {
 		p.state,
 		edit.Uses(),
 		edit.UsesComplete(),
-		unavailable,
 		p.openUse,
 	)
 	ui.Button(c, locales.ApplyText()).Disabled(unavailable).OnClick(func() {

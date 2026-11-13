@@ -252,7 +252,8 @@ func (r *mapImpactReport) deploymentGroups(
 					Index:     index,
 					Step:      step,
 					Bounds: image.Rectangle{
-						Min: node.Position, Max: node.Position.Add(image.Pt(1, 1)),
+						Min: node.Position,
+						Max: node.Position.Add(image.Pt(1, 1)),
 					},
 				})
 			}

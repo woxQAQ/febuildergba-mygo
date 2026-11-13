@@ -63,7 +63,6 @@ func (v *Page) objectiveSummary(
 	state *editor.State,
 	row records.Row,
 	entry *eventState,
-	openText func(uint16),
 ) {
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, locales.ObjectiveDisplay()).
@@ -80,7 +79,7 @@ func (v *Page) objectiveSummary(
 			id := uint16(value)
 			ui.Button(c.Key(field), fmt.Sprintf("%s · %04X", locales.Label(field), value)).
 				Disabled(state.Busy).
-				OnClick(func() { openText(id) })
+				OnClick(func() { v.nav.OpenText(id) })
 
 		}
 		for _, ref := range entry.data.Scripts() {
@@ -99,8 +98,8 @@ func (v *Page) objectiveSummary(
 				}
 			}
 			ui.Button(c, scriptCaption(ref)).Tooltip(locales.ObjectiveScope()).
-				Disabled(state.Busy || pointer == 0 || v.openScript == nil).
-				OnClick(func() { v.openScript(row.ID, pointer) })
+				Disabled(state.Busy || pointer == 0 || v.nav.OpenScript == nil).
+				OnClick(func() { v.nav.OpenScript(row.ID, pointer) })
 		}
 	})
 }
@@ -110,7 +109,6 @@ func (v *Page) objectiveDetails(
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
-	openText func(uint16),
 ) {
 	if condition.Kind == 1 || condition.Rout {
 		v.conditionScript(c, state, entry, condition)
@@ -127,8 +125,8 @@ func (v *Page) objectiveDetails(
 	ui.Row(c).Wrap().Gap(8).Children(func() {
 		if condition.Script >= 0xC0 {
 			ui.Button(c, locales.ObjectiveOpenScript()).
-				Disabled(state.Busy || entry.data.Modified() || entry.invalid() || condition.Address == 0 || v.openScript == nil).
-				OnClick(func() { v.openScript(v.chapter, condition.Address+4) })
+				Disabled(state.Busy || entry.data.Modified() || entry.invalid() || condition.Address == 0 || v.nav.OpenScript == nil).
+				OnClick(func() { v.nav.OpenScript(v.chapter, condition.Address+4) })
 		}
 		if condition.Script == 1 {
 			ui.Text(c, locales.ObjectiveFlagOnly()).
@@ -137,7 +135,7 @@ func (v *Page) objectiveDetails(
 		}
 	})
 	v.eventLinks(c, state, condition)
-	eventTexts(c, state, entry, condition, openText)
+	eventTexts(c, state, entry, condition, v.nav.OpenText)
 }
 
 func (v *Page) conditionScript(

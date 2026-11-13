@@ -130,7 +130,6 @@ func (v *Page) graphicsEditor(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	jump func(records.Kind, int),
 ) {
 	group, entry := v.graphicsDraft(state, row)
 	ui.Column(c.Key(group)).Gap(12).Children(func() {
@@ -256,7 +255,7 @@ func (v *Page) graphicsEditor(
 			if entry.draft != nil {
 				ui.Text(c, locales.MapGraphicsDrafts()).
 					FontSize(components.FontCaption)
-				v.graphicsReview(c, state, row, group, entry, jump)
+				v.graphicsReview(c, state, row, group, entry)
 			}
 			entry.prepare()
 			mapWorkspace(c, width, func(c *ui.Context) {
@@ -340,7 +339,6 @@ func (v *Page) graphicsReview(
 	row records.Row,
 	group *graphicsState,
 	entry *graphicsEntry,
-	jump func(records.Kind, int),
 ) {
 	ui.Column(c.Key("review")).Gap(8).Children(func() {
 		ui.Row(c.Key("actions")).
@@ -403,8 +401,8 @@ func (v *Page) graphicsReview(
 							slot = locales.MapGraphicsSecond()
 						}
 						ui.Button(c.Key(use), fmt.Sprintf("%02X %s · %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter), slot)).
-							Disabled(state.Busy || jump == nil).
-							OnClick(func() { jump(records.Chapters, use.Chapter) })
+							Disabled(state.Busy || v.nav.Jump == nil).
+							OnClick(func() { v.nav.Jump(records.Chapters, use.Chapter) })
 					}
 				})
 			})
@@ -433,7 +431,7 @@ func (v *Page) graphicsReview(
 						state,
 						uses,
 						locales.MapGraphicsPaletteScope(),
-						jump,
+						v.nav.Jump,
 					)
 					ui.Text(c, locales.MapGraphicsPaletteScope()).
 						FontSize(components.FontCaption)

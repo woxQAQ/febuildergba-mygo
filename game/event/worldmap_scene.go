@@ -37,28 +37,33 @@ const (
 )
 
 func fe8WorldMapSceneDefinitions() []scriptDefinition {
-	operand := func(id string, offset, width int, minValue, maxValue int64, help string) ScriptField {
-		field := wmOperand(id, offset, width, minValue, maxValue)
+	// Operand rows are built through wmOperand, then completed with the help
+	// key; passing the field keeps every row's identity in one place.
+	operand := func(field ScriptField, help string) ScriptField {
 		field.Help = help
 		return field
 	}
 	faceSlot := func(offset int) ScriptField {
 		return operand(
-			ScriptWMFaceSlot,
-			offset,
-			2,
-			0,
-			1,
+			ScriptField{
+				ID:     ScriptWMFaceSlot,
+				offset: offset,
+				width:  2,
+				Min:    0,
+				Max:    1,
+			},
 			"script_wm_face_slot_help",
 		)
 	}
 	slide := func(offset int) ScriptField {
 		field := operand(
-			ScriptWMFaceSlide,
-			offset,
-			2,
-			0,
-			3,
+			ScriptField{
+				ID:     ScriptWMFaceSlide,
+				offset: offset,
+				width:  2,
+				Min:    0,
+				Max:    3,
+			},
 			"script_wm_face_slide_help",
 		)
 		field.bits, field.shift = 2, 8
@@ -67,29 +72,45 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 		}
 		return field
 	}
-	faceX := operand(ScriptWMFaceX, 8, 2, 0, 255, "script_wm_face_x_help")
+	faceX := operand(
+		ScriptField{ID: ScriptWMFaceX, offset: 8, width: 2, Min: 0, Max: 255},
+		"script_wm_face_x_help",
+	)
 	faceX.bits = 8
-	flip := operand(ScriptWMFaceFlip, 8, 2, 0, 1, "script_wm_face_flip_help")
+	flip := operand(
+		ScriptField{ID: ScriptWMFaceFlip, offset: 8, width: 2, Min: 0, Max: 1},
+		"script_wm_face_flip_help",
+	)
 	flip.bits, flip.shift = 1, 10
-	layer := operand(ScriptWMFaceLayer, 8, 2, 0, 3, "script_wm_face_layer_help")
+	layer := operand(
+		ScriptField{ID: ScriptWMFaceLayer, offset: 8, width: 2, Min: 0, Max: 3},
+		"script_wm_face_layer_help",
+	)
 	layer.bits, layer.shift = 2, 13
 	portrait := operand(
-		ScriptWMPortrait,
-		6,
-		2,
-		1,
-		0x7FFF,
+		ScriptField{
+			ID:     ScriptWMPortrait,
+			offset: 6,
+			width:  2,
+			Min:    1,
+			Max:    0x7FFF,
+		},
 		"script_wm_portrait_help",
 	)
 	portrait.Target, portrait.Hex = ScriptPortraitTarget, true
-	text := operand(ScriptTextID, 4, 2, 1, 0xFFFF, "script_wm_text_id_help")
+	text := operand(
+		ScriptField{ID: ScriptTextID, offset: 4, width: 2, Min: 1, Max: 0xFFFF},
+		"script_wm_text_id_help",
+	)
 	text.Target, text.Hex, text.orOffset = ScriptTextTarget, true, 6
 	reveal := operand(
-		ScriptWMRevealStyle,
-		4,
-		4,
-		0,
-		255,
+		ScriptField{
+			ID:     ScriptWMRevealStyle,
+			offset: 4,
+			width:  4,
+			Min:    0,
+			Max:    255,
+		},
 		"script_wm_reveal_style_help",
 	)
 	reveal.bits = 8
@@ -103,11 +124,13 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 			8,
 			"script_wm_darken_help",
 			operand(
-				ScriptWMFadeFrames,
-				4,
-				4,
-				-0x80000000,
-				0x7FFFFFFF,
+				ScriptField{
+					ID:     ScriptWMFadeFrames,
+					offset: 4,
+					width:  4,
+					Min:    -0x80000000,
+					Max:    0x7FFFFFFF,
+				},
 				"script_wm_fade_frames_help",
 			),
 		),
@@ -118,19 +141,23 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 			8,
 			"script_wm_show_text_box_help",
 			operand(
-				ScriptWMTextBoxFrames,
-				4,
-				2,
-				0,
-				0xFFFF,
+				ScriptField{
+					ID:     ScriptWMTextBoxFrames,
+					offset: 4,
+					width:  2,
+					Min:    0,
+					Max:    0xFFFF,
+				},
 				"script_wm_text_box_frames_help",
 			),
 			operand(
-				ScriptWMTextBoxCurve,
-				6,
-				2,
-				-0x8000,
-				0x7FFF,
+				ScriptField{
+					ID:     ScriptWMTextBoxCurve,
+					offset: 6,
+					width:  2,
+					Min:    -0x8000,
+					Max:    0x7FFF,
+				},
 				"script_wm_text_box_curve_help",
 			),
 		),
@@ -163,11 +190,13 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 			flip,
 			layer,
 			operand(
-				ScriptWMFaceDelay,
-				10,
-				2,
-				-0x8000,
-				0x7FFF,
+				ScriptField{
+					ID:     ScriptWMFaceDelay,
+					offset: 10,
+					width:  2,
+					Min:    -0x8000,
+					Max:    0x7FFF,
+				},
 				"script_wm_face_show_delay_help",
 			),
 		),
@@ -181,11 +210,13 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 			),
 			slide(4),
 			operand(
-				ScriptWMFaceDelay,
-				6,
-				2,
-				0,
-				0xFFFF,
+				ScriptField{
+					ID:     ScriptWMFaceDelay,
+					offset: 6,
+					width:  2,
+					Min:    0,
+					Max:    0xFFFF,
+				},
 				"script_wm_face_clear_delay_help",
 			),
 		),

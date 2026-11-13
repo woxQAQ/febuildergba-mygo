@@ -133,9 +133,15 @@ func (a *form) supportName(id int) string {
 	return ""
 }
 
+// supportChoice pairs a display label with the unit ID it selects, keeping
+// the label/value mapping aligned instead of split across two parameters.
+type supportChoice struct {
+	label string
+	id    uint8
+}
+
 func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
-	var choices []string
-	values := map[string]uint8{}
+	var choices []supportChoice
 	if table := a.state.Session.Records.Table(
 		records.Units,
 	); table != nil &&
@@ -144,9 +150,10 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 			if row.ID < 1 || row.ID > 255 || row.ID == v.draft.Unit().ID {
 				continue
 			}
-			label := fmt.Sprintf("%02X · %s", row.ID, row.Name)
-			choices = append(choices, label)
-			values[label] = uint8(row.ID)
+			choices = append(choices, supportChoice{
+				label: fmt.Sprintf("%02X · %s", row.ID, row.Name),
+				id:    uint8(row.ID),
+			})
 		}
 	}
 	width, _ := c.Size()
@@ -170,48 +177,45 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 							c,
 							v,
 							i,
-							"unit",
-							locales.SupportPartner(),
+							supportUnit,
 							relation.Unit,
 							choices,
-							values,
 							disabled,
 							func(value uint8) error {
-								r := v.draft.Relationships()[i]
-								r.Unit = value
-								return v.draft.Set(i, r)
+								return v.setRelation(
+									i,
+									func(r *support.Relationship) { r.Unit = value },
+								)
 							},
 						)
 						a.supportField(
 							c,
 							v,
 							i,
-							"initial",
-							locales.SupportInitial(),
+							supportInitial,
 							relation.Initial,
 							nil,
-							nil,
 							disabled,
 							func(value uint8) error {
-								r := v.draft.Relationships()[i]
-								r.Initial = value
-								return v.draft.Set(i, r)
+								return v.setRelation(
+									i,
+									func(r *support.Relationship) { r.Initial = value },
+								)
 							},
 						)
 						a.supportField(
 							c,
 							v,
 							i,
-							"growth",
-							locales.SupportGrowth(),
+							supportGrowth,
 							relation.Growth,
-							nil,
 							nil,
 							disabled,
 							func(value uint8) error {
-								r := v.draft.Relationships()[i]
-								r.Growth = value
-								return v.draft.Set(i, r)
+								return v.setRelation(
+									i,
+									func(r *support.Relationship) { r.Growth = value },
+								)
 							},
 						)
 						ui.Row(c.Key(fmt.Sprintf("actions/%d", i))).
@@ -242,10 +246,9 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 		used[r.Unit] = true
 	}
 	next := uint8(0)
-	for _, label := range choices {
-		candidate := values[label]
-		if !used[candidate] {
-			next = candidate
+	for _, choice := range choices {
+		if !used[choice.id] {
+			next = choice.id
 			break
 		}
 	}
@@ -258,32 +261,49 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 		})
 }
 
+// supportFieldKeys names the three editable columns of one relationship row.
+type supportField struct {
+	field string
+	label string
+}
+
+var (
+	supportUnit    = supportField{"unit", locales.SupportPartner()}
+	supportInitial = supportField{"initial", locales.SupportInitial()}
+	supportGrowth  = supportField{"growth", locales.SupportGrowth()}
+)
+
 func (a *form) supportField(
 	c *ui.Context,
 	v *supportState,
 	index int,
-	field, label string,
+	column supportField,
 	value uint8,
-	choices []string,
-	values map[string]uint8,
+	choices []supportChoice,
 	disabled bool,
 	set func(uint8) error,
 ) {
-	key := fmt.Sprintf("%d/%s", index, field)
+	key := fmt.Sprintf("%d/%s", index, column.field)
 	current := v.inputs[key]
 	if current == nil {
 		current = &supportInput{text: fmt.Sprint(value)}
 		for _, choice := range choices {
-			if values[choice] == value {
-				current.text = choice
+			if choice.id == value {
+				current.text = choice.label
 				break
 			}
 		}
 		v.inputs[key] = current
 	}
 	var control ui.Element
+	labels := make([]string, len(choices))
+	byLabel := make(map[string]uint8, len(choices))
+	for i, choice := range choices {
+		labels[i] = choice.label
+		byLabel[choice.label] = choice.id
+	}
 	if choices != nil {
-		control = ui.Autocomplete(c.Key(key), &current.text, choices)
+		control = ui.Autocomplete(c.Key(key), &current.text, labels)
 	} else {
 		control = ui.TextInput(c.Key(key), &current.text).
 			TextAlign(ui.End).
@@ -292,11 +312,11 @@ func (a *form) supportField(
 	components.TextDraft(
 		a.state,
 		control.Height(26).
-			Label(fmt.Sprintf("%s / %d / %s", locales.SupportEditor(), index+1, label)).
+			Label(fmt.Sprintf("%s / %d / %s", locales.SupportEditor(), index+1, column.label)).
 			Disabled(disabled).
 			OnChange(func() {
 				v.plan = nil
-				number, chosen := values[current.text]
+				number, chosen := byLabel[current.text]
 				if !chosen {
 					parsed, err := input.ParseInteger(current.text)
 					if err != nil || parsed < 0 || parsed > 255 {
@@ -312,6 +332,17 @@ func (a *form) supportField(
 	if current.invalid {
 		control.Error(locales.GameInvalidValue())
 	}
+}
+
+// setRelation applies one field change to a relationship, re-reading the
+// current row so concurrent edits are not lost.
+func (v *supportState) setRelation(
+	index int,
+	apply func(*support.Relationship),
+) error {
+	r := v.draft.Relationships()[index]
+	apply(&r)
+	return v.draft.Set(index, r)
 }
 
 func (a *form) supportPreview(
