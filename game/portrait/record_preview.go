@@ -46,7 +46,7 @@ func (s *Editor) Mini(id int) (graphics.Preview, error) {
 	mini, err := portraitPart(s.image.Data, assetPart{
 		pointer:    entry.Address + 4,
 		width:      32,
-		length:     256,
+		length:     512,
 		compressed: g.MiniOptional,
 		palette:    s.image.Data[palette : palette+32],
 	})

@@ -161,12 +161,13 @@ func portraitCrop(src image.Image, r image.Rectangle) *image.RGBA {
 	return out
 }
 
+// portraitPart decodes a fixed-size tile part. The image height follows the
+// requested payload: width*height/2 bytes hold one 4bpp image.
 func portraitPart(data []byte, part assetPart) (*image.RGBA, error) {
 	if !gba.Within(data, part.pointer, 4) ||
 		gba.Uint32(data, part.pointer) == 0 {
 		return nil, nil
 	}
-	part.length *= 2
 	read, err := readAssetPart(data, part)
 	if err != nil {
 		return nil, err
@@ -175,7 +176,7 @@ func portraitPart(data []byte, part assetPart) (*image.RGBA, error) {
 		read.data,
 		read.palette,
 		part.width,
-		part.length/part.width,
+		part.length*2/part.width,
 	)
 }
 
@@ -284,7 +285,7 @@ func (s *Editor) Read(id int) (*Portrait, error) {
 		p.Mini, p.MiniErr = portraitPart(data, assetPart{
 			pointer:    at + 4,
 			width:      32,
-			length:     256,
+			length:     512,
 			compressed: f.MiniOptional,
 			palette:    pal,
 		})
@@ -331,7 +332,7 @@ func (p *Portrait) loadFace(
 	mouth, err := portraitPart(data, assetPart{
 		pointer: at + f.MouthTilesOffset,
 		width:   32,
-		length:  768,
+		length:  1536,
 		palette: pal,
 	})
 	if err != nil || mouth == nil {

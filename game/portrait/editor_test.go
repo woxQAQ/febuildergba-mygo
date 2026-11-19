@@ -46,6 +46,11 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			if got := p.Mini.RGBAAt(0, 0); got != (color.RGBA{G: 255, A: 255}) {
 				t.Fatalf("independent mini tile: %v", got)
 			}
+			// The mini payload is the complete 32x32 tile block, not the first
+			// half of it; clipping it hides the lower face rows.
+			if got := p.Mini.Bounds(); got.Dx() != 32 || got.Dy() != 32 {
+				t.Fatalf("mini size: %v", got)
+			}
 			frame, err := p.Frame(0, 1)
 			want := color.RGBA{B: 255, A: 255}
 			if index == 4 {
