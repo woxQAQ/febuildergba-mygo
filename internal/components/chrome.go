@@ -149,7 +149,7 @@ func StatusBar(
 			if state.Busy {
 				status = locales.Working()
 			}
-			ui.Text(c, status)
+			ui.Text(c.Key("operation-status"), status).Role(ui.RoleStatus)
 			if run != nil {
 				ui.Button(c, locales.Run()).
 					Disabled(state.Busy).

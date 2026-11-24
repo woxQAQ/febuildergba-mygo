@@ -199,7 +199,7 @@ func (viewer *LogViewer) View(c *ui.Context) {
 				}
 			})
 	})
-	c.OnShortcut(ui.Cmd, ui.KeyF, func() { viewer.search.Focus(c) })
+	c.OnShortcut(ui.Cmd, ui.KeyF, func() { viewer.search.SelectAll(c) })
 }
 
 func (viewer *LogViewer) table(c *ui.Context) {

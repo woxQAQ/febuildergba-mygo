@@ -254,7 +254,7 @@ func (page *Page) operandLinks(
 								index,
 								event.ScriptLabelID,
 							); label == value {
-								draft.selected = index
+								draft.list.Choose(index)
 								draft.list.ScrollIntoView(index)
 								break
 							}

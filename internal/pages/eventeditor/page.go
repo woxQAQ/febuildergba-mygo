@@ -49,9 +49,8 @@ type (
 )
 
 func (draft *draftState) structuralChanged(selected int) {
-	draft.selected = selected
 	draft.preview = nil
-	draft.list = ui.ListState{}
+	draft.list.Choose(selected)
 	draft.list.ScrollIntoView(selected)
 	live := make(map[uint64]bool)
 	for _, row := range draft.data.Instructions() {
@@ -226,7 +225,7 @@ func (page *Page) OpenInstruction(chapter, site, address int, source string) {
 		}
 		for row, instruction := range draft.data.Instructions() {
 			if instruction.Address == address {
-				draft.selected = row
+				draft.list.Choose(row)
 				draft.list.ScrollTo(row, ui.Center)
 				return
 			}
@@ -397,6 +396,7 @@ func (page *Page) draft(entry event.ScriptEntry) (*draftState, error) {
 			inputs:     make(map[operandKey]*numberDraft),
 			references: make(map[operandKey]*referenceDraft),
 		}
+		draft.list.Selected = &draft.selected
 		page.drafts[key] = draft
 	}
 	return draft, nil
@@ -451,7 +451,6 @@ func (page *Page) editor(c *ui.Context) {
 					TextColor(c.Theme().TextMuted)
 			}
 			rows := draft.data.Instructions()
-			draft.selected = min(draft.selected, max(0, len(rows)-1))
 			if len(rows) == 0 {
 				ui.Button(c, locales.ScriptCreate()).
 					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events) || !draft.data.Relocatable()).
@@ -466,6 +465,8 @@ func (page *Page) editor(c *ui.Context) {
 					})
 			} else {
 				page.instructionTable(c, draft, rows)
+			}
+			if draft.selected >= 0 && draft.selected < len(rows) {
 				if !draft.data.ReadOnly() {
 					ui.Row(c.Key("script-structure")).Children(func() {
 						page.commands(c, draft)

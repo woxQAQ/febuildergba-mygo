@@ -239,8 +239,7 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 					return true
 				})
 			if edit.fresh {
-				cells.focus.Focus(c)
-				control.SetTextSelection(0, len([]rune(draft.text)))
+				cells.focus.SelectAll(c)
 				edit.fresh = false
 			}
 			if problem := draft.problem(); problem != "" {
