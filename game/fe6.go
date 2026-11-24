@@ -65,7 +65,11 @@ func fe6Format() format {
 		itemWeaponEffects:    records.FE6ItemWeaponEffects(),
 		weaponThresholds:     records.FE6WeaponThresholds(),
 		classAnimationOffset: 48,
-		terrain:              terrain.FE6Layout(),
+		terrain: terrain.FE6Layout(
+			terrain.GlobalSite{Kind: terrain.Recovery, Site: 0x192D0},
+			terrain.GlobalSite{Kind: terrain.StatusRecovery, Site: 0x192E0},
+			terrain.GlobalSite{Kind: terrain.InfoDisplay, Site: 0x72DC4},
+		),
 		arena: arena.Format{
 			Classes:     [3]int{0x299FC, 0x29A08, 0x29A58},
 			BaseWeapons: []int{0x29C44},

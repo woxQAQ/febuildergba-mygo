@@ -18898,11 +18898,11 @@ func (msgs Messages) TerrainStale() string {
 	return Catalog.Format(msgs.locale, "terrain_stale", nil)
 }
 
-// TerrainScope says "Class tables only. Ballista movement, terrain healing and custom engine rules use separate data."
+// TerrainScope says "Class tables on this page; shared tables common to all classes are listed separately below."
 // in the language the app shows.
 func TerrainScope() string { return In(i18n.Locale()).TerrainScope() }
 
-// TerrainScope says "Class tables only. Ballista movement, terrain healing and custom engine rules use separate data."
+// TerrainScope says "Class tables on this page; shared tables common to all classes are listed separately below."
 // in the language of msgs.
 func (msgs Messages) TerrainScope() string {
 	return Catalog.Format(msgs.locale, "terrain_scope", nil)
@@ -19058,6 +19058,70 @@ func TerrainColumnTerrainResistance() string {
 // in the language of msgs.
 func (msgs Messages) TerrainColumnTerrainResistance() string {
 	return Catalog.Format(msgs.locale, "terrain_column_terrain_resistance", nil)
+}
+
+// TerrainColumnTerrainRecovery says "HP recovery"
+// in the language the app shows.
+func TerrainColumnTerrainRecovery() string { return In(i18n.Locale()).TerrainColumnTerrainRecovery() }
+
+// TerrainColumnTerrainRecovery says "HP recovery"
+// in the language of msgs.
+func (msgs Messages) TerrainColumnTerrainRecovery() string {
+	return Catalog.Format(msgs.locale, "terrain_column_terrain_recovery", nil)
+}
+
+// TerrainColumnTerrainStatusRecovery says "Status recovery"
+// in the language the app shows.
+func TerrainColumnTerrainStatusRecovery() string {
+	return In(i18n.Locale()).TerrainColumnTerrainStatusRecovery()
+}
+
+// TerrainColumnTerrainStatusRecovery says "Status recovery"
+// in the language of msgs.
+func (msgs Messages) TerrainColumnTerrainStatusRecovery() string {
+	return Catalog.Format(msgs.locale, "terrain_column_terrain_status_recovery", nil)
+}
+
+// TerrainColumnTerrainInfoDisplay says "Info display"
+// in the language the app shows.
+func TerrainColumnTerrainInfoDisplay() string {
+	return In(i18n.Locale()).TerrainColumnTerrainInfoDisplay()
+}
+
+// TerrainColumnTerrainInfoDisplay says "Info display"
+// in the language of msgs.
+func (msgs Messages) TerrainColumnTerrainInfoDisplay() string {
+	return Catalog.Format(msgs.locale, "terrain_column_terrain_info_display", nil)
+}
+
+// TerrainColumnTerrainBallista says "Ballista movement"
+// in the language the app shows.
+func TerrainColumnTerrainBallista() string { return In(i18n.Locale()).TerrainColumnTerrainBallista() }
+
+// TerrainColumnTerrainBallista says "Ballista movement"
+// in the language of msgs.
+func (msgs Messages) TerrainColumnTerrainBallista() string {
+	return Catalog.Format(msgs.locale, "terrain_column_terrain_ballista", nil)
+}
+
+// TerrainGlobals says "Shared tables"
+// in the language the app shows.
+func TerrainGlobals() string { return In(i18n.Locale()).TerrainGlobals() }
+
+// TerrainGlobals says "Shared tables"
+// in the language of msgs.
+func (msgs Messages) TerrainGlobals() string {
+	return Catalog.Format(msgs.locale, "terrain_globals", nil)
+}
+
+// TerrainGlobalsHelp says "These tables are shared by all classes. Editing appends a copy and updates this site; other consumers sharing the old…"
+// in the language the app shows.
+func TerrainGlobalsHelp() string { return In(i18n.Locale()).TerrainGlobalsHelp() }
+
+// TerrainGlobalsHelp says "These tables are shared by all classes. Editing appends a copy and updates this site; other consumers sharing the old…"
+// in the language of msgs.
+func (msgs Messages) TerrainGlobalsHelp() string {
+	return Catalog.Format(msgs.locale, "terrain_globals_help", nil)
 }
 
 // GameInvalidTerrain says "The terrain table pointer or extent is invalid."

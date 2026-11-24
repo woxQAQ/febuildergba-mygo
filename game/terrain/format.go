@@ -23,22 +23,39 @@ const (
 	Avoid      Kind = "terrain_avoid"
 	Defense    Kind = "terrain_defense"
 	Resistance Kind = "terrain_resistance"
+
+	// Global tables shared by all classes. Ballista is absent in FE6.
+	Recovery       Kind = "terrain_recovery"
+	StatusRecovery Kind = "terrain_status_recovery"
+	InfoDisplay    Kind = "terrain_info_display"
+	Ballista       Kind = "terrain_ballista"
 )
 
-func (k Kind) Movement() bool { return k == Normal || k == Rain || k == Snow }
+func (k Kind) Movement() bool {
+	return k == Normal || k == Rain || k == Snow || k == InfoDisplay ||
+		k == Ballista
+}
 
 type Column struct {
 	Kind   Kind
 	Offset int
 }
 
+// GlobalSite is the pointer site of one version-wide terrain table; site 0
+// marks a table the version does not offer.
+type GlobalSite struct {
+	Kind Kind
+	Site int
+}
+
 type Format struct {
 	count   int
 	columns []Column
+	globals []GlobalSite
 }
 
-// FE6Layout is the FE6 class table's terrain columns.
-func FE6Layout() Format {
+// FE6Layout is the FE6 class table's terrain columns and shared tables.
+func FE6Layout(globals ...GlobalSite) Format {
 	return Format{
 		51,
 		[]Column{
@@ -47,11 +64,12 @@ func FE6Layout() Format {
 			{Defense, 60},
 			{Resistance, 64},
 		},
+		globals,
 	}
 }
 
-// FE7Layout is the terrain column layout shared by FE7 and FE8.
-func FE7Layout() Format {
+// FE7Layout is the terrain layout shared by FE7 and FE8.
+func FE7Layout(globals ...GlobalSite) Format {
 	return Format{
 		65,
 		[]Column{
@@ -62,11 +80,17 @@ func FE7Layout() Format {
 			{Defense, 72},
 			{Resistance, 76},
 		},
+		globals,
 	}
 }
 
 func (f Format) Count() int        { return f.count }
 func (f Format) Columns() []Column { return slices.Clone(f.columns) }
+
+// Globals returns the offered shared tables in declaration order.
+func (f Format) Globals() []GlobalSite {
+	return slices.Clone(f.globals)
+}
 
 // Class describes the current record layout, including manual table
 // locations. Host names the containing record, so the session can tell an
@@ -166,6 +190,78 @@ func (f Format) Claims(data []byte, classes []Class) []romwrite.Claim {
 					},
 				)
 			}
+		}
+	}
+	return result
+}
+
+// GlobalTable is one version-wide terrain table read from its pointer site.
+type GlobalTable struct {
+	Kind             Kind
+	Pointer, Address int
+	Values           []int
+	Empty            bool
+	Err              error
+}
+
+// ReadGlobal decodes one shared table by its declared site.
+func (f Format) ReadGlobal(data []byte, site GlobalSite) GlobalTable {
+	table := GlobalTable{Kind: site.Kind, Pointer: site.Site}
+	switch {
+	case site.Site < 0xC0 || site.Site%4 != 0 || !gba.Within(data, site.Site, 4):
+		table.Err = ErrTable
+	case gba.Uint32(data, site.Site) == 0:
+		table.Empty = true
+	default:
+		address, valid := gba.Pointer(data, site.Site)
+		table.Address = address
+		if !valid || address < 0xC0 || !gba.Within(data, address, f.count) {
+			table.Err = ErrTable
+			break
+		}
+		table.Values = make([]int, f.count)
+		for id := range table.Values {
+			table.Values[id] = int(
+				int8(data[address+id]),
+			) // #nosec G115 -- native signed-byte interpretation.
+		}
+	}
+	if table.Err != nil {
+		table.Err = fault.Wrap(table.Err, "terrain.read_global", fault.Context{
+			Resource: "terrain",
+			Field:    string(site.Kind),
+		})
+	}
+	return table
+}
+
+// GlobalClaims declares each shared table's pointer site and payload. Sites
+// are standalone literal words, so they have no host record.
+func (f Format) GlobalClaims(data []byte) []romwrite.Claim {
+	var result []romwrite.Claim
+	for slot, site := range f.globals {
+		table := f.ReadGlobal(data, site)
+		owner := romwrite.Owner{Resource: "terrain", ID: -1, Slot: slot}
+		if table.Pointer >= 0xC0 && gba.Within(data, table.Pointer, 4) {
+			result = append(
+				result,
+				romwrite.Claim{
+					Start: table.Pointer,
+					End:   table.Pointer + 4,
+					Owner: owner,
+					Site:  true,
+				},
+			)
+		}
+		if table.Address >= 0xC0 && table.Address < len(data) {
+			result = append(
+				result,
+				romwrite.Claim{
+					Start: table.Address,
+					End:   min(table.Address+f.count, len(data)),
+					Owner: owner,
+				},
+			)
 		}
 	}
 	return result

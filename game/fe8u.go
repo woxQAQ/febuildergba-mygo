@@ -94,7 +94,12 @@ func fe8uFormat() format {
 		itemWeaponEffects:    records.FE8ItemWeaponEffects(),
 		weaponThresholds:     records.FE7WeaponThresholds(),
 		classAnimationOffset: 52,
-		terrain:              terrain.FE7Layout(),
+		terrain: terrain.FE7Layout(
+			terrain.GlobalSite{Kind: terrain.Recovery, Site: 0x1A264},
+			terrain.GlobalSite{Kind: terrain.StatusRecovery, Site: 0x1A274},
+			terrain.GlobalSite{Kind: terrain.InfoDisplay, Site: 0x8CA5C},
+			terrain.GlobalSite{Kind: terrain.Ballista, Site: 0x18D60},
+		),
 		arena: arena.Format{
 			Classes:     [3]int{0x3194C, 0x31958, 0x319A8},
 			BaseWeapons: []int{0x31BB8, 0x31FB4},

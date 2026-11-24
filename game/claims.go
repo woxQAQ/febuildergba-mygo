@@ -163,6 +163,7 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 	if classes, err := s.terrainClasses(data); err == nil {
 		claims = append(claims, g.terrain.Claims(data, classes)...)
 	}
+	claims = append(claims, g.terrain.GlobalClaims(data)...)
 
 	claims = append(claims, g.maps.Claims(data, chapters)...)
 

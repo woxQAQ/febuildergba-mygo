@@ -96,6 +96,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"quote-script-edits", editQuoteScripts},
 				{"supports", editSupports},
 				{"terrain", editTerrain},
+				{"terrain-globals", editTerrainGlobals},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},
