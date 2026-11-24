@@ -283,9 +283,9 @@ func readTable(data []byte, r Rule, site int) (result Table) {
 	return
 }
 
-// Claims declares each table's consumer pointers, payload and terminator,
-// plus the declared script prefixes. Script prefixes are protected without
-// claiming their full extent.
+// Claims declares each table's consumer pointers, payload and terminator.
+// Declared script code and record script sites are owned by the event-script
+// domain; the composition root adds them from the script index.
 func (f Format) Claims(data []byte) []romwrite.Claim {
 	var result []romwrite.Claim
 	for _, r := range f.Rules {
@@ -300,26 +300,6 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				},
 			)
 			table := readTable(data, r, site)
-			for _, entry := range table.Entries {
-				for _, field := range r.Fields {
-					if field.ID != Script {
-						continue
-					}
-					if at, valid := gba.Pointer(
-						data,
-						entry.Address+field.Offset,
-					); valid && at >= 0xC0 &&
-						gba.Within(data, at, 4) {
-						result = append(
-							result,
-							romwrite.Claim{
-								Start: at, End: at + 4,
-								Owner: owner,
-							},
-						)
-					}
-				}
-			}
 			if table.Address != 0 && len(table.Entries) > 0 {
 				result = append(
 					result,

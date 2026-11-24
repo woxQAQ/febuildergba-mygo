@@ -13,6 +13,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
@@ -122,7 +123,7 @@ func TestQuoteScriptBrowsingWorkflow(t *testing.T) {
 			}
 			for _, use := range want {
 				program, err := s.Events.Script(use.ID, use.Pointer)
-				if err != nil || !program.ReadOnly || !program.Complete ||
+				if err != nil || !program.Complete ||
 					program.Entry.Record != use.Record ||
 					program.Entry.Source != use.Source ||
 					!slices.ContainsFunc(
@@ -134,11 +135,6 @@ func TestQuoteScriptBrowsingWorkflow(t *testing.T) {
 						use,
 						err,
 					)
-				}
-				for _, instruction := range program.Instructions {
-					if instruction.Editable {
-						t.Fatal("browsing granted instruction writes")
-					}
 				}
 			}
 			childUses, childComplete := s.Events.TextUses(2)
@@ -162,8 +158,8 @@ func TestQuoteScriptBrowsingWorkflow(t *testing.T) {
 				event.QuoteScripts,
 				f.GetPosition("quote_script_battle_site"),
 			)
-			if err != nil || !draft.ReadOnly() || draft.Relocatable() {
-				t.Fatal("global draft permissions", err)
+			if err != nil {
+				t.Fatal(err)
 			}
 			if operands := draft.TextOperands(
 				0,
@@ -171,27 +167,10 @@ func TestQuoteScriptBrowsingWorkflow(t *testing.T) {
 				operands[0].ID != 1 {
 				t.Fatal("readable text lost", operands)
 			}
-			for _, change := range []func() error{
-				func() error { return draft.Set(0, event.ScriptTextID, 2) },
-				func() error { return draft.Insert(0, event.ScriptEnd) },
-				func() error { return draft.Remove(0) },
-				func() error { return draft.Duplicate(0) },
-				func() error { return draft.Move(0, 1) },
-				func() error { return draft.SetMovement(0, event.ScriptMovementPointer, nil) },
-			} {
-				if err := change(); !errors.Is(err, event.ErrScriptStructure) {
-					t.Fatal("global script accepted a write", err)
-				}
-			}
-			if _, err := s.Events.PlanScriptEdit(
-				draft,
-			); !errors.Is(err, event.ErrScriptStructure) ||
-				draft.Modified() {
-				t.Fatal("read-only plan or draft mutated", err)
-			}
-			if !bytes.Equal(before.Data, s.Document.Snapshot().Data) ||
+			if draft.Modified() ||
+				!bytes.Equal(before.Data, s.Document.Snapshot().Data) ||
 				before.Revision != s.Document.Snapshot().Revision {
-				t.Fatal("browsing or rejected writes changed the document")
+				t.Fatal("browsing or draft creation changed the document")
 			}
 
 			file, err := s.Texts.File()
@@ -485,5 +464,149 @@ func TestQuoteScriptSplitConsumersAndRoles(t *testing.T) {
 		edit.ErrField,
 	) {
 		t.Fatal("unsupported directory error", err)
+	}
+}
+
+func TestQuoteScriptEditingWorkflow(t *testing.T) {
+	for _, version := range []string{"FE7U", "FE7J", "FE8U", "FE8J"} {
+		t.Run(version, func(t *testing.T) {
+			f := testutil.NewQuoteScriptFixture(version)
+			s := testutil.Open(t, f)
+			root := f.GetPosition("quote_script_root")
+			site := f.GetPosition("quote_script_battle_site")
+			records := 4
+			if version == "FE7U" || version == "FE7J" {
+				records = 8
+			}
+			before := s.Document.Snapshot()
+
+			// A parameter edit patches the shared script in place; every
+			// record pointing into the region shows up as a shared use.
+			draft, err := s.Events.NewScriptDraft(event.QuoteScripts, site)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := draft.TextOperands(0)
+			if len(operands) != 1 || operands[0].ID != 1 {
+				t.Fatal("text operand lost", operands)
+			}
+			if err := draft.Set(0, operands[0].Field, 2); err != nil {
+				t.Fatal(err)
+			}
+			plan, err := s.Events.PlanScriptEdit(draft)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if plan.Relocated() || plan.Source() != root ||
+				plan.Destination() != root {
+				t.Fatal("parameter edit left the original script bytes")
+			}
+			if len(plan.Uses()) != records {
+				t.Fatal("shared records missing from preview", plan.Uses())
+			}
+			for _, use := range plan.Uses() {
+				if use.Chapter != event.QuoteScripts || use.Address != root {
+					t.Fatal("unrelated use in preview", use)
+				}
+			}
+			if before.Revision != s.Document.Snapshot().Revision ||
+				s.Document.State().Dirty {
+				t.Fatal("preview changed document")
+			}
+			if err := s.Events.ApplyScriptEdit(plan); err != nil {
+				t.Fatal(err)
+			}
+			after := s.Document.Snapshot()
+			changed := s.Document.State().Dirty &&
+				!bytes.Equal(before.Data, after.Data)
+			if !changed || len(after.Data) != len(before.Data) {
+				t.Fatal("in-place patch changed document length or nothing")
+			}
+			patched, err := s.Events.NewScriptDraft(event.QuoteScripts, site)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if operands := patched.TextOperands(0); len(operands) != 1 ||
+				operands[0].ID != 2 {
+				t.Fatal("patched operand did not decode", operands)
+			}
+			if !s.Document.Undo() ||
+				!bytes.Equal(before.Data, s.Document.Snapshot().Data) ||
+				!s.Document.Redo() ||
+				!bytes.Equal(after.Data, s.Document.Snapshot().Data) {
+				t.Fatal("parameter edit history")
+			}
+
+			// A structural edit appends the new script and updates only the
+			// edited record; records sharing the old address keep it.
+			draft, err = s.Events.NewScriptDraft(event.QuoteScripts, site)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows := len(draft.Instructions())
+			if err := draft.Duplicate(0); err != nil {
+				t.Fatal(err)
+			}
+			structural, err := s.Events.PlanScriptEdit(draft)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !structural.Relocated() ||
+				structural.Destination() != len(after.Data) {
+				t.Fatal("structural edit did not append")
+			}
+			if len(structural.Uses()) != 1 ||
+				structural.Uses()[0].Pointer != site {
+				t.Fatal(
+					"relocation preview shared the old entry",
+					structural.Uses(),
+				)
+			}
+			if err := s.Events.ApplyScriptEdit(structural); err != nil {
+				t.Fatal(err)
+			}
+			grown := s.Document.Snapshot()
+			if gba.Uint32(grown.Data, site) !=
+				testutil.PointerWord(structural.Destination()) {
+				t.Fatal("edited record kept the old script pointer")
+			}
+			shared := site + 16
+			if version == "FE7U" || version == "FE7J" {
+				shared = site + 16
+			}
+			if gba.Uint32(grown.Data, shared) != testutil.PointerWord(root) {
+				t.Fatal("shared record lost the original script pointer")
+			}
+			prefix := bytes.Clone(grown.Data[:len(after.Data)])
+			copy(prefix[site:], after.Data[site:site+4])
+			if !bytes.Equal(after.Data, prefix) {
+				t.Fatal("relocation changed bytes beyond the record pointer")
+			}
+			moved, err := s.Events.Script(event.QuoteScripts, site)
+			if err != nil || !moved.Complete ||
+				len(moved.Instructions) != rows+1 ||
+				moved.Entry.Address != structural.Destination() {
+				t.Fatal("moved script does not decode", err)
+			}
+			if !s.Document.Undo() ||
+				!bytes.Equal(after.Data, s.Document.Snapshot().Data) ||
+				!s.Document.Redo() ||
+				!bytes.Equal(grown.Data, s.Document.Snapshot().Data) {
+				t.Fatal("structural edit history")
+			}
+			if err := s.Document.Save(); err != nil {
+				t.Fatal(err)
+			}
+			reopened, err := game.Open(s.Document.State().Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			moved, err = reopened.Events.Script(event.QuoteScripts, site)
+			if err != nil || !moved.Complete ||
+				len(moved.Instructions) != rows+1 ||
+				moved.Entry.Address != structural.Destination() {
+				t.Fatal("saved script does not decode", err)
+			}
+		})
 	}
 }

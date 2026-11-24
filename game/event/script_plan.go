@@ -57,9 +57,6 @@ func (s *Editor) PlanScriptEdit(
 	if err = draft.binding.Check(s.context); err != nil {
 		return nil, err
 	}
-	if draft.ReadOnly() {
-		return nil, ErrScriptStructure
-	}
 	if !draft.Modified() {
 		return nil, edit.ErrValue
 	}
@@ -357,6 +354,12 @@ func (s *Editor) scriptUses(
 	}
 	if s.WorldMapEventsAvailable() {
 		index, err := s.scriptIndex(WorldMapScripts)
+		if err == nil {
+			consider(index, true)
+		}
+	}
+	if s.QuoteScriptsAvailable() {
+		index, err := s.scriptIndex(QuoteScripts)
 		if err == nil {
 			consider(index, true)
 		}

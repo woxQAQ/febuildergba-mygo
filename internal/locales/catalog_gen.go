@@ -19710,16 +19710,6 @@ func (msgs Messages) ScriptQuoteDirectory() string {
 	return Catalog.Format(msgs.locale, "script_quote_directory", nil)
 }
 
-// ScriptQuoteReadonly says "Script browsing is read-only. Referenced text can be opened and edited."
-// in the language the app shows.
-func ScriptQuoteReadonly() string { return In(i18n.Locale()).ScriptQuoteReadonly() }
-
-// ScriptQuoteReadonly says "Script browsing is read-only. Referenced text can be opened and edited."
-// in the language of msgs.
-func (msgs Messages) ScriptQuoteReadonly() string {
-	return Catalog.Format(msgs.locale, "script_quote_readonly", nil)
-}
-
 // ScriptOpenQuote says "Open dialogue record"
 // in the language the app shows.
 func ScriptOpenQuote() string { return In(i18n.Locale()).ScriptOpenQuote() }

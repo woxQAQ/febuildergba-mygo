@@ -93,6 +93,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"worldmap-fe6-scenes", editFE6WorldMapScene},
 				{"quotes", editQuotes},
 				{"quote-scripts", browseQuoteScripts},
+				{"quote-script-edits", editQuoteScripts},
 				{"supports", editSupports},
 				{"terrain", editTerrain},
 				{"arena", editArena},

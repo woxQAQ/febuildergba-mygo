@@ -433,19 +433,14 @@ func (page *Page) editor(c *ui.Context) {
 			if !draft.data.Current(page.state.Session.Events) {
 				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
 			}
-			if draft.data.ReadOnly() {
-				ui.Text(c, locales.ScriptQuoteReadonly()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				if entry.Record >= 0 && page.openQuote != nil {
-					ui.Button(c, locales.ScriptOpenQuote()).
-						Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
-						OnClick(func() { page.openQuote(entry.Source, entry.Record, entry.Pointer) })
-				}
+			if entry.Record >= 0 && page.openQuote != nil {
+				ui.Button(c, locales.ScriptOpenQuote()).
+					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
+					OnClick(func() { page.openQuote(entry.Source, entry.Record, entry.Pointer) })
 			}
 			if !draft.data.Complete() {
 				ui.Text(c, locales.ScriptPartial()).TextColor(c.Theme().Warning)
-			} else if !draft.data.ReadOnly() && !draft.data.Relocatable() {
+			} else if !draft.data.Relocatable() {
 				ui.Text(c, locales.ScriptOpaque()).
 					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
@@ -467,11 +462,9 @@ func (page *Page) editor(c *ui.Context) {
 				page.instructionTable(c, draft, rows)
 			}
 			if draft.selected >= 0 && draft.selected < len(rows) {
-				if !draft.data.ReadOnly() {
-					ui.Row(c.Key("script-structure")).Children(func() {
-						page.commands(c, draft)
-					})
-				}
+				ui.Row(c.Key("script-structure")).Children(func() {
+					page.commands(c, draft)
+				})
 				ui.Column(c.Key("script-operands")).Gap(8).Children(func() {
 					ui.Text(c, locales.Label(string(rows[draft.selected].Op))).
 						Bold()

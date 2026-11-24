@@ -73,10 +73,6 @@ func (page *Page) operands(
 	draft *draftState,
 	row event.ScriptInstruction,
 ) {
-	if draft.data.ReadOnly() {
-		page.readOnlyOperands(c, draft, row)
-		return
-	}
 	fields := draft.data.Fields(draft.selected)
 	if !draft.data.Complete() {
 		for _, operand := range draft.data.TextOperands(draft.selected) {

@@ -55,11 +55,10 @@ type scriptRow struct {
 }
 
 // Script is a bounded linear instruction listing, including forward labels past
-// an early end. Unknown boundaries leave a partial, read-only listing.
+// an early end. Unknown boundaries leave a partial listing.
 type Script struct {
 	Entry        ScriptEntry
 	Complete     bool
-	ReadOnly     bool
 	Instructions []ScriptInstruction
 	rows         []scriptRow
 	format       Format
@@ -83,9 +82,8 @@ func scriptRows(rows []scriptRow) []ScriptInstruction {
 
 func (f Format) readScript(data []byte, entry ScriptEntry) Script {
 	result := Script{
-		Entry:    entry,
-		format:   f,
-		ReadOnly: entry.Chapter == QuoteScripts,
+		Entry:  entry,
+		format: f,
 	}
 	if entry.Address == 0 {
 		result.Complete = true
@@ -135,7 +133,6 @@ func (f Format) readScript(data []byte, entry ScriptEntry) Script {
 			row.instruction.Op = ScriptASM
 		}
 		row.describe(definitions, at)
-		row.instruction.Editable = row.instruction.Editable && !result.ReadOnly
 		result.rows = append(result.rows, row)
 		if row.label >= 0 {
 			labels[row.label] = true

@@ -2006,7 +2006,6 @@
   "game_invalid_worldmap_events": "世界地图事件目录无法确认；请检查原生目录指针与完整边界。",
   "script_worldmap_directory": "世界地图与结局",
   "script_quote_directory": "战斗与死亡对话脚本",
-  "script_quote_readonly": "脚本只读浏览，引用的文本可打开编辑。",
   "script_open_quote": "打开对话记录",
   "script_worldmap_beginning": "世界地图开始事件",
   "script_worldmap_intro": "进入章节事件",

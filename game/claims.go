@@ -155,6 +155,8 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 
 	// Battle and defeat dialog, supports and class terrain.
 	claims = append(claims, g.quotes.Claims(data)...)
+	entries, _ := s.quoteScriptEntries(data)
+	claims = append(claims, g.events.QuoteClaims(data, entries)...)
 	claims = append(claims, g.arena.Claims(data)...)
 	units, _ := s.supportUnits(data)
 	claims = append(claims, g.supports.Claims(data, units)...)

@@ -2007,7 +2007,6 @@
   "game_invalid_worldmap_events": "The native world-map event directory could not be confirmed. Check its pointer and complete bounds.",
   "script_worldmap_directory": "World map and endings",
   "script_quote_directory": "Battle and defeat scripts",
-  "script_quote_readonly": "Script browsing is read-only. Referenced text can be opened and edited.",
   "script_open_quote": "Open dialogue record",
   "script_worldmap_beginning": "World-map beginning event",
   "script_worldmap_intro": "Chapter-entry event",
