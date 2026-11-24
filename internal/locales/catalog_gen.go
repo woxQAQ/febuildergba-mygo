@@ -11072,6 +11072,96 @@ func (msgs Messages) ApplyMove() string {
 	return Catalog.Format(msgs.locale, "apply_move", nil)
 }
 
+// PreviewGrow says "Grow…"
+// in the language the app shows.
+func PreviewGrow() string { return In(i18n.Locale()).PreviewGrow() }
+
+// PreviewGrow says "Grow…"
+// in the language of msgs.
+func (msgs Messages) PreviewGrow() string {
+	return Catalog.Format(msgs.locale, "preview_grow", nil)
+}
+
+// GrowTable says "Grow table records"
+// in the language the app shows.
+func GrowTable() string { return In(i18n.Locale()).GrowTable() }
+
+// GrowTable says "Grow table records"
+// in the language of msgs.
+func (msgs Messages) GrowTable() string {
+	return Catalog.Format(msgs.locale, "grow_table", nil)
+}
+
+// GrowTableScope says "Copy the automatically located table with added records to the ROM end and update confirmed references. New records c…"
+// in the language the app shows.
+func GrowTableScope() string { return In(i18n.Locale()).GrowTableScope() }
+
+// GrowTableScope says "Copy the automatically located table with added records to the ROM end and update confirmed references. New records c…"
+// in the language of msgs.
+func (msgs Messages) GrowTableScope() string {
+	return Catalog.Format(msgs.locale, "grow_table_scope", nil)
+}
+
+// GrowTargetCount says "Target count"
+// in the language the app shows.
+func GrowTargetCount() string { return In(i18n.Locale()).GrowTargetCount() }
+
+// GrowTargetCount says "Target count"
+// in the language of msgs.
+func (msgs Messages) GrowTargetCount() string {
+	return Catalog.Format(msgs.locale, "grow_target_count", nil)
+}
+
+// GrowAddedRecords says "Added records"
+// in the language the app shows.
+func GrowAddedRecords() string { return In(i18n.Locale()).GrowAddedRecords() }
+
+// GrowAddedRecords says "Added records"
+// in the language of msgs.
+func (msgs Messages) GrowAddedRecords() string {
+	return Catalog.Format(msgs.locale, "grow_added_records", nil)
+}
+
+// GrowImageLength says "Grown image bytes"
+// in the language the app shows.
+func GrowImageLength() string { return In(i18n.Locale()).GrowImageLength() }
+
+// GrowImageLength says "Grown image bytes"
+// in the language of msgs.
+func (msgs Messages) GrowImageLength() string {
+	return Catalog.Format(msgs.locale, "grow_image_length", nil)
+}
+
+// GrowTableSize says "ROM size after growth"
+// in the language the app shows.
+func GrowTableSize() string { return In(i18n.Locale()).GrowTableSize() }
+
+// GrowTableSize says "ROM size after growth"
+// in the language of msgs.
+func (msgs Messages) GrowTableSize() string {
+	return Catalog.Format(msgs.locale, "grow_table_size", nil)
+}
+
+// ApplyGrow says "Apply growth"
+// in the language the app shows.
+func ApplyGrow() string { return In(i18n.Locale()).ApplyGrow() }
+
+// ApplyGrow says "Apply growth"
+// in the language of msgs.
+func (msgs Messages) ApplyGrow() string {
+	return Catalog.Format(msgs.locale, "apply_grow", nil)
+}
+
+// PreviewGrowAgain says "Preview again"
+// in the language the app shows.
+func PreviewGrowAgain() string { return In(i18n.Locale()).PreviewGrowAgain() }
+
+// PreviewGrowAgain says "Preview again"
+// in the language of msgs.
+func (msgs Messages) PreviewGrowAgain() string {
+	return Catalog.Format(msgs.locale, "preview_grow_again", nil)
+}
+
 // SpaceInvalidRange says "The declared free space is invalid or overlaps protected data. No changes were applied."
 // in the language the app shows.
 func SpaceInvalidRange() string { return In(i18n.Locale()).SpaceInvalidRange() }
@@ -14204,6 +14294,16 @@ func GameInvalidValue() string { return In(i18n.Locale()).GameInvalidValue() }
 // in the language of msgs.
 func (msgs Messages) GameInvalidValue() string {
 	return Catalog.Format(msgs.locale, "game_invalid_value", nil)
+}
+
+// GameUnsupportedTableGrow says "This table has no confirmed capacity rule, so its record count cannot grow."
+// in the language the app shows.
+func GameUnsupportedTableGrow() string { return In(i18n.Locale()).GameUnsupportedTableGrow() }
+
+// GameUnsupportedTableGrow says "This table has no confirmed capacity rule, so its record count cannot grow."
+// in the language of msgs.
+func (msgs Messages) GameUnsupportedTableGrow() string {
+	return Catalog.Format(msgs.locale, "game_unsupported_table_grow", nil)
 }
 
 // GameInvalidField says "The record or field could not be found."

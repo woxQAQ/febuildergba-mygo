@@ -50,6 +50,7 @@ func fe6Format() format {
 				Stride:        32,
 				Count:         256,
 				Probe:         -1,
+				GrowMax:       256,
 				PointerFields: []int{12, 16},
 				Fields:        records.FE6ItemFields(),
 			},

@@ -49,6 +49,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"save", unchangedSave},
 				{"records", editRecords},
 				{"relocation", relocateRecords},
+				{"table-growth", growRecords},
 				{"text", editText},
 				{"text-file", editTextFile},
 				{"text-script-uses", editScriptTextWithUses},

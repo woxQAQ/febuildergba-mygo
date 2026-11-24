@@ -48,6 +48,7 @@ func fe7jFormat() format {
 				Stride:        36,
 				Count:         256,
 				Probe:         -1,
+				GrowMax:       256,
 				PointerFields: []int{12, 16},
 				Fields:        records.FE7ItemFields(),
 			},

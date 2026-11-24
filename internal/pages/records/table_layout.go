@@ -50,12 +50,23 @@ type layoutDraft struct {
 	inputs                 [3]ui.Handle
 	moveButton             ui.Handle
 	move                   *tableMoveReview
+	growButton             ui.Handle
+	grow                   *tableGrowReview
 }
 
 type tableMoveReview struct {
 	open   bool
 	source tableOrigin
 	plan   *records.MovePlan
+	err    error
+}
+
+type tableGrowReview struct {
+	open   bool
+	source tableOrigin
+	count  string
+	from   int
+	plan   *records.GrowPlan
 	err    error
 }
 
@@ -193,6 +204,19 @@ func (a *Page) tableLayout(c *ui.Context) {
 						Disabled(a.state.Busy || table.Manual || table.Err != nil || draft.dirty()).
 						Tooltip(locales.MoveTableScope()).
 						OnClick(func() { a.previewTableMove() })
+					if limit := a.state.Session.Records.GrowLimit(
+						table.Kind,
+					); limit > 0 {
+						ui.Button(c, locales.PreviewGrow()).
+							Bind(&draft.growButton).
+							Disabled(
+								a.state.Busy || table.Manual || table.Err != nil ||
+									draft.dirty() ||
+									table.Count >= limit,
+							).
+							Tooltip(locales.GrowTableScope()).
+							OnClick(func() { a.previewTableGrow(limit) })
+					}
 				})
 				if draft.dirty() {
 					ui.Row(c).Gap(8).Children(func() {
@@ -231,6 +255,7 @@ func (a *Page) tableLayout(c *ui.Context) {
 			}
 		})
 	a.tableMove(c, table)
+	a.tableGrow(c, table)
 }
 
 func (a *Page) applyTableLayout(c *ui.Context) {
@@ -266,6 +291,7 @@ func (a *Page) applyTableLayout(c *ui.Context) {
 func (a *Page) tableLayoutChanged() {
 	pane := &a.panes[a.tab]
 	pane.layout.move = nil
+	pane.layout.grow = nil
 	pane.visible = nil
 	pane.selected = 0
 	pane.chosen.Clear()
@@ -407,5 +433,198 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 	})
 	if modal.Dismissed() {
 		a.closeTableMove(c)
+	}
+}
+
+func (a *Page) previewTableGrow(limit int) {
+	if a.state.Busy {
+		return
+	}
+	table := a.state.Session.Records.Table(records.Kinds[a.tab])
+	draft := &a.panes[a.tab].layout
+	if table == nil || table.Manual || table.Err != nil || draft.dirty() {
+		return
+	}
+	review := &tableGrowReview{
+		open:   true,
+		source: tableOriginFor(a.state, table),
+		count:  strconv.Itoa(limit),
+		from:   table.Count,
+	}
+	draft.grow = review
+	a.replanTableGrow()
+}
+
+// replanTableGrow recomputes the growth preview for the review's target
+// count; invalid input keeps the review open without a plan.
+func (a *Page) replanTableGrow() {
+	table := a.state.Session.Records.Table(records.Kinds[a.tab])
+	draft := &a.panes[a.tab].layout
+	review := draft.grow
+	if review == nil || table == nil {
+		return
+	}
+	count, err := input.ParseInteger(review.count)
+	if err != nil {
+		review.plan = nil
+		review.err = err
+		return
+	}
+	plan, err := a.state.Session.Records.PlanTableGrow(
+		table.Kind,
+		int(count),
+	)
+	review.plan = plan
+	review.err = err
+	draft.err = err
+	a.state.Report("editor.operation", err)
+}
+
+func (a *Page) closeTableGrow(c *ui.Context) {
+	draft := &a.panes[a.tab].layout
+	draft.grow = nil
+	draft.growButton.Focus(c)
+}
+
+func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
+	draft := &a.panes[a.tab].layout
+	review := draft.grow
+	if review == nil {
+		return
+	}
+	width, height := c.Size()
+	modal := ui.Modal(c.Key(review), &review.open, func() {
+		ui.Column(c).
+			Width(min(float32(560), max(float32(0), width-64))).
+			Gap(14).
+			Children(func() {
+				ui.Text(c, locales.GrowTable()).
+					FontSize(components.FontPanelTitle).
+					Bold()
+				current := review.source.current(a.state, table)
+				ui.Scroll(c).
+					MaxHeight(max(float32(100), height-240)).
+					Gap(12).
+					Children(func() {
+						ui.Text(c, locales.GrowTableScope())
+						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+							ui.Text(c, locales.GrowTargetCount()).
+								FontSize(components.FontCaption).
+								TextColor(c.Theme().TextMuted)
+							components.TextDraft(
+								a.state,
+								ui.TextInput(c, &review.count).
+									Width(56).
+									Height(24).
+									Padding(3, 6).
+									Label(locales.GrowTargetCount()).
+									Tooltip(locales.GrowTableScope()).
+									FontFeatures("tnum").TextAlign(ui.End).
+									Disabled(a.state.Busy).
+									OnChange(func() {
+										review.plan = nil
+										review.err = nil
+									}).
+									OnSubmit(func() { a.replanTableGrow() }),
+							)
+							ui.Button(c, locales.PreviewGrowAgain()).
+								Disabled(a.state.Busy || !current).
+								OnClick(func() { a.replanTableGrow() })
+						})
+						if review.plan != nil {
+							ui.Grid(c).Columns(2).Gap(8).Children(func() {
+								fields := []struct{ label, value string }{
+									{
+										locales.RecordCount(),
+										strconv.Itoa(review.from),
+									},
+									{
+										locales.GrowAddedRecords(),
+										strconv.Itoa(
+											review.plan.Count() - review.from,
+										),
+									},
+									{
+										locales.TableMoveSource(),
+										fmt.Sprintf(
+											"0x%08X",
+											review.plan.Source(),
+										),
+									},
+									{
+										locales.TableMoveTarget(),
+										fmt.Sprintf(
+											"0x%08X",
+											review.plan.Destination(),
+										),
+									},
+									{
+										locales.GrowImageLength(),
+										strconv.Itoa(review.plan.Length()),
+									},
+									{
+										locales.TableMoveReferences(),
+										strconv.Itoa(
+											review.plan.ReferenceCount(),
+										),
+									},
+									{
+										locales.GrowTableSize(),
+										fmt.Sprintf(
+											"%.2f MiB",
+											float64(review.plan.Size())/(1<<20),
+										),
+									},
+								}
+								for _, field := range fields {
+									ui.Text(c, field.label).
+										TextColor(c.Theme().TextMuted)
+									ui.Text(c, field.value).
+										FontFeatures("tnum").
+										Selectable()
+								}
+							})
+						}
+						if !current {
+							ui.Text(c, components.ErrorText(rom.ErrStale)).
+								TextColor(c.Theme().Danger)
+						}
+						if review.err != nil {
+							ui.Text(c, components.ErrorText(review.err)).
+								TextColor(c.Theme().Danger)
+						}
+					})
+				ui.Row(c).Wrap().Gap(8).Children(func() {
+					ui.PrimaryButton(c, locales.ApplyGrow()).
+						Disabled(a.state.Busy || !current || review.plan == nil).
+						OnClick(func() {
+							if !review.source.current(
+								a.state,
+								a.state.Session.Records.Table(table.Kind),
+							) {
+								review.err = rom.ErrStale
+								return
+							}
+							review.err = a.state.Edit(
+								func() error { return a.state.Session.Records.ApplyTableGrow(review.plan) },
+							)
+							if review.err != nil {
+								return
+							}
+							a.tableLayoutChanged()
+							draft.read(
+								a.state,
+								a.state.Session.Records.Table(table.Kind),
+							)
+							draft.growButton.Focus(c)
+						})
+					ui.Button(c, locales.Cancel()).
+						Disabled(a.state.Busy).
+						OnClick(func() { a.closeTableGrow(c) })
+				})
+			})
+	})
+	if modal.Dismissed() {
+		a.closeTableGrow(c)
 	}
 }

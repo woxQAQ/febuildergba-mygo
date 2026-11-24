@@ -73,6 +73,7 @@ var errorMessages = map[string]func() string{
 	"game.invalid_layout":                  locales.GameInvalidLayout,
 	"game.invalid_field":                   locales.GameInvalidField,
 	"game.invalid_value":                   locales.GameInvalidValue,
+	"game.unsupported_table_grow":          locales.GameUnsupportedTableGrow,
 	"game.invalid_text":                    locales.GameInvalidText,
 	"game.invalid_image":                   locales.GameInvalidImage,
 	"game.invalid_name_encoding":           locales.GameInvalidNameEncoding,

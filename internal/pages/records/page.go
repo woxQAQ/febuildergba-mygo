@@ -94,12 +94,14 @@ func (a *Page) Deactivate() {
 	a.icons.imageEditor.Deactivate()
 	for index := range a.panes {
 		a.panes[index].layout.move = nil
+		a.panes[index].layout.grow = nil
 	}
 }
 
 func (a *Page) View(c *ui.Context, tab int) {
 	if a.tab != tab {
 		a.panes[a.tab].layout.move = nil
+		a.panes[a.tab].layout.grow = nil
 	}
 	a.tab = tab
 	if records.Kinds[tab] != records.Items {

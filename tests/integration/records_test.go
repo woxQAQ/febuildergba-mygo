@@ -103,3 +103,45 @@ func relocateRecords(t *testing.T, s *game.Session) {
 		})
 	}
 }
+
+func growRecords(t *testing.T, s *game.Session) {
+	source := s.Document.Snapshot().Data
+	for _, kind := range []records.Kind{records.Items, records.Chapters} {
+		t.Run(string(kind), func(t *testing.T) {
+			s := openCopy(t, source)
+			table := requireTable(t, s, kind)
+			limit := s.Records.GrowLimit(kind)
+			if limit <= table.Count {
+				t.Skip("table cannot grow or is already at its limit")
+			}
+			original := *table
+			target := min(table.Count+2, limit)
+			before := s.Document.Snapshot()
+			grow, err := s.Records.PlanTableGrow(kind, target)
+			checkPlan(t, s, before, err)
+			if err := s.Records.ApplyTableGrow(grow); err != nil {
+				t.Fatal(err)
+			}
+			reopened := historyAndReopen(t, s, before)
+			grown := requireTable(t, reopened, kind)
+			if grown.Address != grow.Destination()+original.Address-grow.Source() ||
+				grown.Count != target ||
+				len(grown.Rows) != target {
+				t.Fatal("grown table location or record count is wrong")
+			}
+			for index, row := range original.Rows {
+				got := grown.Rows[index]
+				if got.ID != row.ID || got.NameID != row.NameID ||
+					got.Name != row.Name {
+					t.Fatal("growth changed record identity or text")
+				}
+			}
+			first := original.Rows[0]
+			for _, row := range grown.Rows[len(original.Rows):] {
+				if row.NameID != first.NameID || row.Name != first.Name {
+					t.Fatal("added records do not copy the first record")
+				}
+			}
+		})
+	}
+}

@@ -14,10 +14,13 @@ type Rule struct {
 	Kind                                Kind
 	Pointers                            []int
 	Stride, FirstID, Count, Probe, Skip int
-	PointerFields                       []int
-	NameOffset                          int
-	Accepts                             func([]byte, int) bool
-	Fields                              []Field
+	// GrowMax is the confirmed record limit when adding records; zero means
+	// the table's addressing rules do not offer growth.
+	GrowMax       int
+	PointerFields []int
+	NameOffset    int
+	Accepts       func([]byte, int) bool
+	Fields        []Field
 }
 
 func (rule Rule) Read(

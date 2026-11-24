@@ -246,6 +246,7 @@ func (f Format) Rule(data []byte, textCount int) records.Rule {
 		Pointers:      f.Pointers,
 		Stride:        stride,
 		Count:         256,
+		GrowMax:       255,
 		Probe:         -1,
 		NameOffset:    f.name,
 		PointerFields: []int{0},
