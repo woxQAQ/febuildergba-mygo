@@ -293,7 +293,6 @@ func (p *Page) detail(c *ui.Context) {
 			evaluation.Status == patch.StatusConflict {
 			p.prerequisites(c, index, definition)
 		}
-		p.related(c, index, definition)
 		ui.Text(c, definition.Path).
 			Font("monospace").
 			FontSize(components.FontCaption).
@@ -353,6 +352,7 @@ func (p *Page) prerequisites(
 	data := p.state.Session.Document.Snapshot().Data
 	seen := make(map[int]bool)
 	var candidates []int
+	uncovered := false
 	for _, result := range p.catalog.EvaluateConditions(data, definition) {
 		if result.Matched || result.Err != nil {
 			continue
@@ -368,7 +368,11 @@ func (p *Page) prerequisites(
 			Address: result.Resolved,
 			Bytes:   string(result.Condition.Bytes),
 		}
-		for _, candidate := range p.index[key] {
+		hits := p.index[key]
+		if len(hits) == 0 {
+			uncovered = true
+		}
+		for _, candidate := range hits {
 			if candidate == self || seen[candidate] {
 				continue
 			}
@@ -376,32 +380,44 @@ func (p *Page) prerequisites(
 			candidates = append(candidates, candidate)
 		}
 	}
-	if len(candidates) == 0 {
+	if len(candidates) == 0 && !uncovered {
 		return
 	}
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, locales.PatchesPrerequisites()).Bold()
-		for _, candidate := range candidates {
-			other := p.catalog.Definitions[candidate]
-			evaluation := p.evaluation(candidate)
-			ui.Row(c.Key(candidate)).Children(func() {
-				components.ReferenceLink(
-					c,
-					other.NameText(
-						i18n.Base(i18n.Locale()),
-					)+" — "+statusLabel[evaluation.Status](),
-					p.state.Busy,
-					func() { p.openDefinition(candidate) },
-				)
-			})
-		}
-	})
+	if len(candidates) > 0 {
+		ui.Column(c.Key("candidates")).Gap(4).Children(func() {
+			ui.Text(c, locales.PatchesPrerequisites()).Bold()
+			for _, candidate := range candidates {
+				other := p.catalog.Definitions[candidate]
+				evaluation := p.evaluation(candidate)
+				ui.Row(c.Key(candidate)).Children(func() {
+					components.ReferenceLink(
+						c,
+						other.NameText(
+							i18n.Base(i18n.Locale()),
+						)+" — "+statusLabel[evaluation.Status](),
+						p.state.Busy,
+						func() { p.openDefinition(candidate) },
+					)
+				})
+			}
+		})
+	}
+	// A failing prerequisite without a detection candidate falls back to the
+	// same-directory family, where the legacy tree keeps the related installer,
+	// editor and variants.
+	if uncovered {
+		p.relatedDefinitions(c, self, definition)
+	}
 }
 
-// related lists other definitions in the same patch directory; the legacy
-// tree keeps a patch's installer, editor and variants together, so they are
-// the first place to look for a prerequisite the detection index cannot name.
-func (p *Page) related(c *ui.Context, self int, definition *patch.Definition) {
+// relatedDefinitions lists other definitions in the same patch directory,
+// shown only when no detection candidate names the missing prerequisite; the
+// legacy tree keeps a patch's installer, editor and variants together.
+func (p *Page) relatedDefinitions(
+	c *ui.Context,
+	self int,
+	definition *patch.Definition,
+) {
 	var siblings []int
 	for i, other := range p.catalog.Definitions {
 		if i != self && other.Dir == definition.Dir {
