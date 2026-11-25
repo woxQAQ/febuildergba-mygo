@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change to have multiple main characters selected by auto cursor 20200302(Install)",
+    "ja": "オートカーソルで選択される主人公を複数持てるように変更する 20200302(Install)",
+    "zh": "更改为通过自动光标选择多个主要字符 20200302(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change so that you can set multiple heroes selected by auto cursor.",
+    "ja": "オートカーソルで選択される主人公を複数設定できるように変更します。",
+    "zh": "进行更改，以便您可以设置由自动光标选择的多个英雄。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x3316C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

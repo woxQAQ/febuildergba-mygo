@@ -1,19 +1,41 @@
-// Package patch catalogs legacy-format patch definitions and evaluates their
-// install status against the current ROM bytes. It reads only; installation is
-// a separate concern.
+// Package patch catalogs the repository's bundled patch definitions and
+// evaluates their install status against the current ROM bytes. It reads
+// only; installation is a separate concern.
 //
-// Definitions follow the pinned legacy FEBuilderGBA layout: a directory per
-// game version holding patch directories, each contributing one or more
-// `PATCH_*.txt` files of `key=value` lines. Detection keys carry their address
-// expression in the key (`PATCHED_IF:0x15FD0=0x00 0x4B`); expected bytes are
-// space-separated hex values.
+// Definitions are JSON files converted from the pinned legacy patch2 tree by
+// cmd/patchconvert, one `PATCH_*.json` per definition, organized by game
+// version directory. Conditions keep the legacy address expression text and
+// space-separated byte values.
 package patch
 
 import (
+	"embed"
+	"encoding/json"
+	"io/fs"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 )
+
+// bundled holds the vendored patch tree converted from the pinned legacy
+// patch2 directory by cmd/patchconvert.
+//
+//go:embed all:patches
+var bundled embed.FS
+
+// versions is the bundled tree rooted at the game-version directories (FE6,
+// FE7J, FE7U, FE8J, FE8U).
+var versions = func() fs.FS {
+	sub, err := fs.Sub(bundled, "patches")
+	if err != nil {
+		panic(err)
+	}
+	return sub
+}()
+
+// Bundled returns the repository's patch tree, rooted at the game-version
+// directories (FE6, FE7J, FE7U, FE8J, FE8U).
+func Bundled() fs.FS { return versions }
 
 // ErrDefinition marks an unusable patch definition file.
 var ErrDefinition = fault.Code{
@@ -34,14 +56,8 @@ var ErrNotFound = fault.Code{
 	Kind: fault.NotFound,
 }
 
-// Param is one key=value line in file order. Keys keep language suffixes
-// (`.en`, `.zh`) and address suffixes (`PATCHED_IF:0x15FD0`) as written.
-type Param struct {
-	Key, Value string
-}
-
-// Condition kinds use the legacy key names' actual evaluation semantics: the
-// legacy evaluator treats PATCHED_IFNOT exactly like IF.
+// Condition kinds use their legacy counterparts' actual evaluation semantics:
+// the legacy evaluator treats PATCHED_IFNOT exactly like IF.
 type ConditionKind int
 
 const (
@@ -57,6 +73,14 @@ const (
 	ConditionConflict
 )
 
+var conditionKinds = map[string]ConditionKind{
+	"if":             ConditionIf,
+	"ifNot":          ConditionIfNot,
+	"installedIf":    ConditionPatched,
+	"installedIfNot": ConditionPatchedIfNot,
+	"conflictIf":     ConditionConflict,
+}
+
 // Condition is one byte comparison against the ROM.
 type Condition struct {
 	Kind    ConditionKind
@@ -66,48 +90,108 @@ type Condition struct {
 	Err     error
 }
 
-// Definition is one parsed patch definition file.
+// Definition is one parsed patch definition. Name, Info and Hint map language
+// tags ("ja" for the author's original text, "en", "zh") to content.
 type Definition struct {
-	Path       string
-	Dir        string
-	Params     map[string]string
-	Ordered    []Param
+	Path string
+	Dir  string
+
+	Name       map[string]string
+	Type       string
+	Author     string
+	Tags       string
+	Info       map[string]string
+	Hint       map[string]string
 	Conditions []Condition
 }
 
-// Get returns the last value written for a key, matching legacy Param
-// overwrite semantics. Language variants resolve at the presentation layer.
-func (d *Definition) Get(key string) string { return d.Params[key] }
+// Text resolves a language map for a UI language base ("zh" or "en"),
+// preferring the requested language, then English, then the original.
+func Text(lang string, values map[string]string) string {
+	if lang == "zh" {
+		if v := values["zh"]; v != "" {
+			return v
+		}
+		if v := values["en"]; v != "" {
+			return v
+		}
+		return values["ja"]
+	}
+	if v := values[lang]; v != "" {
+		return v
+	}
+	return values["ja"]
+}
 
-// Type is the patch's declared installer type (EA, BIN, IMAGE, STRUCT, ADDR,
-// SWITCH, ...). It is not validated for reading.
-func (d *Definition) Type() string { return d.Params["TYPE"] }
+// NameText resolves the definition's display name, falling back to the file
+// name without the PATCH_ prefix and extension.
+func (d *Definition) NameText(lang string) string {
+	if name := Text(lang, d.Name); name != "" {
+		return name
+	}
+	base := d.Path[strings.LastIndexByte(d.Path, '/')+1:]
+	base = strings.TrimSuffix(base, ".json")
+	return strings.TrimPrefix(base, "PATCH_")
+}
 
-// Parse reads one definition file's contents. Files without TYPE are not
-// patch definitions; legacy scanning skips them silently.
+type definitionJSON struct {
+	Name       map[string]string `json:"name"`
+	Type       string            `json:"type"`
+	Author     string            `json:"author"`
+	Tags       string            `json:"tags"`
+	Info       map[string]string `json:"info"`
+	Hint       map[string]string `json:"hint"`
+	Conditions []struct {
+		Kind    string `json:"kind"`
+		Address string `json:"address"`
+		Bytes   string `json:"bytes"`
+	} `json:"conditions"`
+}
+
+// Parse reads one JSON definition. Files without a type are not patch
+// definitions and are rejected like the legacy typeless files.
 func Parse(dir, path string, data []byte) (*Definition, error) {
+	var raw definitionJSON
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, fault.New(
+			ErrDefinition,
+			"game.parse_patch",
+			fault.Context{Path: path},
+			err,
+		)
+	}
 	def := &Definition{
 		Path:   path,
 		Dir:    dir,
-		Params: make(map[string]string),
+		Name:   raw.Name,
+		Type:   raw.Type,
+		Author: raw.Author,
+		Tags:   raw.Tags,
+		Info:   raw.Info,
+		Hint:   raw.Hint,
 	}
-	for line := range strings.SplitSeq(string(data), "\n") {
-		line = strings.TrimRight(line, "\r")
-		if comment(line) {
+	for _, condition := range raw.Conditions {
+		kind, ok := conditionKinds[condition.Kind]
+		if !ok {
 			continue
 		}
-		line = strings.TrimSpace(clipComment(line))
-		key, value, found := strings.Cut(line, "=")
-		if !found {
-			continue
+		parsed := Condition{
+			Kind:    kind,
+			Key:     condition.Kind + ":" + condition.Address,
+			Address: condition.Address,
 		}
-		def.Ordered = append(def.Ordered, Param{key, value})
-		def.Params[key] = value
-		if condition, ok := parseCondition(key, value); ok {
-			def.Conditions = append(def.Conditions, condition)
+		bytes, err := parseBytes(condition.Bytes)
+		if err != nil {
+			parsed.Err = fault.Wrap(
+				err,
+				"game.parse_patch_condition",
+				fault.Context{Path: path, Field: parsed.Key},
+			)
 		}
+		parsed.Bytes = bytes
+		def.Conditions = append(def.Conditions, parsed)
 	}
-	if def.Params["TYPE"] == "" {
+	if def.Type == "" {
 		return nil, fault.New(
 			ErrDefinition,
 			"game.parse_patch",
@@ -116,71 +200,6 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 		)
 	}
 	return def, nil
-}
-
-// comment reports legacy comment lines: empty, `#`, `;` or `//` prefixed.
-func comment(line string) bool {
-	return line == "" || line[0] == '#' || line[0] == ';' ||
-		strings.HasPrefix(line, "//")
-}
-
-// clipComment strips trailing `{J}`/`{U}` version markers and `//` comments,
-// only when they begin the line or follow whitespace, mirroring the legacy
-// ClipComment/ClipCommentIndexOf pair.
-func clipComment(line string) string {
-	for _, marker := range []string{"{J}", "{U}", "//"} {
-		index := strings.Index(line, marker)
-		if index < 0 {
-			continue
-		}
-		if index == 0 {
-			return line[:0]
-		}
-		if line[index-1] == ' ' || line[index-1] == '\t' {
-			line = line[:index-1]
-		}
-	}
-	return line
-}
-
-// conditionKeywords maps the legacy key prefixes to evaluation semantics.
-var conditionKeywords = []struct {
-	key  string
-	kind ConditionKind
-}{
-	{"IF", ConditionIf},
-	{"IFNOT", ConditionIfNot},
-	{"PATCHED_IF", ConditionPatched},
-	{"PATCHED_IFNOT", ConditionPatchedIfNot},
-	{"CONFLICT_IF", ConditionConflict},
-}
-
-func parseCondition(key, value string) (Condition, bool) {
-	keyword, address, found := strings.Cut(key, ":")
-	if !found {
-		return Condition{}, false
-	}
-	for _, candidate := range conditionKeywords {
-		if candidate.key != keyword {
-			continue
-		}
-		condition := Condition{
-			Kind:    candidate.kind,
-			Key:     key,
-			Address: address,
-		}
-		var err error
-		condition.Bytes, err = parseBytes(value)
-		if err != nil {
-			condition.Err = fault.Wrap(
-				err,
-				"game.parse_patch_condition",
-				fault.Context{Field: key},
-			)
-		}
-		return condition, true
-	}
-	return Condition{}, false
 }
 
 // parseBytes reads space-separated byte values; `0x` and `$` prefixes mark

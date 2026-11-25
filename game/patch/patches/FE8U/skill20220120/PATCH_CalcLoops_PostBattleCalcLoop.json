@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: PostBattleCalcLoop",
+    "ja": "Editor: PostBattleCalcLoop",
+    "zh": "Editor: PostBattleCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1D308",
+      "bytes": "0x00 0x4b"
+    }
+  ]
+}

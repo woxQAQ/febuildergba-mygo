@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Casual mode(Menu at game start)(Edit Text)",
+    "ja": "カジュアルモード(ゲーム開始時にメニュー)(Edit Text)",
+    "zh": "Casual mode(Menu at game start)(Edit Text)"
+  },
+  "type": "STRUCT",
+  "author": "HyperGammaSpaces ,7743 https://feuniverse.us/t/hypergammaspaces-assorted-asm/4085/10",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.\\r\\nWith this patch, you can change the text displayed at that time.",
+    "ja": "最初から始める時に、難易度選択の後にカジュアルモード選択の画面を表示します。\\r\\nこのパッチでは、その時に表示するテキストを変更できます。",
+    "zh": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.\\r\\nWith this patch, you can change the text displayed at that time."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x30CF8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

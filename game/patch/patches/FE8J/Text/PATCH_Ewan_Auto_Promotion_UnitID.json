@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Ewan_Trainee_Auto_Promotion_UnitID",
+    "ja": "ユアン 見習いクラス自動CC UnitID",
+    "zh": "尤恩_见习职业_自动_CC_UnitID"
+  },
+  "type": "ADDR",
+  "tags": "#TEXT",
+  "info": {
+    "en": "This is the data to get the lines that Trainee will speak when Auto Promoting. \\r\\nIncidentally, there is no part to specify Ross' ID. \\r\\nThis is because if it is not Amelia or Ewan, it will be processed as Ross' data.",
+    "ja": "これは、見習いが自動CCする時にしゃべるセリフを取得するためのデータです。\\r\\nちなみに、ロスのIDを指定する部分はありません。\\r\\nこれは、アメリアとユアン以外ならばロスのデータとして処理されるためです。",
+    "zh": "This is the data to get the lines that Trainee will speak when Auto Promoting. \\r\\nIncidentally, there is no part to specify Ross' ID. \\r\\nThis is because if it is not Amelia or Ewan, it will be processed as Ross' data."
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xD1440",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

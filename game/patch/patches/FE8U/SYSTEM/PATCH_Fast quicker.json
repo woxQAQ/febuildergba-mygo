@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Enable Faster Movement By Holding A (alt)",
+    "ja": "はやい　もっとはやい",
+    "zh": "更快速"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggles if characters move faster when the A button is held or not.",
+    "ja": "ユニットの移動速度を、もっと早くします。",
+    "zh": "更快地移动设备。"
+  }
+}

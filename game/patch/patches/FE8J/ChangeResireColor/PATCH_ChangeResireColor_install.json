@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Dynamically Change the resire palette(Install)",
+    "ja": "リザイアのパレットを動的に変更する(Install)",
+    "zh": "Dynamically Change the resire palette(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The Resire(Nosferatu) palette is dynamically changed depending on the weapon used and the user.",
+    "ja": "使用する武器や、使用者によって、リザイアのパレットを動的に変更します。",
+    "zh": "The Resire(Nosferatu) palette is dynamically changed depending on the weapon used and the user."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x605E4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

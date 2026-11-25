@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Skip:Game Opening Demo",
+    "ja": "FE8 OPデモカット",
+    "zh": "Skip:Game Opening Demo"
+  },
+  "type": "SWITCH",
+  "author": "Fati",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S.",
+    "ja": "Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S.",
+    "zh": "Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S."
+  }
+}

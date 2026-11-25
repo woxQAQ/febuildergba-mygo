@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Arena Building Front Image",
+    "ja": "闘技場受付",
+    "zh": "系统_斗技场接待处"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "Specifies the background image showing the front of the arena building.",
+    "ja": "闘技場の受付の背景を指定します。",
+    "zh": "指定体育场接待的背景。"
+  }
+}

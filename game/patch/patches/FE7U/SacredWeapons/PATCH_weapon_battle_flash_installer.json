@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "(OLD)Simple setting of Sacred Weapons(Installer)",
+    "ja": "(OLD)神器フラッシュの簡易設定(Install)",
+    "zh": "(OLD)神圣闪光的简化设置(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Simple setting of \"A Sacred Twin tome\"\\r\\nEnables you to display the flash with the specified item ID.",
+    "ja": "神将器フラッシュを簡易設定できるようにします。\\r\\n指定したアイテムIDでフラッシュを表示できるようにします。",
+    "zh": "该补丁还更容易设置biloba冲洗。\\r\\n使您可以显示具有指定项目ID的闪存。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x533BE",
+      "bytes": "0x05 0x49 0x0A 0x78"
+    }
+  ]
+}

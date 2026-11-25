@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Spawn special rare enemy in Arena(Editor)",
+    "ja": "闘技場で特殊なレア敵を出現させる(Editor)",
+    "zh": "Note: Do not set Manakete ,this because cannot specify weapons.\\r\\n\\r\\nSpawn special rare enemy in Arena(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Note: Do not set Manakete ,this because cannot specify weapons.\\r\\n\\r\\nWhen certain conditions are met, replace the enemies that appear in the arena with rare enemies.",
+    "ja": "制限: 武器を指定できないので、マムクートは設定しないでください。\\r\\n\\r\\n一定の条件が成立した時に、闘技場で出現する敵をレア敵に置き換えます。",
+    "zh": "When certain conditions are met, replace the enemies that appear in the arena with rare enemies."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x319B4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

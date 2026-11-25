@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Conditional Talk w/ A Support",
+    "ja": "支援Aの時のみ会話できる条件判定asm",
+    "zh": "只有在支援A的时候才能对话的条件判定asm"
+  },
+  "type": "BIN",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches in an ASM \"Talk\" conditional event that is available only when characters have support rank A.\\r\\n",
+    "ja": "支援Aの時のみ会話が発生するASM会話を設定する",
+    "zh": "只有在支援A的时候设定会话的ASM会话"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$GREP4 0x00 0xB5 0x30 0x1C 0x39 0x1C 0xC0 0x46 0x04 0x4A 0x96 0x46 0x00 0xF8 0x01 0x06 0x00 0x20 0x00 0x29 0x00 0xD0 0x01 0x20 0x00 0xBD 0x00 0x00 0xA4 0x87 0x02 0x08",
+      "bytes": "0x00 0xB5 0x30 0x1C"
+    }
+  ]
+}

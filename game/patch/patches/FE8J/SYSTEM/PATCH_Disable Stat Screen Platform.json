@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Disable Stat Screen Platform",
+    "ja": "ステータス画面に、ユニットが立っている台座を出さない",
+    "zh": "不要在设备状态屏幕上放置设备所在的基座"
+  },
+  "type": "SWITCH",
+  "author": "Leonarth",
+  "tags": "#ENGINE"
+}

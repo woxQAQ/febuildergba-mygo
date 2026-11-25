@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "MiniMapTerrainChips",
+    "ja": "MiniMapTerrainChips",
+    "zh": "MiniMapTerrainChips"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "Map tiles used for the minimap.",
+    "ja": "ミニマップに利用されるマップタイル",
+    "zh": "用于小地图的地图图块。"
+  }
+}

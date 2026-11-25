@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Special class 2 to that fixes HP to 5 when load",
+    "ja": "Load時に、HPを5に固定する特殊クラス2",
+    "zh": "特殊类别，可在加载2时将HP固定为5。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, Gorgon's eggs are fixed at 5 HP",
+    "ja": "バニラでは、ゴーゴンの卵は、HPを5に固定されます。",
+    "zh": "在香草中，G实的卵固定为5 HP。"
+  }
+}

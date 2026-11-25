@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponRankEX (Max Rank for Unpromoted)",
+    "ja": "WeaponRankEX (Max Rank for Unpromoted)",
+    "zh": "WeaponRankEX (Max Rank for Unpromoted)"
+  },
+  "type": "ADDR",
+  "author": "Beansy",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the Max Weapon Rank.",
+    "ja": "Change the Max Weapon Rank.",
+    "zh": "Change the Max Weapon Rank."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16d5c",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change Enemy Avoid in Skill Intimidate(SkillSystems)",
+    "ja": "Change Enemy Avoid in Skill Intimidate(SkillSystems)",
+    "zh": "Change Enemy Avoid in Skill Intimidate(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In Skill Intimidate, You get enemies in 2 spaces get this value avoids\\r\\nThe default is Avoids-10",
+    "ja": "In Skill Intimidate, You get enemies in 2 spaces get this value avoids\\r\\nThe default is Avoids-10",
+    "zh": "In Skill Intimidate, You get enemies in 2 spaces get this value avoids\\r\\nThe default is Avoids-10"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

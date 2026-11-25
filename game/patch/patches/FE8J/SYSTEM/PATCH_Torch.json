@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change Torch Item",
+    "ja": "たいまつの補正値",
+    "zh": "火把校正值"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the value of RES with the Pure Water.\\r\\nThis value is common to holy water, so the lower 4 bits are used. That is, 0x04 becomes 4.\\r\\nThis is an item torch, not staff.",
+    "ja": "せいすいで上昇する魔防の値を設定します。\\r\\nこの値は聖水と共通になるため、下位4ビットが利用されます。\\r\\nつまり、0x70は、7となります。",
+    "zh": "用RES杖设定火把的值。\\r\\n此值对于火把是常见的，因此使用低4位。也就是说，0x04变为4。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Multi-Class SureStrike Skill(Editor)",
+    "ja": "複数の「必中」スキルパッチ(Editor)",
+    "zh": "Multi-Class SureStrike Skill(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to allow the Sniper's \"SureStrike\" skill to be assigned to multiple classes.\\r\\n",
+    "ja": "複数クラスでの「必中」スキルを実装します",
+    "zh": "Patches the ROM to allow the Sniper's \"SureStrike\" skill to be assigned to multiple classes.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2B194",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

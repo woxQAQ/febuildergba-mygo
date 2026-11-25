@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "FortressDefense sub Pow(SkillSystems)",
+    "ja": "FortressDefense sub Pow(SkillSystems)",
+    "zh": "FortressDefense sub Pow(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "sub value from the FortressDefense's Pow(prFortressDefensePow). default=3",
+    "ja": "sub value from the FortressDefense's Pow(prFortressDefensePow). default=3",
+    "zh": "sub value from the FortressDefense's Pow(prFortressDefensePow). default=3"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

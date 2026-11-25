@@ -1,0 +1,13 @@
+{
+  "name": {
+    "zh": "FE8_调试_菜单"
+  },
+  "type": "SWITCH",
+  "author": "SRC https://feuniverse.us/t/fe8u-doc-leftover-stuff-from-the-prototype-debug-builds/2874",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Display debug menu of FE8",
+    "ja": "FE8のデバッグメニューを表示する",
+    "zh": "显示FE8的调试菜单"
+  }
+}

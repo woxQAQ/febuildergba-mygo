@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Sacred Weapons BGM BGM",
+    "ja": "MUSIC_聖なる力",
+    "zh": "音乐_神圣之力"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played during battle with Sacred Weapons.\\r\\nIn vanilla, ItemID 0x85 Siegelinde and ItemID 0x92 Siegmund are used during battles when equipped.",
+    "ja": "神器で攻撃した時に再生される戦闘BGMです。\\r\\n原作では、アイテム ItemID 0x85 ジークリンデ , ItemID 0x92 ジークムントを、装備した時の戦いのときに利用されます。",
+    "zh": "Select the song to be played during battle with Sacred Weapons.\\r\\nIn vanilla, ItemID 0x85 Siegelinde and ItemID 0x92 Siegmund are used during battles when equipped."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: PreBattleCalcLoop",
+    "ja": "Editor: PreBattleCalcLoop",
+    "zh": "Editor: PreBattleCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2a95c",
+      "bytes": "0x00 0x4b"
+    }
+  ]
+}

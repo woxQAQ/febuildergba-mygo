@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "(Old)Character Custom Animation Table Editor",
+    "ja": "(旧)個別アニメ",
+    "zh": "(旧)个人动画"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edit the custom animation table patched in by \"Character Custom Animation Table Installer.\"\\r\\nWhen defining a new animation, specify 0 for animation setting.\\r\\nWhen 0 is specified for the animation setting, a new secure button appears.\\r\\n\\r\\nAlias: Personal Animation",
+    "ja": "FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\n新規にアニメーションを定義した場合は、アニメ設定に0を指定してください。\\r\\nアニメ設定に0が指定されると、新規確保ボタンが出てきます。\\r\\n",
+    "zh": "不要忘记在人物设置中为个人动画标志设置1。\\r\\n如果您定义了新动画，请将动画设置指定为0。\\r\\n当为动画设置指定0时，会出现一个新的保护按钮。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0571E8",
+      "bytes": "0x00 0x48 0x87 0x46"
+    },
+    {
+      "kind": "if",
+      "address": "$P32+4 0x0571E8",
+      "bytes": "0x00 0x2D 0x03 0xD0 0x4F 0x46 0x00 0xF0 0x0F 0xF8 0x0F 0x90 0x08 0x04 0x04 0x14"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: MugLoadingCalcLoop",
+    "ja": "Editor: MugLoadingCalcLoop",
+    "zh": "Editor: MugLoadingCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x7898",
+      "bytes": "0x78 0x47 0xC0 0x46"
+    }
+  ]
+}

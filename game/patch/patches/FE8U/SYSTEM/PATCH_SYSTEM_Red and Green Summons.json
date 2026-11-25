@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Red and Green Summons",
+    "ja": "召喚するユニットを、敵とNPCに変更する",
+    "zh": "将召唤的单位改为敌人和NPC。"
+  },
+  "type": "SWITCH",
+  "author": "Pikmin https://feuniverse.us/t/pikmin-asm/8148/20",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows for summons to be made into green(NPC) or red(Enemy) units.",
+    "ja": "召喚で、緑(友軍)または赤(敵軍)のユニットを召喚できるようにします。",
+    "zh": "允许召唤绿色（友善）或红色（敌人）单位。"
+  }
+}

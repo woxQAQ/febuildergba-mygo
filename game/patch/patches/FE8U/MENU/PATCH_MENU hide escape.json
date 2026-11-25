@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Hide Retreat (Monsters/Lagdou/Valni)",
+    "ja": "MENU 退却を消す",
+    "zh": "菜单_消除撤退"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the game to prevent using the \"Retreat\" option on the menu of Lagdou, Valni, and monster battles.\\r\\n",
+    "ja": "\"退却\"メニューを消去します。\\r\\n塔や遺跡の領域にマップを作りたい場合は、退却コマンドが表示されてしまい邪魔になります。\\r\\nこのパッチは、\"退却\"メニューを消去します。",
+    "zh": "删除“撤退\"菜单。\\r\\n想在塔和遗迹的区域做地图的话，会显示出退却命令的妨碍。\\r\\n该补丁将清除“撤退\"菜单。"
+  }
+}

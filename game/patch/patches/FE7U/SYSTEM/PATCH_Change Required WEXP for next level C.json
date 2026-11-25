@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Weapon Exp Required for C Rank",
+    "ja": "武器レベルCになれる武器経験値",
+    "zh": "武器经验值可以是武器级别C"
+  },
+  "type": "ADDR",
+  "author": "Blademaster https://feuniverse.us/t/fe8-change-required-wexp-for-next-level/7895",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Default:70",
+    "ja": "Default:70",
+    "zh": "Default:70"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Game Over BGM",
+    "ja": "Game Over BGM",
+    "zh": "MUSIC_GAMEOVER"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played during a Game Over.",
+    "ja": "Select the song to be played during a Game Over.",
+    "zh": "Select the song to be played during a Game Over."
+  }
+}

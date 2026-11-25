@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "effective damage multiplier 2x",
+    "ja": "特効ダメージを3倍から2倍に変更する",
+    "zh": "effective damage multiplier 2x"
+  },
+  "type": "SWITCH",
+  "author": "krib",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Critical damage coefficient(SkillSystems)",
+    "ja": "必殺ダメージ係数(SkillSystems)",
+    "zh": "Critical damage coefficient(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Changed the calculation formula for critical damage.\\r\\nDefault is 3x damage.",
+    "ja": "必殺ダメージの計算式を変更します。\\r\\nディフォルトはダメージ3倍です。",
+    "zh": "更改了暴击伤害的计算公式。\\r\\n默认为 3 倍伤害。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

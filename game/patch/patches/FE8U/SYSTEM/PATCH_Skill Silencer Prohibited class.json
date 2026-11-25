@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Silencer-Immune Class",
+    "ja": "瞬殺不可クラス",
+    "zh": "瞬殺不可职业"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The designated class is immune to Silencer.",
+    "ja": "The designated class is immune to Silencer.",
+    "zh": "The designated class is immune to Silencer."
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove a and an from Got Item Popup",
+    "ja": "アイテム入手での a と an を表記を取り除く",
+    "zh": "从Got Item Popup中删除a和an"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Remove the English articles a, an, and the from the item acquisition pop-up dialog.",
+    "ja": "英語の冠詞のa と an と the を、アイテム入手のポップアップダイアログから取り除きます。",
+    "zh": "从项目获取弹出对话框中删除英文冠词 a、an 和 the。"
+  }
+}

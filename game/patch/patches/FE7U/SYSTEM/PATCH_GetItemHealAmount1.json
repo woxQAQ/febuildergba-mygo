@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Set HP Recovered By Heal Staff",
+    "ja": "ライブの杖の回復量",
+    "zh": "回复之杖的恢复量"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16B6E",
+      "bytes": "0x00 0x24"
+    }
+  ]
+}

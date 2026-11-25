@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Allow Forced Units to change their Starting Position",
+    "ja": "強制出撃のユニットの開始位置を変更できるようにする",
+    "zh": "允许强制人物更改其起始位置"
+  },
+  "type": "SWITCH",
+  "author": "AuraWolf https://feuniverse.us/t/fe8-allow-forced-units-to-change-their-starting-position/4664",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the allow forced units to swap with other deployed player units, and also allow other player units to swap to those forced unit positions.",
+    "ja": "強制出撃のユニットの位置を、他の出撃枠のユニットの位置と交換できるようにします。",
+    "zh": "强制出击人物的位置，与拍摄框架的人物交换位置。"
+  }
+}

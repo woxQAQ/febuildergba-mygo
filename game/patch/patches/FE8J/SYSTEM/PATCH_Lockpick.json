@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Lockpick ItemID",
+    "ja": "とうぞくのかぎのアイテムID",
+    "zh": "盗贼钥匙 ItemID"
+  },
+  "type": "ADDR",
+  "author": "Suusuke",
+  "tags": "#ENGINE"
+}

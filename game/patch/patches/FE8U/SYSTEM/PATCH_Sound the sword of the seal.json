@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Fixed sound of the Sword of the seal",
+    "ja": "Fixed sound of the Sword of the seal",
+    "zh": "封印之剑的声音"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data",
+  "tags": "#ENGINE"
+}

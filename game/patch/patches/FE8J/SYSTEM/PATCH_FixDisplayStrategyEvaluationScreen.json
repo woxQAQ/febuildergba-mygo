@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "FixDisplayTacticsEvaluationScreen",
+    "ja": "攻略評価画面のバグ背景を修正する",
+    "zh": "在捕获评估屏幕中更正错误背景"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Correct the bug background of the strategy evaluation.\\r\\nUse the background displayed just before \"Do not erase background\" as it is.\\r\\n",
+    "ja": "攻略評価のバグ背景を修正します。\\r\\n「背景を消さない」直前に表示した背景をそのまま利用します。\\r\\n",
+    "zh": "纠正策略评估的错误背景。\\r\\n使用“不要擦除背景\"之前显示的背景。\\r\\n"
+  }
+}

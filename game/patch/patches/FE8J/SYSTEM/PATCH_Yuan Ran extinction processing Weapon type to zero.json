@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Ewan Weapon Rank Removal On Promotion",
+    "ja": "ユアン理消滅処理 ゼロにする武器種",
+    "zh": "系统_尤恩理cc忘记武器的种类"
+  },
+  "type": "ADDR",
+  "author": "From aera's material\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, when Ewan promotes from Pupil to Shaman he loses the ability to use Anima magic.\\r\\nThis patch specifies the weapon type that is removed when this promotion takes place.\\r\\n This can be used to create unique weapon type removing events.\\r\\n",
+    "ja": "ユアンが特定のクラスへCCした時に、忘れる武器の種類を設定します。",
+    "zh": "当尤恩CC到某个职业时，设置忘记武器的种类。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x2BC30",
+      "bytes": "0x00 0x23 0x3C 0x1C 0xE2 0x18 0x11 0x78 0x68 0x68 0x2C 0x30 0xC0 0x18 0x00 0x78 0x00 0x28 0x01 0xD1 0x00 0x21 0x03 0xE0 0x09 0x18 0xFB 0x29 0x00 0xDD 0xFB 0x21"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

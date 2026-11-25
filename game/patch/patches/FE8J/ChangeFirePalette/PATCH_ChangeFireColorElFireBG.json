@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Dynamically Change the Fire and ElFire palette.(ElFireBG Palette)",
+    "ja": "ファイアとエルファイアのパレットを動的に変更する(ElFireBG Palette)",
+    "zh": "Dynamically Change the Fire and ElFire palette.(ElFireBG Palette)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The screen is all black because the first palette needs to be black, but there are 16 palettes of flames in 16 colors.\\r\\nThe Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect.",
+    "ja": "最初のパレットが黒である必要があるので、すべて真っ黒な画面ですが、16色の16個の炎のパレットがあります。\\r\\nEffectID:0x16 \"ファイア\"とEffectID:0x17 \"エルファイア\"のエフェクトの色を変更します。\\r\\n",
+    "zh": "The screen is all black because the first palette needs to be black, but there are 16 palettes of flames in 16 colors.\\r\\nThe Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x5ED8C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

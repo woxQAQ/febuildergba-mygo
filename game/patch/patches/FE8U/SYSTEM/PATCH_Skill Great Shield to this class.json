@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Great Shield Last Class",
+    "ja": "スキル大盾_このクラスまで",
+    "zh": "技能大盾_这个职业为止"
+  },
+  "type": "ADDR",
+  "author": "Chap@FE8_GIRLS 09.10.01 https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets which class Great Shield is attached to.\\r\\n",
+    "ja": "Sets which class Great Shield is attached to.\\r\\n",
+    "zh": "Sets which class Great Shield is attached to.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

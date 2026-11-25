@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Enable growth rate display for enemies and NPCs, part 2/2 (Skill System)",
+    "ja": "Enable growth rate display for enemies and NPCs, part 2/2 (Skill System)",
+    "zh": "Enable growth rate display for enemies and NPCs, part 2/2 (Skill System)"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, you can only toggle the growth rate display of blue units. With this patch, you can also display the growths of enemies and NPCs. Part 1/2 also must be set for it to work.",
+    "ja": "By default, you can only toggle the growth rate display of blue units. With this patch, you can also display the growths of enemies and NPCs. Part 1/2 also must be set for it to work.",
+    "zh": "By default, you can only toggle the growth rate display of blue units. With this patch, you can also display the growths of enemies and NPCs. Part 1/2 also must be set for it to work."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

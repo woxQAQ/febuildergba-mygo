@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Eclipse Damage (1/2)",
+    "ja": "イクリプスを最大HP半分に",
+    "zh": "月食最大hp减半"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n",
+    "ja": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n",
+    "zh": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n"
+  }
+}

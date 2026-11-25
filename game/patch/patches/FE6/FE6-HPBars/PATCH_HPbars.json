@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "HPBars and warnings",
+    "ja": "HPBars and warnings",
+    "zh": "HPBars and warnings"
+  },
+  "type": "EA",
+  "author": "Circles , Transport FE6: Vesly",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Add HPbar.",
+    "ja": "HPbarを追加します。",
+    "zh": "添加HPbar。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x22410",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

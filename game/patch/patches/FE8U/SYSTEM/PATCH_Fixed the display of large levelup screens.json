@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed the display of large level-up screens",
+    "ja": "サイズの大きいレベルアップ画面を表示できるように修正する",
+    "zh": "Fixed the display of large level-up screens"
+  },
+  "type": "SWITCH",
+  "author": "Tequila",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Move the text tiles in vram so that they don't overwrite the battle screen's larger tiles",
+    "ja": "VRAM内のテキストタイルを移動して、バトルスクリーンの大きいタイルを上書きしないようにします。",
+    "zh": "Move the text tiles in vram so that they don't overwrite the battle screen's larger tiles"
+  }
+}

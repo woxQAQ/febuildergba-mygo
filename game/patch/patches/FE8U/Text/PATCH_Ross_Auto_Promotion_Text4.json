@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Ross_Trainee_Auto_Promotion_Text4",
+    "ja": "ロス 見習いクラス自動CC セリフ4",
+    "zh": "罗斯_见习职业_自动_CC_对话4"
+  },
+  "type": "ADDR",
+  "tags": "#TEXT",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xCC724",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

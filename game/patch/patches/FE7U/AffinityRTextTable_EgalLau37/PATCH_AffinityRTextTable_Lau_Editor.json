@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Different help texts for unit affinity (editor)",
+    "ja": "属性ごとに異なるヘルプメッセージを設定する(editor)",
+    "zh": "Different help texts for unit affinity (editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specify different text IDs for different affinities.  Useful for specifying the affinity name and what bonuses are provided.",
+    "ja": "ステータス画面の属性のRボタンのヘルプメッセージに、属性ごとに異なるテキストIDを指定します。\\r\\n属性名や、どのようなボーナスが提供されるかを指定するのに便利です。",
+    "zh": "Specify different text IDs for different affinities.  Useful for specifying the affinity name and what bonuses are provided."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 AffinityTableCode.bin",
+      "bytes": "0x05 0x48 0xC0 0x68"
+    }
+  ]
+}

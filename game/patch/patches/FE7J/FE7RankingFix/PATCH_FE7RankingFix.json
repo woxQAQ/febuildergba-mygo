@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Fixes ranking to work properly on hector mode",
+    "ja": "Fixes ranking to work properly on hector mode",
+    "zh": "Fixes ranking to work properly on hector mode"
+  },
+  "type": "EA",
+  "author": "stan https://feuniverse.us/t/need-help-with-fe-gba-hacking-fe8-fe7-seems-to-be-solved/6370/8",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x031B54",
+      "bytes": "0x00 0x4B 0x18 0x47 0x01 0x00"
+    }
+  ]
+}

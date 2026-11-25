@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Upper bound of BG ID for Support Viewer room",
+    "ja": "支援会話一覧の画面でのBG背景IDの上限",
+    "zh": "支持对话列表屏幕上的 BG 背景 ID 的最大数量。"
+  },
+  "type": "ADDR",
+  "author": "SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The upper bound of background IDs to use when viewing support conversations in the Support Viewer room.  The upper bound is non-inclusive, so the ID should be last background+1.",
+    "ja": "支援会話一覧でサポート会話を閲覧する際に使用する背景IDの上限値です。\\r\\n上限は非包括なので、IDはlast background+1である必要があります。",
+    "zh": "The upper bound of background IDs to use when viewing support conversations in the Support Viewer room.  The upper bound is non-inclusive, so the ID should be last background+1."
+  }
+}

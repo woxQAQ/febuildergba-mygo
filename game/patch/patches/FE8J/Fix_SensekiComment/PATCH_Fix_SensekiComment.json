@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Show Bonding Comment",
+    "ja": "该补丁还利用弓记录评论",
+    "zh": "使结果评论可用。"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Unused Procs calling strategy evaluation's battle comment can not be executed because there is a problem with the calling convention.\\r\\nThis is a routine to correct this.\\r\\nWhen this patch is installed, the event command of the BK record comment will be effective.",
+    "ja": "戦略評価の戦績コメントを呼び出す未使用Procsは呼び出し規約に問題があるため実行できません。\\r\\nこれを修正するルーチンです。\\r\\nこのパッチをインストールすると、戦績コメントのイベント命令が有効になります。",
+    "zh": "未使用的Procs调用策略评估的战斗评论无法执行，因为调用约定存在问题。\\r\\n这是纠正此问题的常规方法。\\r\\n安装此修补程序后，BK记录注释的事件命令将生效。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 Fix_SensekiComment.dmp",
+      "bytes": "0x00 0xB5 0x01 0x1C"
+    }
+  ]
+}

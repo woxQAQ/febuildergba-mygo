@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Warp Staff Target (Allegiance)",
+    "ja": "ワープの杖のターゲット (Allegiance)",
+    "zh": "Warp Staff Target (Allegiance)"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla you can target a unit with the Warp staff if the unit is allied. This patch can allow the player to be able to target only units with the same allegiance, or any unit instead.",
+    "ja": "バニラでは、ワープの杖でユニットをターゲットできるのは、そのユニットが同盟を結んでいる場合です。このパッチにより、プレイヤーは同じ所属を持つユニットだけをターゲットにしたり、代わりにどんなユニットでもターゲットにしたりできるようになります。",
+    "zh": "In vanilla you can target a unit with the Warp staff if the unit is allied. This patch can allow the player to be able to target only units with the same allegiance, or any unit instead."
+  }
+}

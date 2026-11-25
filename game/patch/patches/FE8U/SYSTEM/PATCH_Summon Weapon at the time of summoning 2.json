@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Summoned Creature Weapon 2",
+    "ja": "召喚時の武器2",
+    "zh": "召唤时的武器2"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE"
+}

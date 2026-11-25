@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Different help texts for unit affinity (installer)",
+    "ja": "属性ごとに異なるヘルプメッセージを設定する(installer)",
+    "zh": "Different help texts for unit affinity (installer)"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch adds code to make the affinity text use different text IDs per affinity for the R-button help text.",
+    "ja": "ステータス画面のRボタンのヘルプテキストに、属性ごとに異なるテキストIDを表示できるようにします。",
+    "zh": "This patch adds code to make the affinity text use different text IDs per affinity for the R-button help text."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 AffinityTableCode.bin",
+      "bytes": "0x05 0x48 0xC0 0x68"
+    }
+  ]
+}

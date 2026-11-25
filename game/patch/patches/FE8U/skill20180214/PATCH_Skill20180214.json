@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Skill SkillSystems 20180214",
+    "ja": "Skill SkillSystems 20180214 (スキル拡張)",
+    "zh": "技能SkillSystems20180214（技能扩展）"
+  },
+  "type": "BIN",
+  "author": "circleseverywhere Skill System v1.0.0 Donate to Circles http://donorbox.org/donate-to-circles\\r\\nSkills: Tequila, Rossendale, StanH, Leonarth, Teraspark\\r\\nIcons: Monkeybard \u0026 Black Mage\\r\\nTestMap: Primefusion Port:7743\\r\\nhttps://feuniverse.us/t/fe8-skill-system-v1-0-129-skills-done-more-on-the-way/2312/",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This is an old version that is kept for compatability.\\r\\nIt is recommended to use the most recent revision rather than this patch.\\r\\nPatches the ROM to allow characters/classes to equip/learn skill like modern FE games.\\r\\nAfter installation, edit with \"Skill Config,\" \"Assign Skill by Unit,\" and \"Assign Skill by Class\" in Advanced Editors.\\r\\n",
+    "ja": "SkillSystem_FE8-1.0.0 https://feuniverse.us/t/fe8-skill-system-v1-0-129-skills-done-more-on-the-way/2312/\\r\\nDonate to Circles http://donorbox.org/donate-to-circles\\r\\n",
+    "zh": "SkillSystem_FE8-1.0.0 https://feuniverse.us/t/fe8-skill-system-v1-0-129-skills-done-more-on-the-way/2312/\\r\\nDonate to Circles http://donorbox.org/donate-to-circles\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1 0x5 0xDE 0xB4 0x8"
+    }
+  ]
+}

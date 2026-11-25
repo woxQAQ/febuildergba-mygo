@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponRankEX (XP Editor)",
+    "ja": "WeaponRankEX (XP Editor)",
+    "zh": "WeaponRankEX (XP Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Beansy",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the Weapon Experience needed to raise the weapon level.",
+    "ja": "Change the Weapon Experience needed to raise the weapon level.",
+    "zh": "Change the Weapon Experience needed to raise the weapon level."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16d5c",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

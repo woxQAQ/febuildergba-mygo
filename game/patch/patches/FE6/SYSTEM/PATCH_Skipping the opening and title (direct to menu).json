@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Skipping the opening and title (direct to menu)",
+    "ja": "オープニングとタイトルをスキップ（メニュー直行）",
+    "zh": "跳过开头和标题（菜单直接）"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

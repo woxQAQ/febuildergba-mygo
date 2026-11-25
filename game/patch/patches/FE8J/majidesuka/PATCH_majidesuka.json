@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Warn you when trying to sell rare items(Editor)",
+    "ja": "レアアイテムを売ろうとすると警告する(Editor)",
+    "zh": "Warn you when trying to sell rare items(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When you try to sell rare item, it will display a warning line like Dragon Quest.\\r\\nRare items can be defined in the list.",
+    "ja": "レアアイテムを売却しようとすると、ドラクエみたいに警告のセリフを表示するようにします。\\r\\nレアアイテムをリストで定義することができます。",
+    "zh": "When you try to sell rare item, it will display a warning line like Dragon Quest.\\r\\nRare items can be defined in the list."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xB9478",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

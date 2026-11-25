@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Autosave Killer",
+    "ja": "オートセーブキラー",
+    "zh": "关掉自动存档"
+  },
+  "type": "BIN",
+  "author": "laqieer",
+  "info": {
+    "en": "Remove autosave.",
+    "ja": "オートセーブ機能を削除します。",
+    "zh": "关掉自动存档。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1548E",
+      "bytes": "0x00 0x00 0x00 0x00"
+    }
+  ]
+}

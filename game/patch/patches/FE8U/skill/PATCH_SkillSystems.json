@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Skill SkillSystems 20171130",
+    "ja": "Skill SkillSystems 20171130(スキル拡張)",
+    "zh": "技能延期技能系统20171130（技能扩展）"
+  },
+  "type": "BIN",
+  "author": "SkillSystem_FE8-1.0.0 https://feuniverse.us/t/fe8-skill-system-v1-0-129-skills-done-more-on-the-way/2312/\\r\\nDonate to Circles http://donorbox.org/donate-to-circles\\r\\nCredits:\\r\\nMonkeybard \u0026 Black Mage for most of the skill icons\\r\\nTequila, Rossendale, StanH, Leonarth, Teraspark for skills\\r\\nPrimefusion for the test map\\r\\nTransport:7743 (remap string)",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Large expansion allowing characters and classes to be assigned and learn skills similar to the DS Fire Emblem games. Once installed, skills can be assigned to characters and classes using the relevant editors in FEBuilder. It is usually best to use the most recent skill system patch. Older versions are included for compatibility.",
+    "ja": "Large expansion allowing characters and classes to be assigned and learn skills similar to the DS Fire Emblem games. Once installed, skills can be assigned to characters and classes using the relevant editors in FEBuilder. It is usually best to use the most recent skill system patch. Older versions are included for compatibility.",
+    "zh": "Large expansion allowing characters and classes to be assigned and learn skills similar to the DS Fire Emblem games. Once installed, skills can be assigned to characters and classes using the relevant editors in FEBuilder. It is usually best to use the most recent skill system patch. Older versions are included for compatibility."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1 0xA1 0xD8 0xB4 0x8"
+    }
+  ]
+}

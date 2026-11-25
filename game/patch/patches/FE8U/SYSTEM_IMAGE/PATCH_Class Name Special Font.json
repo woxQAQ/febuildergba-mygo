@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Class Name Special Font",
+    "ja": "クラス名の特殊フォント",
+    "zh": "Class Name Special Font"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "Special font with class name displayed in OP and Promotion",
+    "ja": "OPとCCの時に表示されるクラス名の特殊フォント",
+    "zh": "Special font with class name displayed in OP and Promotion"
+  }
+}

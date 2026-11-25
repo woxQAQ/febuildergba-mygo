@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "UnInstall SkillSystems RandomMugs",
+    "ja": "UnInstall SkillSystems RandomMugs",
+    "zh": "UnInstall SkillSystems RandomMugs"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "info": {
+    "en": "Disable SkillSystems RandomMugs.\\r\\nSkillSystems RandomMugs conflicts with Switch Portrait images by class, chapter, flag. To use Change Portrait, disable SkillSystems RandomMugs with this patch and install the conflicting patch",
+    "ja": "SkillSystems RandomMugsを無効にします。\\r\\nSkillSystems RandomMugsと、Switch Portrait images by class, chapter, flag が競合しているため、Change Portraitを利用するには、このパッチでSkillSystems RandomMugsを無効にした後で、競合しているパッチをインストールしてください。",
+    "zh": "禁用SkillSystems RandomMugs。\\r\\nSkillSystems RandomMugs按类，章，标志与Switch Portrait图像发生冲突。要使用“更改肖像”，请禁用此补丁的SkillSystems RandomMugs并安装有冲突的补丁"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x22BF6",
+      "bytes": "0xC0 0x46 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: ASMC_ClearZombies",
+    "ja": "ASMC_ClearZombies(イベント命令)",
+    "zh": "Add Event: ASMC_ClearZombies"
+  },
+  "type": "BIN",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1093980111038070866",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Sets the ID to 0 of units with HP = 0 or the Dead state set. This is a more elegant way to erase multiple units simultaneously, without requiring a CHECK_ALIVE loop.",
+    "ja": "HP=0またはDead状態が設定されているユニットのIDを0に設定します。CHECK_ALIVEループを必要とせず、複数のユニットを同時に消去する、よりエレガントな方法です。",
+    "zh": "Sets the ID to 0 of units with HP = 0 or the Dead state set. This is a more elegant way to erase multiple units simultaneously, without requiring a CHECK_ALIVE loop."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ClearZombies.dmp",
+      "bytes": "0x30 0xB5 0x36 0x4C"
+    }
+  ]
+}

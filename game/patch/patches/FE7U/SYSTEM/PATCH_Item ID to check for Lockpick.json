@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Item ID to check for Door and Chest commands (lockpick)",
+    "ja": "盗賊の鍵のアイテムID",
+    "zh": "小偷钥匙的物品 ID。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Item ID to check for when determining availability of Door and Chest commands via Lockpick item.",
+    "ja": "「とうぞくのかぎ」のアイテムID",
+    "zh": "“Touzoku no Kagi”的物品ID。"
+  }
+}

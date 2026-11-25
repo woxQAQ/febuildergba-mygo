@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "RallyRes Resistance bonus 20220226(SkillSystems)",
+    "ja": "RallyRes Resistance bonus 20220226(SkillSystems)",
+    "zh": "RallyRes Resistance bonus 20220226(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Default value is 4.",
+    "ja": "Default value is 4.",
+    "zh": "Default value is 4."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

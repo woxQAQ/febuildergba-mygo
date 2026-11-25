@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Sell Price expansion(install)",
+    "ja": "売値拡張(Install)",
+    "zh": "报价扩大(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change selling price not uniformly half price.",
+    "ja": "売値を一律半額ではなく変動させます。",
+    "zh": "该补丁还改变销售价格不一致半价。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB9DEC",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

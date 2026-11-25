@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Deployment prohibitions2 MAP (Oswin at ch30)",
+    "ja": "出撃禁止2 MAP (オズウィン 30章)",
+    "zh": "Deployment prohibitions2 MAP (Oswin at ch30)"
+  },
+  "type": "ADDR",
+  "author": "shuusuke https://discord.com/channels/144670830150811649/470029781795078175/965870158268751872",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "prevent units in a party from being selected from the Prepare to Advance screen in certain chapters, preventing them from participating in those chapters.",
+    "ja": "パーティに参加しているユニットを、特定の章で進撃準備画面から選べなくし、その章に参加できないようにします。",
+    "zh": "prevent units in a party from being selected from the Prepare to Advance screen in certain chapters, preventing them from participating in those chapters."
+  }
+}

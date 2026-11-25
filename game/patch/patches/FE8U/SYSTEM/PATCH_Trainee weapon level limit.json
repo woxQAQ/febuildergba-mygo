@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Max Weapon Level for Trainee Classes/Units",
+    "ja": "見習い武器レベル制限",
+    "zh": "Max Weapon Level for Trainee Classes/Units"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set Weapon level limit for trainee(Max Level 10). The default is 71(0x47/Level C).\\r\\nWLV D+1=31\\r\\nWLV C+1=71\\r\\nWLV B+1=121\\r\\nWLV A+1=181\\r\\n",
+    "ja": "見習い(研修生/MaxLevel10)の武器レベル制限を行います。ディフォルトは、71(0x47/Level C)です。\\r\\nWLV D+1=31\\r\\nWLV C+1=71\\r\\nWLV B+1=121\\r\\nWLV A+1=181\\r\\n",
+    "zh": "Set Weapon level limit for trainee(Max Level 10). The default is 71(0x47/Level C).\\r\\nWLV D+1=31\\r\\nWLV C+1=71\\r\\nWLV B+1=121\\r\\nWLV A+1=181\\r\\n"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Add Event: Is Exist Trap",
+    "ja": "Add Event: Is Exist Trap",
+    "zh": "Add Event: Is Exist Trap"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 IsTrap.dmp",
+      "bytes": "0x10 0xB5 0x80 0x6B"
+    }
+  ]
+}

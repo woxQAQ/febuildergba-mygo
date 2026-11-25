@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "ENEMY_PHASE",
+    "ja": "ENEMY_PHASE",
+    "zh": "敌方_阶段文字"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE"
+}

@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "DancerRingRefresh",
+    "ja": "DancerRingRefresh",
+    "zh": "DancerRingRefresh"
+  },
+  "type": "EA",
+  "author": "sme https://feuniverse.us/t/smes-asm-and-miscellany/4445/37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fairly self-explanatory, lets dancer rings refresh like Dance in addition to applying their effect.",
+    "ja": "踊り子のリングに対象ユニットの再行動にする効果を付与します。",
+    "zh": "Fairly self-explanatory, lets dancer rings refresh like Dance in addition to applying their effect."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2FC18",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

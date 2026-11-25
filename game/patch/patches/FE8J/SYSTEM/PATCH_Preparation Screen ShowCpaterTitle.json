@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Preparation Screen: Display chapter name rather than purpose",
+    "ja": "進撃準備画面: 目的ではなく章名を表示する",
+    "zh": "攻击准备屏幕：显示章节名称而不是目的"
+  },
+  "type": "ADDR",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make sure to display Chapter title (title) in the part where the purpose of the challenge preparation chapter is displayed.",
+    "ja": "進撃準備の章の目的が表示されている部分に、章名(タイトル)を表示するようにします。",
+    "zh": "确保在显示挑战准备章节目的的部分中显示章节标题（标题）"
+  }
+}

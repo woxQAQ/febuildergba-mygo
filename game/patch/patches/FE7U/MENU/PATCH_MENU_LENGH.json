@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Menu Window Width",
+    "ja": "MENU メニューウィンドウの長さ",
+    "zh": "菜单窗口的长度"
+  },
+  "type": "ADDR",
+  "author": "thank you Kirb https://feuniverse.us/t/fe8-kaitou-patch/2984/3?u=7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n",
+    "ja": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n",
+    "zh": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n"
+  }
+}

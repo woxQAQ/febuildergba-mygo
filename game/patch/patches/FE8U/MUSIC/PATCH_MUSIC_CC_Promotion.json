@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Promotion BGM",
+    "ja": "Promotion BGM",
+    "zh": "MUSIC_CC_Promotion"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when a unit is promoting to a new class.",
+    "ja": "Select the song to be played when a unit is promoting to a new class.",
+    "zh": "Select the song to be played when a unit is promoting to a new class."
+  }
+}

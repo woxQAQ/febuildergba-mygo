@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Astra Skill Attack is not halved Part1(SkillSystems)",
+    "ja": "Astra Skill Attack is not halved Part1(SkillSystems)",
+    "zh": "Astra Skill Attack is not halved Part1(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "Huichelaar, Σxcalibur Σmerald.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Do not halve the damage when making additional attacks with Astra Skill.\\r\\nThe default is half.\\r\\nThis is the part of Part 1. The damage after the second time can be corrected in Part2.",
+    "ja": "Do not halve the damage when making additional attacks with Astra Skill.\\r\\nThe default is half.\\r\\nThis is the part of Part 1. The damage after the second time can be corrected in Part2.",
+    "zh": "Do not halve the damage when making additional attacks with Astra Skill.\\r\\nThe default is half.\\r\\nThis is the part of Part 1. The damage after the second time can be corrected in Part2."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

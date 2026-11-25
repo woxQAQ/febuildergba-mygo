@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Trainee Promotion Table",
+    "ja": "見習いが自動的にCCする設定",
+    "zh": "将学徒设置为自动CC"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Define the setting that the apprentice will automatically CC.",
+    "ja": "見習いが自動的にCCする設定を定義します。",
+    "zh": "定义学徒将自动CC的设置。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xD1440",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

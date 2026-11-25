@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Disable Arena",
+    "ja": "闘技場禁止",
+    "zh": "竞技场禁止"
+  },
+  "type": "ADDR",
+  "author": "Chap@FE8_GIRLS 09.10.01",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggles whether the arena can be accessed (Default) or not (Patched)\\r\\n",
+    "ja": "闘技場の利用を禁止します。\\r\\n闘技場があると好きなだけレベルを上げることができるため、ゲームバランスが壊れます。\\r\\nこのパッチは闘技場を利用できなくします。\\r\\n",
+    "zh": "该补丁还禁止使用竞技场。\\r\\n游戏平衡将被打破，因为你可以像竞技场一样提高水平。\\r\\n这个补丁会让竞技场无法使用。\\r\\n"
+  }
+}

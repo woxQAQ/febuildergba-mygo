@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Monster Weapon display fix",
+    "ja": "魔物の武器も表示できるようにする",
+    "zh": "也可以显示恶魔武器"
+  },
+  "type": "SWITCH",
+  "author": "Brendor https://feuniverse.us/t/fe8-monster-weapon-display-fix/1246",
+  "tags": "#ENGINE"
+}

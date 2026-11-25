@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Skip Opening Class Roll Intro",
+    "ja": "OPクラス紹介を無効にする",
+    "zh": "Skip Opening Class Roll Intro"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)",
+    "ja": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)",
+    "zh": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)"
+  }
+}

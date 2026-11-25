@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Fixed sound of the dragon stone",
+    "ja": "神竜石の音を出す",
+    "zh": "龙石的声音"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data",
+  "tags": "#ENGINE"
+}

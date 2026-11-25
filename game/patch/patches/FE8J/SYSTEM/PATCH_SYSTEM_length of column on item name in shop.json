@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Modify Item Name Spacing In Shops",
+    "ja": "店でのアイテム名を表示する欄の長さ",
+    "zh": "在商店中显示商品名称的栏的长度"
+  },
+  "type": "ADDR",
+  "author": "Tequila https://feuniverse.us/t/how-to-enlarge-columns-in-the-different-menus-and-windows-in-fe8/3267  transport:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n",
+    "ja": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n",
+    "zh": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": " Give enemies Hard Mode bonuses in Lyn Hard and Eliwood Hard modes.",
+    "ja": "リンハードモードとエリウッドハードモードで敵にハードモードボーナスを与える",
+    "zh": "在Rin Hard模式和Eliwood Hard模式下为您的敌人提供Hard模式奖励。"
+  },
+  "type": "SWITCH",
+  "author": "Satel (from Venno's notes: https://feuniverse.us/t/vennos-small-asm-hacks-and-notes/269)",
+  "tags": "#ENGINE"
+}

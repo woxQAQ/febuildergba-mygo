@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Unlock Sound Room songs",
+    "ja": "サウンドルーム全解放",
+    "zh": "Unlock Sound Room songs"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Dynamically change the blue palette of normal hit motion.(Editor)",
+    "ja": "ヒットモーションの青いパレットを動的に変更する(Editor)",
+    "zh": "Dynamically change the blue palette of normal hit motion.(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Those not on the list behave by default.\\r\\nThe normal hit palette is dynamically changed depending on the weapon used and the user.",
+    "ja": "リストにないものはディフォルトの挙動を行います。\\r\\n\\r\\n使用する武器や、使用者によって、通常の攻撃が命中した時の命中モーションのパレットを動的に変更します。",
+    "zh": "Those not on the list behave by default.\\r\\nThe normal hit palette is dynamically changed depending on the weapon used and the user."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x6C92C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

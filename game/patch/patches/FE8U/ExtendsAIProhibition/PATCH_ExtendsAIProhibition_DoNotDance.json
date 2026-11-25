@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AI Prohibited Expansion: Dance",
+    "ja": "AI禁止拡張 踊る",
+    "zh": "AI禁令扩张舞。"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Add a dance ban to the AI \\u200b\\u200bchapter-by-chapter settings.",
+    "ja": "AIの章ごと設定に、踊る禁止を追加します",
+    "zh": "在AI逐章设置中添加舞蹈禁令。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x03ED40",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

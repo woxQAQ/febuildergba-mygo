@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Vulnerary Heal Amount",
+    "ja": "きずぐすりの回復量",
+    "zh": "系统_伤药的回复量"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
+    "ja": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
+    "zh": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP."
+  }
+}

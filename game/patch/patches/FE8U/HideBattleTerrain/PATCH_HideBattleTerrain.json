@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Don't draw battle terrain 20200616",
+    "ja": "戦闘地形を描画しない 20200616",
+    "zh": "不要绘制战斗地形 20200616"
+  },
+  "type": "EA",
+  "author": "7743",
+  "info": {
+    "en": "Hide drawing battle terrain.(do not draw battle platform).\\r\\nFor people who want to create a battle background.",
+    "ja": "戦闘地形を描画しないようにします。戦闘背景を作り込みたい人向けです。",
+    "zh": "避免绘制战斗地形。对于想要创建战斗背景的人。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5AAA2",
+      "bytes": "0x00 0x00 0x00 0x00"
+    }
+  ]
+}

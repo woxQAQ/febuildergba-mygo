@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Split \"Cannot Sell\" and \"Treasure/Cannot Drop\" item abilities",
+    "ja": "Split \"Cannot Sell\" and \"Treasure/Cannot Drop\" item abilities",
+    "zh": "Split \"Cannot Sell\" and \"Treasure/Cannot Drop\" item abilities"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, ability 3, field 1 for items disables both selling and dropping the item.  This patch changes this to split these abilities into their own bytes; ability 3, field 1 remains \"Cannot drop/Is Treasure\" while ability 4, field 3 becomes \"Cannot sell\".",
+    "ja": "By default, ability 3, field 1 for items disables both selling and dropping the item.  This patch changes this to split these abilities into their own bytes; ability 3, field 1 remains \"Cannot drop/Is Treasure\" while ability 4, field 3 becomes \"Cannot sell\".",
+    "zh": "By default, ability 3, field 1 for items disables both selling and dropping the item.  This patch changes this to split these abilities into their own bytes; ability 3, field 1 remains \"Cannot drop/Is Treasure\" while ability 4, field 3 becomes \"Cannot sell\"."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB1DC6",
+      "bytes": "0x19 0xF0 0x9B 0xFE"
+    }
+  ]
+}

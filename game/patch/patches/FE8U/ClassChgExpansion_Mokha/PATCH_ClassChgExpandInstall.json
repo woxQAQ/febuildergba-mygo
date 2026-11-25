@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Mokha's ClassChg Expansion(Install)",
+    "ja": "Mokha's ClassChg Expansion(Install)",
+    "zh": "Mokha's 转职扩展(Install)"
+  },
+  "type": "EA",
+  "author": "Mokha(Yuki 晓缺) https://feuniverse.us/t/mokhas-hacks-sundries/16204/23.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch allows you to choose up to 6 Promotion destinations.\\r\\nIn addition to the two vanilla promotion destinations, four additional promoion destinations can be defined.",
+    "ja": "このパッチは最大6つのCC先を選択できるようにします。\\r\\nバニラの2つの昇格先に加えて、追加で4つのPromoion先を定義できます。",
+    "zh": "此补丁允许您选择最多 6 个 CC 目的地。\\r\\n除了两个普通促销目标之外，您还可以定义四个附加促销目标。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xCCD5C",
+      "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0xCCE90",
+      "bytes": "0x51 0x46 0x49 0x68 0x48 0x79 0xC0 0x46 0x0C 0x4A 0x09 0x79 0x49 0x00 0x8A 0x18 0x11 0x78 0x88 0x42 0x2D 0xD0 0x51 0x78 0x88 0x42 0x2A 0xD0 0x50 0x46 0x40 0x68"
+    }
+  ]
+}

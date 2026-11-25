@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetTargetCoords, GetTargetUnitID",
+    "ja": "GetTarget イベント命令からターゲットユニットを取得する(イベント命令)",
+    "zh": "Add Event: GetTargetCoords, GetTargetUnitID"
+  },
+  "type": "BIN",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/48",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This patch retrieves the target unit that is generating the event from the event instruction.\\r\\nIf you are having a conversation, it retrieves the conversational partner.\\r\\nIf you are having a battle, it retrieves the opponent you are fighting.",
+    "ja": "イベント命令から、イベントを発生させている相手のターゲットのユニットを取得します。\\r\\n会話をしている場合は、会話相手を取得します。\\r\\n戦闘をしている場合は、戦っている相手を取得します。",
+    "zh": "This patch retrieves the target unit that is generating the event from the event instruction.\\r\\nIf you are having a conversation, it retrieves the conversational partner.\\r\\nIf you are having a battle, it retrieves the opponent you are fighting."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 GetTargetCoords.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

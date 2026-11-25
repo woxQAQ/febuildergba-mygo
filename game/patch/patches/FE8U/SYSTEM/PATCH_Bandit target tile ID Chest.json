@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Bandit target tile ID: Chest",
+    "ja": "盗賊のターゲットになるタイルID: 宝箱",
+    "zh": "Bandit target tile ID: Chest"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Bridge (TileID=0x21).",
+    "ja": "ディフォルトは、宝箱(TileID=0x21)が指定されています。",
+    "zh": "The default is Bridge (TileID=0x21)."
+  }
+}

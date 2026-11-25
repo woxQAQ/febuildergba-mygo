@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Merlinus promotion Lv",
+    "ja": "輸送隊のマリナスがCCするLV",
+    "zh": "护航码头CC是CC的LV。"
+  },
+  "type": "ADDR",
+  "author": "Gryz https://feuniverse.us/t/merlinus-animations/1037/5",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the level at which Merlinus of Supply is Promotion.\\r\\nHe will automatically promotion when this level is exceeded.",
+    "ja": "輸送隊のマリナスがCCするレベルを設定します。\\r\\nこのレベルを超えると自動的にCCします。",
+    "zh": "设置车队码头的CC水平。\\r\\n超过此级别时，将自动执行CC。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

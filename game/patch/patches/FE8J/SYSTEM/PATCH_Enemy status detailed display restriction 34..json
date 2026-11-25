@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Disabled Status Screen On Map",
+    "ja": "敵ステータス詳細表示制限 1",
+    "zh": "敌人状态详细表示限制 1"
+  },
+  "type": "ADDR",
+  "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n",
+    "ja": "このクラスはステータス表示を抑制し表示しません。",
+    "zh": "此类抑制并且不显示状态显示。"
+  }
+}

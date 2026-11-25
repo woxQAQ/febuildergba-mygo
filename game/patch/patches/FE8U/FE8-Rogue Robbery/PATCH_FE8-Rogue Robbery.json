@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Rogue Robbery",
+    "ja": "Rogue Robbery",
+    "zh": "Rogue Robbery"
+  },
+  "type": "EA",
+  "author": "Tequila",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This hack allows rogues to steal unequipped weapons and staffs, provided the rogue's constitution is higher than the weapon's weight (items and staffs skip this check)",
+    "ja": "ローグが装備していないアイテムを盗めるようにします。",
+    "zh": "尝试窃取Rogue没有的物品。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2432A",
+      "bytes": "0x61 0x08 0xC0 0x46 0xC0 0x46"
+    }
+  ]
+}

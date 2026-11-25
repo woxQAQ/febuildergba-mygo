@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Show gold in ch5x",
+    "ja": "ゴールドを表示 5x章",
+    "zh": "显示黄金第5x章"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

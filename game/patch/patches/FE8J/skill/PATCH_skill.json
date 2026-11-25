@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Skill Extension FE8N_2017_11_30",
+    "ja": "Skill Extension FE8N_2017_11_30(スキル拡張)",
+    "zh": "技能延期FE8N_2017_11_30（技能扩展）"
+  },
+  "type": "BIN",
+  "author": "Source: https://github.com/ngmansion/FE8N/tree/master/Engine%20Hacks/_N/_Skills",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This is the one which extracted skill function only from FE8N made by aera.",
+    "ja": "aeraさんが作ったFE8Nからスキル機能だけを抜き出したものです。",
+    "zh": "只有从aera制作的FE8N才能提取技能功能。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x016938",
+      "bytes": "0x1 0xB4 0x0 0xF0 0x77 0xFD 0x2 0xBC 0x1 0xB4 0x8 0x1C 0x0 0xF0 0x66 0xFD 0x1 0x1C 0x4 0xBC 0xC0 0x46"
+    }
+  ]
+}

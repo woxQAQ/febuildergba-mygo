@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Do not clear support when unit dies",
+    "ja": "ユニットが死亡しても支援をクリアしない",
+    "zh": "单位死亡时不要清除支持。"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Don't clear the unit's support when the unit dies.\\r\\nNormally, when a unit dies, the support associated with that unit disappears.",
+    "ja": "ユニットが死亡した時に、ユニットの支援をクリアしないようにします。\\r\\n通常は、ユニットが死亡すると、そのユニットに関係した支援は消滅します。",
+    "zh": "装置死亡时，请勿清除其支撑。\\r\\n通常，当一个单位死亡时，与该单位相关的支持就会消失。"
+  }
+}

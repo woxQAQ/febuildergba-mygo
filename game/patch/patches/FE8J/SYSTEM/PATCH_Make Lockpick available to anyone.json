@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Make Lockpick available to anyone",
+    "ja": "とうぞくの鍵を誰でも使えるようにする",
+    "zh": "Make Lockpick available to anyone"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/916402551249854504",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change Lockpick to be available to everyone.\\r\\nBy default, it is only available to bandits (units with the bandit skill in their unit or class properties).\\r\\n\\r\\nChange to Anyone: Makes the lockpick available to everyone.",
+    "ja": "盗賊の鍵を誰でも使えるように変更します。\\r\\nディフォルトは、盗賊(ユニットまたはクラスの特性で盗賊スキルを持っているユニット)だけが利用可能です。\\r\\n\\r\\nChange to Anyone: 誰でも利用可能にします。",
+    "zh": "更改小偷的钥匙，以便任何人都可以使用它。\\r\\n默认仅适用于盗贼（单位或在职业特性中具有盗贼技能的单位）。\\r\\n\\r\\n更改为任何人：使其可供任何人使用。"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "UnlockExtraUnit",
+    "ja": "エクストラユニット解禁",
+    "zh": "额外人物的扩展"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

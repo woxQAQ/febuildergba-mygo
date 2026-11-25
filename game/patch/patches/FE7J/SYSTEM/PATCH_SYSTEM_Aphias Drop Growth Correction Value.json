@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Metis's Tome Growth Bonus",
+    "ja": "アフアのしずく成長率補正値",
+    "zh": "加成长的水滴的成长补正值?"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Boosts stat growth in all stats by specified value.",
+    "ja": "メティスの書やアフアのしずく等の成長率するアイテムでの成長率補正値",
+    "zh": "Boosts stat growth in all stats by specified value."
+  }
+}

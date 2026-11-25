@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Do not display place names in save slots",
+    "ja": "セーブスロットに地名を表示しない",
+    "zh": "Do not display place names in save slots"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Always display the name of the chapter in the save slot.\\r\\nEven if it is a world map skirmishes, it should display the name of the chapter title, not the name of the place.\\r\\nIf you use the world map, I think it should not be used.",
+    "ja": "セーブスロットに必ず章名を表示するようにします。\\r\\nたとえ、フリーマップであっても地名ではなく章のタイトルの名前を表示するようにします。\\r\\nワールドマップを利用する場合は利用しない方がいいと思います。",
+    "zh": "Always display the name of the chapter in the save slot.\\r\\nEven if it is a world map skirmishes, it should display the name of the chapter title, not the name of the place.\\r\\nIf you use the world map, I think it should not be used."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate poison damage motion(faster poison)",
+    "ja": "毒ダメージモーションを高速化する",
+    "zh": "加快毒药伤害动作。"
+  },
+  "type": "SWITCH",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/49",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch speeds up the motion of taking damage from poison.",
+    "ja": "毒でダメージを受ける時のモーションを高速化します。",
+    "zh": "受到毒药伤害时会加快运动速度。"
+  }
+}

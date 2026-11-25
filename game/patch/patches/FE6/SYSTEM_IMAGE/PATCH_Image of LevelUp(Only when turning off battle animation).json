@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Image of LevelUp(Only when turning off battle animation)",
+    "ja": "LevelUpの画像(バトルアニメをオフにした時のみ)",
+    "zh": "Level Up图像（仅当关闭战斗动画时）"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE"
+}

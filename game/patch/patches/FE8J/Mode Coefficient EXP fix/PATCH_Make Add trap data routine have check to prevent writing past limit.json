@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Make the Add trap data routine have a check to prevent writing past the limit",
+    "ja": "トラップデータの追加ルーチンにチェックを付けて、制限を超えてデータを壊さないようにする",
+    "zh": "检查陷阱数据的添加例程，以便数据不会超出限制"
+  },
+  "type": "BIN",
+  "author": "Leonarth",
+  "tags": "#ENGINE #ESSENTIALFIXES"
+}

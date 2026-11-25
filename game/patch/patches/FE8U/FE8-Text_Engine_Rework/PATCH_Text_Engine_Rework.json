@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "FE8 Text Engine Rework",
+    "ja": "FE8 Text Engine Rework",
+    "zh": "FE8 Text Engine Rework"
+  },
+  "type": "EA",
+  "author": "Tequila, Zahlman, Stan, Black Mage and Eliwan, The Awful Emblem team https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/118",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When using it, please read the explanation of FEU and readme carefully.\\r\\nReadme: https://www.dropbox.com/s/crk6o28bbyc6nwa/FE8-Text_Engine_Rework.zip?file_subpath=%2FFE8-Text_Engine_Rework%2F_README.txt",
+    "ja": "When using it, please read the explanation of FEU and readme carefully.\\r\\nReadme: https://www.dropbox.com/s/crk6o28bbyc6nwa/FE8-Text_Engine_Rework.zip?file_subpath=%2FFE8-Text_Engine_Rework%2F_README.txt",
+    "zh": "When using it, please read the explanation of FEU and readme carefully.\\r\\nReadme: https://www.dropbox.com/s/crk6o28bbyc6nwa/FE8-Text_Engine_Rework.zip?file_subpath=%2FFE8-Text_Engine_Rework%2F_README.txt"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x6FD0",
+      "bytes": "0xF0 0xB5 0x82 0xB0"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "stop price increase the Preparation shop",
+    "ja": "編成武器屋の値上げをやめさせる",
+    "zh": "停止提高有组织的武器商店的价格"
+  },
+  "type": "SWITCH",
+  "author": "FE 6 analysis material",
+  "tags": "#ENGINE"
+}

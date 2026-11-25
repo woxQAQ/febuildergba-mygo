@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "(Old)Character Custom Animation Table Installer",
+    "ja": "(旧)個別アニメ導入",
+    "zh": "(旧)个人动画补丁介绍"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edit the custom animation table patched in by \"Character Custom Animation Table Installer.\"\\r\\nHow to:\\r\\nWhen defining a new animation, specify 0 for Anime.\\r\\nWhen 0 is specified for the Anime, a new secure button appears.\\r\\n\\r\\nAlias: Personal Animation",
+    "ja": "このパッチは、FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\n",
+    "zh": "该补丁与FE 7一样，为每个人物分配单独的动画（自定义动画）\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0571E8",
+      "bytes": "0x00 0x48 0x87 0x46"
+    }
+  ]
+}

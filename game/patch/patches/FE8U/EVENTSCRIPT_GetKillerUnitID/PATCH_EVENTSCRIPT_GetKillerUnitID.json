@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetKillerUnitID",
+    "ja": "相手を倒したユニットIDの取得(イベント命令)",
+    "zh": "Add Event: GetKillerUnitID"
+  },
+  "type": "BIN",
+  "author": "Leonarth",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Obtains the unit ID that defeated the opponent in the last battle and returns it to SlotC.\\r\\nFor example, if Seth (UnitID: 0x02) defeats O'Neill (UnitID: 0x68), 0x02 will be returned.",
+    "ja": "直前戦闘で、自分を倒したユニットIDを取得し、SlotCに返します。\\r\\n例えば、Seth(UnitID:0x02)がO'Neill(UnitID:0x68)を倒した場合は、0x02が返されます。",
+    "zh": "Obtains the unit ID that defeated the opponent in the last battle and returns it to SlotC.\\r\\nFor example, if Seth (UnitID: 0x02) defeats O'Neill (UnitID: 0x68), 0x02 will be returned."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetKillerUnitID.dmp",
+      "bytes": "0x0D 0x48 0x0E 0x49"
+    }
+  ]
+}

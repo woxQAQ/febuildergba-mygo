@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Eirika's BGM",
+    "ja": "MUSIC_エイリークのテーマ",
+    "zh": "音乐_艾瑞珂的BGM"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played during the player phase of the first 8 chapters (not 5x)",
+    "ja": "Select the song to be played during the player phase of the first 8 chapters (not 5x)",
+    "zh": "Select the song to be played during the player phase of the first 8 chapters (not 5x)"
+  }
+}

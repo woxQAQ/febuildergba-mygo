@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change OP class reel to read in the order of table definition",
+    "ja": "OPクラス紹介をテーブルの定義順に読み込むようにする",
+    "zh": "Change OP class reel to read in the order of table definition"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch causes the OP's class introductions to be read in the order in which the tables are defined, rather than from the lottery table.\\r\\nIt also frees all class introductions.\\r\\nThis allows you to hide funny classes at the bottom of the table.",
+    "ja": "OPのクラス紹介を抽選テーブルからではなく、テーブルの定義順に読み込むようにします。\\r\\nまた、すべてのクラス紹介を解放します。\\r\\nこれにより、テーブルの下の方に面白いクラスを隠すことができます。",
+    "zh": "This patch causes the OP's class introductions to be read in the order in which the tables are defined, rather than from the lottery table.\\r\\nIt also frees all class introductions.\\r\\nThis allows you to hide funny classes at the bottom of the table."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB40EC",
+      "bytes": "0x04 0x4B 0x1B 0x68"
+    }
+  ]
+}

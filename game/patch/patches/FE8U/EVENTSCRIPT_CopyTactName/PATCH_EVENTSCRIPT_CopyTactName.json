@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Set Name of Tactician by copy from Text",
+    "ja": "軍師の名前をコピーして設定する(イベント命令)",
+    "zh": "复制并设置军官的姓名(AddEvent)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Set the default name of the Tactician.\\r\\nIf set before the name input screen is displayed, it will function as the default name.\\r\\nNote: Do not specify long strings, as the name space can only be up to 9 bytes.",
+    "ja": "軍師のディフォルト名を設定します。\\r\\n名前入力画面を出す前に設定すればディフォルト名として機能します。\\r\\n注意:名前の領域は最大9バイトしかないので、長い文字列を指定しないでください。",
+    "zh": "设置军官的默认名称。\\r\\n如果在显示名称输入屏幕之前进行设置，它将用作默认名称。\\r\\n注意：不要指定长字符串，因为名称空间最多只能有9个字节。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 CopyTactName.dmp",
+      "bytes": "0x00 0xB5 0x80 0x6B"
+    }
+  ]
+}

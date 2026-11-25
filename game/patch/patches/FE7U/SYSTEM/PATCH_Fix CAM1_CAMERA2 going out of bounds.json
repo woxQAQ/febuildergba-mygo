@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fix CAM1/CAMERA2 going out of bounds",
+    "ja": "CAM1/CAMERA2で範囲外に移動するバグを修正する",
+    "zh": "使用CAM 1 / CAMERA 2修复超出范围的错误。"
+  },
+  "type": "SWITCH",
+  "author": "Stan",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Fix a bug that moves outside the screen range when using the camera movement command.",
+    "ja": "カメラ移動命令を利用した時に画面範囲外に移動してまうバグを修正する",
+    "zh": "修复使用相机移动命令时移出屏幕范围的错误。"
+  }
+}

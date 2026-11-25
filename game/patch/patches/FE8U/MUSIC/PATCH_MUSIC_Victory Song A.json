@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Lagdou/Valni Floor Victory BGM",
+    "ja": "MUSIC_勝利の歌α",
+    "zh": "音乐_胜利之歌α"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played after clearing a floor of Lagdou Ruins/Tower of Valni.",
+    "ja": "Select the song to be played after clearing a floor of Lagdou Ruins/Tower of Valni.",
+    "zh": "Select the song to be played after clearing a floor of Lagdou Ruins/Tower of Valni."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Write clear turn number in event",
+    "ja": "AddEvent: Write clear turn number in event",
+    "zh": "在事件中写清楚的转弯号码(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Allows you to write the number of clear turns in the event.\\r\\nNormally, after enabling flag 0x03, an end event is executed and then a clear turn is automatically written.\\r\\nI'll give up on this and write the number of clear turns at any time from the event.",
+    "ja": "クリアターン数をイベントで書き込めるようにします。\\r\\n通常、フラグ0x03を有効にした後、終了イベントが実行され、その後で自動的にクリアターンが書かれます。\\r\\nこれを取りやめて、イベントから任意のタイミングでクリアターン数を書けるようにします。",
+    "zh": "允许您在事件中写入清晰转弯的数量。\\r\\n通常，在启用标志0x03后，执行结束事件，然后自动写入清除转弯。\\r\\n我会放弃这一点，并在活动中随时写下清晰转弯的次数。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 write_turn.dmp",
+      "bytes": "0x00 0xB5 0xC0 0x46"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Fixed issue with glitch on mine when drop enemy",
+    "ja": "敵を解放した時に、フレイボムでバグる問題の修正",
+    "zh": "修复了释放敌人时导致帧中出现错误的错误。"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x32108",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

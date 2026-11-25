@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get random number in specified range",
+    "ja": "指定範囲の乱数を取得(イベント命令)",
+    "zh": "Get random number in specified range(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Find a random number in a specific range.\\r\\nFor example, ASMC_GetRandomNumber(10,20) returns a number between 10 and 20 to SlotC.",
+    "ja": "特定の範囲の乱数を求めます。\\r\\n例えば、 ASMC_GetRandomNumber(10,20) だと、 10以上20以下の間の数字をSlotCに返します。",
+    "zh": "查找特定范围内的随机数。\\r\\n例如，ASMC_GetRandomNumber（10,20）将10到20之间的数字返回给SlotC。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetRandomNumber.dmp",
+      "bytes": "0x10 0xB5 0x0B 0x4B"
+    }
+  ]
+}

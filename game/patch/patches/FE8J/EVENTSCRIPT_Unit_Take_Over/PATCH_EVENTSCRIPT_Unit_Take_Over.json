@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent:Unit_Take_Over",
+    "ja": "ユニットを引き継ぎ(イベント命令)",
+    "zh": "接管该人物(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This patch also inherit unit weapons and item data to another unit.\\r\\nPlease use it for the unit you want to take over setting like Nils and Ninian in FE 7.",
+    "ja": "ユニットの武器やアイテムデータを、別のユニットへ引き継ぎます。\\r\\nFE7のニルスとニニアンのように、設定を引き継ぎたいユニットに利用してください。",
+    "zh": "该补丁还人物武器和物品数据继承到另一个人物。\\r\\n请在FE7中将它用于您想要接管的人物，如Nils和Ninian。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Unit_Take_Over.dmp",
+      "bytes": "0x30 0xB5 0x85 0x6B"
+    }
+  ]
+}

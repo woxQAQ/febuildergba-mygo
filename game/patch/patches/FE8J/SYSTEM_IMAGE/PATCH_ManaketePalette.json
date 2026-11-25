@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "ManaketePalette(Pallet of the unit when transform dragon)",
+    "ja": "マムクートのパレット(ドラゴンに変身したした時のユニットのパレット)",
+    "zh": "Mamkuto的调色板（转换成龙时的人物调色板）"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE"
+}

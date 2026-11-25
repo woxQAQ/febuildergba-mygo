@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Allow talk menu item to silenced units",
+    "ja": "サイレス(沈黙)のユニットとも話すで会話できるようにする",
+    "zh": "Allow talk menu item to silenced units"
+  },
+  "type": "SWITCH",
+  "author": "Vesly https://discord.com/channels/144670830150811649/725478895226191892/959781386682777600",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, it is not possible to talk to silenced units in the \"Talk\" menu.\\r\\nthis patch makes it possible.",
+    "ja": "バニラでは、眠っているユニットとは「話す」メニューで会話をすることができません。\\r\\nこのパッチは、それを可能にします。",
+    "zh": "In vanilla, it is not possible to talk to silenced units in the \"Talk\" menu.\\r\\nthis patch makes it possible."
+  }
+}

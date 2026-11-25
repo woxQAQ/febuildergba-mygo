@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "voice on selcted(Editor)",
+    "ja": "ユニットを選択した時に音声を再生する(Editor)",
+    "zh": "选择一个装置时播放音频（编辑器）。"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Plays audio when a unit is selected.\\r\\nIf Voice2 or later is set, it will be switched randomly.\\r\\nFor voice data, enter 0x60006 (Low SFX).\\r\\nIf you don't like to speak every time, please insert 0x7FFF as a margin.\\r\\n",
+    "ja": "ユニットを選択した時に、音声を再生します。\\r\\nVoice2以降が設定されている場合は、ランダムで切り替えます。\\r\\n音声データは、0x60006(Low SFX)で入れてください。\\r\\n毎回しゃべるのが、うざい場合は、余白として0x7FFFを入れてください。",
+    "zh": "选择一个装置时播放音频。\\r\\n如果设置了Voice2或更高版本，它将被随机切换。\\r\\nFor voice data, enter 0x60006 (Low SFX).\\r\\nIf you don't like to speak every time, please insert 0x7FFF as a margin.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1CAA8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

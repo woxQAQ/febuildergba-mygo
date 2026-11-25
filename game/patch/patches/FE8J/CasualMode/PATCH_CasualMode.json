@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "CasualMode(Ver Flag 0xB0)",
+    "ja": "カジュアルモード(Ver Flag 0xB0)",
+    "zh": "休闲模式(Ver Flag 0xB0)"
+  },
+  "type": "EA",
+  "author": "circleseverywhere, Vesly",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Even if the player unit dies while the global flag 0xB0 is set to ON, it will be automatically restored in the next chapter.",
+    "ja": "グローバルフラグ0xB0をONにした状態で、プレイヤーユニットが死亡しても、次の章で自動的に復活するようになります。",
+    "zh": "即使播放器人物在全局标志0xB0设置为ON时死亡，它也将在下一章中自动恢复。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1812C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x30CF8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x8F3D8",
+      "bytes": "0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+    }
+  ]
+}

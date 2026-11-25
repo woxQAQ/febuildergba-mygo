@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Skip:Opening(OPENING_CUT)",
+    "ja": "オープニングタイトルをカット",
+    "zh": "削减开场标题"
+  },
+  "type": "SWITCH",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Skip the opening title logo of the green dragon and start suddenly from the menu.",
+    "ja": "緑のドラゴンのオープニングタイトルロゴをスキップして、いきなりメニューから開始するようにします。",
+    "zh": "将跳过绿龙的开头标题，并从菜单中突然开始。"
+  }
+}

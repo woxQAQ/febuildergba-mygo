@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Eirika Campaign Supply",
+    "ja": "輸送隊ユニット 序盤とエイリーク編",
+    "zh": "运输人物 序章艾瑞克故事"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the unit that the \"Supply\" menu option is attached to during Chapters 1-8 and Eirika's campaign.",
+    "ja": "隣接すると輸送隊メニューを出すユニットを設定します。",
+    "zh": "设置相邻时将显示运输菜单的人物。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

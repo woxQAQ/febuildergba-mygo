@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change formula of automatic growth auto level of enemy.",
+    "ja": "敵の自動成長オートレベルの計算式を変更する",
+    "zh": "Change formula of automatic growth auto level of enemy."
+  },
+  "type": "SWITCH",
+  "author": "stan",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Fixed Growths Patch/Mode, Fixed Growths (FixedAutolevels)",
+    "ja": "Fixed Growths Patch/Mode, Fixed Growths (FixedAutolevels)",
+    "zh": "Fixed Growths Patch/Mode, Fixed Growths (FixedAutolevels)"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x02B9C4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

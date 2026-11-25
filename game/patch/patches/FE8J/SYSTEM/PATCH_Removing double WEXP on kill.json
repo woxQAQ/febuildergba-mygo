@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Suppresses double weapon experience WEXP when defeating enemy",
+    "ja": "敵を倒した時に、武器経験値WEXPが2倍入るのを抑制する",
+    "zh": "Suppresses double weapon experience WEXP when defeating enemy"
+  },
+  "type": "SWITCH",
+  "author": "Alusq,CT075 Removing double WEXP on kill https://feuniverse.us/t/fe7-removing-double-wexp-on-kill/75/",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, WEXP is doubled when you defeat an enemy.\\r\\nThis patch suppresses it.",
+    "ja": "バニラでは、敵を倒したときに、WEXPが2倍計上されます。\\r\\nこのパッチはそれを抑制します。",
+    "zh": "In vanilla, WEXP is doubled when you defeat an enemy.\\r\\nThis patch suppresses it."
+  }
+}

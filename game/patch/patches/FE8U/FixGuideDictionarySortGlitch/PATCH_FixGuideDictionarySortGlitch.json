@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Fix glitch display when using sort2 by pressing select button in Guide",
+    "ja": "辞書でセレクトボタンを押してソート2を利用すると、表示が乱れるバグを修正する",
+    "zh": "Fix glitch display when using sort2 by pressing select button in Guide"
+  },
+  "type": "EA",
+  "author": "7743",
+  "info": {
+    "en": "In guide(dictionary), after displaying the contents with many items on the right side, if you press the select key to sort the items, the display names of the items on the left side may be distorted.\\r\\nThis patch fixes that problem.",
+    "ja": "辞書で、右側の項目が多い内容を表示した後に、セレクトキーを押して、項目をソートすると、左側の項目の表示名が乱れることがあります。\\r\\nこのパッチは、その問題を修正します。",
+    "zh": "In guide(dictionary), after displaying the contents with many items on the right side, if you press the select key to sort the items, the display names of the items on the left side may be distorted.\\r\\nThis patch fixes that problem."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xCF180",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

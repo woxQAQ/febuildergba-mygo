@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Weapon experience value when attacking",
+    "ja": "武器経験値 攻撃時",
+    "zh": "武器经验值在攻击"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

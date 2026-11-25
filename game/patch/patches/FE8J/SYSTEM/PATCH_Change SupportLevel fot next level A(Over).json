@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Change SupportLevel fot next level A(+1)",
+    "ja": "サポートレベルAになるサポート値(+1)",
+    "zh": "达到支撑级别A的支撑值(+1)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set support value +1 that can reach support level A.Default:0xF1",
+    "ja": "支援レベルAになれるサポート値+1の値を設定します. default:0xF1",
+    "zh": "Set support value +1 that can reach support level A.Default:0xF1"
+  }
+}

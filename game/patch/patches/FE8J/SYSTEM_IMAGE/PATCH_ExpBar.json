@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Experience bar Frame",
+    "ja": "経験値バーの枠の画像",
+    "zh": "体验栏框架的图像。"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "This image palette is also used for the status screen display palette when leveling up.",
+    "ja": "この画像のパレットは、レベルアップ時のステータス画面表示のパレットにも利用されます。",
+    "zh": "升级时，此图像调色板也用于状态屏幕显示调色板。"
+  }
+}

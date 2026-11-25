@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "LeadershipStar(Command)",
+    "ja": "指揮パッチ",
+    "zh": "指挥补丁"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2a960",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

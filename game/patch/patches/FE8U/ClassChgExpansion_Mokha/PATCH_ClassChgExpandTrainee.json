@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Mokha's ClassChg Expansion:Trainee(Editor)",
+    "ja": "Mokha's ClassChg Expansion:Trainee(Editor)",
+    "zh": "Mokha's 转职扩展:0阶职业自动转职配置(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Mokha(Yuki 晓缺) https://feuniverse.us/t/mokhas-hacks-sundries/16204/23.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "You can set the conditions for automatic promotion from the trainee class.",
+    "ja": "見習いクラスからの自動昇格条件を設定できます。",
+    "zh": "You can set the conditions for automatic promotion from the trainee class."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xCCD5C",
+      "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
+    }
+  ]
+}

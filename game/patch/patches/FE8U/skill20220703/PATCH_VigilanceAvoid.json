@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Vigilance Add Avoid(Skill System)",
+    "ja": "Vigilance Add Avoid(Skill System)",
+    "zh": "Vigilance Add Avoid(Skill System)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, Vigilance Add Avoid 20",
+    "ja": "By default, Vigilance Add Avoid 20",
+    "zh": "By default, Vigilance Add Avoid 20"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

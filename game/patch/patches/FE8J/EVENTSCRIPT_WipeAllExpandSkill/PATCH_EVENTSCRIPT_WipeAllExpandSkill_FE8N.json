@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: WipeAllExpandSkill_FE8N",
+    "ja": "FE8NのExpandSkill領域を全部クリアする(イベント命令)",
+    "zh": "Add Event: WipeAllExpandSkill_FE8N"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Clear all Expand Skill areas of FE8N.\\r\\nPlease use it when you want to make a strong new game after clearing.",
+    "ja": "FE8NのExpandSkill領域を全部クリアします\\r\\nクリア後の強くてニューゲームを作りたい場合に利用してください。",
+    "zh": "清除FE8N的所有扩展技能区域。\\r\\n如果想在清除后制作出出色的新游戏，请使用它。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_WipeAllExpandSkill_FE8N.dmp",
+      "bytes": "0x00 0xB5 0x04 0x48"
+    }
+  ]
+}

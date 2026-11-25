@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "SYSTEM_BACKGROUND_TILE",
+    "ja": "SYSTEM_背景壁画",
+    "zh": "SYSTEM_背景壁画"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE"
+}

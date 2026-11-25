@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Skip:Opening(OPENING_CUT)",
+    "ja": "オープニングカット いきなりタイトルロゴ",
+    "zh": "跳过标题logo"
+  },
+  "type": "SWITCH",
+  "author": "gray https://feuniverse.us/t/fe7-8-skip-the-intro-cutscene/1225",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
+    "ja": "Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
+    "zh": "Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these."
+  }
+}

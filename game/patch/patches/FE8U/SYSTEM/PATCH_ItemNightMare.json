@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Item Nightmare",
+    "ja": "漆黒の悪夢",
+    "zh": "黑色的噩梦"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change item of Nightmare.\\r\\nWhen attacked with this item, surrounding units will sleep, centering on that unit.",
+    "ja": "漆黒の悪夢のアイテムを変更します。\\r\\nこのアイテムで攻撃されると、そのユニットを中心に周囲のユニットがスリープ状態になります。",
+    "zh": "改变喷黑噩梦项目。\\r\\n当受到这个项目的攻击时，周围的人物将在人物周围睡觉。"
+  }
+}

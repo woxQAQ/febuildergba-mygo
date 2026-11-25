@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Makes some windows semitransparent",
+    "ja": "ウィンドウを半透明に",
+    "zh": "Makes some windows semitransparent"
+  },
+  "type": "SWITCH",
+  "author": "circleseverywhere",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Makes menus and windows slightly translucent.",
+    "ja": "メニューやウィンドウを少しだけ半透明にします",
+    "zh": "使菜单和窗口略微半透明。"
+  }
+}

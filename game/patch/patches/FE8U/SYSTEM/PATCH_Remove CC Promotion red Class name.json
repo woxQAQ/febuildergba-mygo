@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove the red class name from the Promotion screen",
+    "ja": "CC画面から赤色のクラス名を消す",
+    "zh": "Remove the red class name from the Promotion screen"
+  },
+  "type": "SWITCH",
+  "author": "Snek https://discord.com/channels/144670830150811649/470029781795078175/917186534606794772",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "nop out PromotionDisplay_InitClassName to prevent drawing the class name.\\r\\nIf you are using Narrow Font, it will not be displayed correctly, so you can use this patch to turn off the display.\\r\\n",
+    "ja": "CC画面から、赤文字で表示されるクラス名を削除します。\\r\\nNarrow Fontを利用している場合、正しく表示されないので、このパッチを利用して表示をオフにすることができます。\\r\\n",
+    "zh": "nop out PromotionDisplay_InitClassName to prevent drawing the class name.\\r\\nIf you are using Narrow Font, it will not be displayed correctly, so you can use this patch to turn off the display.\\r\\n"
+  }
+}

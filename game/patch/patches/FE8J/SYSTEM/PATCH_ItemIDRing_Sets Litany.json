@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Item ID of Set's Litany",
+    "ja": "セチの祈りのアイテムID",
+    "zh": "Item ID of Set's Litany"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "info": {
+    "en": "Item ID used to give additional status when dancing with a ring equipped.\\r\\nThe default is 0x80.",
+    "ja": "指輪(リング)を装備して踊ったときに、追加ステータスを付与するときに利用するItemIDです。\\r\\nディフォルトは、0x80です。",
+    "zh": "Item ID used to give additional status when dancing with a ring equipped.\\r\\nThe default is 0x80."
+  }
+}

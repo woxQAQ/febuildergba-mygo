@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "BreakableWallUnitID",
+    "ja": "壊れる壁のユニットID",
+    "zh": "BreakableWallUnitID"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The unit ID of a destructible wall (breakable wall) on the map.UnitID: 0xFE is used as the default value.",
+    "ja": "マップ上の破壊できる壁(壊れる壁)のユニットIDです。ディフォルト値は、UnitID:0xFE が利用されます。",
+    "zh": "地图上可破坏墙壁（易碎墙壁）的单位ID。UnitID：0xFE用作默认值。"
+  }
+}

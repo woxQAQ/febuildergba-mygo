@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Preparation Screen BGM",
+    "ja": "MUSIC_進撃準備",
+    "zh": "音乐_进击准备"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played on the Preparation Screen before chapters.",
+    "ja": "Select the song to be played on the Preparation Screen before chapters.",
+    "zh": "Select the song to be played on the Preparation Screen before chapters."
+  }
+}

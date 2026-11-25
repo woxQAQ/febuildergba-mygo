@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Level does not decrease with Promotion",
+    "ja": "CCでレベル減少しない",
+    "zh": "CC不会降低等级"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change level so that it does not reset to 1 even if it is promoted.",
+    "ja": "CCしてもレベルを1にリセットしないように変更します。",
+    "zh": "更改CC，使其不会将级别重置为1。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x2F8FC",
+      "bytes": "0x13 0x25 0x05 0xE0 0x14 0x25 0x03 0xE0"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x17E5C",
+      "bytes": "0x01 0x4B 0xB9 0xF0 0x35 0xFD"
+    }
+  ]
+}

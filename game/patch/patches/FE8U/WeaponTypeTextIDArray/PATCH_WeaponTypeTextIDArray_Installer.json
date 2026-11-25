@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "WeaponTypeTextIDArray(Installer)",
+    "ja": "WeaponTypeTextIDArray(Installer)",
+    "zh": "WeaponTypeTextIDArray(Installer)"
+  },
+  "type": "EA",
+  "author": "SME",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x16E28",
+      "bytes": "0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0x80 0x00 0x40 0x18"
+    }
+  ]
+}

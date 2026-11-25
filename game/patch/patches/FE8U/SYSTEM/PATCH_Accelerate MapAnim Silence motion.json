@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate MapAnim Silence motion",
+    "ja": "マップアニメのサイレスモーションを高速化する",
+    "zh": "Accelerate MapAnim Silence motion"
+  },
+  "type": "SWITCH",
+  "author": "7743 https://discord.com/channels/144670830150811649/725478895226191892/924407155308765216",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Speed up for Silence motion of the map animation when using Silence Staff.",
+    "ja": "マップアニメのサイレスの杖モーションから待機時間を減らして高速化します。",
+    "zh": "Speed up for Silence motion of the map animation when using Silence Staff."
+  }
+}

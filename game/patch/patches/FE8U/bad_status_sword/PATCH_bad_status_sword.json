@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Status Ailment Swords",
+    "ja": "状態異常剣",
+    "zh": "状态异常剑"
+  },
+  "type": "BIN",
+  "author": "Aera, Stein. Compatability:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches ROM to enable sword status ailments. Effect Options: 6=Sleeping, 7=Berserk, 8=Silence.",
+    "ja": "追加効果で、6=睡眠、 7=バーサク、8=サイレス、効果をそれぞれ与えることができる武器を作れるようになります。\\r\\n",
+    "zh": "6=睡眠，7=狂乱，8 =沉默，我们可以制造能产生各种效果的武器。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0178D8",
+      "bytes": "0x30 0x30 0x0 0x29 0x4 0xD0 0xF0 0x22 0xA 0x40 0x1 0xD1 0x50 0x22 0x11 0x43 0x1 0x70 0x70 0x47 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

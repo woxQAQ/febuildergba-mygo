@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Allow to summon multiple classes",
+    "ja": "複数のクラスを召喚できるようにする",
+    "zh": "Allow to summon multiple classes"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows you to summon multiple classes.\\r\\nThis patch allows you to summon in the \"support class\" of the class being summoned.",
+    "ja": "複数のクラスを召喚できるようにします。\\r\\n召喚されるクラスの「支援クラス」で召喚できるようにします。",
+    "zh": "Allows you to summon multiple classes.\\r\\nThis patch allows you to summon in the \"support class\" of the class being summoned."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x18BEE",
+      "bytes": "0xD0 0x7B 0xC0 0x09 0x01 0x28"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x251D2",
+      "bytes": "0x2A 0x68"
+    }
+  ]
+}

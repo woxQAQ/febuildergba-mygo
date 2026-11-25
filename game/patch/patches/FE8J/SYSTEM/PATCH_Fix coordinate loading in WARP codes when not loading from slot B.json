@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fix coordinate loading in WARP codes when not loading from slot B",
+    "ja": "ワープ命令で、SlotBから座標を読み込まない時の座標ズレの修正",
+    "zh": "Fix coordinate loading in WARP codes when not loading from slot B"
+  },
+  "type": "ADDR",
+  "author": "HyperGammaSpaces https://feuniverse.us/t/fe8-essential-fixes-patch/1676/11",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fixes a problem with warping of event script causing a misalignment of co-ordinates.\\r\\n(WARP)",
+    "ja": "イベント命令のワープで、SlotBから読み込む命令を利用せずに、直接WARP_OUT命令を呼び出した時に、座標がズレる問題を修正します。\\r\\n(WARP_OUT)",
+    "zh": "Fixes a problem with warping of event script causing a misalignment of co-ordinates.\\r\\n(WARP)"
+  }
+}

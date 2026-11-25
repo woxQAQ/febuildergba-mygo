@@ -1,0 +1,26 @@
+{
+  "name": {
+    "en": "clear unreleased works: images3",
+    "ja": "ボツデータの未使用画像3",
+    "zh": "未使用的图像数据3"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Erase the image of the data.Part 3.\\r\\nThis makes it possible to reuse this area when rebuilding.\\r\\nFree space of 0xD48 (3400) bytes can be secured.",
+    "ja": "ボツデータの画像を消します。その3\\r\\nこれにより、この領域をリビルド時に再利用できるようにします。\\r\\n0xD48 (3400) の空き領域を確保できます。",
+    "zh": "删除数据图像。第3部分。\\r\\n这使得重建时可以重用该区域。\\r\\n可以保证0xD48 (3400)字节的可用空间。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xAD1734",
+      "bytes": "0x00 0x00 0x00 0x00"
+    },
+    {
+      "kind": "if",
+      "address": "0xAD1734",
+      "bytes": "0x10 0x00 0x08 0x00"
+    }
+  ]
+}

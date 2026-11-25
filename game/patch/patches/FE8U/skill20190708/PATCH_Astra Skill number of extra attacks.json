@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Astra Skill number of extra attacks(SkillSystems)",
+    "ja": "Astra Skill number of extra attacks(SkillSystems)",
+    "zh": "Astra Skill number of extra attacks(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Changes value of Astra Skill's number of extra attacks.\\r\\nDefault is 4.",
+    "ja": "Changes value of Astra Skill's number of extra attacks.\\r\\nDefault is 4.",
+    "zh": "Changes value of Astra Skill's number of extra attacks.\\r\\nDefault is 4."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

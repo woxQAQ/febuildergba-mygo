@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Continue Battle BGM Between Map and Combat 20181124",
+    "ja": "戦闘BGMにも継続判定を入れる 20181124",
+    "zh": "还在Battle BGM中进行了延续判断 20181124"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If same Map BGM and Batlle BGM is specified, Continue playing without stopping the music.",
+    "ja": "戦闘BGMが現在再生中のBGMと同じものが指定された場合、音楽を止めずに継続して再生するようにします。",
+    "zh": "如果指定了与当前正在播放的BGM相同的BGM，则它将继续播放而不停止音乐。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x71A68",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

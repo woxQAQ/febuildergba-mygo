@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Clear and initialise all Paths and nodes on World Map",
+    "ja": "Add Event: Clear and initialise all Paths and nodes on World Map",
+    "zh": "Add Event: Clear and initialise all Paths and nodes on World Map"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT #ENGINE",
+  "info": {
+    "en": "This patch initialises all world map roads and nodes to 0.\\r\\nUse it when you want to create a NewGame+.",
+    "ja": "ワールドマップの道とノードをすべて0で初期化します。\\r\\n強くてニューゲーム(NewGame+)を作りたいときに利用してください。",
+    "zh": "This patch initialises all world map roads and nodes to 0.\\r\\nUse it when you want to create a NewGame+."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ClearAllWorldMapPathAndNode.dmp",
+      "bytes": "0x10 0xB5"
+    }
+  ]
+}

@@ -3,8 +3,8 @@ package patch
 import (
 	"bytes"
 	"errors"
-	"os"
-	"path/filepath"
+	"io/fs"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -46,7 +46,10 @@ type ConditionResult struct {
 }
 
 // EvaluateConditions resolves and matches every condition independently.
-func EvaluateConditions(data []byte, d *Definition) []ConditionResult {
+func (c Catalog) EvaluateConditions(
+	data []byte,
+	d *Definition,
+) []ConditionResult {
 	results := make([]ConditionResult, len(d.Conditions))
 	for i, condition := range d.Conditions {
 		result := ConditionResult{Condition: condition, Err: condition.Err}
@@ -54,7 +57,7 @@ func EvaluateConditions(data []byte, d *Definition) []ConditionResult {
 			results[i] = result
 			continue
 		}
-		address, err := resolve(data, d.Dir, condition.Address)
+		address, err := c.resolve(data, d, condition.Address)
 		result.Resolved = address
 		result.Err = err
 		if err == nil {
@@ -73,7 +76,7 @@ func EvaluateConditions(data []byte, d *Definition) []ConditionResult {
 // Evaluate checks the definition's conditions in file order. Unlike the
 // legacy order-dependent short-circuit, installed state wins first, then
 // conflicts, then prerequisites; detection-absent definitions stay unknown.
-func Evaluate(data []byte, d *Definition) Evaluation {
+func (c Catalog) Evaluate(data []byte, d *Definition) Evaluation {
 	if len(d.Conditions) == 0 {
 		return Evaluation{Status: StatusUnknown}
 	}
@@ -86,7 +89,7 @@ func Evaluate(data []byte, d *Definition) Evaluation {
 				Err:    condition.Err,
 			}
 		}
-		address, err := resolve(data, d.Dir, condition.Address)
+		address, err := c.resolve(data, d, condition.Address)
 		if err != nil {
 			// An unusable prerequisite address reports missing. Detection and
 			// conflict expressions are skipped; an absent search anchor is a
@@ -151,9 +154,9 @@ const minConditionAddress = 0x200
 // decimal offsets (GBA addresses convert to file offsets), `$0x` pointer
 // dereferences, `$GREP`/`$FGREP`/`$XGREP` byte searches and `$P32` reads.
 // FREEAREA and other write-time macros are unsupported here.
-func resolve(
+func (c Catalog) resolve(
 	data []byte,
-	dir string,
+	d *Definition,
 	expr string,
 ) (result int, err error) {
 	defer func() {
@@ -187,7 +190,7 @@ func resolve(
 		}
 		return target, nil
 	}
-	if address, ok, err := grepAddress(data, dir, body); ok || err != nil {
+	if address, ok, err := c.grepAddress(data, d, body); ok || err != nil {
 		return address, err
 	}
 	if rest, found := strings.CutPrefix(body, "P32+4 "); found {
@@ -239,9 +242,9 @@ var grepPattern = regexp.MustCompile(
 	`^(F|X)?GREP([0-9]+)(ENDA|END)?\+?([0-9]*) (.*)$`,
 )
 
-func grepAddress(
+func (c Catalog) grepAddress(
 	data []byte,
-	dir string,
+	d *Definition,
 	body string,
 ) (int, bool, error) {
 	match := grepPattern.FindStringSubmatch(body)
@@ -265,7 +268,7 @@ func grepAddress(
 	var mask []bool
 	switch match[1] {
 	case "F":
-		need, err = readGrepFile(dir, match[5])
+		need, err = c.readGrepFile(d, match[5])
 		if err != nil {
 			return 0, true, err
 		}
@@ -287,21 +290,20 @@ func grepAddress(
 	return address + skip, true, nil
 }
 
-// readGrepFile reads the FGREP payload inside the definition directory; paths
-// escaping it are rejected.
-func readGrepFile(dir, name string) ([]byte, error) {
+// readGrepFile reads the FGREP payload beside the definition; paths escaping
+// the definition directory are rejected.
+func (c Catalog) readGrepFile(d *Definition, name string) ([]byte, error) {
 	name = strings.TrimSpace(name)
-	root, err := os.OpenRoot(dir)
-	if err != nil {
-		return nil, err
+	joined := path.Join(d.Dir, name)
+	if !strings.HasPrefix(joined, d.Dir+"/") {
+		return nil, ErrAddress
 	}
-	defer func() { _ = root.Close() }()
-	data, err := root.ReadFile(filepath.Clean(name))
+	data, err := fs.ReadFile(c.FS, joined)
 	if err != nil {
 		return nil, fault.Wrap(
 			ErrNotFound,
 			"game.read_patch_grep",
-			fault.Context{Path: name},
+			fault.Context{Path: joined},
 		)
 	}
 	if len(data) == 0 {

@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Character Custom Animation by EA Table Editor",
+    "ja": "個別アニメ by EA",
+    "zh": "个人动画 by EA"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edit the custom animation table patched in by \"Character Custom Animation Table Installer.\"\\r\\nWhen defining a new animation, specify 0 for Anime.\\r\\nWhen 0 is specified for the Anime, a new secure button appears.\\r\\n\\r\\nAlias: Personal Animation",
+    "ja": "FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\n新規にアニメーションを定義した場合は、アニメ設定に0を指定してください。\\r\\nアニメ設定に0が指定されると、新規確保ボタンが出てきます。\\r\\n",
+    "zh": "如果您定义了新动画，请将动画设置指定为0。\\r\\n当为动画设置指定0时，会出现一个新的保护按钮。\\r\\n"
+  },
+  "hint": {
+    "en": "units unique battle animations",
+    "ja": "units unique battle animations",
+    "zh": "units unique battle animations"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x058158",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

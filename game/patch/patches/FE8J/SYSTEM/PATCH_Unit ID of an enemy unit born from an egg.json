@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Unit ID of an enemy unit born from an egg",
+    "ja": "卵から誕生する敵ユニットのUnitID",
+    "zh": "Unit ID of an enemy unit born from an egg"
+  },
+  "type": "ADDR",
+  "author": "Huichelaar",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specifies the Unit ID of the enemy unit born from the egg.\\r\\nIn vanilla, eggs emerge after a specified turn and spawn enemy units.\\r\\nThe default is UnitID 0xBA Monster.",
+    "ja": "卵から生まれる敵ユニットのUnitIDを指定します。\\r\\nバニラでは卵は指定ターンを経過すると羽化し、敵ユニットが産まれます。\\r\\nディフォルトは、UnitID 0xBA 魔物 Monsterです。",
+    "zh": "Specifies the Unit ID of the enemy unit born from the egg.\\r\\nIn vanilla, eggs emerge after a specified turn and spawn enemy units.\\r\\nThe default is UnitID 0xBA Monster."
+  }
+}

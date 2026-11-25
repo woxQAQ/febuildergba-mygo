@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change Chapter Title  background for each chapter 20180815(Install)",
+    "ja": "章タイトルを表示する時の背景を章ごとに変更する 20180815(Install)",
+    "zh": "为每章章节标题显示时更改背景 20180815(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change background when chapter title is displayed for each chapter.\\r\\nIt can be set for each chapter and flag.",
+    "ja": "章タイトルを表示する時の背景を章ごとに変更します。\\r\\n章とフラグごとに設定ができます。",
+    "zh": "为每章显示章节标题时更改背景。\\r\\n它可以为每个章节和标志设置。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1FD1A",
+      "bytes": "0x00 0x00 0x00 0x4B"
+    }
+  ]
+}

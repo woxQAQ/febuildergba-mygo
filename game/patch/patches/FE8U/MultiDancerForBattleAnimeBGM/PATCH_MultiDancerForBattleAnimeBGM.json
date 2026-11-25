@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Setting battle BGM of a many dancer in battle animetion 20190119(Editor)",
+    "ja": "戦闘アニメでの踊り子のBGMを複数設定する 20190119(Editor)",
+    "zh": "在战斗动画中设置多个舞者的BGM。 20190119(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x727FC",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

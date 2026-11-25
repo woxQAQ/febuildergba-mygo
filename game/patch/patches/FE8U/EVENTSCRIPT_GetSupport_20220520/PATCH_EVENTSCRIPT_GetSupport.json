@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetSupportLevel, SetSupportLevel, ClearSupportLevel 20220520",
+    "ja": "イベント命令から支援を変更する 20220520(イベント命令)",
+    "zh": "Add Event: GetSupportLevel, SetSupportLevel, ClearSupportLevel 20220520"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This patch is an additional routine that allows you to get support level, set support level, and turn off from event instructions.\\r\\nIf you want a pop-up that the support level has increased, use the NOTFY command to display it.\\r\\n403A0C005A000000\tNotification by popup[text:0xC Support Lv. increased.][sound effect:0x5A SE:Show Dialog/Get Item]\\r\\nNone=0,SupprotC=1,SupprotB=2,SupprotA=3",
+    "ja": "イベント命令から、支援レベルを取得したり、支援レベルを設定したり、消したりできるようにします。\\r\\n支援レベルが上がったというポップアップが欲しければ、NOTFY命令を使って表示してください。\\r\\n403A0C005A000000\tポップアップで通知[text:0xC Support Lv. increased.][sound effect:0x5A SE:Show Dialog/Get Item]\\r\\n支援なし=0,支援C=1,支援B=2,支援A=3",
+    "zh": "This patch is an additional routine that allows you to get support level, set support level, and turn off from event instructions.\\r\\nIf you want a pop-up that the support level has increased, use the NOTFY command to display it.\\r\\n403A0C005A000000\tNotification by popup[text:0xC Support Lv. increased.][sound effect:0x5A SE:Show Dialog/Get Item]\\r\\nNone=0,SupprotC=1,SupprotB=2,SupprotA=3"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_SetSupport.dmp",
+      "bytes": "0x10 0xB5 0x84 0x6B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Get unit ID rescued by / Get unit ID that rescues 20210109",
+    "ja": "誰を救出しているか、誰が救出しているのか(イベント命令) 20210109",
+    "zh": "Add Event: Get unit ID rescued by / Get unit ID that rescues 20210109"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Returns the rescued unit ID or the rescued unit ID to SlotC.\\r\\n0x00 is returned when an error occurs.",
+    "ja": "救出しているユニットID、または、救出されているユニットIDをSlotCに返します。\\r\\nエラー時は0x00 が返ります。",
+    "zh": "Returns the rescued unit ID or the rescued unit ID to SlotC.\\r\\n0x00 is returned when an error occurs."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Who_are_rescued_from.dmp",
+      "bytes": "0x00 0xB5 0x0E 0x49"
+    }
+  ]
+}

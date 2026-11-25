@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Add Event Condition: Item Check(Supply only)",
+    "ja": "アイテムチェック(輸送隊のみ)(イベント命令)",
+    "zh": "事件命令_物品拥有輸送隊(Add Event)"
+  },
+  "type": "BIN",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1135660603436970044",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Create a conditional expression that says whether or not a particular item is in the Supply(convoy/transporter)",
+    "ja": "特定のアイテムが輸送隊にあるかどうかという条件式を作成します.",
+    "zh": "Create a conditional expression that says whether or not a particular item is in the Supply(convoy/transporter)"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 item_find_supply.dmp",
+      "bytes": "0xF0 0xB5 0x0D 0x48"
+    }
+  ]
+}

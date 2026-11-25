@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Deployment prohibitions3 MAP (Nils at ch29 since)",
+    "ja": "出撃禁止3 MAP (ニルス 29章以降)",
+    "zh": "Deployment prohibitions3 MAP (Nils at ch29 since)"
+  },
+  "type": "ADDR",
+  "author": "shuusuke https://discord.com/channels/144670830150811649/470029781795078175/965870158268751872",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "prevent units in a party from being selected from the Prepare to Advance screen in certain chapters, preventing them from participating in those chapters.",
+    "ja": "パーティに参加しているユニットを、特定の章で進撃準備画面から選べなくし、その章に参加できないようにします。",
+    "zh": "prevent units in a party from being selected from the Prepare to Advance screen in certain chapters, preventing them from participating in those chapters."
+  }
+}

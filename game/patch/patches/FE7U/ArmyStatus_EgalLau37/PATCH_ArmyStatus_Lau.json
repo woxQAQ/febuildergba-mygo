@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Custom Fortune/Army Status options (installer)",
+    "ja": "Custom Fortune/Army Status options (installer)",
+    "zh": "Custom Fortune/Army Status options (installer)"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This changes the Fortune/Army Status option during battle preparations to display options based on a flag table.",
+    "ja": "This changes the Fortune/Army Status option during battle preparations to display options based on a flag table.",
+    "zh": "This changes the Fortune/Army Status option during battle preparations to display options based on a flag table."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x8E9B0",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

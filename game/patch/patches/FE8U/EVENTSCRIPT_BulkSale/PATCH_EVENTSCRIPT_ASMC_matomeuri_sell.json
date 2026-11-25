@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Bulk Selling. Run Sell Items",
+    "ja": "まとめ売り アイテムをまとめ売り実行(イベント命令)",
+    "zh": "Add Event: Bulk Selling. Run Sell Items"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "The items specified in the memory slot are sold together.\\r\\nThis is a generalization of an event that sells a kaitou patch.\\r\\nThis command will search for the item specified in the memory slot including the Supply from everyone and Sell it all.",
+    "ja": "メモリスロットで指定したアイテムをまとめて売ります。\\r\\n怪盗パッチの特効薬を売るイベントを汎用化したものです。\\r\\nこの命令は、メモリスロットで指定したアイテムを輸送隊を含めて全員から検索し、売却します",
+    "zh": "The items specified in the memory slot are sold together.\\r\\nThis is a generalization of an event that sells a kaitou patch.\\r\\nThis command will search for the item specified in the memory slot including the Supply from everyone and Sell it all."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_matomeuri_sell.dmp",
+      "bytes": "0xF0 0xB5 0x00 0x27"
+    }
+  ]
+}

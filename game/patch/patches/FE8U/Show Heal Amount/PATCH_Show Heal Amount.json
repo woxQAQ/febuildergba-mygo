@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Show Heal Amount",
+    "ja": "该补丁还用活杖显示恢复量",
+    "zh": "用活棒显示恢复量。"
+  },
+  "type": "BIN",
+  "author": "Tequila",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x24670",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

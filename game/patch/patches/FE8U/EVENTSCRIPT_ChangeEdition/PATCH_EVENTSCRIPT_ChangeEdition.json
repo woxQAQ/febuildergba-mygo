@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Change Edition",
+    "ja": "Add Event: Change Edition",
+    "zh": "Add Event: Change Edition"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Simply switch to the specified chapter.\\r\\nDo nothing extra, such as party switches, and simply switch between chapters.\\r\\nWhen the editon(tale) changes, the main character changes.\\r\\nIn prologue and Eirika tale, Unit ID: 0x01 Eirika is the main character.\\r\\nIn Ephraim tale, Unit ID: 0x0F Ephram is the main character.\\r\\nChange route, game mode.",
+    "ja": "指定した編に、単純に切り替えます。\\r\\nパーティスイッチなどの余計なことは何も行わず、単純に編だけを切り替えます。\\r\\n編が変わると、主人公が変わります。\\r\\n序盤とエイリーク編では、Unit ID:0x01 エイリークが主人公です。\\r\\nエフラム編では、 Unit ID:0x0F エフラムが主人公です。\\r\\nルート切替, ゲームモード切替",
+    "zh": "Simply switch to the specified chapter.\\r\\nDo nothing extra, such as party switches, and simply switch between chapters.\\r\\nWhen the editon(tale) changes, the main character changes.\\r\\nIn prologue and Eirika tale, Unit ID: 0x01 Eirika is the main character.\\r\\nIn Ephraim tale, Unit ID: 0x0F Ephram is the main character.\\r\\nChange route, game mode."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ChangeEdition.dmp",
+      "bytes": "0x00 0xB5 0x83 0x6B"
+    }
+  ]
+}

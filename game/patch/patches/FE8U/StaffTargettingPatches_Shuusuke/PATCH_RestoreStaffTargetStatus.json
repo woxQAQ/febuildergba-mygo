@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Restore Staff Target (Status)",
+    "ja": "レストの杖のターゲット (Status)",
+    "zh": "Restore Staff Target (Status)"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/725478895226191892/1105250445401792533",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla you can target a unit with the Restore staff if the unit has any status, which this patch can change to an extent. This only affects the player's usage of the staff, it doesn't change the AI's usage.",
+    "ja": "バニラでは、ユニットが何らかのステータス異常を持っている場合、レストの杖でユニットを治療するターゲットにすることができますが、このパッチではある程度変更することができます。これはプレイヤーの杖の使い方にのみ影響し、AIの使い方は変わりません。",
+    "zh": "In vanilla you can target a unit with the Restore staff if the unit has any status, which this patch can change to an extent. This only affects the player's usage of the staff, it doesn't change the AI's usage."
+  }
+}

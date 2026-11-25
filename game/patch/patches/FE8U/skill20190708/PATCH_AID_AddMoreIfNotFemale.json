@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "AID_AddMoreIfNotFemale(SkillSystems)",
+    "ja": "AID_AddMoreIfNotFemale(SkillSystems)",
+    "zh": "AID_AddMoreIfNotFemale(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the AID bonus value if you are not a female cavalry knight.\\r\\nIf you want male and female mounted units to use the same formula, please set AddMoreIfNotFemale to 0 and AddBaseMount to 24.\\r\\n\\r\\nCavalry rescue value for SkillSystems",
+    "ja": "Set the AID bonus value if you are not a female cavalry knight.\\r\\nIf you want male and female mounted units to use the same formula, please set AddMoreIfNotFemale to 0 and AddBaseMount to 24.\\r\\n\\r\\nCavalry rescue value for SkillSystems",
+    "zh": "Set the AID bonus value if you are not a female cavalry knight.\\r\\nIf you want male and female mounted units to use the same formula, please set AddMoreIfNotFemale to 0 and AddBaseMount to 24.\\r\\n\\r\\nCavalry rescue value for SkillSystems"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

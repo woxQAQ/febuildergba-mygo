@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Extend Item Icon List Length",
+    "ja": "アイテムアイコンFEまで拡張",
+    "zh": "道具图标扩展到FE"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n",
+    "ja": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n",
+    "zh": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n"
+  }
+}

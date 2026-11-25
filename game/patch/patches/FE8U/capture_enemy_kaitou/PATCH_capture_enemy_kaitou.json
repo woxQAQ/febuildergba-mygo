@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Enemy capture_Kaito 9\u003c=HP or sleeping enemy is rescuable Cavalry relation none Liberation Exp40",
+    "ja": "Enemy capture_Kaito 9\u003c=HP or sleeping enemy is rescuable Cavalry relation none Liberation Exp40",
+    "zh": "敌捕获 9\u003c= HP或睡觉的敌人可能救出 骑兵关系无 解放经验值40"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 hokaku_kaitou.dmp",
+      "bytes": "0x70 0xB5 0x04 0x1C"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x22CD0",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

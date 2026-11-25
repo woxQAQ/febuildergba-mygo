@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Toggle New Game Intro Cutscene",
+    "ja": "Skip Intro cutscene",
+    "zh": "Skip Intro cutscene"
+  },
+  "type": "ADDR",
+  "author": "circleseverywhere https://feuniverse.us/t/fe7-8-skip-the-intro-cutscene/1225/13",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Edit field to toggle whether to skip the intro cutscene or not.\\r\\nThe ROM is default set to not skip.\\r\\n",
+    "ja": "Edit field to toggle whether to skip the intro cutscene or not.\\r\\nThe ROM is default set to not skip.\\r\\n",
+    "zh": "Edit field to toggle whether to skip the intro cutscene or not.\\r\\nThe ROM is default set to not skip.\\r\\n"
+  }
+}

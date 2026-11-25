@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Add Event: Force drop to Event",
+    "ja": "Add Event: Force drop to Event",
+    "zh": "强行放下该人物(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 DropEvent.dmp",
+      "bytes": "0x30 0xB5 0x22 0x4A"
+    }
+  ]
+}

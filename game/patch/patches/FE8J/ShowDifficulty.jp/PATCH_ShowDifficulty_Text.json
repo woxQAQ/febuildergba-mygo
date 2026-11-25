@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "display difficulty level in status menu and R button in save slot(Editor)",
+    "ja": "状況画面と、セーブスロットのRボタンで、難易度を表示する(Editor)",
+    "zh": "display difficulty level in status menu and R button in save slot(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch will display difficulty level in status screen and R button in save slot.\\r\\n\"Casual mode(Menu at game start)\" is required to use this patch.",
+    "ja": "状況画面と、セーブスロットのRボタンで、難易度を表示するようにします。\\r\\nこのパッチを使うには、\"カジュアルモード(ゲーム開始時にメニュー)\"が必要です。",
+    "zh": "This patch will display difficulty level in status screen and R button in save slot.\\r\\n\"Casual mode(Menu at game start)\" is required to use this patch."
+  },
+  "hint": {
+    "en": "CasualMode",
+    "ja": "CasualMode",
+    "zh": "CasualMode"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x90898",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

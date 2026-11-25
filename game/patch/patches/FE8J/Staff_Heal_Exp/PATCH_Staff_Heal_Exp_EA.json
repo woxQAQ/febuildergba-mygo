@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Staff_Heal_Exp_EA",
+    "ja": "Staff_Heal_Exp_EA",
+    "zh": "Staff_Heal_Exp_EA"
+  },
+  "type": "EA",
+  "author": "Tequila",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This Patch make the following corrections.\\r\\nStaff exp varies depends on staff's weight\\r\\nAmount healed depends on item/staff's might",
+    "ja": "以下の修正をします。\\r\\n杖の経験値は杖の重さによる。\\r\\n回復する量は杖の威力によります。",
+    "zh": "该补丁还进行以下更正。\\r\\n手杖的经验值取决于手杖的重量。\\r\\n恢复的量取决于手杖的力量。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2C5A2",
+      "bytes": "0xEA 0xF7 0x07 0xFF 0x02 0x1C 0x02 0xE0"
+    }
+  ]
+}

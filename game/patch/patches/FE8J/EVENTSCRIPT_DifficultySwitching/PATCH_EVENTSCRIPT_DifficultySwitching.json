@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: DifficultySwitching",
+    "ja": "Add Event: DifficultySwitching",
+    "zh": "Add Event: DifficultySwitching"
+  },
+  "type": "BIN",
+  "author": "Brendor https://github.com/BMorgenstern/FE8-Difficulty-Switching   https://feuniverse.us/t/asm-changing-difficulty-on-the-fly/8333",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Change the difficulty level from the event.\\r\\nmode can be either 0 for Easy mode, 1 for normal mode, and 2 for hard mode.",
+    "ja": "難易度をイベントから切り替えます。\\r\\nmode can be either 0 for Easy mode, 1 for normal mode, and 2 for hard mode.",
+    "zh": "Change the difficulty level from the event.\\r\\nmode can be either 0 for Easy mode, 1 for normal mode, and 2 for hard mode."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 fe8difficultyswitching.dmp",
+      "bytes": "0x10 0xB5 0x0D 0x4A"
+    }
+  ]
+}

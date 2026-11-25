@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "(OLD)Add Event: Simple Escape event that can be easily created  20200216",
+    "ja": "(OLD)簡単に作れる簡易離脱イベント 20200216(イベント命令)",
+    "zh": "(OLD)Add Event: Simple Escape event that can be easily created 20200216"
+  },
+  "type": "BIN",
+  "author": "7743 , aera",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Enables a single line script to implement a escape command(Withdrawal command) rather than a complex script.\\r\\nBy combining this patch with the \"Display Escape menu\" patch, you can create an exit command with a menu.\\r\\nCommentary and escape sample ups.\\r\\nhttps://feuniverse.us/t/fe-builder-gba/2845/2474\\r\\nhttps://feuniverse.us/t/how-to-make-range-event-and-escape-event/8513",
+    "ja": "複雑なスクリプトではなく、たった1行のスクリプトで離脱コマンドを実装できるようにします。\\r\\nこのパッチと、\"離脱メニューの表示\"パッチを組み合わせると、メニュー付きの離脱コマンドを作れます。\\r\\nhttps://feuniverse.us/t/fe-builder-gba/2845/2474\\r\\nhttps://feuniverse.us/t/how-to-make-range-event-and-escape-event/8513",
+    "zh": "Enables a single line script to implement a escape command(Withdrawal command) rather than a complex script.\\r\\nBy combining this patch with the \"Display Escape menu\" patch, you can create an exit command with a menu.\\r\\nCommentary and escape sample ups.\\r\\nhttps://feuniverse.us/t/fe-builder-gba/2845/2474\\r\\nhttps://feuniverse.us/t/how-to-make-range-event-and-escape-event/8513"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_SimpleEscape.dmp",
+      "bytes": "0x10 0xB5 0x4F 0x4C"
+    }
+  ]
+}

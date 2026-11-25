@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Light Rune Duration",
+    "ja": "光の結界の持続時間",
+    "zh": "光障持续时间。"
+  },
+  "type": "ADDR",
+  "author": "https://feuniverse.us/t/light-rune-duration/23721/1",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patches changes the initial value of the light warding duration. Default is 3.",
+    "ja": "光の結界の持続時間の初期値を変更します。ディフォルトは3です。",
+    "zh": "更改光障的初始持续时间。默认值为 3。"
+  }
+}

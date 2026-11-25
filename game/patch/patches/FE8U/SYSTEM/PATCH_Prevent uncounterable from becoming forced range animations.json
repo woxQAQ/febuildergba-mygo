@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Prevent uncounterable items from becoming forced range animations",
+    "ja": "双方反撃不可のアイテムが強制遠隔アニメーションになることを抑制する",
+    "zh": "Prevent uncounterable items from becoming forced range animations"
+  },
+  "type": "SWITCH",
+  "author": "vennou",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this.",
+    "ja": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this.",
+    "zh": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this."
+  }
+}

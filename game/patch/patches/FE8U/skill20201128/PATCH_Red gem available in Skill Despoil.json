@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Red Gem available in Skill Despoil(SkillSystems)",
+    "ja": "Red Gem available in Skill Despoil(SkillSystems)",
+    "zh": "Red Gem available in Skill Despoil(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In Skill Despoil, Specify the Red Gem that can be obtained when the enemy is defeated.\\r\\nThe default is Red Gem (ItemID: 0x76)",
+    "ja": "In Skill Despoil, Specify the Red Gem that can be obtained when the enemy is defeated.\\r\\nThe default is Red Gem (ItemID: 0x76)",
+    "zh": "In Skill Despoil, Specify the Red Gem that can be obtained when the enemy is defeated.\\r\\nThe default is Red Gem (ItemID: 0x76)"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

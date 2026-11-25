@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Icon - Pegasus Unit",
+    "ja": "アイコン ペガサスユニット",
+    "zh": "图标 - 飞马标志"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the Pegasus icon of Pegasus Knight displayed on the status screen.",
+    "ja": "ステータス画面に表示されるペガサスナイトのペガサスのアイコンを設定します。",
+    "zh": "在状态屏幕上显示Pegasus Knight的Pegasus图标。"
+  }
+}

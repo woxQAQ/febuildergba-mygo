@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Debug: Change the control of enemies and/or NPCs",
+    "ja": "デバッグ用に敵やNPCのコントロールをできるようにします",
+    "zh": "Debug: Change the control of enemies and/or NPCs"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke, source by Sme https://feuniverse.us/t/control-enemy-npc-units-fe8/1897/7",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Enemies and NPCs are controlled by AI, with this patch you can individually set them to player control.",
+    "ja": "敵とNPCをAIによる自動操作ではなく、プレイヤーが操作できるようにします。",
+    "zh": "Enemies and NPCs are controlled by AI, with this patch you can individually set them to player control."
+  },
+  "hint": {
+    "en": "Debug",
+    "ja": "Debug",
+    "zh": "Debug"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x1545A",
+      "bytes": "0x0A 0xE0"
+    }
+  ]
+}

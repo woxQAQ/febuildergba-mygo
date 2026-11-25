@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Mine Damage Value",
+    "ja": "フレイボム(地雷)のダメージ量",
+    "zh": "（地雷）的伤害"
+  },
+  "type": "ADDR",
+  "author": "Crazycolorz5",
+  "tags": "#ENGINE"
+}

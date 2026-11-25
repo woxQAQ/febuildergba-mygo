@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Change the color of runes in battle animations(Editor)",
+    "ja": "戦闘アニメのルーンの色を変更する(Editor)",
+    "zh": "Change the color of runes in battle animations(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Anything not listed will have the default behavior.\\r\\n\\r\\nChanges the color of the magic circle of runes in battle animations.\\r\\nChanges the color of the magic circle rules drawn when activating magic in the wizard and sage battle animations.\\r\\nDefaults to always blue, but can be changed to a different color for each item or affiliation.",
+    "ja": "リストにないものはディフォルトの挙動を行います。\\r\\n\\r\\n戦闘アニメのルーンの魔方陣の色を変更します。\\r\\n魔法使いと賢者の戦闘アニメで、魔法を発動するときに描画される魔法陣のルールの色を変更します。\\r\\nディフォルトは常に青ですが、アイテムや所属ごとに違う色に変更できます。",
+    "zh": "Anything not listed will have the default behavior.\\r\\n\\r\\nChanges the color of the magic circle of runes in battle animations.\\r\\nChanges the color of the magic circle rules drawn when activating magic in the wizard and sage battle animations.\\r\\nDefaults to always blue, but can be changed to a different color for each item or affiliation."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x6D244",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

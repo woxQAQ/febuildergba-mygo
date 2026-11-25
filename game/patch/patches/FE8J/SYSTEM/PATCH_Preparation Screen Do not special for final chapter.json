@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Preparation Screen: Do not special for final chapter",
+    "ja": "進撃準備画面: 終章用の特殊表記をやめる",
+    "zh": "攻击准备屏幕：为最后一章停止特殊符号"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change part to display the map ID in the upper right corner of the Preparation Screen",
+    "ja": "進撃準備画面の右上にあるマップIDを表示する部分を変更します",
+    "zh": "更改部件以在攻击推进屏幕的右上角显示地图ID"
+  }
+}

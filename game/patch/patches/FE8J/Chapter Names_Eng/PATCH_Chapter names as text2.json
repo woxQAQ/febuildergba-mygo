@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Convert Chapter Titles to Text_ver2(Install)",
+    "ja": "Convert Chapter Titles to Text_ver2(Install)",
+    "zh": "Convert Chapter Titles to Text_ver2(Install)"
+  },
+  "type": "EA",
+  "author": "circleseverywhere,7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to use text for all chapter titles rather than images.\\r\\nEdit Chapter name in Chapter Editor to rename.\\r\\nThis version also displays the number of chapters.\\r\\nIt is supposed to be used when making an English translation version.",
+    "ja": "章タイトルを画像から読み込むのではなく、章設定の章名テキストが自動生成します。\\r\\nアルファベットの身サポートしています。\\r\\nこのパッチは、英語翻訳バージョンを作るときに利用することを想定しています。",
+    "zh": "无需从图像中加载章节标题，而是会自动生成章节设置中的章节名称文本。\\r\\n支持字母的主体。\\r\\n该补丁旨在用于创建英文翻译版本时使用。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 fe8_chapter_names.dmp",
+      "bytes": "0x3D 0xE1 0x00 0xB5"
+    }
+  ]
+}

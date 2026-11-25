@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "View of the torch staff",
+    "ja": "トーチの杖の視界",
+    "zh": "火炬魔杖的视图。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This is the initial value of the field of view that can be secured with the torch staff.\\r\\nThe default is 8.",
+    "ja": "トーチの杖で確保できる視界の初期値です。\\r\\nディフォルトは8です。",
+    "zh": "这是可以使用手电筒固定的视野的初始值。\\r\\n默认值为 8。"
+  }
+}

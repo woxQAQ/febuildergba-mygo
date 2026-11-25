@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Forced change of battle background from event command",
+    "ja": "イベント命令から戦闘背景の強制変更(イベント命令)",
+    "zh": "Add Event: Forced change of battle background from event command"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This patch is only available when you specify an event in Battle Quote.\\r\\nForce the combat BG to change during conversation event.",
+    "ja": "このパッチは、戦闘会話でイベントを指定した時にのみ利用できます。\\r\\n会話イベントの最中に、戦闘BGを強制的に変更します。",
+    "zh": "This patch is only available when you specify an event in Battle Quote.\\r\\nForce the combat BG to change during conversation event."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Force_ChangeBattleBG.dmp",
+      "bytes": "0x10 0xB5 0x80 0x6B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event Condition: Accumulated Gold",
+    "ja": "所持金をもっているかという条件式を作成する(イベント命令)",
+    "zh": "事件命令_所持金检查(Add Event)"
+  },
+  "type": "BIN",
+  "author": "Kaito Port:7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Patches the ROM with an event conditional statement that checks if the player has amassed a specific amount of gold.\\r\\n",
+    "ja": "Patches the ROM with an event conditional statement that checks if the player has amassed a specific amount of gold.\\r\\n",
+    "zh": "所持金的拥有的条件式作成"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 gold_find.bin",
+      "bytes": "0x00 0xB5 0x80 0x6B"
+    }
+  ]
+}

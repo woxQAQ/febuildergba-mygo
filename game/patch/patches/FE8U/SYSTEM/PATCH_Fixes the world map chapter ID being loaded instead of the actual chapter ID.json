@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Fixes the world map chapter ID being loaded instead of the actual chapter ID",
+    "ja": "フリーマップの地名ではなく章IDを利用するようにする",
+    "zh": "Fixes the world map chapter ID being loaded instead of the actual chapter ID"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch avoids the phenomenon that place names are displayed instead of chapter IDs in chapters with Skirmish.",
+    "ja": "フリーマップが設定されている章で、章IDの代わりに地名が表示される現象を回避します。",
+    "zh": "This patch avoids the phenomenon that place names are displayed instead of chapter IDs in chapters with Worldmap Skirmish."
+  }
+}

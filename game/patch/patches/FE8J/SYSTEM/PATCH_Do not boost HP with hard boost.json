@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Do not boost HP with hard boost",
+    "ja": "ハードブーストでもHPをブーストしない",
+    "zh": "即使使用硬加速也不要提升HP。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Do not boost HP even with hard boost.",
+    "ja": "ハードブーストでもHPをブーストさせない",
+    "zh": "即使使用硬加速也不要提升HP。"
+  }
+}

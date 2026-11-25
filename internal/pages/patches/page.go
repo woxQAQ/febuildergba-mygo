@@ -2,7 +2,6 @@
 package patches
 
 import (
-	"path/filepath"
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
@@ -14,15 +13,13 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-// Page browses the legacy-format patch catalog of the session's game version
-// and evaluates install status against the current document. The catalog load
-// runs through the owning window's actions; the page keeps the last loaded
-// directory, version and document revision as its staleness key.
+// Page browses the bundled patch catalog of the session's game version and
+// evaluates install status against the current document. Loading runs through
+// the owning window's actions; the page keeps the last loaded version and
+// document revision as its staleness key.
 type Page struct {
-	state     *editor.State
-	directory func() string
-	load      func(done func(patch.Catalog, []patch.Evaluation, error))
-	choose    func()
+	state *editor.State
+	load  func(done func(patch.Catalog, []patch.Evaluation, error))
 
 	key        patchKey
 	loading    bool
@@ -37,18 +34,15 @@ type Page struct {
 }
 
 type patchKey struct {
-	dir      string
 	version  string
 	revision uint64
 }
 
 func New(
 	state *editor.State,
-	directory func() string,
 	load func(done func(patch.Catalog, []patch.Evaluation, error)),
-	choose func(),
 ) *Page {
-	return &Page{state: state, directory: directory, load: load, choose: choose}
+	return &Page{state: state, load: load}
 }
 
 func (p *Page) Reset() {
@@ -68,20 +62,19 @@ func (p *Page) currentKey() patchKey {
 		return patchKey{}
 	}
 	return patchKey{
-		p.directory(),
 		session.Version(),
 		session.Document.State().Revision,
 	}
 }
 
-// refresh triggers a guarded reload when the directory, version or document
-// changed; at most one load is in flight and stale results are discarded.
+// refresh triggers a guarded reload when the version or document changed; at
+// most one load is in flight and stale results are discarded.
 func (p *Page) refresh() {
-	if p.load == nil {
+	if p.load == nil || p.state.Session == nil {
 		return
 	}
 	key := p.currentKey()
-	if key.dir == "" || key == p.key || p.loading {
+	if key == p.key || p.loading {
 		return
 	}
 	p.loading = true
@@ -102,38 +95,14 @@ func (p *Page) refresh() {
 	})
 }
 
-// text resolves a language-suffixed key: for Chinese prefer .zh, then the
-// base key, then .en; for English .en then base.
-func textOf(d *patch.Definition, key string) string {
-	if i18n.Base(i18n.Locale()) == "zh" {
-		if v := d.Get(key + ".zh"); v != "" {
-			return v
-		}
-		if v := d.Get(key); v != "" {
-			return v
-		}
-		return d.Get(key + ".en")
-	}
-	if v := d.Get(key + ".en"); v != "" {
-		return v
-	}
-	return d.Get(key)
-}
-
-// name falls back to the file name without the PATCH_ prefix and extension,
-// following the legacy rule.
-func nameOf(d *patch.Definition) string {
-	if name := textOf(d, "NAME"); name != "" {
-		return name
-	}
-	base := filepath.Base(d.Path)
-	base = strings.TrimSuffix(base, filepath.Ext(base))
-	return strings.TrimPrefix(base, "PATCH_")
+// text resolves a language map for the current UI language.
+func textOf(d *patch.Definition, values map[string]string) string {
+	return patch.Text(i18n.Base(i18n.Locale()), values)
 }
 
 // infoText converts the literal newline escapes used in INFO/TAG values.
-func infoText(d *patch.Definition, key string) string {
-	text := textOf(d, key)
+func infoText(d *patch.Definition, values map[string]string) string {
+	text := textOf(d, values)
 	text = strings.ReplaceAll(text, `\r\n`, "\n")
 	return strings.ReplaceAll(text, `\n`, "\n")
 }
@@ -161,12 +130,12 @@ func (p *Page) matches(d *patch.Definition) bool {
 		return true
 	}
 	haystack := strings.ToLower(strings.Join([]string{
-		nameOf(d),
-		textOf(d, "INFO"),
-		textOf(d, "AUTHOR"),
-		textOf(d, "TAG"),
-		textOf(d, "HINT"),
-		filepath.Base(d.Path),
+		d.NameText(i18n.Base(i18n.Locale())),
+		textOf(d, d.Info),
+		d.Author,
+		d.Tags,
+		textOf(d, d.Hint),
+		d.Path,
 	}, "\t"))
 	return strings.Contains(haystack, query)
 }
@@ -189,6 +158,9 @@ func (p *Page) statusColor(c *ui.Context, status patch.Status) ui.Color {
 }
 
 func (p *Page) View(c *ui.Context) {
+	if p.state.Session == nil {
+		return
+	}
 	p.refresh()
 	ui.Column(c).Fill().Children(func() {
 		ui.Row(c).
@@ -197,16 +169,6 @@ func (p *Page) View(c *ui.Context) {
 			AlignItems(ui.Center).
 			Padding(8, 8, 0).
 			Children(func() {
-				ui.Button(c, locales.PatchesChooseDirectory()).
-					Disabled(p.state.Busy || p.choose == nil).
-					OnClick(func() {
-						if p.choose != nil {
-							p.choose()
-						}
-					})
-				ui.Button(c, locales.PatchesRescan()).
-					Disabled(p.state.Busy || p.loading || p.directory() == "").
-					OnClick(func() { p.key = patchKey{} })
 				components.TextDraft(
 					p.state,
 					ui.SearchField(c.Key("search"), &p.query).
@@ -222,11 +184,6 @@ func (p *Page) View(c *ui.Context) {
 						TextColor(c.Theme().TextMuted)
 				}
 			})
-		if p.directory() == "" {
-			ui.Text(c, locales.PatchesNoDirectory()).Padding(16).
-				TextColor(c.Theme().TextMuted)
-			return
-		}
 		if p.err != nil && len(p.catalog.Definitions) == 0 {
 			ui.Text(c, components.ErrorText(p.err)).Padding(16).
 				TextColor(c.Theme().Danger)
@@ -269,7 +226,7 @@ func (p *Page) navigation(c *ui.Context) {
 			definition := p.catalog.Definitions[index]
 			evaluation := p.evaluation(index)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, nameOf(definition)).
+				ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
 					SingleLine().
 					Width(0).
 					Grow(1).
@@ -285,15 +242,16 @@ func (p *Page) navigation(c *ui.Context) {
 }
 
 func (p *Page) detail(c *ui.Context) {
-	if p.selected < 0 || p.selected >= p.listLen() {
+	index, ok := p.selectedDefinition()
+	if !ok {
 		ui.Text(c, locales.PatchesNoSelection()).Padding(16).
 			TextColor(c.Theme().TextMuted)
 		return
 	}
-	definition := p.catalog.Definitions[p.selectedFiltered()]
-	evaluation := p.evaluation(p.selectedFiltered())
+	definition := p.catalog.Definitions[index]
+	evaluation := p.evaluation(index)
 	ui.Scroll(c).Fill().Padding(16).Gap(12).Children(func() {
-		ui.Text(c, nameOf(definition)).
+		ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
 			FontSize(components.FontPanelTitle).
 			Bold()
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
@@ -309,19 +267,19 @@ func (p *Page) detail(c *ui.Context) {
 		})
 		ui.Grid(c).Columns(2).Gap(8).Children(func() {
 			fields := []struct{ label, value string }{
-				{locales.PatchesType(), definition.Type()},
-				{locales.PatchesAuthor(), textOf(definition, "AUTHOR")},
-				{locales.PatchesTags(), textOf(definition, "TAG")},
+				{locales.PatchesType(), definition.Type},
+				{locales.PatchesAuthor(), definition.Author},
+				{locales.PatchesTags(), definition.Tags},
 			}
 			for _, field := range fields {
 				ui.Text(c, field.label).TextColor(c.Theme().TextMuted)
 				ui.Text(c, field.value).Selectable()
 			}
 		})
-		if info := infoText(definition, "INFO"); info != "" {
+		if info := infoText(definition, definition.Info); info != "" {
 			ui.Text(c, info).Selectable()
 		}
-		if hint := infoText(definition, "HINT"); hint != "" {
+		if hint := infoText(definition, definition.Hint); hint != "" {
 			ui.Text(c, hint).
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().TextMuted).
@@ -343,7 +301,7 @@ func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {
 	ui.Column(c).Gap(4).Children(func() {
 		ui.Text(c, locales.PatchesConditions()).Bold()
 		data := p.state.Session.Document.Snapshot().Data
-		for _, result := range patch.EvaluateConditions(data, definition) {
+		for _, result := range p.catalog.EvaluateConditions(data, definition) {
 			condition := result.Condition
 			label := conditionLabel[condition.Kind]()
 			ui.Row(c.Key(condition.Key)).Wrap().Gap(8).AlignItems(ui.Center).
@@ -374,26 +332,17 @@ func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {
 	})
 }
 
-func (p *Page) listLen() int {
-	count := 0
-	for _, definition := range p.catalog.Definitions {
-		if p.matches(definition) {
-			count++
-		}
-	}
-	return count
-}
-
-func (p *Page) selectedFiltered() int {
-	index := -1
-	for i, definition := range p.catalog.Definitions {
+// selectedDefinition maps the filtered selection back to the catalog.
+func (p *Page) selectedDefinition() (int, bool) {
+	selected := -1
+	for index, definition := range p.catalog.Definitions {
 		if !p.matches(definition) {
 			continue
 		}
-		index++
-		if index == p.selected {
-			return i
+		selected++
+		if selected == p.selected {
+			return index, true
 		}
 	}
-	return -1
+	return 0, false
 }

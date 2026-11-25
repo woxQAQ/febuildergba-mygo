@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change not to include status skill in calculation of crit rate.",
+    "ja": "必殺率の計算に技パラメータを含めないように変更します。",
+    "zh": "Change not to include status skill in calculation of crit rate."
+  },
+  "type": "ADDR",
+  "author": "Sme, kirb, Teraspark",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch is modified to calculate the crit rate without including the unit \"skill\" parameter value.",
+    "ja": "必殺率を計算するときに、ユニットの技パラメータの値を含めないで計算するように変更します。",
+    "zh": "This patch is modified to calculate the crit rate without including the unit \"skill\" parameter value."
+  }
+}

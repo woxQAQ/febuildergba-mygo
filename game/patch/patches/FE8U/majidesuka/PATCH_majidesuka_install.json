@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Warn you when trying to sell rare items(Installer)",
+    "ja": "レアアイテムを売ろうとすると警告する(Installer)",
+    "zh": "Warn you when trying to sell rare items(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When you try to sell rare item, it will display a warning line like Dragon Quest.",
+    "ja": "レアアイテムを売却しようとすると、ドラクエみたいに警告のセリフを表示するようにします。",
+    "zh": "When you try to sell rare item, it will display a warning line like Dragon Quest."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB48F0",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

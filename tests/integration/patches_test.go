@@ -3,24 +3,19 @@
 package integration
 
 import (
-	"path/filepath"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 )
 
-// The pinned legacy patch2 tree is the catalog source; ROM inputs are
-// discovered dynamically and no specific patch or status distribution is
-// assumed.
+// The bundled catalog converted from the pinned legacy patch2 tree is the
+// source; ROM inputs are discovered dynamically and no specific patch or
+// status distribution is assumed.
 func evaluatePatches(t *testing.T, s *game.Session) {
-	dir := filepath.Join(
-		"..", "..", "FEBuilderGBA", "FEBuilderGBA", "bin", "Debug",
-		"config", "patch2", s.Version(),
-	)
-	catalog, err := patch.Scan(dir)
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
 	if err != nil {
-		t.Skipf("no legacy patch catalog for %s: %v", s.Version(), err)
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
 	}
 	if len(catalog.Definitions) == 0 {
 		t.Skip("empty legacy patch catalog")
@@ -28,7 +23,7 @@ func evaluatePatches(t *testing.T, s *game.Session) {
 	data := s.Document.Snapshot().Data
 	counts := map[patch.Status]int{}
 	for _, definition := range catalog.Definitions {
-		evaluation := patch.Evaluate(data, definition)
+		evaluation := catalog.Evaluate(data, definition)
 		counts[evaluation.Status]++
 	}
 	if counts[patch.StatusReady]+counts[patch.StatusInstalled] == 0 {
@@ -51,8 +46,8 @@ func evaluatePatches(t *testing.T, s *game.Session) {
 		t.Fatal(err)
 	}
 	for _, definition := range catalog.Definitions {
-		again := patch.Evaluate(reopened.Document.Snapshot().Data, definition)
-		first := patch.Evaluate(data, definition)
+		again := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		first := catalog.Evaluate(data, definition)
 		if again.Status != first.Status || again.Detail != first.Detail {
 			t.Fatalf(
 				"status for %s changed across reopen: %v → %v",

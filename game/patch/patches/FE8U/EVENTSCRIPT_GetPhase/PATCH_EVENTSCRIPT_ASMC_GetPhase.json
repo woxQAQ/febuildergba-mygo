@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetPhase",
+    "ja": "Add Event: GetPhase",
+    "zh": "Add Event: GetPhase"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Gets the phase and stores it in SlotC.\\r\\n0x00=Player Turn(Blue), 0x40=NPC(Green), 80=Enemy(Red)",
+    "ja": "フェーズを取得し、SlotCに格納します。\\r\\n0x00=プレイヤーターン(青)、0x40=友軍(NPC/緑)、0x80=敵ターン(赤)",
+    "zh": "Gets the phase and stores it in SlotC.\\r\\n0x00=Player Turn(Blue), 0x40=NPC(Green), 80=Enemy(Red)"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetPhase.dmp",
+      "bytes": "0x00 0xB5 0x03 0x4B"
+    }
+  ]
+}

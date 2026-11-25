@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Arena Win BGM",
+    "ja": "MUSIC_闘技場勝利",
+    "zh": "音乐_竞技场胜利"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when an Arena Battle is won.",
+    "ja": "Select the song to be played when an Arena Battle is won.",
+    "zh": "Select the song to be played when an Arena Battle is won."
+  }
+}

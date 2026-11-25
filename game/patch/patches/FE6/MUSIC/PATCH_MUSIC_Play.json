@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "MUSIC_Play BGM",
+    "ja": "MUSIC_奏でる BGM",
+    "zh": "音乐_Play BGM"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM"
+}

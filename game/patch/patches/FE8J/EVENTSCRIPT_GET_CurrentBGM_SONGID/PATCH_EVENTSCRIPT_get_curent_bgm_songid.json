@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Get the Song ID of the currently playing BGM",
+    "ja": "現在再生しているBGMのSongIDを取得する(イベント命令)",
+    "zh": "Add Event: Get the Song ID of the currently playing BGM"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Returns the Song ID of the currently playing BGM to SlotC.\\r\\nIf the song is not playing, SlotC will return 0.",
+    "ja": "現在再生しているBGMのSongIDをSlotCに返します。\\r\\nもし曲を再生していない場合は、SlotCには0が返ります。",
+    "zh": "将当前播放的 BGM 的歌曲 ID 返回到 SlotC。\\r\\n如果歌曲没有播放，SlotC 将返回 0。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 get_curent_bgm_songid.dmp",
+      "bytes": "0x00 0xB5 0x03 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Help image displayed in the status window",
+    "ja": "状況ウィンドウで表示されるヘルプ画像",
+    "zh": "Help image displayed in the status window"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "Count, Funds, Goal, Turns",
+    "ja": "周目、所持金、クリア条件、ターン",
+    "zh": "Count, Funds, Goal, Turns"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Fix PlaySoundStepByClass HardCode",
+    "ja": "Fix PlaySoundStepByClass(足音) HardCode",
+    "zh": "确定PlaySoundStepByClass（脚步声）硬编码"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Free data that is hard-coded with data to play with footsteps.Modify the footsteps of all classes to refer to the table where the user can set finely.",
+    "ja": "足音で再生するデータで、ハードコードされているものを解放します。すべてのクラスの足音をユーザが細かく設定できるテーブルの方を参照するように修正します。",
+    "zh": "免费数据，使用数据进行硬编码以播放足迹。修改所有类的足迹以引用用户可以精确设置的表。"
+  },
+  "hint": {
+    "en": "Pegasus Falcon Moving sound Walking sound",
+    "ja": "ペガサス ファルコン 移動音 歩行音",
+    "zh": "飞马座 鹘 动感的声音 步行声"
+  }
+}

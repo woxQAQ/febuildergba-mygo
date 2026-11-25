@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Door Key ItemID",
+    "ja": "とびらのかぎのアイテムID",
+    "zh": "门钥匙 ItemID"
+  },
+  "type": "ADDR",
+  "author": "Suusuke",
+  "tags": "#ENGINE"
+}

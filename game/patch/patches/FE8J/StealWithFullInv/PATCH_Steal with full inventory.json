@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Steal with full inventory 20220727",
+    "ja": "盗んだときにアイテム欄が満杯なら輸送隊に送る 20220727",
+    "zh": "Steal with full inventory 20220727"
+  },
+  "type": "EA",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/68",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If thief are steal an enemy item and the item column is full, send it to the supply(convoy)\\r\\nThis will allow the thief to steal even if the item column is full.",
+    "ja": "盗賊で、敵のアイテムを盗んだときにアイテム欄が満杯なら輸送隊に送るようにします。\\r\\nこれにより、アイテム欄がいっぱいでも盗むことができるようになります。",
+    "zh": "If thief are steal an enemy item and the item column is full, send it to the supply(convoy)\\r\\nThis will allow the thief to steal even if the item column is full."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x32452",
+      "bytes": "0xc0 0x46 0xc0 0x46"
+    }
+  ]
+}

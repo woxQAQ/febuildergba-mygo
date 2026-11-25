@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change color of the List(Support viewer color)",
+    "ja": "リストの色を変える(支援一覧の色)",
+    "zh": "Change color of the List(Support viewer color)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the color of the list that appears when you access the Sound Room and Support List from the Start menu.\\r\\nColor0 (blue) Palette is always used as the default.",
+    "ja": "スタートメニューからサウンドルームと支援一覧にアクセスした時に表示されるリストの色を変更します。\\r\\nディフォルトは常にColor0(青色)のパレットが使われます。",
+    "zh": "Change the color of the list that appears when you access the Sound Room and Support List from the Start menu.\\r\\nColor0 (blue) Palette is always used as the default."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xA4BC8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

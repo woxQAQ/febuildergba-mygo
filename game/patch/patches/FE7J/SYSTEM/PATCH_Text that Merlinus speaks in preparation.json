@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Text that Merlinus speaks in preparation",
+    "ja": "マリナスが進撃準備でしゃべるセリフ",
+    "zh": "Text that Merlinus speaks in preparation"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

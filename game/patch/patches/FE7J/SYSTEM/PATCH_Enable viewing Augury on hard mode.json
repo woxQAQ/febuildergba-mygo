@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Enable viewing Augury on hard mode",
+    "ja": "ハードモードでも進撃準備での攻略用の占いを有効にする",
+    "zh": "Enable viewing Augury on hard mode"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/932698100512985099",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Normally, you can only view Augury on normal mode.\\r\\nThis patch lets you change that.",
+    "ja": "通常、進撃準備画面での、攻略用の占いはノーマルモードだけで利用できます。\\r\\nこのパッチは、それをハードモードでも利用できるように修正します。",
+    "zh": "Normally, you can only view Augury on normal mode.\\r\\nThis patch lets you change that."
+  }
+}

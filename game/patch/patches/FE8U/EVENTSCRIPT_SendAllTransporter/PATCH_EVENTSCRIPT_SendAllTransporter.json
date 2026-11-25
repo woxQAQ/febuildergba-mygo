@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Add Event: Send unit's all items to transporter",
+    "ja": "ユニットの持ち物をすべて輸送隊に送る(イベント命令)",
+    "zh": "我会把人物的所有物品送到运输车(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Send all belongings of the specified unit to the transporter.",
+    "ja": "指定したユニットのすべての持ち物を輸送隊に送ります。",
+    "zh": "将指定人物的所有物品发送给运输商。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 SendAllTransporter.dmp",
+      "bytes": "0x10 0xB5 0x84 0x6B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetGameOption,SetGameOption",
+    "ja": "イベント命令からゲームオプションを変更する(イベント命令)",
+    "zh": "Add Event: GetGameOption,SetGameOption"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Change game options from event script.\\r\\nThe value to set is the order of choices on the game settings screen.\\r\\nCount as 0,1,2,3 ... from the left.\\r\\nFor example, battle animation off is aligned with Anime1, Anime2, OFF, so setting 2 turns it off.",
+    "ja": "イベント命令から、ゲームオプションの値の取得と、値の設定をできるようにします。\\r\\n設定する値は、ゲームの設定画面での選択肢の並び順です。\\r\\n左から0,1,2,3...と数えます。\\r\\n例えば戦闘アニメオフは、Anime1,Anime2,OFF と並んでいるため、2を設定すると、OFFになります。",
+    "zh": "Change game options from event script.\\r\\nThe value to set is the order of choices on the game settings screen.\\r\\nCount as 0,1,2,3 ... from the left.\\r\\nFor example, battle animation off is aligned with Anime1, Anime2, OFF, so setting 2 turns it off."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_SetGameOption.dmp",
+      "bytes": "0x00 0xB5 0x83 0x6B"
+    }
+  ]
+}

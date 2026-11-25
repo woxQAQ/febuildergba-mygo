@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Text speed for Support Viewer room",
+    "ja": "支援会話一覧での会話速度",
+    "zh": "Text speed for Support Viewer room"
+  },
+  "type": "SWITCH",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, the game forces the Support Viewer room to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed.",
+    "ja": "支援会話一覧で会話文を表示するテキストスピードを設定します。",
+    "zh": "By default, the game forces the Support Viewer room to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed."
+  }
+}

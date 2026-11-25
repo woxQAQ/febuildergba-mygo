@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Returns coordinate or nearby empty coordinate",
+    "ja": "Add Event: Returns coordinate or nearby empty coordinate",
+    "zh": "Add Event: Returns coordinate or nearby empty coordinate"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "If the specified coordinates are not available, the nearby empty coordinates are returned slotC.\\r\\nThe selected coordinates are the coordinates that the class can move.\\r\\nFor example, for infantry, nearby land is elected into the mountains instead of above the sea.",
+    "ja": "指定した座標が空いていなければ、近くの空いている座標をSlotCに返します。\\r\\n選出される座標はそのクラスが移動可能な座標です。(たとえば歩兵なら山の中へ海の上ではなく近くの陸地が選出されます)",
+    "zh": "If the specified coordinates are not available, the nearby empty coordinates are returned slotC.\\r\\nThe selected coordinates are the coordinates that the class can move.\\r\\nFor example, for infantry, nearby land is elected into the mountains instead of above the sea."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_SearchEmptyCoordNearby.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

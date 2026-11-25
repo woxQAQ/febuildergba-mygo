@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Stat Bar Max Length Luck Caps(SkillSystems 20201128)",
+    "ja": "Stat Bar Max Length Luck Caps(SkillSystems 20201128)",
+    "zh": "Stat Bar Max Length Luck Caps(SkillSystems 20201128)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Modifies the luck's maximum value that the yellow stat bars properly display\\r\\nThe default is the maximum value in the status bar.\\r\\nThis patch changes this to refer to the address of the lucky limit.",
+    "ja": "Modifies the luck's maximum value that the yellow stat bars properly display\\r\\nThe default is the maximum value in the status bar.\\r\\nThis patch changes this to refer to the address of the lucky limit.",
+    "zh": "Modifies the luck's maximum value that the yellow stat bars properly display\\r\\nThe default is the maximum value in the status bar.\\r\\nThis patch changes this to refer to the address of the lucky limit."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Transport unit",
+    "ja": "輸送隊ユニット",
+    "zh": "运输人物"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set up units that will bring out transporter menu when adjacent.\\r\\nFor the character himself to issue transporter menu, please set transporter command with characteristics.",
+    "ja": "隣接すると輸送隊メニューを出すユニットを設定します。\\r\\nキャラクター自分自身が輸送隊メニューを出すには、特性で輸送隊コマンドを設定してください。",
+    "zh": "设置相邻时将显示转运菜单的人物。\\r\\n对于自己发出转运菜单的角色，请设置具有特征的转运指令。\\r\\n"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Delphi Shield invalidates all special effects",
+    "ja": "デルフィが全特攻無効に",
+    "zh": "德尔福禁用所有特殊效果"
+  },
+  "type": "SWITCH",
+  "author": "FE 6 analysis material",
+  "tags": "#ENGINE"
+}

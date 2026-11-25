@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Attack Miss EXP",
+    "ja": "攻撃ミス経験値",
+    "zh": "攻击Miss的经验值"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the experience gained for battles where the unit doesn't strike the foe.",
+    "ja": "Sets the experience gained for battles where the unit doesn't strike the foe.",
+    "zh": "Sets the experience gained for battles where the unit doesn't strike the foe."
+  }
+}

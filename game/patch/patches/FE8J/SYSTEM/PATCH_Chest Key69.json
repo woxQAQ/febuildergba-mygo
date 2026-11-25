@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Chest Key69 ItemID",
+    "ja": "たからのかぎ69のアイテムID",
+    "zh": "宝箱钥匙69 ItemID"
+  },
+  "type": "ADDR",
+  "author": "Suusuke",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Convoy can trade with units",
+    "ja": "輸送隊が他のユニットとアイテムを交換できる",
+    "zh": "车队可以与其他单位交换物品。"
+  },
+  "type": "SWITCH",
+  "author": "Satel (from Teq's notes https://feuniverse.us/t/item-storage-without-merlinus/520/12)",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows Merlinus to trade with other units\\r\\n(make convoy trade players)",
+    "ja": "輸送隊が他のユニットとアイテムを交換できるようにします。",
+    "zh": "允许车队与其他单位交换物品。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

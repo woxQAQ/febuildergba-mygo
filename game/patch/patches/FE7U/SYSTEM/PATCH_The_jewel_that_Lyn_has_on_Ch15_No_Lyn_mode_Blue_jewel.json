@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "The jewel that Lyn has on Ch15 (No Lyn mode/Blue jewel)",
+    "ja": "Ch15でリンが持っている宝玉(リン編をスキップした場合)",
+    "zh": "The jewel that Lyn has on Ch15 (No Lyn mode/Blue jewel)"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke, 7743, Satel",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If you do not play Lyn mode, you can get a blue jewel on Ch15.",
+    "ja": "リン編をスキップした時は、バニラでは青い宝玉をリンがもっています。",
+    "zh": "If you do not play Lyn mode, you can get a blue jewel on Ch15."
+  }
+}

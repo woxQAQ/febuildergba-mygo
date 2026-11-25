@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change multiplication rate of the Arena for each difficulty(install)",
+    "ja": "闘技場の掛け率を難易度ごとに変更する(Install)",
+    "zh": "根据每个难度改变体育场的倍增率（引言）"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change multiplication rate of the Arena not by double but by difficulty level.",
+    "ja": "闘技場の掛け率を一律2倍ではなく、難易度ごとに変更します。",
+    "zh": "改变体育场的倍增率不是双倍而是难度级别。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xBA6C2",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

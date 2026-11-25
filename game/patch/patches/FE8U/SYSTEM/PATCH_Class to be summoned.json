@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Summon Skill: Edit Summoned Class",
+    "ja": "召喚されるクラス",
+    "zh": "被召唤的职业"
+  },
+  "type": "ADDR",
+  "author": "Source: FE8 Summoneditor by Nintenlord ,ZaneAvernathy",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x18EDA",
+      "bytes": "0xD0 0x7B 0xC0 0x09 0x01 0x28"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x16328",
+      "bytes": "0x00 0x48 0x87 0x46"
+    }
+  ]
+}

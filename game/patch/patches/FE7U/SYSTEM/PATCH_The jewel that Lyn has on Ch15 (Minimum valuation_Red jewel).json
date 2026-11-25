@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "The jewel that Lyn has on Ch15 (Minimum valuation/Red jewel)",
+    "ja": "Ch15でリンが持っている宝玉(最低評価/赤の宝玉)",
+    "zh": "The jewel that Lyn has on Ch15 (Minimum valuation/Red jewel)"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke , 7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If you have more than 20000 gold in the asset valuation after the Lyn edition, you can get a red jewel on Ch15.",
+    "ja": "リン編終了後の資産評価で20000ゴールド以上のお金を持っていると、Ch15で赤の宝玉を得られます",
+    "zh": "If you have more than 20000 gold in the asset valuation after the Lyn edition, you can get a red jewel on Ch15."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "World map element deletion_Can not enter free map mode",
+    "ja": "World map element deletion_Can not enter free map mode",
+    "zh": "世界地图要素删除_不成为自由地图模式"
+  },
+  "type": "SWITCH",
+  "author": "Source: https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE"
+}

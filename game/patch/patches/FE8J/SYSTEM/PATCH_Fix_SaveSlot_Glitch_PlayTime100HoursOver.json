@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed display glitch where save slots when play time of over 100 hours",
+    "ja": "セーブスロットのプレイ時間100時間越えの表示バグの修正",
+    "zh": "修复了保存槽播放时间超过100小时的显示错误。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fixed a bug that the tens place is not displayed when the play time of the save screen is more than 100 hours and less than 110 hours.",
+    "ja": "セーブ画面のプレイタイムで、100時間を超え110時間未満の場合、10の位が表示されないバグを修正します。",
+    "zh": "修复了保存屏幕的播放时间大于100小时且小于110小时时不显示十位的错误。"
+  }
+}

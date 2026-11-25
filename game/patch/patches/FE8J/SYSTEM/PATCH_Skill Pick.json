@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Skill Pick",
+    "ja": "Skill Pick",
+    "zh": "技能开锁_职业"
+  },
+  "type": "ADDR",
+  "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Remove Tutorial Map Menu",
+    "ja": "エクストラ チュートリアル 削除",
+    "zh": "额外教程已删除"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Delete the tutorial in the extra menu in the start menu.",
+    "ja": "スタートメニューにあるエクストラメニューのチュートリアルを削除します。",
+    "zh": "删除开始菜单中额外菜单中的教程。"
+  }
+}

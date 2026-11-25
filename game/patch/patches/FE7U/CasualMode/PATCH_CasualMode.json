@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "CasualMode",
+    "ja": "カジュアルモード",
+    "zh": "休闲模式"
+  },
+  "type": "EA",
+  "author": "circleseverywhere",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Even if the player unit dies while the global flag 0xA0 is set to ON, it will be automatically restored in the next chapter.",
+    "ja": "グローバルフラグ0xA0をONにした状態で、プレイヤーユニットが死亡しても、次の章で自動的に復活するようになります。",
+    "zh": "即使播放器人物在全局标志0xA0设置为ON时死亡，它也将在下一章中自动恢复。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x17E9E",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

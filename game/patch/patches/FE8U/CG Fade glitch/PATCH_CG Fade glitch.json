@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Fix CG Fade Glitch",
+    "ja": "Fix CG Fade Glitch",
+    "zh": "Fix CG Fade Glitch"
+  },
+  "type": "BIN",
+  "author": "Port:7743",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0EDE0",
+      "bytes": "0x0A 0x1C"
+    }
+  ]
+}

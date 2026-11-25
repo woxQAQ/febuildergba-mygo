@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Bandit target tile ID: Village",
+    "ja": "盗賊のターゲットになるタイルID: 村",
+    "zh": "Bandit target tile ID: Village"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Village (TileID=0x03).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21.",
+    "ja": "ディフォルトは、村(TileID=0x03)が指定されています。\\r\\n注意:0x21 宝箱より大きい値を指定してはいけません。",
+    "zh": "The default is Village (TileID=0x03).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21."
+  }
+}

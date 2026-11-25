@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Magic Sword Rework(Editor)",
+    "ja": "魔法剣リワーク(Editor)",
+    "zh": "Magic Sword Rework(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Sme https://feuniverse.us/t/smes-asm-and-miscellany/4445",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Define multiple magic swords.\\r\\nIn vanilla, there are only have three weapon items: Runesword, LightBrand, and WindSword, but you can increase them freely.\\r\\nMEMO: alwaysMagic only makes the weapon use magic weapon type and magic damage calculation at melee range.\\r\\n",
+    "ja": "複数の魔法剣を実現します。\\r\\nバニラでは、ルーンソード、光の剣、風の剣の3つ武器アイテムがありませんが、これらを自由に増やせるようにします。\\r\\nMEMO: alwaysMagic only makes the weapon use magic weapon type and magic damage calculation at melee range.",
+    "zh": "Define multiple magic swords.\\r\\nIn vanilla, there are only have three weapon items: Runesword, LightBrand, and WindSword, but you can increase them freely.\\r\\nMEMO: alwaysMagic only makes the weapon use magic weapon type and magic damage calculation at melee range.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2A882",
+      "bytes": "0x02 0x4B 0x9E 0x46 0x70 0x47 0xC0 0x46 0xC0 0x46"
+    }
+  ]
+}

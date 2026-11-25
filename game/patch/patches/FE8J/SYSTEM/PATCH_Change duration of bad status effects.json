@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change duration of bad status effects",
+    "ja": "状態異常バッドステータスの期間を変更",
+    "zh": "Change duration of bad status effects"
+  },
+  "type": "SWITCH",
+  "author": "sme",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is 5 turns.",
+    "ja": "ディフォルトは5ターンです。",
+    "zh": "默认值为5转。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x017680",
+      "bytes": "0x30 0x30 0x0 0x29 0x4 0xD0 0xF0 0x22 0xA 0x40 0x1 0xD1 0x50 0x22 0x11 0x43 0x1 0x70 0x70 0x47 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "SupplyWeaponItemIcon1",
+    "ja": "SupplyWeaponItemIcon1",
+    "zh": "SupplyWeaponItemIcon1"
+  },
+  "type": "IMAGE",
+  "hint": {
+    "en": "輸送隊アイコン",
+    "ja": "輸送隊アイコン",
+    "zh": "輸送隊アイコン"
+  }
+}

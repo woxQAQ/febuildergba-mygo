@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetUnitDistance",
+    "ja": "ユニット同士の距離を求める(イベント命令)",
+    "zh": "Add Event: GetUnitDistance"
+  },
+  "type": "BIN",
+  "author": "Snakey1 https://feuniverse.us/t/asm-request-suggestion-get-unit-distance/8640",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Calculate the distance between units and return to SlotC.",
+    "ja": "ユニット同士の距離を求めてSlotCに返します。",
+    "zh": "计算单位之间的距离并返回到SlotC。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetUnitDistance.dmp",
+      "bytes": "0x70 0xB5 0x11 0x4E"
+    }
+  ]
+}

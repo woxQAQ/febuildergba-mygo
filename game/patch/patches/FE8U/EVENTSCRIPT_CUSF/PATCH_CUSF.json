@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Change the unit's allegiance to the 4th Army",
+    "ja": "ユニットの所属を第4軍に変更する",
+    "zh": "AddEvent: Change the unit's allegiance to the 4th Army"
+  },
+  "type": "BIN",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1105412564101382194",
+  "tags": "#EVENT",
+  "info": {
+    "en": "The \"Fourth Allegiance\" Patch is required for this patch to work.\\r\\nThis is like CUSA, CUSE, and CUSN, so change the unit's affiliation to the 4th Army.\\r\\nPlease review the contents of the following URL before using this patch.\\r\\nhttps://discord.com/channels/144670830150811649/470029781795078175/1105552878866812928",
+    "ja": "このパッチの動作には\"Fourth Allegiance\"パッチが必要です。\\r\\nこれは、CUSA、CUSE、CUSNのようなものなので、ユニットの所属を第4軍に変更します。\\r\\nこのパッチを利用する前に以下のURLの内容を確認してください。\\r\\nhttps://discord.com/channels/144670830150811649/470029781795078175/1105552878866812928",
+    "zh": "The \"Fourth Allegiance\" Patch is required for this patch to work.\\r\\nThis is like CUSA, CUSE, and CUSN, so change the unit's affiliation to the 4th Army.\\r\\nPlease review the contents of the following URL before using this patch.\\r\\nhttps://discord.com/channels/144670830150811649/470029781795078175/1105552878866812928"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 CUSF.dmp",
+      "bytes": "0x10 0xB5 0x0A 0x4C"
+    }
+  ]
+}

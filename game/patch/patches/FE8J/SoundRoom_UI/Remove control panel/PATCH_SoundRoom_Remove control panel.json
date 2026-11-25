@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "SoundRoom: Turn off the sound room control panel.",
+    "ja": "サウンドルーム コントロールパネルを消す",
+    "zh": "关闭声音室控制面板。"
+  },
+  "type": "EA",
+  "info": {
+    "en": "Turns off the button help box on the left side of the sound room.",
+    "ja": "サウンドルームの左側にある、ボタン操作のヘルプボックスを消します。",
+    "zh": "关闭声音室左侧的按钮帮助框。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB4F64",
+      "bytes": "0x62 0xD0"
+    }
+  ]
+}

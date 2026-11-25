@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Call the support relation screen with the L button from the status screen",
+    "ja": "状況画面からLボタンで支援関係画面を呼び出す",
+    "zh": "从状态屏幕使用L按钮调用支持关系屏幕"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "On the status screen of the menu, press the L button to display the support relation screen of the prep screen.",
+    "ja": "メニューの状況画面で、Lボタンを押すと、進撃準備画面の支援関係画面を表示できるようにします。",
+    "zh": "在菜单的状态屏幕上，按L按钮显示攻击推进屏幕的支持关系屏幕。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 JumpToStatusToSupportRelation.dmp",
+      "bytes": "0x13 0x49 0x09 0x68"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Effective range of Magic Seal",
+    "ja": "魔封じの者の有効範囲",
+    "zh": "邪恶之人的有效范围"
+  },
+  "type": "ADDR",
+  "author": "beikehanmu https://feuniverse.us/t/fe-builder-gba/2845/1745",
+  "tags": "#ENGINE"
+}

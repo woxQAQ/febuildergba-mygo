@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Setting Hide chapter title calls(Installer)",
+    "ja": "章タイトルコールを非表示にする(Install)",
+    "zh": "隐藏章节标题调用(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1553C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

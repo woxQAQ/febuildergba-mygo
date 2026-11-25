@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Dance animation off",
+    "ja": "踊りのアニメオフ（反撃時はＯＮ）",
+    "zh": "关闭舞蹈动画（当反击开启时为ON）"
+  },
+  "type": "SWITCH",
+  "author": "aera",
+  "tags": "#ENGINE"
+}

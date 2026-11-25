@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Minimum Poison Damage",
+    "ja": "最低毒ダメージ",
+    "zh": "最低毒伤害"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the minimum amount of damage dealt per turn by the poison status condition.\\r\\nSetting high numbers can make poison especially dangerous during the early game.",
+    "ja": "毒で受けるダメージを変更します。\\r\\nFEはHPが少ないゲームなので、ダメージ数を増やすと、序盤では毒が脅威になります。",
+    "zh": "我会改变毒药受到的伤害。\\r\\nFE是一款HP几乎没有的游戏，因此增加伤害次数会在开始时对毒药构成威胁。"
+  }
+}

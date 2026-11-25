@@ -102,3 +102,11 @@ with-env { MYGO_LOCALE: "en" } { just run }
 ## 打包
 
 使用 `just build`；平台、应用名称和产物位置查 `mygo.json`，附加参数查 MyGo CLI 帮助。平台与分发状态维护在[覆盖矩阵](coverage.md#待展开的旧版功能组)。
+
+## 补丁树
+
+自带补丁树位于 `game/patch/patches/`，由固定旧版基线的 patch2 目录转换而来。基线变更后重新生成并一起提交：
+
+```nu
+go run ./cmd/patchconvert FEBuilderGBA/FEBuilderGBA/bin/Debug/config/patch2 game/patch/patches
+```

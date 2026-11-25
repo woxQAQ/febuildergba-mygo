@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Fix MOVENEXTTO and MOVEONTO so that active unit (0xFFFF) can be specified",
+    "ja": "MOVENEXTTO と MOVEONTO イベントコマンドに、操作中のユニット(0xFFFF)を指定できるように修正する",
+    "zh": "Fix MOVENEXTTO and MOVEONTO so that active unit (0xFFFF) can be specified"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "info": {
+    "en": "Fix the problem that does not work as expected if 0xFFFF is specified for the target unit in the MOVENEXTTO and MOVEONTO event commands.",
+    "ja": "MOVENEXTTO と MOVEONTO イベントコマンドで、ターゲットユニットに、0xFFFF を指定すると、期待通り動作しない問題を修正します。",
+    "zh": "Fix the problem that does not work as expected if 0xFFFF is specified for the target unit in the MOVENEXTTO and MOVEONTO event commands."
+  }
+}

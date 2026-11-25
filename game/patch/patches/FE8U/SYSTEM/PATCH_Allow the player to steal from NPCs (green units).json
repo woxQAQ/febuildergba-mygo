@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Allow the player to steal from NPCs (green units)",
+    "ja": "プレイヤーがNPC(緑)からアイテムを盗めるようにする",
+    "zh": "Allow the player to steal from NPCs (green units)"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke, updated by Contro https://feuniverse.us/t/fe8-shuusukes-simple-sorcery/11318/6",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Normally blue units can only steal from enemies, but this patch also allows them to steal from NPCs if the other requirements for stealing are met.\\r\\nNPCs won't be able to steal from the player even if this is done.\\r\\n",
+    "ja": "通常、プレイヤーは敵からしかアイテムを盗むことができませんが、このパッチは、NPCからもアイテムを盗めるようにします。",
+    "zh": "Normally blue units can only steal from enemies, but this patch also allows them to steal from NPCs if the other requirements for stealing are met.\\r\\nNPCs won't be able to steal from the player even if this is done.\\r\\n"
+  }
+}

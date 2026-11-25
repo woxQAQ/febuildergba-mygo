@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Capture enemy_aera When 9\u003e=Enemy HP",
+    "ja": "Capture enemy_aera When 9\u003e=Enemy HP",
+    "zh": "敌俘获 [9 \u003e= 敌HP] 之时、敌捕获"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 hokaku3.dmp",
+      "bytes": "0x70 0xB5 0x04 0x1C"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x22CD0",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

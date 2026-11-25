@@ -1,0 +1,17 @@
+{
+  "type": "EA",
+  "author": "Leonarth https://feuniverse.us/t/fe8-and-maybe-fe7-leonarths-asm-thingies/2693/4 Transport:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When you move through the fog and encounter enemies, instead of letting you wait, modify the game so you can use attacks and items.",
+    "ja": "霧の中を移動して敵に遭遇した時に、待機させるのではなく、攻撃やアイテムを使用できるように修正します。",
+    "zh": "当你在雾中移动并遇到敌人时，你可以修改它们，以便你可以使用攻击和物品而不是等待。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1D14E",
+      "bytes": "0xC0 0x46"
+    }
+  ]
+}

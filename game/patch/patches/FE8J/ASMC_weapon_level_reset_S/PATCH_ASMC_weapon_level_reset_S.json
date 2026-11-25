@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Reset Weapon level S",
+    "ja": "武器レベルSをリセットするイベント(イベント命令)",
+    "zh": "Add Event: Reset Weapon level S"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This patch allows you to create an event that resets weapon level S, which can only be obtained once, to weapon level A.\\r\\nAfter checking to see if the weapon level can be reset, issue an instruction to perform the reset.\\r\\nIf there are units that must be equipped with certain weapons, such as the hero, exclude them with the CHECK_ACTIVEID instruction.",
+    "ja": "一つしか取れない武器レベルSを武器レベルAにリセットするイベントを作れるようにします。\\r\\n武器レベルをリセットできるかを調べた後に、リセットを実行する命令を発行してください。\\r\\n主人公などの特定の武器を装備しなければいけないユニットがいる場合は、CHECK_ACTIVEID命令で除外するようにしください。",
+    "zh": "此补丁允许您创建一个事件，将只能获得一次的武器等级 S 重置为武器等级 A。\\r\\nAfter checking to see if the weapon level can be reset, issue an instruction to perform the reset.\\r\\nIf there are units that must be equipped with certain weapons, such as the hero, exclude them with the CHECK_ACTIVEID instruction."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_weapon_level_has_S.dmp",
+      "bytes": "0x70 0xB5"
+    }
+  ]
+}

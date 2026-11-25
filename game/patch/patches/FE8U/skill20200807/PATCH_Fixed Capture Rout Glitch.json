@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Fixed Glitch: Capture Rout Glitch(SkillSystems)",
+    "ja": "Fixed Glitch: Capture Rout Glitch(SkillSystems)",
+    "zh": "Fixed Glitch: Capture Rout Glitch(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "the capture skill has a bug in it when dropping an enemy, the dead flag is not set, so the condition of Rout is not met.\\r\\nThis patch is a hotfix that adds the dead flag.\\r\\nThe implementation of this chapter is completely wrong and needs to be overhauled, but we'll fix it to work anyway.",
+    "ja": "the capture skill has a bug in it when dropping an enemy, the dead flag is not set, so the condition of Rout is not met.\\r\\nThis patch is a hotfix that adds the dead flag.\\r\\nThe implementation of this chapter is completely wrong and needs to be overhauled, but we'll fix it to work anyway.",
+    "zh": "the capture skill has a bug in it when dropping an enemy, the dead flag is not set, so the condition of Rout is not met.\\r\\nThis patch is a hotfix that adds the dead flag.\\r\\nThe implementation of this chapter is completely wrong and needs to be overhauled, but we'll fix it to work anyway."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

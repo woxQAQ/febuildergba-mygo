@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change SilverCardList on Bargain Skill (SkillSystems)",
+    "ja": "Change SilverCardList on Bargain Skill (SkillSystems)",
+    "zh": "Change SilverCardList on Bargain Skill (SkillSystems)"
+  },
+  "type": "STRUCT",
+  "author": "SkillSystems Authors",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If have, specify item that will be discounted.",
+    "ja": "If have, specify item that will be discounted.",
+    "zh": "If have, specify item that will be discounted."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 Bargain.dmp",
+      "bytes": "0xC0 0xB4 0x0F 0x48"
+    }
+  ]
+}

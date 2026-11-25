@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get the number of Count number of units in a specific range 20200421",
+    "ja": "AddEvent: Get the number of Count number of units in a specific range 20200421",
+    "zh": "Get the number of Count number of units in a specific range 20200421(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Count the number of units that match the conditions.",
+    "ja": "条件にマッチするユニットの数を数えます。",
+    "zh": "Count the number of units that match the conditions."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 COUNT_RANGE.dmp",
+      "bytes": "0x70 0xB5 0x00 0x26"
+    }
+  ]
+}

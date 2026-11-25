@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Delay Deletion of Enemy Turn",
+    "ja": "敵ターンのディレイ削除",
+    "zh": "系统_敌人回合的延迟删除"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

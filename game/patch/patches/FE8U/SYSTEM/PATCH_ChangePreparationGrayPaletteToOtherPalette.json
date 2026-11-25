@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Move the gray palette for preparation from the menu palette",
+    "ja": "進撃準備のグレーパレットをメニューパレットからどける",
+    "zh": "Move the gray palette for preparation from the menu palette"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Move the gray palette used for the explanation of the advance preparation screen and the dialog display.\\r\\nThis makes it easier to change the menu palette.\\r\\nThe default is to use the 4th color (gray) of the menu palette.",
+    "ja": "進撃準備画面の説明やダイアログ表示に利用されているグレーパレットを、移動させます。\\r\\nこれにより、メニューパレットを変更しやすくなります。\\r\\nディフォルトは、メニューパレットの第4色(グレー)が利用されます。",
+    "zh": "Move the gray palette used for the explanation of the advance preparation screen and the dialog display.\\r\\nThis makes it easier to change the menu palette.\\r\\nThe default is to use the 4th color (gray) of the menu palette."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Hides the screen UI when pressing the L button in the sound room",
+    "ja": "サウンドルームでLボタンを押すと画面UIを非表示にする",
+    "zh": "Hides the screen UI when pressing the L button in the sound room"
+  },
+  "type": "EA",
+  "author": "7743 , Original idea: Huichelaar https://github.com/Huichelaar/FE8U_SoundRoomBG",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Pressing the L key in the sound room hides the screen UI and puts you in viewing mode where you can only see the background.\\r\\nIf you want to restore it, press any key to restore it.\\r\\nThis patch is for people who are using the patch to show the background in the sound room(SoundRoomBG).",
+    "ja": "サウンドルームでLキーを押すと画面UIを非表示にして背景だけを見れる鑑賞モードに入れるようにします。\\r\\n元に戻したいときは、いずれかのキーを押せば元に戻ります。\\r\\n\\r\\nこのパッチは、サウンドルームで背景を表示するパッチを利用している人向けのパッチです。",
+    "zh": "Pressing the L key in the sound room hides the screen UI and puts you in viewing mode where you can only see the background.\\r\\nIf you want to restore it, press any key to restore it.\\r\\nThis patch is for people who are using the patch to show the background in the sound room(SoundRoomBG)."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xB44C4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

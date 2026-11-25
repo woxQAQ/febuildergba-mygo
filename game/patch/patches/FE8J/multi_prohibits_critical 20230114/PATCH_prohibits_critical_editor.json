@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Define multiple classes that prohibit critical 20230114(Editor)",
+    "ja": "必殺を禁止するクラスを複数定義する 20230114(Editor)",
+    "zh": "Define multiple classes that prohibit critical 20230114(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "info": {
+    "en": "Disables critical for the specified class or unit.",
+    "ja": "指定したクラスまたはユニットへの必殺を無効にします。",
+    "zh": "Disables critical for the specified class or unit."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2AC1C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

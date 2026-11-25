@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Class ID that determines that the AI can use Rogue lockpick skill",
+    "ja": "AIがローグのlockpickを使えると判定するクラスID",
+    "zh": "确定AI可以使用Rogue的密码锁的类ID。"
+  },
+  "type": "ADDR",
+  "author": "Kirito",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Thieves AI assigned to these classes can open treasure chests, etc. without a key.",
+    "ja": "これらのクラスを割り当てられた盗賊AIは、鍵がなくても宝箱などを開けることができます。",
+    "zh": "分配给这些班级的盗贼AI无需钥匙即可打开宝箱等。"
+  }
+}

@@ -69,8 +69,6 @@ type Actions struct {
 	ImportTextFile            func(*text.File, func(*text.Import, string, error))
 	ExportTextFile            func(*text.File, []uint16)
 	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, error))
-	ChoosePatchDirectory      func()
-	PatchDirectory            func() string
 	MenuStateChanged          func()
 }
 
@@ -214,15 +212,9 @@ func New() *Workspace {
 	w.arenas = arenas.New(w.Editor, w.records.Open)
 	w.patches = patches.New(
 		w.Editor,
-		func() string { return w.Actions.PatchDirectory() },
 		func(done func(patch.Catalog, []patch.Evaluation, error)) {
 			if w.Actions.LoadPatches != nil {
 				w.Actions.LoadPatches(done)
-			}
-		},
-		func() {
-			if w.Actions.ChoosePatchDirectory != nil {
-				w.Actions.ChoosePatchDirectory()
 			}
 		},
 	)

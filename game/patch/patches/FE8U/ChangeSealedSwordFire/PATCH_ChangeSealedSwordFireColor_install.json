@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Dynamically Change the Sealed Sword's Fire palette.(Installer)",
+    "ja": "封印の剣の炎のパレットを動的に変更する(Installer)",
+    "zh": "Dynamically Change the Sealed Sword's Fire palette.(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The Sealed Sword's Fire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x12 Change the color of the \"Seal Sword\" flame effect.\\r\\nIf you want to use it, the sound of \"Seal Sword\" is not set, so please set the sound using the \"Sound the sword of the seal\" patch.",
+    "ja": "使用する武器や、使用者によって、封印の剣の炎のパレットを動的に変更します。\\r\\nEffectID:0x12 \"封印の剣\"の炎のエフェクトの色を変更します。\\r\\n利用する場合は、\"封印の剣\"は、音が設定されていないので、\"封印の剣の音を出す\"パッチを利用して音を設定してください。",
+    "zh": "The Sealed Sword's Fire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x12 Change the color of the \"Seal Sword\" flame effect.\\r\\nIf you want to use it, the sound of \"Seal Sword\" is not set, so please set the sound using the \"Sound the sword of the seal\" patch."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5CFFC",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

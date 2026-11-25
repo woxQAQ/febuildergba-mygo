@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Changing the Universal Doubling Threshold(attack speend)",
+    "ja": "要追撃攻速差",
+    "zh": "追击攻速差"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE"
+}

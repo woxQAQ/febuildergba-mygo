@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Change the standby BGM",
+    "ja": "Add Event: Change the standby BGM",
+    "zh": "Add Event: Change the standby BGM"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Change the SongID of the waiting BGM when the music is temporarily switched for an event such as a battle.\\r\\nUse this function when you want to switch the map BGM for events such as BattleQuote.",
+    "ja": "戦闘などのイベントで一時的に音楽を切り替えているときに、待機させているBGMのSongIDを変更します。\\r\\nBattleQuoteのイベントなどでマップBGMを切り替えたい場合に利用します。",
+    "zh": "Change the SongID of the waiting BGM when the music is temporarily switched for an event such as a battle.\\r\\nUse this function when you want to switch the map BGM for events such as BattleQuote."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ChangeStandbyBGM.dmp",
+      "bytes": "0x00 0xB5 0x80 0x6B"
+    }
+  ]
+}

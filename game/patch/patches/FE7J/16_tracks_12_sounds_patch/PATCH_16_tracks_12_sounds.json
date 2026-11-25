@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "16_tracks_12_sounds",
+    "ja": "16_tracks_12_sounds",
+    "zh": "16_tracks_12_sounds"
+  },
+  "type": "BIN",
+  "author": "16 Tracks/12 Sounds Fix (credit Agro/Brendor) https://feuniverse.us/t/fe7-fe8-16-tracks-12-sounds-patch/895 FE7J Transport:aera",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM #ESSENTIALFIXES",
+  "info": {
+    "en": "Correct the program so that 16 tracks and 12 notes can be played simultaneously.\\r\\nIt is an essential patch when using midi with tracks of 8 tracks or more.\\r\\n",
+    "ja": "16トラック、12音まで同時再生できるようにプログラムを修正します。\\r\\n8トラック以上のトラックを持つmidiを利用するときには必須となるパッチです。\\r\\n",
+    "zh": "改正节目，以便可以同时播放16个音轨和12个音符。\\r\\n当使用midi和8首曲目或更多曲目时，这是一个重要的补丁。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x6EA860",
+      "bytes": "0xC 0x0 0x0 0x0 0x40 0x5C 0x0 0x3"
+    }
+  ]
+}

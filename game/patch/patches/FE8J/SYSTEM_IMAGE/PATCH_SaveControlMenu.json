@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "SaveControlMenu Image",
+    "ja": "セーブ画面のメニュー Image",
+    "zh": "保存屏幕菜单 Image"
+  },
+  "type": "IMAGE",
+  "author": "Kirb",
+  "tags": "#IMAGE"
+}

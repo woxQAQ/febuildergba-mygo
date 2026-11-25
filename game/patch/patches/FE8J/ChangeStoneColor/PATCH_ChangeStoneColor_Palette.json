@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Dynamically Change the Stone's Fog palette.(PaletteList)",
+    "ja": "ストーンの霧のパレットを動的に変更する(PaletteList)",
+    "zh": "Dynamically Change the Stone's Fog Fire palette.(PaletteList)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The Stone's Fog palette is dynamically changed depending on the weapon used and the user.",
+    "ja": "使用する武器や、使用者によって、ストーンの霧のパレットを動的に変更します。\\r\\nEffectID:0x12 \"封印の剣\"の炎のエフェクトの色を変更します。",
+    "zh": "The Stone's Fog palette is dynamically changed depending on the weapon used and the user."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x69934",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

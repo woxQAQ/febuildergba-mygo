@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Make the All unit bad status",
+    "ja": "ユニット全員をステータス異常にする(イベント命令)",
+    "zh": "事件命令使全人物状态异常(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Set the unit to status error (bad status / bad status)\\r\\nOr, recover bad statusity.\\r\\nSet the value as [Turn] \u003c\u003c 8 | [Status].\\r\\nIf you do not set a turn, you have set 3 turns.",
+    "ja": "ユニットをステータス異常(バッドステータス/bad status)にします。\\r\\nまたは、ステータス異常を回復させます。\\r\\n値は、[ターン] \u003c\u003c 8 | [状態] と、設定します。\\r\\nターンを設定しなかった場合、3ターンを設定したことになります。",
+    "zh": "将设备设置为状态错误（错误状态/错误状态）\\r\\n或者，恢复状态异常。\\r\\n将值设置为[转动] \u003c\u003c 8 | [状态]。\\r\\n如果没有设置转弯，则设置3圈。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 change_bad_status_all.dmp",
+      "bytes": "0x70 0xB5 0x84 0x6B"
+    }
+  ]
+}

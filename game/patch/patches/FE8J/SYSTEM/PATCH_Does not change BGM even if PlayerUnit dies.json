@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Does not change BGM even if PlayerUnit dies",
+    "ja": "プレイヤーのユニットが死亡したとしてもBGMを変更しない",
+    "zh": "Does not change BGM even if PlayerUnit dies"
+  },
+  "type": "SWITCH",
+  "author": "Vesly",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "This patch prevents the BGM \"0x3f In Sorrow's Shroud\" from playing when a unit in your army(blue) dies.\\r\\nBy default, when a player unit dies, this BGM will be played.",
+    "ja": "自軍のユニットが死亡したときに、BGMを「0x3f 悲しみの中で」を再生しないようにします。\\r\\nディフォルトでは、プレイヤーユニットが死亡すると、このBGMが再生されます。",
+    "zh": "This patch prevents the BGM \"0x3f In Sorrow's Shroud\" from playing when a unit in your army(blue) dies.\\r\\nBy default, when a player unit dies, this BGM will be played."
+  }
+}

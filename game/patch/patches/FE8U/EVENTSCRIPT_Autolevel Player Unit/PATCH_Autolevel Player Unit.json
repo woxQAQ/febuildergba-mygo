@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Autolevel Player Unit",
+    "ja": "プレイヤーユニットを成長させる(イベント命令)",
+    "zh": "Add Event: Autolevel Player Unit"
+  },
+  "type": "BIN",
+  "author": "Shuusuke and Vesly https://discord.com/channels/144670830150811649/470029781795078175/941944834099408896",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch adds a command to give a playable unit an amount of additional levels, using the same routine that the route split uses for Eirika and Ephraim. This version uses the unit's Character Growths, while Vesly's Autolevel patch uses Class Growths.",
+    "ja": "イベント命令から、プレイヤーユニットを成長させます。\\r\\n既存の「ユニットを成長させる」と比べて、ユニットの成長を利用する違いがあります。\\r\\n基本的に、自動成長は敵用のクラスの成長で行うためです。\\r\\nこのパッチは、プレイヤーユニット用に作られているので、もしターゲットにプレイヤー以外のユニットを指定した場合、無視されます。\\r\\nこのルーチンはバニラでエイリークとエフラムが合流する際のレベルアップルーチンを参考に作られました。\\r\\n\\r\\nこれを利用すると、離脱したユニットが再び仲間になってパーティに再加入する時に、ボーナスとしてレベルを上げることができます。",
+    "zh": "This patch adds a command to give a playable unit an amount of additional levels, using the same routine that the route split uses for Eirika and Ephraim. This version uses the unit's Character Growths, while Vesly's Autolevel patch uses Class Growths."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_AutoLevelPlayerUnit.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

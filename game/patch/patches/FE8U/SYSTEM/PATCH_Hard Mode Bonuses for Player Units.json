@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Hard Mode Bonuses For Playable Units that appear as enemies",
+    "ja": "Hard Mode Bonuses For Playable Units that appear as enemies",
+    "zh": "Hard Mode Bonuses For Playable Units that appear as enemies"
+  },
+  "type": "ADDR",
+  "author": "Celerity910 (data found by Gryz)",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Changed so that player units that appear as enemies (Unit ID \u003c= 0x3b) will also benefit from the hard boost.\\r\\nThis means that units like Joshua can benefit.",
+    "ja": "敵として登場するプレイヤーユニット(Unit ID \u003c= 0x3b)にも、ハードブーストの恩恵を受けられるように変更します。\\r\\nつまり、ヨシュアのようなユニットが恩恵を受けられます。",
+    "zh": "Changed so that player units that appear as enemies (Unit ID \u003c= 0x3b) will also benefit from the hard boost.\\r\\nThis means that units like Joshua can benefit."
+  }
+}

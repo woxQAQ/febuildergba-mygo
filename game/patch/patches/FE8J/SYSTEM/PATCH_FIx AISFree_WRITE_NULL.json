@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed a bug that writes to null in the AIS_Free function.",
+    "ja": "AIS_Free関数でnullに書き込むバグを修正する",
+    "zh": "修复了在 AIS_Free 函数中写入 null 的错误。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "I'm not sure about the conditions, but under certain conditions, the AIS_Free function writes to null, so I'll fix that bug.\\r\\nLDR r1, [PC, #0x1C4] @02029D84 gpAISFirst.\\r\\nldr r0, [r2, #0x38].\\r\\nstr r0, [r1, #0x0].",
+    "ja": "条件はよくわからないが、特定条件下で、AIS_Free関数がnullに書き込むときがあるので、そのバグを修正します。\\r\\nLDR r1, [PC, #0x1C4] @02029D84 gpAISFirst\\r\\nldr r0, [r2, #0x38]\\r\\nstr r0, [r1, #0x0]",
+    "zh": "我不确定条件，但在某些条件下，AIS_Free 函数会写入 null，因此我会修复该错误。\\r\\nLDR r1，[PC，#0x1C4] @02029D84 gpAISFirst。\\r\\nldr r0，[r2，#0x38]。\\r\\nstr r0，[r1，#0x0]。"
+  }
+}

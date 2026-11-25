@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change Battle BGM if Specified Item Weapon2",
+    "ja": "この武器で攻撃をするときBGMを変更する2",
+    "zh": "当用这种武器攻击时改变BGM 2。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change BGM when attacking with a specific weapon.\\r\\nThe default is 0x92 Siegmund.",
+    "ja": "特定の武器で攻撃したときにBGMを変更します。\\r\\nディフォルトは、0x92 ジークムントが設定されています。",
+    "zh": "使用特定武器进行攻击时更改BGM。\\r\\n默认值为0x92 Siegmund。"
+  }
+}

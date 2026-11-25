@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "ExtraMenu Support Room BGM",
+    "ja": "MUSIC_エクストラ_支援",
+    "zh": "音乐_ExtraMenu_支援"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "BGM played on the support menu screen of the extra menu.",
+    "ja": "エクストラメニューの支援会話の画面で再生されるBGM",
+    "zh": "BGM在附加菜单的支持菜单屏幕上播放。"
+  }
+}

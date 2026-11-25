@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Level Select:Palette at Difficult Active",
+    "ja": "難易度選択のパレット 難しいを選択した時の色",
+    "zh": "选择难度 选择困难的调色板颜色"
+  },
+  "type": "IMAGE",
+  "author": "Fatih",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode",
+    "ja": "難易度の選択画像のパレット\\r\\n簡単、通常、難しい",
+    "zh": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Erase the current save slot",
+    "ja": "現在のセーブスロットを消去します(イベント命令)",
+    "zh": "Add Event: Erase the current save slot"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Clears the save slot currently in use.\\r\\nThis command is dangerous and should not be used normally.",
+    "ja": "現在利用しているセーブスロットを消去します。\\r\\nこのコマンドは危険なので通常は利用しないでください。",
+    "zh": "清除当前使用的保存槽。\\r\\n该命令很危险，通常不应使用。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_DeleteCurrentSaveSlot.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

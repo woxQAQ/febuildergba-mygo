@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Compare the names of Tactician",
+    "ja": "軍師の名前を比較する(イベント命令)",
+    "zh": "比较军官的姓名(AddEvent)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Compares the Tactician's name with the specified string.",
+    "ja": "軍師の名前を指定した文字列と比較します。",
+    "zh": "将军官的姓名与指定的字符串进行比较。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 StrcmpTactName.dmp",
+      "bytes": "0x10 0xB5 0x80 0x6B"
+    }
+  ]
+}

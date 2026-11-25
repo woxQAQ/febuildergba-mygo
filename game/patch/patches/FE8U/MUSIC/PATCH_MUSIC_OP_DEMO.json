@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Opening Demo BGM",
+    "ja": "Opening Demo BGM",
+    "zh": "MUSIC_OP_DEMO"
+  },
+  "type": "ADDR",
+  "info": {
+    "en": "Select the song to be played during the Opening Cutscene post-bootup.",
+    "ja": "Select the song to be played during the Opening Cutscene post-bootup.",
+    "zh": "Select the song to be played during the Opening Cutscene post-bootup."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "AI: Prevent Healer Mistarget",
+    "ja": "AIが最大HPのユニットを回復させるのを停止させる",
+    "zh": "阻止他们治疗最大hp人物（治疗者ai修复）"
+  },
+  "type": "SWITCH",
+  "author": "Magrika is Now Canon Transport:7743",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n",
+    "ja": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n",
+    "zh": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n"
+  }
+}

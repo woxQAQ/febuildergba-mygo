@@ -1,0 +1,15 @@
+{
+  "type": "STRUCT",
+  "info": {
+    "en": "Editor: DurabilityItemList\\r\\nSpecifies the item ID whose processing changes depending on the durability of the item.\\r\\nUsually, the ItemID of the Skill Scroll is specified.",
+    "ja": "Editor: DurabilityItemList\\r\\nSpecifies the item ID whose processing changes depending on the durability of the item.\\r\\nUsually, the ItemID of the Skill Scroll is specified.",
+    "zh": "Editor: DurabilityItemList\\r\\nSpecifies the item ID whose processing changes depending on the durability of the item.\\r\\nUsually, the ItemID of the Skill Scroll is specified."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x28E80",
+      "bytes": "0x03 0x4B 0x14 0x22 0x50 0x43 0x40 0x18 0xC0 0x18 0x00 0x68 0x70 0x47 0x00 0x00"
+    }
+  ]
+}

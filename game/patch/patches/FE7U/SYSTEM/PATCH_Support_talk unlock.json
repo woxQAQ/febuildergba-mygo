@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Support conversations unlock.",
+    "ja": "支援会話ルーム全開",
+    "zh": "支持会话室全开。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "From the Extras system menu, when you display a support conversation, modify it to see all the support conversations.",
+    "ja": "エクストラのシステムメニューから、支援会話を表示した時、すべての支援会話を見れるように修正します。",
+    "zh": "在Extras系统菜单中，当您显示支持对话时，请对其进行修改以查看所有支持对话。"
+  }
+}

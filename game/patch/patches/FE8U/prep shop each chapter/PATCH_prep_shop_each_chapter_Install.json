@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Switch the preparation shop for each chapter.(Installer)",
+    "ja": "進撃準備(編成準備)店を章ごとに切り替える(Install)",
+    "zh": "按章（转介）切换制剂准备车间"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Switch the preparation shop(store, department) for each chapter.\\r\\nRather than selling the minimum \"Iron Sword\" to the end, you can sell strong weapons each time Chapter goes forward.\\r\\n",
+    "ja": "進撃準備(編成準備)店を章ごとに切り替えます。\\r\\n最低限の「鉄の剣」を終盤まで売っているのではなく、章が進むごとに強い武器を販売することができます。\\r\\n",
+    "zh": "切换每章的准备准备车间。\\r\\n而不是将最低限度的“铁剑\"卖到最后，你可以在每章开始时销售强力武器。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x99E48",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x99E48",
+      "bytes": "0x00 0x49 0x08 0x47"
+    }
+  ]
+}

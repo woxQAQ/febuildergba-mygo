@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "SealSkill DebuffAmount(SkillSystems)",
+    "ja": "SealSkill DebuffAmount(SkillSystems)",
+    "zh": "SealSkill DebuffAmount(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "For Seal Attack,Seal Skill,Seal Speed,Seal Luck,Seal Defence,Seal Resistance.",
+    "ja": "For Seal Attack,Seal Skill,Seal Speed,Seal Luck,Seal Defence,Seal Resistance.",
+    "zh": "For Seal Attack,Seal Skill,Seal Speed,Seal Luck,Seal Defence,Seal Resistance."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

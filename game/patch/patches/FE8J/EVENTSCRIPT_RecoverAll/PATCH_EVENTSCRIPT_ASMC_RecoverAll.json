@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: ASMC_RecoverAll",
+    "ja": "全員回復(イベント命令)",
+    "zh": "Add Event: ASMC_RecoverAll"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Fully recover all units of a specific affiliation such as Player(Blue), Enemy(Red), NPC(Green)",
+    "ja": "自軍や敵軍、NPCなどの特定の所属の全ユニット達を全回復",
+    "zh": "Fully recover all units of a specific affiliation such as Player(Blue), Enemy(Red), NPC(Green)"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_RecoverAll.dmp",
+      "bytes": "0x70 0xB5"
+    }
+  ]
+}

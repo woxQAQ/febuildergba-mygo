@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponRankEX (Text Editor)",
+    "ja": "WeaponRankEX (Text Editor)",
+    "zh": "WeaponRankEX (Text Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Beansy",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change Which Text Name show for each weapon rank.",
+    "ja": "Change Which Text Name show for each weapon rank.",
+    "zh": "Change Which Text Name show for each weapon rank."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16d5c",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

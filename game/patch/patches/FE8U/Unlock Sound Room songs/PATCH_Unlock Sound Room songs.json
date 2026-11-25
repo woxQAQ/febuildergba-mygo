@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Sound Room 100% Unlocked",
+    "ja": "Sound Room 100% Unlocked",
+    "zh": "Unlock Sound Room songs"
+  },
+  "type": "ADDR",
+  "author": "Transplant:7743",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "The sound room will be fully opened.",
+    "ja": "サウンドルームを全開放します。",
+    "zh": "音室将完全开放。"
+  }
+}

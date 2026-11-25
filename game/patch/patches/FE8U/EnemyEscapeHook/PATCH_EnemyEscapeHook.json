@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Sets flag when enemy escaped, for hook in event.",
+    "ja": "敵が離脱した時にフラグを立てて、イベントでフック出来るようにする。",
+    "zh": "Sets flag when enemy escaped, for hook in event."
+  },
+  "type": "BIN",
+  "author": "7743",
+  "info": {
+    "en": "Allows Escape points to be flagged.\\r\\nSet a flag when an enemy escapes using their exit point.\\r\\nMonitoring that flag in the event script allows the event to be fired when an enemy escape.",
+    "ja": "離脱ポイントにフラグを設定できるようにします。\\r\\n敵がその離脱ポイントを利用して逃げた時に、フラグを設定します。\\r\\nイベントスクリプトでそのフラグを監視することで、敵が逃げたときにイベントを発火させられるようにします。",
+    "zh": "Allows Escape points to be flagged.\\r\\nSet a flag when an enemy escapes using their exit point.\\r\\nMonitoring that flag in the event script allows the event to be fired when an enemy escape."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x03E828",
+      "bytes": "0x00 0x4A 0x97 0x46"
+    }
+  ]
+}

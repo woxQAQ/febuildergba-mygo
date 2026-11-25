@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Unit Select SFX Frequency",
+    "ja": "ユニットを選択した時に音声を再生する(毎ターン再生する)",
+    "zh": "选择人物时播放声音（每回合播放一次）"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select whether unit select audio plays every turn or every chapter.\\r\\n\"Unit Select SFX Installer\" must be installed to use.\\r\\n",
+    "ja": "音声を毎ターン再生するかを選択します。",
+    "zh": "选择是否每次播放音频。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x186B0",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

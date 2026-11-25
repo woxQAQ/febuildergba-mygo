@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: ASMC_SetUnitStatusCommander",
+    "ja": "ASMC_SetUnitStatusCommander(イベント命令)",
+    "zh": "Add Event: ASMC_SetUnitStatusCommander"
+  },
+  "type": "BIN",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1093980111038070866",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Similar to \"Set All Unit Status\", but it lets you specify the commander (support 7) as a condition.",
+    "ja": "「全ユニットステータス設定」と似ていますが、条件として指揮官（支援7）を指定することができます。",
+    "zh": "Similar to \"Set All Unit Status\", but it lets you specify the commander (support 7) as a condition."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_SetUnitStatusCommander.dmp",
+      "bytes": "0x70 0xB5 0x63 0x4C"
+    }
+  ]
+}

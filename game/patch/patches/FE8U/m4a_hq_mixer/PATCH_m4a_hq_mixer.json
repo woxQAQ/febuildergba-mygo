@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "m4a hq mixer",
+    "ja": "m4a hq mixer",
+    "zh": "m4a hq mixer"
+  },
+  "type": "EA",
+  "author": "ipatix https://github.com/ipatix/gba-hq-mixer , FE8U porting 7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Probably the successor to the Improved Sound Mixer.\\r\\nCompressed sound sources(DPCM) are supported from this version.",
+    "ja": "おそらくImproved Sound Mixerの後継となるバージョンです。\\r\\nこのバージョンから圧縮音源(DPCM)をサポートしています。",
+    "zh": "Probably the successor to the Improved Sound Mixer.\\r\\nCompressed sound sources(DPCM) are supported from this version."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xd01d4",
+      "bytes": "0x96 0x02"
+    }
+  ]
+}

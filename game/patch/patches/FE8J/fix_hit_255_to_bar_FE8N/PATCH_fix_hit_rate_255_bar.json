@@ -1,0 +1,26 @@
+{
+  "name": {
+    "en": "Fixed an issue where the accuracy of 255 is bar(FE8N)",
+    "ja": "命中率255がbarになってしまう問題を修正する(FE8N)",
+    "zh": "Fixed an issue where the accuracy of 255 is bar(FE8N)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "info": {
+    "en": "In vanilla, when the hit rate is 255, it becomes bar.\\r\\nThis patch resolves that issue.If the unit has attack power, it will correctly show a hit rate of 255.On the contrary, if you enter with attack power, it will be corrected to display as --.\\r\\nThis patch is for FE8N only.",
+    "ja": "バニラでは、命中率が255になると、barになってしまいます。\\r\\nこのパッチはその問題を解決します。ユニットが攻撃力を持っている場合は、命中率255を正しく表示します。逆に、攻撃力を持って入れば、--と表示するように修正します。\\r\\nこのパッチはFE8N専用のパッチです。",
+    "zh": "在香草中，当命中率是255时，它变成小节。\\r\\n此修补程序解决了该问题。如果单位有攻击力，它将正确显示255的命中率。相反，如果您具有攻击力，则将其更正为显示为-。\\r\\n该补丁仅适用于FE8N。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x089800",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x89800",
+      "bytes": "0x20 0x1C 0x02 0x21"
+    }
+  ]
+}

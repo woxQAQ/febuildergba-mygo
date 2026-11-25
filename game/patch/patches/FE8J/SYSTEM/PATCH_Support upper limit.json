@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Support upper limit",
+    "ja": "支援会話回数の上限",
+    "zh": "支援对话上限"
+  },
+  "type": "ADDR",
+  "author": "Brendor https://feuniverse.us/t/changing-fe7-support-limits/519   transport:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the number of support conversations to be -1.Up to 9 (Supports 10 support conversations)",
+    "ja": "支援会話を行える数-1 を設定する。最大9(10回の支援会話をサポート)",
+    "zh": "将支援对话的数量设置为-1。最多9个（支持10个支援对话）"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

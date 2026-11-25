@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Hard selectable from the beginning",
+    "ja": "最初からハード選択可",
+    "zh": "从一开始就难以选择"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

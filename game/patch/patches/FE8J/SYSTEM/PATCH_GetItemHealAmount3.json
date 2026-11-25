@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Set HP Recovered By Recover Staff",
+    "ja": "リカバーの杖の回復量",
+    "zh": "痊愈之杖的恢复量"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x016D66",
+      "bytes": "0x00 0x24"
+    }
+  ]
+}

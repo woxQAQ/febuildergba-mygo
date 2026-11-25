@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Unit Select SFX Installer",
+    "ja": "ユニットを選択した時に音声を再生する(Install)",
+    "zh": "选择人物时播放音频(Install)"
+  },
+  "type": "EA",
+  "author": "Orignal:Leonarth Remodeling:7743 https://feuniverse.us/t/fe8-and-maybe-fe7-leonarths-asm-thingies/2693",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Sets the sound played upon unit select.\\r\\nMust be installed to use \"Unit Select SFX Editor\" and \"Unit Select SFX Frequency.\"\\r\\nBased on Leonarth's asm, with added conditional options.\\r\\n",
+    "ja": "ユニットを選択した時に、音声を再生します。\\r\\nLeonarthのasmをベースに、条件を細かく設定できるようにしました。",
+    "zh": "当你选择一个人物时，播放声音。\\r\\n基于Leonarth的模式，我可以精确地设定条件。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x18140",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

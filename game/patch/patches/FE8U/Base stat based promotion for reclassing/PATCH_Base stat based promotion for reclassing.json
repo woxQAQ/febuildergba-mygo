@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Base stat based promotion for reclassing",
+    "ja": "Base stat based promotion for reclassing",
+    "zh": "Base stat based promotion for reclassing"
+  },
+  "type": "EA",
+  "author": "Crazycolorz5 https://feuniverse.us/t/fe8-base-stat-based-promotion-for-reclassing-request-solved/777/15",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2BD50",
+      "bytes": "0xF0 0xB5 0x04 0x1C 0x08 0x1C 0xED 0xF7 0x75 0xFB 0x06 0x1C 0x65 0x68 0x0B 0x23"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

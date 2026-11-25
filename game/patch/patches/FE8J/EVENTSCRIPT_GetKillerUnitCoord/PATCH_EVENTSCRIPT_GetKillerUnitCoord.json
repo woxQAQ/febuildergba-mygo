@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetDeathUnitCoord",
+    "ja": "相手を倒したユニットの座標を取得(イベント命令)",
+    "zh": "Add Event: GetDeathUnitCoord"
+  },
+  "type": "BIN",
+  "author": "7743 ,base: Leonarth",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Obtains the unit Coord that defeated the opponent in the last battle and returns it to SlotC.\\r\\nFor example, if Seth defeats O'Neill, Seth's coordinates are returned. format is XXXXYYYY.",
+    "ja": "直前の戦闘で、自分を倒したユニットの座標を取得しSlotCに返します。\\r\\nたとえば、セスがオニールを倒した場合、セスの座標を取得します。XXXXYYYY形式です。",
+    "zh": "Obtains the unit Coord that defeated the opponent in the last battle and returns it to SlotC.\\r\\nFor example, if Seth defeats O'Neill, Seth's coordinates are returned. format is XXXXYYYY."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetKillerUnitCoord.dmp",
+      "bytes": "0x0F 0x49 0x10 0x49"
+    }
+  ]
+}

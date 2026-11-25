@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Display icons on enemies who drop items",
+    "ja": "アイテムドロップをする敵にアイコンを表示する",
+    "zh": "显示放下物品的敌人的图标"
+  },
+  "type": "EA",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "On the map, for an enemy who drops an item, a mark for dropping the item is displayed.",
+    "ja": "マップ上で、アイテムドロップする敵には、アイテムを落とすマークを表示します。",
+    "zh": "在地图上，对于放下物品的敌人，显示用于放下物品的标记。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x278d8",
+      "bytes": "0x00 0x48 0x87 0x46"
+    }
+  ]
+}

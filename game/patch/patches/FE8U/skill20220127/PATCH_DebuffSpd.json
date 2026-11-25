@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Rally Spectrum Speed bonus 20220226(SkillSystems)",
+    "ja": "Rally Spectrum Speed bonus 20220226(SkillSystems)",
+    "zh": "Rally Spectrum Speed bonus 20220226(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Default value is 2.",
+    "ja": "Default value is 2.",
+    "zh": "Default value is 2."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

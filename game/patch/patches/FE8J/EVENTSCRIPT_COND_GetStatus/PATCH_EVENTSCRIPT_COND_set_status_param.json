@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Set Unit Status",
+    "ja": "ユニットの様々なパラメータを設定する(イベント命令)",
+    "zh": "设置本机的各种参数(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Add Event:Set various parameters of the unit.",
+    "ja": "ユニットの様々なパラメータを設定します。",
+    "zh": "设置本机的各种参数"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 set_status_param.dmp",
+      "bytes": "0x30 0xB5 0x84 0x6B"
+    }
+  ]
+}

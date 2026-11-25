@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Weapon S Value of Bonus Item 1",
+    "ja": "武器レベルS ボーナス 項目1",
+    "zh": "武器S奖金道具1"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A correction bonus is added to this value at weapon level S.",
+    "ja": "武器レベルSの時に、この値に補正ボーナスが加わります",
+    "zh": "在武器等级S处将该校正加值添加到该值。"
+  }
+}

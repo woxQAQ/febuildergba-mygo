@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Ignore dead characters for cutscenes (installer)",
+    "ja": "Ignore dead characters for cutscenes (editor)",
+    "zh": "Ignore dead characters for cutscenes (editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specify which units should bypass the dead check and be loaded during cutscenes.  For gameplay purposes, the character will remain dead unless revived.",
+    "ja": "Specify which units should bypass the dead check and be loaded during cutscenes.  For gameplay purposes, the character will remain dead unless revived.",
+    "zh": "Specify which units should bypass the dead check and be loaded during cutscenes.  For gameplay purposes, the character will remain dead unless revived."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xA6AA",
+      "bytes": "0x01 0x48 0x87 0x46"
+    }
+  ]
+}

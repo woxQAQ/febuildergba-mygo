@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Somewhat faster",
+    "ja": "やや高速化",
+    "zh": "快一点"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

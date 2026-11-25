@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Text that Marinas speaks in preparation by Promotion.",
+    "ja": "マリナスが馬車を手に入れた時に進撃準備でしゃべるセリフ",
+    "zh": "Text that Marinas speaks in preparation by Promotion."
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

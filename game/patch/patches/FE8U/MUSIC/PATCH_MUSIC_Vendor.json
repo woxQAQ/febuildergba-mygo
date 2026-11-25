@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Shop BGM",
+    "ja": "MUSIC_道具屋",
+    "zh": "音乐_道具屋"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when visiting Shops.",
+    "ja": "Select the song to be played when visiting Shops.",
+    "zh": "Select the song to be played when visiting Shops."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Change from death to HP1 with Lethality",
+    "ja": "瞬殺を即死からHP1に変更",
+    "zh": "Change from death to HP1 with Lethality"
+  },
+  "type": "BIN",
+  "author": "FE girls",
+  "info": {
+    "en": "Weak Lethality from instant death to HP1.",
+    "ja": "瞬殺を即死からHP1に弱体化します",
+    "zh": "Weak Lethality from instant death to HP1."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x02B438",
+      "bytes": "0x00 0x48 0x87 0x46"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Remove leadership star total from the MENU-\u003eStatus screen(SkillSystems)",
+    "ja": "Remove leadership star total from the MENU-\u003eStatus screen(SkillSystems)",
+    "zh": "Remove leadership star total from the MENU-\u003eStatus screen(SkillSystems)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, the total number of leadership stars is displayed where the number of enemies and the number of player units are displayed.\\r\\nCancel this function and return to the original behavior.\\r\\nNote: The status of this patch is MENU-\u003e Status, not unit status.",
+    "ja": "バニラでは敵数やプレイヤーユニット数が表示されているところに、リーダーシップスターの合計値が表示されています。\\r\\nこの機能をキャンセルし、元の挙動に戻します。\\r\\n注意:このパッチのステータスは、MENU-\u003eStatusのことであり、ユニットのステータスではありません。",
+    "zh": "在香草中，显示领导星的总数，其中显示敌人的数量和玩家单位的数量。\\r\\n取消此功能并返回到原始行为。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x8E4D4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

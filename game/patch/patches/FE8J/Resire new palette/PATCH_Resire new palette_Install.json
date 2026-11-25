@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Resire's new palette(Installer)",
+    "ja": "リザイアのパレットを新しいものに変更する(Install)",
+    "zh": "Resire's new palette(Installer)"
+  },
+  "type": "EA",
+  "author": "Tequila",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Change the Resire(Nosferatu) palette to a new one.\\r\\nThe default is a golden yellow color.",
+    "ja": "リザイアのパレットを新しいものに変更します。\\r\\nディフォルトで金色の黄色い色に変更します。",
+    "zh": "将缩放器调色板更改为新调色板。\\r\\n默认为金黄色。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIfNot",
+      "address": "0x60624",
+      "bytes": "0x18 0x32 0x66 0x08"
+    }
+  ]
+}

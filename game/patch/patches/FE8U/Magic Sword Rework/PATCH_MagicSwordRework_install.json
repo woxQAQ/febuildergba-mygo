@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Magic Sword Rework(Installer)",
+    "ja": "魔法剣リワーク(Installer)",
+    "zh": "Magic Sword Rework(Installer)"
+  },
+  "type": "EA",
+  "author": "Sme https://feuniverse.us/t/smes-asm-and-miscellany/4445",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Define multiple magic swords.\\r\\nIn vanilla, there are only have three weapon items: Runesword, LightBrand, and WindSword, but you can increase them freely.",
+    "ja": "複数の魔法剣を実現します。\\r\\nバニラでは、ルーンソード、光の剣、風の剣の3つ武器アイテムがありませんが、これらを自由に増やせるようにします。",
+    "zh": "Define multiple magic swords.\\r\\nIn vanilla, there are only have three weapon items: Runesword, LightBrand, and WindSword, but you can increase them freely."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2A882",
+      "bytes": "0x02 0x4B 0x9E 0x46 0x70 0x47 0xC0 0x46 0xC0 0x46"
+    }
+  ]
+}

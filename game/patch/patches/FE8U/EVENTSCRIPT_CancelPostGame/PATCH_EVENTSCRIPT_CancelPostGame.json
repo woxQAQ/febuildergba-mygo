@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Force switch the Creature Campaign mode",
+    "ja": "Add Event: Force switch the Creature Campaign mode",
+    "zh": "Add Event: Force switch the Creature Campaign mode"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT #ENGINE",
+  "info": {
+    "en": "This patch forces the Creature Campaign mode (POSTGAME MODE) to be switched off/on.\\r\\nIn the extra stages after clearing the game, Creature Campaign is set as the game starters and the save screen title is fixed to \"Creature Campaign\".\\r\\nThis patch allows you to disable it.\\r\\nConversely, you can also force it to be enabled.",
+    "ja": "大陸の魔物退治モード(POSTGAME MODE)を強制的にOFF/ONにします。\\r\\nゲームクリア後のおまけステージでは、大陸の魔物退治がゲームスタータスに設定され、セーブ画面タイトルが「大陸の魔物退治」に固定されます。\\r\\nこのパッチでは、それを無効にできます。\\r\\n逆に、強制的に有効にすることもできます。",
+    "zh": "This patch forces the Creature Campaign mode (POSTGAME MODE) to be switched off/on.\\r\\nIn the extra stages after clearing the game, Creature Campaign is set as the game starters and the save screen title is fixed to \"Creature Campaign\".\\r\\nThis patch allows you to disable it.\\r\\nConversely, you can also force it to be enabled."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_CancelPostGame.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

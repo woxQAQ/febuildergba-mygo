@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Make strong enemy units appear in Arena(Installer)",
+    "ja": "Arenaで強い敵ユニットを出現させる(Installer)",
+    "zh": "Make strong enemy units appear in Arena(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make enemy units that exceed level 31 appear in Arena.\\r\\nIn vanilla, there is a bug where if you exceed level 31,level will overflow then level 1 unit will appear.\\r\\nIt this patch also allows you to add a correction to your opponent's status based on your level.",
+    "ja": "Arenaでレベル31を超える敵ユニットを登場できるようにします。\\r\\nバニラでは、レベル31を超えるとオーバーフローしてしまいレベル1のユニットが登場するバグがあります。\\r\\nまた、自分のレベルに応じて、対戦相手のステータスに補正を追加することもできるようにします。",
+    "zh": "Make enemy units that exceed level 31 appear in Arena.\\r\\nIn vanilla, there is a bug where if you exceed level 31,level will overflow then level 1 unit will appear.\\r\\nIt this patch also allows you to add a correction to your opponent's status based on your level."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x31AA4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

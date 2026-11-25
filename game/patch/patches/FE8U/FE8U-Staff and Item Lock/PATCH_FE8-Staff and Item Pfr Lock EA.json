@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Enable Locked Weapon Prf constraints on staffs and items as well.",
+    "ja": "杖とアイテムにも専用武器★の制約を有効にする",
+    "zh": "Enable Locked Weapon Prf constraints on staffs and items as well."
+  },
+  "type": "EA",
+  "author": "7734 Originally by Tequila, jjl2357",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, special locked weapons only work on equipped items, but this patch allows you to apply them to staffs and items.",
+    "ja": "バニラでは、専用武器は装備でるアイテムにしか効果がありませんが、このパッチは、それを杖とアイテムにまで適用できるようにします。",
+    "zh": "In vanilla, special locked weapons only work on equipped items, but this patch allows you to apply them to staffs and items."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x28880",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

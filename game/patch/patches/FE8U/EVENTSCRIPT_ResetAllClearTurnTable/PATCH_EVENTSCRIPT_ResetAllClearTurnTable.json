@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Reset All ClearTurn Table",
+    "ja": "クリアターンの記録を全部リセットする(イベント命令)",
+    "zh": "重置所有清除转弯记录(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Erases all clear turn records.\\r\\nUse this to create a strong new game(NewGame+)",
+    "ja": "クリアターンの記録を全部消します。\\r\\n強くてニューゲーム(NewGame+)を作りたい場合に利用してください。",
+    "zh": "删除所有清晰的转弯记录。\\r\\n使用它来创建一个强大的新游戏(NewGame+)"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ResetAllClearTurnTable.dmp",
+      "bytes": "0x00 0xB5 0x04 0x48"
+    }
+  ]
+}

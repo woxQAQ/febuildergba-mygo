@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "(OLD)Change to have multiple units that can be seize(Editor)",
+    "ja": "(OLD)制圧できるユニットを複数持てるように変更する(Editor)",
+    "zh": "(OLD)更改为具有多个可以抑制的人物(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change so that multiple units can be seize.",
+    "ja": "制圧できるユニットを複数設定できるように変更します。",
+    "zh": "进行更改，以便可以控制多个人物。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x37b64",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

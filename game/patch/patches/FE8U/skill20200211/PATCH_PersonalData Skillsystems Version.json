@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "PersonalData SkillSystems Version",
+    "ja": "PersonalData SkillSystems Version",
+    "zh": "PersonalData SkillSystems Version"
+  },
+  "type": "STRUCT",
+  "author": "Runa",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The unit's PersonalData is displayed on the fourth page of the status screen.\\r\\nhttps://feuniverse.us/t/runa-does-an-asm/6853/7",
+    "ja": "ステータス画面の4ページ目にユニットのPersonalDataを表示します。\\r\\nhttps://feuniverse.us/t/runa-does-an-asm/6853/7",
+    "zh": "The unit's PersonalData is displayed on the fourth page of the status screen.\\r\\nhttps://feuniverse.us/t/runa-does-an-asm/6853/7"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 mss_page4_runa.dmp",
+      "bytes": "0xF0 0xB5 0x47 0x46"
+    }
+  ]
+}

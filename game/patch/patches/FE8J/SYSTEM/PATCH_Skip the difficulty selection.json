@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Toggle Difficulty Select Skip",
+    "ja": "難易度選択画面をスキップする",
+    "zh": "跳过难度选择屏幕"
+  },
+  "type": "SWITCH",
+  "author": "StanH / Mod:7743 https://feuniverse.us/t/fe8-skip-the-difficulty-selection-defaulting-to-a-set-one/2927",
+  "tags": "#ENGINE"
+}

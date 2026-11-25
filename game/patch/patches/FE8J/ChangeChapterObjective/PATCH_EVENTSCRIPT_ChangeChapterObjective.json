@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: ChangeChapterObjective",
+    "ja": "AddEvent: ChangeChapterObjective",
+    "zh": "启用动态更改章节清除目的"
+  },
+  "type": "EA",
+  "author": "Zeta / Rewrite:7743 https://feuniverse.us/t/zetas-asm-c-spellbook/4824/18",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Enables you to dynamically Change purpose of clearing a chapter from an event script.\\r\\nThe data is retained as trap data(0xEF), so it is reflected in the save.",
+    "ja": "章のクリア目的をイベント命令から、動的に変更できるようにします。\\r\\nデータはトラップデータ(0xEF)として保持されるので、セーブにも反映されます。",
+    "zh": "允许从事件指令动态更改章节清除目的。\\r\\n数据保留为陷阱数据(0xEF)，因此它会反映在保存中。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x9080C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

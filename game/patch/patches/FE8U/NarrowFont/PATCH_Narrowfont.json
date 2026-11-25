@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "NarrowFont",
+    "ja": "NarrowFont",
+    "zh": "NarrowFont"
+  },
+  "type": "EA",
+  "author": "Scraiza https://feuniverse.us/t/scraizas-crazy-asm/5624/2 ,MintX",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Supported Small font",
+    "ja": "Supported Small font",
+    "zh": "Supported Small font"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 MenuLowercase/z.img.bin",
+      "bytes": "0x00 0x00 0x00 0x00"
+    }
+  ]
+}

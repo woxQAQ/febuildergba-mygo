@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: CheckUnitClassAbility",
+    "ja": "UnitClassの特性を判定(イベント命令)",
+    "zh": "Add Event: CheckUnitClassAbility"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Determine if it has the ability of the unit and the ability of the class.\\r\\nIt can be used for Promoted, Female, Cavalry, Thief, etc.",
+    "ja": "ユニットの特性とクラスの特性を持っているか判定します。\\r\\n上級職や女性、騎兵、盗賊の判定などに利用できます。",
+    "zh": "Determine if it has the ability of the unit and the ability of the class.\\r\\nIt can be used for Promoted, Female, Cavalry, Thief, etc."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_CheckUnitClassAbility.dmp",
+      "bytes": "0x30 0xB5"
+    }
+  ]
+}

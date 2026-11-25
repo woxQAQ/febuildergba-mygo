@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Unlock LV20 upper limit to Monster of world map skirmishes",
+    "ja": "フリーマップの魔物の配置LV20上限解除",
+    "zh": "免费地图LV 20上限释放的恶魔安排"
+  },
+  "type": "ADDR",
+  "author": "FE8Gilrs Chap",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Skip Hand Axe Wait For Return",
+    "ja": "skip hand axe wait for return",
+    "zh": "skip hand axe wait for return"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x58C90",
+      "bytes": "0xCC 0x96 0x05 0x08"
+    }
+  ]
+}

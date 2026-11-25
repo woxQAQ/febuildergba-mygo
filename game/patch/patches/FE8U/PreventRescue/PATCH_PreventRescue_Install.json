@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Prevent Rescue(Installer)",
+    "ja": "救出できなくする(Installer)",
+    "zh": "使其无法救援（安装程序）。"
+  },
+  "type": "EA",
+  "author": "Pikmin1211 https://feuniverse.us/t/pikmin-asm/8148/5",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows for the prevention of both rescuing and being rescued (separately) by unit id. Also removes phantom rescuing hardcoding.",
+    "ja": "指定したユニットを救出できなくします。",
+    "zh": "阻止指定单位被营救。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x25344",
+      "bytes": "0x30 0xB5 0x01 0x4C 0x20 0x47 0xC0 0x46"
+    }
+  ]
+}

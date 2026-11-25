@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Fixed Level2",
+    "ja": "難易度固定2",
+    "zh": "难度等级固定2"
+  },
+  "type": "ADDR",
+  "author": "https://feuniverse.us/t/fe7-force-the-game-to-start-in-a-mode/834",
+  "tags": "#ENGINE"
+}

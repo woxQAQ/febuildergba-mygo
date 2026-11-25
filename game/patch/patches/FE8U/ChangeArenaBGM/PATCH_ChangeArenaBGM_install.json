@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Flexible change of Arena BGM(Installer)",
+    "ja": "闘技場BGMを柔軟に変更する(Installer)",
+    "zh": "Flexible change of Arena BGM(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch allows you to change the Arena BGM according to the conditions such as the enemy class and player unit that appear.",
+    "ja": "Arena BGMを出現する敵クラスやプレイヤーユニットなどの条件に応じて変更できるようにします。",
+    "zh": "This patch allows you to change the Arena BGM according to the conditions such as the enemy class and player unit that appear."
+  },
+  "hint": {
+    "en": "ソング 音楽 Song Music",
+    "ja": "ソング 音楽 Song Music",
+    "zh": "ソング 音楽 Song Music"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x72710",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

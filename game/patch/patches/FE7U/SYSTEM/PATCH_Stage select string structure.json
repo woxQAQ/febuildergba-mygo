@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Stage select string structure",
+    "ja": "MODE SELECT 文字列構造体",
+    "zh": "MODESELECT字符串结构"
+  },
+  "type": "STRUCT",
+  "author": "Source: Tequila https://feuniverse.us/t/fe7-replace-hector-mode/3169/6",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change Stage Select text",
+    "ja": "ステージセレクトのテキストを変更します",
+    "zh": "更改舞台选择文字"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Arena Battle BGM",
+    "ja": "MUSIC_闘技場バトルBGM",
+    "zh": "音乐_斗技场战斗音乐"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x74BEC",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

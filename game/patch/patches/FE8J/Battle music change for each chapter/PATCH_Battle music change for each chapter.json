@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Change Battle BGM By Chapter",
+    "ja": "章ごとに戦闘音楽変更",
+    "zh": "每章战斗音乐变更"
+  },
+  "type": "BIN",
+  "author": "Program source: https://github.com/ngmansion/FE8/tree/master/battle_changer.",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Patches the ROM to re-enable Chapter Editor bytes 1C, 1E, and 20 - the attack BGM for player, enemy, and ally.\\r\\nTo edit, enter Chapter Editor and modify the three \"Attack by xxx BGM\" fields.\\r\\nBy default these aren't set to combat BGM and must be changed throughout the ROM.\\r\\n",
+    "ja": "戦闘時に再生される音楽を章単位で変更できるようにします。",
+    "zh": "允许您以章节为人物更改战斗中播放的音乐。"
+  },
+  "hint": {
+    "en": "BGM",
+    "ja": "BGM",
+    "zh": "BGM"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x74ba6",
+      "bytes": "0x0D 0x4E 0xB0 0x7B 0xBF 0xF7 0xB9 0xFC 0xF1 0x7B 0x1C 0x30 0x4A 0x06 0x14 0xD4"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x74ba6",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

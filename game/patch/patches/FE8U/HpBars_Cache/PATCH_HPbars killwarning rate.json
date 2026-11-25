@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "HPBars_with_warnings Cache(cutoff that the ! shows up)",
+    "ja": "HPBars_with_warnings Cache(cutoff that the ! shows up)",
+    "zh": "HPBars_with_warnings Cache(cutoff that the ! shows up)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Standard value for critical weapons such as Killsword that emits \"!\" mark.Default is 24.\\r\\nWeapons with a critical value greater than this value will display an \"!\" mark.",
+    "ja": "「!マーク」を出すキルソードなどのクリティカル武器の基準値。ディフォルトは、24。\\r\\nこの値を超えるクリティカル値を持つ武器であれば、「!マーク」を表示します。",
+    "zh": "致命武器（例如发出“！”标记的杀戮之剑）的标准值。默认值为 24。\\r\\n临界值大于该值的武器会显示“！”标记。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x276b4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

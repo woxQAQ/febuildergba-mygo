@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Chapter 19xx branch: requires Unit",
+    "ja": "19�͈ٓ`�ɂ������߂̃��j�b�g",
+    "zh": "Chapter 19xx branch: requires Unit"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Unlocking chapter 19xx requires Unit. (This level +1, the default is 0x26 Nils)",
+    "ja": "19�͈ٓ`�ɂ������߂Ƀ��x�������r�����郆�j�b�g���w�肵�܂��B(�f�B�t�H���g�� 0x26 �j���X)",
+    "zh": "Unlocking chapter 19xx requires Unit. (This level +1, the default is  0x26 Nils)"
+  }
+}

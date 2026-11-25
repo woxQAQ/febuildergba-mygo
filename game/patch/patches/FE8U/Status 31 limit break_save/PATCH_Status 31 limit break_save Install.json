@@ -1,0 +1,52 @@
+{
+  "name": {
+    "en": "(Old)Double Maximum Possible Stats (Breaks Saves)",
+    "ja": "(Old)Double Maximum Possible Stats (Breaks Saves)",
+    "zh": "(Old)Double Maximum Possible Stats (Breaks Saves)"
+  },
+  "type": "BIN",
+  "author": "Program https://github.com/ngmansion/FE8/tree/master/break_save",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If you want to use SkillSystems, we recommend using ExModularSave instead.\\r\\n\\r\\nPatches the ROM save game data to modify several stat caps.\\r\\nStats that normally cap at 31 can now reach up to 63.\\r\\nHP can increase up to 120 rather than 60. \\r\\nItem Storage space is expanded from 100 to 200.\\r\\nApplying this patch breaks existing Save Files, so the game must be started fresh.",
+    "ja": "あなたがSkillSystemsを利用したいと考えている場合は、これではなくExModularSaveの方を利用することを推奨します。\\r\\n",
+    "zh": "If you want to use SkillSystems, we recommend using ExModularSave instead.\\r\\n\\r\\n该修补程序允许您重新保存数据并保存超过31个状态参数。\\r\\n我们还将运输车延伸至200个物品。\\r\\n由于保存数据的变化，与现有数据的兼容性将被打破，因此删除所有保存的数据并开始新的游戏。\\r\\n"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0A53E2",
+      "bytes": "0x6B 0x46 0x5A 0x68 0x12 0x05 0x12 0x0D 0x38 0x7D 0x00 0x03 0x02 0x43 0x78 0x7D 0x80 0x04 0x02 0x43 0xB8 0x7D 0x00 0x06 0x02 0x43 0xF9 0x7D 0x88 0x07 0x02 0x43"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0A575C",
+      "bytes": "0x1F 0xFE 0xFF 0xFF"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0a533c",
+      "bytes": "0x78 0x47 0xC0 0x46 0x00 0xC0 0x9F 0xE5"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0xA31E4",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x2BB44",
+      "bytes": "0x01 0x4B 0xA5 0xF0 0xC1 0xFE"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x17E5C",
+      "bytes": "0x01 0x4B 0xB9 0xF0 0x35 0xFD"
+    }
+  ]
+}

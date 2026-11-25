@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "CG Fade glitch",
+    "ja": "CG Fade glitch",
+    "zh": "CG淡入淡出"
+  },
+  "type": "BIN",
+  "author": "Transplant:7743",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0EFF4",
+      "bytes": "0x0A 0x1C"
+    }
+  ]
+}

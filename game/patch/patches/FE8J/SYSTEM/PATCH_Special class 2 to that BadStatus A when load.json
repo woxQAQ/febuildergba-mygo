@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Special class 2 to that BadStatus A when load",
+    "ja": "Load時に、バッドステータス 0xA に固定する特殊クラス2",
+    "zh": "修复负载2时不良状态0xA的特殊类。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, Gorgon's eggs fixed to Bad Status A until 5 turn.",
+    "ja": "バニラでは、ゴーゴンの卵は、バッドステータスAを5ターンに固定されます。",
+    "zh": "在香草中，org实的鸡蛋被钉在不良状态A下5圈。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Item ID of Lunar Brace",
+    "ja": "月の腕輪のアイテムID",
+    "zh": "Item ID of Lunar Brace"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Lunar Brace (ItemID=0x98).\\r\\nThis item is used to promotion the UnitID: 0x01 Eirika.",
+    "ja": "ディフォルトは、月の腕輪(ItemID=0x98)が指定されています。\\r\\nUnitID:0x01 エイリークのユニットのクラスチェンジに利用するアイテムです。",
+    "zh": "The default is Lunar Brace (ItemID=0x98).\\r\\nThis item is used to promotion the UnitID: 0x01 Eirika."
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x28E80",
+      "bytes": "0x03 0x4B 0x14 0x22 0x50 0x43 0x40 0x18 0xC0 0x18 0x00 0x68 0x70 0x47 0x00 0x00"
+    }
+  ]
+}

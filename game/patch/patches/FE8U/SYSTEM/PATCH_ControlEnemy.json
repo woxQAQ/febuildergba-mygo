@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Enable to control the enemy (for debugging)",
+    "ja": "敵を操作できるようにする(デバッグ用)",
+    "zh": "允许控制敌人（用于调试）"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Enemies and NPCs are controlled by AI, with this patch you can individually set them to player control.",
+    "ja": "敵とNPCをAIによる自動操作ではなく、プレイヤーが操作できるようにします。",
+    "zh": "一旦适应，敌人也将能够移动玩家。\\r\\n请用于调试。"
+  }
+}

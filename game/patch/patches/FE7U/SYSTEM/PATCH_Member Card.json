@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Member Card",
+    "ja": "メンバーカードのアイテムID",
+    "zh": "会员卡"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE"
+}

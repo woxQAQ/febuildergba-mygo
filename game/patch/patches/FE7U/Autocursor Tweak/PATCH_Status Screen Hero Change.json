@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Leader displayed on the status screen the top unit of the deploy.",
+    "ja": "ステータス画面に表示されるリーダーを名簿の一番上のユニットにする",
+    "zh": "使领导者显示在名单顶部的人物上"
+  },
+  "type": "BIN",
+  "author": "Venno https://feuniverse.us/t/vennos-small-asm-hacks-and-notes/269/66",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make the name of the leader displayed on the status screen not the hero but the unit at the top of the roster",
+    "ja": "ステータス画面に表示されるリーダーの名前を主人公ではなく、名簿の一番上のユニットにする",
+    "zh": "使状态屏幕上显示的领导者的名字不是英雄，而是名单顶部的人物"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x8681C",
+      "bytes": "0x00 0x4A 0x97 0x46"
+    }
+  ]
+}

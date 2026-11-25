@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Deny Deployment From Preparations Installer",
+    "ja": "出撃禁止パッチ(Install)",
+    "zh": "禁止出击补丁(Install)"
+  },
+  "type": "BIN",
+  "author": "aera ,7743  FE8 kesseki patch",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to create a table that prevents certain units from taking part in certain chapters.\\r\\nAlso has a sortie prohibition feature in FE8.\\r\\nMust be installed to use \"Deny Deployment From Preparations Editor.\"\\r\\n",
+    "ja": "FE8にも出撃禁止機能を搭載する.",
+    "zh": "FE 8具有禁止出击功能。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x97AD8",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

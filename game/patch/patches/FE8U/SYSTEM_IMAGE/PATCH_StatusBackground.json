@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "StatusBackground",
+    "ja": "ステータス画面の背景",
+    "zh": "系统_状态画面的背景"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Change background image of the status screen(stat screen)",
+    "ja": "ステータス画面の背景画像を変更します。",
+    "zh": "更改状态屏幕的背景图像。"
+  }
+}

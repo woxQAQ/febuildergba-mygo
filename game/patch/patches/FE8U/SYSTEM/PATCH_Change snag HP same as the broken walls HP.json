@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Change snag HP same as the broken walls HP",
+    "ja": "古木のHPを壊れる壁のHPと同じにする",
+    "zh": "使旧树的HP与破墙的HP相同。"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed.",
+    "ja": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed.",
+    "zh": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed."
+  }
+}

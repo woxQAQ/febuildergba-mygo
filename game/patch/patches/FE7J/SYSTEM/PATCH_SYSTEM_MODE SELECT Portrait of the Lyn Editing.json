@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "MODE SELECT Portrait of the Lyn Editing",
+    "ja": "MODE SELECT 顔画像 リン編",
+    "zh": "MODESELECT面部图像凛编"
+  },
+  "type": "ADDR",
+  "author": "Source: Tequila https://feuniverse.us/t/fe7-replace-hector-mode/3169/6",
+  "tags": "#ENGINE"
+}

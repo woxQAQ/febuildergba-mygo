@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove prep support room theme",
+    "ja": "進撃準備画面の支援一覧でBGMを変えない",
+    "zh": "攻击准备画面的支援列表中的BGM无法变更。"
+  },
+  "type": "SWITCH",
+  "author": "GigaExcalibur https://feuniverse.us/t/dragz-s-backstage/19997/26",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch does not change the background music on the screen displaying the list of support on the Prepare Screen.",
+    "ja": "進撃準備画面での支援一覧を表示する画面で音楽を変えません。",
+    "zh": "攻击准备画面中显示支援列表的画面上的音乐没有变化。"
+  }
+}

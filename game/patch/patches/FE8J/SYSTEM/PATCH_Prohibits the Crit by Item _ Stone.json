@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Prohibits the Crit by Item _ Stone",
+    "ja": "常に必殺を発動させない武器_ストーン",
+    "zh": "武器并不总是扼杀杀手 - 石头"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x2AC26",
+      "bytes": "0x00 0x00 0x00 0x4B"
+    }
+  ]
+}

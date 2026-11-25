@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Perfectionist's Add Avoid(SkillSystems)",
+    "ja": "Perfectionist's Add Avoid(SkillSystems)",
+    "zh": "Perfectionist's Add Avoid(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Skill Perfectionist's Add avoid\\r\\nDefault=15",
+    "ja": "Skill Perfectionist's Add avoid\\r\\nDefault=15",
+    "zh": "Skill Perfectionist's Add avoid\\r\\nDefault=15"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

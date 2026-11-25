@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed glitch by mixing Magic Seals and Magic Weapons",
+    "ja": "魔封じと魔法武器の混在による不具合の修正",
+    "zh": "Fixed glitch by mixing Magic Seals and Magic Weapons"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fixed an issue where you could select an attack with a magic weapon if you have both a magic weapon and a regular weapon in the magic seal space.",
+    "ja": "魔封じ空間で、魔法武器と通常武器を両方持っているときに、魔法武器で攻撃を選択できてしまう不具合を修正します。",
+    "zh": "Fixed an issue where you could select an attack with a magic weapon if you have both a magic weapon and a regular weapon in the magic seal space."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "voice on selcted(Install)",
+    "ja": "ユニットを選択した時に音声を再生する(Install)",
+    "zh": "选择一个装置时播放音频(Install)"
+  },
+  "type": "EA",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Plays audio when a unit is selected.\\r\\nThe difference from Unit Select SFX is that it can play multiple audio.",
+    "ja": "ユニットを選択した時に、音声を再生します。\\r\\nUnit Select SFXとの違いは、複数の音声を再生できることです。",
+    "zh": "选择一个装置时播放音频。\\r\\n与Unit Select SFX的区别在于它可以播放多个音频。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1C710",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

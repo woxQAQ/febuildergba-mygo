@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Mokha's ClassChg Expansion:ModulearList(Editor)",
+    "ja": "Mokha's ClassChg Expansion:ModulearList(Editor)",
+    "zh": "Mokha's 转职扩展:额外扩展列表(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Mokha(Yuki 晓缺) https://feuniverse.us/t/mokhas-hacks-sundries/16204/23.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "You can set restrictions that allow Promotion only when certain conditions are met.",
+    "ja": "特定の条件を満たした時にだけCCできるようにする制限を設定することができます。",
+    "zh": "可以扩充角色在满足特定条件的情况下进行转职"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xCCD5C",
+      "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
+    }
+  ]
+}

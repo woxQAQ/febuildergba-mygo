@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Anima Triangle(Standalone)",
+    "ja": "Anima Triangle(Standalone)",
+    "zh": "Anima Triangle(Standalone)"
+  },
+  "type": "EA",
+  "author": "Snakey1",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Even among the weapons of the same attribute, create weapon triangle.",
+    "ja": "同じ属性の武器の中でも、三すくみを作れるようにします。",
+    "zh": "即使在具有相同属性的武器中，我们也可以创建三个。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2C76C",
+      "bytes": "0x78 0x47 0xC0 0x46 0x00 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

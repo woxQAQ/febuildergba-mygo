@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Don't draw portrait on item select menu if unit is generic",
+    "ja": "一般兵の場合にはアイテム選択画面に顔画像を描画しない",
+    "zh": "Don't draw portrait on item select menu if unit is generic"
+  },
+  "type": "SWITCH",
+  "author": "hypergammaspaces",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait.",
+    "ja": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait.",
+    "zh": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change Pure Water Staff Value",
+    "ja": "聖水の補正値",
+    "zh": "圣水校正值"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the value of RES with the Pure Water.\\r\\nThis value is common to holy water, so the upper 4 bits are used. That is, 0x70 becomes 7.",
+    "ja": "せいすいで上昇する魔防の値を設定します。\\r\\nこの値は聖水と共通になるため、上位4ビットが利用されます。\\r\\nつまり、0x70は、7となります。",
+    "zh": "用RES杖设定圣水的值。\\r\\n此值对于圣水是常见的，因此使用高4位。也就是说，0x70变为7。"
+  }
+}

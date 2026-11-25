@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Make a magic throwing ax (Bolt Axe)",
+    "ja": "魔法投げ斧(ボルトアクス)を作れるようにする",
+    "zh": "做一个魔法投掷斧（伏特斧）"
+  },
+  "type": "BIN",
+  "author": "Midori Patch / Partial reorganization 7743.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make a magic ax (Bolt Axe) and throw and fix bugs that freeze.",
+    "ja": "魔法斧(ボルトアクス)を作って投げると、フリーズするバグを修正します。",
+    "zh": "制作魔法斧（Bolt Axe）并抛出并修复冻结的bug。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0593B4",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

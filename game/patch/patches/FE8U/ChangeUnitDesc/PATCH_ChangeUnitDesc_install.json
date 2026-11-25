@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Switch Unit's description by class, chapter, flag(Install)",
+    "ja": "ユニットの説明文を動的に変更する(Install)",
+    "zh": "Switch Unit's description by class, chapter, flag(Install)"
+  },
+  "type": "EA",
+  "author": "7743 / This routine was created based on Runa's Split Name Desc by EID and Change Portrait.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The R menu in the status screen allows you to switch the description displayed when you select a character by class, chapter, or flag.\\r\\nCompared to the previously implemented Runa's Split Name Desc by EID, the difference is that you can create detailed definitions.",
+    "ja": "ステータス画面のRメニューで、ユニットを選択した時に表示される説明文を、クラス、章、フラグことに切り替えます。\\r\\n先行して実装されているRunaのSplit Name Desc by EIDと比べて、細かく定義を作れる点が違います。",
+    "zh": "The R menu in the status screen allows you to switch the description displayed when you select a character by class, chapter, or flag.\\r\\nCompared to the previously implemented Runa's Split Name Desc by EID, the difference is that you can create detailed definitions."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x88BD4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

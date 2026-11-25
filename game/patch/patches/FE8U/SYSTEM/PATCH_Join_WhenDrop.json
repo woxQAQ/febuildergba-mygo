@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Change can act immediately when you drop off PlayerUnit are rescuing.",
+    "ja": "救出している味方を降ろした時に即行動できるようにする",
+    "zh": "Change can act immediately when you drop off PlayerUnit are rescuing."
+  },
+  "type": "ADDR",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch Drop you from rescuing an ally to a non-waiting state where you can act immediately when you drop them off.\\r\\nThe ally that is brought down will be placed in standby state by the ally that is brought down.",
+    "ja": "救出している味方を降ろしたときに、待機状態になるか、移動できる状態とするかを選択できます。\\r\\nバニラは、降ろした味方は、待機状態になります。",
+    "zh": "This patch Drop you from rescuing an ally to a non-waiting state where you can act immediately when you drop them off.\\r\\nThe ally that is brought down will be placed in standby state by the ally that is brought down."
+  },
+  "hint": {
+    "en": "同行 Join(Refuge)",
+    "ja": "同行 Join(Refuge)",
+    "zh": "同行 Join(Refuge)"
+  }
+}

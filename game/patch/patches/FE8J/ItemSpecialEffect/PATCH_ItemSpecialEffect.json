@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Special Event for each Item(Editor)",
+    "ja": "アイテムごとの特殊技能パッチ(Editor)",
+    "zh": "Special Event for each Item(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/15",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Create special skills for each Unit.\\r\\nSpecial skills can be described as event instructions.You can change the position where the menu is drawn from the menu command in the advanced menu.\\r\\nTo create a new event, set it to 0 and then assign the event.\\r\\n",
+    "ja": "アイテムごとの特殊技能を作成します。\\r\\n特殊技能はイベント命令として記述できます。\\r\\nメニューが描画される位置は、詳細メニューのメニューコマンドから変更できます。\\r\\n新規にイベントを作るには、一度0に設定した後に、イベントを割り当ててください。",
+    "zh": "为每个道具创建特殊技能。\\r\\n特殊技能可以描述为事件说明。\\r\\nYou can change the position where the menu is drawn from the menu command in the advanced menu.\\r\\nTo create a new event, set it to 0 and then assign the event."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 ItemSpecialEffect.dmp",
+      "bytes": "0xF0 0xB5 0x18 0x4D"
+    }
+  ]
+}

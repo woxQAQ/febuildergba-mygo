@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Fixed sound of Erishkigal",
+    "ja": "Fixed sound of Erishkigal",
+    "zh": "艾雷修基加尔的声音"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE"
+}

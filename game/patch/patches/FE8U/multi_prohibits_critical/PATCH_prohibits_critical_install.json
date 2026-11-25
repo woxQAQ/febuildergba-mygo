@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Define multiple classes that prohibit critical 20200719(Install)",
+    "ja": "必殺を禁止するクラスを複数定義する 20200719(Install)",
+    "zh": "Define multiple classes that prohibit critical 20200719(Install)"
+  },
+  "type": "EA",
+  "info": {
+    "en": "Disables critical for the specified class or unit.",
+    "ja": "指定したクラスまたはユニットへの必殺を無効にします。",
+    "zh": "Disables critical for the specified class or unit."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2ACAC",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

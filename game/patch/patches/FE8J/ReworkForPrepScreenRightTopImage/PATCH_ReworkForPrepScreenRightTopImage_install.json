@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change image in upper right of the preparations(Install)",
+    "ja": "進撃準備の右上の画像を変更する(Install)",
+    "zh": "在预先准备的右上方更改图像。(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The definition of \"Chapter NN\", \"Tower NN\", \"Ruins NN\", \"Extra Map\" displayed at the upper right of the advance preparation can be changed freely.",
+    "ja": "進撃準備の右上に表示されている、\"Chapter NN\",\"Tower NN\",\"Ruins NN\",\"Extra Map\"の定義を自由に変更でるようにします。",
+    "zh": "可以在预先准备的右上方显示“第NN章\"，“ Tower NN\"，“ Ruins NN\"，“ Extra Map\"的定义。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x98DF4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

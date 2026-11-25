@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed sound of Erishkigal",
+    "ja": "エレキシュガルの音を出す",
+    "zh": "艾雷修基加尔的声音"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "However, FE8U does not have the magic of Erishkigal, so it can not be displayed.",
+    "ja": "ただし、FE8Uには、Erishkigalの魔法はないので、表示はできません。",
+    "zh": "但是，FE8U没有Erishkigal的魔力，因此无法显示。"
+  }
+}

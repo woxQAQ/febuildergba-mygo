@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Lost weight when stealing and make it faster.",
+    "ja": "盗む時のウェイトをなくして早くする",
+    "zh": "偷东西时减重并加快速度。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "info": {
+    "en": "We Change odd weights when stealing items to 1 frame weight to speed up processing.\\r\\nAlso, cancel the display of the dialog.Only sound effects will be played.",
+    "ja": "アイテムを盗む時にある半端なウェイトを、すべて1フレームのウェイトに変えて、処理を早くします。\\r\\nまた、ダイアログの表示をキャンセルします。効果音だけ再生します。",
+    "zh": "我们在将物品偷到1帧重时改变奇数，以加快处理速度。\\r\\n此外，取消对话框的显示。仅播放声音效果。"
+  }
+}

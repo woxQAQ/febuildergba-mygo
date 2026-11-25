@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Hide Animation in the upper part of the status screen",
+    "ja": "ステータス画面の上の方にあるアニメーションを表示しない",
+    "zh": "Hide Animation in the upper part of the status screen"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Hides the magic circle animation at the top of the status screen.",
+    "ja": "ステータス画面の上の方にある魔法陣のアニメーションを非表示にします。",
+    "zh": "Hides the magic circle animation at the top of the status screen."
+  }
+}

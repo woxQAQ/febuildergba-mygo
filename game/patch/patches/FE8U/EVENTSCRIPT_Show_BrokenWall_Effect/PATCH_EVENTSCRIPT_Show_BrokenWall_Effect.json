@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Show BrokenWall Effect",
+    "ja": "壊れる壁のアニメーションを表示(イベント命令)",
+    "zh": "Add Event: Show BrokenWall Effect"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "In FE7, there is an event where the ceiling collapses at the beginning of the basement of the desert and a wall is created, and the party is divided.\\r\\nThe instruction used in this event is valid for FE8.\\r\\nThis patch allows the instruction to be called from an event.",
+    "ja": "FE7の砂漠の地下の冒頭に天井が崩れて壁が作られパーティが分断されるイベントがあります。\\r\\nこのイベントで利用されている命令はFE8でも有効です。\\r\\nこのパッチは、その命令をイベントから呼び出せるようにしたものです。",
+    "zh": "In FE7, there is an event where the ceiling collapses at the beginning of the basement of the desert and a wall is created, and the party is divided.\\r\\nThe instruction used in this event is valid for FE8.\\r\\nThis patch allows the instruction to be called from an event."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Show_BrokenWall_Effect.dmp",
+      "bytes": "0x00 0xB5 0x81 0xB0"
+    }
+  ]
+}

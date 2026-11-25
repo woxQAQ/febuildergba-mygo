@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "MUSIC_epilogue",
+    "ja": "MUSIC_epilogue",
+    "zh": "音乐_尾声"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "BGM on the screen that displays a list of clear ending turns.",
+    "ja": "エンディングのクリアターン数一覧を表示する画面のBGM",
+    "zh": "屏幕上的背景音乐显示清晰的结束回合列表。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xBCFDE",
+      "bytes": "0x00 0x00 0x00 0x00"
+    }
+  ]
+}

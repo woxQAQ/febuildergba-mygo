@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AnimaTriangle_WindList(Standalone)",
+    "ja": "AnimaTriangle_WindList(Standalone)",
+    "zh": "AnimaTriangle_WindList(Standalone)"
+  },
+  "type": "STRUCT",
+  "author": "Snakey1",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make weapons to classify as Thunder by AnimaTriangle.\\r\\nWind is weak against Fire, Wind becomes strong against Thunder.\\r\\n",
+    "ja": "AnimaTriangleでThunderに分類する武器を作ります。\\r\\nWindはFireに弱く、WindはThunderに強くなります。\\r\\n",
+    "zh": "通过AnimaTriangle制作武器归类为雷霆。\\r\\n风对抗火力弱，风对雷霆变强。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2C76C",
+      "bytes": "0x78 0x47 0xC0 0x46 0x00 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

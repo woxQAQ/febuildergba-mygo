@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "DeadMotion(Install)",
+    "ja": "DeadMotion(Install)",
+    "zh": "DeadMotion(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows you to set your own death motion for the enemy.\\r\\nNote: Not applicable to Demon King and Dragon motions.\\r\\nThis is Only the enemy's death motion can be changed.\\r\\nIt does not apply to units other than enemies.",
+    "ja": "敵の死亡モーションを独自に設定できるようにします。\\r\\n注意:魔王とドラゴンのモーションには適応されません。\\r\\n敵の死亡モーションだけ変更できます。敵以外のユニットへは適応されません。",
+    "zh": "允许您为敌人设置自己的死亡动作。\\r\\n注意：不适用于恶魔王和龙的动作。\\r\\nThis is Only the enemy's death motion can be changed.\\r\\nIt does not apply to units other than enemies."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x53D58",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

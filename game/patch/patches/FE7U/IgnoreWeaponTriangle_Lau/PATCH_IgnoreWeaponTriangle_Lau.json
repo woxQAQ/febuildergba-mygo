@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add item ability to ignore weapon triangle",
+    "ja": "Add item ability to ignore weapon triangle",
+    "zh": "Add item ability to ignore weapon triangle"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch adds a weapon ability to ignore weapon triangle on flag 3, field 3.",
+    "ja": "This patch adds a weapon ability to ignore weapon triangle on flag 3, field 3.",
+    "zh": "This patch adds a weapon ability to ignore weapon triangle on flag 3, field 3."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2A1C8",
+      "bytes": " 0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

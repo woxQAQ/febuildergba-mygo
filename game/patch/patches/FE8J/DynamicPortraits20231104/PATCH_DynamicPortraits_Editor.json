@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Switch Portrait images by class, flag.  20231104(Editor)",
+    "ja": "顔画像をクラス、フラグごとに切り替える 20231104(Editor)",
+    "zh": "按类，旗切换面部图像  20231104(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Scraiza https://feuniverse.us/t/scraizas-crazy-asm/5624/8",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Switch Portrait to the status screen and MiniMug class, flags.\\r\\nThis patch can also switch portrait(face image) during conversations.\\r\\nWhen specifying a non-zero value for Class, specify a non-zero value for Unit as well.",
+    "ja": "顔画像をクラス、フラグごとに切り替えます。\\r\\nこのパッチは会話中の顔画像も切り替えることができます。\\r\\nClassに0以外を指定するときは、Unitにも0以外を指定してください。",
+    "zh": "切换到状态屏幕和MiniMug类，标志\\r\\nThis patch can also switch portrait(face image) during conversations.\\r\\nWhen specifying a non-zero value for Class, specify a non-zero value for Unit as well."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x541C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Determine if torch staff light source in range",
+    "ja": "Add Event: Determine if torch staff light source in range",
+    "zh": "Add Event: Determine if torch staff light source in range"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Determines if a torch staff light source in the specified range and returns a bool value to SlotC.\\r\\nif a light source, 1 is returned, otherwise 0 is returned to SlotC.",
+    "ja": "指定した範囲にトーチの杖の光源があるかどうかを判定し、SlotCにbool値で結果を返します。\\r\\nもし、光源があれば1、光源がなければ0がSlotCに返されます。",
+    "zh": "Determines if a torch staff light source in the specified range and returns a bool value to SlotC.\\r\\nif a light source, 1 is returned, otherwise 0 is returned to SlotC."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_IsTorchInRange.dmp",
+      "bytes": "0x70 0xB5"
+    }
+  ]
+}

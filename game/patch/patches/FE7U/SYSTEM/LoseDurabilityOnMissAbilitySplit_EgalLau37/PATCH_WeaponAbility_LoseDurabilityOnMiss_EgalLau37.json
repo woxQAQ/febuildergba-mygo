@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Split Uncounterable and \"decrement durability on miss\" (flag 80, field 1)",
+    "ja": "Split Uncounterable and \"decrement durability on miss\" (flag 80, field 1)",
+    "zh": "Split Uncounterable and \"decrement durability on miss\" (flag 80, field 1)"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, flag 0x80, field 1 doubles as both Uncounterable and forces durability decrement even on miss.  This patch splits those two effects such that flag 80, field 1 is Uncounterable while flag 20, field 4 becomes \"decrement durability even on miss\".",
+    "ja": "By default, flag 0x80, field 1 doubles as both Uncounterable and forces durability decrement even on miss.  This patch splits those two effects such that flag 80, field 1 is Uncounterable while flag 20, field 4 becomes \"decrement durability even on miss\".",
+    "zh": "By default, flag 0x80, field 1 doubles as both Uncounterable and forces durability decrement even on miss.  This patch splits those two effects such that flag 80, field 1 is Uncounterable while flag 20, field 4 becomes \"decrement durability even on miss\"."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x294A4",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

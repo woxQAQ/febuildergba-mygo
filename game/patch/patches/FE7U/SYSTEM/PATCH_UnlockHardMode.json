@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Unlocking mode select from start",
+    "ja": "最初から難易度やモードセレクトを解禁する",
+    "zh": "从头开始打开难度级别和模式选择。"
+  },
+  "type": "SWITCH",
+  "author": "Doesnt https://feuniverse.us/t/unlocking-mode-select-from-start-solved/751/9",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The hard mode and Hector's edition will be prohibited by the difficulty selection at the start.",
+    "ja": "スタート時の難易度セレクトでハードモードや、ヘクトル編を解禁します。",
+    "zh": "一开始难度选择将禁止硬模式和Hector版本。"
+  }
+}

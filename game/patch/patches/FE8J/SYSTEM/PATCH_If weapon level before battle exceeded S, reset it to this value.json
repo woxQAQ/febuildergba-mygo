@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "If weapon level before battle exceeded S, reset it to this value",
+    "ja": "戦闘で武器レベルがSを超えた場合、この値にリセットする",
+    "zh": "如果战斗中武器等级超过S，则会重置为该值。"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Default:251",
+    "ja": "Default:251",
+    "zh": "Default:251"
+  }
+}

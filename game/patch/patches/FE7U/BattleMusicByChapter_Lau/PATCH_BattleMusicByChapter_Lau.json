@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Battle music by chapter",
+    "ja": "Battle music by chapter",
+    "zh": "Battle music by chapter"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch changes the routine to use bytes 0xE and 0xF in chapter data to determine the battle music IDs for Attack/Defend.",
+    "ja": "This patch changes the routine to use bytes 0xE and 0xF in chapter data to determine the battle music IDs for Attack/Defend.",
+    "zh": "This patch changes the routine to use bytes 0xE and 0xF in chapter data to determine the battle music IDs for Attack/Defend."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x67E76",
+      "bytes": "0x01 0x4A 0x97 0x46"
+    }
+  ]
+}

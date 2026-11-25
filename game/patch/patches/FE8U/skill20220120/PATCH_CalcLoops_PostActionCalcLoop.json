@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: PostActionCalcLoop",
+    "ja": "Editor: PostActionCalcLoop",
+    "zh": "Editor: PostActionCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1879a",
+      "bytes": "0x00 0x28 0x78 0x47 0xC0 0x46 0x00 0xC0"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Class 2 for obtaining desert treasures",
+    "ja": "砂漠の財宝を入手できるクラス2",
+    "zh": "2级，你可以获得沙漠宝藏。"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1131881705528107038",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the class of thief that can obtain desert treasures.",
+    "ja": "砂漠の財宝を入手できる盗賊のクラスを設定します。",
+    "zh": "设置可以获得沙漠宝藏的盗贼的等级。"
+  }
+}

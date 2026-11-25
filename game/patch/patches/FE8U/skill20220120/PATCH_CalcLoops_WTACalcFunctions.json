@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: WTACalcFunctions",
+    "ja": "Editor: WTACalcFunctions",
+    "zh": "Editor: WTACalcFunctions"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2c830",
+      "bytes": "0x78 0x47 0xC0 0x46"
+    }
+  ]
+}

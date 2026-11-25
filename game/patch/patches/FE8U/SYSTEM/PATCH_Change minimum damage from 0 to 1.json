@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Change minimum damage from 0 to 1.",
+    "ja": "最低ダメージを0から1にする",
+    "zh": "将最小伤害从0设置为1。"
+  },
+  "type": "SWITCH",
+  "author": "midori patch",
+  "info": {
+    "en": "Set the minimum damage to 1.",
+    "ja": "最低ダメージを1にします。",
+    "zh": "将最小伤害设置为1。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "NosResire",
+    "ja": "NosResire",
+    "zh": "NosResire"
+  },
+  "type": "EA",
+  "author": "SME https://feuniverse.us/t/smes-asm-and-miscellany/4445/55",
+  "info": {
+    "en": "If a weapon has the Nosferatu spell anim and has Light or Staff as its weapon type, it will use the lighter palette. Otherwise, it will use the standard Nosferatu palette.",
+    "ja": "武器にリザイアの魔法アニメーションがあり、武器タイプとして光または杖の場合は、明るいパレットが魔法モーションとして使用されます。\\r\\nそれ以外の場合は、標準の闇魔法のリザイアのパレットを使用します。",
+    "zh": "If a weapon has the Nosferatu spell anim and has Light or Staff as its weapon type, it will use the lighter palette. Otherwise, it will use the standard Nosferatu palette."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5F568",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

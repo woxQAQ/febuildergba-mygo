@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Tile ID that use to BridgeKey",
+    "ja": "はねばしの鍵をりようできるタイルID",
+    "zh": "Tile ID that use to BridgeKey"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Bridge (TileID=0x14).\\r\\nHowever, it is not used in FE8.",
+    "ja": "ディフォルトは、はね橋(TileID=0x14)が指定されています。\\r\\nただし、FE8では、利用されていません。",
+    "zh": "The default is Bridge (TileID=0x14).\\r\\nHowever, it is not used in FE8."
+  }
+}

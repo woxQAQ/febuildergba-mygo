@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Allow fast-forwarding of battle animations with the R button 20220531(Edit)",
+    "ja": "Allow fast-forwarding of battle animations with the R button 20220531(Edit)",
+    "zh": "Allow fast-forwarding of battle animations with the R button 20220531(Edit)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Allows fast-forwarding by pressing the some button during combat animations.\\r\\nUnlike frame skipping on emulators, the BGM is not fast-forwarded, only the animation is fast-forwarded.\\r\\nCompared to a similar implementation in Circle, this has several advantages.\\r\\nOne is that long combat animations do not have the side-effect of being delayed in the opposite direction.\\r\\nThe second is that magic can also be fast-forwarded.\\r\\nIt used to be the A button, but it is customary to use the R button, so we changed it",
+    "ja": "戦闘アニメーション中に特定のボタンを押せば早送りできるようにします。\\r\\nエミュレータのフレームスキップとは異なりBGMは早送りされずアニメーションだけを早送りします。\\r\\nCircleの同様の実装と比べて、いくつかのメリットがあります。\\r\\n1つは、長い戦闘アニメーションが、逆に遅延する副作用がないためです。\\r\\n2つ目は、魔法も早送りできることです。\\r\\n以前はAボタンでしたが、Rボタンにするのが慣習になっているので、変更しました",
+    "zh": "Allows fast-forwarding by pressing the some button during combat animations.\\r\\nUnlike frame skipping on emulators, the BGM is not fast-forwarded, only the animation is fast-forwarded.\\r\\nCompared to a similar implementation in Circle, this has several advantages.\\r\\nOne is that long combat animations do not have the side-effect of being delayed in the opposite direction.\\r\\nThe second is that magic can also be fast-forwarded.\\r\\nIt used to be the A button, but it is customary to use the R button, so we changed it"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x50C44",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

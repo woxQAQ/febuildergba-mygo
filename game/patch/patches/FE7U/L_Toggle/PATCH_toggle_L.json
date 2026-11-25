@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Press L when initiating combat to toggle animations on/off",
+    "ja": "Press L when initiating combat to toggle animations on/off",
+    "zh": "索敌_L"
+  },
+  "type": "EA",
+  "author": "Tequila https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/80",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2A430",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

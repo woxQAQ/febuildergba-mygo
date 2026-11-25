@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "defWeaponDebuffsTable Ver 20190708",
+    "ja": "defWeaponDebuffsTable Ver 20190708",
+    "zh": "defWeaponDebuffsTable Ver 20190708"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set weapons to reduce status.\\r\\nUnfortunately, because the table is a 4 bit definition, the configuration is complicated.\\r\\nIn the item table 0x21st value, select the Debuffs effect to use.\\r\\nThe 0th is invalid Debuffs.\\r\\nWrite Debuffs settings from the first.",
+    "ja": "ステータスを減らす武器の設定をします。\\r\\n残念ながら、テーブルは4ビットごとの定義のため、設定は複雑です。\\r\\nアイテムテーブルの0x21番目の値で、利用するDebuffs効果を選択します。\\r\\n0番目はDebuffs無効です。\\r\\n1番目からDebuffsの設定を記述します。",
+    "zh": "设置武器以减少状态。\\r\\n不幸的是，因为该表是4位定义，所以配置很复杂。\\r\\n在项目表0x21st值中，选择要使用的Debuffs效果。\\r\\n第0个是无效的Debuff。\\r\\n从第一个开始写Debuffs设置。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1 0xCD 0x23 0xB5 0x8"
+    }
+  ]
+}

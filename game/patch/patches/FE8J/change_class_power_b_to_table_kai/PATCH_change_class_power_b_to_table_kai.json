@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "EXP _Change your rank modification B to a table / break (editor).",
+    "ja": "経験値_自分の階級修正Bをテーブルに変更する・改(editor)",
+    "zh": "EXP _将您的等级修改B更改为表格/中断（编辑器）。"
+  },
+  "type": "STRUCT",
+  "author": "match",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "If the class and unit match, change class rank modifier B.The class modification value of the class that is not set is 60 for senior jobs and 0 for others.",
+    "ja": "クラスとユニットが一致した場合、クラス階級修正Bを変更します。設定されてないクラスの階級修正値は上級職=60、その他=0になります。",
+    "zh": "如果班级和单位匹配，请更改班级等级修饰符B。未设置的类别的类别修改值对于高级职位为60，对于其他职位为0。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2C2F0",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

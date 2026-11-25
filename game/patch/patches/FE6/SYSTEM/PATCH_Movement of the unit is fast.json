@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Movement of the unit is fast",
+    "ja": "ユニットの移動とかが速い",
+    "zh": "人物运动等都很快"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

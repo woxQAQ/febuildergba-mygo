@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Prohibits the use of Arena by Class",
+    "ja": "闘技場禁止クラス",
+    "zh": "禁止禁止类"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Even if this class has weapons, they can not use Arena.",
+    "ja": "このクラスは武器を持っていたとしても、闘技場を利用できません。",
+    "zh": "即使这个级别有武器，也不能使用体育场。"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Transparent the chapter's purpose background.",
+    "ja": "章の目的の背景を透過させる",
+    "zh": "使章节目的背景透明。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Clear Chapter Make the desired background transparent.",
+    "ja": "章のクリア目的の背景を透過にします。",
+    "zh": "清除章节使所需背景透明。"
+  }
+}

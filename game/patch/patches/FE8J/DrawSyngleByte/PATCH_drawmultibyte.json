@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "DrawSingleByte",
+    "ja": "DrawSingleByte",
+    "zh": "修复能够输出单字节字体"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fix to be able to output singlebyte font.",
+    "ja": "シングルバイトフォントを出力できるように修正します.",
+    "zh": "修复能够输出单字节字体。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x40c2",
+      "bytes": "0x00 0x00 0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

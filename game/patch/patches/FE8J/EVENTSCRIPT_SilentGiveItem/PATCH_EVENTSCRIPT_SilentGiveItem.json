@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: SilentGiveItem",
+    "ja": "ユニットにアイテムを密かにアイテムを渡す(イベント命令)",
+    "zh": "秘密地给予该人物的道具(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Secretly give the specified item to the unit or Supply.\\r\\nThis feature does not show a hopup that says you got an item. You can also Enemy and Supply.\\r\\nIf there is no space for a player unit's item, it will be sent to Supply automatically.\\r\\nIf Supply is also full, the directive will be ignored.\\r\\nTherefore, be careful when using it with important items.",
+    "ja": "ユニットまたは、輸送隊に、指定したアイテムを密かに渡します。(静かに渡します。)\\r\\nこの機能は、アイテムを入手したというホップアップを表示しません。\\r\\n敵や輸送隊にも渡すことができます。\\r\\n味方のアイテムの空きがなければ、自動的に輸送隊に送られます。\\r\\nもし、輸送隊も満杯であれば、指令は無視されます。\\r\\nそのため、重要なアイテムで使う場合は注意してください。",
+    "zh": "秘密地将指定的项目提供给人物或供应。\\r\\n此功能不显示表示您有项目的跳跃。您也可以传递给敌人和供应。\\r\\n如果玩家人物的道具没有空间，它将自动发送到供应。\\r\\n如果供应也已满，指令将被忽略。\\r\\n因此，是与重要道具一起使用时要小心。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 SilentGiveItem.dmp",
+      "bytes": "0x30 0xB5 0x84 0x6B"
+    }
+  ]
+}

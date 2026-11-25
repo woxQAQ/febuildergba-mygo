@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Silver Card",
+    "ja": "シルバーカードのアイテムID",
+    "zh": "银卡"
+  },
+  "type": "ADDR",
+  "author": "Tequila",
+  "tags": "#ENGINE"
+}

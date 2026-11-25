@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Remove the light of the torch staff within range",
+    "ja": "Add Event: Remove the light of the torch staff within range",
+    "zh": "Add Event: Remove the light of the torch staff within range"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Attenuates the light of the torch in the specified range by the specified number.\\r\\nIf the value is zero, the light will be extinguished.\\r\\nIf the attenuation is applied to the entire map with a value of 16, all torch lights will be extinguished.",
+    "ja": "指定範囲にあるトーチの光を、指定数だけ減衰させます。\\r\\nもし、値が0になればその灯りは消滅します。\\r\\nマップ全体に対して、16の値で減衰をかければ、すべてのトーチの光が消えます。",
+    "zh": "Attenuates the light of the torch in the specified range by the specified number.\\r\\nIf the value is zero, the light will be extinguished.\\r\\nIf the attenuation is applied to the entire map with a value of 16, all torch lights will be extinguished."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Removetorch.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

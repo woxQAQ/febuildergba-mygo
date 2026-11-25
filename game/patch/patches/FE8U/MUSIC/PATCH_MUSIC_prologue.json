@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Prologue Text Reel BGM",
+    "ja": "Prologue Text Reel BGM",
+    "zh": "MUSIC_prologue"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM #ESSENTIALFIXES",
+  "info": {
+    "en": "Select the song to be played during the prologue text reel.",
+    "ja": "Select the song to be played during the prologue text reel.",
+    "zh": "Select the song to be played during the prologue text reel."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Dynamically Change the resire palette.(Editor)",
+    "ja": "リザイアのパレットを動的に変更する(Editor)",
+    "zh": "Dynamically Change the resire palette.(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Those not on the list behave by default.\\r\\nThe Resire(Nosferatu) palette is dynamically changed depending on the weapon used and the user.",
+    "ja": "リストにないものはディフォルトの挙動を行います。\\r\\n\\r\\n使用する武器や、使用者によって、リザイアのパレットを動的に変更します。",
+    "zh": "Those not on the list behave by default.\\r\\nThe Resire(Nosferatu) palette is dynamically changed depending on the weapon used and the user."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x605E4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Silencer Activation Rate vs Exp 0",
+    "ja": "瞬殺率_対経験値ゼロ特性持ちの瞬殺率",
+    "zh": "瞬杀率_对经验值零的敌人，设置的瞬杀率"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Modifies the Silencer activation rate vs Exp 0 foes in decimal digits.\\r\\nNumber = % chance of critical becoming Silencer.\\r\\n",
+    "ja": "Modifies the Silencer activation rate vs Exp 0 foes in decimal digits.\\r\\nNumber = % chance of critical becoming Silencer.\\r\\n",
+    "zh": "为经验值为零的敌人设置瞬时速率。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

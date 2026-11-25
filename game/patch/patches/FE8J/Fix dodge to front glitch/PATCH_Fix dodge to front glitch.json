@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Fix dodge to front glitch",
+    "ja": "Fix dodge to front glitch",
+    "zh": "Fix dodge to front glitch"
+  },
+  "type": "BIN",
+  "author": "Snakey1",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Fix a freeze bug in CSAcreator's dodge motion(MISS)",
+    "ja": "CSACreatorの回避モーション(MISS)でフリーズするバグを修正します。",
+    "zh": "修复CSAcreator避免动作（MISS）中的冻结错误。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x004DA2",
+      "bytes": "0x00 0x00 0x00 0x4D 0xAF 0x46"
+    }
+  ]
+}

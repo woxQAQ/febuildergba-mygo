@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Silently change the unit's status flag",
+    "ja": "AddEvent: Silently change the unit's status flag",
+    "zh": "Silently change the unit's status flag(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "If you change the status flags of dozens of units at once in batch processing, the game will not be able to withstand the change and the game will hang.\\r\\nThis patch is the corresponding patch.\\r\\nChanging the status with this patch will not update the status of map units.\\r\\nPlease use it for batch processing of end event and start event.",
+    "ja": "バッチ処理で一気に数十人のユニットのステータスフラグを変更すると、変更に耐えきれずゲームがハングアップしてしまいます。\\r\\nこのパッチは、それに対応するパッチです。\\r\\nこのパッチでステータスを変更しても、マップのユニットの状態は更新されません。\\r\\n終了イベント、開始イベントでの一括バッチ処理に利用してください。",
+    "zh": "If you change the status flags of dozens of units at once in batch processing, the game will not be able to withstand the change and the game will hang.\\r\\nThis patch is the corresponding patch.\\r\\nChanging the status with this patch will not update the status of map units.\\r\\nPlease use it for batch processing of end event and start event."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 set_status_flag_silent.dmp",
+      "bytes": "0x30 0xB5 0x84 0x6B"
+    }
+  ]
+}

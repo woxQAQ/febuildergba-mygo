@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Move from Moving Motion to Standing Motion",
+    "ja": "Add Event: Move from Moving Motion to Standing Motion",
+    "zh": "Add Event: Move from Moving Motion to Standing Motion"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT #ENGINE",
+  "info": {
+    "en": "This Patch adds a command to manually change the unit from moving to standing\\r\\nThis patch make ASMC_ChangeMoveMotionToWaitMotion that moves from Moving Motion to Standing Motion.\\r\\nWhen the unit visits the village, the unit is showing Moving Motion.\\r\\nForcibly release this motion and move to Standing Motion.",
+    "ja": "このパッチは、移動モーションから待機モーションへ移行させるASMC_ChangeMoveMotionToWaitMotionを実装します。\\r\\nユニットが村を訪問した時に、ユニットは移動モーションが表示されていますが、このモーションを強引に解除して、待機モーションへ移行させます。",
+    "zh": "This Patch adds a command to manually change the unit from moving to standing\\r\\nThis patch make ASMC_ChangeMoveMotionToWaitMotion that moves from Moving Motion to Standing Motion.\\r\\nWhen the unit visits the village, the unit is showing Moving Motion.\\r\\nForcibly release this motion and move to Standing Motion."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ChangeMoveMotionToWaitMotion.dmp",
+      "bytes": "0x00 0xB5 0x0A 0x4B"
+    }
+  ]
+}

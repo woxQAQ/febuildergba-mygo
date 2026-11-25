@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Dance BGM",
+    "ja": "MUSIC_踊り",
+    "zh": "音乐_舞蹈"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when a unit is dancing.",
+    "ja": "Select the song to be played when a unit is dancing.",
+    "zh": "Select the song to be played when a unit is dancing."
+  }
+}

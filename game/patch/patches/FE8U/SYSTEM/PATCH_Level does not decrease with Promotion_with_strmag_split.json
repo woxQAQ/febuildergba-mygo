@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Level does not decrease with Promotion(With SkillSystems StrMagSplit)",
+    "ja": "CCでレベル減少しない(With SkillSystems StrMagSplit)",
+    "zh": "CC不会降低等级(With SkillSystems StrMagSplit)"
+  },
+  "type": "SWITCH",
+  "author": "7743, Vesly",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change level so that it does not reset to 1 even if it is promoted.\\r\\nThis is a routine that corresponds to Skill Systems' StrMag Split.",
+    "ja": "CCしてもレベルを1にリセットしないように変更します。\\r\\nこれはSkillSystemsのStrMagSplitに対応させたルーチンです。",
+    "zh": "更改CC，使其不会将级别重置为1。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2F8FC",
+      "bytes": "0x13 0x25 0x05 0xE0 0x14 0x25 0x03 0xE0"
+    }
+  ]
+}

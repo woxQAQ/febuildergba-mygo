@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponTypeArray_WeaponList(editor)",
+    "ja": "WeaponTypeArray_WeaponList(editor)",
+    "zh": "WeaponTypeArray_WeaponList(editor)"
+  },
+  "type": "STRUCT",
+  "author": "Lisandra_Brave https://feuniverse.us/t/liss-asm-stuff/12801",
+  "tags": "#ENGINE",
+  "info": {
+    "en": " Assigns weapon types to items for weapon triangle purposes, without changing actual weapon type.",
+    "ja": " Assigns weapon types to items for weapon triangle purposes, without changing actual weapon type.",
+    "zh": " Assigns weapon types to items for weapon triangle purposes, without changing actual weapon type."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2C7C0",
+      "bytes": "0x78 0x47 0xC0 0x46 0x00 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

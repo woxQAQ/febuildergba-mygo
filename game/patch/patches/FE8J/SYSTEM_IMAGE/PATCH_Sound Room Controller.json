@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Sound Room Controller",
+    "ja": "サウンドルームのコントローラー",
+    "zh": "声音室控制器。"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "This is the image of the panel on the left side of the sound room, such as the start button and select operation.",
+    "ja": "スタートボタンやセレクト操作などの、サウンドルームの左側にあるパネルの画像です。",
+    "zh": "这是声音室左侧面板的图像，例如开始按钮和选择操作。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event Condition: Check if unit have weapon item that can equip 20200619 (Unit)",
+    "ja": "装備できる武器アイテム持っているかチェック 20200619 (ユニット単位)(イベント命令)",
+    "zh": "Check if unit have weapon item that can equip 20200619 (人物)(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "In the event command, add a conditional expression to judge whether the unit has an item that can be equipped.\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/723203661957955625/FE8U_item_find_has_weapon.7z",
+    "ja": "イベント命令で、ユニットが装備できるアイテムを持っているかどうか判定する条件式を追加する.\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/723203661957955625/FE8U_item_find_has_weapon.7z",
+    "zh": "In the event command, add a conditional expression to judge whether the unit has an item that can be equipped.\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/723203661957955625/FE8U_item_find_has_weapon.7z"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 item_find_has_weapon.dmp",
+      "bytes": "0x70 0xB5 0x84 0x6B"
+    }
+  ]
+}

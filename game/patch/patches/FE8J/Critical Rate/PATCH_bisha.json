@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Set the deadly correction value for each class(Editor)",
+    "ja": "必殺補正値をクラスごとに設定する(Editor)",
+    "zh": "设置每个类的致命校正值(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Ainz Ooal Gown",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2ABA8",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

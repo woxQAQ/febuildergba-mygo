@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Thracia Rescue Trading AKA Infinite Give and Take",
+    "ja": "トラキアのように、救出しているユニットを、無限に引受け、引渡しできるようにする",
+    "zh": "Change increases support level continuously even with one map"
+  },
+  "type": "SWITCH",
+  "author": "MintX https://feuniverse.us/t/mintxs-crappy-asm/8951/3",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch allows you to give and take unlimited units of rescued units, like Thrace.",
+    "ja": "This patch allows you to give and take unlimited units of rescued units, like Thrace.",
+    "zh": "This patch allows you to give and take unlimited units of rescued units, like Thrace."
+  }
+}

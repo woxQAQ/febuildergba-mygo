@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Switch Portrait images by class, chapter, flag.",
+    "ja": "顔画像をクラス、章、フラグごとに切り替える",
+    "zh": "按类，章，旗切换面部图像"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Switch Portrait to the status screen and MiniMug class, chapter, flags.",
+    "ja": "ステータス画面と、MiniMugをクラス、章、フラグことに切り替えます。",
+    "zh": "切换到状态屏幕和MiniMug类，章节，标志。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x18FC8",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

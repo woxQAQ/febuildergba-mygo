@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Special class ID to turn the battle background into a Manakete",
+    "ja": "戦闘背景をマムクートにする特殊クラスID",
+    "zh": "制作战斗背景Mamkuto的特殊职业ID。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This class will be loaded with special backgrounds as Manakete and will perform special battle animations.\\r\\nDefault:0x3c\\r\\nNote: The class ID must be smaller than the dragon zombie class.",
+    "ja": "このクラスは、マムクートとして特殊背景がロードされます。\\r\\nディフォルト:0x3c\\r\\n注意:ドラゴンゾンビクラスより、クラスIDが小さい必要がある",
+    "zh": "这个类加载了一个特殊的背景作为 Mamkut。\\r\\n默认值：0x3c。\\r\\n注意：类ID必须小于龙僵尸类。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x70908",
+      "bytes": "0x01 0x4B 0x60 0xF0 0xDF 0xFF 0x01 0xE0"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate MapAnim Sleep motion",
+    "ja": "マップアニメのスリープモーションを高速化する",
+    "zh": "Accelerate MapAnim Sleep motion"
+  },
+  "type": "SWITCH",
+  "author": "7743 https://discord.com/channels/144670830150811649/725478895226191892/924407086178267196",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Speed up for sleep motion of the map animation when using Sleep Staff.",
+    "ja": "マップアニメのスリープの杖モーションから待機時間を減らして高速化します。",
+    "zh": "Speed up for sleep motion of the map animation when using Sleep Staff."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Withdrawal the operation character",
+    "ja": "Withdrawal the operation character",
+    "zh": "事件命令_在撤销地图上保留操作角色"
+  },
+  "type": "BIN",
+  "author": "Source: Source: https://github.com/ngmansion/FE8/tree/master/escapemap.",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Withdraw the currently operated character from the map.\\r\\nThis is a script to create a withdraw map.\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/630348123197407233/fe8U.WithdrawMap.Sample.7z",
+    "ja": "離脱マップで操作キャラを離脱させます.\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/630348123197407233/fe8U.WithdrawMap.Sample.7z",
+    "zh": "在撤销地图上保留操作角色。\\r\\nSample: https://cdn.discordapp.com/attachments/145137778710151168/630348123197407233/fe8U.WithdrawMap.Sample.7z"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$GREP4 0x00 0xB5 0xC0 0x46 0x10 0x48 0x00 0x68 0xC1 0x7A 0x89 0x09 0x1A 0xD1 0x01 0x7B 0xC9 0x06 0x0F 0xD5 0xC0 0x7E 0xC0 0x46 0x0C 0x49 0x8E 0x46 0x00 0xF8 0x01 0x68 0x09 0x79 0xC0 0x46 0x0A 0x4A 0x52 0x68 0x91 0x42 0x0B 0xD0 0x01 0x7B 0x08 0x22",
+      "bytes": "0x00 0xB5 0xC0 0x46"
+    }
+  ]
+}

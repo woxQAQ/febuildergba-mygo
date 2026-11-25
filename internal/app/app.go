@@ -21,7 +21,6 @@ type application struct {
 	windows     map[*mygo.Window]*pages.Workspace
 	hexWindows  map[*mygo.Window]*hexEditorWindow
 	development *developmentSession
-	settings    *settingsStore
 	logBuffer   *applog.RingBuffer
 	logWindow   *mygo.Window
 }
@@ -43,9 +42,7 @@ func Run(paths []string) (err error) {
 		windows:    make(map[*mygo.Window]*pages.Workspace),
 		hexWindows: make(map[*mygo.Window]*hexEditorWindow),
 		logBuffer:  sink.Buffer,
-		settings:   newSettingsStore(),
 	}
-	m.settings.load()
 	if dev {
 		directory, err := os.UserCacheDir()
 		if err != nil {

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "MeleeAndMagicFix 20220721",
+    "ja": "MeleeAndMagicFix 20220721",
+    "zh": "近战和魔法修复 20220721"
+  },
+  "type": "BIN",
+  "author": "melee and magic fix  Hextator,Tequila,7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A patch that can simultaneously use weapon magic",
+    "ja": "武器魔法を同時に利用できるパッチ",
+    "zh": "近战和魔法修复"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x18a58",
+      "bytes": "0x10 0xB5"
+    }
+  ]
+}

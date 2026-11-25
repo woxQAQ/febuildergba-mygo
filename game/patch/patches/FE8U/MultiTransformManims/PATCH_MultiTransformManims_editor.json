@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "MultiTransformManims(Editor)",
+    "ja": "マップアニメでの複数の変身アニメ(Editor)",
+    "zh": "MultiTransformManims(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Eebit https://feuniverse.us/t/is-there-a-way-to-have-multiple-classes-that-transform-with-battle-anims-off/23526/2",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch performs multiple transformations when attacking with map animations.\\r\\nIn vanilla, it only applies to Manakete, but this patch allows it to be performed on all classes.",
+    "ja": "マップアニメで攻撃する時に、複数の変身処理を実行します。\\r\\nバニラではマムクートだけが対象ですが、このパッチではすべてのクラスに対して、実行できるようにします。",
+    "zh": "This patch performs multiple transformations when attacking with map animations.\\r\\nIn vanilla, it only applies to Manakete, but this patch allows it to be performed on all classes."
+  },
+  "hint": {
+    "en": "Battle Translate, Map Anime",
+    "ja": "Battle Translate, Map Anime",
+    "zh": "Battle Translate, Map Anime"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x7AC74",
+      "bytes": "0x30 0x1C 0xC0 0x46"
+    }
+  ]
+}

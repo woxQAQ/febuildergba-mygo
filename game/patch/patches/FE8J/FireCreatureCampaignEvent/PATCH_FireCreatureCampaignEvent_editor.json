@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Run a specified world map event in a creature campaign(Editor)",
+    "ja": "大陸の魔物退治で指定のワールドマップイベントを実行する(Editor)",
+    "zh": "Run a specified world map event in a creature campaign(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 FireCreatureCampaignEvent.dmp",
+      "bytes": "0x11 0x78"
+    }
+  ]
+}

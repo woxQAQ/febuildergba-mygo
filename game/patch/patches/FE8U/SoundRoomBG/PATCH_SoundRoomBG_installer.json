@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Draw CG on background of sound room 20200229(Installer)",
+    "ja": "サウンドルームの背景にCGを描画する 20200229(Install)",
+    "zh": "Draw CG on background of sound room 20200229(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch draws CG on the background, like the sound room of FE7.\\r\\nYou can draw not only CG but also BG.\\r\\nYou can specify which CG and BG to draw in a list.",
+    "ja": "FE7のサウンドルームのように、背景にCGを描画します。\\r\\nCGだけではなくBGも描画できます。\\r\\nどのCG,BGを描画するかをリストで指定できます。",
+    "zh": "This patch draws CG on the background, like the sound room of FE7.\\r\\nYou can draw not only CG but also BG.\\r\\nYou can specify which CG and BG to draw in a list."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xAF838",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

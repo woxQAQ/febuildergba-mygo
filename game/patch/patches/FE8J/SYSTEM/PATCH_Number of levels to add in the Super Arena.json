@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Number of levels to add to Enemy in the Super Arena",
+    "ja": "超闘技場で対戦相手に追加するレベルの数",
+    "zh": "Number of levels to add to Enemy in the Super Arena"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "INFO=This is the number of levels added to the enemy in Super Arena mode.\\r\\nVanilla cannot exceed Lv31, so if it seems to exceed 31, please add an additional patch \"Make strong enemy units appear in Arena\".",
+    "ja": "超闘技場モード(Super Arena Mode)で、敵に追加されるレベル数です。\\r\\nバニラではLv31を超えられないので、31を超えそうなら追加で「Arenaで強い敵ユニットを出現させる」パッチを追加してください。",
+    "zh": "INFO=This is the number of levels added to the enemy in Super Arena mode.\\r\\nVanilla cannot exceed Lv31, so if it seems to exceed 31, please add an additional patch \"Make strong enemy units appear in Arena\"."
+  }
+}

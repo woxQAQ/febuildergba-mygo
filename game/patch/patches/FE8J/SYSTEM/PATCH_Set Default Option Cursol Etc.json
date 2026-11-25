@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Set Default Option \"Cursor \u0026 etc\"",
+    "ja": "ディフォルトオプション カーソル等",
+    "zh": "默认选项光标等"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the default option when starting with the new game.\\r\\nYou can set game speed, text speed, auto cursor, balloon help.\\r\\nThe auto cursor is a setting as to whether or not to hover the cursor to the main character at the beginning of the turn.\\r\\nThe Terrain will be switched to auto save when applying the auto save patch.",
+    "ja": "ニューゲームで開始した時の初期のディフォルトオプションを設定します。\\r\\nゲームスピード、テキストスピード、オートカーソル、吹き出しヘルプを設定できます。\\r\\nオートカーソルは、ターン開始時に主人公にカーソルを合わせるかどうかの設定です。\\r\\n地形表示は、オートセーブパッチを当てている場合に、オートセーブの切り替えになります。",
+    "zh": "从新游戏开始时设置初始默认选项。\\r\\n您可以设置游戏速度，文本速度，自动光标，气球帮助。\\r\\n自动光标是关于是否在转弯开始时将光标悬停在主角上的设置。\\r\\n应用自动保存补丁时，地形显示将切换为自动保存。"
+  }
+}

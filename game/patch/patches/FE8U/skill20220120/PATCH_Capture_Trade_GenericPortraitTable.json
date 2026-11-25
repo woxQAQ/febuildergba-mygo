@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Portrait of captured general soldier(GenericPortraitTable)",
+    "ja": "捕えた一般兵の顔画像(GenericPortraitTable)",
+    "zh": "Portrait of captured general soldier(GenericPortraitTable)"
+  },
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Specify a Portrait when trade items from captured enemies.\\r\\nYou can specify a Portrait for a general soldier who does not have a Portrait like a boss.\\r\\nIf no match is found in the table then the PortraitID 0x1 (transparent) will be selected.",
+    "ja": "捕えた敵から持ち物を交換するときのPortraitを指定します。\\r\\nボスのようにPortraitを持っていない一般兵のPortraitの指定を行うことができます。\\r\\nテーブルにマッチしない場合、PortraitID 0x1(透明)が選択されます。\\r\\n",
+    "zh": "Specify a Portrait when trade items from captured enemies.\\r\\nYou can specify a Portrait for a general soldier who does not have a Portrait like a boss.\\r\\nIf no match is found in the table then the PortraitID 0x1 (transparent) will be selected."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x32264",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

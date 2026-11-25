@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Protect penetration by half",
+    "ja": "貫通を防御半減に",
+    "zh": "贯通防御减半"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

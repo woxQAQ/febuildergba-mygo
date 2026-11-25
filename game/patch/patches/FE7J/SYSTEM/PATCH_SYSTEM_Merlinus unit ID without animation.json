@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Merlinus unit ID without battle animation",
+    "ja": "戦闘アニメを表示しない輸送隊ユニット",
+    "zh": "不显示战斗动画的护卫部队。"
+  },
+  "type": "ADDR",
+  "author": "Gryz https://feuniverse.us/t/merlinus-animations/1037/3",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specify the Supply unit ID that does not display battle animation.\\r\\nIf you want to display battle animation, set it to 0xFF.",
+    "ja": "戦闘アニメを表示しない輸送隊ユニットIDを指定します。\\r\\nもし、戦闘アニメを表示したい場合は、0xFFなどに設定してください。",
+    "zh": "指定不显示战斗动画的车队单位ID。\\r\\n如果要显示战斗动画，请将其设置为0xFF。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Toggle Trainee Automatic Promotion",
+    "ja": "見習い共を勝手にCCさせない",
+    "zh": "系统_见习职业转职要经许可"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggle automatic promotion events for trainee classes upon reaching level 10.\\r\\n",
+    "ja": "このパッチは、見習い職がLv10で勝手にCCするのを禁止します。",
+    "zh": "该补丁禁止学徒CC在10级任意CC。"
+  }
+}

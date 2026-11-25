@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Limit Weapon Rank Display",
+    "ja": "Limit Weapon Rank Display",
+    "zh": "Limit Weapon Rank Display"
+  },
+  "type": "BIN",
+  "author": "jjl2357, Blademaster, Hextator, Tequila\\r\\nhttps://feuniverse.us/t/fe7-fe8-display-all-weapon-ranks-your-character-has/744\\r\\nMeleeAndMagicFix:melee and magic fix",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\n",
+    "ja": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\n",
+    "zh": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x18A58",
+      "bytes": "0x00 0xB5 0xFE 0xF7"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

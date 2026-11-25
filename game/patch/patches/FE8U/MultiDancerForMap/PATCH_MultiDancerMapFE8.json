@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Setting sound effect of a many dancer in map battle(Editor)",
+    "ja": "マップ戦闘での踊り子の効果音を複数設定する(Editor)",
+    "zh": "在地图战中设置多个舞者音效(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x812D4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change increases support level continuously even with one map",
+    "ja": "1マップでも連続して支援レベルが上がるようにする",
+    "zh": "Change increases support level continuously even with one map"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Normally, the level of support can only be increased once per person on one map.\\r\\nThis patch modifies it to allow you to continuously increase your support level on one map.\\r\\n",
+    "ja": "通常、支援レベルは1つのマップで一人に付き1回しか上げられません。\\r\\nこのパッチは、それを変更して、一つのマップで連続して支援レベルが上げられるようにします。",
+    "zh": "Normally, the level of support can only be increased once per person on one map.\\r\\nThis patch modifies it to allow you to continuously increase your support level on one map.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x028730",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

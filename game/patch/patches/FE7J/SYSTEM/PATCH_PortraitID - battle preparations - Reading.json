@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Portrait ID for Reading",
+    "ja": "Portrait ID for Reading",
+    "zh": "Portrait ID for Reading"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Portrait ID for the character portrait to display during Reading in the battle preparations screen.",
+    "ja": "進撃準備画面のReading時に表示する人物の顔画像",
+    "zh": "读取预先准备画面时要显示的人脸图像。"
+  }
+}

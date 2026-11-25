@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Dynamically Change the Fire and ElFire palette.(Installer)",
+    "ja": "ファイアとエルファイアのパレットを動的に変更する(Installer)",
+    "zh": "Dynamically Change the Fire and ElFire palette.(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect.",
+    "ja": "使用する武器や、使用者によって、ファイアとエルファイアのパレットを動的に変更します。\\r\\nEffectID:0x16 \"ファイア\"とEffectID:0x17 \"エルファイア\"のエフェクトの色を変更します。\\r\\n",
+    "zh": "The Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5DC8C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

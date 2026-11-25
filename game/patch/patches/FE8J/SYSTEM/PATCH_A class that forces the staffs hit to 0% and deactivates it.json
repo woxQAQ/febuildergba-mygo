@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "These classes force the staff to hit 0% and deactivate it",
+    "ja": "杖の命中を強制的に0%にして、無効化するクラス",
+    "zh": "强制甘蔗击中0％并停用它的类。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "These classes have a hit rate of 0% for Sleep, Berserk, and Silence. By default, 0x66 Deamon King.",
+    "ja": "これらのクラスは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x66 魔王が設定されています。",
+    "zh": "Sleep，Bataque和Siles的这些类的命中率为0％。\\r\\n默认情况下，设置为0x66。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x2CC70",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

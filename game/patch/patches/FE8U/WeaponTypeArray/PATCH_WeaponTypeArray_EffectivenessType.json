@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponTypeArray_EffectivenessType(editor)",
+    "ja": "WeaponTypeArray_EffectivenessType(editor)",
+    "zh": "WeaponTypeArray_EffectivenessType(editor)"
+  },
+  "type": "STRUCT",
+  "author": "Lisandra_Brave https://feuniverse.us/t/liss-asm-stuff/12801",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A slightly expanded version of vanilla weapon triangle effects, with the added ability to set unique defender bonuses, instead of being the negative of the attacker's bonuses.",
+    "ja": "A slightly expanded version of vanilla weapon triangle effects, with the added ability to set unique defender bonuses, instead of being the negative of the attacker's bonuses.",
+    "zh": "A slightly expanded version of vanilla weapon triangle effects, with the added ability to set unique defender bonuses, instead of being the negative of the attacker's bonuses."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2C7C0",
+      "bytes": "0x78 0x47 0xC0 0x46 0x00 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

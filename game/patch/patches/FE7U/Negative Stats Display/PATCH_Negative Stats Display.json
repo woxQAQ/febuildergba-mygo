@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Negative Stats Display",
+    "ja": "Negative Stats Display",
+    "zh": "Negative Stats Display"
+  },
+  "type": "EA",
+  "author": "circleseverywhere https://feuniverse.us/t/fe8-negative-stat-boost-display-fix/1715/3",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x6242",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

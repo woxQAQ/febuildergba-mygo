@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Prevent Rescue RescueeTable(Editor)",
+    "ja": "救出できなくする RescueeTable(Editor)",
+    "zh": "RescueeTable（编辑器）防止救援。"
+  },
+  "type": "STRUCT",
+  "author": "Pikmin1211 https://feuniverse.us/t/pikmin-asm/8148/5",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Prohibits the specified unit from being rescued.\\r\\nAllows for the prevention of both rescuing and being rescued (separately) by unit id. Also removes phantom rescuing hardcoding.",
+    "ja": "指定したユニットが救出されるのを禁止します。",
+    "zh": "阻止指定单位被营救。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x25344",
+      "bytes": "0x30 0xB5 0x01 0x4C 0x20 0x47 0xC0 0x46"
+    }
+  ]
+}

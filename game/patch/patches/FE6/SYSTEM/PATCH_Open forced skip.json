@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Open forced skip",
+    "ja": "オープニング強制スキップ",
+    "zh": "打开强制跳过"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "LegacyCanto(SkillSystems)",
+    "ja": "LegacyCanto(SkillSystems)",
+    "zh": "LegacyCanto(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the assignment of Canto skills.\\r\\nBy default, it is valid only when specified by Skill.\\r\\nBy changing to \"Skill \\u0026 Ability\\",
+    "ja": "Cantoスキルの割り当てを変更します。\\r\\nディフォルトでは、Skillで指定した場合のみ有効になります。\\r\\n\"Skill \u0026 Ability\"に変更すると、スキル割り当ての他に、ユニットやクラスのAbilityでもCantoを有効にできます。",
+    "zh": "更改Canto技能的分配。\\r\\n默认情况下，仅在“技能”指定时有效。\\r\\n通过更改为“技能和能力”，除了技能分配外，您还可以激活Canto的单位和班级能力。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 canto.dmp",
+      "bytes": "0x00 0xB5 0xE0 0x7C"
+    }
+  ]
+}

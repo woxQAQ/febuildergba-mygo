@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Define multiple classes to suppress status display(Editor)",
+    "ja": "ステータス表示を抑制するクラスを複数定義する(Editor)",
+    "zh": "定义多个类以禁止状态显示(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1C92C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

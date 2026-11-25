@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "WeaponTypeTextIDArray(Editor)",
+    "ja": "WeaponTypeTextIDArray(Editor)",
+    "zh": "WeaponTypeTextIDArray(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "SME",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16E28",
+      "bytes": "0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0x80 0x00 0x40 0x18"
+    }
+  ]
+}

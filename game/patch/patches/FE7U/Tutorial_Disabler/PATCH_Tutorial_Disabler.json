@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Tutorial Disabler",
+    "ja": "チュートリアルを無効にする(Tutorial Disabler)",
+    "zh": "禁用教程（教程功能停止）"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Set whether to disable all tutorial events (including on Easy difficulty)",
+    "ja": "チュートリアルイベントをすべて無効にします。",
+    "zh": "即使选择简单难度，也禁用所有教程事件。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2DF06",
+      "bytes": "0x07 0xE0"
+    }
+  ]
+}

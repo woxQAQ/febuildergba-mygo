@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "voice on level up(Install)",
+    "ja": "レベルアップした時に音声を再生する(Install)",
+    "zh": "升级时播放声音(Install)"
+  },
+  "type": "EA",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Play the sound when you level up.\\r\\nYou can set the voice for Average Growths, Poor Growths, and Great Growths.",
+    "ja": "レベルアップした時に音声を再生します。\\r\\n普通成長、クソ成長、神成長ごとに音声を設定できます。",
+    "zh": "升级时播放声音。\\r\\n您可以为正常成长，他妈的成长和上帝成长设定声音。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x76730",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

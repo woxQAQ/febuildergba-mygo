@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Speed ​​up the gray poison mist map effect when receiving poison damage.",
+    "ja": "毒ダメージを受ける時の灰色の毒霧のマップエフェクトを高速化",
+    "zh": "加速受到毒伤害时灰色毒雾贴图效果。"
+  },
+  "type": "SWITCH",
+  "info": {
+    "en": "Speeds up the gray poison mist map effect when taking poison damage.\\r\\nIn addition, the sound effect is played with SongID 0xB7.",
+    "ja": "毒ダメージを受ける時の、灰色の毒霧のマップエフェクトを高速化します。\\r\\nなお、効果音はSongIDは0xB7が再生されます。",
+    "zh": "加速受到毒伤害时的灰色毒雾贴图效果。\\r\\n另外，音效是用SongID 0xB7播放的。"
+  }
+}

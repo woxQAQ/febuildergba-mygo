@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "AutoNewline",
+    "ja": "AutoNewline",
+    "zh": "AutoNewline"
+  },
+  "type": "EA",
+  "author": "Zeta https://feuniverse.us/t/zetas-asm-c-spellbook/4824",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch will automatically break the text.\\r\\n",
+    "ja": "テキストを自動的に改行するようにします。\\r\\nこのパッチをインストールすると、テキストのエスケープシーケンスに[ConversationText](@0090),[BattleText](@0091)が追加されます。\\r\\nテキストの先頭でこの命令を呼び出すと、自動改行されるようになります。",
+    "zh": "This patch will automatically break the text.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x02BA4",
+      "bytes": "0x00 0xB5 0xC2 0x0F"
+    },
+    {
+      "kind": "installedIf",
+      "address": "0x464478",
+      "bytes": "0x10 0xB4 0x00 0xB5 0x03 0x4C 0x00 0xF0 0x04 0xF8 0x10 0xBC 0xA6 0x46 0x10 0xBC 0x70 0x47 0x20 0x47"
+    }
+  ]
+}

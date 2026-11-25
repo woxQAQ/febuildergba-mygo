@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Universal staff WEXP",
+    "ja": "杖の武器経験値",
+    "zh": "Universal staff WEXP"
+  },
+  "type": "ADDR",
+  "author": "CedAodh https://discord.com/channels/144670830150811649/470029781795078175/865345288024358932",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specify the weapon experience value (WEXP) obtained when use the staff. The default is 1.",
+    "ja": "杖を利用した時に得られる武器経験値(WEXP)を指定します。ディフォルトは1です。",
+    "zh": "Specify the weapon experience value (WEXP) obtained when use the staff. The default is 1."
+  }
+}

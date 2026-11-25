@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Armory BGM",
+    "ja": "MUSIC_武器屋",
+    "zh": "音乐_武器屋"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when visiting an Armory.",
+    "ja": "Select the song to be played when visiting an Armory.",
+    "zh": "Select the song to be played when visiting an Armory."
+  }
+}

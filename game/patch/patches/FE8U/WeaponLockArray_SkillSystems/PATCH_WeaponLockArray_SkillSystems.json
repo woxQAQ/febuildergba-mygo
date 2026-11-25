@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "WeaponLockArray SkillSystems",
+    "ja": "WeaponLockArray SkillSystems",
+    "zh": "WeaponLockArray SkillSystems"
+  },
+  "type": "STRUCT",
+  "author": "vennou",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Please indicate which Lock data is used in the ability 4 of the item.",
+    "ja": "Please indicate which Lock data is used in the ability 4 of the item.",
+    "zh": "Please indicate which Lock data is used in the ability 4 of the item."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x16DD8",
+      "bytes": "0x00 0x3C 0x3D 0xFF"
+    }
+  ]
+}

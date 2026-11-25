@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Portrait ID for vendor woman",
+    "ja": "道具屋の女性の顔画像",
+    "zh": "工具店里一个女人的脸。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Portrait ID for the character portrait to display in the vendor.",
+    "ja": "道具屋の女性の顔画像",
+    "zh": "工具店里一个女人的脸。"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Afa's Drops  Growth correction",
+    "ja": "アフアの滴　成長補正",
+    "zh": "阿华下滑增长回落"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Boosts stat growth in all stats by specified value.",
+    "ja": "メティスの書やアフアのしずく等の成長率するアイテムでの成長率補正値",
+    "zh": "Boosts stat growth in all stats by specified value."
+  }
+}

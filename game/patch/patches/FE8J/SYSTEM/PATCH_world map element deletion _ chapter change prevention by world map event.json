@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "world map element deletion_chapter change prevention by world map event",
+    "ja": "ワールドマップ要素削除_ワールドマップイベントによる章変更防止",
+    "zh": "世界地图要素删除_世界地图事件造成的章变更防止"
+  },
+  "type": "ADDR",
+  "author": "Source: https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE"
+}

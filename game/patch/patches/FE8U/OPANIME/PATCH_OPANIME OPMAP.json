@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "OP Anime World Map",
+    "ja": "OPANIME MAP",
+    "zh": "OP动画迷你世界地图"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only.",
+    "ja": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only.",
+    "zh": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only."
+  }
+}

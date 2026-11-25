@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Level Cap Editor (Per Class - Requires Skill System Patch)",
+    "ja": "レベル上限値をクラス単位で変更する(SkillSystemsに搭載されている)",
+    "zh": "按类别更改级别上限值（安装在SkillSystems中）"
+  },
+  "type": "STRUCT",
+  "author": "SkillSystems Authors",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edits the class level module set via the Skill System.\\r\\nRequires the Skill System Patch.\\r\\n",
+    "ja": "レベルの上限値をクラス別に設定します。\\r\\nこれはFE8USkillSystemsに付属しているモジュールを変更するためのパッチです。",
+    "zh": "设置每个班级的上限。\\r\\n这是修改连接到FE8USkillSystems的模块的补丁。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 ../ClassLevelMax/New_Unit_Exp.dmp",
+      "bytes": "0x00 0xB5 0xFF 0x23"
+    }
+  ]
+}

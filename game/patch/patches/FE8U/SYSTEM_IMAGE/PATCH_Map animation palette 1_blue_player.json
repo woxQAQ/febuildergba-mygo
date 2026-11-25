@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Map animation palette 1 (blue/player)",
+    "ja": "マップアニメのパレット1(青/プレイヤー)",
+    "zh": "Map animation palette 1 (blue/player)"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "This is the palette used to draw the map battle screen.",
+    "ja": "マップ戦闘の画面の描画に使うパレット。",
+    "zh": "This is the palette used to draw the map battle screen."
+  }
+}

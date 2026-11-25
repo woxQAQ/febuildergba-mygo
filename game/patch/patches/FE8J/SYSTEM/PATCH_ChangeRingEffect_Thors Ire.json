@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Status given by Thor's Ire",
+    "ja": "トォルの怒りで付与するステータス",
+    "zh": "Status given by Thor's Ire"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "info": {
+    "en": "Specify the status to be given by the ring.\\r\\nEquip this ring and give it a specific effect when you dance.\\r\\nThe default is 7.\\r\\nNote that this value is hard-coded to ItemID 0x7F.",
+    "ja": "指輪(リング)で付与するステータスを指定します。\\r\\nこのリングを装備して踊った時に特定の効果を与えます。\\r\\nディフォルトは、7です。\\r\\nこの値はItemID 0x7Fにハードコーディングされているので注意してください。",
+    "zh": "Specify the status to be given by the ring.\\r\\nEquip this ring and give it a specific effect when you dance.\\r\\nThe default is 7.\\r\\nNote that this value is hard-coded to ItemID 0x7F."
+  }
+}

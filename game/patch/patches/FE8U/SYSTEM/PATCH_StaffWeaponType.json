@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Staff weapon type ID",
+    "ja": "杖の武器タイプID",
+    "zh": "甘蔗武器类型ID。"
+  },
+  "type": "ADDR",
+  "author": "Kirb",
+  "tags": "#ENGINE"
+}

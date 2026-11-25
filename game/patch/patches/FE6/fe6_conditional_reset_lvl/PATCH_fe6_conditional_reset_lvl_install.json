@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Optional Level Reset linked to Promotional Items(Installer)",
+    "ja": "レベル1にリセットしないCCアイテムを作成(Installer)",
+    "zh": "Optional Level Reset linked to Promotional Items(Installer)"
+  },
+  "type": "EA",
+  "author": "Sei",
+  "info": {
+    "en": "This patch creates a Promotion Item, whose level is not reset upon Promotion.\\r\\nIf a Promotion is made using the Promoted ItemID defined in this table, the level will not be reset.",
+    "ja": "CC時にレベルがリセットされない、CCアイテムを作成します。\\r\\nこのテーブルに定義されている昇格ItemIDを利用してCCした場合、レベルをリセットしません。",
+    "zh": "This patch creates a Promotion Item, whose level is not reset upon Promotion.\\r\\nIf a Promotion is made using the Promoted ItemID defined in this table, the level will not be reset."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2534C",
+      "bytes": "0x01 0x4B 0x9E 0x46 0x00 0xF8 0x01 0xE0"
+    }
+  ]
+}

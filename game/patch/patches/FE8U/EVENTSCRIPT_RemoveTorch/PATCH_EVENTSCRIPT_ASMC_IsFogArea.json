@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Determine if fog at this coordinate position",
+    "ja": "Add Event: Determine if fog at this coordinate position",
+    "zh": "Add Event: Determine if fog at this coordinate position"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Determines if fog at the coordinates of the specified map and returns a result in SlotC with a bool value.\\r\\nIf it is covered with fog, 1 is returned, and if no fog and visibility is secured, 0 is returned to SlotC.\\r\\n\"You're watching, aren't you?!\"",
+    "ja": "指定したマップの座標に霧があるかどうかを判定し、SlotCにbool値で結果を返します。\\r\\nもし、霧に覆われていれば1、霧がなく視界が確保されていれば0がSlotCに返されます。\\r\\n「きさま!見ているなッ!」",
+    "zh": "Determines if fog at the coordinates of the specified map and returns a result in SlotC with a bool value.\\r\\nIf it is covered with fog, 1 is returned, and if no fog and visibility is secured, 0 is returned to SlotC.\\r\\n\"You're watching, aren't you?!\""
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_IsFogArea.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

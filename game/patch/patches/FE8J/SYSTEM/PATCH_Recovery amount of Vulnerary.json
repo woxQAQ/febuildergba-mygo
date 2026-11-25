@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Vulnerary Heal Amount",
+    "ja": "きずぐすりの回復量",
+    "zh": "系统_伤药的回复量"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
+    "ja": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
+    "zh": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP."
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x2FE14",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

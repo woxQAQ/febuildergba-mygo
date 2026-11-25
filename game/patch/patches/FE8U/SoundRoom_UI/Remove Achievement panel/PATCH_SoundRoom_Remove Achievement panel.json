@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "SoundRoom: Turn off the achievement rate panel",
+    "ja": "サウンドルーム 達成率パネルを消す",
+    "zh": "关闭“声音室”达成率面板。"
+  },
+  "type": "EA",
+  "info": {
+    "en": "Clear the Sound Room Achievement column.",
+    "ja": "サウンドルームの達成率の欄を消去します。",
+    "zh": "清除“声音室成就”列。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xAF69C",
+      "bytes": "0x00 0x00 0x00 0x00"
+    }
+  ]
+}

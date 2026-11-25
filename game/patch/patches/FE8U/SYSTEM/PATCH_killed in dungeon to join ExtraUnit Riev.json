@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Number of enemies killed in dungeon to join ExtraUnit Riev",
+    "ja": "ExtraUnit アーヴ加入のために、ダンジョン内で倒す敵の数",
+    "zh": "Number of enemies killed in dungeon to join ExtraUnit Riev"
+  },
+  "type": "ADDR",
+  "author": "Sme https://feuniverse.us/t/fe8-creature-campaign-units/8644",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Riev joins when you defeat more than the specified number of enemies in the towers and ruins.(Default: 199)",
+    "ja": "塔や遺跡で、指定数を超える数の敵を倒すと、アーヴが加入します。(ディフォルト:199)",
+    "zh": "Riev joins when you defeat more than the specified number of enemies in the towers and ruins.(Default: 199)"
+  }
+}

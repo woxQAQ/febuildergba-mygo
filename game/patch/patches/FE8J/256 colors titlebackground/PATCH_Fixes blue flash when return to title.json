@@ -1,0 +1,25 @@
+{
+  "name": {
+    "en": "Fixes blue flash when return to title(256 colors titlebackground)",
+    "ja": "タイトルに戻るときに、青いフラッシュが表示される問題を修正します(256 colors titlebackground)",
+    "zh": "Fixes blue flash when return to title(256 colors titlebackground)"
+  },
+  "type": "BIN",
+  "info": {
+    "en": "This patch is a hotfix that fixes a problem in previous versions.",
+    "ja": "このパッチは、以前のバージョンにあった、問題を修正するhotfixです。",
+    "zh": "This patch is a hotfix that fixes a problem in previous versions."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xCA56E",
+      "bytes": "0x01 0x80"
+    },
+    {
+      "kind": "if",
+      "address": "0xCA4F4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

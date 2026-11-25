@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Add Event: Force rescue to Event",
+    "ja": "Add Event: Force rescue to Event",
+    "zh": "强行救出该人物(Add Event)"
+  },
+  "type": "BIN",
+  "author": "circleseverywhere",
+  "tags": "#EVENT",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 RescueEvent.dmp",
+      "bytes": "0x30 0xB5 0x11 0x4A"
+    }
+  ]
+}

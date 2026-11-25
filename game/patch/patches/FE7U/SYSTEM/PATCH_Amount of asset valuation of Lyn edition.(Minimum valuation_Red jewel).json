@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Amount of asset valuation of Lyn edition.(Minimum valuation/Red jewel)",
+    "ja": "リン編の資産評価の金額(最低評価/赤の宝玉)",
+    "zh": "Amount of asset valuation of Lyn edition.(Minimum valuation/Red jewel)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Asset evaluation after the end of the Lyn edition.\\r\\nIf your gold exceeds this amount, it will be rated the lowest and will be flagged for a red jewel.\\r\\nOn the contrary, if it is less than this amount, you will not receive anything.",
+    "ja": "リン編終了後の資産評価。\\r\\n所持金ゴールドがこの金額を越えるなら、最低評価となり、赤の宝玉を得るためのフラグ起てを行います。\\r\\n逆にこの金額以下なら何ももらえません",
+    "zh": "Asset evaluation after the end of the Lyn edition.\\r\\nIf your gold exceeds this amount, it will be rated the lowest and will be flagged for a red jewel.\\r\\nOn the contrary, if it is less than this amount, you will not receive anything."
+  }
+}

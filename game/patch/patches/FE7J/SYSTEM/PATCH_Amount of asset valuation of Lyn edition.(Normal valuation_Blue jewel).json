@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Amount of asset valuation of Lyn edition.(Normal valuation/Blue jewel)",
+    "ja": "リン編の資産評価の金額(通常評価/青の宝玉)",
+    "zh": "Amount of asset valuation of Lyn edition.(Normal valuation/Blue jewel)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Asset evaluation after the end of the Lyn edition.\\r\\nIf the amount of gold you have exceeds this amount, it will be a normal evaluation, and you will be flagging to get a blue jewel.",
+    "ja": "リン編終了後の資産評価。\\r\\n所持金ゴールドがこの金額を越える、通常評価となり、青の宝玉を得るためのフラグ起てを行います。",
+    "zh": "Asset evaluation after the end of the Lyn edition.\\r\\nIf the amount of gold you have exceeds this amount, it will be a normal evaluation, and you will be flagging to get a blue jewel."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "STRUCT",
+  "info": {
+    "en": "Editor: NegatedSkills",
+    "ja": "Editor: NegatedSkills",
+    "zh": "Editor: NegatedSkills"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2AF94",
+      "bytes": "0x00 0x4b"
+    }
+  ]
+}

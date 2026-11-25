@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: ASMC_GetSuccessor",
+    "ja": "ASMC_GetSuccessor(イベント命令)",
+    "zh": "Add Event: ASMC_GetSuccessor"
+  },
+  "type": "BIN",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1093980111038070866",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Given a unit ID, returns their \"sucessor\". To be considered a potential sucessor, another unit must have the input unit ID as their commander (support 7) and have the same allegiance as them. You can also specify restrictions to prevent units from being considered sucessors. The first unit that matches the conditions and restrictions is returned SlotC as sucessor.",
+    "ja": "ユニットIDが入力されると、そのユニットの「後継者」を返します。後継者と見なされるには、他のユニットがその司令官と同じ入力ユニットIDを持ち（サポート7）、彼らと同じ忠誠心を持っている必要があります。また、ユニットを後継者と見なさないようにするための制限を指定することもできます。条件と制限に合致する最初のユニットがサセッサーとしてSlotCに返されます。",
+    "zh": "Given a unit ID, returns their \"sucessor\". To be considered a potential sucessor, another unit must have the input unit ID as their commander (support 7) and have the same allegiance as them. You can also specify restrictions to prevent units from being considered sucessors. The first unit that matches the conditions and restrictions is returned SlotC as sucessor."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetSuccessor.dmp",
+      "bytes": "0xF0 0xB5 0x48 0x4C"
+    }
+  ]
+}

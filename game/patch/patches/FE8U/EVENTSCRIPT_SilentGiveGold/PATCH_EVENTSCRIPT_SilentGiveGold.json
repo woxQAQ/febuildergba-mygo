@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: SilentGiveGold",
+    "ja": "ゴールドを密かに渡す(イベント命令)",
+    "zh": "Add Event: SilentGiveGold"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Give money silently. \\r\\nYou can increase or decrease the money as well as give. If you increase or decrease the money and it exceeds 0 or 999999 gold, it will be automatically adjusted.\\r\\nYou can also reset the money to a predetermined amount.",
+    "ja": "静かにお金を渡します。\\r\\n渡すだけではなく、お金を増減することもできます。お金の増減で0または999999ゴールドを超える場合は自動的に調整がされます。\\r\\nお金を所定の額に再設定することもできます。",
+    "zh": "Give the money silently. \\r\\nYou can increase or decrease the money as well as give. If you increase or decrease the money and it exceeds 0 or 999999 gold, it will be automatically adjusted.\\r\\nYou can also reset the money to a predetermined amount."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 SilentGiveGold.dmp",
+      "bytes": "0x30 0xB5 0x0F 0x4C"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Move the light of the torch staff within range",
+    "ja": "Add Event: Move the light of the torch staff within range",
+    "zh": "Add Event: Move the light of the torch staff within range"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Moves the light source of the torch light in the specified range in the specified direction.\\r\\nIf the light source moves out of the map, the light will disappear.\\r\\nThis patch allows you to create a wind blow and a torch flash.",
+    "ja": "指定範囲にあるトーチの光の光源を指定方向に移動させます。\\r\\nもし、マップの外に光源が移動した場合は、光が消滅します。\\r\\nこのパッチは、風が吹いてトーチの閃光弾が流されるといった演出を可能にします。",
+    "zh": "Moves the light source of the torch light in the specified range in the specified direction.\\r\\nIf the light source moves out of the map, the light will disappear.\\r\\nThis patch allows you to create a wind blow and a torch flash."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_Movetorch.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

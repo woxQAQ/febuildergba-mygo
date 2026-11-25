@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Unit selection palette 3 (green/staff).",
+    "ja": "ユニット選択パレット3（緑／杖）",
+    "zh": "单位选择调色板3（绿色/工作人员）。"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE #IMAGE",
+  "info": {
+    "en": "Palette displayed for tiles a unit can use a staff on.",
+    "ja": "ユニットが杖を使用できるタイルを表示するパレットです。",
+    "zh": "显示一个单位可以使用法杖的瓷砖的调色板。"
+  }
+}

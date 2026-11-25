@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "If Single MapBGM, always played from beginning.",
+    "ja": "SingleBGMの場合、戦闘後のBGMは常に最初から再生する",
+    "zh": "If Single MapBGM, always played from beginning."
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In the case of SingleBGM using wav, when you revert from battle background music to map background music, you may revert to silent space.\\r\\nThis patch ensures that if you are playing SingleBGM, it will always play from the beginning.",
+    "ja": "wavを利用したSingleBGMの場合、戦闘BGMからマップBGMに復帰した時に、無音空間に復帰することがあります。\\r\\nこのパッチは、SingleBGMを再生している場合は、常に最初から再生するようにします。",
+    "zh": "In the case of SingleBGM using wav, when you revert from battle background music to map background music, you may revert to silent space.\\r\\nThis patch ensures that if you are playing SingleBGM, it will always play from the beginning."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x025E8",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

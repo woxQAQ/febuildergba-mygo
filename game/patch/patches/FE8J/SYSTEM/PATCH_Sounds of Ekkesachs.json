@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Fixed sound of Ekkesachs",
+    "ja": "Fixed sound of Ekkesachs",
+    "zh": "艾克萨克斯的声音"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data",
+  "tags": "#ENGINE"
+}

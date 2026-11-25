@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Mag Class Editor.nmm",
+    "ja": "Mag Class Editor.nmm",
+    "zh": "Mag Class Editor.nmm"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x68DE0",
+      "bytes": "0x38 0x18 0x01 0x78"
+    }
+  ]
+}

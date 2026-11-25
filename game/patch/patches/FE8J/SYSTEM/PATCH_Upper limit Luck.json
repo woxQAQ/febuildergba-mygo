@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change Maximum Luck Cap",
+    "ja": "幸運上限",
+    "zh": "运气上限"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Determines the maximum luck stat in decimal.\\r\\nThis is a universal cap amongst all classes.",
+    "ja": "幸運の上限値を設定します。\\r\\n幸運は全クラス共通です。\\r\\nディフォルトでは、30が設定されています。\\r\\n",
+    "zh": "设定运气的上限。\\r\\n运气对所有班级都很常见。\\r\\n默认情况下，设置为30。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x17f60",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

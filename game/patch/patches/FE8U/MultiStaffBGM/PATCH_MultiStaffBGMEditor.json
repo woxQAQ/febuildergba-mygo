@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Set multiple Staff BGMs(Editor)",
+    "ja": "杖BGMを複数設定する(Editor)",
+    "zh": "Set multiple Staff BGMs(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE #SONG #MUSIC #BGM",
+  "info": {
+    "en": "This patch allows you to set the staff Battle BGM to something other than Healing and Curing BGM.\\r\\nThe list will be matched from top to bottom, picking the one found first.\\r\\nIf you want to change the behavior of a particular unit or class, place it at the top of the list.\\r\\nIf the list is not matched, the default BGM will be played.",
+    "ja": "杖BGMを、回復と癒しBGM以外に設定できるようにします。\\r\\nリストは上から順番にマッチさせていき、最初に見つかったものを採用します。\\r\\n特定のユニットやクラスで挙動を変えたい場合は、それをリストの上の方に設置してください。\\r\\nリストにマッチしなかった場合は、ディフォルトのBGMが再生されます。",
+    "zh": "This patch allows you to set the staff Battle BGM to something other than Healing and Curing BGM.\\r\\nThe list will be matched from top to bottom, picking the one found first.\\r\\nIf you want to change the behavior of a particular unit or class, place it at the top of the list.\\r\\nIf the list is not matched, the default BGM will be played."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x7285C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

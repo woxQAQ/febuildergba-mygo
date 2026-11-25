@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Disable MiniMap(Edit)",
+    "ja": "ミニマップの表示を抑制する(Editor)",
+    "zh": "抑制小地图显示(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Suppresses the display of the Mini map that is displayed when the start button is pressed.\\r\\nYou can create a prohibited setting with chapters and flags.",
+    "ja": "スタートボタンを押したときに表示されるMiniマップの表示を抑制します。\\r\\n章とフラグで禁止する設定を作ることができます。",
+    "zh": "禁止显示按下开始按钮时显示的迷你地图。\\r\\n您可以使用章节和标志创建禁止的设置。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xA3EFE",
+      "bytes": "0x00 0x00 0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Tracks the data of MMBDynamicRoutines",
+    "ja": "Tracks the data of MMBDynamicRoutines",
+    "zh": "Tracks the data of MMBDynamicRoutines"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xA73A44",
+      "bytes": "0x4D 0x4D 0x42 0x32 0x30 0x31 0x38 0x00"
+    }
+  ]
+}

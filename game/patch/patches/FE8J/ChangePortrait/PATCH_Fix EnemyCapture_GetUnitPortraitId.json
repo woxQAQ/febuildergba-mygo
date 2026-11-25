@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Fix the enemy rescue patch breaking GetUnitPortraitId.",
+    "ja": "敵救出パッチがGetUnitPortraitIdを壊すのを修正する",
+    "zh": "修复敌人救援补丁打破GetUnitPortraitId。"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "info": {
+    "en": "Because the enemy rescue patch destroys GetUnitPortraitId, a problem occurs when items are exchanged using the face image change patch.Fix this problem.",
+    "ja": "敵救出パッチがGetUnitPortraitId破壊するため、顔画像変更パッチを利用してアイテム交換した時に不具合が生じます。この問題を修正します。",
+    "zh": "因为敌人救援补丁破坏了GetUnitPortraitId，所以当使用面部图像更改补丁交换项目时会出现问题。解决这个问题。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2D724",
+      "bytes": "0x01 0x68 0xC9 0x88"
+    }
+  ]
+}

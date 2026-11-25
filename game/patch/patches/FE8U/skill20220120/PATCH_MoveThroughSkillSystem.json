@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Determine whether units can pass through each other (Skill System)",
+    "ja": "ユニットの上を通過できるか判断する (Skill System)",
+    "zh": "Determine whether units can pass through each other (Skill System)"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1043369841412804680",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Lets you change the conditions which allow units to pass through each other.",
+    "ja": "ユニット同士で、上を通れるかどうかの条件を変更することができます。",
+    "zh": "Lets you change the conditions which allow units to pass through each other."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

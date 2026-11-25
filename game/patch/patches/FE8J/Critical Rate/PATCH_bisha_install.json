@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Set the deadly correction value for each class(Install)",
+    "ja": "必殺補正値をクラスごとに設定する(Install)",
+    "zh": "设置每个类的致命修正值(Install)"
+  },
+  "type": "EA",
+  "author": "Ainz Ooal Gown",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2ABA8",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

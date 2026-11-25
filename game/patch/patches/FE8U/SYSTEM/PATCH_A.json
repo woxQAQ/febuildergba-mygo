@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Simple CANTO Fix",
+    "ja": "簡易CANT修正",
+    "zh": "Simple CANTO Fix"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch makes Knight Removal (CANTO) available even after an attack.\\r\\nsuper canto or canto+",
+    "ja": "騎士の再移動(CANTO)を、攻撃した後にも利用できるようにします。\\r\\nsuper canto or canto+",
+    "zh": "This patch makes Knight Removal (CANTO) available even after an attack.\\r\\nsuper canto or canto+"
+  }
+}

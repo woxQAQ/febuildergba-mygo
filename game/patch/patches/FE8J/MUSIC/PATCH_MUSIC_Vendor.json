@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Shop BGM",
+    "ja": "MUSIC_道具屋",
+    "zh": "音乐_道具屋"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM"
+}

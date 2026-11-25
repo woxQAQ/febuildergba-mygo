@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Tile ID that use to DoorKey",
+    "ja": "とびらの鍵をりようできるタイルID",
+    "zh": "Tile ID that use to DoorKey"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Door (TileID=0x1E).",
+    "ja": "ディフォルトは、扉(TileID=0x1E)が指定されています。",
+    "zh": "The default is Door (TileID=0x1E)."
+  }
+}

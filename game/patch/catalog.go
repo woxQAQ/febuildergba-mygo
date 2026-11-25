@@ -2,8 +2,7 @@ package patch
 
 import (
 	"io/fs"
-	"os"
-	"path/filepath"
+	"path"
 	"sort"
 	"strings"
 
@@ -16,8 +15,10 @@ var ErrCatalog = fault.Code{
 	Kind: fault.NotFound,
 }
 
-// Catalog is the scanned definitions of one game-version directory.
+// Catalog is the scanned definitions of one game-version directory inside a
+// filesystem (the bundled patch tree).
 type Catalog struct {
+	FS          fs.FS
 	Dir         string
 	Definitions []*Definition
 	// Unreadable files keep their parse errors, bounded and in path order.
@@ -26,29 +27,27 @@ type Catalog struct {
 
 const maxCatalogErrors = 16
 
-// Scan reads one game-version patch directory recursively for `PATCH_*.txt`
-// definitions. A missing directory is an error; unreadable or typeless files
-// are reported and skipped. All reads stay inside the directory.
-func Scan(dir string) (result Catalog, err error) {
+// Scan reads `PATCH_*.json` definitions recursively below dir in fsys. The
+// directory must exist; unreadable or typeless files are reported and
+// skipped.
+func Scan(fsys fs.FS, dir string) (result Catalog, err error) {
 	defer func() {
 		err = fault.Wrap(err, "game.scan_patches", fault.Context{Path: dir})
 	}()
-	result.Dir = dir
-	root, err := os.OpenRoot(dir)
-	if err != nil {
+	result.FS, result.Dir = fsys, dir
+	if _, err := fs.Stat(fsys, dir); err != nil {
 		return result, err
 	}
-	defer func() { _ = root.Close() }()
 	var paths []string
 	err = fs.WalkDir(
-		root.FS(),
-		".",
+		fsys,
+		dir,
 		func(name string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
 			}
 			if d.IsDir() || !strings.HasPrefix(d.Name(), "PATCH_") ||
-				!strings.HasSuffix(d.Name(), ".txt") {
+				!strings.HasSuffix(d.Name(), ".json") {
 				return nil
 			}
 			paths = append(paths, name)
@@ -59,11 +58,11 @@ func Scan(dir string) (result Catalog, err error) {
 		return result, err
 	}
 	sort.Strings(paths)
-	for _, path := range paths {
-		data, err := root.ReadFile(path)
+	for _, name := range paths {
+		data, err := fs.ReadFile(fsys, name)
 		if err == nil {
 			var def *Definition
-			def, err = Parse(dir, filepath.Join(dir, path), data)
+			def, err = Parse(path.Dir(name), name, data)
 			if err == nil {
 				result.Definitions = append(result.Definitions, def)
 				continue
@@ -73,7 +72,7 @@ func Scan(dir string) (result Catalog, err error) {
 			result.Errors = append(result.Errors, fault.Wrap(
 				err,
 				"game.scan_patch_file",
-				fault.Context{Path: path},
+				fault.Context{Path: name},
 			))
 		}
 	}

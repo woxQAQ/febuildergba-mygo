@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Limit Weapon Rank Display",
+    "ja": "Limit Weapon Rank Display",
+    "zh": "Limit Weapon Rank Display"
+  },
+  "type": "EA",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\nThis routine is used as part of the FE8N skill.",
+    "ja": "ステータスメニューに表示される武器のうち、ランクがないものをすべて非表示にするパッチです。\\r\\nこのルーチンは、FE8Nスキルの一部として利用されています。",
+    "zh": "此补丁在状态菜单中隐藏了所有未排名的武器。\\r\\n此例程用作 FE8N 技能的一部分。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x89A3C",
+      "bytes": "0x28 0x1C 0x8D 0xF7"
+    }
+  ]
+}

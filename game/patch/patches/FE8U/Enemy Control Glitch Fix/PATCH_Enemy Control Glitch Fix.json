@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Remove Enemy Control Glitch",
+    "ja": "Remove Enemy Control Glitch",
+    "zh": "Remove Enemy Control Glitch"
+  },
+  "type": "BIN",
+  "author": "Brendor Compatability:7743 https://feuniverse.us/t/enemy-control-glitch-fixes/1621",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Patches the game to remove the enemy control glitch that occurs from mines, torches, etc.\\r\\n",
+    "ja": "Patches the game to remove the enemy control glitch that occurs from mines, torches, etc.\\r\\n",
+    "zh": "Patches the game to remove the enemy control glitch that occurs from mines, torches, etc.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0377A0",
+      "bytes": "0x07 0xE0"
+    }
+  ]
+}

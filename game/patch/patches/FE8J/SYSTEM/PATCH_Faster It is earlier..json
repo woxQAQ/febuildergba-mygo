@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Enable Faster Movement By Holding A (alt)",
+    "ja": "はやい もっとはやい",
+    "zh": "更快更早???"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggles if characters move faster when the A button is held or not.",
+    "ja": "ユニットの移動速度を、もっと早くします。",
+    "zh": "更快地移动设备。"
+  }
+}

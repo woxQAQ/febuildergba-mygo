@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Casual mode(Menu at game start)(RetreatQuoteTable)",
+    "ja": "カジュアルモード(ゲーム開始時にメニュー)(RetreatQuoteTable)",
+    "zh": "Casual mode(Menu at game start)(RetreatQuoteTable)"
+  },
+  "type": "STRUCT",
+  "author": "HyperGammaSpaces ,7743 https://feuniverse.us/t/hypergammaspaces-assorted-asm/4085/10",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.\\r\\nWith this patch, you can set the message to display when withdrawing.\\r\\nIf no withdrawal text is available, the default death line will be used.",
+    "ja": "最初から始める時に、難易度選択の後にカジュアルモード選択の画面を表示します。\\r\\nこのパッチでは、撤退時に表示するメッセージを設定できます。\\r\\n撤退テキストが用意されていない場合は、ディフォルトの死亡セリフが利用されます。",
+    "zh": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.\\r\\nWith this patch, you can set the message to display when withdrawing.\\r\\nIf no withdrawal text is available, the default death line will be used."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x30DAC",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "The unit that gives jewels with Ch15",
+    "ja": "Ch15で宝玉を与えるユニット",
+    "zh": "The unit that gives jewels with Ch15"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke , 7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "At the asset evaluation after the Lyn edition, a jewel will be given to Lyn (UnitID:0x2D)",
+    "ja": "リン編終了後の資産評価で、リン(UnitID:0x2D)に宝玉を渡します。",
+    "zh": "At the asset evaluation after the Lyn edition, a jewel will be given to Lyn (UnitID:0x2D)"
+  }
+}

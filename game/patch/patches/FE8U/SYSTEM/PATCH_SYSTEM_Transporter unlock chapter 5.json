@@ -1,0 +1,24 @@
+{
+  "name": {
+    "en": "Supply Unlocks At Chapter 5x",
+    "ja": "輸送隊解禁 5x章",
+    "zh": "运输体解禁05x章"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "zh": "提示：运输车。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x023F66",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

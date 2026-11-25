@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Casual mode (menu at game start) (Mode Select Graphics).",
+    "ja": "カジュアルモード(ゲーム開始時にメニュー)(ModeSelect Graphics)",
+    "zh": "休闲模式（游戏开始时的菜单）（模式选择图形）。"
+  },
+  "type": "IMAGE",
+  "author": "HyperGammaSpaces ,7743 https://feuniverse.us/t/hypergammaspaces-assorted-asm/4085/10",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.\\r\\nWith this patch, you can change the menu image displayed at that time.",
+    "ja": "最初から始める時に、難易度選択の後にカジュアルモード選択の画面を表示します。\\r\\nこのパッチでは、その時に表示するメニュー画像を変更できます。",
+    "zh": "从头开始时，在选择难度等级后会显示休闲模式选择屏幕。\\r\\n使用此补丁程序，您可以更改当时显示的菜单图像。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x30CF8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

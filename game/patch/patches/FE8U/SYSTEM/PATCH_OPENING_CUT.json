@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Skip:Opening(OPENING_CUT)",
+    "ja": "オープニングカット いきなりタイトルロゴ",
+    "zh": "跳过标题logo"
+  },
+  "type": "SWITCH",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
+    "ja": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nこれらをすべてカットします。",
+    "zh": "H＆S，Nintendo log，IS Logo，Opening Demo。\\r\\n我切掉了所有这些。"
+  }
+}

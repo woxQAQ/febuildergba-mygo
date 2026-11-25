@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Main Character for Eirika's Tale",
+    "ja": "主人公_エイリーク編",
+    "zh": "主要人物_艾瑞珂故事"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the leading character unit that can seize the base.",
+    "ja": "拠点を制圧できる主人公ユニットを設定します。",
+    "zh": "设置一个可以控制基地的主角人物。"
+  }
+}

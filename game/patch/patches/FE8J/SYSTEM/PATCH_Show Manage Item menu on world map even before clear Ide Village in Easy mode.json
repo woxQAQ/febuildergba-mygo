@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Show Manage Item menu on world map even before clear Ide Village in Easy mode",
+    "ja": "ワールドマップで簡単モードでイム村をクリアする前であっても、アイテム整理メニューを表示する",
+    "zh": "Show Manage Item menu on world map even before clear Ide Village in Easy mode"
+  },
+  "type": "ADDR",
+  "author": "Vesly https://discord.com/channels/144670830150811649/470029781795078175/1019369794149040209",
+  "tags": "#ENGINE"
+}

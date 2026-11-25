@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Demon King Multi-Summon Class",
+    "ja": "呼魔_魔王の一度に大量に召喚するを実行できるクラス",
+    "zh": "技能呼魔_可以召唤大量的职业"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

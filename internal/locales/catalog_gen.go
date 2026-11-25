@@ -11172,26 +11172,6 @@ func (msgs Messages) PatchCatalog() string {
 	return Catalog.Format(msgs.locale, "patch_catalog", nil)
 }
 
-// PatchesChooseDirectory says "Choose patch directory…"
-// in the language the app shows.
-func PatchesChooseDirectory() string { return In(i18n.Locale()).PatchesChooseDirectory() }
-
-// PatchesChooseDirectory says "Choose patch directory…"
-// in the language of msgs.
-func (msgs Messages) PatchesChooseDirectory() string {
-	return Catalog.Format(msgs.locale, "patches_choose_directory", nil)
-}
-
-// PatchesRescan says "Rescan"
-// in the language the app shows.
-func PatchesRescan() string { return In(i18n.Locale()).PatchesRescan() }
-
-// PatchesRescan says "Rescan"
-// in the language of msgs.
-func (msgs Messages) PatchesRescan() string {
-	return Catalog.Format(msgs.locale, "patches_rescan", nil)
-}
-
 // PatchesSearch says "Search name, description or author"
 // in the language the app shows.
 func PatchesSearch() string { return In(i18n.Locale()).PatchesSearch() }
@@ -11210,16 +11190,6 @@ func PatchesLoading() string { return In(i18n.Locale()).PatchesLoading() }
 // in the language of msgs.
 func (msgs Messages) PatchesLoading() string {
 	return Catalog.Format(msgs.locale, "patches_loading", nil)
-}
-
-// PatchesNoDirectory says "Choose the FEBuilderGBA config/patch2 directory (or one game-version directory) to browse patches."
-// in the language the app shows.
-func PatchesNoDirectory() string { return In(i18n.Locale()).PatchesNoDirectory() }
-
-// PatchesNoDirectory says "Choose the FEBuilderGBA config/patch2 directory (or one game-version directory) to browse patches."
-// in the language of msgs.
-func (msgs Messages) PatchesNoDirectory() string {
-	return Catalog.Format(msgs.locale, "patches_no_directory", nil)
 }
 
 // PatchesEmpty says "No patches for {version} in this directory."

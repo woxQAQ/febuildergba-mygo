@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Change SupportLevel fot next level C",
+    "ja": "サポートレベルCになるサポート値",
+    "zh": "支撑价值达到支CB级。"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Support value that can reach support level C. default:0x50",
+    "ja": "支援レベルCになれるサポート値. default:0x50",
+    "zh": "可以达到支撑级别C的支撑值。 default:0x50"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Unit Death BGM",
+    "ja": "MUSIC_悲しみの中で",
+    "zh": "音乐_在悲伤中"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played when a player character is defeated.",
+    "ja": "自軍のユニットが死亡した時(ユニットを失った時)に再生されるBGMです。",
+    "zh": "这是您的单位死亡时播放的 BGM（当您失去单位时）。"
+  }
+}

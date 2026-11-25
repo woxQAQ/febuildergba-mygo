@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Autocursor Fix",
+    "ja": "Autocursor Fix",
+    "zh": "自动光标修复"
+  },
+  "type": "ADDR",
+  "author": "credit Vennobennu",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Toggles whether the ROM's autocursor seeks the first deployed unit or the first roster unit.\\r\\nBy default it seeks the first roster unit (Eirika/Ephraim)\\r\\n",
+    "ja": "Toggles whether the ROM's autocursor seeks the first deployed unit or the first roster unit.\\r\\nBy default it seeks the first roster unit (Eirika/Ephraim)\\r\\n",
+    "zh": "自动光标修复"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "MUSIC_GAMEOVER",
+    "ja": "MUSIC_GAMEOVER",
+    "zh": "音乐_游戏结束"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM"
+}

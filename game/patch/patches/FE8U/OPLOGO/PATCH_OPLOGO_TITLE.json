@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "OP Title Screen Series Logo",
+    "ja": "OPLOGOタイトル",
+    "zh": "OP界面标题"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Edit and import the Series Logo image of the Title Screen.",
+    "ja": "Edit and import the Series Logo image of the Title Screen.",
+    "zh": "Edit and import the Series Logo image of the Title Screen."
+  }
+}

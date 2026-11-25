@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed sound of Luce",
+    "ja": "Fixed sound of Luce",
+    "zh": "露丝的声音"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Copy SongID 0x2C1 to 0x2C4.\\r\\nCopy SongID 0x2C2 to 0x2C5.\\r\\nCopy SongID 0x2C3 to 0x2C6.",
+    "ja": "SongID 0x2C1を 0x2C4にコピーします。\\r\\nSongID 0x2C2を 0x2C5にコピーします。\\r\\nSongID 0x2C3を 0x2C6にコピーします。",
+    "zh": "Copy SongID 0x2C1 to 0x2C4.\\r\\nCopy SongID 0x2C2 to 0x2C5.\\r\\nCopy SongID 0x2C3 to 0x2C6."
+  }
+}

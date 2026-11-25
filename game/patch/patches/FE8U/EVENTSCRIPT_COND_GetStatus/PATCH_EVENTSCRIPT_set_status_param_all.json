@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Set All Unit Status",
+    "ja": "AddEvent: Set All Unit Status",
+    "zh": "设置全机的各种参数(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This event changes the value of all units that match the condition.",
+    "ja": "条件にマッチする全ユニットの値を変更します。",
+    "zh": "此事件会更改与条件匹配的所有人物的值"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 set_status_param_all.dmp",
+      "bytes": "0x30 0xB5 0x58 0x4C"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Hard selection impossible",
+    "ja": "ハード選択不能",
+    "zh": "艰难选择不可能"
+  },
+  "type": "ADDR",
+  "author": "Source: FE 6 analysis material",
+  "tags": "#ENGINE"
+}

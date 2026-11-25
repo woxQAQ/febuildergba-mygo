@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Setting up a unit that cannot dance(Install)",
+    "ja": "踊れないユニットの設定(Install)",
+    "zh": "Setting up a unit that cannot dance(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Prohibits the player unit from Dance/Play to the designated unit.\\r\\nListings are evaluated from the top.\\r\\nIf it is not listed, it can be danced.",
+    "ja": "プレイヤーユニットが、指定したユニットへDance/Playすることを禁止します。\\r\\nリストは上から評価していきます。\\r\\nリストに記載がない場合は、Danceすることができます。",
+    "zh": "Prohibits the player unit from Dance/Play to the designated unit.\\r\\nListings are evaluated from the top.\\r\\nIf it is not listed, it can be danced."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x025B50",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

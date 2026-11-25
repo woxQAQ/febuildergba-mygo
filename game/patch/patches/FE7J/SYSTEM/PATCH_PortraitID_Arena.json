@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Portrait ID for arena man",
+    "ja": "闘技場の男の顔画像",
+    "zh": "一个男人在舞台上的面部图像。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Portrait ID for the character portrait to display for the arena fightmonger. Unlike the armory and vendor portrait IDs, the arena man portrait ID can only be one byte without patches.",
+    "ja": "闘技場の受付にいる男の顔画像です",
+    "zh": "这是一个男人在竞技场接待处的面部图像。"
+  }
+}

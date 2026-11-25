@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Value that is fixed to BadStatus in a special class",
+    "ja": "特殊クラスで、BadStatusに固定する値",
+    "zh": "在特殊类中固定于BadStatus的值。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, Gorgon's eggs fixed to Bad Status A until 5 turn.",
+    "ja": "バニラでは、ゴーゴンの卵は、バッドステータスAを5ターンに固定されます。",
+    "zh": "在香草中，org实的鸡蛋被钉在不良状态A下5圈。"
+  }
+}

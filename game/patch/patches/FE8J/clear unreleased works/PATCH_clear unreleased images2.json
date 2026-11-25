@@ -1,0 +1,26 @@
+{
+  "name": {
+    "en": "clear unreleased works: images2",
+    "ja": "ボツデータの未使用画像2",
+    "zh": "未使用的图像数据2"
+  },
+  "type": "BIN",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Erase the image of the data.Part 2.\\r\\nThis makes it possible to reuse this area when rebuilding.\\r\\nFree space of 0x171DC (94684) bytes can be secured.",
+    "ja": "ボツデータの画像を消します。その2\\r\\nこれにより、この領域をリビルド時に再利用できるようにします。\\r\\n0x171DC (94684) の空き領域を確保できます。",
+    "zh": "删除数据图像。第2部分。\\r\\n这使得重建时可以重用该区域。\\r\\n可以保证0x171DC (94684)字节的可用空间。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0xAAB4A0",
+      "bytes": "0x00 0x00 0x00 0x00"
+    },
+    {
+      "kind": "if",
+      "address": "0xAAB4A0",
+      "bytes": "0x10 0x00 0x10 0x00"
+    }
+  ]
+}

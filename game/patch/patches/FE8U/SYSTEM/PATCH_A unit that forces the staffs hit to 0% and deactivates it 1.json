@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "These unit force the staff to hit 0% and deactivate 1",
+    "ja": "杖の命中を強制的に0%にして、無効化するユニット1",
+    "zh": "一个单位，迫使手杖达到0％并停用它。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "These unit have a hit rate of 0% for Sleep, Berserk, and Silence. By default, 0x40 Lyon.",
+    "ja": "これらのユニットは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x40 リオンが設定されています。",
+    "zh": "这些人物的睡眠，Bataque和Siles的命中率为0％。\\r\\n默认情况下，设置0x​​40 Rion。"
+  }
+}

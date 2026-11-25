@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Title Screen BGM",
+    "ja": "Title Screen BGM",
+    "zh": "MUSIC_OP_TITLE"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played on the Title Screen.",
+    "ja": "Select the song to be played on the Title Screen.",
+    "zh": "Select the song to be played on the Title Screen."
+  }
+}

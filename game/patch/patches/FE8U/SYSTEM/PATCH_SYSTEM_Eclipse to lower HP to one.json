@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Eclipse Damage (1)",
+    "ja": "イクリプスでHPを1にする",
+    "zh": "使用月食HP设置为1"
+  },
+  "type": "ADDR",
+  "author": "circleseverywhere https://feuniverse.us/t/fe6-eclipse-effect-in-fe8-answered/3602/2",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n",
+    "ja": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n",
+    "zh": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n"
+  }
+}

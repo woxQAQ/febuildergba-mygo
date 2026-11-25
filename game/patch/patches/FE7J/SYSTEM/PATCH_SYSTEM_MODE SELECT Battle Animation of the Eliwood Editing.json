@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "MODE SELECT Battle Animation of the Eliwood Editing",
+    "ja": "MODE SELECT 戦闘アニメ エリウッド編",
+    "zh": "MODESELECT战斗动画Eliwood版"
+  },
+  "type": "ADDR",
+  "author": "Source: Tequila https://feuniverse.us/t/fe7-replace-hector-mode/3169/6",
+  "tags": "#ENGINE"
+}

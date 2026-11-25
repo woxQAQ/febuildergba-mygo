@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "LeadershipStar Player Bonus Value",
+    "ja": "指揮パッチ プレイヤーボーナス値",
+    "zh": "LeadershipStar Player Bonus Value"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the bonus value of the evasion hit rate of the enemy received for each star of LeadershipStar.(The default value is 3)",
+    "ja": "指揮の星1つごとに受ける味方の回避命中率のボーナス値を設定します。(ディフォルト値は3です)",
+    "zh": "Set the bonus value of the evasion hit rate of the enemy received for each star of LeadershipStar.(The default value is 3)"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2a960",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

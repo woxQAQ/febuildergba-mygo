@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change \"Config\" to \"Status\" in the Prepare submenu",
+    "ja": "進撃準備画面サブメニューの設定を状況に変える",
+    "zh": "Change \"Config\" to \"Status\" in the Prepare submenu"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch changes \"Config\" to \"Status\" in the menu that appears under \"Check Map\" on the Prepare screen.",
+    "ja": "このパッチは、進撃準備画面の「マップを見る」で表示されるメニューの「設定」を「状況」に変更します。",
+    "zh": "This patch changes \"Config\" to \"Status\" in the menu that appears under \"Check Map\" on the Prepare screen."
+  }
+}

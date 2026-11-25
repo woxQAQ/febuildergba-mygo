@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Get the number of units matching a specific condition.",
+    "ja": "Add Event: Get the number of units matching a specific condition.",
+    "zh": "用于获取与特定条件匹配的人物数的事件指令"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "This event is counts the number of units matching specific conditions for the unit currently deployed on the map and returns it to memory slot C.",
+    "ja": "現在マップに出撃しているユニットに対して、特定の条件にマッチするユニットの数を数えて、メモリスロットCに返します。",
+    "zh": "此事件指令计算与当前位于地图上的人物的特定条件匹配的人物数，并将其返回到内存MemorySlotC."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 Get_Count_of_Unit.dmp",
+      "bytes": "0x30 0xB5 0x00 0x25"
+    }
+  ]
+}

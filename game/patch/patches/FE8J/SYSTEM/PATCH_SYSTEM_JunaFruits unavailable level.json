@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Minimum JunaFruits Level",
+    "ja": "ジュナの実 不可レベル",
+    "zh": "虚幻的Juna水平。"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specifies the minimum level that units can use at by using JunaFruits items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10.",
+    "ja": "ジュナの実を使えないレベルを変更します。\\r\\nこのレベルを超えれば、ジュナの実を使えるレベルになります。",
+    "zh": "更改无法使用Juna水果的水平。\\r\\n超出此级别后，您将可以使用Juna的水果。"
+  }
+}

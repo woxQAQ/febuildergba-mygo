@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "DismountEx Enable to Rade and Exit(Editor)",
+    "ja": "DismountEx 乗り降りを可能にする(Editor)",
+    "zh": "DismountEx打开和关闭(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set up a unit that can get on and off.",
+    "ja": "乗り降りできるユニットを設定します。",
+    "zh": "设置一个可以开启和关闭的人物。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0248C8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

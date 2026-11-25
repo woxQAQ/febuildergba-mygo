@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove Restart Chapter from the Start menu",
+    "ja": "スタートメニューから「記録から始める」メニューを消す",
+    "zh": "Remove Restart Chapter from the Start menu"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "hint": {
+    "en": "Erase Hide 隠す",
+    "ja": "Erase Hide 隠す",
+    "zh": "Erase Hide 隠す"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Don't draw battle terrain 20210818",
+    "ja": "戦闘地形を描画しない 20210818",
+    "zh": "请勿绘制战斗地形 20210818"
+  },
+  "type": "EA",
+  "author": "7743",
+  "info": {
+    "en": "Do not draw the battle terrain when displaying the battle background.\\r\\nThis gives you the option of both terrain alone and background.",
+    "ja": "戦闘背景を表示する時には、戦闘地形を描画しないようにします。\\r\\nこれにより、地形だけと、背景ありの二つのオプションが両立できます。",
+    "zh": "显示战斗背景时，请勿绘制战斗地形。\\r\\n这使您可以选择仅地形还是背景。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5AA8C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

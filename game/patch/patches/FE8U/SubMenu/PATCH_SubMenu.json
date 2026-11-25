@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Display submenu.",
+    "ja": "サブメニューの表示",
+    "zh": "显示子菜单。"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Displays a submenu.\\r\\nReuse menu items used as debugging functions as submenus.",
+    "ja": "サブメニューを表示します。\\r\\nデバッグ用の機能として使われているメニュー項目をサブメニューとして再利用します。\\r\\n",
+    "zh": "显示子菜单。\\r\\n重用用作调试功能的菜单项作为子菜单。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x04F39C",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

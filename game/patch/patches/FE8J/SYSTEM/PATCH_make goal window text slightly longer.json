@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Make goal window text slightly longer",
+    "ja": "目的ウィンドウのテキストを少し長くする",
+    "zh": "Make goal window text slightly longer"
+  },
+  "type": "SWITCH",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/133",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch slightly increases the width of the chapter objective window displayed in the upper right (or lower right) of the map.",
+    "ja": "マップの右上(または右下)に表示される章の目的ウィンドウの幅を少しだけ大きくします",
+    "zh": "此补丁稍微增加了地图右上角（或右下角）显示的章节目标窗口的宽度。"
+  }
+}

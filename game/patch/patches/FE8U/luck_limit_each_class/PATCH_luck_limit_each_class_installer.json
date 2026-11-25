@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Set the luck limit for each class.(Installer)",
+    "ja": "幸運上限をクラスごとに設定する(Install)",
+    "zh": "设置每个班级的幸运限额(Install)"
+  },
+  "type": "EA",
+  "author": "FE8Girls,7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Let's make it possible to set the luck limit not for uniform, but for each class.",
+    "ja": "幸運上限を一律ではなく、クラスごとに設定できるようにします。",
+    "zh": "让我们可以设置运气限制不是为了统一，而是为每个班级。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x01824C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

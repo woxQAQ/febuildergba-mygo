@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Ewan_Trainee_Auto_Promotion_Text1",
+    "ja": "ユアン 見習いクラス自動CC セリフ1",
+    "zh": "尤恩_见习职业_自动_CC_对话1"
+  },
+  "type": "ADDR",
+  "tags": "#TEXT",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xCC724",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

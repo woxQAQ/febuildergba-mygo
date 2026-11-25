@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Transport unit",
+    "ja": "輸送隊ユニット",
+    "zh": "运输人物"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set up units that will bring out transporter menu when adjacent.\\r\\nHowever, in FE 7, transporter unit itself can not call transporter menu.",
+    "ja": "隣接すると輸送隊メニューを出すユニットを設定します。\\r\\nただし、FE7では輸送隊ユニット自身は、輸送隊メニューを呼べません。",
+    "zh": "设置相邻时将显示转运菜单的人物。\\r\\n但是，在FE 7中，运输人物本身不能调用运输人物菜单。\\r\\n"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

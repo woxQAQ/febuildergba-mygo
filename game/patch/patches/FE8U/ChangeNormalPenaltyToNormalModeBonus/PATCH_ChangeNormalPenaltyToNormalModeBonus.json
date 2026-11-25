@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Change Easy and Normal modes level penalty into level bonus",
+    "ja": "ノーマルモードペナルティをノーマルモードボーナスに変更する",
+    "zh": "将普通模式惩罚改为普通模式奖励。"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The easy and normal modes level penalty is changed to a bonus, as is the case for hard mode.\\r\\nOldname: Change NormalPenalty to NormalModeBonus",
+    "ja": "ノーマルモードで敵を弱体化させるノーマルモードペナルティを廃止して、ノーマルモード専用のハードブート機能に変更します。",
+    "zh": "在普通模式下削弱敌人的普通模式惩罚将被取消，硬启动功能将变为普通模式。"
+  }
+}

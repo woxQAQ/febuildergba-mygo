@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Set Preparation BGM By Chapter",
+    "ja": "章ごとに進撃準備の音楽変更",
+    "zh": "每章进击准备的音乐变更"
+  },
+  "type": "BIN",
+  "author": "Program source: https://github.com/ngmansion/FE8/tree/master/RePreparation.",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Patches the ROM to enable per-chapter preparation screen BGM via Chapter Editor byte 0x26.\\r\\nTo edit, enter Chapter Editor and modify the Preparation BGM field.\\r\\nBy default this isn't set to a Prep BGM and must be changed throughout the ROM.\\r\\n",
+    "ja": "進撃準備画面で再生される曲を章単位で変更できるようにします。",
+    "zh": "允许您以章节为人物更改在攻击提升屏幕上播放的歌曲。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x340cc",
+      "bytes": "0x64 0xF0 0xFC 0xFB"
+    }
+  ]
+}

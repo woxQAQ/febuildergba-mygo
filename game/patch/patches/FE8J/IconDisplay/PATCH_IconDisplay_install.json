@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Icon Display(install)",
+    "ja": "ユニットにアイコンを表示する(install)",
+    "zh": "Icon Display(install)"
+  },
+  "type": "EA",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/50 https://github.com/Veslyquix/ASM/tree/main/IconDisplay",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Display icons on units that match certain criteria. For more information, check the FEU author's explanatory article.",
+    "ja": "特定の条件にマッチしたユニットに、アイコンを表示します。詳細はFEUの作者の解説記事を確認してください。",
+    "zh": "Display icons on units that match certain criteria. For more information, check the FEU author's explanatory article."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x27948",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

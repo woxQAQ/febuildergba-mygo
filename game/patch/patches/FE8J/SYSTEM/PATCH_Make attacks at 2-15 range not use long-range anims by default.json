@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Make attacks at 2-15 range not use long-range anims by default",
+    "ja": "2-15の攻撃範囲では、長距離のアニメーションを使用しないようにする",
+    "zh": "Make attacks at 2-15 range not use long-range anims by default"
+  },
+  "type": "ADDR",
+  "author": "sme https://discord.com/channels/144670830150811649/894721150511374437/933185912819560488",
+  "tags": "#ENGINE"
+}

@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Add Event Condition: Item Check(All units and transporters)",
+    "ja": "アイテムチェック(全ユニットと輸送隊)(イベント命令)",
+    "zh": "事件命令_物品拥有运输队(Add Event)"
+  },
+  "type": "BIN",
+  "author": "Kaito Patch:7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Patches the ROM with an event conditional statement that searches all player character inventories for a specific item.",
+    "ja": "特定のアイテムを輸送隊を含めて誰かもっているかという条件式を作成します.",
+    "zh": "我们创建一个有条件的表达式，有人有一个包含一个运输队的某个物品。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$GREP4 0xF0 0xB5 0x80 0x6B 0x47 0x88 0xC0 0x46 0x15 0x48 0x02 0x68 0x03 0x79 0x5B 0x00 0x9E 0x18 0x15 0x1C 0x28 0x78 0x69 0x78 0x02 0x35 0xB8 0x42 0x18 0xD0 0x00 0x28",
+      "bytes": "0xF0 0xB5 0x80 0x6B"
+    }
+  ]
+}

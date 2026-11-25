@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Changing the Universal Doubling Threshold(attack speend)",
+    "ja": "要追撃攻速差",
+    "zh": "追击攻速差"
+  },
+  "type": "ADDR",
+  "author": "aera",
+  "tags": "#ENGINE"
+}

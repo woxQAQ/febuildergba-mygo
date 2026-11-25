@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "SteadyStance Buff def(SkillSystems)",
+    "ja": "SteadyStance Buff def(SkillSystems)",
+    "zh": "SteadyStance Buff def(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Default is Add 6 def",
+    "ja": "Default is Add 6 def",
+    "zh": "Default is Add 6 def"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

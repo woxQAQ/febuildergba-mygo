@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Arrow Trap Damage Value",
+    "ja": "神の矢トラップのダメージ量",
+    "zh": "Arrow Trap Damage Value"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The amount of damage received by Vertical Arrow Trap. Default is 10.\\r\\nThis value is written to the trap structure in RAM and also to the saved data, so after changing the value, restart the chapter.",
+    "ja": "神の矢トラップで受けるダメージ量です。ディフォルトは10です。\\r\\nこの値はRAMのトラップ構造体に書き込まれ、セーブデータにも書き込まれるため、値を変更した後は、その章をリスタートしてください。",
+    "zh": "The amount of damage received by Vertical Arrow Trap. Default is 10.\\r\\nThis value is written to the trap structure in RAM and also to the saved data, so after changing the value, restart the chapter."
+  }
+}

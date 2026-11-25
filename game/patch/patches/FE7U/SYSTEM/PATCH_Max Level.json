@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Default Max Level",
+    "ja": "最大レベル",
+    "zh": "最大等级"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the default max level for all playable units.",
+    "ja": "Sets the default max level for all playable units.",
+    "zh": "注意:最大31。要超过那个，需要上限突破补丁。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Magic separation patch(Install)",
+    "ja": "魔力分離パッチ(Install)",
+    "zh": "魔法分离补丁(Install)"
+  },
+  "type": "EA",
+  "author": "Tequila https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/20",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch also set up magical items and separate magic.\\r\\nInstead of expressing magical powers using power and magic defense items, we will create a new magical item.\\r\\nFE 7 - StrMag",
+    "ja": "魔力の項目を新設して、魔法を分離します。\\r\\n力や魔法防御の項目を使って魔力を表現するのではなく、魔力の項目を新しく作ります。\\r\\nFE7-Str Mag",
+    "zh": "该补丁还设置魔法物品并分开魔法。\\r\\n通过使用武力和魔法防御物品来代替魔法力量，我们将通过使用自由空间来创造一个新的魔力项目。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x68DE0",
+      "bytes": "0x38 0x18 0x01 0x78"
+    }
+  ]
+}

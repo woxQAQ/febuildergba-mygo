@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Mokha's ClassChg Expansion:List(Editor)",
+    "ja": "Mokha's ClassChg Expansion:List(Editor)",
+    "zh": "Mokha's 转职扩展:标准扩展列表(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "Mokha(Yuki 晓缺) https://feuniverse.us/t/mokhas-hacks-sundries/16204/23.",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "You can specify up to four additional Promotion destination classes to be added to the two vanilla Promotion destinations.",
+    "ja": "バニラの2つのCC先に加えて追加する、CC先クラスを最大4つまで指定できます。",
+    "zh": "在原本两个职业之外额外扩展四个可选职业进行转职"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xCCD5C",
+      "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
+    }
+  ]
+}

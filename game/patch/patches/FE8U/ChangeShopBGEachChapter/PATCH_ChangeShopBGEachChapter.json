@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Change Shop backgound BG for each chapter(Editor)",
+    "ja": "お店の背景BGを章ごとに変更する(Editor)",
+    "zh": "更改每个章节的商店背景 BG(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change shop's backgound image BG for each chapter.\\r\\nYou can change BG of weapons shop, tool store, secret shop.\\r\\nIf it does not match the list, the default BG will be used.",
+    "ja": "章ごとにお店の背景BGを変更します。\\r\\n武器屋、道具屋、秘密の店のBGを変更することができます。\\r\\nもし、リストにマッチしない場合は、ディフォルトの背景画像が利用されます。",
+    "zh": "每章更换店铺背景BG。\\r\\n您可以更改武器商店、工具商店和秘密商店的BG。\\r\\n如果列表中没有匹配项，将使用默认背景图像。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xB4DB4",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

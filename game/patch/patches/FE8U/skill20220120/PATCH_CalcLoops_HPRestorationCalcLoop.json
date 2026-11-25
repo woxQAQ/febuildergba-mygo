@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: HPRestorationCalcLoop",
+    "ja": "Editor: HPRestorationCalcLoop",
+    "zh": "Editor: HPRestorationCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1A258",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

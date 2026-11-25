@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fixed a bug that caused the system to freeze if no tile change was made when visit",
+    "ja": "訪問した時に、タイル変化がないとフリーズするバグを修正",
+    "zh": "修复了一个错误，如果访问时没有更改图块，该错误会导致网站冻结。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch fixes a bug that would cause a crash when using the \"Visit\" command on a village if tile changes were not set.",
+    "ja": "このパッチは村に\"訪問\"コマンドを利用した時に、タイル変化が設定されていないとクラッシュするバグを修正します。",
+    "zh": "此补丁修复了一个错误，如果未设置图块更改，则在村庄上使用“访问”命令时会导致崩溃。"
+  }
+}

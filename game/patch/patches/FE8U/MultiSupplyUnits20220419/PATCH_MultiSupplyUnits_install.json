@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en": "Change to have multiple units that can call supply 20220419(Install)",
+    "ja": "輸送隊を呼べるユニットを複数持てるように変更する 20220419(Install)",
+    "zh": "更改为具有多个可以呼叫护卫队的人物 20220419(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change so that you can set multiple units that can call supply.",
+    "ja": "輸送隊を呼べるユニットを複数設定できるように変更します。",
+    "zh": "提示：运输车。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x23F70",
+      "bytes": "0x00 0x4B"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x023F22",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

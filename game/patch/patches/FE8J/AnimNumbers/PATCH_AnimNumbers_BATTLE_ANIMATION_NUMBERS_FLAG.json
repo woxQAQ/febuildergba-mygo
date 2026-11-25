@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "AnimNumbers Damage pop-up in battle anime(BATTLE_ANIMATION_NUMBERS_FLAG)",
+    "ja": "AnimNumbers Damage pop-up in battle anime(BATTLE_ANIMATION_NUMBERS_FLAG)",
+    "zh": "AnimNumbers Damage pop-up in battle anime(BATTLE_ANIMATION_NUMBERS_FLAG)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In this patch you can change the flag 0xEE to hide the numbers.\\r\\n\\r\\nDisplay numbers hovering over battle sprites indicating damage dealt/ HP healed.\\r\\nthis patch inspired by Lex Talionis.\\r\\nAlso, if you do not want to display the numbers in serious situations, you can hide the numbers by enabling the global flag 0xEE.",
+    "ja": "このパッチでは数字を表示させないフラグ0xEEを変更でます。\\r\\n\\r\\n戦闘スプライトの上に表示して数字を表示して、与えられたダメージ/ HPが回復したことをわかりやすく表現します。\\r\\nこのルーチンはLex Talionisにインスパイアされました。\\r\\nまた、シリアスな場面などで、数字を表示したくない時は、グローバルフラグ0xEEを有効にすると、数字を非表示にできます。",
+    "zh": "In this patch you can change the flag 0xEE to hide the numbers.\\r\\n\\r\\nDisplay numbers hovering over battle sprites indicating damage dealt/ HP healed.\\r\\nthis patch inspired by Lex Talionis.\\r\\nAlso, if you do not want to display the numbers in serious situations, you can hide the numbers by enabling the global flag 0xEE."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x52FFC",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

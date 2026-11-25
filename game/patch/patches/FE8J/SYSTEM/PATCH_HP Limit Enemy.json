@@ -1,0 +1,26 @@
+{
+  "name": {
+    "en": "Enemy HP Limit(Foe HP Limit)",
+    "ja": "HP上限 敵軍",
+    "zh": "敌军HP上限"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change value in decimal.",
+    "ja": "Change value in decimal.",
+    "zh": "Change value in decimal."
+  },
+  "hint": {
+    "en": "HP caps",
+    "ja": "HP caps",
+    "zh": "HP caps"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

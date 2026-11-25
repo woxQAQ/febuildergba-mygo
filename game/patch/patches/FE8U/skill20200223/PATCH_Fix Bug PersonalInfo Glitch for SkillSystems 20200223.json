@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Fix PersonalInfo Glitch for SkillSystems 20200223",
+    "ja": "Fix PersonalInfo Glitch for SkillSystems 20200223",
+    "zh": "Fix PersonalInfo Glitch for SkillSystems 20200223"
+  },
+  "type": "BIN",
+  "info": {
+    "en": "Fix mss_threepageconditional glitch",
+    "ja": "Fix mss_threepageconditional glitch",
+    "zh": "Fix mss_threepageconditional glitch"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xB49AA6",
+      "bytes": "0x10 0x20"
+    }
+  ]
+}

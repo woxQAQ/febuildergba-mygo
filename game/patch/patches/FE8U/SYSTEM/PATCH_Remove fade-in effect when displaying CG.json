@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove fade-in/fade-out effect when displaying CG",
+    "ja": "CG表示時のフェードイン、フェードアウト演出を消す",
+    "zh": "Remove fade-in/fade-out effect when displaying CG"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A fade-in effect is forcibly added when displaying CG, but this patch disables it.\\r\\nFade-in will not be performed, but instead it will be possible to control from the event by using FADI etc. from the event instruction.",
+    "ja": "CGを表示するときに強制的にフェードイン演出が追加されますが、このパッチではそれを無効にします。\\r\\nフェードインが行われなくなりますが、代わりにイベント命令からFADIなどを利用してイベントから制御することができるようになります。",
+    "zh": "显示CG时强制添加淡入效果，但此补丁将其禁用。\\r\\n将不执行淡入，但可以通过事件指令使用 FADI 等从事件进行控制。"
+  }
+}

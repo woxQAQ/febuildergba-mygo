@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Random monster weapon drop",
+    "ja": "モンスターの武器ドロップのランダム化",
+    "zh": "Random monster weapon drop"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1043401604935712778",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, a monster with randomized inventory will drop their last item if they spawn with 2 and their first doesn't inflict poison.",
+    "ja": "デフォルトでは、所持品のアイテムがランダムなモンスターは、2つのアイテムを持って出現し、最初のアイテムが毒を与えなければ、最後のアイテムをドロップします。",
+    "zh": "By default, a monster with randomized inventory will drop their last item if they spawn with 2 and their first doesn't inflict poison."
+  }
+}

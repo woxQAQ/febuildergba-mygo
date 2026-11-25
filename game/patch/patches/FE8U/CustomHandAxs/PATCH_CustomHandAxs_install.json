@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Custom HandAxs(Installer)",
+    "ja": "カスタム手斧(Installer)",
+    "zh": "Custom HandAxs(Installer)"
+  },
+  "type": "EA",
+  "author": "This routine was re-edited by 7743 based on Huichelaar's Custom Thrown Weapon Animations. https://feuniverse.us/t/huichelaars-assembly-adventures/8229/81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows you to throw items other than hand axes. \\r\\nAllows you to throw Big HandAxs, Shock Wave, Boomerang, and Metal Blade instead of Hand Axes.",
+    "ja": "手斧以外のアイテムを投げられるようにします。\\r\\n手斧の代わりに、大きい手斧(Big HandAxs)、衝撃派(Shock Wave)、ブーメラン(Boomerang)、メタルブレード(Metal Blade)を投げられるようになります。",
+    "zh": "Allows you to throw items other than hand axes. \\r\\nAllows you to throw Big HandAxs, Shock Wave, Boomerang, and Metal Blade instead of Hand Axes."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x5BF0C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

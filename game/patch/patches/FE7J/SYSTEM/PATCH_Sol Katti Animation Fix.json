@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Sol Katti Animation Fix",
+    "ja": "ソウルカティのアニメーションバグの修正",
+    "zh": "首尔Kati动画bug的修改"
+  },
+  "type": "SWITCH",
+  "author": "laqieer",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Enables Lyn w/Sol Katti Animation.",
+    "ja": "リンのソールカティのアニメーションを有効にします",
+    "zh": "启用Lynn的Sorikati动画"
+  }
+}

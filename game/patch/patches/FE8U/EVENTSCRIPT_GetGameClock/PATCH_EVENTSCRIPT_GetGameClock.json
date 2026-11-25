@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Get Game Clock",
+    "ja": "ゲーム内時間を取得する(イベント命令)",
+    "zh": "Add Event: Get Game Clock"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Gets the in-game time and stores it in SlotC.\\r\\nThe unit of time (clock) is frame seconds, and 60 frame seconds is 1 second.\\r\\n",
+    "ja": "ゲーム内時間を取得しSlotCに格納します。\\r\\n時刻(クロック)の単位はフレーム秒で、60フレーム秒で1秒になります。\\r\\n",
+    "zh": "获取游戏内时间并将其存储在 SlotC 中。\\r\\n时间单位（时钟）为帧秒，60帧秒为1秒。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetGameClock.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

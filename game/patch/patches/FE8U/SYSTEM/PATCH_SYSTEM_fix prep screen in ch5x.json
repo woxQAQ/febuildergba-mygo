@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "fix prep screen in ch5x",
+    "ja": "進撃準備画面を表示 5x章",
+    "zh": "显示攻击准备屏幕第5x章"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

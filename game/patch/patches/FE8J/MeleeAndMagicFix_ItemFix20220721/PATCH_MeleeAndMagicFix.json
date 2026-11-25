@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "MeleeAndMagicFix",
+    "ja": "MeleeAndMagicFix",
+    "zh": "近战和魔法修复"
+  },
+  "type": "BIN",
+  "author": "melee and magic fix  Hextator,Tequila,7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A patch that can simultaneously use weapon magic",
+    "ja": "武器魔法を同時に利用できるパッチ",
+    "zh": "近战和魔法修复"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1876C",
+      "bytes": "0x10 0xB5"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Worldmap fleet icon",
+    "ja": "ワールドマップの船のアイコン",
+    "zh": "Worldmap fleet icon"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set the icon of the ship to be used when moving the sea on the world map.\\r\\nThe default is the fleet (Class ID 0x50).",
+    "ja": "ワールドマップで海を移動するときに利用する船のアイコンを設定します。\\r\\nディフォルトは船団(ClassID 0x50)です。",
+    "zh": "Set the icon of the ship to be used when moving the sea on the world map.\\r\\nThe default is the fleet (Class ID 0x50)."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Use magic motion when physical attack hits.(Installer)",
+    "ja": "物理攻撃がヒットした時に、魔法モーションをロードする(Installer)",
+    "zh": "Use magic motion when physical attack hits.(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Physical motion is not available and can be specified from EffecID:0x11 onwards.\\r\\n\\r\\nChanges the hit motion to a magic motion when a normal attack hits, depending on the weapon used and the user.",
+    "ja": "物理モーションは利用できないので、EffecID:0x11以降から指定できます。\\r\\n\\r\\n使用する武器や、使用者によって、通常の攻撃が命中した時の命中モーションを魔法モーションに変更します。",
+    "zh": "Physical motion is not available and can be specified from EffecID:0x11 onwards.\\r\\n\\r\\nChanges the hit motion to a magic motion when a normal attack hits, depending on the weapon used and the user."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x6EA44",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

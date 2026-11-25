@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Chapter 19xx branch: Nils' minimum level",
+    "ja": "19�͈ٓ`�ɂ������j���X�̍Œ჌�x��",
+    "zh": "Chapter 19xx branch: Nils' minimum level"
+  },
+  "type": "ADDR",
+  "author": "Satel",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Unlocking chapter 19xx requires Nils to be at a certain level. (This level +1, the default is 6+1=7)",
+    "ja": "19�͈ٓ`�ɂ������j���X�̍Œ჌�x�����w�肵�܂��B(���̃��x��+1�̐����ł������B�f�B�t�H���g�� 6+1=7)",
+    "zh": "Unlocking chapter 19xx requires Nils to be at a certain level. (This level +1, the default is 6+1=7)"
+  }
+}

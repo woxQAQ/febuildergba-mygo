@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Class ID to force battle animations",
+    "ja": "強制アニメONにするクラスID",
+    "zh": "Class ID to force battle animations"
+  },
+  "type": "ADDR",
+  "author": "SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Class ID to always force animations.  By default, this is used for the final boss, class 0x46.",
+    "ja": "常にアニメーションを強制するためのクラスIDです。\\r\\nデフォルトでは、ラスボスであるクラス0x46に使用されます。",
+    "zh": "Class ID to always force animations.  By default, this is used for the final boss, class 0x46."
+  }
+}

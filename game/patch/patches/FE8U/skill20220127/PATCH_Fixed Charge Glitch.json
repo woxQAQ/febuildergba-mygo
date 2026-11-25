@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Fixed Glitch: Charge Glitch(SkillSystems)",
+    "ja": "Fixed Glitch: Charge Glitch(SkillSystems)",
+    "zh": "Fixed Glitch: Charge Glitch(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch fixes a bug that caused units with the Charge skill to exceed 100 attack power when attacking after opening Supply.",
+    "ja": "This patch fixes a bug that caused units with the Charge skill to exceed 100 attack power when attacking after opening Supply.",
+    "zh": "This patch fixes a bug that caused units with the Charge skill to exceed 100 attack power when attacking after opening Supply."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Resire's new palette(Edit)",
+    "ja": "Resire's new palette(Edit)",
+    "zh": "Resire's new palette(Edit)"
+  },
+  "type": "IMAGE",
+  "author": "Tequila",
+  "tags": "#IMAGE",
+  "conditions": [
+    {
+      "kind": "ifNot",
+      "address": "0x60624",
+      "bytes": "0x18 0x32 0x66 0x08"
+    }
+  ]
+}

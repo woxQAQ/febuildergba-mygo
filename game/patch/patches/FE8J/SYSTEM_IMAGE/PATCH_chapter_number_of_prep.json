@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "chapter_number_of_prep",
+    "ja": "進撃準備の章番号の画像",
+    "zh": "攻击章号准备的图像"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Image of chapter ID (map ID) prepared for attack",
+    "ja": "進撃準備の章ID(マップID)の画像",
+    "zh": "为攻击准备的章节ID（地图ID）的图像"
+  }
+}

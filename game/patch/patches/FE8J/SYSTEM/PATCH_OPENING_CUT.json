@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Skip:Opening(OPENING_CUT)",
+    "ja": "オープニングカット いきなりタイトルロゴ",
+    "zh": "跳过标题logo"
+  },
+  "type": "SWITCH",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
+    "ja": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
+    "zh": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these."
+  }
+}

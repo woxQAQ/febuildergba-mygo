@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Cavalry rescue value For women",
+    "ja": "騎馬系の救出値 女性用",
+    "zh": "马术救援价值对于女性。"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the base value for cavalry to rescue units.\\r\\nThis value changes the correction value used by female units.\\r\\n20-CON = rescue value\\r\\n",
+    "ja": "騎兵がユニットを救出するときの基礎値を変更します。\\r\\nこの値は女性ユニットで利用される補正値を変更します。\\r\\n20-体格=救出値",
+    "zh": "将骑兵的基本值更改为救援单位。\\r\\n该值更改女性单位使用的校正值。\\r\\n20体格\\u003d救援值。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

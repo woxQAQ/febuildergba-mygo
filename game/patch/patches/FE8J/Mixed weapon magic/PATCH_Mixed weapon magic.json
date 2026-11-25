@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Mixed weapon magic",
+    "ja": "武器魔法混在",
+    "zh": "混合武器的魔法"
+  },
+  "type": "BIN",
+  "author": "FE Girls Patch author. transport:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Mix weapons and magic.",
+    "ja": "武器魔法混在",
+    "zh": "混合武器的魔法"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0590F4",
+      "bytes": "0x0 0x49 0x8F 0x46 0xB0 0xFA 0xFF 0x8 0x0 0x0 0x0 0x0 0x0 0x0"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Change Show chapter purpose in map confirmation on preparation screen",
+    "ja": "進撃準備画面のマップ確認でも章目的を表示する",
+    "zh": "在预先准备画面上更改为在地图确认中显示章节目的"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE"
+}

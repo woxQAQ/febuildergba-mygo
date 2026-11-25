@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Infinite range warp",
+    "ja": "ワープとび先の範囲を無限にする",
+    "zh": "Infinite range warp"
+  },
+  "type": "SWITCH",
+  "author": "sme",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Makes warp staff range infinite like FE3.",
+    "ja": "FE3のようにワープのとび先を無限にします。",
+    "zh": "Makes warp staff range infinite like FE3."
+  }
+}

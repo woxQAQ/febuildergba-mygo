@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Item ID to check for Door command",
+    "ja": "扉の鍵のアイテムID",
+    "zh": "门钥匙物品 ID。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Item ID to check for when determining availability of Door command.",
+    "ja": "扉を開けられる「とびらのかぎ」のアイテムID",
+    "zh": "可以开门的“飞鸟之剑”的物品ID。"
+  }
+}

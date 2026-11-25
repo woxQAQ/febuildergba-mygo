@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Remove a check that prevents storage unit(Transport) from accessing own storage",
+    "ja": "輸送隊ユニットが自分自身で輸送隊を呼び出せない制約を消す.",
+    "zh": "消除运输人物无法自行调用运输车的约束。"
+  },
+  "type": "SWITCH",
+  "author": "Gryz https://feuniverse.us/t/item-storage-without-merlinus/520",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The FE 7 transporter can not access transporter on its own.Release this restriction.",
+    "ja": "FE7の輸送隊は、自分自身で輸送隊にアクセスすることができません。この制限を解除します。",
+    "zh": "FE 7运输车无法自行进入运输车。发布此限制。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  }
+}

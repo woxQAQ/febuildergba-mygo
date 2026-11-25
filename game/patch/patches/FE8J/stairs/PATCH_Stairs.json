@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Stairs",
+    "ja": "階段",
+    "zh": "楼梯"
+  },
+  "type": "EA",
+  "author": "Snakey1",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Make the stairs by using the map object.\\r\\nTo create a staircase, select \"Map object\" in the event condition, select \"05=Seize or Visit Home\" and \"22=Stairs Hack\" \\r\\nFor the stairs, you need to create two map objects with the same stair ID.",
+    "ja": "マップオブジェクトを利用して階段を作れるようにします。\\r\\n階段を作るには、イベント条件で、「マップオブジェクト」を選択し、「0x5=制圧ポイントと民家」、「種類」で「22=階段拡張」を選択してください。\\r\\n階段は、同じ階段IDを持つマップオブジェクトを2つ作る必要があります。",
+    "zh": "使用地图对象制作楼梯。\\r\\n要创建楼梯，请在事件条件中选择“地图对象\"，选择“05=制圧点和民家房屋\"，“22=楼梯扩张\"。\\r\\n对于楼梯，您需要创建具有相同楼梯ID的两个地图对象。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x225C4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x031F58",
+      "bytes": "0x10 0xB5 0x03 0x4C 0x00 0xF0 0x03 0xF8 0x10 0xBC 0x02 0xBC 0x08 0x47 0x20 0x47"
+    }
+  ]
+}

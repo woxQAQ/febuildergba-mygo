@@ -1,0 +1,20 @@
+{
+  "name": {
+    "zh": "混合武器魔法_魔法计算_补丁"
+  },
+  "type": "BIN",
+  "author": "FE Girls Patch author. transport:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Mix weapons and magic.\\r\\nFurthermore, calculate magical defense as magical power.",
+    "ja": "武器魔法混在。\\r\\nさらに、魔防を魔力として利用します。",
+    "zh": "混合武器的魔法。\\r\\n另外，我们使用魔法防御作为魔力。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0590F4",
+      "bytes": "0x0 0x49 0x8F 0x46 0xB0 0xFA 0xFF 0x8 0x0 0x0 0x0 0x0 0x0 0x0"
+    }
+  ]
+}

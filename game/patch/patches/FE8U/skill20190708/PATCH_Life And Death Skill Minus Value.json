@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Life And Death Skill Minus Value(SkillSystems)",
+    "ja": "Life And Death Skill Minus Value(SkillSystems)",
+    "zh": "Life And Death Skill Minus Value(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Changes value of Def/Res that can received Minus when using HeroesLifeAndDeath Skill.\\r\\nDefault is 5.",
+    "ja": "Changes value of Def/Res that can received Minus when using HeroesLifeAndDeath Skill.\\r\\nDefault is 5.",
+    "zh": "Changes value of Def/Res that can received Minus when using HeroesLifeAndDeath Skill.\\r\\nDefault is 5."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

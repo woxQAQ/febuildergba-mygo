@@ -1,0 +1,16 @@
+{
+  "type": "STRUCT",
+  "tags": "#HIDDEN",
+  "info": {
+    "en": "Editor: BattleProcCalcLoop",
+    "ja": "Editor: BattleProcCalcLoop",
+    "zh": "Editor: BattleProcCalcLoop"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x2b3ec",
+      "bytes": "0x00 0x4b"
+    }
+  ]
+}

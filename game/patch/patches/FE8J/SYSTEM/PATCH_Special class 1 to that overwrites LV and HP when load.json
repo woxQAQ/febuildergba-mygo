@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Special class 1 to that overwrites LV and HP when load",
+    "ja": "Load時に、LVとHPが上書きされる特殊クラス1",
+    "zh": "Special class 1 to that overwrites LV and HP when load"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In vanilla, Gorgon's eggs have strange restrictions on LV and HP",
+    "ja": "バニラでは、ゴーゴンの卵は、LVとHPが奇妙な制約を受けます。",
+    "zh": "In vanilla, Gorgon's eggs have strange restrictions on LV and HP"
+  }
+}

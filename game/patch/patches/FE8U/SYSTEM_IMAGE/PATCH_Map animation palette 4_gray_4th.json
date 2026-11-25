@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Map animation palette 4 (gray/4th)",
+    "ja": "マップアニメのパレット4(グレー/第4)",
+    "zh": "Map animation palette 4 (gray/4th)"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "This is the palette used to draw the map battle screen.",
+    "ja": "マップ戦闘の画面の描画に使うパレット",
+    "zh": "This is the palette used to draw the map battle screen."
+  }
+}

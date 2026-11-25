@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Unit selection palette 1 (blue/movement).",
+    "ja": "ユニット選択パレット1（青／移動範囲）",
+    "zh": "单位选择调色板1（蓝色/运动）"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE #IMAGE",
+  "info": {
+    "en": "Palette displayed for tiles a unit can walk through.",
+    "ja": "ユニットが通過できるタイルを表示するパレット。",
+    "zh": "显示一个单位可以走过的瓷砖的调色板。"
+  }
+}

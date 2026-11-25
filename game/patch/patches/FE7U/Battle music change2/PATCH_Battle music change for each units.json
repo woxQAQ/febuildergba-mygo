@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Unique Battle Music Per Unit Editor",
+    "ja": "ユニットごとに戦闘音楽変更",
+    "zh": "每人物战斗音乐变更"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "In order to use \"Sound: Unique Battle Music Per Unit Installer\" must be installed.\\r\\nThis editor modifies the new unit music list.\\r\\nAllows for custom battle music based on unit, chapter, battle anime, and event flags.\\r\\n",
+    "ja": "戦闘時に再生される音楽をユニット単位で変更できるようにします。",
+    "zh": "允许您以人物节为人物更改战斗中播放的音乐。"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x67E6A",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove the menu that displays the support list from the preparation screen",
+    "ja": "進撃準備から支援関係メニューを消す",
+    "zh": "从预先准备中删除与支持相关的菜单。"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/885644095194800158",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Hide the menu that displays the support list from the preparation screen.",
+    "ja": "進撃準備画面から支援一覧を表示するメニューを非表示にします",
+    "zh": "从预先准备屏幕隐藏显示支持列表的菜单。"
+  }
+}

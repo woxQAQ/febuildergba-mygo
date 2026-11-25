@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Text speed for Epilogue events",
+    "ja": "エピローグでのテキストスピード",
+    "zh": "Text speed for Epilogue events"
+  },
+  "type": "SWITCH",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, the game forces the Epilogue to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed.",
+    "ja": "By default, the game forces the Epilogue to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed.",
+    "zh": "By default, the game forces the Epilogue to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate Got item popup",
+    "ja": "アイテム入手時のポップアップの表示時間の高速化",
+    "zh": "Accelerate Got item popup"
+  },
+  "type": "SWITCH",
+  "author": "Vesly https://discord.com/channels/144670830150811649/725478895226191892/1032840060430725242",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Speed up for popups for got items and got gold.\\r\\nDefault is 96 frames.",
+    "ja": "アイテム取得、ゴールド取得のポップアップの表示時間を短くします。\\r\\nディフォルトは96フレームです。",
+    "zh": "Speed up for popups for got items and got gold.\\r\\nDefault is 96 frames."
+  }
+}

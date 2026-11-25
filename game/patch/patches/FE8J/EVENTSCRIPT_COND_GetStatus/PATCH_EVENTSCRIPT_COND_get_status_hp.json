@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get HP",
+    "ja": "ユニットのHPを取得する(イベント命令)",
+    "zh": "获取人物级别的事件指令(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Add Event:Get the unit HP.\\r\\nThe result is returned in memory slot C.",
+    "ja": "ユニットのHPを取得します。\\r\\n結果は、メモリスロットCに返されます。",
+    "zh": "获得人物级别。\\r\\n结果在内存插槽C中返回。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 get_status_hp.dmp",
+      "bytes": "0x10 0xB5 0x84 0x6B"
+    }
+  ]
+}

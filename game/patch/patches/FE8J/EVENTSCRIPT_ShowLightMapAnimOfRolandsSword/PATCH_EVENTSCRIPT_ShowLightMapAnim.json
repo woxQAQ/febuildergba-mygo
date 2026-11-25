@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Show light columns on map",
+    "ja": "マップに光の柱の演出を表示(イベント命令)",
+    "zh": "Add Event: Show light columns on map"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Adds a pillar of light effect to the map.\\r\\nReuses leftover routines used in FE7's Sword of Roland rendition.\\r\\nThis pillar of light is only active during the event.\\r\\nOnce displayed, it will remain visible throughout the event, but you can hide it if it gets in the way.",
+    "ja": "マップに光の柱の演出を追加します。\\r\\nFE7のローランの剣の演出で利用されたルーチンの残骸を再利用します。\\r\\nこの光の柱はイベント中にのみ有効です。\\r\\n一度表示したらイベント中はずっと表示されていますが、邪魔になったら非表示にすることもできます。",
+    "zh": "为地图添加光柱效果。\\r\\n重用 FE7 的《罗兰之剑》演绎中使用的剩余例程。\\r\\n此光柱仅在活动期间激活。\\r\\n一旦显示，它将在整个活动期间保持可见，但如果它妨碍您，您可以将其隐藏。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ShowLightMapAnim.dmp",
+      "bytes": "0xF0 0xB5 0x81 0xB0"
+    }
+  ]
+}

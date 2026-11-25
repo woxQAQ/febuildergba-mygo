@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Guide Event Creator(Editor)",
+    "ja": "指南イベント(Editor)",
+    "zh": "指南事件(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "shinan source: https://github.com/ngmansion/FE8/tree/master/shinan",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edits the table created by \"Guide Event Creator Installer\"\\r\\nThis table enables the creation of guide/tutorial events for each chapter.\\r\\nThese can be used to give the player hints, demonstrate new concepts, etc.\\r\\nTo assign a new event, overwrite the \"Event Pointer\" as 0 and press the enter key.\\r\\nWhen set to 0, a allocate button will appear. Clicking this will create a new pointer in free space.\\r\\n",
+    "ja": "指南イベントを定義します。\\r\\nその章をどのようにクリアするか、ユーザに教えるイベントを作ってください。\\r\\n新規にイベントを割り当てたい場合は、イベントポインタを0に指定してください。\\r\\nイベントポインタを0にすると、新規に確保するボタンが出てきます\\r\\n",
+    "zh": "定义一个指令事件。\\r\\n请发出一个事件告诉用户如何清除该章节。\\r\\n要分配新事件，请将0指定为事件指针。\\r\\n当您将事件指针设置为0时，会出现一个新的安全按钮\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIfNot",
+      "address": "$GREP4 0x00 0xB5 0xC0 0x46 0x06 0x48 0xC0 0x46 0x06 0x49 0x89 0x7B 0x89 0x00 0x40 0x58 0x01 0x21 0x00 0xF0 0x02 0xF8 0x17 0x20 0x00 0xBD 0xC0 0x46 0x02 0x4B 0x9F 0x46",
+      "bytes": "0x00 0xB5 0xC0 0x46"
+    }
+  ]
+}

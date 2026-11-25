@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Arena Battle BGM",
+    "ja": "MUSIC_闘技場バトルBGM",
+    "zh": "音乐_斗技场战斗音乐"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Select the song to be played during Arena Battles.",
+    "ja": "Select the song to be played during Arena Battles.",
+    "zh": "Select the song to be played during Arena Battles."
+  }
+}

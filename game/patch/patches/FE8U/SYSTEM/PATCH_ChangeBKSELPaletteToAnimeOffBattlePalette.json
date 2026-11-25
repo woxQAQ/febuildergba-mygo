@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Move the battle prediction palette from the menu palette.",
+    "ja": "戦闘予測のパレットをメニューパレットからどける",
+    "zh": "Move the battle prediction palette from the menu palette."
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the battle prediction palette displayed when attacking an enemy from the menu palette to the battle screen palette when animation is off.\\r\\nThis makes it easier to change the menu palette.",
+    "ja": "敵を攻撃するときに表示される戦闘予測のパレットをメニューパレットから、アニメオフ時の戦闘画面のパレットに変更します。\\r\\nこれにより、メニューパレットを変更しやすくなります。",
+    "zh": "Change the battle prediction palette displayed when attacking an enemy from the menu palette to the battle screen palette when animation is off.\\r\\nThis makes it easier to change the menu palette."
+  }
+}

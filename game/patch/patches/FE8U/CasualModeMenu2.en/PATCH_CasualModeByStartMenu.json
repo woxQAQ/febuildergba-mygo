@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Casual mode(Menu at game start)(Installer)",
+    "ja": "カジュアルモード(ゲーム開始時にメニュー)(Installer)",
+    "zh": "Casual mode(Menu at game start)(Installer)"
+  },
+  "type": "EA",
+  "author": "HyperGammaSpaces ,7743 ,Vesly https://feuniverse.us/t/hypergammaspaces-assorted-asm/4085/10",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection.",
+    "ja": "最初から始める時に、難易度選択の後にカジュアルモード選択の画面を表示します。",
+    "zh": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x30DAC",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x18418",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x8D0DC",
+      "bytes": "0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+    }
+  ]
+}

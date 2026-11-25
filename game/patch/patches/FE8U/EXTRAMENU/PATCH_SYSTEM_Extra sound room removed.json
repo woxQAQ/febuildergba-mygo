@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove Sound Room",
+    "ja": "エクストラ サウンドルーム 削除",
+    "zh": "系统_删除额外音乐室"
+  },
+  "type": "ADDR",
+  "author": "Aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets whether the \"Sound Room\" option from the \"Extras\" menu is displayed or hidden.\\r\\nUseful to prevent player access to the Sound Room.",
+    "ja": "エクストラメニューの、サウンドルームを削除します。\\r\\nサウンドルームを使わせたくない場合に利用します。",
+    "zh": "COMBO.zh=显示|0xF7 0xF7 0xC8 0xFC|删除|0x00 0x00 0x00 0x20"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Increase Enemy's hit rate(Install)",
+    "ja": "敵の命中率を底上げする(Install)",
+    "zh": "提高敌人的命中率(Install)"
+  },
+  "type": "EA",
+  "info": {
+    "en": "Increases the hit rate when the enemy attacks.\\r\\nIf the hit rate is 30% and you specify 20 in this patch, the hit rate is 20+30 = 50%.\\r\\nThis patch corrects the enemy's hit rate for each map, enemy type, and difficulty level.",
+    "ja": "敵が攻撃する時の命中率を底上げします。\\r\\nもし、命中率が30%だったとして、このパッチで20を指定した場合、20+30=50%の命中率になります。\\r\\nこのパッチは、マップや敵の種類、難易度ごとに敵の命中率を補正します。",
+    "zh": "Increases the hit rate when the enemy attacks.\\r\\nIf the hit rate is 30% and you specify 20 in this patch, the hit rate is 20+30 = 50%.\\r\\nThis patch corrects the enemy's hit rate for each map, enemy type, and difficulty level."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2AB28",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

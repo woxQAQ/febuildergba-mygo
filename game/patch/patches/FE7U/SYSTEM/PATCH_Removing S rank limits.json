@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Modify S-Rank Limits",
+    "ja": "Sランクの制限を解除して、複数の武器をSランクで利用できるようにする",
+    "zh": "取消对S等级的限制，并为S等级制造多种武器"
+  },
+  "type": "SWITCH",
+  "author": "FE7U Porting:Contro Orignal:Tequila",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Toggles whether units are allowed to S-Rank only 1 weapon type (Default) or as many weapons as they have a rank in (Patched)\\r\\n",
+    "ja": "武器レベルSに上げられる武器を1つではなく、複数の武器をSレベルまで上げられるようにします。",
+    "zh": "允许多件武器升至 S 级，而不是将一件武器升至 S 级。"
+  },
+  "hint": {
+    "en": "Weapon Level WEXP WLV",
+    "ja": "Weapon Level WEXP WLV",
+    "zh": "Weapon Level WEXP WLV"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "AddEvent: GetCurrentlyPressedKeys",
+    "ja": "キー入力の取得(イベント命令)",
+    "zh": "AddEvent: GetCurrentlyPressedKeys"
+  },
+  "type": "BIN",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Get the entered key.",
+    "ja": "入力されているキーを取得します。",
+    "zh": "Get the entered key."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 GetCurrentlyPressedKeys.dmp",
+      "bytes": "0x03 0x48 0x81 0x88"
+    }
+  ]
+}

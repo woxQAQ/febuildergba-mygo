@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "RNGRandomizer",
+    "ja": "RNGRandomizer",
+    "zh": "RNGRandomizer"
+  },
+  "type": "EA",
+  "author": "TR143 https://feuniverse.us/t/gba-rng-randomizer/3175",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Even if resetting and re-operation do not get the same result.",
+    "ja": "リセットして再操作しても同じ結果を得られないようにします。",
+    "zh": "即使重置和重新操作也不会得到相同的结果。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1336",
+      "bytes": "0x08 0xB4"
+    }
+  ]
+}

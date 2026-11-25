@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Rotating Arrow Image",
+    "ja": "回転矢印",
+    "zh": "旋转箭头"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Specify the image for the rotating arrow.",
+    "ja": "回転矢印の画像を定義します",
+    "zh": "定义旋转箭头的图像"
+  }
+}

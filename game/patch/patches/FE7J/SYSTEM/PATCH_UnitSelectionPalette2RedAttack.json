@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Unit selection palette 2 (red/attack).",
+    "ja": "ユニット選択パレット2（赤／攻撃範囲）",
+    "zh": "单位选择调色板2（红色/攻击）。"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE #IMAGE",
+  "info": {
+    "en": "Palette displayed for tiles a unit can attack.",
+    "ja": "ユニットが攻撃可能なタイルを表示するパレット。",
+    "zh": "显示一个单位可以攻击的瓷砖的调色板"
+  }
+}

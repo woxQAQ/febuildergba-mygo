@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "DismountEx Enable to Rade and Exit (Installer)",
+    "ja": "DismountEx 乗り降りを可能にする(Install)",
+    "zh": "DismountEx可以上下车(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Reproduce SFC FE \"rade\" / get off.\\r\\nThis patch added various functions with reference to the Dismount patch.\\r\\n",
+    "ja": "SFC FEの乗る/降りるを再現します。\\r\\nこのパッチは、Dismountパッチを参考にさまざまな機能を追加しました。\\r\\n",
+    "zh": "重现SFC FE乘坐/下车。\\r\\n该补丁添加了各种功能，参考Dismount补丁。\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x0248C8",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

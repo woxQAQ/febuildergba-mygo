@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Change AI of unit or class at once 20210413",
+    "ja": "ユニットまたはクラスのAIをまとめて変更する(イベント命令) 20210413",
+    "zh": "事件命令一次更改人物或班级的AI(Add Event) 20210413"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Change AI ​​of all units or class units at a stroke that matches a specific condition.\\r\\nWhen persuading the common enemy generals commonly used for FE 4 and FE 5, it makes it easy for GBAFE to use such as to leave subordinate to withdrawal AI.",
+    "ja": "特定の条件にマッチする、すべてのユニットまたはクラスのユニットのAIを一気に変更します。\\r\\nFE4,FE5でよく使われる敵将を説得したら配下を離脱AIにするなどを、GBAFEでも簡単に使えるようにします。",
+    "zh": "以符合特定条件的笔划更改所有人物或类人物的AI。\\r\\n在说服常用于FE 4和FE 5的敌人将军时，GBAFE很容易使用，例如让下属撤回AI。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 change_ai_all.dmp",
+      "bytes": "0x70 0xB5 0x84 0x6B"
+    }
+  ]
+}

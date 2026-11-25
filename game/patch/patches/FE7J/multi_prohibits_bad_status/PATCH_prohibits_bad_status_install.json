@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Define multiple classes that prohibit additional effects such as poisons bad status(Install)",
+    "ja": "状態異常の毒などの追加効果を禁止するクラスを複数定義する(Install)",
+    "zh": "定义多个禁止出现状态毒药之类的附加作用的类(Install)"
+  },
+  "type": "EA",
+  "info": {
+    "en": "You can ignore the sleep of poison at bad status sword patch. However, it is not suppress by stone.",
+    "ja": "毒や状態異常剣パッチのスリープなどのバッドステータスを抑制できます。ただし、石化は抑制できません。",
+    "zh": "You can ignore the sleep of poison at bad status sword patch. However, it is not suppress by stone."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2986C",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

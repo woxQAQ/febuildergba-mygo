@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate BattleAnim Sleep motion",
+    "ja": "戦闘アニメのスリープモーションを高速化する",
+    "zh": "Accelerate BattleAnim Sleep motion"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Speed up for sleep motion of the battle animation when using Sleep Staff.",
+    "ja": "戦闘アニメのスリープの杖モーションから待機時間を減らして高速化します。",
+    "zh": "Speed up for sleep motion of the battle animation when using Sleep Staff."
+  }
+}

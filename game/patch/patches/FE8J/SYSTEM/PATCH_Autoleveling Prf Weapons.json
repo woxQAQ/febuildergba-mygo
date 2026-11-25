@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Autoleveling Prf Weapons",
+    "ja": "クラス成長で専用武器だったとしても成長させる",
+    "zh": "即使它是阶级成长的专用武器"
+  },
+  "type": "ADDR",
+  "author": "Datagne https://feuniverse.us/t/fe8-psa-autoleveling-prf-weapons/4584",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "In unit placer, if set for Autoleveling, the weapon level will be grow of possessed item.\\r\\nHowever, weapons level does not grow If Prf weapons(Locked weapon).\\r\\nFix this problem.",
+    "ja": "ユニット配置で、クラス成長に設定すると、武器レベルが所持アイテムのレベルになります。しかし、専用武器は、武器レベルが成長しません。この問題を修正します。",
+    "zh": "在人物安排中，如果我们将其设定为阶级增长，则武器等级将是拥有物品的等级。但是，专有武器的武器等级不会增加。解决这个问题。"
+  }
+}

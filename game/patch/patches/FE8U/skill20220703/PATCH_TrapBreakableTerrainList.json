@@ -1,0 +1,15 @@
+{
+  "type": "STRUCT",
+  "info": {
+    "en": "This patch edits the TrapBreakableTerrainList in TrapRework(SkillSystems).\\r\\nIt defines the terrain that can be broken.",
+    "ja": "This patch edits the TrapBreakableTerrainList in TrapRework(SkillSystems).\\r\\nIt defines the terrain that can be broken.",
+    "zh": "This patch edits the TrapBreakableTerrainList in TrapRework(SkillSystems).\\r\\nIt defines the terrain that can be broken."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x27318",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

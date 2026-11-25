@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "PLAYER_PHASE",
+    "ja": "PLAYER_PHASE",
+    "zh": "我方_阶段文字"
+  },
+  "type": "IMAGE",
+  "tags": "#IMAGE"
+}

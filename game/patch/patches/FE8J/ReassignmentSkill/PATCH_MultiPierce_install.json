@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Multi-Class Pierce Skill(Install)",
+    "ja": "複数の「貫通」スキルパッチ(Install)",
+    "zh": "Multi-Class Pierce Skill(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to allow the Wyvern Kn's \"Pierce\" skill to be assigned to multiple classes.\\r\\n",
+    "ja": "複数クラスでの「貫通」スキルを実装します",
+    "zh": "Patches the ROM to allow the Wyvern Kn's \"Pierce\" skill to be assigned to multiple classes.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2B218",
+      "bytes": "0x00 0x4B"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "MUSIC_Fortune",
+    "ja": "MUSIC_占い",
+    "zh": "MUSIC_算命先生"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM"
+}

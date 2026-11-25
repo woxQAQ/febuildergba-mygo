@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Icon Display(editor)",
+    "ja": "ユニットにアイコンを表示する(editor)",
+    "zh": "Icon Display(editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Display icons on units that match certain criteria. For more information, check the FEU author's explanatory article.\\r\\nThe Tile combo box is written assuming that the HPBars Patch is installed.",
+    "ja": "特定の条件にマッチしたユニットに、アイコンを表示します。詳細はFEUの作者の解説記事を確認してください。\\r\\nTileのコンボボックスは、ダメージを受けているユニットがいるとHPバーを表示(HPBars Patch)をインストールしていること前提で説明を書いています。",
+    "zh": "Display icons on units that match certain criteria. For more information, check the FEU author's explanatory article.\\r\\nThe Tile combo box is written assuming that the HPBars Patch is installed."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x27948",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

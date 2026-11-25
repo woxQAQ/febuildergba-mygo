@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Map animation palette 3 (green/NPC)",
+    "ja": "マップアニメのパレット3(緑/友軍)",
+    "zh": "Map animation palette 3 (green/NPC)"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "This is the palette used to draw the map battle screen.",
+    "ja": "マップ戦闘の画面の描画に使うパレット",
+    "zh": "This is the palette used to draw the map battle screen."
+  }
+}

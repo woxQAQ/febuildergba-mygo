@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: GetBWL",
+    "ja": "BWLデータの取得(イベント命令)",
+    "zh": "Add Event: GetBWL"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Get the win/loss data of the battle record(BWL).\\r\\nGet the total number of battles a unit has fought, the number of victories it has won, the number of defeats it has suffered, the MapID it has died on, and whether or not the death was in Worldmap Skirmishes.\\r\\nNote: The MapID that died will return the NodeID if the death was Worldmap Skirmishes.\\r\\nYou can only get the BWL for units with UnitID 0x45 or less.",
+    "ja": "勝敗データ(BWL)を取得します。\\r\\nユニットの総戦闘回数、勝利数、敗北数、死亡したMapID、死亡したのがフリーマップかどうかを取得します。\\r\\n注意:死亡したMapIDは、死亡はフリーマップで死亡していればNodeIDが返されます。\\r\\nBWLを取得できるのは、UnitID 0x45以下のユニットに対してだけです。",
+    "zh": "Get the win/loss data of the battle record(BWL).\\r\\nGet the total number of battles a unit has fought, the number of victories it has won, the number of defeats it has suffered, the MapID it has died on, and whether or not the death was in Worldmap Skirmishes.\\r\\nNote: The MapID that died will return the NodeID if the death was Worldmap Skirmishes.\\r\\nYou can only get the BWL for units with UnitID 0x45 or less."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetBWL.dmp",
+      "bytes": "0x30 0xB5"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Dynamically Change the Fire and ElFire palette.(StartBG Palette)",
+    "ja": "ファイアとエルファイアのパレットを動的に変更する(StartBG Palette)",
+    "zh": "Dynamically Change the Fire and ElFire palette.(StartBG Palette)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect.",
+    "ja": "EffectID:0x16 \"ファイア\"とEffectID:0x17 \"エルファイア\"のエフェクトの色を変更します。\\r\\n",
+    "zh": "The Fire And ElFire palette is dynamically changed depending on the weapon used and the user.\\r\\nEffectID: 0x16 and EffectID: 0x17 Change the color of the \"Fire\" and \"ElFire\" flame effect."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x5DC8C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Multi-Class SureStrike Skill(Install)",
+    "ja": "複数の「必中」スキルパッチ(Install)",
+    "zh": "Multi-Class SureStrike Skill(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to allow the Sniper's \"SureStrike\" skill to be assigned to multiple classes.\\r\\n",
+    "ja": "複数クラスでの「必中」スキルを実装します",
+    "zh": "Patches the ROM to allow the Sniper's \"SureStrike\" skill to be assigned to multiple classes.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2B194",
+      "bytes": "0x00 0x4B"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

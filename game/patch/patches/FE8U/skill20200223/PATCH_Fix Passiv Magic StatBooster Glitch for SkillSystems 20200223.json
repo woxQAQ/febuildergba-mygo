@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Fix Passiv Magic StatBooster Glitch for SkillSystems 20200223",
+    "ja": "Fix Passiv Magic StatBooster Glitch for SkillSystems 20200223",
+    "zh": "Fix Passiv Magic StatBooster Glitch for SkillSystems 20200223"
+  },
+  "type": "BIN",
+  "info": {
+    "en": "Fixed bug where you could not create a Magic StatBooster with Passiv Stabooster.",
+    "ja": "Fixed bug where you could not create a Magic StatBooster with Passiv Stabooster.",
+    "zh": "Fixed bug where you could not create a Magic StatBooster with Passiv Stabooster."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0xBCBA48",
+      "bytes": "0x10 0xB5 0x04 0x1C 0x00 0xF0 0x04 0xF8 0x20 0x18 0x10 0xBC 0x02 0xBC 0x08 0x47 0x01 0x4B 0xCA 0x56 0x02 0xE0 0xC0 0x46 0x07 0x00 0x00 0x00"
+    }
+  ]
+}

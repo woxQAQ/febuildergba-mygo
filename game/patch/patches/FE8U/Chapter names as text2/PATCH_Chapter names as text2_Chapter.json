@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Convert Chapter Titles to Text_ver2(Edit)",
+    "ja": "Convert Chapter Titles to Text_ver2(Edit)",
+    "zh": "Convert Chapter Titles to Text_ver2(Edit)"
+  },
+  "type": "STRUCT",
+  "author": "circleseverywhere,7743",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 fe8_chapter_names.dmp",
+      "bytes": "0x3D 0xE1 0x00 0xB5"
+    }
+  ]
+}

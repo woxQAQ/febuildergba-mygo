@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Run a specified world map event in a creature campaign(Install)",
+    "ja": "大陸の魔物退治で指定のワールドマップイベントを実行する(Install)",
+    "zh": "Run a specified world map event in a creature campaign(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 FireCreatureCampaignEvent.dmp",
+      "bytes": "0x11 0x78"
+    }
+  ]
+}

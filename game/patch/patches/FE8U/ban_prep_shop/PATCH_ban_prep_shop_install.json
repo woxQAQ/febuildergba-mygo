@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Disables the Prep store for a particular map (Install)",
+    "ja": "特定のマップの進撃準備の店を利用禁止にします(Install)",
+    "zh": "禁用特定图的“攻击准备”存储（Install）"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Disable Prep armory shops on certain maps.",
+    "ja": "特定のマップで、進撃準備の武器屋を利用禁止にします。",
+    "zh": "在某些地图上禁用高级盔甲商店"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x99414",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

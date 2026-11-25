@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Bandit target tile ID: Church",
+    "ja": "盗賊のターゲットになるタイルID: 教会",
+    "zh": "Bandit target tile ID: Church"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The default is Church (TileID=0x24).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21.",
+    "ja": "ディフォルトは、教会(TileID=0x24)が指定されています。\\r\\nFE8では利用されていません。\\r\\n注意:0x21 宝箱より小さい値を指定してはいけません。",
+    "zh": "The default is Church (TileID=0x24).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Faster Level Ups",
+    "ja": "レベルアップの成長ステータス表示の高速化",
+    "zh": "加速升级成长状态显示"
+  },
+  "type": "SWITCH",
+  "author": "Tequila https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/75",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to speed up the level up menu.\\r\\n",
+    "ja": "Patches the ROM to speed up the level up menu.\\r\\n",
+    "zh": "Patches the ROM to speed up the level up menu.\\r\\n"
+  }
+}

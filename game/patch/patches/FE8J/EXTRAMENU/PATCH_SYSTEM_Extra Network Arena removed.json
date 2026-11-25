@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Remove Link Arena Option",
+    "ja": "エクストラ 通信闘技場 削除",
+    "zh": "系统_删除额外通信竞技场"
+  },
+  "type": "ADDR",
+  "author": "Aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets whether the \"Link Arena\" option from the \"Extras\" menu is displayed or hidden.\\r\\nUseful to prevent player access when Link Arena resources have been removed.",
+    "ja": "エクストラメニューにある、通信闘技場を削除します。\\r\\n通信闘技場で使われるリソースを潰してしまった場合などに利用します。",
+    "zh": "删除额外菜单中的通讯竞技场。\\r\\n在通信竞技场使用的资源崩溃时使用。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Set army commander by chapter (installer)",
+    "ja": "Set army commander by chapter (installer)",
+    "zh": "Set army commander by chapter (installer)"
+  },
+  "type": "EA",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This changes the routine so that the current army commander is based on an ID in a table.",
+    "ja": "This changes the routine so that the current army commander is based on an ID in a table.",
+    "zh": "This changes the routine so that the current army commander is based on an ID in a table."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x8681C",
+      "bytes": "0x00 0x4D 0xAF 0x46"
+    }
+  ]
+}

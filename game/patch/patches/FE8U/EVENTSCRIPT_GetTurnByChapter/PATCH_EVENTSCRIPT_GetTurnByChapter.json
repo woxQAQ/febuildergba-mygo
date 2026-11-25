@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get number of clear turns for chapter",
+    "ja": "特定の章のクリアターン数を取得する(イベント命令)",
+    "zh": "Get number of clear turns for chapter(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Gets the number of clear turns for the specified chapter.\\r\\nFor example, if you clear the introduction in 6 turns, 6 will be returned to SlotC.",
+    "ja": "指定した章のクリアターン数を取得します。\\r\\n例えば、序章を6ターンでクリアした場合は、6がSlotCに返されます。",
+    "zh": "获取指定章节的透明转数。\\r\\n例如，如果您在6个回合中清除了简介，则会将6个返回给SlotC。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetTurnByChapter.dmp",
+      "bytes": "0x70 0xB5 0x0E 0x4B"
+    }
+  ]
+}

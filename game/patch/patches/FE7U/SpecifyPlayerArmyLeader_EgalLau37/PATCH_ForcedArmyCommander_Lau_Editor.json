@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Set army commander by chapter (editor)",
+    "ja": "Set army commander by chapter (editor)",
+    "zh": "Set army commander by chapter (editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specify which character should be the faction leader for each chapter.  The character must be in the party; otherwise, the game may softlock.",
+    "ja": "Specify which character should be the faction leader for each chapter.  The character must be in the party; otherwise, the game may softlock.",
+    "zh": "Specify which character should be the faction leader for each chapter.  The character must be in the party; otherwise, the game may softlock."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x8681C",
+      "bytes": "0x00 0x4D 0xAF 0x46"
+    }
+  ]
+}

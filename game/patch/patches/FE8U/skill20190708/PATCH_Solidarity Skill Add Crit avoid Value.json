@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Solidarity Skill Add Crit avoid Value(SkillSystems)",
+    "ja": "Solidarity Skill Add Crit avoid Value(SkillSystems)",
+    "zh": "Solidarity Skill Add Crit avoid Value(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Changes value of Crit avoid that can received bonus when using SolidaritySkill.\\r\\nDefault is 10.",
+    "ja": "Changes value of Crit avoid that can received bonus when using SolidaritySkill.\\r\\nDefault is 10.",
+    "zh": "Changes value of Crit avoid that can received bonus when using SolidaritySkill.\\r\\nDefault is 10."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Make Warp Range Entire Map",
+    "ja": "ワープの射程をマップ全体にする",
+    "zh": "使扭曲范围成为整个地图"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change range of the warp.",
+    "ja": "ワープの射程を変更します",
+    "zh": "改变扭曲的范围"
+  }
+}

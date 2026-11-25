@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Preparation Screen: Do not display tower floors.",
+    "ja": "進撃準備画面: 塔の階数を表示しない",
+    "zh": "攻击准备屏幕：隐藏塔楼"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change part to display the map ID in the upper right corner of the Preparation Screen\\r\\nTower 01 and the number of floors are displayed, but this patch erases the number part of 01.",
+    "ja": "進撃準備画面の右上にあるマップIDを表示する部分を変更します\\r\\nTower 01 と、階数が表示されますが、このパッチは、01 の数字の部分を消去します。",
+    "zh": "更改部件以在攻击推进屏幕的右上角显示地图ID\\r\\n显示塔01和楼层数，但此补丁会删除01的数字部分。"
+  }
+}

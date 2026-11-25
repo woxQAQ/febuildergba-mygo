@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "OutdoorFighter Add Hit(Skill System)",
+    "ja": "OutdoorFighter Add Hit(Skill System)",
+    "zh": "OutdoorFighter Add Hit(Skill System)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "By default, OutdoorFighter Add Hit 10",
+    "ja": "By default, OutdoorFighter Add Hit 10",
+    "zh": "By default, OutdoorFighter Add Hit 10"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

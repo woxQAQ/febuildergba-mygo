@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Minimum Promotion Level",
+    "ja": "CC不可レベル",
+    "zh": "转职没有级别"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10.",
+    "ja": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10.",
+    "zh": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Congratulations!",
+    "ja": "Congratulations!",
+    "zh": "Congratulations!"
+  },
+  "type": "IMAGE",
+  "info": {
+    "en": "Image when clearing towers and ruins.",
+    "ja": "塔や遺跡をクリアした時の画像",
+    "zh": "Image when clearing towers and ruins."
+  }
+}

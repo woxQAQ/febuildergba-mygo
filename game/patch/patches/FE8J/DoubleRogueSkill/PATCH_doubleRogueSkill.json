@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Multiple Classes with Lock Pick(Editor)",
+    "ja": "Multiple Classes with Lock Pick(Editor)",
+    "zh": "技能开锁职业自由设置补丁(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Allows the Lock Pick skill to be assigned to multiple classes.",
+    "ja": "複数クラスでの「かぎ開け」スキルを実装します",
+    "zh": "允许将“开锁\"技能分配给多个职业"
+  },
+  "conditions": [
+    {
+      "kind": "installedIfNot",
+      "address": "$GREP4 0x02 0x4B 0x18 0x47 0x00 0x4B 0x18 0x47 0x59 0x3E 0x02 0x08 0x51 0x3E 0x02 0x08",
+      "bytes": "0x02 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "FE6-Droppable Items",
+    "ja": "FE6-Droppable Items",
+    "zh": "FE6-Droppable Items"
+  },
+  "type": "EA",
+  "author": "Orignal:Tequila https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/76",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "FE6 will let the enemy drop the item.\\r\\nIf you set the bit flag of 0x40 to AI4, it modifies it so that the last item you have is dropped.",
+    "ja": "FE6で敵がアイテムを落とすようになります。\\r\\nAI4(退避AI)に0x40のビットフラグを設定すると、最後に持っているアイテムをドロップするように修正します。",
+    "zh": "FE 6会让敌人放下物品。\\r\\n如果将0x40位标志设置为AI 4（保存AI），它将被修改为删除最后一个项目。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x16878",
+      "bytes": "0x25 0x1c"
+    }
+  ]
+}

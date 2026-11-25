@@ -77,11 +77,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.Save = func(as bool) { m.saveDocument(win, a, as) }
 	a.Actions.Reload = func() { reloadDocument(win, a) }
 	a.Actions.ImportTextFile = func(source *text.File, done func(*text.Import, string, error)) { importTextFile(win, a, source, done) }
-	a.Actions.PatchDirectory = m.settings.PatchDirectory
 	a.Actions.LoadPatches = func(done func(patch.Catalog, []patch.Evaluation, error)) {
 		m.loadPatches(win, a, done)
 	}
-	a.Actions.ChoosePatchDirectory = func() { m.choosePatchDirectory(win, a) }
 	a.Actions.ExportTextFile = func(source *text.File, ids []uint16) { m.exportTextFile(win, a, source, ids) }
 	a.Actions.ImportPNG = func(done func([]byte, error)) { importPNG(win, a, done) }
 	a.Actions.ExportPNG = func(ref graphics.Ref) { m.exportPNG(win, a, ref) }

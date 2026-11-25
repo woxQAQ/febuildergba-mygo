@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Custom Fortune/Army Status options (editor)",
+    "ja": "Custom Fortune/Army Status options (editor)",
+    "zh": "Custom Fortune/Army Status options (editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Set which options appear when selecting Fortune during battle preparations.  The flags used here are different from the event ID flags used during chapters.  Flags: 01=Ranking , 02=Tactician , 04=Augury , 08=Supports , 03=Ranking+Tactician .",
+    "ja": "Set which options appear when selecting Fortune during battle preparations.  The flags used here are different from the event ID flags used during chapters.  Flags: 01=Ranking , 02=Tactician , 04=Augury , 08=Supports , 03=Ranking+Tactician .",
+    "zh": "Set which options appear when selecting Fortune during battle preparations.  The flags used here are different from the event ID flags used during chapters.  Flags: 01=Ranking , 02=Tactician , 04=Augury , 08=Supports , 03=Ranking+Tactician ."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x8E9B0",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

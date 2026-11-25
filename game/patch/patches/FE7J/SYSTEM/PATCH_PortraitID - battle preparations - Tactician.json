@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Portrait ID for Tactician",
+    "ja": "軍師の顔画像",
+    "zh": "战士的面孔形象。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Portrait ID for the character portrait to display during Tactician in the battle preparations screen.",
+    "ja": "進撃準備画面の軍師に対して表示する顔画像。",
+    "zh": "在提前准备屏幕上显示给战士的面部图像。"
+  }
+}

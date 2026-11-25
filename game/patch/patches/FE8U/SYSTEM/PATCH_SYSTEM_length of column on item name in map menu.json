@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Modify Item Name Spacing On Map Menu",
+    "ja": "マップメニューでのアイテム名を表示する欄の長さ",
+    "zh": "在地图菜单上显示道具名称栏的长度"
+  },
+  "type": "ADDR",
+  "author": "kirb https://feuniverse.us/t/how-to-enlarge-columns-in-the-different-menus-and-windows-in-fe8/3267 port:7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Increase the hex value to expand the spacing for item name.\\r\\n",
+    "ja": "Increase the hex value to expand the spacing for item name.\\r\\n",
+    "zh": "Increase the hex value to expand the spacing for item name.\\r\\n"
+  }
+}

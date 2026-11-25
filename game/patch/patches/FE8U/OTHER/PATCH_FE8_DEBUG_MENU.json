@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Toggle Debug Menu",
+    "ja": "FE8_DEBUG_MENU",
+    "zh": "FE8_DEBUG_MENU"
+  },
+  "type": "SWITCH",
+  "author": "StanH https://feuniverse.us/t/fe8u-doc-leftover-stuff-from-the-prototype-debug-builds/2874",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Enables or disables the debug menu of FE8. Replaces \"Guide\" with the Debug Menu.\\r\\nSeveral bugs that may crash the ROM, particularly on the map menu.\\r\\n",
+    "ja": "FE8のデバッグメニューを表示する",
+    "zh": "显示FE8的调试菜单"
+  }
+}

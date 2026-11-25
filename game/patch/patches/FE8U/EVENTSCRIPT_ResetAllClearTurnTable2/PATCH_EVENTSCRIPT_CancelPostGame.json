@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Reset all records of clear turns after a particular chapter.",
+    "ja": "Add Event: Reset all records of clear turns after a particular chapter.",
+    "zh": "Add Event: Reset all records of clear turns after a particular chapter."
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT #ENGINE",
+  "info": {
+    "en": "Erases all clear turn records.\\r\\nUse this to create a strong new game(NewGame+)",
+    "ja": "特定の章以降のクリアターンをすべて初期化します。\\r\\n強くてニューゲーム(NewGame+)を作るために使います。\\r\\nこのパッチは、すべてのクリアターンではなく、指定した特定の章以降のターンをクリアします。",
+    "zh": "Initialises all clear turns after a specific chapter.\\r\\nUsed to create a strong new game (NewGame+).\\r\\nThis patch clears turns after the specified specific chapter, rather than all clear turns."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ResetAllClearTurnTable2.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

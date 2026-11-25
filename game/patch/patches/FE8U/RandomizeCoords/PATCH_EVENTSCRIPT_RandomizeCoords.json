@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: RandomizeCoords  Random coordinates of units in the area",
+    "ja": "エリア内のユニットの座標をランダム配置 RandomizeCoords(イベント命令)",
+    "zh": "Add Event: RandomizeCoords  Random coordinates of units in the area"
+  },
+  "type": "BIN",
+  "author": "Vesly",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Randomly places the units within the specified range in another area.\\r\\nBefore using this command, load the unit into the From area with the LOAD command.\\r\\nThen use this command to move it to To's area.\\r\\nIf you specify FF for the terrain, all terrain that can be moved is selected.\\r\\nIf you specify a tile, it will move to that tile.",
+    "ja": "指定した範囲のユニットを、別のエリアにランダムに配置します。\\r\\nこの命令を使う前にLOAD命令でユニットをFromのエリアに読込んでください。\\r\\nその後で、この命令を利用して、Toのエリアに移動させます。\\r\\n地形はFFを指定すると、移動可能な全地形が選択されます。\\r\\nタイルを指定すると、そのタイルに移動するようになります。",
+    "zh": "将指定范围内的单位随机放置在另一个区域中。\\r\\n在使用此命令之前，使用 LOAD 命令将设备加载到 From 区域。\\r\\n然后使用此命令将其移动到 To 的区域。\\r\\n如果为地形指定 FF，则选择所有可以移动的地形。\\r\\n如果您指定一个磁贴，它将移动到该磁贴。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 RandomizeCoords.dmp",
+      "bytes": "0xF0 0xB5"
+    }
+  ]
+}

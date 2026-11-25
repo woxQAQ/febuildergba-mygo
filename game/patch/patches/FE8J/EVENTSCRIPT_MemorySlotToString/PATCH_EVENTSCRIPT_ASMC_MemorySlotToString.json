@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: Convert memory slot value to string",
+    "ja": "メモリスロットの値を文字列に変換(イベント命令)",
+    "zh": "Add Event: Convert memory slot value to string"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Get the value of memory slot as a string.\\r\\n@0080@0005 or [G]",
+    "ja": "メモリスロットの値を文字列で取得できるようにします。\\r\\n@0080@0005 or [G]",
+    "zh": "Get the value of memory slot as a string.\\r\\n@0080@0005 or [G]"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_MemorySlotToString.dmp",
+      "bytes": "0x00 0xB5 0x81 0x6B"
+    }
+  ]
+}

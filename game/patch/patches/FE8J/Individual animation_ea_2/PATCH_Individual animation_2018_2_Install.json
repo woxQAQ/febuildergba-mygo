@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en": "Character Custom Animation by EA ver 2 Table Installer",
+    "ja": "個別アニメ by EA ver 2(Install)",
+    "zh": "个人动画补丁 by EA ver 2(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches a table into the ROM for custom animations by character like in FE7.\\r\\nMust be installed to use \"Character Custom Animation Table Editor.\"\\r\\n\\r\\nAlias: Personal Animation",
+    "ja": "このパッチは、FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\n",
+    "zh": "该补丁与FE 7一样，为每个人物分配单独的动画（自定义动画）\\r\\n"
+  },
+  "hint": {
+    "en": "units unique battle animations",
+    "ja": "units unique battle animations",
+    "zh": "units unique battle animations"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x058158",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x58168",
+      "bytes": "0x00 0x48 0x87 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x58168",
+      "bytes": "0x00 0x49 0x8f 0x46"
+    }
+  ]
+}

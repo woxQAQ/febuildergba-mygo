@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Set Preparations Store Pricing",
+    "ja": "編成準備店の値上げをやめさせる",
+    "zh": "系统_编成准备店的涨价停止"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets whether the preparations store sells items at 1.5x the normal price (Default) or at the normal price (Patched)\\r\\n",
+    "ja": "進撃準備店は、他の店よりも1.5倍高い価格でアイテムを販売しています。\\r\\n割増手数料を取られます。\\r\\nこのパッチは、その値上げをやめさせます。\\r\\n",
+    "zh": "袭击准备商店出售物品的价格比其他商店高1.5倍。\\r\\n将收取额外费用。\\r\\n这个补丁将停止价格上涨。\\r\\n"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Toggle Health \u0026 Safety Warning",
+    "ja": "Skip H\u0026S screen",
+    "zh": "Skip H\u0026S screen"
+  },
+  "type": "ADDR",
+  "author": "circleseverywhere https://feuniverse.us/t/fe7-8-skip-the-intro-cutscene/1225/17",
+  "tags": "#ENGINE #ESSENTIALFIXES #IMAGE",
+  "info": {
+    "en": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n",
+    "ja": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n",
+    "zh": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n"
+  }
+}

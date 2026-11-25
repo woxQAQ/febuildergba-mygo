@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Toggle New Game Text",
+    "ja": "オープニングの字幕をスキップ",
+    "zh": "跳过新游戏文本"
+  },
+  "type": "ADDR",
+  "author": "circleseverywhere https://feuniverse.us/t/fe7-8-skip-the-intro-cutscene/1225/13",
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "info": {
+    "en": "Edit field to toggle whether to skip the New Game opening text.\\r\\nThe ROM is default set to not skip.\\r\\nSkipping the opening subtitles.\\r\\nSkip the display subtitles of Hero's Grado... In an age long past...",
+    "ja": "オープニングの字幕をスキップします。\\r\\n英雄グラドが・・・という字幕を表示しなくします。",
+    "zh": "跳过新的游戏文本"
+  },
+  "hint": {
+    "en": "Intro sequence",
+    "ja": "Intro sequence",
+    "zh": "Intro sequence"
+  }
+}

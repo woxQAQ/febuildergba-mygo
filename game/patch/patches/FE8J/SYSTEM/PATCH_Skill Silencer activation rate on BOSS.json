@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Silencer Activation Rate vs Boss",
+    "ja": "瞬殺率_対敵将の瞬殺率",
+    "zh": "瞬殺率_对敌将的瞬杀率"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Modifies the Silencer activation rate vs boss units in decimal digits.\\r\\nNumber = % chance of critical becoming Silencer.\\r\\nDefault is 25%.",
+    "ja": "ボスに対して瞬殺が発動する確率を設定します。\\r\\n設定する値は、クリティカルヒットが瞬殺になる確率です。\\r\\nディフォルトは25%です。",
+    "zh": "设置瞬间杀人的概率给老板。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。\\r\\nDefault is 25%."
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

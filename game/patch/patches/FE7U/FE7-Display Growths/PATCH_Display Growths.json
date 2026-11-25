@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Display Growths",
+    "ja": "Display Growths",
+    "zh": "Display Growths"
+  },
+  "type": "EA",
+  "author": "Tequila https://feuniverse.us/t/teqs-minor-assembly-shenanigans/1655/84",
+  "info": {
+    "en": "This patch changes the status screen to show the growth rate when the select button is pressed.",
+    "ja": "このパッチは、ステータス画面でセレクトボタンを押すと成長率を表示するように変更します。",
+    "zh": "此补丁更改了按下状态屏幕上的选择按钮时显示的增长率。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x7FE78",
+      "bytes": "0x30 0x47"
+    }
+  ]
+}

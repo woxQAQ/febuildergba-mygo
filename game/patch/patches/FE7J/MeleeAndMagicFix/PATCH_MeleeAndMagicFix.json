@@ -1,0 +1,17 @@
+{
+  "type": "BIN",
+  "author": "melee and magic fix  Hextator,Tequila,7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "A patch that can simultaneously use weapon magic",
+    "ja": "武器魔法を同時に利用できるパッチ",
+    "zh": "一个可以同时使用武器魔法的补丁"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x188CC",
+      "bytes": "0x00 0xB5 0xFE 0xF7"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Level Select:Palette at Easy Inactive",
+    "ja": "Level Select:Palette at Easy Inactive",
+    "zh": "选择难度 非选择简单时的颜色"
+  },
+  "type": "IMAGE",
+  "author": "Fatih",
+  "tags": "#IMAGE",
+  "info": {
+    "en": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode",
+    "ja": "難易度の選択画像のパレット\\r\\n簡単、通常、難しい",
+    "zh": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode"
+  }
+}

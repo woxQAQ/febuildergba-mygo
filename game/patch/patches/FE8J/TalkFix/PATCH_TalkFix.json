@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Can act even after choosing to speak",
+    "ja": "話すを選んだ後も行動できる",
+    "zh": "选择对话后，你还可以采取行动"
+  },
+  "type": "BIN",
+  "author": "aera Original:Circleseverywhere",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "After choosing to speak it will not completely end action (it will be the behavior of pheasant)",
+    "ja": "話すを選んだ後に完全に行動終了しなくなる(蒼炎の挙動になる)",
+    "zh": "选择对话后，它不会完全结束行动（这将是雉鸡的行为）"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x32308",
+      "bytes": "0x00 0x49 0x8F 0x46"
+    }
+  ]
+}

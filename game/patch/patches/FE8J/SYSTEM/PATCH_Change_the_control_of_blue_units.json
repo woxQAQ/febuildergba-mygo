@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Debug: Change the control of blue units",
+    "ja": "デバッグ 青いプレイヤーユニットの制御を変更",
+    "zh": "改变对蓝色单位的控制"
+  },
+  "type": "SWITCH",
+  "author": "Shuusuke, source by Sme https://feuniverse.us/t/control-enemy-npc-units-fe8/1897/7",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change whether blue (playable) units are controlled by the player or by the AI.",
+    "ja": "青（プレイアブル）ユニットをプレイヤーが操作するか、AIが操作するかを変更します。",
+    "zh": "改变蓝色（可玩）单位是由玩家还是由AI控制。"
+  },
+  "hint": {
+    "en": "Debug",
+    "ja": "Debug",
+    "zh": "Debug"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x1547E",
+      "bytes": "0x0A 0xE0"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent:EventWriter",
+    "ja": "任意のメモリの読み書き EventWriter(イベント命令)",
+    "zh": "读/写任意内存的EventWriter（事件命令）。"
+  },
+  "type": "BIN",
+  "author": "circleseverywhere",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Writing to arbitrary memory.",
+    "ja": "任意のメモリのデータを読み書きできる命令を追加します。",
+    "zh": "Writing to arbitrary memory."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 eventwriter.dmp",
+      "bytes": "0x08 0x48 0x81 0x68"
+    }
+  ]
+}

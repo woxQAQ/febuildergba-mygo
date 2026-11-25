@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Battle crit threshold",
+    "ja": "クリティカルの閾値",
+    "zh": "临界阈值。"
+  },
+  "type": "ADDR",
+  "author": "GigaExcalibur https://feuniverse.us/t/dragz-s-backstage/19997/26",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "battle crit below this number becomes set to 0.\\r\\nDefault is 0.",
+    "ja": "この必殺率を下回ると必殺率を0に設定します。\\r\\nディフォルトは0です。",
+    "zh": "如果死亡率低于此死亡率，则死亡率将设置为0。\\r\\n默认值为 0。"
+  }
+}

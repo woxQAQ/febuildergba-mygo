@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Specified Item Attacks 1x Per Combat",
+    "ja": "追撃禁止のアイテム",
+    "zh": "禁止追击的道具"
+  },
+  "type": "ADDR",
+  "author": "aera https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x2AF78",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

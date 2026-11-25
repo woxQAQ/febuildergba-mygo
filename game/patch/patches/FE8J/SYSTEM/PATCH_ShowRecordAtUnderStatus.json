@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Show Record AtUnder Status",
+    "ja": "ステータス下の戦績とか出す",
+    "zh": "取出状态下的状态记录"
+  },
+  "type": "ADDR",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Display the battle record under the status (judged as cleared)",
+    "ja": "ステータス下の戦績とか出す(クリア済み判定)",
+    "zh": "我会在状态下发起一场战斗（判断为清除）"
+  }
+}

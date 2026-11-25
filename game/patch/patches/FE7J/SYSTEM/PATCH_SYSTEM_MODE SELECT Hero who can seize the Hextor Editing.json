@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "MODE SELECT Hero who can seize the Hextor Editing",
+    "ja": "MODE SELECT 制圧可能な主人公 ヘクトル編",
+    "zh": "MODESELECT可以保护的英雄赫克托编。"
+  },
+  "type": "ADDR",
+  "author": "Source: shin19 https://feuniverse.us/t/fe7-replace-hector-mode/3169/8",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x34D5C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Shin genki To get to the true ED when you get all.",
+    "ja": "神将器 すべて入手すると真EDへ",
+    "zh": "Shin genki当您全力以赴时获得真正的ED。"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE"
+}

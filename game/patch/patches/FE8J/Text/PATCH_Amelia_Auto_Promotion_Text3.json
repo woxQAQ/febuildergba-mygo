@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Amelia_Trainee_Auto_Promotion_Text3",
+    "ja": "アメリア 見習いクラス自動CC セリフ3",
+    "zh": "阿米莉亚_见习职业_自动_CC_对话3"
+  },
+  "type": "ADDR",
+  "tags": "#TEXT",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0xD1440",
+      "bytes": "0x00 0x48"
+    }
+  ]
+}

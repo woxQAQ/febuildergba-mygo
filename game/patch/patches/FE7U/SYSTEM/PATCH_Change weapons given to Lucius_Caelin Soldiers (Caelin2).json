@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Change weapons given to Lucius \u0026 Caelin Soldiers(Caelin2)",
+    "ja": "ルセアとキラアン兵に武器を渡す(Caelin2)",
+    "zh": "Change weapons given to Lucius \u0026 Caelin Soldiers(Caelin2)"
+  },
+  "type": "ADDR",
+  "author": "Satel",
+  "tags": "#ENGINE"
+}

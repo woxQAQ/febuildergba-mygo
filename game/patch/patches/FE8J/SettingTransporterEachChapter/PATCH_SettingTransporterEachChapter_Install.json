@@ -1,0 +1,30 @@
+{
+  "name": {
+    "en": "Set whether transporter can be used for each map(Installer)",
+    "ja": "マップごとに輸送隊が利用できるか設定する(Install)",
+    "zh": "设置是否可以为每个地图使用运输车(Install)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "zh": "提示：运输车。"
+  },
+  "hint": {
+    "en": "convoy,supply,transporter,merlinus,wagon",
+    "ja": "輸送体",
+    "zh": "輸送体"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x023F22",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x23F2C",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

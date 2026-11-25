@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Portrait ID for armory man",
+    "ja": "武器屋の主人の顔画像",
+    "zh": "武器店老板的头像。"
+  },
+  "type": "ADDR",
+  "author": " SageMatthis/EgalLau37",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Portrait ID for the character portrait to display in the armory.",
+    "ja": "武器屋の主人の顔画像",
+    "zh": "武器店老板的头像。"
+  }
+}

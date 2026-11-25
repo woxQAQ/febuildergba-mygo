@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Deleted special experience value coefficient in the early Eirika edition.",
+    "ja": "Deleted special experience value coefficient in the early Eirika edition.",
+    "zh": "艾瑞珂篇序章的特殊的经验值系数删除"
+  },
+  "type": "ADDR",
+  "author": "Source: From aera's data\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

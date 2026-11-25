@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Fix World Map SETDESTINATION on existing locations",
+    "ja": "既存のワールドマップノードを次の章の目的地として設定できないバグを修正する",
+    "zh": "Fix World Map SETDESTINATION on existing locations"
+  },
+  "type": "SWITCH",
+  "author": "circleseverywhere https://feuniverse.us/t/fe8u-world-map-setdestination-on-existing-locations/13748",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch Fix SETDESTINATION glitch on existing locations on World Map.\\r\\nif you try to use SETDESTINATION to put the little \"next chapter\" flag on a world map location that has already been loaded, it will fail.",
+    "ja": "既に出現しているノードを次の章の目的地に設定しようとSETDESTINATIONを発行しても動作しないバグを解決します。",
+    "zh": "This patch Fix SETDESTINATION glitch on existing locations on World Map.\\r\\nif you try to use SETDESTINATION to put the little \"next chapter\" flag on a world map location that has already been loaded, it will fail."
+  }
+}

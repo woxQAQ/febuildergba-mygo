@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Draw attack effect on map animation when battle animation off(SaveScreenNumbers)",
+    "ja": "Draw attack effect on map animation when battle animation off(SaveScreenNumbers)",
+    "zh": "Draw attack effect on map animation when battle animation off(SaveScreenNumbers)"
+  },
+  "type": "IMAGE",
+  "tags": "#ENGINE #IMAGE",
+  "info": {
+    "en": "Specifies the palette on which the damage numbers are drawn.\\r\\nAlso, if you do not want to display the numbers in serious situations, you can hide the numbers by enabling the global flag 0xEE.",
+    "ja": "ダメージの数字を描画するパレットを指定します。また、シリアスな場面などで、数字を表示したくない時は、グローバルフラグ0xEEを有効にすると、数字を非表示にできます。",
+    "zh": "Specifies the palette on which the damage numbers are drawn.\\r\\nAlso, if you do not want to display the numbers in serious situations, you can hide the numbers by enabling the global flag 0xEE."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 ASMC_Draw.dmp",
+      "bytes": "0x30 0xB5 0x04 0x1C"
+    }
+  ]
+}

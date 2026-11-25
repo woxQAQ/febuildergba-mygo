@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Multi-Class Pick Skill(Editor)",
+    "ja": "複数の「かぎ開け」スキルパッチ(Editor)",
+    "zh": "多个“解锁\"技能补丁(Editor)"
+  },
+  "type": "STRUCT",
+  "author": "kao Compatability:7743 https://feuniverse.us/t/two-classes-able-to-use-the-pick-skill-rogues-skill/3348",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Edits which classes can use the Rogue's \"Pick\" skill.\\r\\nIn order to use, the \"Multi-Class Pick Skill Installer\" must be installed.\\r\\n",
+    "ja": "複数クラスでの「かぎ開け」スキルを実装します",
+    "zh": "在多个班级中实施“解锁\"技能"
+  },
+  "conditions": [
+    {
+      "kind": "installedIfNot",
+      "address": "$GREP4 0x02 0x4B 0x18 0x47 0x00 0x4B 0x18 0x47 0x9D 0x3E 0x02 0x08 0x95 0x3E 0x02 0x08",
+      "bytes": "0x02 0x4B 0x18 0x47"
+    }
+  ]
+}

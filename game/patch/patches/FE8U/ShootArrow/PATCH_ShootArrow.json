@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event: ShootArrow",
+    "ja": "神の矢をイベントで発動させて敵を攻撃する(イベント命令)",
+    "zh": "Add Event: ShootArrow"
+  },
+  "type": "EA",
+  "author": "Vesly https://feuniverse.us/t/veslys-asm/12011/79",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Activates Arrow Trap with event to attack the enemy",
+    "ja": "神の矢のトラップをイベントで発動させて敵を攻撃する",
+    "zh": "Activates Arrow Trap with event to attack the enemy"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ShootArrowASMC.dmp",
+      "bytes": "0x00 0xB5"
+    }
+  ]
+}

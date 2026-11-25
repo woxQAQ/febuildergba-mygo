@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Accelerate recovery motion",
+    "ja": "回復モーションを高速化する",
+    "zh": "加快恢复动作。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Speed up for recovery motion when using Heal or Vulnerary.",
+    "ja": "ライブや傷薬などを利用した時の回復モーションの速度を高速化します。",
+    "zh": "使用带电或刮药时加快恢复运动的速度。"
+  }
+}

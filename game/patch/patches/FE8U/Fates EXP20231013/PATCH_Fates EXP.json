@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Fates EXP 20231013",
+    "ja": "Fates EXP 20231013",
+    "zh": "Fates EXP 20231013"
+  },
+  "type": "EA",
+  "author": "Crazycolor https://feuniverse.us/t/fates-exp-system/22172",
+  "info": {
+    "en": "Replaces the exp formula to be the one used in fe: fates.\\r\\nOverleveled units stop gaining exp, while underleveled units gain loads of exp.\\r\\nPlease see the example table for details.\\r\\n",
+    "ja": "Replaces the exp formula to be the one used in fe: fates.\\r\\nOverleveled units stop gaining exp, while underleveled units gain loads of exp.\\r\\nPlease see the example table for details.\\r\\n",
+    "zh": "Replaces the exp formula to be the one used in fe: fates.\\r\\nOverleveled units stop gaining exp, while underleveled units gain loads of exp.\\r\\nPlease see the example table for details.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2C534",
+      "bytes": "0x10 0xB5 0x03 0x4C 0x00 0xF0 0x03 0xF8 0x10 0xBC 0x02 0xBC 0x08 0x47 0x20 0x47"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "GiveAll+ Menu 20200321(Editor)",
+    "ja": "全預け+メニュー 20200321(Editor)",
+    "zh": "GiveAll+ Menu 20200321(Editor)"
+  },
+  "type": "STRUCT",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "You can set items to always send to the convoy or not to send.",
+    "ja": "常に輸送隊に送る,または、送らないアイテムを設定できます。",
+    "zh": "You can set items to always send to the convoy or not to send."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 zenazuke_plus_Usability.dmp",
+      "bytes": "0x00 0xB5 0x37 0x4B"
+    }
+  ]
+}

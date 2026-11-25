@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Prevent exchange of valuables ListVersion(Editor)",
+    "ja": "貴重品を交換できなくする ListVersion(Editor)",
+    "zh": "防止更换贵重物品 ListVersion（Editor）"
+  },
+  "type": "STRUCT",
+  "author": "Vesly, Orignal:Circle https://feuniverse.us/t/fe7-fe8-trading/632  trade_fix",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Prevents the items specified in the list from being exchanged.\\r\\nIf it is a replacement, an error sound will be played and the replacement will be cancelled.",
+    "ja": "リストで指定したアイテムを交換できないようにします。\\r\\n交換用とすると、エラー音が再生され交換がキャンセルされます。",
+    "zh": "Prevents the items specified in the list from being exchanged.\\r\\nIf it is a replacement, an error sound will be played and the replacement will be cancelled."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x1e19e",
+      "bytes": "0xc3 0xf0 0xe1 0xfb"
+    }
+  ]
+}

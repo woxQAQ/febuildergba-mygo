@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Weapon experience when defeated",
+    "ja": "武器経験値 撃破時",
+    "zh": "武器经验值当被打败"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE"
+}

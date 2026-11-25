@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Add Event: Reset BWL Record",
+    "ja": "イベントから、ユニットの勝敗テーブル(BWL)をリセットする(イベント命令)",
+    "zh": "从事件重置人物结果表（BWL）的指令(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Resets the win / loss data (BWL table) of the specified unit.",
+    "ja": "指定したユニットの勝敗データ(BWLテーブル)をリセットします。",
+    "zh": "重置指定人物的赢/输数据(BWL表)"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_ResetBWLRecord.dmp",
+      "bytes": "0x00 0xB5 0x83 0x6B"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

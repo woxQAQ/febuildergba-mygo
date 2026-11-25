@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "After rescuing a cavalry, you can drop immediately",
+    "ja": "騎馬が救出後、即降ろせる",
+    "zh": "拯救骑兵后，你可以立即起飞。"
+  },
+  "type": "SWITCH",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "After rescuing the unit, you will be able to take off immediately.",
+    "ja": "ユニットを救出した後、すぐに下せるようになります。",
+    "zh": "在救出该装置后，您可以立即降低它。"
+  }
+}

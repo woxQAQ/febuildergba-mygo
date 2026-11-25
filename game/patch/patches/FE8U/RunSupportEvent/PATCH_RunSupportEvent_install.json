@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "(OLD)Make any event work in Support(Installer)",
+    "ja": "(OLD)支援で任意のイベントを動作させる(Installer)",
+    "zh": "(OLD)Make any event work in Support(Installer)"
+  },
+  "type": "EA",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch allows you to make any event other than the default event work in Support.\\r\\n",
+    "ja": "このパッチは、サポートで、ディフォルトのイベント以外の好きなイベントを動作させるようにできます。\\r\\n",
+    "zh": "This patch allows you to make any event other than the default event work in Support.\\r\\n"
+  },
+  "hint": {
+    "en": "Hook",
+    "ja": "Hook",
+    "zh": "Hook"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x83750",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

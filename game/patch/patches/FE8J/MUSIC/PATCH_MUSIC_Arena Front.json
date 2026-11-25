@@ -1,0 +1,9 @@
+{
+  "name": {
+    "en": "Arena Entrance BGM",
+    "ja": "MUSIC_闘技場_受付",
+    "zh": "音乐_斗技场_接待"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM"
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get Unit Status",
+    "ja": "ユニットの様々なパラメータを取得する(イベント命令)",
+    "zh": "获取人物的各种参数(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Add Event:Get various parameters of the unit.\\r\\nThe result is returned in memory slot C.",
+    "ja": "ユニットの様々なパラメータを取得します。\\r\\n結果は、メモリスロットCに返されます。",
+    "zh": "获取人物的各种参数。\\r\\n结果在内存插槽C中返回。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 get_status_param.dmp",
+      "bytes": "0x10 0xB5 0x84 0x6B"
+    }
+  ]
+}

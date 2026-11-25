@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "AddEvent: Check Map Tile 20200823",
+    "ja": "AddEvent: Check Map Tile 20200823",
+    "zh": "Check Map Tile 20200823(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 CHECK_TILE.dmp",
+      "bytes": "0x70 0xB5 0x15 0x4C"
+    }
+  ]
+}

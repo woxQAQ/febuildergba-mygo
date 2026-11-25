@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Weapon Exp Required for S Rank",
+    "ja": "武器レベルSになれる武器経験値",
+    "zh": "武器经验值可以是武器级别S"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the weapon experience required to S Rank a weapon type.\\r\\nDefault:250\\r\\nWeapon S Rank WEXP,Change Required WEXP for next level S",
+    "ja": "Default:250",
+    "zh": "Default:250"
+  }
+}

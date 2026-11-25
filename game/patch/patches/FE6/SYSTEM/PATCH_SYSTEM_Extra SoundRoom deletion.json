@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Remove Sound room Menu",
+    "ja": "エクストラ サウンドルーム 削除",
+    "zh": "额外的声音室删除"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Delete the Sound Room from the Extras menu in the Start menu.",
+    "ja": "スタートメニューにあるエクストラメニューのサウンドルームを削除します。",
+    "zh": "从“开始”菜单的“附加”菜单中删除“声音室”。"
+  }
+}

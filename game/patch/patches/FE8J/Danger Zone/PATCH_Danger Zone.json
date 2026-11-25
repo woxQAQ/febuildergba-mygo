@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Map Danger Zone (Select: Toggle)",
+    "ja": "セレクトボタンで危険範囲を表示",
+    "zh": "Danger Zone (select button)"
+  },
+  "type": "EA",
+  "author": "circleseverywhere",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to enable viewing the full-map danger-zone by pressing Select.",
+    "ja": "Patches the ROM to enable viewing the full-map danger-zone by pressing Select.",
+    "zh": "Patches the ROM to enable viewing the full-map danger-zone by pressing Select."
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1CB6C",
+      "bytes": "0x00 0x00 0x04 0x78"
+    }
+  ]
+}

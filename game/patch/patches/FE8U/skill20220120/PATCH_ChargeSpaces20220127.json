@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Skill Charge Spaces 20220127(SkillSystems)",
+    "ja": "Skill Charge Spaces 20220127(SkillSystems)",
+    "zh": "Skill Charge Spaces 20220127(SkillSystems)"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Change the conditions of Skill Charge. The default is 2x the space.",
+    "ja": "Change the conditions of Skill Charge. The default is 2x the space.",
+    "zh": "Change the conditions of Skill Charge. The default is 2x the space."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

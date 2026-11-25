@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Preparation store even in hard",
+    "ja": "ハードでも編成武器屋",
+    "zh": "有组织的武器商店甚至很难"
+  },
+  "type": "SWITCH",
+  "author": "FE 6 analysis material",
+  "tags": "#ENGINE"
+}

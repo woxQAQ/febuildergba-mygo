@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Faster status screen",
+    "ja": "ステータス画面を3フレーム早く表示する",
+    "zh": "Faster status screen"
+  },
+  "type": "SWITCH",
+  "author": "Contro https://discord.com/channels/144670830150811649/725478895226191892/1184975373579075584",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch removes the 3 frames that are wasted when displaying the status screen and displays the status screen more quickly.",
+    "ja": "このパッチは、ステータス画面を表示する時の無駄なウェイトである3フレームを除去して、より早くステータス画面を表示します。",
+    "zh": "该补丁消除了显示状态屏幕时浪费的 3 帧，并更快地显示状态屏幕。"
+  }
+}

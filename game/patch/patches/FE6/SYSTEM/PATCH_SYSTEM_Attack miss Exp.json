@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Attack Miss EXP",
+    "ja": "攻撃ミス経験値",
+    "zh": "攻击Miss的经验值"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets the experience gained for battles where the unit doesn't strike the foe.",
+    "ja": "Sets the experience gained for battles where the unit doesn't strike the foe.",
+    "zh": "Sets the experience gained for battles where the unit doesn't strike the foe."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Don't die in the arena. stay at 1 HP.",
+    "ja": "闘技場で死なない HP1で留まる",
+    "zh": "不要死在竞技场并保持 1 HP。"
+  },
+  "type": "BIN",
+  "info": {
+    "en": "Don't die even if you lose in the arena, and set HP to 1 like Genealogy of the Holy War (FE4).",
+    "ja": "闘技場で負けても死なずに、聖戦の系譜(FE4)みたいにHP1にします。",
+    "zh": "竞技场输了也不死，像十字军谱系（FE4）一样把HP设为1。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x032984",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    }
+  ]
+}

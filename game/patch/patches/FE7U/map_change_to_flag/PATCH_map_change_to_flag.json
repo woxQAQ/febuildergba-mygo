@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Add Event Condition: Tile Change",
+    "ja": "マップ変化すると特定のフラグを立てるようにする",
+    "zh": "确保在地图更改时设置特定的标志"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM with a reusable conditional event flag that is triggered upon a map tile change.\\r\\n",
+    "ja": "マップ変化が発生したらフラグを立てます。ただのフラグなので何度でも立てます。",
+    "zh": "当地图发生变化时设置一个标志。这只是一个标志旗，所以我可以尽可能多地设置。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x2BDC2",
+      "bytes": "0x00 0x00 0x00 0x48"
+    }
+  ]
+}

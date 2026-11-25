@@ -1,0 +1,26 @@
+{
+  "name": {
+    "en": "MUSIC_Battle-Defense BGM",
+    "ja": "MUSIC_戦闘BGM-防衛(バトルBGM)",
+    "zh": "音乐_战斗BGM-Defense"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x89268",
+      "bytes": "0x00 0x4B 0x9F 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x74bdc",
+      "bytes": "0xEC 0xBC 0x02 0x02"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x74ba6",
+      "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

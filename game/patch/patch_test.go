@@ -2,54 +2,44 @@ package patch_test
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
-	"strings"
+	"io/fs"
 	"testing"
+	"testing/fstest"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
-	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
 
 func TestParseDefinition(t *testing.T) {
-	content := strings.Join([]string{
-		"# comment",
-		"// comment",
-		"; comment",
-		"",
-		"NAME=plain name",
-		"NAME.en=english name // trailing comment",
-		"NAME.zh=中文名称 // {U} version marker clip",
-		"NAME.zh=last wins",
-		"TYPE=EA",
-		"AUTHOR=someone",
-		"INFO=multi\\r\\nline",
-		"IF:0x200=0x01 0x02",
-		"PATCHED_IF:0x08000204=$FF 0xFE",
-		"CONFLICT_IF:0x208=0x00 0x00",
-		"URL=https://example.com/keep // real",
-	}, "\n")
-	def, err := patch.Parse("/dir", "/dir/PATCH_x.txt", []byte(content))
+	content := `{
+	  "name": {"ja": "原名", "en": "english name", "zh": "中文名称"},
+	  "type": "EA",
+	  "author": "someone",
+	  "tags": "#ENGINE",
+	  "info": {"en": "multi\\r\\nline"},
+	  "conditions": [
+	    {"kind": "if", "address": "0x200", "bytes": "0x01 0x02"},
+	    {"kind": "installedIf", "address": "0x08000204", "bytes": "$FF 0xFE"},
+	    {"kind": "conflictIf", "address": "0x208", "bytes": "0x00 0x00"}
+	  ]
+	}`
+	def, err := patch.Parse(
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
+		[]byte(content),
+	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if def.Get("NAME") != "plain name" {
-		t.Fatal("base name lost", def.Get("NAME"))
+	if def.NameText("zh") != "中文名称" || def.NameText("en") != "english name" ||
+		def.NameText("ja") != "原名" {
+		t.Fatal("name languages lost", def.Name)
 	}
-	if def.Get("NAME.zh") != "last wins" {
-		t.Fatal("duplicate key did not keep the last value")
+	if patch.Text("zh", def.Info) != "multi\\r\\nline" ||
+		patch.Text("en", def.Info) != "multi\\r\\nline" {
+		t.Fatal("info lost")
 	}
-	if def.Get("NAME.en") != "english name" {
-		t.Fatal("trailing comment was not clipped")
-	}
-	if def.Get("NAME.zh") != "last wins" {
-		t.Fatal("language variant lost", def.Get("NAME.zh"))
-	}
-	if def.Get("URL") != "https://example.com/keep // real" {
-		t.Fatal("comment clipper ate a URL: ", def.Get("URL"))
-	}
-	if def.Type() != "EA" {
-		t.Fatal("type lost")
+	if def.Type != "EA" || def.Author != "someone" || def.Tags != "#ENGINE" {
+		t.Fatal("plain fields lost")
 	}
 	if len(def.Conditions) != 3 {
 		t.Fatal("conditions lost", len(def.Conditions))
@@ -66,10 +56,50 @@ func TestParseDefinition(t *testing.T) {
 	}
 }
 
-func TestParseRejectsMissingType(t *testing.T) {
-	_, err := patch.Parse("/dir", "/dir/PATCH_x.txt", []byte("NAME=x\n"))
-	if !errors.Is(err, patch.ErrDefinition) {
+func TestParseNameFallbackAndErrors(t *testing.T) {
+	def, err := patch.Parse(
+		"FE8U/dir",
+		"FE8U/dir/PATCH_fallback name.json",
+		[]byte(`{"type":"BIN"}`),
+	)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if def.NameText("en") != "fallback name" {
+		t.Fatal("file name fallback lost:", def.NameText("en"))
+	}
+	if _, err := patch.Parse(
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
+		[]byte(`{"name":{"en":"no type"}}`),
+	); !errors.Is(err, patch.ErrDefinition) {
+		t.Fatal("typeless definition accepted:", err)
+	}
+	if _, err := patch.Parse(
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
+		[]byte(`not json`),
+	); !errors.Is(err, patch.ErrDefinition) {
+		t.Fatal("broken JSON accepted:", err)
+	}
+	def, err = patch.Parse(
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
+		[]byte(
+			`{"type":"BIN","conditions":[{"kind":"if","address":"0x200","bytes":"not-a-byte"}]}`,
+		),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def.Conditions[0].Err == nil {
+		t.Fatal("bad byte token accepted")
+	}
+	if got := emptyCatalog.Evaluate(
+		romImage(),
+		def,
+	); got.Status != patch.StatusUnknown {
+		t.Fatalf("bad condition evaluated: %v", got.Status)
 	}
 }
 
@@ -84,45 +114,77 @@ func romImage() []byte {
 	return data
 }
 
-func evaluate(t *testing.T, data []byte, lines ...string) patch.Evaluation {
+var emptyCatalog = patch.Catalog{FS: fstest.MapFS{}}
+
+func evaluate(
+	t *testing.T,
+	data []byte,
+	conditions ...string,
+) patch.Evaluation {
 	t.Helper()
 	def, err := patch.Parse(
-		"/dir",
-		"/dir/PATCH_x.txt",
-		[]byte(strings.Join(append([]string{"TYPE=BIN"}, lines...), "\n")),
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
+		[]byte(`{"type":"BIN","conditions":[`+join(conditions)+`]}`),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return patch.Evaluate(data, def)
+	return emptyCatalog.Evaluate(data, def)
+}
+
+func join(conditions []string) string {
+	result := ""
+	for i, condition := range conditions {
+		if i > 0 {
+			result += ","
+		}
+		result += condition
+	}
+	return result
 }
 
 func TestEvaluateConditions(t *testing.T) {
 	data := romImage()
+	ifKind := func(address, bytes string) string {
+		return `{"kind":"if","address":"` + address + `","bytes":"` + bytes + `"}`
+	}
+	ifNot := func(address, bytes string) string {
+		return `{"kind":"ifNot","address":"` + address + `","bytes":"` + bytes + `"}`
+	}
+	installed := func(address, bytes string) string {
+		return `{"kind":"installedIf","address":"` + address + `","bytes":"` + bytes + `"}`
+	}
+	installedNot := func(address, bytes string) string {
+		return `{"kind":"installedIfNot","address":"` + address + `","bytes":"` + bytes + `"}`
+	}
+	conflict := func(address, bytes string) string {
+		return `{"kind":"conflictIf","address":"` + address + `","bytes":"` + bytes + `"}`
+	}
 	for _, tc := range []struct {
-		name  string
-		lines []string
-		want  patch.Status
+		name       string
+		conditions []string
+		want       patch.Status
 	}{
-		{"installed", []string{"PATCHED_IF:0x200=0x01 0x02"}, patch.StatusInstalled},
-		{"installed-gba-address", []string{"PATCHED_IF:0x08000204=0xAA 0xBB"}, patch.StatusInstalled},
-		{"ready", []string{"PATCHED_IF:0x200=0x01 0x03"}, patch.StatusReady},
-		{"prerequisite-ok", []string{"IF:0x200=0x01 0x02", "PATCHED_IF:0x200=0x00"}, patch.StatusReady},
-		{"prerequisite-missing", []string{"IF:0x200=0x02", "PATCHED_IF:0x200=0x01 0x02"}, patch.StatusMissing},
-		{"ifnot-violated", []string{"IFNOT:0x200=0x01 0x02"}, patch.StatusMissing},
-		{"ifnot-ok", []string{"IFNOT:0x200=0x00", "PATCHED_IF:0x200=0x02"}, patch.StatusReady},
-		{"patched-ifnot-requires-match", []string{"PATCHED_IFNOT:0x200=0x01 0x03", "PATCHED_IF:0x200=0x01 0x02"}, patch.StatusMissing},
-		{"patched-ifnot-match", []string{"PATCHED_IFNOT:0x200=0x01 0x02", "PATCHED_IF:0x200=0x01 0x02"}, patch.StatusInstalled},
-		{"conflict", []string{"CONFLICT_IF:0x200=0x01 0x02", "PATCHED_IF:0x200=0x01 0x02"}, patch.StatusConflict},
-		{"no-detection", []string{"IF:0x200=0x01 0x02"}, patch.StatusUnknown},
-		{"no-conditions", []string{"AUTHOR=x"}, patch.StatusUnknown},
-		{"unsupported-address", []string{"IF:$FREEAREA=0x01"}, patch.StatusMissing},
-		{"unsupported-detection", []string{"PATCHED_IF:$FREEAREA=0x01"}, patch.StatusUnknown},
-		{"bad-patched-address", []string{"PATCHED_IF:0x99999999=0x01"}, patch.StatusReady},
-		{"bad-if-address", []string{"PATCHED_IF:0x200=0x00", "IF:0x99999999=0x01"}, patch.StatusMissing},
+		{"installed", []string{installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
+		{"installed-gba-address", []string{installed("0x08000204", "0xAA 0xBB")}, patch.StatusInstalled},
+		{"ready", []string{installed("0x200", "0x01 0x03")}, patch.StatusReady},
+		{"prerequisite-ok", []string{ifKind("0x200", "0x01 0x02"), installed("0x200", "0x00")}, patch.StatusReady},
+		{"prerequisite-missing", []string{ifKind("0x200", "0x02"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"ifnot-violated", []string{ifNot("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"ifnot-ok", []string{ifNot("0x200", "0x00"), installed("0x200", "0x02")}, patch.StatusReady},
+		{"installed-ifnot-requires-match", []string{installedNot("0x200", "0x01 0x03"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"installed-ifnot-match", []string{installedNot("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
+		{"conflict", []string{conflict("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusConflict},
+		{"no-detection", []string{ifKind("0x200", "0x01 0x02")}, patch.StatusUnknown},
+		{"no-conditions", nil, patch.StatusUnknown},
+		{"unsupported-address", []string{ifKind("$FREEAREA", "0x01")}, patch.StatusMissing},
+		{"unsupported-detection", []string{installed("$FREEAREA", "0x01")}, patch.StatusUnknown},
+		{"bad-patched-address", []string{installed("0x99999999", "0x01")}, patch.StatusReady},
+		{"bad-if-address", []string{installed("0x200", "0x00"), ifKind("0x99999999", "0x01")}, patch.StatusMissing},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got := evaluate(t, data, tc.lines...)
+			got := evaluate(t, data, tc.conditions...)
 			if got.Status != tc.want {
 				t.Fatalf(
 					"status %v, want %v (%v)",
@@ -141,13 +203,17 @@ func TestEvaluateSearchExpressions(t *testing.T) {
 	got := evaluate(
 		t,
 		data,
-		"PATCHED_IF:$GREP4 0xDE 0xAD 0xBE 0xEF=0xDE 0xAD 0xBE 0xEF",
+		`{"kind":"installedIf","address":"$GREP4 0xDE 0xAD 0xBE 0xEF","bytes":"0xDE 0xAD 0xBE 0xEF"}`,
 	)
 	if got.Status != patch.StatusInstalled {
 		t.Fatalf("grep: %v %v", got.Status, got.Err)
 	}
 	// A non-aligned pattern start does not match.
-	got = evaluate(t, data, "PATCHED_IF:$GREP4 0xAD 0xBE=0xDE")
+	got = evaluate(
+		t,
+		data,
+		`{"kind":"installedIf","address":"$GREP4 0xAD 0xBE","bytes":"0xDE"}`,
+	)
 	if got.Status != patch.StatusReady {
 		t.Fatalf("unaligned grep matched: %v", got.Status)
 	}
@@ -155,53 +221,57 @@ func TestEvaluateSearchExpressions(t *testing.T) {
 	got = evaluate(
 		t,
 		data,
-		"PATCHED_IF:$XGREP4 0xDE XX 0xBE XX=0xDE 0xAD 0xBE 0xEF",
+		`{"kind":"installedIf","address":"$XGREP4 0xDE XX 0xBE XX","bytes":"0xDE 0xAD 0xBE 0xEF"}`,
 	)
 	if got.Status != patch.StatusInstalled {
 		t.Fatalf("xgrep: %v %v", got.Status, got.Err)
 	}
 	// $P32 follows a stored pointer; 0x204 stores 0xBBAA, not a ROM pointer.
-	got = evaluate(t, data, "PATCHED_IF:$P32 0x204=0x01")
+	got = evaluate(
+		t,
+		data,
+		`{"kind":"installedIf","address":"$P32 0x204","bytes":"0x01"}`,
+	)
 	if got.Status != patch.StatusReady {
 		t.Fatalf("p32: %v", got.Status)
 	}
 }
 
 func TestEvaluateGrepFile(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(
-		filepath.Join(dir, "pattern.dmp"),
-		[]byte{0xDE, 0xAD, 0xBE, 0xEF},
-		0o600,
-	); err != nil {
-		t.Fatal(err)
+	files := fstest.MapFS{
+		"FE8U/dir/pattern.dmp": &fstest.MapFile{
+			Data: []byte{0xDE, 0xAD, 0xBE, 0xEF},
+		},
 	}
+	catalog := patch.Catalog{FS: files}
 	def, err := patch.Parse(
-		dir,
-		filepath.Join(dir, "PATCH_x.txt"),
+		"FE8U/dir",
+		"FE8U/dir/PATCH_x.json",
 		[]byte(
-			"TYPE=BIN\nPATCHED_IF:$FGREP4 pattern.dmp=0xDE 0xAD 0xBE 0xEF\n",
+			`{"type":"BIN","conditions":[{"kind":"installedIf","address":"$FGREP4 pattern.dmp","bytes":"0xDE 0xAD 0xBE 0xEF"}]}`,
 		),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := patch.Evaluate(
+	if got := catalog.Evaluate(
 		romImage(),
 		def,
 	); got.Status != patch.StatusInstalled {
 		t.Fatalf("fgrep: %v %v", got.Status, got.Err)
 	}
-	// Escaping the definition directory fails instead of reading outside.
+	// Paths escaping the definition directory fail instead of reading outside.
 	def, err = patch.Parse(
-		dir,
-		filepath.Join(dir, "PATCH_y.txt"),
-		[]byte("TYPE=BIN\nIF:$FGREP4 ../../outside.bin=0x01\n"),
+		"FE8U/dir",
+		"FE8U/dir/PATCH_y.json",
+		[]byte(
+			`{"type":"BIN","conditions":[{"kind":"if","address":"$FGREP4 ../../outside.bin","bytes":"0x01"}]}`,
+		),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := patch.Evaluate(
+	if got := catalog.Evaluate(
 		romImage(),
 		def,
 	); got.Status != patch.StatusMissing {
@@ -210,36 +280,33 @@ func TestEvaluateGrepFile(t *testing.T) {
 }
 
 func TestScanCatalog(t *testing.T) {
-	dir := t.TempDir()
-	write := func(name, content string) {
-		full := filepath.Join(dir, name)
-		if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(full, []byte(content), 0o600); err != nil {
-			t.Fatal(err)
-		}
+	files := fstest.MapFS{
+		"FE8U/b/PATCH_second.json": &fstest.MapFile{
+			Data: []byte(`{"type":"BIN","name":{"en":"second"}}`),
+		},
+		"FE8U/a/PATCH_first.json": &fstest.MapFile{
+			Data: []byte(`{"type":"EA","name":{"en":"first"}}`),
+		},
+		"FE8U/a/other.json": &fstest.MapFile{
+			Data: []byte(`{"type":"BIN","name":{"en":"not a patch file"}}`),
+		},
+		"FE8U/c/PATCH_broken.json": &fstest.MapFile{
+			Data: []byte(`{"name":{"en":"no type"}}`),
+		},
 	}
-	write("b/PATCH_second.txt", "TYPE=BIN\nNAME=second\n")
-	write("a/PATCH_first.txt", "TYPE=EA\nNAME=first\n")
-	write("a/other.txt", "TYPE=BIN\nNAME=not a patch file\n")
-	write("c/PATCH_broken.txt", "NAME=no type\n")
-	catalog, err := patch.Scan(dir)
+	catalog, err := patch.Scan(files, "FE8U")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(catalog.Definitions) != 2 ||
-		catalog.Definitions[0].Get("NAME") != "first" ||
-		catalog.Definitions[1].Get("NAME") != "second" {
+		catalog.Definitions[0].NameText("en") != "first" ||
+		catalog.Definitions[1].NameText("en") != "second" {
 		t.Fatal("scan order or contents", catalog.Definitions)
 	}
 	if len(catalog.Errors) != 1 {
 		t.Fatal("typeless file not reported", catalog.Errors)
 	}
-	if _, err := patch.Scan(filepath.Join(dir, "missing")); !errors.Is(
-		err,
-		rom.ErrReadOnly, // placeholder: any fs error is fine, wrapped NotFound
-	) && err == nil {
-		t.Fatal("missing directory scanned")
+	if _, err := patch.Scan(files, "FE7U"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal("missing version directory scanned:", err)
 	}
 }

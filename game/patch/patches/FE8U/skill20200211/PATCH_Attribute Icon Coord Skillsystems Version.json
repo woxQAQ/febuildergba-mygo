@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Attribute Icon Coord Skillsystems Version",
+    "ja": "Attribute Icon Coord Skillsystems Version",
+    "zh": "Attribute Icon Coord Skillsystems Version"
+  },
+  "type": "ADDR",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "You can set whether the attribute icon is displayed on the left side of the name or on the right side.",
+    "ja": "属性アイコンを、名前の左側に表示するか、逆に右側に表示するかを設定できます。",
+    "zh": "You can set whether the attribute icon is displayed on the left side of the name or on the right side."
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "$FGREP4 mss_leftstatscreen.dmp",
+      "bytes": "0xF0 0xB5 0x47 0x46"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "List the units that can talk",
+    "ja": "会話できるユニットをリスト表示",
+    "zh": "列出可以说话的人物"
+  },
+  "type": "EA",
+  "author": "aera",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "The unit that can talk is displayed in the unit list.\\r\\nIt is a function that can confirm the unit with conversation like the trajectory wind of pheasant.",
+    "ja": "会話ができるユニットを部隊一覧表に表示します。\\r\\n蒼炎の軌跡風、会話があるユニットを確認出来る機能です。",
+    "zh": "可以说话的人物显示在人物列表中。\\r\\n这是一个可以像野鸡的轨迹风那样通过对话来确认人物的功能。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x16e16",
+      "bytes": "0xC0 0x46 0x00 0x48 0x87 0x46"
+    }
+  ]
+}

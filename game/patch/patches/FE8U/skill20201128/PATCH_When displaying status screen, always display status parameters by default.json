@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "When displaying the status screen, always display the status parameters by default(SkillSystems)",
+    "ja": "When displaying the status screen, always display the status parameters by default(SkillSystems)",
+    "zh": "When displaying the status screen, always display the status parameters by default(SkillSystems)"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "SkillSystems has a function to display the growth of a unit on the status screen by pressing the start button.\\r\\nThis setting is recorded in the RAM, and if the last time the growth rate was displayed, the growth rate will be displayed next time as well.\\r\\nHowever, this RAM conflicts with the work memory of Custom Spell Patch (CSACreator or FEditorAdv CSA).\\r\\nTherefore, if you display the status screen after displaying the CSA magic in the combat animation, the growth rate will be displayed.\\r\\nThis patch slightly improves this behavior.\\r\\n\\r\\nThis patch fixes it so that it always shows the status parameters, regardless of the previous mode it was showing.\\r\\nOf course, when you press the start button, the growth rate will be displayed.\\r\\n",
+    "ja": "SkillSystems has a function to display the growth of a unit on the status screen by pressing the start button.\\r\\nThis setting is recorded in the RAM, and if the last time the growth rate was displayed, the growth rate will be displayed next time as well.\\r\\nHowever, this RAM conflicts with the work memory of Custom Spell Patch (CSACreator or FEditorAdv CSA).\\r\\nTherefore, if you display the status screen after displaying the CSA magic in the combat animation, the growth rate will be displayed.\\r\\nThis patch slightly improves this behavior.\\r\\n\\r\\nThis patch fixes it so that it always shows the status parameters, regardless of the previous mode it was showing.\\r\\nOf course, when you press the start button, the growth rate will be displayed.\\r\\n",
+    "zh": "SkillSystems has a function to display the growth of a unit on the status screen by pressing the start button.\\r\\nThis setting is recorded in the RAM, and if the last time the growth rate was displayed, the growth rate will be displayed next time as well.\\r\\nHowever, this RAM conflicts with the work memory of Custom Spell Patch (CSACreator or FEditorAdv CSA).\\r\\nTherefore, if you display the status screen after displaying the CSA magic in the combat animation, the growth rate will be displayed.\\r\\nThis patch slightly improves this behavior.\\r\\n\\r\\nThis patch fixes it so that it always shows the status parameters, regardless of the previous mode it was showing.\\r\\nOf course, when you press the start button, the growth rate will be displayed.\\r\\n"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x0800",
+      "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Always Ranged Animate: Tomahawk",
+    "ja": "常に間接モーション_トマホーク",
+    "zh": "始终间接运动_回旋斧"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Sets a weapon that always uses the ranged attack, even at melee range.\\r\\n",
+    "ja": "Sets a weapon that always uses the ranged attack, even at melee range.\\r\\n",
+    "zh": "Sets a weapon that always uses the ranged attack, even at melee range.\\r\\n"
+  }
+}

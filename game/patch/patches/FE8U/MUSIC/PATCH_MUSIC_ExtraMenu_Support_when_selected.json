@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "ExtraMenu Support Room BGM When selected",
+    "ja": "MUSIC_エクストラ_支援_選択時",
+    "zh": "音乐_ExtraMenu_支援_When selected"
+  },
+  "type": "ADDR",
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "BGM that is played when support is selected on the support conversation screen of the extra menu.",
+    "ja": "エクストラメニューの支援会話の画面で支援を選択した時に再生されるBGM",
+    "zh": "在附加菜单的支持对话屏幕上选择支持时播放的BGM。"
+  }
+}

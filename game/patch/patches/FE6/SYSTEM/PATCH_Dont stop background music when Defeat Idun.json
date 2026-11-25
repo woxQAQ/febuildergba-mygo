@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Don't stop BGM when Defeat Idun",
+    "ja": "イドゥンを倒した時にBGMを停止しない",
+    "zh": "当Idun被杀死时，不要停止BGM。"
+  },
+  "type": "SWITCH",
+  "author": "7743",
+  "tags": "#ENGINE"
+}

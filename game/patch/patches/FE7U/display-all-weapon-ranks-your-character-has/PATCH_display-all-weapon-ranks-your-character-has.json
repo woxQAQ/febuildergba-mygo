@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Display all weapon ranks your character has",
+    "ja": "Display all weapon ranks your character has",
+    "zh": "Display all weapon ranks your character has"
+  },
+  "type": "BIN",
+  "author": "jjl2357\\r\\nhttps://feuniverse.us/t/fe7-fe8-display-all-weapon-ranks-your-character-has/744\\r\\nMeleeAndMagicFix:melee and magic fix  Hextator,Tequila",
+  "tags": "#ENGINE",
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x8154C",
+      "bytes": "0x34 0x24 0xCC 0x08"
+    }
+  ]
+}

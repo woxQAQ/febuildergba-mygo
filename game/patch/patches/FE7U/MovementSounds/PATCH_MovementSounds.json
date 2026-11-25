@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "MovementSounds",
+    "ja": "移動音",
+    "zh": "MovementSounds"
+  },
+  "type": "STRUCT",
+  "author": "7743",
+  "tags": "#ENGINE #MUSIC #SONG #SOUND #BGM",
+  "info": {
+    "en": "Set footsteps (moving sounds) for each class",
+    "ja": "クラスごとに足音(移動音)を設定します",
+    "zh": "为每个班级设置足迹（移动声音）"
+  },
+  "conditions": [
+    {
+      "kind": "if",
+      "address": "0x6CB12",
+      "bytes": "0x01 0x79 0x01 0x4B 0x89 0x00 0x58 0x58 0x87 0x46"
+    }
+  ]
+}

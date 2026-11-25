@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "HPBars_simple",
+    "ja": "HPBars_simple",
+    "zh": "HPBars_simple"
+  },
+  "type": "EA",
+  "author": "Circles and Zane",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Add HPbar.\\r\\nfor the fast one that only has HPBars.\\r\\n",
+    "ja": "HPbarを追加します。\\r\\nHPBarを表示するだけのバージョンなので、SkillSystemsに搭載されているバージョンより高速に動作します。",
+    "zh": "添加HPbar。\\r\\n由于它只是一个显示HPBar的版本，因此它运行速度比SkillSystems中安装的版本快。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x276b4",
+      "bytes": "0x00 0x4B 0x18 0x47"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Less Annoying Fog",
+    "ja": "Less Annoying Fog",
+    "zh": "Less Annoying Fog"
+  },
+  "type": "EA",
+  "author": "Leonarth https://feuniverse.us/t/fe8-and-maybe-fe7-leonarths-asm-thingies/2693/4",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Patches the ROM to edit what occurs when encountering enemies in the fog.\\r\\nInstead of forcing the unit to end their turn, the unit can respond with actions like attack, item, support, and talk.\\r\\n",
+    "ja": "霧の中を移動して敵に遭遇した時に、待機させるのではなく、攻撃やアイテムを使用できるように修正します。",
+    "zh": "当你在雾中移动并遇到敌人时，你可以修改它们，以便你可以使用攻击和物品而不是等待。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x1D4EA",
+      "bytes": "0xC0 0x46"
+    },
+    {
+      "kind": "conflictIf",
+      "address": "0x32808",
+      "bytes": "0x01 0x49"
+    }
+  ]
+}

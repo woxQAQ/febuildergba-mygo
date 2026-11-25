@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "AddEvent: ChangeChapterSong Dynamic",
+    "ja": "AddEvent: ChangeChapterSong Dynamic",
+    "zh": "AddEvent: ChangeChapterSong Dynamic"
+  },
+  "type": "EA",
+  "author": "7743 / This routine is based on Zeta's Change Chapter Objective routine.",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Allow the chapter's BGM to be infinitely changed from the two vanilla ones using events.\\r\\nAllows the BGM of a chapter to be changed dynamically using an event instruction.\\r\\nThe order of priority is Flag 4 (highest priority) \u003e This Patch == Victory BGM \u003e Normal BGM.\\r\\nThis setting allows you to select whether or not to give priority to the victory BGM.\\r\\nThe specified BGM must be MapBGM (0x010001).\\r\\nThe data will be retained as trap data (0xEE) and will be reflected in the save.",
+    "ja": "章のBGMをバニラの2つから、イベントを利用して無限に変更できるようにします。\\r\\nイベント命令を利用して、章のマップBGMを動的に変更できるようにします。\\r\\n優先順位は、フラグ4(最優先) \u003e このパッチ == 勝利BGM \u003e 通常BGM の順番になります。\\r\\n勝利BGMより優先するかどうかを設定時に選択できます。\\r\\n指定するBGMの音楽はMapBGM(0x010001)である必要があります。\\r\\nデータはトラップデータ(0xEE)として保持されるので、セーブにも反映されます。",
+    "zh": "Allow the chapter's BGM to be infinitely changed from the two vanilla ones using events.\\r\\nAllows the BGM of a chapter to be changed dynamically using an event instruction.\\r\\nThe order of priority is Flag 4 (highest priority) \u003e This Patch == Victory BGM \u003e Normal BGM.\\r\\nThis setting allows you to select whether or not to give priority to the victory BGM.\\r\\nThe specified BGM must be MapBGM (0x010001).\\r\\nThe data will be retained as trap data (0xEE) and will be reflected in the save."
+  },
+  "hint": {
+    "en": "music,song",
+    "ja": "music,song",
+    "zh": "music,song"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "0x15FDC",
+      "bytes": "0x00 0x4B"
+    }
+  ]
+}

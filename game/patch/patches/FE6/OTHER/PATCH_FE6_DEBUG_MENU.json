@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "FE6 DEBUG MENU",
+    "ja": "FE6 DEBUG MENU",
+    "zh": "FE6 DEBUG MENU"
+  },
+  "type": "SWITCH",
+  "author": "Source http:",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "Display FE6 debug menu",
+    "ja": "FE6のデバッグメニューを表示する",
+    "zh": "显示FE6调试菜单"
+  }
+}

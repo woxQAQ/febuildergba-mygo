@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Weapon Selection etc routine's Eyes Blink",
+    "ja": "武器選択画面等でまばたきを追加する",
+    "zh": "在武器选择屏幕上添加闪烁等。"
+  },
+  "type": "SWITCH",
+  "author": "7743, Orignal: Mokha https://feuniverse.us/t/mokhas-hacks-sundries/16204\\r\\nEyes blink in Weapon-Selection",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This patch adds a blink to the character's portrait screen on the weapon selection screen, item exchange screen, etc.",
+    "ja": "武器選択画面やアイテム交換画面等にキャラクターの顔画面に、瞬きを追加します。",
+    "zh": "在武器选择画面、物品交换画面等角色的面部画面中添加了闪烁。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x0802D738",
+      "bytes": "0xD7 0xF7 0x04 0xFF"
+    }
+  ]
+}

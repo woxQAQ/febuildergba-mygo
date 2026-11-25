@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Special class ID to turn the battle background into a dragon zombie",
+    "ja": "戦闘背景をドラゴンゾンビにする特殊クラスID",
+    "zh": "使战斗背景变成龙僵尸的特殊职业ID。"
+  },
+  "type": "ADDR",
+  "author": "7743",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "This class will be loaded with special backgrounds as dragon zombies and will perform special battle animations.\\r\\nDefault:0x65",
+    "ja": "このクラスは、ドラゴンゾンビとして特殊背景がロードされ、特殊な戦闘アニメを実行されます。",
+    "zh": "该类将加载特殊背景作为龙僵尸，并将执行特殊的战斗动画。"
+  },
+  "conditions": [
+    {
+      "kind": "conflictIf",
+      "address": "0x70908",
+      "bytes": "0x01 0x4B 0x60 0xF0 0xDF 0xFF 0x01 0xE0"
+    }
+  ]
+}

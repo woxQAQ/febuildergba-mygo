@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "AddEvent: Get the total number of turns in game",
+    "ja": "ゲームのトータルターン数を取得する(イベント命令)",
+    "zh": "Get the total number of turns in game(Add Event)"
+  },
+  "type": "BIN",
+  "author": "7743",
+  "tags": "#EVENT",
+  "info": {
+    "en": "Find the total number of clear turns for the entire game.\\r\\nThis is the same value displayed for the ending total turns.\\r\\nNote: The current chapter is not included in this number as it has not been cleared yet.",
+    "ja": "ゲーム全体のクリアターン数の合計を求めます。\\r\\nこれはエンディングのトータルターン数に表示される値と同じ値です。\\r\\n注意:現在の章は、まだクリアしていないので、この数字には含まれません。",
+    "zh": "找到整个游戏的净回合总数。\\r\\n对于结束的总匝数，此显示的值相同。\\r\\n注意：当前章节未包括在此编号中，因为尚未清除。"
+  },
+  "conditions": [
+    {
+      "kind": "installedIf",
+      "address": "$FGREP4 ASMC_GetGameTotalTurnCount.dmp",
+      "bytes": "0x00 0xB5 0x03 0x4B"
+    }
+  ]
+}

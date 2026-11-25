@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Roy's Promotion UnitID",
+    "ja": "ロイのCC UnitID",
+    "zh": "Roy 的 CC 单位 ID。"
+  },
+  "type": "ADDR",
+  "author": "Shuusuke https://discord.com/channels/144670830150811649/470029781795078175/1126887112860520578",
+  "tags": "#ENGINE",
+  "info": {
+    "en": "ASM event that Roy promotion's, specifying the unit ID of Roy to be promoted.",
+    "ja": "ロイがCCするASMイベントで、昇格するRoyのユニットIDを指定します。",
+    "zh": "指定 Roy 在 Roy CC 的 ASM 事件中提升的单位 ID。"
+  }
+}
