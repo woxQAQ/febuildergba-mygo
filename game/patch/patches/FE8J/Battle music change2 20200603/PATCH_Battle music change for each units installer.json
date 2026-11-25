@@ -17,6 +17,11 @@
     "ja": "BGM",
     "zh": "BGM"
   },
+  "conflictMessage": {
+    "en": "Change Battle BGM By Chapter",
+    "ja": "Change Battle BGM By Chapter",
+    "zh": "Change Battle BGM By Chapter"
+  },
   "conditions": [
     {
       "kind": "installedIf",

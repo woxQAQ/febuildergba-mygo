@@ -12,6 +12,11 @@
     "ja": "幸運上限を一律ではなく、クラスごとに設定できるようにします。",
     "zh": "让我们可以设置运气限制不是为了统一，而是为每个班级。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -11,6 +11,11 @@
     "ja": "最低ダメージを1にします。",
     "zh": "将最小伤害设置为1。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

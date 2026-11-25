@@ -11,6 +11,11 @@
     "ja": "見習いが自動的にCCする設定を定義します。",
     "zh": "定义学徒将自动CC的设置。"
   },
+  "conflictMessage": {
+    "en": "TraineeRework",
+    "ja": "TraineeRework",
+    "zh": "TraineeRework"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

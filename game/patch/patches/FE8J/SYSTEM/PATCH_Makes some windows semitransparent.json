@@ -12,6 +12,11 @@
     "ja": "メニューやウィンドウを少しだけ半透明にします",
     "zh": "使菜单和窗口略微半透明。"
   },
+  "conflictMessage": {
+    "en": "FE8N",
+    "ja": "FE8N",
+    "zh": "FE8N"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

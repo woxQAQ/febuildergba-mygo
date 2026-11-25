@@ -13,7 +13,7 @@ import (
 func (m *application) loadPatches(
 	win *mygo.Window,
 	a *pages.Workspace,
-	done func(patch.Catalog, []patch.Evaluation, error),
+	done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error),
 ) {
 	if a.Editor.Session == nil || done == nil {
 		return
@@ -23,12 +23,14 @@ func (m *application) loadPatches(
 	go func() {
 		catalog, err := patch.Scan(patch.Bundled(), version)
 		var evals []patch.Evaluation
+		var index map[patch.DetectionKey][]int
 		if err == nil {
 			evals = make([]patch.Evaluation, len(catalog.Definitions))
 			for i, definition := range catalog.Definitions {
 				evals[i] = catalog.Evaluate(data, definition)
 			}
+			index = catalog.DetectionIndex(data)
 		}
-		win.Update(func() { done(catalog, evals, err) })
+		win.Update(func() { done(catalog, evals, index, err) })
 	}()
 }

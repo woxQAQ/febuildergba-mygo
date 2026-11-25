@@ -12,6 +12,11 @@
     "ja": "バニラでは、敵を倒したときに、WEXPが2倍計上されます。\\r\\nこのパッチはそれを抑制します。",
     "zh": "In vanilla, WEXP is doubled when you defeat an enemy.\\r\\nThis patch suppresses it."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

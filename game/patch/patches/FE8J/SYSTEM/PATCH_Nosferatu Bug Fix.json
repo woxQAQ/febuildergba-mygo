@@ -12,6 +12,11 @@
     "ja": "リザイアでクリティカルを出すとsbyteの上限127を超えて、マイナスになってしまうこどあります。\\r\\nこのパッチはそのバグを修正します。",
     "zh": "When you make a critical in Nosferatu(Resire), you may get a negative value over the sbyte limit of 127.\\r\\nThe patch fixes that."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

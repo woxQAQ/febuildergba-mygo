@@ -11,6 +11,11 @@
     "ja": "エンディングのクリアターン数一覧を表示する画面のBGM",
     "zh": "屏幕上的背景音乐显示清晰的结束回合列表。"
   },
+  "conflictMessage": {
+    "en": "Do not switch BGM in the total turn list display",
+    "ja": "Do not switch BGM in the total turn list display",
+    "zh": "Do not switch BGM in the total turn list display"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

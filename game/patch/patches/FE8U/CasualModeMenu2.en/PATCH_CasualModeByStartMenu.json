@@ -12,6 +12,11 @@
     "ja": "最初から始める時に、難易度選択の後にカジュアルモード選択の画面を表示します。",
     "zh": "When starting from the beginning, the casual mode selection screen is displayed after the difficulty level selection."
   },
+  "conflictMessage": {
+    "en": "Other Casual Mode Patch",
+    "ja": "Other Casual Mode Patch",
+    "zh": "Other Casual Mode Patch"
+  },
   "conditions": [
     {
       "kind": "installedIf",

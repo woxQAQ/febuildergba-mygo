@@ -17,6 +17,11 @@
     "ja": "BWL",
     "zh": "BWL"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

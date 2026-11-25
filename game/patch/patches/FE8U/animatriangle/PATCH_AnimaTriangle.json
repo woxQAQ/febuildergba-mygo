@@ -12,6 +12,11 @@
     "ja": "同じ属性の武器の中でも、三すくみを作れるようにします。",
     "zh": "即使在具有相同属性的武器中，我们也可以创建三个。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

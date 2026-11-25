@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.\\r\\nhttps://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "FE8N Skill Extends / MultiPierce",
+    "ja": "FE8N Skill Extends / MultiPierce",
+    "zh": "FE8N Skill Extends / MultiPierce"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

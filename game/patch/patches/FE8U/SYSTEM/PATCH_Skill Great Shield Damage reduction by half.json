@@ -12,6 +12,11 @@
     "ja": "Toggles whether Great Shield protects against all damage (default) or only reduces damage by 1/2 (patched)\\r\\n",
     "zh": "Toggles whether Great Shield protects against all damage (default) or only reduces damage by 1/2 (patched)\\r\\n"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

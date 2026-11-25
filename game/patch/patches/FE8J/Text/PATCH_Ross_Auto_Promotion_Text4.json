@@ -6,6 +6,11 @@
   },
   "type": "ADDR",
   "tags": "#TEXT",
+  "conflictMessage": {
+    "en": "TraineeRework",
+    "ja": "TraineeRework",
+    "zh": "TraineeRework"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

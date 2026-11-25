@@ -20,13 +20,15 @@ import (
 // definition is the repository's patch.json shape. Conditions keep file order;
 // address expressions keep their legacy text.
 type definition struct {
-	Name       map[string]string `json:"name,omitempty"`
-	Type       string            `json:"type"`
-	Author     string            `json:"author,omitempty"`
-	Tags       string            `json:"tags,omitempty"`
-	Info       map[string]string `json:"info,omitempty"`
-	Hint       map[string]string `json:"hint,omitempty"`
-	Conditions []condition       `json:"conditions,omitempty"`
+	Name            map[string]string `json:"name,omitempty"`
+	Type            string            `json:"type"`
+	Author          string            `json:"author,omitempty"`
+	Tags            string            `json:"tags,omitempty"`
+	Info            map[string]string `json:"info,omitempty"`
+	Hint            map[string]string `json:"hint,omitempty"`
+	IfComment       map[string]string `json:"ifComment,omitempty"`
+	ConflictMessage map[string]string `json:"conflictMessage,omitempty"`
+	Conditions      []condition       `json:"conditions,omitempty"`
 }
 
 type condition struct {
@@ -152,6 +154,8 @@ func convert(dir, path string, data []byte) (*definition, error) {
 		{"NAME", &def.Name},
 		{"INFO", &def.Info},
 		{"HINT", &def.Hint},
+		{"IF_COMMENT", &def.IfComment},
+		{"CONFLICT_MESSAGE", &def.ConflictMessage},
 	} {
 		resolved := map[string]string{}
 		if base := resolve(entries, target.key, ""); base != "" {
@@ -185,10 +189,10 @@ func main() {
 		os.Exit(1)
 	}
 	defer func() { _ = src.Close() }()
-	if err := os.MkdirAll(
+	if err := os.MkdirAll( // #nosec G703 -- dest is the operator's output argument.
 		dest,
 		0o700,
-	); err != nil { // #nosec G703 -- dest is the operator's output argument.
+	); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

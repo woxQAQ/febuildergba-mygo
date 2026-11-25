@@ -11,6 +11,11 @@
     "ja": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10.",
     "zh": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10."
   },
+  "conflictMessage": {
+    "en": "IER",
+    "ja": "IER",
+    "zh": "IER"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

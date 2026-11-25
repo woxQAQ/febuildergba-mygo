@@ -12,6 +12,11 @@
     "ja": "これらのユニットは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x6c リオンが設定されています。",
     "zh": "这些人物的睡眠，Bataque和Siles的命中率为0％。\\r\\n默认情况下，设置0x​​6c Rion。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends / prohibits_bad_status",
+    "ja": "FE8N Skill Extends / prohibits_bad_status",
+    "zh": "FE8N Skill Extends / prohibits_bad_status"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

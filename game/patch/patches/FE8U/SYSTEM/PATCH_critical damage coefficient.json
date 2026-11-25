@@ -12,6 +12,11 @@
     "ja": "必殺ダメージの計算式を変更します。\\r\\nディフォルトはダメージ3倍です。",
     "zh": "更改了暴击伤害的计算公式。\\r\\n默认为 3 倍伤害。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

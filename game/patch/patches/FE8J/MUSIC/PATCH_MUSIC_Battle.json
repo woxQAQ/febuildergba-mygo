@@ -6,6 +6,11 @@
   },
   "type": "ADDR",
   "tags": "#MUSIC #SONG #SOUND #BGM",
+  "conflictMessage": {
+    "en": "battle music changer",
+    "ja": "battle music changer",
+    "zh": "battle music changer"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

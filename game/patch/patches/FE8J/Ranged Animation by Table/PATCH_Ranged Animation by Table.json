@@ -12,6 +12,11 @@
     "ja": "Edits the table provided by \"Range-Animated Weapons List Installer.\"\\r\\nThis table allows for the creation of weapons that always display the ranged animation.\\r\\nThese weapons will use the ranged attack even at melee range.\\r\\nWithout patching, this list is limited to Hand Axe, Hatchet, Tomahawk, and Runesword.\\r\\n",
     "zh": "Edits the table provided by \"Range-Animated Weapons List Installer.\"\\r\\nThis table allows for the creation of weapons that always display the ranged animation.\\r\\nThese weapons will use the ranged attack even at melee range.\\r\\nWithout patching, this list is limited to Hand Axe, Hatchet, Tomahawk, and Runesword.\\r\\n"
   },
+  "ifComment": {
+    "en": "Please install Always Display Ranged Attack Animation patch",
+    "ja": "常に間接モーションを表示する武器を複数設定できるパッチを導入してください.",
+    "zh": "常に間接モーションを表示する武器を複数設定できるパッチを導入してください."
+  },
   "conditions": [
     {
       "kind": "if",

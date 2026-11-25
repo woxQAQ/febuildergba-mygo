@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "macplustrees https://feuniverse.us/t/fe8-changing-the-universal-doubling-threshold/2557",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

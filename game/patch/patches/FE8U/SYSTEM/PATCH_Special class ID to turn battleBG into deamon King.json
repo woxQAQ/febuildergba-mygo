@@ -12,6 +12,11 @@
     "ja": "このクラスは、魔王として特殊背景がロードされ、特殊な戦闘アニメを実行されます。\\r\\nディフォルト:0x66\\r\\n注意:ドラゴンゾンビクラスより、クラスIDが大きい必要がある",
     "zh": "在这个类中，加载了一个特殊的背景作为一个恶魔之王，并执行了一个特殊的战斗动画。\\r\\n默认值：0x66。\\r\\n注意：等级ID必须高于龙僵尸等级。"
   },
+  "conflictMessage": {
+    "en": "Battle Transforming",
+    "ja": "Battle Transforming",
+    "zh": "Battle Transforming"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

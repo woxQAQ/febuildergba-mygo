@@ -12,6 +12,11 @@
     "ja": "Fixed Growths Patch/Mode, Fixed Growths (FixedAutolevels)",
     "zh": "Fixed Growths Patch/Mode, Fixed Growths (FixedAutolevels)"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -11,6 +11,11 @@
     "ja": "オートセーブ機能を削除します。",
     "zh": "关掉自动存档。"
   },
+  "conflictMessage": {
+    "en": "break save, auto save",
+    "ja": "break save, auto save",
+    "zh": "break save, auto save"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -12,6 +12,11 @@
     "ja": "支援会話を行える数-1 を設定する。最大9(10回の支援会話をサポート)",
     "zh": "将支援对话的数量设置为-1。最多9个（支持10个支援对话）"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -7,6 +7,11 @@
   "type": "EA",
   "author": "Crazycolorz5 https://feuniverse.us/t/fe8-base-stat-based-promotion-for-reclassing-request-solved/777/15",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

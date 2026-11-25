@@ -12,6 +12,11 @@
     "ja": "大盾発動率に利用するステータス項目を指定します。\\r\\nディフォルトはLvが利用されています。\\r\\n例えば、Lv20なら20%です。",
     "zh": "Specify the status item to be used for Great Shield activation rate.\\r\\n Lv is used by default.\\r\\n For example, 20% for Lv20."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

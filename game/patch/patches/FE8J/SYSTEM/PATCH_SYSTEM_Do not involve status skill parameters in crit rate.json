@@ -12,6 +12,11 @@
     "ja": "必殺率を計算するときに、ユニットの技パラメータの値を含めないで計算するように変更します。",
     "zh": "This patch is modified to calculate the crit rate without including the unit \"skill\" parameter value."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

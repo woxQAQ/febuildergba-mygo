@@ -17,6 +17,11 @@
     "ja": "BGM",
     "zh": "BGM"
   },
+  "conflictMessage": {
+    "en": "Battle music change for each units",
+    "ja": "Battle music change for each units",
+    "zh": "Battle music change for each units"
+  },
   "conditions": [
     {
       "kind": "installedIf",

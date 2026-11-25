@@ -12,6 +12,11 @@
     "ja": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
     "zh": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP."
   },
+  "conflictMessage": {
+    "en": "Multiple vulnerary",
+    "ja": "Multiple vulnerary",
+    "zh": "Multiple vulnerary"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

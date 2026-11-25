@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "Source: shin19 https://feuniverse.us/t/fe7-replace-hector-mode/3169/8",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "MultiSeize",
+    "ja": "MultiSeize",
+    "zh": "MultiSeize"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

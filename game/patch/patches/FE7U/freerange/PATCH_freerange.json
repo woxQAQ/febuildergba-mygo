@@ -12,6 +12,11 @@
     "ja": "武器の攻撃レンジ4以上を正しく描画できるようにします。",
     "zh": "可以正确地绘制武器攻击范围4或更多。"
   },
+  "conflictMessage": {
+    "en": "Staff Range Fix",
+    "ja": "Staff Range Fix",
+    "zh": "Staff Range Fix"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -17,6 +17,11 @@
     "ja": "輸送体",
     "zh": "輸送体"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -11,6 +11,11 @@
     "ja": "ディフォルトではClass ID:0x66 魔王が設定されています。\\r\\n毒や状態異常剣パッチのスリープなどのバッドステータスを抑制できます。ただし、石化は抑制できません。",
     "zh": "By default, Class ID: 0x66 Demon King.\\r\\nYou can ignore the sleep of poison at bad status sword patch. However, it is not suppress by stone."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends / prohibits_bad_status",
+    "ja": "FE8N Skill Extends / prohibits_bad_status",
+    "zh": "FE8N Skill Extends / prohibits_bad_status"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -12,6 +12,11 @@
     "ja": "複数クラスでの「かぎ開け」スキルを実装します",
     "zh": "允许将“开锁\"技能分配给多个职业"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

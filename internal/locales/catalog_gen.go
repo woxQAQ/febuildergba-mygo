@@ -11322,6 +11322,16 @@ func (msgs Messages) PatchesConditionMiss() string {
 	return Catalog.Format(msgs.locale, "patches_condition_miss", nil)
 }
 
+// PatchesPrerequisites says "Prerequisite candidates"
+// in the language the app shows.
+func PatchesPrerequisites() string { return In(i18n.Locale()).PatchesPrerequisites() }
+
+// PatchesPrerequisites says "Prerequisite candidates"
+// in the language of msgs.
+func (msgs Messages) PatchesPrerequisites() string {
+	return Catalog.Format(msgs.locale, "patches_prerequisites", nil)
+}
+
 // PatchesStatusInstalled says "Installed"
 // in the language the app shows.
 func PatchesStatusInstalled() string { return In(i18n.Locale()).PatchesStatusInstalled() }

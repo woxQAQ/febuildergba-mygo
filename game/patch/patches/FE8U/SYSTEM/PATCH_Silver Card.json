@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "Tequila",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

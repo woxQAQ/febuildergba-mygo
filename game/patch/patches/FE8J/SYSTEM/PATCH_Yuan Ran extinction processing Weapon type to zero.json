@@ -12,6 +12,11 @@
     "ja": "ユアンが特定のクラスへCCした時に、忘れる武器の種類を設定します。",
     "zh": "当尤恩CC到某个职业时，设置忘记武器的种类。"
   },
+  "conflictMessage": {
+    "en": "Lose Weapon Ranks on Promotion or FE8N Skill Extends",
+    "ja": "Lose Weapon Ranks on Promotion or FE8N Skill Extends",
+    "zh": "Lose Weapon Ranks on Promotion or FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

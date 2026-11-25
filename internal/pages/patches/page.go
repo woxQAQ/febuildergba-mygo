@@ -19,13 +19,14 @@ import (
 // document revision as its staleness key.
 type Page struct {
 	state *editor.State
-	load  func(done func(patch.Catalog, []patch.Evaluation, error))
+	load  func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
 
 	key        patchKey
 	loading    bool
 	generation int
 	catalog    patch.Catalog
 	evals      []patch.Evaluation
+	index      map[patch.DetectionKey][]int
 	err        error
 	query      string
 	selected   int
@@ -40,7 +41,7 @@ type patchKey struct {
 
 func New(
 	state *editor.State,
-	load func(done func(patch.Catalog, []patch.Evaluation, error)),
+	load func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)),
 ) *Page {
 	return &Page{state: state, load: load}
 }
@@ -80,19 +81,22 @@ func (p *Page) refresh() {
 	p.loading = true
 	p.generation++
 	want, generation := key, p.generation
-	p.load(func(catalog patch.Catalog, evals []patch.Evaluation, err error) {
-		p.loading = false
-		if generation != p.generation || want != p.currentKey() {
-			return
-		}
-		p.key = want
-		p.catalog = catalog
-		p.evals = evals
-		p.err = err
-		if p.selected >= len(catalog.Definitions) {
-			p.selected = 0
-		}
-	})
+	p.load(
+		func(catalog patch.Catalog, evals []patch.Evaluation, index map[patch.DetectionKey][]int, err error) {
+			p.loading = false
+			if generation != p.generation || want != p.currentKey() {
+				return
+			}
+			p.key = want
+			p.catalog = catalog
+			p.evals = evals
+			p.index = index
+			p.err = err
+			if p.selected >= len(catalog.Definitions) {
+				p.selected = 0
+			}
+		},
+	)
 }
 
 // text resolves a language map for the current UI language.
@@ -285,6 +289,10 @@ func (p *Page) detail(c *ui.Context) {
 				Selectable()
 		}
 		p.conditions(c, definition)
+		if evaluation.Status == patch.StatusMissing ||
+			evaluation.Status == patch.StatusConflict {
+			p.prerequisites(c, index, definition)
+		}
 		ui.Text(c, definition.Path).
 			Font("monospace").
 			FontSize(components.FontCaption).
@@ -329,6 +337,69 @@ func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {
 				})
 		}
 	})
+}
+
+// prerequisites lists the definitions whose install detection resolves to a
+// failing prerequisite's address and bytes; selecting one opens its details.
+func (p *Page) prerequisites(
+	c *ui.Context,
+	self int,
+	definition *patch.Definition,
+) {
+	if comment := infoText(definition, definition.IfComment); comment != "" {
+		ui.Text(c, comment).Selectable()
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	seen := make(map[int]bool)
+	var candidates []int
+	for _, result := range p.catalog.EvaluateConditions(data, definition) {
+		if result.Matched || result.Err != nil {
+			continue
+		}
+		switch result.Condition.Kind {
+		case patch.ConditionIf,
+			patch.ConditionIfNot,
+			patch.ConditionPatchedIfNot:
+		default:
+			continue
+		}
+		key := patch.DetectionKey{
+			Address: result.Resolved,
+			Bytes:   string(result.Condition.Bytes),
+		}
+		for _, candidate := range p.index[key] {
+			if candidate == self || seen[candidate] {
+				continue
+			}
+			seen[candidate] = true
+			candidates = append(candidates, candidate)
+		}
+	}
+	if len(candidates) == 0 {
+		return
+	}
+	ui.Column(c).Gap(4).Children(func() {
+		ui.Text(c, locales.PatchesPrerequisites()).Bold()
+		for _, candidate := range candidates {
+			other := p.catalog.Definitions[candidate]
+			evaluation := p.evaluation(candidate)
+			components.ReferenceLink(
+				c,
+				other.NameText(
+					i18n.Base(i18n.Locale()),
+				)+" — "+statusLabel[evaluation.Status](),
+				p.state.Busy,
+				func() { p.openDefinition(candidate) },
+			)
+		}
+	})
+}
+
+// openDefinition selects a catalog definition, clearing the search filter.
+func (p *Page) openDefinition(index int) {
+	p.query = ""
+	p.selected = index
+	p.list.ScrollTo(index, ui.Center)
 }
 
 // selectedDefinition maps the filtered selection back to the catalog.

@@ -12,6 +12,11 @@
     "ja": "Sets which class Great Shield is attached to.\\r\\n",
     "zh": "Sets which class Great Shield is attached to.\\r\\n"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

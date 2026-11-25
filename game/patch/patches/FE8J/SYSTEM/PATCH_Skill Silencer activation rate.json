@@ -12,6 +12,11 @@
     "ja": "一般兵に対する瞬殺が発動する確率を設定します。\\r\\n設定する値は、クリティカルヒットが瞬殺になる確率です。",
     "zh": "设定对一般士兵发动瞬间杀戮的概率。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

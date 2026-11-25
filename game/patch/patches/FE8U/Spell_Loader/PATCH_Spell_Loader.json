@@ -12,6 +12,11 @@
     "ja": "アイテム間接効果テーブルを拡張し、魔法や投げ槍で使うアニメーションを、近接攻撃と遠距離攻撃とで、それぞれ切り替えるパッチです。\\r\\nこのパッチは、アイテムの間接エフェクト画面に、遠隔攻撃した場合の特殊モーションを指定する項目を追加します。",
     "zh": "扩展项目间接效果表，用魔法和投枪使用的动画，是与近距离攻击和远距离攻击分别切换的补丁。\\r\\nThis patch adds an item to the item's magic effects screen to specify a special motion when attacking remotely.\\r\\n"
   },
+  "conflictMessage": {
+    "en": "IER BadHook!",
+    "ja": "IER BadHook!",
+    "zh": "IER BadHook!"
+  },
   "conditions": [
     {
       "kind": "installedIf",

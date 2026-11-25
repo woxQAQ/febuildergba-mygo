@@ -12,6 +12,11 @@
     "ja": "指定したユニットの勝敗データ(BWLテーブル)をリセットします。",
     "zh": "重置指定人物的赢/输数据(BWL表)"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

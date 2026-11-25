@@ -12,6 +12,11 @@
     "ja": "顔画像で利用できるタイルを増やします。",
     "zh": "增加可用于面部图像的图块数量。"
   },
+  "conflictMessage": {
+    "en": "halfbody",
+    "ja": "halfbody",
+    "zh": "halfbody"
+  },
   "conditions": [
     {
       "kind": "installedIf",

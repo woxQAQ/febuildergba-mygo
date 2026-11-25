@@ -12,6 +12,11 @@
     "ja": "戦闘時に、マムクートが変身できるクラスとアイテムを増やします。",
     "zh": "在战斗中，增加可以改变的职业和道具。"
   },
+  "ifComment": {
+    "en": "Please install Battle Transforming patch",
+    "ja": "戦闘変身パッチを導入してください.",
+    "zh": "请导入战斗变身补丁"
+  },
   "conditions": [
     {
       "kind": "if",

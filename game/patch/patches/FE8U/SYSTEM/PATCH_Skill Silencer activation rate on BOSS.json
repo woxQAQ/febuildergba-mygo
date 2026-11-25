@@ -12,6 +12,11 @@
     "ja": "ボスに対して瞬殺が発動する確率を設定します。\\r\\n設定する値は、クリティカルヒットが瞬殺になる確率です。",
     "zh": "设置瞬间杀人的概率给老板。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

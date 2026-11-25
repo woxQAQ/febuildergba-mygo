@@ -12,6 +12,11 @@
     "ja": "このパッチは最大6つのCC先を選択できるようにします。\\r\\nバニラの2つの昇格先に加えて、追加で4つのPromoion先を定義できます。",
     "zh": "此补丁允许您选择最多 6 个 CC 目的地。\\r\\n除了两个普通促销目标之外，您还可以定义四个附加促销目标。"
   },
+  "conflictMessage": {
+    "en": "3 Promotion Branch Options",
+    "ja": "3 Promotion Branch Options",
+    "zh": "3 Promotion Branch Options"
+  },
   "conditions": [
     {
       "kind": "installedIf",

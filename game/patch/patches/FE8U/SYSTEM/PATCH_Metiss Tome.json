@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "7743",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "IER",
+    "ja": "IER",
+    "zh": "IER"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

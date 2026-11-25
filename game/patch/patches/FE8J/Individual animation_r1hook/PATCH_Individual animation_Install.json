@@ -11,6 +11,11 @@
     "ja": "このパッチは、FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\nこのバージョンは、ルーチンをフックするのにr1レジスタを利用するバージョンです。(それ以外に違いは特にありません)\\r\\n",
     "zh": "该补丁与FE 7一样，为每个人物分配单独的动画（自定义动画）\\r\\n该版本是使用r1寄存器挂接例程的版本（除此之外没有其他差异）\\r\\n"
   },
+  "conflictMessage": {
+    "en": "Individual animation patch",
+    "ja": "Individual animation patch",
+    "zh": "Individual animation patch"
+  },
   "conditions": [
     {
       "kind": "installedIf",

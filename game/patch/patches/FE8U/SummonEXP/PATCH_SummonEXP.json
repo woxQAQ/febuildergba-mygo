@@ -12,6 +12,11 @@
     "ja": "召喚されたモンスターが、敵を倒すと召喚士が経験値を得るようになります。\\r\\nこれは召喚士をより使いやすくするパッチです。",
     "zh": "当被召唤的怪物击败敌人时，召唤者获得经验值。\\r\\n这是一个使召唤师更容易使用的补丁。"
   },
+  "conflictMessage": {
+    "en": "Allow to summon multiple classes",
+    "ja": "Allow to summon multiple classes",
+    "zh": "Allow to summon multiple classes"
+  },
   "conditions": [
     {
       "kind": "installedIf",

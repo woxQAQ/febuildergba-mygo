@@ -12,6 +12,11 @@
     "ja": "通常、CCすると、レベルは1になります。\\r\\nこのパッチはこれを変更して特定のレベルにします。",
     "zh": "通常，CC将为1级。\\r\\n此补丁将其更改为特定级别。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

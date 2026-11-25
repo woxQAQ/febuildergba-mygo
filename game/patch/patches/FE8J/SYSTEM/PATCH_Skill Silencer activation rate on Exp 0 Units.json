@@ -12,6 +12,11 @@
     "ja": "経験値ゼロの特性を持っている敵に対する瞬殺率を設定します。\\r\\n設定する値は、クリティカルヒットが瞬殺になる確率です。\\r\\nディフォルトは0%です。",
     "zh": "为经验值为零的敌人设置瞬时速率。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。\\r\\nDefault is 0%."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

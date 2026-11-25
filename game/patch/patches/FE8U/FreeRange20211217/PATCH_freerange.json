@@ -12,6 +12,11 @@
     "ja": "武器の攻撃範囲の攻撃レンジ4以上を正しく描画できるようにします。\\r\\n書き直して2倍ぐらい早くなりました。",
     "zh": "Patches the ROM to correctly draw weapon attack range 4 or more.\\r\\nI rewrote it and it was about twice as fast.\\r\\nBase Implemented with EA by StanH."
   },
+  "conflictMessage": {
+    "en": "SkillSystems or freerange",
+    "ja": "SkillSystems or freerange",
+    "zh": "SkillSystems or freerange"
+  },
   "conditions": [
     {
       "kind": "installedIf",

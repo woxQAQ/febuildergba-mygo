@@ -12,6 +12,11 @@
     "ja": "武器選択画面やアイテム交換画面等にキャラクターの顔画面に、瞬きを追加します。",
     "zh": "在武器选择画面、物品交换画面等角色的面部画面中添加了闪烁。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill",
+    "ja": "FE8N Skill",
+    "zh": "FE8N Skill"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

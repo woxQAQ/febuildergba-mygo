@@ -12,6 +12,11 @@
     "ja": "The designated class is immune to Silencer.",
     "zh": "The designated class is immune to Silencer."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -12,6 +12,11 @@
     "ja": "このパッチは、31以上のステータスの保存ができます。\\r\\nクラス拡張にも対応しています。\\r\\nSkillSystemsと最も相性が良い拡張形式です。\\r\\nセーブデータを拡張して、クラス拡張を、2019年以降のSkillSystemsのdebuff systemに対応させます。\\r\\nこのバージョンは、輸送隊を200件まで拡張したバージョンです。",
     "zh": "This patch can store statuses over 31.\\r\\nIt also supports class expansion.\\r\\nThis save data expansion patch works best with SkillSystems.\\r\\n扩展保存数据，并使类扩展对应于2019年后的SkillSystems的Debuff系统。\\r\\nThis version is an extension of 200 supply\\r\\n"
   },
+  "conflictMessage": {
+    "en": "break save, auto save",
+    "ja": "break save, auto save",
+    "zh": "break save, auto save"
+  },
   "conditions": [
     {
       "kind": "installedIf",

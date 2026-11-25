@@ -12,6 +12,11 @@
     "ja": "盗賊の鍵を誰でも使えるように変更します。\\r\\nディフォルトは、盗賊(ユニットまたはクラスの特性で盗賊スキルを持っているユニット)だけが利用可能です。\\r\\n\\r\\nChange to Anyone: 誰でも利用可能にします。",
     "zh": "更改小偷的钥匙，以便任何人都可以使用它。\\r\\n默认仅适用于盗贼（单位或在职业特性中具有盗贼技能的单位）。\\r\\n\\r\\n更改为任何人：使其可供任何人使用。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

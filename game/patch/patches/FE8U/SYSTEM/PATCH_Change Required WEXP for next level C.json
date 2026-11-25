@@ -12,6 +12,11 @@
     "ja": "Default:70",
     "zh": "Default:70"
   },
+  "conflictMessage": {
+    "en": "WeaponRankEx",
+    "ja": "WeaponRankEx",
+    "zh": "WeaponRankEx"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

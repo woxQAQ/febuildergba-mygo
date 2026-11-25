@@ -12,6 +12,11 @@
     "ja": "複数のクラスを召喚できるようにします。\\r\\n召喚されるクラスの「支援クラス」で召喚できるようにします。",
     "zh": "Allows you to summon multiple classes.\\r\\nThis patch allows you to summon in the \"support class\" of the class being summoned."
   },
+  "conflictMessage": {
+    "en": "敵救出(enemy rescue)",
+    "ja": "敵救出(enemy rescue)",
+    "zh": "敵救出(enemy rescue)"
+  },
   "conditions": [
     {
       "kind": "installedIf",

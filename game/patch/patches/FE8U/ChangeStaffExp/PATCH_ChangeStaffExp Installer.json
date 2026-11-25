@@ -12,6 +12,11 @@
     "ja": "杖を振ったときの経験値を固定化します。\\r\\nトーチでの無限稼ぎをしにくくするのが目的です。\\r\\n杖ごとに取得できる経験値を指定できます。\\r\\n取得経験値に0を指定すると、ディフォルトの動作になります。\\r\\rnリストにない杖もディフォルトの動作になります。",
     "zh": "Fix the experience value when use staff.\\r\\nThe purpose of this is to make it harder to earn infinite exp with the torch staff.\\r\\nYou can specify the experience value that can be obtained for each staff.\\r\\nIf you specify 0 for the experience gained, the default behavior will be used.\\r\\nIf the staff is not listed, it will also default behavior."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

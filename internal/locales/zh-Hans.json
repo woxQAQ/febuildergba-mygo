@@ -1143,6 +1143,7 @@
   "patches_condition_conflict": "冲突检测",
   "patches_condition_match": "命中",
   "patches_condition_miss": "未命中",
+  "patches_prerequisites": "前置候选补丁",
   "patches_status_installed": "已安装",
   "patches_status_ready": "未安装",
   "patches_status_conflict": "冲突",

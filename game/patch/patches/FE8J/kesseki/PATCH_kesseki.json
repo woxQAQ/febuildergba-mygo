@@ -12,6 +12,11 @@
     "ja": "FE8にも出撃禁止機能を搭載する.",
     "zh": "FE 8具有禁止出击功能。"
   },
+  "ifComment": {
+    "en": "Please install Deny Deployment patch",
+    "ja": "出撃禁止パッチを導入してください.",
+    "zh": "出撃禁止パッチを導入してください."
+  },
   "conditions": [
     {
       "kind": "if",

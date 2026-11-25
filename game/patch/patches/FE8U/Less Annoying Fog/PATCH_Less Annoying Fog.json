@@ -12,6 +12,11 @@
     "ja": "霧の中を移動して敵に遭遇した時に、待機させるのではなく、攻撃やアイテムを使用できるように修正します。",
     "zh": "当你在雾中移动并遇到敌人时，你可以修改它们，以便你可以使用攻击和物品而不是等待。"
   },
+  "conflictMessage": {
+    "en": "Huichelaar's dangerzone",
+    "ja": "Huichelaar's dangerzone",
+    "zh": "Huichelaar's dangerzone"
+  },
   "conditions": [
     {
       "kind": "installedIf",

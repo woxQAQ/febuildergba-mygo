@@ -17,6 +17,11 @@
     "ja": "units unique battle animations",
     "zh": "units unique battle animations"
   },
+  "conflictMessage": {
+    "en": "Individual animation patch",
+    "ja": "Individual animation patch",
+    "zh": "Individual animation patch"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -6,6 +6,11 @@
   },
   "type": "ADDR",
   "tags": "#MUSIC #SONG #SOUND #BGM",
+  "conflictMessage": {
+    "en": "Battle Music Changer or FE8N Skill Extends",
+    "ja": "Battle Music Changer or FE8N Skill Extends",
+    "zh": "Battle Music Changer or FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

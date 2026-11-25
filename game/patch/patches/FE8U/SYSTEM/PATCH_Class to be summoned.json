@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "Source: FE8 Summoneditor by Nintenlord ,ZaneAvernathy",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "multi summon class",
+    "ja": "multi summon class",
+    "zh": "multi summon class"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

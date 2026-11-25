@@ -12,6 +12,11 @@
     "ja": "踊り子のリングに対象ユニットの再行動にする効果を付与します。",
     "zh": "Fairly self-explanatory, lets dancer rings refresh like Dance in addition to applying their effect."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -15,6 +15,11 @@
     "ja": "輸送体",
     "zh": "輸送体"
   },
+  "conflictMessage": {
+    "en": "Change to have multiple units that can call supply",
+    "ja": "Change to have multiple units that can call supply",
+    "zh": "Change to have multiple units that can call supply"
+  },
   "conditions": [
     {
       "kind": "installedIf",

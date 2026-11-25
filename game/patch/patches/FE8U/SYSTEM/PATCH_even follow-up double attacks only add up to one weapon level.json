@@ -12,6 +12,11 @@
     "ja": "バニラでは、追撃すると、2倍の武器経験が得られます。\\r\\nこのパッチは、その挙動を抑制し、たとえ追撃しても1回分だけの武器WEXPを得るようにします。",
     "zh": "In vanilla, pursuit gains double(2x) weapon experience.\\r\\nThis patch suppresses that behaviour, so that you only get one weapon WEXP even if you follow-up attack."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

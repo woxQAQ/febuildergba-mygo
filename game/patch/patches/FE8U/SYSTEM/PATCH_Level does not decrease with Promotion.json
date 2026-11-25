@@ -12,6 +12,11 @@
     "ja": "CCしてもレベルを1にリセットしないように変更します。",
     "zh": "更改CC，使其不会将级别重置为1。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems StrmagSplit",
+    "ja": "SkillSystems StrmagSplit",
+    "zh": "SkillSystems StrmagSplit"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

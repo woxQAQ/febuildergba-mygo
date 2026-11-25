@@ -12,6 +12,11 @@
     "ja": "弓などの間接武器を、ミスして外した場合も、耐久を1つ減らすように変更します。",
     "zh": "即使你误认并移除了诸如弓之类的间接武器，也要改变它以减少耐久性。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

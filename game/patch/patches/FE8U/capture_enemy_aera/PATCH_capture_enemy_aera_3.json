@@ -6,6 +6,11 @@
   },
   "type": "BIN",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "SkillSystems or Tequila's capture",
+    "ja": "SkillSystems or Tequila's capture",
+    "zh": "SkillSystems or Tequila's capture"
+  },
   "conditions": [
     {
       "kind": "installedIf",

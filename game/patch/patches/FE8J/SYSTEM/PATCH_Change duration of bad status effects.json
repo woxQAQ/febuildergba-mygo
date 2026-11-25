@@ -12,6 +12,11 @@
     "ja": "ディフォルトは5ターンです。",
     "zh": "默认值为5转。"
   },
+  "conflictMessage": {
+    "en": "Bad Status Sword Patch",
+    "ja": "Bad Status Sword Patch",
+    "zh": "Bad Status Sword Patch"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -12,6 +12,11 @@
     "ja": "UTF8を出力できるように修正します.",
     "zh": "修复能够输出多字节字体。"
   },
+  "conflictMessage": {
+    "en": "DrawMultiByte",
+    "ja": "DrawMultiByte",
+    "zh": "DrawMultiByte"
+  },
   "conditions": [
     {
       "kind": "installedIf",

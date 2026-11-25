@@ -68,7 +68,7 @@ type Actions struct {
 	ExportMapGraphics         func(*maps.Graphics, int)
 	ImportTextFile            func(*text.File, func(*text.Import, string, error))
 	ExportTextFile            func(*text.File, []uint16)
-	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, error))
+	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
 	MenuStateChanged          func()
 }
 
@@ -212,7 +212,7 @@ func New() *Workspace {
 	w.arenas = arenas.New(w.Editor, w.records.Open)
 	w.patches = patches.New(
 		w.Editor,
-		func(done func(patch.Catalog, []patch.Evaluation, error)) {
+		func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
 			if w.Actions.LoadPatches != nil {
 				w.Actions.LoadPatches(done)
 			}

@@ -73,6 +73,37 @@ func (c Catalog) EvaluateConditions(
 	return results
 }
 
+// DetectionKey identifies a resolved install-detection target: the address
+// the expected bytes start at and the bytes themselves.
+type DetectionKey struct {
+	Address int
+	Bytes   string
+}
+
+// DetectionIndex indexes every definition's install-detection conditions by
+// their resolved target. A definition whose prerequisite fails can name the
+// definitions whose installation would satisfy it.
+func (c Catalog) DetectionIndex(data []byte) map[DetectionKey][]int {
+	index := make(map[DetectionKey][]int)
+	for i, definition := range c.Definitions {
+		for _, condition := range definition.Conditions {
+			if condition.Kind != ConditionPatched || condition.Err != nil {
+				continue
+			}
+			address, err := c.resolve(data, definition, condition.Address)
+			if err != nil {
+				continue
+			}
+			key := DetectionKey{
+				Address: address,
+				Bytes:   string(condition.Bytes),
+			}
+			index[key] = append(index[key], i)
+		}
+	}
+	return index
+}
+
 // Evaluate checks the definition's conditions in file order. Unlike the
 // legacy order-dependent short-circuit, installed state wins first, then
 // conflicts, then prerequisites; detection-absent definitions stay unknown.

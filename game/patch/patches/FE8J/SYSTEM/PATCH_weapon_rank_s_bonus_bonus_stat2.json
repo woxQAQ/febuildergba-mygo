@@ -11,6 +11,11 @@
     "ja": "武器レベルSの時に、この値に補正ボーナスが加わります",
     "zh": "在武器等级S处将该校正加值添加到该值。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

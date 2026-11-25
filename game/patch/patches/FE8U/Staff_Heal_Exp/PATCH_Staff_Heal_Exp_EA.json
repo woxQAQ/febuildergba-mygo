@@ -12,6 +12,11 @@
     "ja": "以下の修正をします。\\r\\n杖の経験値は杖の重さによる。\\r\\n回復する量は杖の威力によります。",
     "zh": "该补丁还进行以下更正。\\r\\n手杖的经验值取决于手杖的重量。\\r\\n恢复的量取决于手杖的力量。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems StrmagSplit",
+    "ja": "SkillSystems StrmagSplit",
+    "zh": "SkillSystems StrmagSplit"
+  },
   "conditions": [
     {
       "kind": "installedIf",

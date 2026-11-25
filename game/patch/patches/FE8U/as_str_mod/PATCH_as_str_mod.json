@@ -12,6 +12,11 @@
     "ja": "攻速計算時に、体格 - 武器の重さ ではなく、\\r\\n攻速計算時に、(力) - 武器の重さ で、計算します。",
     "zh": "在计算攻击速度时，体格 - 而不是武器的重量。\\r\\n计算攻击速度时，（力量） - 用武器的重量计算。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

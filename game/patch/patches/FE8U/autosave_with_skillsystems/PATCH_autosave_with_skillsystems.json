@@ -17,6 +17,11 @@
     "ja": "EMS wait 1 turn rewind",
     "zh": "EMS wait 1 turn rewind"
   },
+  "conflictMessage": {
+    "en": "AutoSave",
+    "ja": "AutoSave",
+    "zh": "AutoSave"
+  },
   "conditions": [
     {
       "kind": "if",

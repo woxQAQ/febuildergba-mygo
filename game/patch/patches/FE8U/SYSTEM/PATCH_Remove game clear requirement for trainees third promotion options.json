@@ -12,6 +12,11 @@
     "ja": "通常、ロス、アメリア、ユワンは、エイリークとエフライムの両方のルートを少なくとも1回クリアした後にのみ、3番目のCCオプション（「Super Trainee」クラスへの）にアクセスできます。\\r\\nこのパッチはその制限を解除します。\\r\\n最初から3番目のCCオプションを表示します。",
     "zh": "Ordinarily, Ross, Amelia, and Ewan are only able to access their third promotion options (into the \"Super Trainee\" classes) after the game has been cleared on both Eirika's and Ephraim's routes at least once.\\r\\nRemove that restriction on this patch."
   },
+  "conflictMessage": {
+    "en": "Promotion 3 branch(CC 3 branch)",
+    "ja": "Promotion 3 branch(CC 3 branch)",
+    "zh": "Promotion 3 branch(CC 3 branch)"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -12,6 +12,11 @@
     "ja": "ステータスメニューに表示される勝利数、敗北数を消去します。",
     "zh": "删除状态菜单中显示的胜利和失败次数。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

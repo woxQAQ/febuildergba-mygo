@@ -12,6 +12,11 @@
     "ja": "武器の攻撃範囲の攻撃レンジ4以上を正しく描画できるようにします。\\r\\nこのパッチはFE8N Skillと衝突するので、FE8 Skillを利用するときは、\"Range Display Fix WithFE8N Skill\"の方を利用してください。",
     "zh": "可以正确地绘制武器攻击范围4或更多。\\r\\n由于此补丁与FE 8 N技能冲突，因此在使用FE 8技能时，请使用“范围显示固定与FE 8 N技能\"。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "installedIf",

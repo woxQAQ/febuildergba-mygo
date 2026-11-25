@@ -12,6 +12,11 @@
     "ja": "グローバルフラグ0xB0をONにした状態で、プレイヤーユニットが死亡しても、次の章で自動的に復活するようになります。",
     "zh": "即使播放器人物在全局标志0xB0设置为ON时死亡，它也将在下一章中自动恢复。"
   },
+  "conflictMessage": {
+    "en": "Other Casual Mode Patch",
+    "ja": "Other Casual Mode Patch",
+    "zh": "Other Casual Mode Patch"
+  },
   "conditions": [
     {
       "kind": "installedIf",

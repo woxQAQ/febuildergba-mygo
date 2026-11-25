@@ -6,6 +6,11 @@
   },
   "type": "EA",
   "author": "Venno",
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

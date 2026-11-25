@@ -7,6 +7,11 @@
   "type": "ADDR",
   "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

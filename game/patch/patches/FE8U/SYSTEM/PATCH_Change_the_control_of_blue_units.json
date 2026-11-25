@@ -17,6 +17,11 @@
     "ja": "Debug",
     "zh": "Debug"
   },
+  "conflictMessage": {
+    "en": "Using the other patch which gives player control of both enemies and NPCs in a different manner",
+    "ja": "Using the other patch which gives player control of both enemies and NPCs in a different manner",
+    "zh": "Using the other patch which gives player control of both enemies and NPCs in a different manner"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

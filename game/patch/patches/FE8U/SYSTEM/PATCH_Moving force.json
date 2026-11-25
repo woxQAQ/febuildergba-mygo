@@ -12,6 +12,11 @@
     "ja": "移動力は、15より以上にしてはいけません。\\r\\nよって、この値を下げることは可能ですが、上げることはしてはいけません。\\r\\n15を超えるとゲームシステムが壊れます。",
     "zh": "运动力不应超过15。\\r\\n因此，可以降低此值，但不要提高它。\\r\\n如果超过15，游戏系统将被破坏。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

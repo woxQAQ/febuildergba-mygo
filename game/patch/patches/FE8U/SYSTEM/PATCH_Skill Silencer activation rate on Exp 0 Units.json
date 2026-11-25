@@ -12,6 +12,11 @@
     "ja": "Modifies the Silencer activation rate vs Exp 0 foes in decimal digits.\\r\\nNumber = % chance of critical becoming Silencer.\\r\\n",
     "zh": "为经验值为零的敌人设置瞬时速率。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

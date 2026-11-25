@@ -12,6 +12,11 @@
     "ja": "特定条件下でユニットの名前を変更します。",
     "zh": "在某些条件下更改单位名称。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -310,3 +310,47 @@ func TestScanCatalog(t *testing.T) {
 		t.Fatal("missing version directory scanned:", err)
 	}
 }
+
+func TestDetectionIndexNamesPrerequisiteCandidates(t *testing.T) {
+	data := romImage()
+	files := fstest.MapFS{
+		"FE8U/base/PATCH_editor.json": &fstest.MapFile{Data: []byte(`{
+		  "type": "BIN",
+		  "name": {"en": "editor"},
+		  "conditions": [{"kind":"if","address":"0x200","bytes":"0x01 0x02"}]
+		}`)},
+		"FE8U/base/PATCH_installer.json": &fstest.MapFile{Data: []byte(`{
+		  "type": "BIN",
+		  "name": {"en": "installer"},
+		  "conditions": [{"kind":"installedIf","address":"0x200","bytes":"0x01 0x02"}]
+		}`)},
+		"FE8U/other/PATCH_other.json": &fstest.MapFile{Data: []byte(`{
+		  "type": "BIN",
+		  "name": {"en": "other"},
+		  "conditions": [{"kind":"installedIf","address":"0x200","bytes":"0x09"}]
+		}`)},
+		"FE8U/other/PATCH_same_target.json": &fstest.MapFile{Data: []byte(`{
+		  "type": "BIN",
+		  "name": {"en": "same target"},
+		  "conditions": [{"kind":"installedIf","address":"0x08000200","bytes":"0x01 0x02"}]
+		}`)},
+	}
+	catalog, err := patch.Scan(files, "FE8U")
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := catalog.DetectionIndex(data)
+	if len(index) != 2 {
+		t.Fatal("detection targets grouped", index)
+	}
+	candidates := index[patch.DetectionKey{Address: 0x200, Bytes: "\x01\x02"}]
+	if len(candidates) != 2 {
+		t.Fatal("candidates for the prerequisite", candidates)
+	}
+	for _, i := range candidates {
+		name := catalog.Definitions[i].NameText("en")
+		if name != "installer" && name != "same target" {
+			t.Fatal("unexpected candidate", name)
+		}
+	}
+}

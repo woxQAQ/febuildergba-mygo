@@ -12,6 +12,11 @@
     "ja": "ユアンが特定のクラスにCCした時に忘れる処理をするかどうかを決定します。\\r\\nユアンがこのクラスから、もう一つのパッチで設定するクラスへ、CCした場合、特定の武器を忘れさせる処理が実行されます。\\r\\n",
     "zh": "决定Euan是否上某个阶层时是否忘记去做。\\r\\n如果Euan CC从这个班级到另一个班级设置一个班级，一个忘记某些武器的过程将被执行。\\r\\n"
   },
+  "conflictMessage": {
+    "en": "Lose Weapon Ranks on Promotion or FE8N Skill Extends",
+    "ja": "Lose Weapon Ranks on Promotion or FE8N Skill Extends",
+    "zh": "Lose Weapon Ranks on Promotion or FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

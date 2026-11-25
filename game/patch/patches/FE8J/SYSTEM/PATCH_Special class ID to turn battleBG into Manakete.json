@@ -12,6 +12,11 @@
     "ja": "このクラスは、マムクートとして特殊背景がロードされます。\\r\\nディフォルト:0x3c\\r\\n注意:ドラゴンゾンビクラスより、クラスIDが小さい必要がある",
     "zh": "这个类加载了一个特殊的背景作为 Mamkut。\\r\\n默认值：0x3c。\\r\\n注意：类ID必须小于龙僵尸类。"
   },
+  "conflictMessage": {
+    "en": "Battle Transforming",
+    "ja": "Battle Transforming",
+    "zh": "Battle Transforming"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

@@ -11,6 +11,11 @@
     "ja": "ユアンが特定のクラスにCCした時に忘れる処理をするかどうかを決定します。\\r\\nユアンが、もう一つのパッチで設定するクラスから、このパッチで設定したクラスへCCした場合、特定の武器を忘れさせる処理が実行されます。\\r\\n",
     "zh": "决定Euan是否上某个阶层时是否忘记去做。\\r\\n如果你从一个你用另一个补丁设置的类中使用此补丁设置的类别CC，将会执行忘记特定武器的过程。\\r\\n"
   },
+  "conflictMessage": {
+    "en": "Lose Weapon Ranks on Promotion",
+    "ja": "Lose Weapon Ranks on Promotion",
+    "zh": "Lose Weapon Ranks on Promotion"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

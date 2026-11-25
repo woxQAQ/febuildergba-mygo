@@ -90,19 +90,22 @@ type Condition struct {
 	Err     error
 }
 
-// Definition is one parsed patch definition. Name, Info and Hint map language
-// tags ("ja" for the author's original text, "en", "zh") to content.
+// Definition is one parsed patch definition. Name, Info, Hint, IfComment and
+// ConflictMessage map language tags ("ja" for the author's original text,
+// "en", "zh") to content.
 type Definition struct {
 	Path string
 	Dir  string
 
-	Name       map[string]string
-	Type       string
-	Author     string
-	Tags       string
-	Info       map[string]string
-	Hint       map[string]string
-	Conditions []Condition
+	Name            map[string]string
+	Type            string
+	Author          string
+	Tags            string
+	Info            map[string]string
+	Hint            map[string]string
+	IfComment       map[string]string
+	ConflictMessage map[string]string
+	Conditions      []Condition
 }
 
 // Text resolves a language map for a UI language base ("zh" or "en"),
@@ -135,13 +138,15 @@ func (d *Definition) NameText(lang string) string {
 }
 
 type definitionJSON struct {
-	Name       map[string]string `json:"name"`
-	Type       string            `json:"type"`
-	Author     string            `json:"author"`
-	Tags       string            `json:"tags"`
-	Info       map[string]string `json:"info"`
-	Hint       map[string]string `json:"hint"`
-	Conditions []struct {
+	Name            map[string]string `json:"name"`
+	Type            string            `json:"type"`
+	Author          string            `json:"author"`
+	Tags            string            `json:"tags"`
+	Info            map[string]string `json:"info"`
+	Hint            map[string]string `json:"hint"`
+	IfComment       map[string]string `json:"ifComment"`
+	ConflictMessage map[string]string `json:"conflictMessage"`
+	Conditions      []struct {
 		Kind    string `json:"kind"`
 		Address string `json:"address"`
 		Bytes   string `json:"bytes"`
@@ -161,14 +166,16 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 		)
 	}
 	def := &Definition{
-		Path:   path,
-		Dir:    dir,
-		Name:   raw.Name,
-		Type:   raw.Type,
-		Author: raw.Author,
-		Tags:   raw.Tags,
-		Info:   raw.Info,
-		Hint:   raw.Hint,
+		Path:            path,
+		Dir:             dir,
+		Name:            raw.Name,
+		Type:            raw.Type,
+		Author:          raw.Author,
+		Tags:            raw.Tags,
+		Info:            raw.Info,
+		Hint:            raw.Hint,
+		IfComment:       raw.IfComment,
+		ConflictMessage: raw.ConflictMessage,
 	}
 	for _, condition := range raw.Conditions {
 		kind, ok := conditionKinds[condition.Kind]

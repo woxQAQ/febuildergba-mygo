@@ -12,6 +12,11 @@
     "ja": "ステータス画面と、MiniMugをクラス、章、フラグことに切り替えます。",
     "zh": "切换到状态屏幕和MiniMug类，章节，标志。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems RandomMugs",
+    "ja": "SkillSystems RandomMugs",
+    "zh": "SkillSystems RandomMugs"
+  },
   "conditions": [
     {
       "kind": "installedIf",

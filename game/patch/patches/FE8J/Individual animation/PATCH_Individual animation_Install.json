@@ -11,6 +11,11 @@
     "ja": "このパッチは、FE7のように、ユニットごとに個別アニメ(カスタムアニメ)を割り当てます。\\r\\n",
     "zh": "该补丁与FE 7一样，为每个人物分配单独的动画（自定义动画）\\r\\n"
   },
+  "conflictMessage": {
+    "en": "Individual animation patch(custom animation)(Version to be hooked on r1)",
+    "ja": "Individual animation patch(custom animation)(Version to be hooked on r1)",
+    "zh": "Individual animation patch(custom animation)(Version to be hooked on r1)"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -17,6 +17,11 @@
     "ja": "units unique battle animations",
     "zh": "units unique battle animations"
   },
+  "ifComment": {
+    "en": "個別アニメパッチを導入してください.",
+    "ja": "個別アニメパッチを導入してください.",
+    "zh": "個別アニメパッチを導入してください."
+  },
   "conditions": [
     {
       "kind": "if",

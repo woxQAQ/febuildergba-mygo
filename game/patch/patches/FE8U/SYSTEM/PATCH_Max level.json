@@ -11,6 +11,11 @@
     "ja": "Sets the default max level for all playable units.",
     "zh": "注意:最大31。要超过那个，需要上限突破补丁。"
   },
+  "conflictMessage": {
+    "en": "GrowsMod",
+    "ja": "GrowsMod",
+    "zh": "GrowsMod"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

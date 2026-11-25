@@ -10,6 +10,11 @@
   "info": {
     "zh": "设置一个可以使用FEH移动技能的人物。\\r\\n您可以设置是否可以使用具有各种要求的技能，例如人物，类和项目。\\r\\n如果您在安装此补丁时有FE 8N，则在此设置之前也会判断是否拥有该技能。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "if",

@@ -11,6 +11,11 @@
     "ja": "マルチバイトフォントを出力できるように修正します.",
     "zh": "修复能够输出多字节字体。"
   },
+  "conflictMessage": {
+    "en": "DrawUTF8",
+    "ja": "DrawUTF8",
+    "zh": "DrawUTF8"
+  },
   "conditions": [
     {
       "kind": "installedIf",

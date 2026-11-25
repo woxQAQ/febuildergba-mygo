@@ -17,6 +17,11 @@
     "ja": "輸送体",
     "zh": "輸送体"
   },
+  "conflictMessage": {
+    "en": "Set whether transporter can be used for each map",
+    "ja": "Set whether transporter can be used for each map",
+    "zh": "Set whether transporter can be used for each map"
+  },
   "conditions": [
     {
       "kind": "installedIf",

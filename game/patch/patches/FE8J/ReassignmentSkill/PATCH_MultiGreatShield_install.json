@@ -12,6 +12,11 @@
     "ja": "複数クラスでの「大盾」スキルを実装します",
     "zh": "Patches the ROM to allow the General's \"GreatShield\" skill to be assigned to multiple classes.\\r\\n"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "installedIf",

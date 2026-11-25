@@ -17,6 +17,11 @@
     "ja": "輸送体",
     "zh": "輸送体"
   },
+  "conflictMessage": {
+    "en": "Class Expansion or StrMagSplit",
+    "ja": "Class Expansion or StrMagSplit",
+    "zh": "Class Expansion or StrMagSplit"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -12,6 +12,11 @@
     "ja": "武器の攻撃範囲の攻撃レンジ4以上を正しく描画できるようにします。",
     "zh": "可以正确地绘制武器攻击范围4或更多。\\r\\n由于此补丁与FE 8 N技能冲突，因此在使用FE 8技能时，请使用“范围显示固定与FE 8 N技能\"。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems or freerange",
+    "ja": "SkillSystems or freerange",
+    "zh": "SkillSystems or freerange"
+  },
   "conditions": [
     {
       "kind": "installedIf",

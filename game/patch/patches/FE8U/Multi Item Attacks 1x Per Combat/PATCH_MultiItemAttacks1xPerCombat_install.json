@@ -12,6 +12,11 @@
     "ja": "追撃を出さない武器を複数設定できるようにします。",
     "zh": "允许您配置多个攻击1x每战斗武器。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

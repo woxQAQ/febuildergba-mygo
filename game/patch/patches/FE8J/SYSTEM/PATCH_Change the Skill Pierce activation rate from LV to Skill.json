@@ -7,6 +7,11 @@
   "type": "SWITCH",
   "author": "aera",
   "tags": "#ENGINE",
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

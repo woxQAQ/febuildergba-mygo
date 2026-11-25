@@ -12,6 +12,11 @@
     "ja": "一般兵に対する瞬殺が発動する確率を設定します。\\r\\n設定する値は、クリティカルヒットが瞬殺になる確率です。\\r\\nディフォルトは50%です。つまり必殺の半分が瞬殺になります。",
     "zh": "设定对一般士兵发动瞬间杀戮的概率。\\r\\n要设置的值是一次致命一击是瞬发击杀的概率。\\r\\n\\r\\nDefault is 50%. This means that half of the critical are Silencer."
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

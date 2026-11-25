@@ -12,6 +12,11 @@
     "ja": "これらのクラスは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x66 魔王が設定されています。",
     "zh": "Sleep，Bataque和Siles的这些类的命中率为0％。\\r\\n默认情况下，设置为0x66。"
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends / prohibits_bad_status",
+    "ja": "FE8N Skill Extends / prohibits_bad_status",
+    "zh": "FE8N Skill Extends / prohibits_bad_status"
+  },
   "conditions": [
     {
       "kind": "conflictIf",

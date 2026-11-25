@@ -12,6 +12,11 @@
     "ja": "武器の攻撃範囲の攻撃レンジ4以上を正しく描画できるようにします。",
     "zh": "可以正确地绘制武器攻击范围4或更多。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems or freerange",
+    "ja": "SkillSystems or freerange",
+    "zh": "SkillSystems or freerange"
+  },
   "conditions": [
     {
       "kind": "installedIf",

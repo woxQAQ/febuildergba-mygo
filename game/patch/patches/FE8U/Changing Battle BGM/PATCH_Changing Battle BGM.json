@@ -12,6 +12,11 @@
     "ja": "戦闘時に再生される音楽を章単位で変更できるようにします。",
     "zh": "允许您以章节为人物更改战斗中播放的音乐。"
   },
+  "conflictMessage": {
+    "en": "Unique Battle Music Per Unit",
+    "ja": "Unique Battle Music Per Unit",
+    "zh": "Unique Battle Music Per Unit"
+  },
   "conditions": [
     {
       "kind": "installedIf",

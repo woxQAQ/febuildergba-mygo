@@ -12,6 +12,11 @@
     "ja": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\n",
     "zh": "Patches the ROM to hide all weapon types on the Status Menu that a unit has no rank in.\\r\\nFor example, if a unit can equip Swords and Lances, only Swords and Lances will appear.\\r\\n"
   },
+  "conflictMessage": {
+    "en": "SkillSystems",
+    "ja": "SkillSystems",
+    "zh": "SkillSystems"
+  },
   "conditions": [
     {
       "kind": "installedIf",

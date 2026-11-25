@@ -12,6 +12,11 @@
     "ja": "ステータス画面3にすべての武器のランクを表示します。 SkillSystemsを利用していても動作します。\\r\\nただし、支援の表示がなくなるので注意してください。\\r\\n",
     "zh": "状态屏幕3显示所有武器的等级。即使你使用技能系统，它也可以工作。"
   },
+  "conflictMessage": {
+    "en": "Limit Weapon Rank Display",
+    "ja": "Limit Weapon Rank Display",
+    "zh": "Limit Weapon Rank Display"
+  },
   "conditions": [
     {
       "kind": "installedIf",

@@ -17,6 +17,11 @@
     "ja": "輸送体",
     "zh": "輸送体"
   },
+  "conflictMessage": {
+    "en": "break save",
+    "ja": "break save",
+    "zh": "break save"
+  },
   "conditions": [
     {
       "kind": "installedIf",

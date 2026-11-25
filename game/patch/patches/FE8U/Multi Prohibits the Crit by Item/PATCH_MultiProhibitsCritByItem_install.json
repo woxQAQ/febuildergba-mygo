@@ -12,6 +12,11 @@
     "ja": "追撃を出さない武器を複数設定できるようにします。",
     "zh": "允许设置多个不发射Crit的武器。"
   },
+  "conflictMessage": {
+    "en": "SkillSystems ,In SkillSystems you can suppress critical by set the CRIT of item to 255.",
+    "ja": "SkillSystems ,In SkillSystems you can suppress critical by set the CRIT of item to 255.",
+    "zh": "SkillSystems ,In SkillSystems you can suppress critical by set the CRIT of item to 255."
+  },
   "conditions": [
     {
       "kind": "installedIf",

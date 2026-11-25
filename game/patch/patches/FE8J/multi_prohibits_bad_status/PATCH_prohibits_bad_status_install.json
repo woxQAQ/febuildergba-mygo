@@ -10,6 +10,11 @@
     "ja": "毒や状態異常剣パッチのスリープなどのバッドステータスを抑制できます。ただし、石化は抑制できません。",
     "zh": "You can ignore the sleep of poison at bad status sword patch. However, it is not suppress by stone."
   },
+  "conflictMessage": {
+    "en": "FE8N Skill Extends",
+    "ja": "FE8N Skill Extends",
+    "zh": "FE8N Skill Extends"
+  },
   "conditions": [
     {
       "kind": "installedIf",
