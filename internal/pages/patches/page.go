@@ -228,7 +228,6 @@ func (p *Page) navigation(c *ui.Context) {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
 					SingleLine().
-					Width(0).
 					Grow(1).
 					MinWidth(0)
 				ui.Text(c, statusLabel[evaluation.Status]()).
