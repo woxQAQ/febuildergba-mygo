@@ -9,6 +9,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
@@ -20,6 +21,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/arenas"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/eventeditor"
+	"github.com/woxQAQ/febuildergba-mygo/internal/pages/patches"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/portraits"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/quotes"
 	recordspage "github.com/woxQAQ/febuildergba-mygo/internal/pages/records"
@@ -42,6 +44,7 @@ const (
 	supportsTab
 	arenasTab
 	worldmapTab
+	patchesTab
 )
 
 // Actions connects page intent to the owning desktop window.
@@ -65,6 +68,9 @@ type Actions struct {
 	ExportMapGraphics         func(*maps.Graphics, int)
 	ImportTextFile            func(*text.File, func(*text.Import, string, error))
 	ExportTextFile            func(*text.File, []uint16)
+	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, error))
+	ChoosePatchDirectory      func()
+	PatchDirectory            func() string
 	MenuStateChanged          func()
 }
 
@@ -82,6 +88,7 @@ type Workspace struct {
 	supports  *supports.Page
 	arenas    *arenas.Page
 	worldmap  *worldmaps.Page
+	patches   *patches.Page
 	zoomLevel int
 	menuState struct {
 		text, draft, undo, redo bool
@@ -205,6 +212,20 @@ func New() *Workspace {
 		},
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
+	w.patches = patches.New(
+		w.Editor,
+		func() string { return w.Actions.PatchDirectory() },
+		func(done func(patch.Catalog, []patch.Evaluation, error)) {
+			if w.Actions.LoadPatches != nil {
+				w.Actions.LoadPatches(done)
+			}
+		},
+		func() {
+			if w.Actions.ChoosePatchDirectory != nil {
+				w.Actions.ChoosePatchDirectory()
+			}
+		},
+	)
 	w.quotes = quotes.New(
 		w.Editor,
 		w.records.Open,
@@ -281,6 +302,7 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.supports.Reset()
 	w.arenas.Reset()
 	w.worldmap.Reset()
+	w.patches.Reset()
 	w.tab = 0
 }
 
@@ -428,6 +450,7 @@ func (w *Workspace) View(c *ui.Context) {
 		if state.Session.WorldMap.Available() {
 			labels = append(labels, locales.Worldmap())
 		}
+		labels = append(labels, locales.PatchCatalog())
 		ui.ScrollHorizontal(c.Key("workspace-tabs")).Shrink(0).Children(func() {
 			ui.Tabs(c, &w.tab, labels...).Shrink(0)
 		})
@@ -442,6 +465,10 @@ func (w *Workspace) View(c *ui.Context) {
 		}
 		if w.tab != len(records.Kinds)+worldmapTab {
 			w.worldmap.Deactivate()
+		}
+		patchTab := len(records.Kinds) + patchesTab
+		if !state.Session.WorldMap.Available() {
+			patchTab--
 		}
 		switch w.tab {
 		case len(records.Kinds) + textTab:
@@ -460,6 +487,8 @@ func (w *Workspace) View(c *ui.Context) {
 			w.arenas.View(c)
 		case len(records.Kinds) + worldmapTab:
 			w.worldmap.View(c)
+		case patchTab:
+			w.patches.View(c)
 		default:
 			w.records.View(c, w.tab)
 		}

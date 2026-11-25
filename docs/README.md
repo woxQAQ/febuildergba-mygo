@@ -34,6 +34,7 @@
 | 战斗与死亡对话        | [原生表、匹配、标志、消费者与重定位](reference/battle-and-defeat-dialogue.md) | [对话操作](user-guide.md#战斗与死亡对话)                                                          |
 | 职业移动与地形        | [移动消耗、地形加成、共享与写入](reference/terrain.md)                        | [地形操作](user-guide.md#职业移动与地形)                                                          |
 | 斗技场                | [对手职业、基础／升级武器与联机名单](reference/arena.md)                      | [斗技场操作](user-guide.md#斗技场)                                                                |
+| 补丁目录与状态        | [目录、定义格式、条件与状态判定](reference/patches.md)                        | [补丁操作](user-guide.md#补丁)                                                                    |
 | 支援                  | [人物关系、数值同步、对话、属性加成与消费者](reference/supports.md)           | [支援操作](user-guide.md#支援)                                                                    |
 
 ## 暂缓设计与历史

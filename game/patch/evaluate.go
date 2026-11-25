@@ -1,0 +1,398 @@
+package patch
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
+)
+
+// Status is the evaluated install state of one definition against the ROM.
+type Status int
+
+const (
+	// StatusUnknown reports that no detection condition exists or its address
+	// expression is unsupported, so installation cannot be detected.
+	StatusUnknown Status = iota
+	// StatusReady reports all conditions pass and the patch is not installed.
+	StatusReady
+	// StatusInstalled reports a PATCHED_IF match.
+	StatusInstalled
+	// StatusConflict reports a CONFLICT_IF match.
+	StatusConflict
+	// StatusMissing reports an unsatisfied IF/IFNOT/PATCHED_IFNOT condition.
+	StatusMissing
+)
+
+// Evaluation is the install state plus the deciding condition for diagnosis.
+type Evaluation struct {
+	Status Status
+	Detail string
+	Err    error
+}
+
+// ConditionResult is one condition's individual outcome for display.
+type ConditionResult struct {
+	Condition Condition
+	Resolved  int
+	Matched   bool
+	Err       error
+}
+
+// EvaluateConditions resolves and matches every condition independently.
+func EvaluateConditions(data []byte, d *Definition) []ConditionResult {
+	results := make([]ConditionResult, len(d.Conditions))
+	for i, condition := range d.Conditions {
+		result := ConditionResult{Condition: condition, Err: condition.Err}
+		if result.Err != nil {
+			results[i] = result
+			continue
+		}
+		address, err := resolve(data, d.Dir, condition.Address)
+		result.Resolved = address
+		result.Err = err
+		if err == nil {
+			result.Matched = address >= minConditionAddress &&
+				gba.Within(data, address, len(condition.Bytes)) &&
+				bytes.Equal(
+					data[address:address+len(condition.Bytes)],
+					condition.Bytes,
+				)
+		}
+		results[i] = result
+	}
+	return results
+}
+
+// Evaluate checks the definition's conditions in file order. Unlike the
+// legacy order-dependent short-circuit, installed state wins first, then
+// conflicts, then prerequisites; detection-absent definitions stay unknown.
+func Evaluate(data []byte, d *Definition) Evaluation {
+	if len(d.Conditions) == 0 {
+		return Evaluation{Status: StatusUnknown}
+	}
+	detect := false
+	for _, condition := range d.Conditions {
+		if condition.Err != nil {
+			return Evaluation{
+				Status: StatusUnknown,
+				Detail: condition.Key,
+				Err:    condition.Err,
+			}
+		}
+		address, err := resolve(data, d.Dir, condition.Address)
+		if err != nil {
+			// An unusable prerequisite address reports missing. Detection and
+			// conflict expressions are skipped; an absent search anchor is a
+			// plain non-match while an unsupported expression leaves detection
+			// unknown.
+			switch condition.Kind {
+			case ConditionIf, ConditionPatchedIfNot:
+				return Evaluation{
+					Status: StatusMissing,
+					Detail: condition.Key,
+					Err:    err,
+				}
+			case ConditionPatched:
+				if errors.Is(err, ErrNotFound) {
+					detect = true
+				}
+			}
+			continue
+		}
+		if condition.Kind == ConditionPatched {
+			detect = true
+		}
+		match := address >= minConditionAddress &&
+			gba.Within(data, address, len(condition.Bytes)) &&
+			bytes.Equal(
+				data[address:address+len(condition.Bytes)],
+				condition.Bytes,
+			)
+		switch condition.Kind {
+		case ConditionIf, ConditionPatchedIfNot:
+			if !match {
+				return Evaluation{Status: StatusMissing, Detail: condition.Key}
+			}
+		case ConditionIfNot:
+			if match {
+				return Evaluation{Status: StatusMissing, Detail: condition.Key}
+			}
+		case ConditionConflict:
+			if match {
+				return Evaluation{Status: StatusConflict, Detail: condition.Key}
+			}
+		case ConditionPatched:
+			if match {
+				return Evaluation{
+					Status: StatusInstalled,
+					Detail: condition.Key,
+				}
+			}
+		}
+	}
+	if !detect {
+		return Evaluation{Status: StatusUnknown}
+	}
+	return Evaluation{Status: StatusReady}
+}
+
+// The legacy condition set reads ROM bytes below 0x200 only through search
+// macros; plain addresses below the header are rejected.
+const minConditionAddress = 0x200
+
+// resolve evaluates a legacy address expression against the ROM: plain hex or
+// decimal offsets (GBA addresses convert to file offsets), `$0x` pointer
+// dereferences, `$GREP`/`$FGREP`/`$XGREP` byte searches and `$P32` reads.
+// FREEAREA and other write-time macros are unsupported here.
+func resolve(
+	data []byte,
+	dir string,
+	expr string,
+) (result int, err error) {
+	defer func() {
+		err = fault.Wrap(
+			err,
+			"game.resolve_patch_address",
+			fault.Context{Field: expr},
+		)
+	}()
+	expr = strings.TrimSpace(expr)
+	if expr == "" {
+		return 0, ErrAddress
+	}
+	if expr[0] != '$' {
+		return plainAddress(expr)
+	}
+	body := expr[1:]
+	if body != "" && (body[0] == '0' || body[0] == '1' ||
+		body[0] >= '2' && body[0] <= '9') {
+		// `$0x123` reads the pointer stored at that offset.
+		site, err := plainAddress(body)
+		if err != nil {
+			return 0, err
+		}
+		if !gba.Within(data, site, 4) {
+			return 0, ErrNotFound
+		}
+		target, ok := gba.Pointer(data, site)
+		if !ok {
+			return 0, ErrNotFound
+		}
+		return target, nil
+	}
+	if address, ok, err := grepAddress(data, dir, body); ok || err != nil {
+		return address, err
+	}
+	if rest, found := strings.CutPrefix(body, "P32+4 "); found {
+		return readPointer(data, rest, 4)
+	}
+	if rest, found := strings.CutPrefix(body, "P32 "); found {
+		return readPointer(data, rest, 0)
+	}
+	return 0, ErrAddress
+}
+
+// plainAddress parses legacy atoi0x values and converts GBA ROM addresses to
+// file offsets.
+func plainAddress(expr string) (int, error) {
+	base := 10
+	text := expr
+	if rest, found := strings.CutPrefix(expr, "0x"); found {
+		base, text = 16, rest
+	} else if rest, found := strings.CutPrefix(expr, "0X"); found {
+		base, text = 16, rest
+	}
+	value, err := strconv.ParseUint(text, base, 32)
+	if err != nil {
+		return 0, fault.New(
+			ErrAddress,
+			"game.parse_patch_address",
+			fault.Context{Field: expr},
+			err,
+		)
+	}
+	return toOffset(int(value)), nil
+}
+
+// toOffset converts a GBA ROM address to a file offset, following the legacy
+// U.toOffset rule; values 0 and 1 stay unchanged.
+func toOffset(value int) int {
+	if value <= 1 {
+		return value
+	}
+	if value >= 0x08000000 && value < 0x0A000000 {
+		return value - 0x08000000
+	}
+	return value
+}
+
+// grepPattern matches `$GREP4`, `$FGREP4 file`, `$XGREP4` and the aligned skip
+// suffix; END/ENDA variants are write-time and unsupported in detection.
+var grepPattern = regexp.MustCompile(
+	`^(F|X)?GREP([0-9]+)(ENDA|END)?\+?([0-9]*) (.*)$`,
+)
+
+func grepAddress(
+	data []byte,
+	dir string,
+	body string,
+) (int, bool, error) {
+	match := grepPattern.FindStringSubmatch(body)
+	if match == nil {
+		return 0, false, nil
+	}
+	if match[3] != "" {
+		return 0, true, ErrAddress
+	}
+	align, err := strconv.Atoi(match[2])
+	if err != nil || align <= 0 {
+		return 0, true, ErrAddress
+	}
+	skip := 0
+	if match[4] != "" {
+		if skip, err = strconv.Atoi(match[4]); err != nil {
+			return 0, true, ErrAddress
+		}
+	}
+	var need []byte
+	var mask []bool
+	switch match[1] {
+	case "F":
+		need, err = readGrepFile(dir, match[5])
+		if err != nil {
+			return 0, true, err
+		}
+	case "X":
+		need, mask, err = parseMaskedBytes(match[5])
+		if err != nil {
+			return 0, true, err
+		}
+	default:
+		need, err = parseBytes(match[5])
+		if err != nil {
+			return 0, true, err
+		}
+	}
+	address := grep(data, need, mask, align)
+	if address < 0 {
+		return 0, true, ErrNotFound
+	}
+	return address + skip, true, nil
+}
+
+// readGrepFile reads the FGREP payload inside the definition directory; paths
+// escaping it are rejected.
+func readGrepFile(dir, name string) ([]byte, error) {
+	name = strings.TrimSpace(name)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	data, err := root.ReadFile(filepath.Clean(name))
+	if err != nil {
+		return nil, fault.Wrap(
+			ErrNotFound,
+			"game.read_patch_grep",
+			fault.Context{Path: name},
+		)
+	}
+	if len(data) == 0 {
+		return nil, ErrNotFound
+	}
+	return data, nil
+}
+
+// parseMaskedBytes reads XGREP tokens; tokens prefixed with X are wildcards.
+func parseMaskedBytes(value string) ([]byte, []bool, error) {
+	fields := strings.Fields(value)
+	if len(fields) == 0 {
+		return nil, nil, ErrAddress
+	}
+	need := make([]byte, len(fields))
+	mask := make([]bool, len(fields))
+	for i, field := range fields {
+		if strings.HasPrefix(field, "X") {
+			need[i], mask[i] = 0xFF, true
+			continue
+		}
+		v, err := parseByte(field)
+		if err != nil {
+			return nil, nil, err
+		}
+		need[i] = v
+	}
+	return need, mask, nil
+}
+
+// grep scans for the pattern from 0x100 at aligned steps, skipping masked
+// positions, and returns the first match or -1.
+func grep(data, need []byte, mask []bool, align int) int {
+	if len(need) == 0 || len(data) < len(need) {
+		return -1
+	}
+	end := len(data) - len(need)
+	for at := 0x100; at <= end; at += align {
+		match := true
+		for i := range need {
+			if mask != nil && mask[i] {
+				continue
+			}
+			if data[at+i] != need[i] {
+				match = false
+				break
+			}
+		}
+		if match {
+			return at
+		}
+	}
+	return -1
+}
+
+// readPointer returns the ROM pointer stored at an address, following the
+// legacy P32/P32+4 rules.
+func readPointer(data []byte, expr string, plus int) (int, error) {
+	site, err := plainAddress(strings.TrimSpace(expr))
+	if err != nil {
+		return 0, err
+	}
+	if !gba.Within(data, site+plus, 4) {
+		return 0, ErrNotFound
+	}
+	target, ok := gba.Pointer(data, site+plus)
+	if !ok {
+		return 0, ErrNotFound
+	}
+	return target, nil
+}
+
+// parseByte reads one legacy byte token: 0x/$ hex or decimal.
+func parseByte(field string) (byte, error) {
+	base := 10
+	text := field
+	if rest, found := strings.CutPrefix(field, "0x"); found {
+		base, text = 16, rest
+	} else if rest, found := strings.CutPrefix(field, "0X"); found {
+		base, text = 16, rest
+	} else if rest, found := strings.CutPrefix(field, "$"); found {
+		base, text = 16, rest
+	}
+	value, err := strconv.ParseUint(text, base, 8)
+	if err != nil {
+		return 0, fault.New(
+			ErrDefinition,
+			"game.parse_patch_byte",
+			fault.Context{Field: field},
+			err,
+		)
+	}
+	return byte(value), nil
+}

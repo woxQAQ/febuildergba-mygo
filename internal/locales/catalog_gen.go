@@ -11162,6 +11162,246 @@ func (msgs Messages) PreviewGrowAgain() string {
 	return Catalog.Format(msgs.locale, "preview_grow_again", nil)
 }
 
+// PatchCatalog says "Patches"
+// in the language the app shows.
+func PatchCatalog() string { return In(i18n.Locale()).PatchCatalog() }
+
+// PatchCatalog says "Patches"
+// in the language of msgs.
+func (msgs Messages) PatchCatalog() string {
+	return Catalog.Format(msgs.locale, "patch_catalog", nil)
+}
+
+// PatchesChooseDirectory says "Choose patch directory…"
+// in the language the app shows.
+func PatchesChooseDirectory() string { return In(i18n.Locale()).PatchesChooseDirectory() }
+
+// PatchesChooseDirectory says "Choose patch directory…"
+// in the language of msgs.
+func (msgs Messages) PatchesChooseDirectory() string {
+	return Catalog.Format(msgs.locale, "patches_choose_directory", nil)
+}
+
+// PatchesRescan says "Rescan"
+// in the language the app shows.
+func PatchesRescan() string { return In(i18n.Locale()).PatchesRescan() }
+
+// PatchesRescan says "Rescan"
+// in the language of msgs.
+func (msgs Messages) PatchesRescan() string {
+	return Catalog.Format(msgs.locale, "patches_rescan", nil)
+}
+
+// PatchesSearch says "Search name, description or author"
+// in the language the app shows.
+func PatchesSearch() string { return In(i18n.Locale()).PatchesSearch() }
+
+// PatchesSearch says "Search name, description or author"
+// in the language of msgs.
+func (msgs Messages) PatchesSearch() string {
+	return Catalog.Format(msgs.locale, "patches_search", nil)
+}
+
+// PatchesLoading says "Scanning…"
+// in the language the app shows.
+func PatchesLoading() string { return In(i18n.Locale()).PatchesLoading() }
+
+// PatchesLoading says "Scanning…"
+// in the language of msgs.
+func (msgs Messages) PatchesLoading() string {
+	return Catalog.Format(msgs.locale, "patches_loading", nil)
+}
+
+// PatchesNoDirectory says "Choose the FEBuilderGBA config/patch2 directory (or one game-version directory) to browse patches."
+// in the language the app shows.
+func PatchesNoDirectory() string { return In(i18n.Locale()).PatchesNoDirectory() }
+
+// PatchesNoDirectory says "Choose the FEBuilderGBA config/patch2 directory (or one game-version directory) to browse patches."
+// in the language of msgs.
+func (msgs Messages) PatchesNoDirectory() string {
+	return Catalog.Format(msgs.locale, "patches_no_directory", nil)
+}
+
+// PatchesEmpty says "No patches for {version} in this directory."
+// in the language the app shows.
+func PatchesEmpty(version string) string { return In(i18n.Locale()).PatchesEmpty(version) }
+
+// PatchesEmpty says "No patches for {version} in this directory."
+// in the language of msgs.
+func (msgs Messages) PatchesEmpty(version string) string {
+	return Catalog.Format(msgs.locale, "patches_empty", map[string]any{"version": version})
+}
+
+// PatchesNoSelection says "Select a patch to read its details."
+// in the language the app shows.
+func PatchesNoSelection() string { return In(i18n.Locale()).PatchesNoSelection() }
+
+// PatchesNoSelection says "Select a patch to read its details."
+// in the language of msgs.
+func (msgs Messages) PatchesNoSelection() string {
+	return Catalog.Format(msgs.locale, "patches_no_selection", nil)
+}
+
+// PatchesType says "Type"
+// in the language the app shows.
+func PatchesType() string { return In(i18n.Locale()).PatchesType() }
+
+// PatchesType says "Type"
+// in the language of msgs.
+func (msgs Messages) PatchesType() string {
+	return Catalog.Format(msgs.locale, "patches_type", nil)
+}
+
+// PatchesAuthor says "Author"
+// in the language the app shows.
+func PatchesAuthor() string { return In(i18n.Locale()).PatchesAuthor() }
+
+// PatchesAuthor says "Author"
+// in the language of msgs.
+func (msgs Messages) PatchesAuthor() string {
+	return Catalog.Format(msgs.locale, "patches_author", nil)
+}
+
+// PatchesTags says "Tags"
+// in the language the app shows.
+func PatchesTags() string { return In(i18n.Locale()).PatchesTags() }
+
+// PatchesTags says "Tags"
+// in the language of msgs.
+func (msgs Messages) PatchesTags() string {
+	return Catalog.Format(msgs.locale, "patches_tags", nil)
+}
+
+// PatchesConditions says "Conditions"
+// in the language the app shows.
+func PatchesConditions() string { return In(i18n.Locale()).PatchesConditions() }
+
+// PatchesConditions says "Conditions"
+// in the language of msgs.
+func (msgs Messages) PatchesConditions() string {
+	return Catalog.Format(msgs.locale, "patches_conditions", nil)
+}
+
+// PatchesConditionIf says "Prerequisite"
+// in the language the app shows.
+func PatchesConditionIf() string { return In(i18n.Locale()).PatchesConditionIf() }
+
+// PatchesConditionIf says "Prerequisite"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionIf() string {
+	return Catalog.Format(msgs.locale, "patches_condition_if", nil)
+}
+
+// PatchesConditionIfnot says "Prerequisite (absent)"
+// in the language the app shows.
+func PatchesConditionIfnot() string { return In(i18n.Locale()).PatchesConditionIfnot() }
+
+// PatchesConditionIfnot says "Prerequisite (absent)"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionIfnot() string {
+	return Catalog.Format(msgs.locale, "patches_condition_ifnot", nil)
+}
+
+// PatchesConditionPatched says "Detection"
+// in the language the app shows.
+func PatchesConditionPatched() string { return In(i18n.Locale()).PatchesConditionPatched() }
+
+// PatchesConditionPatched says "Detection"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionPatched() string {
+	return Catalog.Format(msgs.locale, "patches_condition_patched", nil)
+}
+
+// PatchesConditionPatchedIfnot says "Detection (inverted)"
+// in the language the app shows.
+func PatchesConditionPatchedIfnot() string { return In(i18n.Locale()).PatchesConditionPatchedIfnot() }
+
+// PatchesConditionPatchedIfnot says "Detection (inverted)"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionPatchedIfnot() string {
+	return Catalog.Format(msgs.locale, "patches_condition_patched_ifnot", nil)
+}
+
+// PatchesConditionConflict says "Conflict"
+// in the language the app shows.
+func PatchesConditionConflict() string { return In(i18n.Locale()).PatchesConditionConflict() }
+
+// PatchesConditionConflict says "Conflict"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionConflict() string {
+	return Catalog.Format(msgs.locale, "patches_condition_conflict", nil)
+}
+
+// PatchesConditionMatch says "match"
+// in the language the app shows.
+func PatchesConditionMatch() string { return In(i18n.Locale()).PatchesConditionMatch() }
+
+// PatchesConditionMatch says "match"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionMatch() string {
+	return Catalog.Format(msgs.locale, "patches_condition_match", nil)
+}
+
+// PatchesConditionMiss says "no match"
+// in the language the app shows.
+func PatchesConditionMiss() string { return In(i18n.Locale()).PatchesConditionMiss() }
+
+// PatchesConditionMiss says "no match"
+// in the language of msgs.
+func (msgs Messages) PatchesConditionMiss() string {
+	return Catalog.Format(msgs.locale, "patches_condition_miss", nil)
+}
+
+// PatchesStatusInstalled says "Installed"
+// in the language the app shows.
+func PatchesStatusInstalled() string { return In(i18n.Locale()).PatchesStatusInstalled() }
+
+// PatchesStatusInstalled says "Installed"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusInstalled() string {
+	return Catalog.Format(msgs.locale, "patches_status_installed", nil)
+}
+
+// PatchesStatusReady says "Not installed"
+// in the language the app shows.
+func PatchesStatusReady() string { return In(i18n.Locale()).PatchesStatusReady() }
+
+// PatchesStatusReady says "Not installed"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusReady() string {
+	return Catalog.Format(msgs.locale, "patches_status_ready", nil)
+}
+
+// PatchesStatusConflict says "Conflict"
+// in the language the app shows.
+func PatchesStatusConflict() string { return In(i18n.Locale()).PatchesStatusConflict() }
+
+// PatchesStatusConflict says "Conflict"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusConflict() string {
+	return Catalog.Format(msgs.locale, "patches_status_conflict", nil)
+}
+
+// PatchesStatusMissing says "Missing prerequisite"
+// in the language the app shows.
+func PatchesStatusMissing() string { return In(i18n.Locale()).PatchesStatusMissing() }
+
+// PatchesStatusMissing says "Missing prerequisite"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusMissing() string {
+	return Catalog.Format(msgs.locale, "patches_status_missing", nil)
+}
+
+// PatchesStatusUnknown says "Unknown"
+// in the language the app shows.
+func PatchesStatusUnknown() string { return In(i18n.Locale()).PatchesStatusUnknown() }
+
+// PatchesStatusUnknown says "Unknown"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusUnknown() string {
+	return Catalog.Format(msgs.locale, "patches_status_unknown", nil)
+}
+
 // SpaceInvalidRange says "The declared free space is invalid or overlaps protected data. No changes were applied."
 // in the language the app shows.
 func SpaceInvalidRange() string { return In(i18n.Locale()).SpaceInvalidRange() }
@@ -14304,6 +14544,46 @@ func GameUnsupportedTableGrow() string { return In(i18n.Locale()).GameUnsupporte
 // in the language of msgs.
 func (msgs Messages) GameUnsupportedTableGrow() string {
 	return Catalog.Format(msgs.locale, "game_unsupported_table_grow", nil)
+}
+
+// GameInvalidPatchCatalog says "The patch directory is unavailable. Choose the config/patch2 directory of an FEBuilderGBA installation."
+// in the language the app shows.
+func GameInvalidPatchCatalog() string { return In(i18n.Locale()).GameInvalidPatchCatalog() }
+
+// GameInvalidPatchCatalog says "The patch directory is unavailable. Choose the config/patch2 directory of an FEBuilderGBA installation."
+// in the language of msgs.
+func (msgs Messages) GameInvalidPatchCatalog() string {
+	return Catalog.Format(msgs.locale, "game_invalid_patch_catalog", nil)
+}
+
+// GameInvalidPatchDefinition says "This patch definition cannot be read."
+// in the language the app shows.
+func GameInvalidPatchDefinition() string { return In(i18n.Locale()).GameInvalidPatchDefinition() }
+
+// GameInvalidPatchDefinition says "This patch definition cannot be read."
+// in the language of msgs.
+func (msgs Messages) GameInvalidPatchDefinition() string {
+	return Catalog.Format(msgs.locale, "game_invalid_patch_definition", nil)
+}
+
+// GameUnsupportedPatchAddress says "This address expression is not supported for status detection."
+// in the language the app shows.
+func GameUnsupportedPatchAddress() string { return In(i18n.Locale()).GameUnsupportedPatchAddress() }
+
+// GameUnsupportedPatchAddress says "This address expression is not supported for status detection."
+// in the language of msgs.
+func (msgs Messages) GameUnsupportedPatchAddress() string {
+	return Catalog.Format(msgs.locale, "game_unsupported_patch_address", nil)
+}
+
+// GamePatchAddressNotFound says "The anchor bytes for this condition were not found."
+// in the language the app shows.
+func GamePatchAddressNotFound() string { return In(i18n.Locale()).GamePatchAddressNotFound() }
+
+// GamePatchAddressNotFound says "The anchor bytes for this condition were not found."
+// in the language of msgs.
+func (msgs Messages) GamePatchAddressNotFound() string {
+	return Catalog.Format(msgs.locale, "game_patch_address_not_found", nil)
 }
 
 // GameInvalidField says "The record or field could not be found."
