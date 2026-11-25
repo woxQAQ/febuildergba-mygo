@@ -1147,6 +1147,7 @@
   "patches_condition_match": "match",
   "patches_condition_miss": "no match",
   "patches_prerequisites": "Prerequisite candidates",
+  "patches_related": "Related definitions",
   "patches_status_installed": "Installed",
   "patches_status_ready": "Not installed",
   "patches_status_conflict": "Conflict",

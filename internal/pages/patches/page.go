@@ -293,6 +293,7 @@ func (p *Page) detail(c *ui.Context) {
 			evaluation.Status == patch.StatusConflict {
 			p.prerequisites(c, index, definition)
 		}
+		p.related(c, index, definition)
 		ui.Text(c, definition.Path).
 			Font("monospace").
 			FontSize(components.FontCaption).
@@ -383,14 +384,48 @@ func (p *Page) prerequisites(
 		for _, candidate := range candidates {
 			other := p.catalog.Definitions[candidate]
 			evaluation := p.evaluation(candidate)
-			components.ReferenceLink(
-				c,
-				other.NameText(
-					i18n.Base(i18n.Locale()),
-				)+" — "+statusLabel[evaluation.Status](),
-				p.state.Busy,
-				func() { p.openDefinition(candidate) },
-			)
+			ui.Row(c.Key(candidate)).Children(func() {
+				components.ReferenceLink(
+					c,
+					other.NameText(
+						i18n.Base(i18n.Locale()),
+					)+" — "+statusLabel[evaluation.Status](),
+					p.state.Busy,
+					func() { p.openDefinition(candidate) },
+				)
+			})
+		}
+	})
+}
+
+// related lists other definitions in the same patch directory; the legacy
+// tree keeps a patch's installer, editor and variants together, so they are
+// the first place to look for a prerequisite the detection index cannot name.
+func (p *Page) related(c *ui.Context, self int, definition *patch.Definition) {
+	var siblings []int
+	for i, other := range p.catalog.Definitions {
+		if i != self && other.Dir == definition.Dir {
+			siblings = append(siblings, i)
+		}
+	}
+	if len(siblings) == 0 {
+		return
+	}
+	ui.Column(c).Gap(4).Children(func() {
+		ui.Text(c, locales.PatchesRelated()).Bold()
+		for _, sibling := range siblings {
+			other := p.catalog.Definitions[sibling]
+			evaluation := p.evaluation(sibling)
+			ui.Row(c.Key(sibling)).Children(func() {
+				components.ReferenceLink(
+					c,
+					other.NameText(
+						i18n.Base(i18n.Locale()),
+					)+" — "+statusLabel[evaluation.Status](),
+					p.state.Busy,
+					func() { p.openDefinition(sibling) },
+				)
+			})
 		}
 	})
 }

@@ -11332,6 +11332,16 @@ func (msgs Messages) PatchesPrerequisites() string {
 	return Catalog.Format(msgs.locale, "patches_prerequisites", nil)
 }
 
+// PatchesRelated says "Related definitions"
+// in the language the app shows.
+func PatchesRelated() string { return In(i18n.Locale()).PatchesRelated() }
+
+// PatchesRelated says "Related definitions"
+// in the language of msgs.
+func (msgs Messages) PatchesRelated() string {
+	return Catalog.Format(msgs.locale, "patches_related", nil)
+}
+
 // PatchesStatusInstalled says "Installed"
 // in the language the app shows.
 func PatchesStatusInstalled() string { return In(i18n.Locale()).PatchesStatusInstalled() }
