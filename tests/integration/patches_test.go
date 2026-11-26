@@ -57,7 +57,9 @@ func evaluatePatches(t *testing.T, s *game.Session) {
 				continue
 			}
 			switch result.Condition.Kind {
-			case patch.ConditionIf, patch.ConditionIfNot, patch.ConditionPatchedIfNot:
+			case patch.ConditionIf,
+				patch.ConditionIfNot,
+				patch.ConditionPatchedIfNot:
 			default:
 				continue
 			}
@@ -148,7 +150,12 @@ func installPatches(t *testing.T, s *game.Session) {
 				got.Status,
 			)
 		}
-		t.Logf("installed %s at %d address(es), status=%v", definition.Path, len(moves), got.Status)
+		t.Logf(
+			"installed %s at %d address(es), status=%v",
+			definition.Path,
+			len(moves),
+			got.Status,
+		)
 		return true
 	}
 	for _, definition := range catalog.Definitions {
@@ -291,6 +298,67 @@ func installJumpPatch(t *testing.T, s *game.Session) {
 	t.Skip("no applicable JUMP definition for this ROM")
 }
 
+// installRelocatedPatch applies one BIN definition whose free-area payload
+// declares a real assembly base, exercising the LDR relocation pass.
+func installRelocatedPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil {
+			continue
+		}
+		relocated := false
+		for _, operation := range definition.Install.Operations {
+			parts := strings.Split(operation.Key, ":")
+			if len(parts) != 3 {
+				continue
+			}
+			base := strings.TrimSpace(parts[2])
+			if strings.HasPrefix(base, "0x") && len(base) > 4 {
+				relocated = true
+				break
+			}
+		}
+		if !relocated {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if err := editor.ApplyInstall(plan); err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		if after.Revision == before.Revision {
+			continue
+		}
+		verifyBinMoves(t, definition, moves, after.Data)
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		t.Logf(
+			"installed relocated payload %s with %d write(s), status=%v",
+			definition.Path,
+			len(moves),
+			got.Status,
+		)
+		return
+	}
+	t.Skip("no applicable relocated definition for this ROM")
+}
+
 // installClearPatch applies one BIN definition that zero-fills ROM ranges, then
 // checks history and reopen with the same evidence as other installs.
 func installClearPatch(t *testing.T, s *game.Session) {
@@ -371,10 +439,13 @@ func verifyBinMoves(
 			t.Fatalf("write at 0x%X exceeds the document", move.Address)
 		}
 		written := data[move.Address:end]
-		if strings.HasPrefix(operation.Key, "BIN:") ||
-			strings.HasPrefix(operation.Key, "BINF:") ||
-			strings.HasPrefix(operation.Key, "BINP:") ||
-			strings.HasPrefix(operation.Key, "BINAP:") {
+		parts := strings.Split(operation.Key, ":")
+		relocated := len(parts) == 3
+		if !relocated &&
+			(strings.HasPrefix(operation.Key, "BIN:") ||
+				strings.HasPrefix(operation.Key, "BINF:") ||
+				strings.HasPrefix(operation.Key, "BINP:") ||
+				strings.HasPrefix(operation.Key, "BINAP:")) {
 			payload, err := fs.ReadFile(
 				patch.Bundled(),
 				path.Join(definition.Dir, operation.Value),

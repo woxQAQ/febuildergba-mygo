@@ -16,10 +16,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
-// relocationFreeBase is the highest legacy payload base that needs no LDR
-// literal rewrite; those values point into the ROM header.
-const relocationFreeBase = 5
-
 const (
 	operationWrite = "write"
 	operationJump  = "jump"
@@ -47,13 +43,15 @@ type jumpSpec struct {
 // payload or literal, and the hook form; clears and copies keep the legacy
 // sizes and optional source expression.
 type binOperation struct {
-	kind     string
-	target   string
-	payload  string
-	source   string
-	size     int
-	destSize int
-	jump     jumpSpec
+	kind           string
+	target         string
+	payload        string
+	source         string
+	size           int
+	destSize       int
+	relocationBase int
+	hasRelocation  bool
+	jump           jumpSpec
 }
 
 // parseBinOperations accepts definitions whose operations are entirely
@@ -126,6 +124,11 @@ func parseWriteOperation(
 	if target == "" || payload == "" {
 		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
 	}
+	operation := binOperation{
+		kind:    operationWrite,
+		target:  target,
+		payload: payload,
+	}
 	if len(parts) == 3 {
 		base, err := plainAddress(strings.TrimSpace(parts[2]))
 		if err != nil {
@@ -136,24 +139,10 @@ func parseWriteOperation(
 				err,
 			)
 		}
-		// The legacy third field relocates LDR literals pointing into the
-		// payload's assembly base. The bundled no-op bases (0-5) lie in the
-		// header and cannot match a ROM pointer; larger bases need the Thumb
-		// relocation pass, which is not implemented yet.
-		if base > relocationFreeBase {
-			return binOperation{}, installDefinitionError(
-				d,
-				key,
-				ErrUnsupportedInstall,
-				nil,
-			)
-		}
+		operation.relocationBase = base
+		operation.hasRelocation = base > 0
 	}
-	return binOperation{
-		kind:    operationWrite,
-		target:  target,
-		payload: payload,
-	}, nil
+	return operation, nil
 }
 
 func parseJumpOperation(
@@ -464,8 +453,8 @@ func (s *binPlan) write(
 	operation binOperation,
 	payload []byte,
 ) (InstallMove, error) {
-	address, appended, before, err := s.writePayload(
-		operation.target,
+	address, appended, content, before, err := s.writePayload(
+		operation,
 		payload,
 	)
 	if err != nil {
@@ -477,55 +466,77 @@ func (s *binPlan) write(
 	return InstallMove{
 		Address:  address,
 		Before:   before,
-		After:    payload,
-		Size:     len(payload),
+		After:    content,
+		Size:     len(content),
 		Appended: appended,
 	}, nil
 }
 
 func (s *binPlan) writePayload(
-	target string,
+	operation binOperation,
 	payload []byte,
-) (address int, appended bool, before []byte, err error) {
-	if target == "$FREEAREA" {
-		address, err = s.builder.Append(payload)
-		if err != nil {
-			return 0, false, nil, err
+) (address int, appended bool, content, before []byte, err error) {
+	if operation.target == "$FREEAREA" {
+		if operation.hasRelocation {
+			address, err = s.builder.AppendEncoded(
+				func(destination int) ([]byte, error) {
+					content = relocateLDR(
+						payload,
+						destination,
+						operation.relocationBase,
+					)
+					return content, nil
+				},
+			)
+		} else {
+			address, err = s.builder.Append(payload)
+			content = payload
 		}
-		s.working = grow(s.working, address+len(payload))
-		copy(s.working[address:], payload)
-		return address, true, nil, nil
+		if err != nil {
+			return 0, false, nil, nil, err
+		}
+		s.working = grow(s.working, address+len(content))
+		copy(s.working[address:], content)
+		return address, true, content, nil, nil
 	}
 	address, err = s.editor.catalog.resolve(
 		s.working,
 		s.definition,
-		target,
+		operation.target,
 	)
 	if err != nil {
-		return 0, false, nil, s.editor.targetError(
+		return 0, false, nil, nil, s.editor.targetError(
 			s.definition,
-			target,
+			operation.target,
 			err,
 		)
 	}
-	if !gba.Within(s.working, address, len(payload)) {
-		return 0, false, nil, s.editor.rangeError(
-			s.definition,
-			target,
+	content = payload
+	if operation.hasRelocation {
+		content = relocateLDR(
+			payload,
 			address,
-			len(payload),
+			operation.relocationBase,
+		)
+	}
+	if !gba.Within(s.working, address, len(content)) {
+		return 0, false, nil, nil, s.editor.rangeError(
+			s.definition,
+			operation.target,
+			address,
+			len(content),
 			len(s.working),
 		)
 	}
 	before = append(
 		[]byte(nil),
-		s.working[address:address+len(payload)]...,
+		s.working[address:address+len(content)]...,
 	)
-	if err := s.builder.Patch(s.owner, address, payload); err != nil {
-		return 0, false, nil, err
+	if err := s.builder.Patch(s.owner, address, content); err != nil {
+		return 0, false, nil, nil, err
 	}
-	copy(s.working[address:], payload)
-	return address, false, before, nil
+	copy(s.working[address:], content)
+	return address, false, content, before, nil
 }
 
 func (s *binPlan) clear(operation binOperation) (InstallMove, error) {
@@ -876,6 +887,39 @@ func branchLinkJump(inject, target int) ([]byte, error) {
 	var hook []byte
 	hook = binary.LittleEndian.AppendUint16(hook, first)
 	return binary.LittleEndian.AppendUint16(hook, second), nil
+}
+
+// relocateLDR rewrites absolute pointers embedded in Thumb LDR literals that
+// point into the payload's assembly range to the actual allocation range,
+// mirroring the legacy ChangeAddress pass.
+func relocateLDR(payload []byte, allocation, base int) []byte {
+	result := bytes.Clone(payload)
+	basePointer := int(pointerWord(base))
+	allocationPointer := int(pointerWord(allocation))
+	for at := 0; at+1 < len(result); {
+		instruction := binary.LittleEndian.Uint16(result[at:])
+		switch instruction & 0xF800 {
+		case 0x4800:
+			imm := int(instruction&0xFF) << 2
+			literal := (at + 2 + imm + 3) &^ 3
+			if literal+4 <= len(result) {
+				target := int(binary.LittleEndian.Uint32(result[literal:]))
+				if target >= basePointer &&
+					target <= basePointer+len(result) {
+					value := uint32( // #nosec G115 -- ROM pointers below 32 bits.
+						allocationPointer + target - basePointer,
+					)
+					binary.LittleEndian.PutUint32(result[literal:], value)
+				}
+			}
+			at += 2
+		case 0xE800, 0xF000:
+			at += 4
+		default:
+			at += 2
+		}
+	}
+	return result
 }
 
 // pointerWord mirrors the legacy offset-to-pointer conversion; values 0 and 1

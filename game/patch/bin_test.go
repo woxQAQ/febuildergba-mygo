@@ -2,6 +2,7 @@ package patch_test
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"io/fs"
 	"path/filepath"
@@ -334,6 +335,94 @@ func TestBinClearAndCopy(t *testing.T) {
 	}
 }
 
+// TestBinRelocation rewrites absolute pointers in Thumb LDR literals that
+// point into the payload's declared assembly base.
+func TestBinRelocation(t *testing.T) {
+	ldrPayload := func(target uint32) []byte {
+		data := make([]byte, 8)
+		binary.LittleEndian.PutUint16(data[0:], 0x4800)
+		binary.LittleEndian.PutUint32(data[4:], target)
+		return data
+	}
+	relocated := func(pointer uint32) []byte {
+		data := ldrPayload(pointer)
+		return data
+	}
+	cases := []struct {
+		name       string
+		key        string
+		payload    []byte
+		address    int
+		wantTarget uint32
+	}{
+		{
+			name:       "free area base",
+			key:        "BIN:$FREEAREA:0xE50000",
+			payload:    ldrPayload(0x08E50004),
+			address:    0x01000000,
+			wantTarget: 0x09000004,
+		},
+		{
+			name:       "fixed target base",
+			key:        "BIN:0x300000:0xE50000",
+			payload:    ldrPayload(0x08E50004),
+			address:    0x300000,
+			wantTarget: 0x08300004,
+		},
+		{
+			name:       "outside assembly range",
+			key:        "BIN:0x300000:0xE50000",
+			payload:    ldrPayload(0x08001234),
+			address:    0x300000,
+			wantTarget: 0x08001234,
+		},
+		{
+			name:       "header base is a no-op",
+			key:        "BIN:$FREEAREA:1",
+			payload:    ldrPayload(0x08E50004),
+			address:    0x01000000,
+			wantTarget: 0x08E50004,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			document, editor := newBinSession(t, fstest.MapFS{
+				"FE8U/test/reloc.bin": &fstest.MapFile{Data: test.payload},
+			}, nil)
+			before := document.Snapshot()
+			plan, err := editor.PlanBinInstall(binDefinition(
+				patch.Operation{Key: test.key, Value: "reloc.bin"},
+			))
+			if err != nil {
+				t.Fatal(err)
+			}
+			moves := plan.Moves()
+			if len(moves) != 1 {
+				t.Fatalf("moves: %+v", moves)
+			}
+			want := relocated(test.wantTarget)
+			if moves[0].Address != test.address ||
+				!bytes.Equal(moves[0].After, want) {
+				t.Fatalf("move: %+v, want % X", moves[0], want)
+			}
+			if err := editor.ApplyInstall(plan); err != nil {
+				t.Fatal(err)
+			}
+			after := document.Snapshot()
+			if !bytes.Equal(
+				after.Data[test.address:test.address+len(want)],
+				want,
+			) {
+				t.Fatal("relocated payload not written")
+			}
+			if !document.Undo() ||
+				!bytes.Equal(before.Data, document.Snapshot().Data) {
+				t.Fatal("undo did not restore the relocation target")
+			}
+		})
+	}
+}
+
 func TestBinInstallUnsupportedOperations(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{Data: []byte{0x90}},
@@ -429,14 +518,14 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 			want: patch.ErrInstall,
 		},
 		{
-			name: "relocated payload",
+			name: "malformed relocation base",
 			def: binDefinition(
 				patch.Operation{
-					Key:   "BIN:0x300000:0xE50000",
+					Key:   "BIN:0x300000:base",
 					Value: "payload.bin",
 				},
 			),
-			want: patch.ErrUnsupportedInstall,
+			want: patch.ErrInstall,
 		},
 		{
 			name: "malformed key",
