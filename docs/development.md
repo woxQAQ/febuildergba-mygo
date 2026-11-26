@@ -30,7 +30,7 @@ MyGo CLI 通过 `go tool mygo` 使用锁定依赖。新版运行不依赖旧 Win
 git submodule update --init FEBuilderGBA
 ```
 
-`just lint` 带自动修复，`just fmt` 会格式化仓库并排除旧版子模块。已有其他修改时，局部使用 `golangci-lint fmt` 处理所改包、`oxfmt` 处理所改文档，并检查最终 diff。
+`just lint` 带自动修复，`just fmt` 会格式化仓库并排除旧版子模块和[补丁树](#补丁树)。已有其他修改时，局部使用 `golangci-lint fmt` 处理所改包、`oxfmt` 处理所改文档，并检查最终 diff。
 
 静态检查也覆盖测试与合成样本构造。遇到 gosec 的整数转换等诊断时，优先使用匹配类型、范围校验或原生位字段编码；静态分析不能表达的格式语义才用局部 `#nosec`，附可核对的依据。删除抑制前，确认去除注释后的实际诊断，常规 lint 通过不能证明抑制仍有必要。
 

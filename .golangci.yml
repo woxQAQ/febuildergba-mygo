@@ -110,6 +110,9 @@ linters:
     presets:
       - common-false-positives
       - legacy
+    paths:
+      # 旧版补丁数据按原样保留，不参与检查。
+      - game/patch/patches
     rules:
       - path: '_test\.go'
         linters:
@@ -124,6 +127,9 @@ formatters:
     - goimports
     - gci
     - golines
+  exclusions:
+    paths:
+      - game/patch/patches
   settings:
     gci:
       sections:

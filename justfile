@@ -39,7 +39,7 @@ icons:
 
 # 按 .golangci.yml 格式化 Go 代码。
 fmt:
-    golangci-lint fmt ./... && oxfmt . "!FEBuilderGBA/**"
+    golangci-lint fmt ./... && oxfmt . "!FEBuilderGBA/**" "!game/patch/patches/**"
 
 # 运行项目配置的静态检查。
 lint:
