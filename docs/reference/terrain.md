@@ -50,4 +50,4 @@
 
 旧版来源为固定子模块的 `ClassForm.cs`、`ClassFE6Form.cs`、`MoveCostForm.cs`、`MoveCostFE6Form.cs` 及五版 `ROMFE*`。原生职业结构、地形编号和实际移动消费者的固定提交入口见[核对来源](../sources.md#职业移动与地形)。日版布局另与固定旧版日版定义及动态发现的 ROM 文件流程对照，不以美版源码证明全部日版或改版执行行为。
 
-`internal/testutil/terrain.go` 独立编排五版字节。`game/terrain/workflow_test.go` 检查有符号值、独立与部分重叠引用、天气及加成共用、未知尾部、冻结计划、手动布局、过期冲突、容量、原子历史及保存重开。`tests/integration/terrain_test.go` 按当前文件的可用列选择入口，验证追加、未选中字节保留、历史及保存重开。文件流程和临时 UI 复核不替代游戏内寻路或战斗验证。
+`internal/testutil/terrain.go` 独立编排五版字节。`game/terrain/editor_test.go` 检查有符号值、独立与部分重叠引用、天气及加成共用、未知尾部、冻结计划、手动布局、过期冲突、容量、原子历史及保存重开。`tests/integration/terrain_test.go` 按当前文件的可用列选择入口，验证追加、未选中字节保留、历史及保存重开。文件流程和临时 UI 复核不替代游戏内寻路或战斗验证。
