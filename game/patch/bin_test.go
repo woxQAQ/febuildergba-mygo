@@ -277,6 +277,63 @@ func TestBinJumpInstall(t *testing.T) {
 	}
 }
 
+// TestBinClearAndCopy covers the raw BINP/BINAP aliases, a copy that reads an
+// earlier write in the same install, and a zero fill. All share one history.
+func TestBinClearAndCopy(t *testing.T) {
+	payload := []byte{1, 2, 3, 4}
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/payload.bin": &fstest.MapFile{Data: payload},
+	}, nil)
+	before := document.Snapshot()
+	definition := binDefinition(
+		patch.Operation{Key: "BIN:0x300500", Value: "payload.bin"},
+		patch.Operation{Key: "BINP:0x300800", Value: "payload.bin"},
+		patch.Operation{Key: "BINAP:0x300900", Value: "payload.bin"},
+		patch.Operation{Key: "COPY:0x300600:4:6", Value: "0x300500"},
+		patch.Operation{Key: "CLEAR:0x300700:4", Value: "0x0"},
+	)
+	plan, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := plan.Moves()
+	if len(moves) != 5 {
+		t.Fatalf("moves: %+v", moves)
+	}
+	if !bytes.Equal(moves[1].After, payload) ||
+		!bytes.Equal(moves[2].After, payload) {
+		t.Fatal("BINP/BINAP did not write the payload")
+	}
+	if !bytes.Equal(
+		moves[3].After,
+		[]byte{1, 2, 3, 4, 0, 0},
+	) {
+		t.Fatalf("copy move: % X", moves[3].After)
+	}
+	if !bytes.Equal(moves[4].After, []byte{0, 0, 0, 0}) {
+		t.Fatalf("clear move: % X", moves[4].After)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	for _, at := range []int{0x300800, 0x300900} {
+		if !bytes.Equal(after.Data[at:at+len(payload)], payload) {
+			t.Fatalf("alias write at 0x%X missing", at)
+		}
+	}
+	if !bytes.Equal(after.Data[0x300600:0x300606], []byte{1, 2, 3, 4, 0, 0}) {
+		t.Fatal("copy did not read the earlier write")
+	}
+	if !bytes.Equal(after.Data[0x300700:0x300704], []byte{0, 0, 0, 0}) {
+		t.Fatal("clear did not zero the target")
+	}
+	if !document.Undo() ||
+		!bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore clear, copy and alias writes")
+	}
+}
+
 func TestBinInstallUnsupportedOperations(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{Data: []byte{0x90}},
@@ -324,11 +381,52 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 			want: patch.ErrUnsupportedInstall,
 		},
 		{
-			name: "pointer",
+			name: "slide",
 			def: binDefinition(
-				patch.Operation{Key: "BINP:0x300000", Value: "payload.bin"},
+				patch.Operation{
+					Key:   "SLIDE:0x300000:4:4",
+					Value: "0x300100",
+				},
 			),
 			want: patch.ErrUnsupportedInstall,
+		},
+		{
+			name: "malformed clear",
+			def: binDefinition(
+				patch.Operation{Key: "CLEAR:0x300000", Value: "0"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "empty clear",
+			def: binDefinition(
+				patch.Operation{Key: "CLEAR:0x300000:0", Value: "0"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "clear beyond the file",
+			def: binDefinition(
+				patch.Operation{Key: "CLEAR:0xFFFFFF:0x100", Value: "0"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "malformed copy",
+			def: binDefinition(
+				patch.Operation{Key: "COPY:0x300000:4", Value: "0x300100"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "copy source beyond the file",
+			def: binDefinition(
+				patch.Operation{
+					Key:   "COPY:0x300000:4:4",
+					Value: "0xFFFFFF",
+				},
+			),
+			want: patch.ErrInstall,
 		},
 		{
 			name: "relocated payload",

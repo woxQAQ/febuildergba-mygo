@@ -101,6 +101,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"patch-install", installPatches},
 				{"patch-bin-install", installBinPatches},
 				{"patch-jump-install", installJumpPatch},
+				{"patch-clear-install", installClearPatch},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},

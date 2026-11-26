@@ -291,6 +291,70 @@ func installJumpPatch(t *testing.T, s *game.Session) {
 	t.Skip("no applicable JUMP definition for this ROM")
 }
 
+// installClearPatch applies one BIN definition that zero-fills ROM ranges, then
+// checks history and reopen with the same evidence as other installs.
+func installClearPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil {
+			continue
+		}
+		hasClear := false
+		for _, operation := range definition.Install.Operations {
+			if strings.HasPrefix(operation.Key, "CLEAR:") {
+				hasClear = true
+				break
+			}
+		}
+		if !hasClear {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if err := editor.ApplyInstall(plan); err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		if after.Revision == before.Revision {
+			continue
+		}
+		verifyBinMoves(t, definition, moves, after.Data)
+		for _, move := range moves {
+			if !bytes.Equal(
+				after.Data[move.Address:move.Address+move.Size],
+				make([]byte, move.Size),
+			) {
+				t.Fatalf("clear at 0x%X left non-zero bytes", move.Address)
+			}
+		}
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		t.Logf(
+			"installed CLEAR %s with %d range(s), status=%v",
+			definition.Path,
+			len(moves),
+			got.Status,
+		)
+		return
+	}
+	t.Skip("no applicable CLEAR definition for this ROM")
+}
+
 // verifyBinMoves compares every planned write with the saved document, using
 // the payload file for BIN/BINF steps and the preview bytes for hooks.
 func verifyBinMoves(
@@ -308,7 +372,9 @@ func verifyBinMoves(
 		}
 		written := data[move.Address:end]
 		if strings.HasPrefix(operation.Key, "BIN:") ||
-			strings.HasPrefix(operation.Key, "BINF:") {
+			strings.HasPrefix(operation.Key, "BINF:") ||
+			strings.HasPrefix(operation.Key, "BINP:") ||
+			strings.HasPrefix(operation.Key, "BINAP:") {
 			payload, err := fs.ReadFile(
 				patch.Bundled(),
 				path.Join(definition.Dir, operation.Value),
@@ -325,8 +391,17 @@ func verifyBinMoves(
 			}
 			continue
 		}
+		if move.Size > len(move.After) {
+			if !bytes.Equal(written[:len(move.After)], move.After) {
+				t.Fatalf(
+					"prefix at 0x%X differs from the preview",
+					move.Address,
+				)
+			}
+			continue
+		}
 		if !bytes.Equal(written, move.After) {
-			t.Fatalf("hook at 0x%X differs from the preview", move.Address)
+			t.Fatalf("write at 0x%X differs from the preview", move.Address)
 		}
 	}
 }

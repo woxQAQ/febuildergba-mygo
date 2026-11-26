@@ -1,6 +1,7 @@
 package patch
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"io/fs"
@@ -22,6 +23,8 @@ const relocationFreeBase = 5
 const (
 	operationWrite = "write"
 	operationJump  = "jump"
+	operationClear = "clear"
+	operationCopy  = "copy"
 )
 
 const (
@@ -41,12 +44,16 @@ type jumpSpec struct {
 
 // binOperation is one supported installer step. Writes keep the legacy target
 // expression and payload name; jumps keep the injection site, the referenced
-// payload or literal, and the hook form.
+// payload or literal, and the hook form; clears and copies keep the legacy
+// sizes and optional source expression.
 type binOperation struct {
-	kind    string
-	target  string
-	payload string
-	jump    jumpSpec
+	kind     string
+	target   string
+	payload  string
+	source   string
+	size     int
+	destSize int
+	jump     jumpSpec
 }
 
 // parseBinOperations accepts definitions whose operations are entirely
@@ -66,7 +73,7 @@ func parseBinOperations(d *Definition) ([]binOperation, error) {
 		}
 		var err error
 		switch parts[0] {
-		case "BIN", "BINF":
+		case "BIN", "BINF", "BINP", "BINAP":
 			operation, parseErr := parseWriteOperation(d, key, parts, raw.Value)
 			err = parseErr
 			if err == nil {
@@ -74,6 +81,18 @@ func parseBinOperations(d *Definition) ([]binOperation, error) {
 			}
 		case "JUMP":
 			operation, parseErr := parseJumpOperation(d, key, parts, raw.Value)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "CLEAR":
+			operation, parseErr := parseClearOperation(d, key, parts)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "COPY":
+			operation, parseErr := parseCopyOperation(d, key, parts, raw.Value)
 			err = parseErr
 			if err == nil {
 				operations = append(operations, operation)
@@ -184,6 +203,82 @@ func parseJumpOperation(
 	}, nil
 }
 
+func parseClearOperation(
+	d *Definition,
+	key string,
+	parts []string,
+) (binOperation, error) {
+	if len(parts) != 3 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	target := strings.TrimSpace(parts[1])
+	size, err := parseCount(strings.TrimSpace(parts[2]))
+	if err != nil || target == "" {
+		return binOperation{}, installDefinitionError(
+			d,
+			key,
+			ErrInstall,
+			err,
+		)
+	}
+	return binOperation{
+		kind:   operationClear,
+		target: target,
+		size:   size,
+	}, nil
+}
+
+func parseCopyOperation(
+	d *Definition,
+	key string,
+	parts []string,
+	value string,
+) (binOperation, error) {
+	if len(parts) != 4 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	target := strings.TrimSpace(parts[1])
+	source := strings.TrimSpace(value)
+	size, err := parseCount(strings.TrimSpace(parts[2]))
+	if err != nil {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
+	}
+	destSize, err := parseCount(strings.TrimSpace(parts[3]))
+	if err != nil || target == "" || source == "" {
+		return binOperation{}, installDefinitionError(
+			d,
+			key,
+			ErrInstall,
+			err,
+		)
+	}
+	return binOperation{
+		kind:     operationCopy,
+		target:   target,
+		source:   source,
+		size:     size,
+		destSize: destSize,
+	}, nil
+}
+
+// parseCount reads a byte count: `0x` hexadecimal or bare decimal.
+func parseCount(text string) (int, error) {
+	if text == "" {
+		return 0, ErrInstall
+	}
+	base := 10
+	if rest, found := strings.CutPrefix(text, "0x"); found {
+		base, text = 16, rest
+	} else if rest, found := strings.CutPrefix(text, "0X"); found {
+		base, text = 16, rest
+	}
+	value, err := strconv.ParseUint(text, base, 32)
+	if err != nil || value == 0 {
+		return 0, ErrInstall
+	}
+	return int(value), nil
+}
+
 // parseJumpSpec reads `$r0`-`$r7`, `$NONE`, `$B` and `$BL`; an absent suffix
 // uses register zero, matching the legacy default.
 func parseJumpSpec(text string) (jumpSpec, error) {
@@ -280,10 +375,21 @@ func (c Catalog) readPayload(d *Definition, name string) ([]byte, error) {
 	return data, nil
 }
 
-// PlanBinInstall freezes the definition's writes and hooks. Fixed targets keep
-// in-place protection; `$FREEAREA` payloads are appended to the ROM end at
-// four-byte alignment. A hook may only target a payload written earlier in the
-// same definition or an address literal.
+// binPlan accumulates one install against a working copy. Later steps read
+// earlier writes, matching the legacy installer's in-order ROM mutation.
+type binPlan struct {
+	editor     *Editor
+	builder    *romwrite.Builder
+	owner      romwrite.Owner
+	definition *Definition
+	working    []byte
+	written    map[string]int
+}
+
+// PlanBinInstall freezes the definition's writes, clears, copies and hooks.
+// Fixed targets keep in-place protection; `$FREEAREA` payloads are appended to
+// the ROM end at four-byte alignment. A hook may only target a payload written
+// earlier in the same definition or an address literal.
 func (e *Editor) PlanBinInstall(
 	d *Definition,
 ) (result *InstallPlan, err error) {
@@ -305,156 +411,267 @@ func (e *Editor) PlanBinInstall(
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
 	}
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
-	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
-		Range: e.source.ProtectRange,
-	})
+	state := &binPlan{
+		editor: e,
+		builder: romwrite.NewBuilder(image.Data, romwrite.Protection{
+			Range: e.source.ProtectRange,
+		}),
+		owner:      romwrite.Owner{Resource: "patch", ID: -1},
+		definition: d,
+		working:    bytes.Clone(image.Data),
+		written:    make(map[string]int),
+	}
 	plan := &InstallPlan{}
-	written := make(map[string]int)
 	for _, operation := range operations {
+		var move InstallMove
 		switch operation.kind {
 		case operationWrite:
 			payload, err := e.catalog.readPayload(d, operation.payload)
 			if err != nil {
 				return nil, err
 			}
-			address, appended, err := e.planWrite(
-				builder,
-				owner,
-				image.Data,
-				d,
-				operation.target,
-				payload,
-			)
+			move, err = state.write(operation, payload)
 			if err != nil {
 				return nil, err
 			}
-			if _, seen := written[operation.payload]; !seen {
-				written[operation.payload] = address
-			}
-			plan.moves = append(plan.moves, InstallMove{
-				Address:  address,
-				Before:   beforeBytes(image.Data, address, payload, appended),
-				After:    payload,
-				Size:     len(payload),
-				Appended: appended,
-			})
 		case operationJump:
-			move, err := e.planJump(
-				builder,
-				owner,
-				image.Data,
-				d,
-				operation,
-				written,
-			)
+			move, err = state.jump(operation)
 			if err != nil {
 				return nil, err
 			}
-			plan.moves = append(plan.moves, move)
+		case operationClear:
+			move, err = state.clear(operation)
+			if err != nil {
+				return nil, err
+			}
+		case operationCopy:
+			move, err = state.copy(operation)
+			if err != nil {
+				return nil, err
+			}
 		}
+		plan.moves = append(plan.moves, move)
 	}
 	plan.commit = edit.NewCommit(
 		image.Stamp(),
 		"patch.install",
-		builder.Plan().Edit,
+		state.builder.Plan().Edit,
 	)
 	return plan, nil
 }
 
-func (e *Editor) planWrite(
-	builder *romwrite.Builder,
-	owner romwrite.Owner,
-	data []byte,
-	d *Definition,
-	target string,
+func (s *binPlan) write(
+	operation binOperation,
 	payload []byte,
-) (address int, appended bool, err error) {
-	if target == "$FREEAREA" {
-		address, err = builder.Append(payload)
-		if err != nil {
-			return 0, false, err
-		}
-		return address, true, nil
-	}
-	address, err = e.catalog.resolve(data, d, target)
+) (InstallMove, error) {
+	address, appended, before, err := s.writePayload(
+		operation.target,
+		payload,
+	)
 	if err != nil {
-		code := fault.CodeOf(err)
-		if errors.Is(err, ErrAddress) {
-			code = ErrUnsupportedInstall
-		}
-		return 0, false, fault.New(
-			code,
-			"game.patch_bin_target",
-			fault.Context{Path: d.Path, Field: target},
-			err,
-		)
+		return InstallMove{}, err
 	}
-	if !gba.Within(data, address, len(payload)) {
-		return 0, false, fault.New(
-			ErrInstall,
-			"game.patch_bin_target",
-			fault.Context{
-				Path:  d.Path,
-				Field: target,
-				Range: &fault.Range{
-					Offset: address,
-					Length: len(payload),
-					Size:   len(data),
-				},
-			},
-			nil,
-		)
+	if _, seen := s.written[operation.payload]; !seen {
+		s.written[operation.payload] = address
 	}
-	if err := builder.Patch(owner, address, payload); err != nil {
-		return 0, false, err
-	}
-	return address, false, nil
+	return InstallMove{
+		Address:  address,
+		Before:   before,
+		After:    payload,
+		Size:     len(payload),
+		Appended: appended,
+	}, nil
 }
 
-func (e *Editor) planJump(
-	builder *romwrite.Builder,
-	owner romwrite.Owner,
-	data []byte,
-	d *Definition,
-	operation binOperation,
-	written map[string]int,
-) (InstallMove, error) {
-	injection, err := e.catalog.resolve(data, d, operation.target)
-	if err != nil {
-		code := fault.CodeOf(err)
-		if errors.Is(err, ErrAddress) {
-			code = ErrUnsupportedInstall
+func (s *binPlan) writePayload(
+	target string,
+	payload []byte,
+) (address int, appended bool, before []byte, err error) {
+	if target == "$FREEAREA" {
+		address, err = s.builder.Append(payload)
+		if err != nil {
+			return 0, false, nil, err
 		}
-		return InstallMove{}, fault.New(
-			code,
-			"game.patch_jump_target",
-			fault.Context{Path: d.Path, Field: operation.target},
+		s.working = grow(s.working, address+len(payload))
+		copy(s.working[address:], payload)
+		return address, true, nil, nil
+	}
+	address, err = s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		target,
+	)
+	if err != nil {
+		return 0, false, nil, s.editor.targetError(
+			s.definition,
+			target,
 			err,
 		)
 	}
-	if injection%2 != 0 || !gba.Within(data, injection, 2) {
+	if !gba.Within(s.working, address, len(payload)) {
+		return 0, false, nil, s.editor.rangeError(
+			s.definition,
+			target,
+			address,
+			len(payload),
+			len(s.working),
+		)
+	}
+	before = append(
+		[]byte(nil),
+		s.working[address:address+len(payload)]...,
+	)
+	if err := s.builder.Patch(s.owner, address, payload); err != nil {
+		return 0, false, nil, err
+	}
+	copy(s.working[address:], payload)
+	return address, false, before, nil
+}
+
+func (s *binPlan) clear(operation binOperation) (InstallMove, error) {
+	address, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.target,
+	)
+	if err != nil {
+		return InstallMove{}, s.editor.targetError(
+			s.definition,
+			operation.target,
+			err,
+		)
+	}
+	if operation.size <= 0 ||
+		!gba.Within(s.working, address, operation.size) {
+		return InstallMove{}, s.editor.rangeError(
+			s.definition,
+			operation.target,
+			address,
+			operation.size,
+			len(s.working),
+		)
+	}
+	zeros := make([]byte, operation.size)
+	before := append(
+		[]byte(nil),
+		s.working[address:address+operation.size]...,
+	)
+	if err := s.builder.Patch(s.owner, address, zeros); err != nil {
+		return InstallMove{}, err
+	}
+	copy(s.working[address:], zeros)
+	return InstallMove{
+		Address: address,
+		Before:  before,
+		After:   zeros,
+		Size:    len(zeros),
+	}, nil
+}
+
+// copy reads the declared source bytes and writes them at the target, padding
+// to the destination size with zeroes or truncating.
+func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
+	target, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.target,
+	)
+	if err != nil {
+		return InstallMove{}, s.editor.targetError(
+			s.definition,
+			operation.target,
+			err,
+		)
+	}
+	source, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.source,
+	)
+	if err != nil {
+		return InstallMove{}, s.editor.targetError(
+			s.definition,
+			operation.source,
+			err,
+		)
+	}
+	if operation.size <= 0 ||
+		!gba.Within(s.working, source, operation.size) {
+		return InstallMove{}, s.editor.rangeError(
+			s.definition,
+			operation.source,
+			source,
+			operation.size,
+			len(s.working),
+		)
+	}
+	if operation.destSize <= 0 ||
+		!gba.Within(s.working, target, operation.destSize) {
+		return InstallMove{}, s.editor.rangeError(
+			s.definition,
+			operation.target,
+			target,
+			operation.destSize,
+			len(s.working),
+		)
+	}
+	payload := make([]byte, operation.destSize)
+	copy(payload, s.working[source:source+operation.size])
+	before := append(
+		[]byte(nil),
+		s.working[target:target+operation.destSize]...,
+	)
+	if err := s.builder.Patch(s.owner, target, payload); err != nil {
+		return InstallMove{}, err
+	}
+	copy(s.working[target:], payload)
+	return InstallMove{
+		Address: target,
+		Before:  before,
+		After:   payload,
+		Size:    len(payload),
+	}, nil
+}
+
+func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
+	injection, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.target,
+	)
+	if err != nil {
+		return InstallMove{}, s.editor.targetError(
+			s.definition,
+			operation.target,
+			err,
+		)
+	}
+	if injection%2 != 0 || !gba.Within(s.working, injection, 2) {
 		return InstallMove{}, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
-				Path:  d.Path,
+				Path:  s.definition.Path,
 				Field: operation.target,
 				Range: &fault.Range{
 					Offset: injection,
 					Length: 2,
-					Size:   len(data),
+					Size:   len(s.working),
 				},
 			},
 			nil,
 		)
 	}
-	target, err := jumpTarget(operation.payload, operation.jump.offset, written)
+	target, err := jumpTarget(
+		operation.payload,
+		operation.jump.offset,
+		s.written,
+	)
 	if err != nil {
 		return InstallMove{}, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
-			fault.Context{Path: d.Path, Field: operation.payload},
+			fault.Context{Path: s.definition.Path, Field: operation.payload},
 			err,
 		)
 	}
@@ -464,43 +681,97 @@ func (e *Editor) planJump(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
-				Path:  d.Path,
+				Path:  s.definition.Path,
 				Field: operation.target,
 				Range: &fault.Range{
 					Offset: injection,
 					Length: len(hook),
-					Size:   len(data),
+					Size:   len(s.working),
 				},
 			},
 			err,
 		)
 	}
-	if !gba.Within(data, injection, len(hook)) {
+	if !gba.Within(s.working, injection, len(hook)) {
 		return InstallMove{}, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
-				Path:  d.Path,
+				Path:  s.definition.Path,
 				Field: operation.target,
 				Range: &fault.Range{
 					Offset: injection,
 					Length: len(hook),
-					Size:   len(data),
+					Size:   len(s.working),
 				},
 			},
 			nil,
 		)
 	}
-	before := beforeBytes(data, injection, hook, false)
-	if err := builder.Patch(owner, injection, hook); err != nil {
+	before := append(
+		[]byte(nil),
+		s.working[injection:injection+len(hook)]...,
+	)
+	if err := s.builder.Patch(s.owner, injection, hook); err != nil {
 		return InstallMove{}, err
 	}
+	copy(s.working[injection:], hook)
 	return InstallMove{
 		Address: injection,
 		Before:  before,
 		After:   hook,
 		Size:    len(hook),
 	}, nil
+}
+
+func (e *Editor) targetError(
+	d *Definition,
+	field string,
+	err error,
+) error {
+	code := fault.CodeOf(err)
+	if errors.Is(err, ErrAddress) {
+		code = ErrUnsupportedInstall
+	}
+	return fault.New(
+		code,
+		"game.patch_bin_target",
+		fault.Context{Path: d.Path, Field: field},
+		err,
+	)
+}
+
+func (e *Editor) rangeError(
+	d *Definition,
+	field string,
+	address, length, dataSize int,
+) error {
+	return fault.New(
+		ErrInstall,
+		"game.patch_bin_target",
+		fault.Context{
+			Path:  d.Path,
+			Field: field,
+			Range: &fault.Range{
+				Offset: address,
+				Length: length,
+				Size:   dataSize,
+			},
+		},
+		nil,
+	)
+}
+
+// grow extends the working copy to size, filling the gap like a document
+// resize. Earlier appended ranges are already covered.
+func grow(data []byte, size int) []byte {
+	if size <= len(data) {
+		return data
+	}
+	return append(data, bytes.Repeat(
+		[]byte{0xFF},
+		size-len(data),
+	)...)
 }
 
 // jumpTarget resolves the referenced payload written earlier in this install or
@@ -617,16 +888,4 @@ func pointerWord(offset int) uint32 {
 		return uint32(0x08000000 + offset) // #nosec G115 -- ROM offsets.
 	}
 	return uint32(offset) // #nosec G115 -- ROM offsets stay below 32 MiB.
-}
-
-func beforeBytes(
-	data []byte,
-	address int,
-	payload []byte,
-	appended bool,
-) []byte {
-	if appended || !gba.Within(data, address, len(payload)) {
-		return nil
-	}
-	return append([]byte(nil), data[address:address+len(payload)]...)
 }
