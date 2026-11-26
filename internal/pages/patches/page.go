@@ -40,6 +40,7 @@ type Page struct {
 }
 
 type installState struct {
+	kind  string
 	draft *patch.AddrDraft
 	plan  *patch.InstallPlan
 	err   error
@@ -315,21 +316,42 @@ func (p *Page) detail(c *ui.Context) {
 	})
 }
 
-// install edits one ADDR patch's value and applies it atomically. Other
-// installer types report their status only.
+// install dispatches the definitions this build can write: ADDR value knobs
+// and BIN/BINF payload installs.
 func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
-	if definition.Type != "ADDR" || definition.Install == nil {
-		return
+	switch definition.Type {
+	case "ADDR":
+		p.installAddr(c, index, definition)
+	case "BIN":
+		if definition.Install != nil && len(definition.Install.Operations) > 0 {
+			p.installBin(c, index, definition)
+		}
 	}
-	editor := p.state.Session.PatchInstall
+}
+
+func (p *Page) installState(index int, kind string) *installState {
 	if p.installs == nil {
 		p.installs = make(map[int]*installState)
 	}
 	st := p.installs[index]
-	if st == nil {
-		st = &installState{}
+	if st == nil || st.kind != kind {
+		st = &installState{kind: kind}
 		p.installs[index] = st
 	}
+	return st
+}
+
+// installAddr edits one ADDR patch's value and applies it atomically.
+func (p *Page) installAddr(
+	c *ui.Context,
+	index int,
+	definition *patch.Definition,
+) {
+	if definition.Install == nil {
+		return
+	}
+	editor := p.state.Session.PatchInstall
+	st := p.installState(index, "ADDR")
 	if st.draft != nil && !st.draft.Current(editor) && !st.draft.Modified() &&
 		st.input == formatInstallValue(st.draft) {
 		st.draft, st.plan = nil, nil
@@ -396,41 +418,115 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 				TextColor(c.Theme().Danger)
 		}
 		if st.plan != nil {
-			ui.Column(c.Key("moves")).Gap(4).Children(func() {
-				for _, move := range st.plan.Moves() {
-					ui.Textf(
-						c,
-						"0x%08X: % X → % X",
-						move.Address,
-						move.Before,
-						move.After,
-					).
-						Font("monospace").
-						FontSize(components.FontCaption).
-						Selectable()
+			p.installPlan(c, st.plan, locales.PatchesInstallScope(), func() {
+				if p.state.Busy || !st.plan.Current(editor) {
+					st.err = rom.ErrStale
+					return
 				}
-				ui.Text(c, locales.PatchesInstallScope()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				ui.Button(c, locales.PatchesApplyInstall()).
-					Disabled(
-						p.state.Busy || !st.plan.Current(editor),
-					).
-					OnClick(func() {
-						if p.state.Busy || !st.plan.Current(editor) {
-							st.err = rom.ErrStale
-							return
-						}
-						st.err = p.state.Edit(
-							func() error { return editor.ApplyInstall(st.plan) },
-						)
-						if st.err == nil {
-							st.draft, st.plan, st.input = nil, nil, ""
-						}
-					})
+				st.err = p.state.Edit(
+					func() error { return editor.ApplyInstall(st.plan) },
+				)
+				if st.err == nil {
+					st.draft, st.plan, st.input = nil, nil, ""
+				}
 			})
 		}
 	})
+}
+
+// installBin previews and applies the definition's BIN/BINF payload writes.
+// Free-area payloads append to the ROM; fixed targets keep resource protection.
+func (p *Page) installBin(
+	c *ui.Context,
+	index int,
+	definition *patch.Definition,
+) {
+	editor := p.state.Session.PatchInstall
+	st := p.installState(index, "BIN")
+	ui.Column(c.Key("install")).Gap(8).Children(func() {
+		ui.Text(c, locales.PatchesInstall()).Bold()
+		ui.Button(c, locales.PatchesPreviewInstall()).
+			Disabled(p.state.Busy).
+			OnClick(func() {
+				st.plan, st.err = editor.PlanBinInstall(definition)
+			})
+		if st.err != nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+		if st.plan != nil {
+			p.installPlan(c, st.plan, locales.PatchesInstallBinScope(), func() {
+				if p.state.Busy || !st.plan.Current(editor) {
+					st.err = rom.ErrStale
+					return
+				}
+				st.err = p.state.Edit(
+					func() error { return editor.ApplyInstall(st.plan) },
+				)
+				if st.err == nil {
+					st.plan = nil
+				}
+			})
+		}
+	})
+}
+
+// installPlan renders one frozen preview and applies it as one document edit.
+func (p *Page) installPlan(
+	c *ui.Context,
+	plan *patch.InstallPlan,
+	scope string,
+	apply func(),
+) {
+	current := plan.Current(p.state.Session.PatchInstall)
+	if !current {
+		ui.Text(c, components.ErrorText(rom.ErrStale)).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().Danger)
+	}
+	ui.Column(c.Key("moves")).Gap(4).Children(func() {
+		for _, move := range plan.Moves() {
+			ui.Text(c, installMoveText(move)).
+				Font("monospace").
+				FontSize(components.FontCaption).
+				Selectable()
+		}
+		ui.Text(c, scope).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		ui.Button(c, locales.PatchesApplyInstall()).
+			Disabled(p.state.Busy || !current).
+			OnClick(apply)
+	})
+}
+
+// installMoveText keeps large payloads readable in the preview: short writes
+// show the byte diff, longer and appended payloads show only size and target.
+func installMoveText(move patch.InstallMove) string {
+	switch {
+	case move.Appended:
+		return fmt.Sprintf(
+			"0x%08X: %s %d B",
+			move.Address,
+			locales.PatchesInstallAppend(),
+			move.Size,
+		)
+	case move.Size > 8:
+		return fmt.Sprintf(
+			"0x%08X: %s %d B",
+			move.Address,
+			locales.PatchesInstallOverwrite(),
+			move.Size,
+		)
+	default:
+		return fmt.Sprintf(
+			"0x%08X: % X → % X",
+			move.Address,
+			move.Before,
+			move.After,
+		)
+	}
 }
 
 func formatInstallValue(draft *patch.AddrDraft) string {

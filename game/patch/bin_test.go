@@ -1,0 +1,463 @@
+package patch_test
+
+import (
+	"bytes"
+	"errors"
+	"io/fs"
+	"path/filepath"
+	"testing"
+	"testing/fstest"
+
+	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch"
+	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
+	"github.com/woxQAQ/febuildergba-mygo/rom"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
+)
+
+// newBinSession opens a synthetic ROM with an installer catalog rooted at a
+// test filesystem. The protection callback stands in for the session's
+// confirmed-resource guard.
+func newBinSession(
+	t *testing.T,
+	fsys fs.FS,
+	protect func([]byte, romwrite.Owner, romwrite.Range) error,
+) (*rom.Document, *patch.Editor) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "fixture.gba")
+	if err := testutil.NewMinimalFE8U().Save(path); err != nil {
+		t.Fatal(err)
+	}
+	document, err := rom.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if protect == nil {
+		protect = func([]byte, romwrite.Owner, romwrite.Range) error { return nil }
+	}
+	context := edit.New(document, func([]byte) bool { return true })
+	editor := patch.NewEditor(
+		context,
+		patch.Catalog{FS: fsys},
+		patch.Source{ProtectRange: protect},
+	)
+	return document, editor
+}
+
+func binDefinition(operations ...patch.Operation) *patch.Definition {
+	return &patch.Definition{
+		Path: "FE8U/test/PATCH_test.json",
+		Dir:  "FE8U/test",
+		Type: "BIN",
+		Install: &patch.Install{
+			Operations: operations,
+		},
+	}
+}
+
+func TestBinInstallFixedAndFreeArea(t *testing.T) {
+	fixed := []byte{0xAA, 0xBB, 0xCC}
+	free := []byte{1, 2, 3, 4, 5}
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/fixed.bin": &fstest.MapFile{Data: fixed},
+		"FE8U/test/free.bin":  &fstest.MapFile{Data: free},
+	}, nil)
+	before := document.Snapshot()
+	definition := binDefinition(
+		patch.Operation{Key: "BIN:0x300000", Value: "fixed.bin"},
+		patch.Operation{Key: "BINF:$FREEAREA:1", Value: "free.bin"},
+	)
+	plan, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if revision := document.State().Revision; revision != before.Revision {
+		t.Fatal("preview changed the document")
+	}
+	moves := plan.Moves()
+	if len(moves) != 2 {
+		t.Fatalf("moves: %+v", moves)
+	}
+	fixedMove := moves[0]
+	if fixedMove.Appended || fixedMove.Address != 0x300000 ||
+		fixedMove.Size != len(fixed) ||
+		!bytes.Equal(fixedMove.Before, []byte{0, 0, 0}) ||
+		!bytes.Equal(fixedMove.After, fixed) {
+		t.Fatalf("fixed move: %+v", fixedMove)
+	}
+	freeMove := moves[1]
+	start := (len(before.Data) + 3) &^ 3
+	if !freeMove.Appended || freeMove.Address != start ||
+		freeMove.Size != len(free) || !bytes.Equal(freeMove.After, free) {
+		t.Fatalf("free-area move: %+v", freeMove)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	if !bytes.Equal(after.Data[0x300000:0x300003], fixed) {
+		t.Fatal("fixed payload not written")
+	}
+	if len(after.Data) != start+len(free) ||
+		!bytes.Equal(after.Data[start:], free) {
+		t.Fatal("free-area payload not appended")
+	}
+	if !bytes.Equal(before.Data[:0x300000], after.Data[:0x300000]) {
+		t.Fatal("install changed unrelated bytes")
+	}
+	if !document.Undo() ||
+		!bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore the file size and bytes")
+	}
+	if !document.Redo() ||
+		!bytes.Equal(after.Data, document.Snapshot().Data) {
+		t.Fatal("redo did not restore the install")
+	}
+}
+
+// TestBinInstallBundledDefinition exercises a real converted definition and
+// its vendored payload, independent of the synthetic installer tree.
+func TestBinInstallBundledDefinition(t *testing.T) {
+	catalog, err := patch.Scan(patch.Bundled(), "FE8U")
+	if err != nil {
+		t.Skipf("no bundled FE8U catalog: %v", err)
+	}
+	var definition *patch.Definition
+	for _, candidate := range catalog.Definitions {
+		if candidate.Path ==
+			"FE8U/EVENTSCRIPT_AddTrap/PATCH_EVENTSCRIPT_AddTrap.json" {
+			definition = candidate
+			break
+		}
+	}
+	if definition == nil {
+		t.Skip("bundled free-area definition is absent")
+	}
+	payload, err := fs.ReadFile(
+		patch.Bundled(),
+		definition.Dir+"/AddTrap.dmp",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, editor := newBinSession(t, patch.Bundled(), nil)
+	before := document.Snapshot()
+	plan, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := plan.Moves()
+	if len(moves) != 1 || !moves[0].Appended ||
+		moves[0].Size != len(payload) ||
+		moves[0].Address != (len(before.Data)+3)&^3 {
+		t.Fatalf("bundled move: %+v", moves)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	start := moves[0].Address
+	if len(after.Data) != start+len(payload) ||
+		!bytes.Equal(after.Data[start:], payload) {
+		t.Fatal("bundled payload was not appended")
+	}
+	if !document.Undo() || !bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore the bundled install")
+	}
+}
+
+// TestBinJumpInstall checks hook bytes against vectors taken from the legacy
+// generator tests, through the same plan and document path used by the page.
+func TestBinJumpInstall(t *testing.T) {
+	cases := []struct {
+		name       string
+		operations []patch.Operation
+		address    int
+		want       []byte
+	}{
+		{
+			name: "register hook",
+			operations: []patch.Operation{
+				{Key: "BIN:0x0E4FD50", Value: "payload.bin"},
+				{Key: "JUMP:0x0BB180:$r4", Value: "payload.bin"},
+			},
+			address: 0x0BB180,
+			want:    []byte{0x00, 0x4C, 0xA7, 0x46, 0x50, 0xFD, 0xE4, 0x08},
+		},
+		{
+			name: "unaligned register hook",
+			operations: []patch.Operation{
+				{Key: "BIN:0x0E4FD50", Value: "payload.bin"},
+				{Key: "JUMP:0x0BB182:$r4", Value: "payload.bin"},
+			},
+			address: 0x0BB182,
+			want: []byte{
+				0x00, 0x00, 0x00, 0x4C, 0xA7, 0x46,
+				0x50, 0xFD, 0xE4, 0x08,
+			},
+		},
+		{
+			name: "default register",
+			operations: []patch.Operation{
+				{Key: "BIN:0x0E4FD50", Value: "payload.bin"},
+				{Key: "JUMP:0x0BB180", Value: "payload.bin"},
+			},
+			address: 0x0BB180,
+			want:    []byte{0x00, 0x48, 0x87, 0x46, 0x50, 0xFD, 0xE4, 0x08},
+		},
+		{
+			name: "literal pointer",
+			operations: []patch.Operation{
+				{Key: "BIN:0x300000", Value: "payload.bin"},
+				{Key: "JUMP:0x300100:$NONE:+1", Value: "payload.bin"},
+			},
+			address: 0x300100,
+			want:    []byte{0x01, 0x00, 0x30, 0x08},
+		},
+		{
+			name: "branch",
+			operations: []patch.Operation{
+				{Key: "JUMP:0x2694:$B", Value: "0x26A4"},
+			},
+			address: 0x2694,
+			want:    []byte{0x06, 0xE0},
+		},
+		{
+			name: "branch link",
+			operations: []patch.Operation{
+				{Key: "JUMP:0x4520:$BL", Value: "0xD65C0"},
+			},
+			address: 0x4520,
+			want:    []byte{0xD2, 0xF0, 0x4E, 0xF8},
+		},
+		{
+			name: "gba address literal",
+			operations: []patch.Operation{
+				{Key: "JUMP:0x2694:$B", Value: "0x080026A4"},
+			},
+			address: 0x2694,
+			want:    []byte{0x06, 0xE0},
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			document, editor := newBinSession(t, fstest.MapFS{
+				"FE8U/test/payload.bin": &fstest.MapFile{
+					Data: []byte{0x70, 0x47},
+				},
+			}, nil)
+			before := document.Snapshot()
+			plan, err := editor.PlanBinInstall(
+				binDefinition(test.operations...),
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			moves := plan.Moves()
+			hook := moves[len(moves)-1]
+			if hook.Address != test.address ||
+				!bytes.Equal(hook.After, test.want) {
+				t.Fatalf("hook move: %+v, want % X", hook, test.want)
+			}
+			if err := editor.ApplyInstall(plan); err != nil {
+				t.Fatal(err)
+			}
+			after := document.Snapshot()
+			if !bytes.Equal(
+				after.Data[test.address:test.address+len(test.want)],
+				test.want,
+			) {
+				t.Fatal("hook bytes not written")
+			}
+			if !document.Undo() ||
+				!bytes.Equal(before.Data, document.Snapshot().Data) {
+				t.Fatal("undo did not restore the hook site")
+			}
+		})
+	}
+}
+
+func TestBinInstallUnsupportedOperations(t *testing.T) {
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/payload.bin": &fstest.MapFile{Data: []byte{0x90}},
+		"secret.bin":            &fstest.MapFile{Data: []byte{0x91}},
+	}, nil)
+	before := document.Snapshot()
+	cases := []struct {
+		name string
+		def  *patch.Definition
+		want error
+	}{
+		{
+			name: "unwritten jump target",
+			def: binDefinition(
+				patch.Operation{Key: "JUMP:0x300000:$r3", Value: "payload.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "bad jump register",
+			def: binDefinition(
+				patch.Operation{Key: "JUMP:0x300000:$r8", Value: "0x300004"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "odd jump site",
+			def: binDefinition(
+				patch.Operation{Key: "JUMP:0x300001:$B", Value: "0x300004"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "branch out of range",
+			def: binDefinition(
+				patch.Operation{Key: "JUMP:0x300000:$B", Value: "0x400000"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "text",
+			def: binDefinition(
+				patch.Operation{Key: "TEXTADV:0x002", Value: "payload.bin"},
+			),
+			want: patch.ErrUnsupportedInstall,
+		},
+		{
+			name: "pointer",
+			def: binDefinition(
+				patch.Operation{Key: "BINP:0x300000", Value: "payload.bin"},
+			),
+			want: patch.ErrUnsupportedInstall,
+		},
+		{
+			name: "relocated payload",
+			def: binDefinition(
+				patch.Operation{
+					Key:   "BIN:0x300000:0xE50000",
+					Value: "payload.bin",
+				},
+			),
+			want: patch.ErrUnsupportedInstall,
+		},
+		{
+			name: "malformed key",
+			def: binDefinition(
+				patch.Operation{Key: "BIN", Value: "payload.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "missing payload",
+			def: binDefinition(
+				patch.Operation{Key: "BIN:0x300000", Value: "absent.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "escaping payload",
+			def: binDefinition(
+				patch.Operation{Key: "BIN:0x300000", Value: "../../secret.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "absolute payload",
+			def: binDefinition(
+				patch.Operation{Key: "BIN:0x300000", Value: "/secret.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "target beyond the file",
+			def: binDefinition(
+				patch.Operation{Key: "BIN:0x1000000", Value: "payload.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "not a bin definition",
+			def: &patch.Definition{
+				Path: "FE8U/test/PATCH_test.json",
+				Dir:  "FE8U/test",
+				Type: "EA",
+				Install: &patch.Install{Operations: []patch.Operation{
+					{Key: "BIN:0x300000", Value: "payload.bin"},
+				}},
+			},
+			want: patch.ErrInstall,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := editor.PlanBinInstall(
+				test.def,
+			); !errors.Is(
+				err,
+				test.want,
+			) {
+				t.Fatalf("plan error: %v", err)
+			}
+			if !bytes.Equal(before.Data, document.Snapshot().Data) {
+				t.Fatal("rejected install changed bytes")
+			}
+		})
+	}
+}
+
+func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
+	payload := []byte{1, 2, 3}
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/payload.bin": &fstest.MapFile{Data: payload},
+	}, func(_ []byte, _ romwrite.Owner, region romwrite.Range) error {
+		if region.Start < 0x301000 && region.End > 0x300F00 {
+			return romwrite.ErrClaim
+		}
+		return nil
+	})
+	before := document.Snapshot()
+	if _, err := editor.PlanBinInstall(binDefinition(
+		patch.Operation{Key: "BIN:0x300FFF", Value: "payload.bin"},
+	)); !errors.Is(err, romwrite.ErrClaim) {
+		t.Fatalf("claimed region accepted: %v", err)
+	}
+	if !bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("rejected install changed bytes")
+	}
+
+	if _, err := editor.PlanBinInstall(binDefinition(
+		patch.Operation{Key: "BIN:0x300000", Value: "payload.bin"},
+		patch.Operation{Key: "BIN:0x300001", Value: "payload.bin"},
+	)); !errors.Is(err, romwrite.ErrRange) {
+		t.Fatalf("overlapping writes accepted: %v", err)
+	}
+
+	definition := binDefinition(
+		patch.Operation{Key: "BIN:0x300000", Value: "payload.bin"},
+	)
+	first, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(second); !errors.Is(err, rom.ErrStale) {
+		t.Fatalf("stale plan applied: %v", err)
+	}
+
+	display, err := editor.PlanBinInstall(binDefinition(
+		patch.Operation{Key: "BIN:$FREEAREA", Value: "payload.bin"},
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := display.Moves()
+	if len(moves) != 1 || !moves[0].Appended || moves[0].Size != len(payload) {
+		t.Fatalf("appended move: %+v", moves)
+	}
+}

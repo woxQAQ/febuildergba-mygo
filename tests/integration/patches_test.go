@@ -4,6 +4,9 @@ package integration
 
 import (
 	"bytes"
+	"io/fs"
+	"path"
+	"strings"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -171,4 +174,159 @@ func installPatches(t *testing.T, s *game.Session) {
 		}
 	}
 	t.Skip("no applicable ADDR definition for this ROM")
+}
+
+// installBinPatches applies one installable BIN definition from the bundled
+// catalog and verifies its payload bytes, document length, history and status.
+func installBinPatches(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if err := editor.ApplyInstall(plan); err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		if after.Revision == before.Revision {
+			continue
+		}
+		verifyBinMoves(t, definition, moves, after.Data)
+		detect := false
+		for _, condition := range definition.Conditions {
+			if condition.Kind == patch.ConditionPatched {
+				detect = true
+			}
+		}
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		if detect && got.Status != patch.StatusInstalled {
+			t.Fatalf(
+				"definition %s not installed after install: %v",
+				definition.Path,
+				got.Status,
+			)
+		}
+		t.Logf(
+			"installed BIN %s with %d write(s), status=%v",
+			definition.Path,
+			len(moves),
+			got.Status,
+		)
+		return
+	}
+	t.Skip("no applicable BIN definition for this ROM")
+}
+
+// installJumpPatch applies one BIN definition that writes a hook, then checks
+// the same payload, hook and history evidence as a plain write install.
+func installJumpPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil {
+			continue
+		}
+		hasJump := false
+		for _, operation := range definition.Install.Operations {
+			if strings.HasPrefix(operation.Key, "JUMP:") {
+				hasJump = true
+				break
+			}
+		}
+		if !hasJump {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if err := editor.ApplyInstall(plan); err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		if after.Revision == before.Revision {
+			continue
+		}
+		verifyBinMoves(t, definition, moves, after.Data)
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		t.Logf(
+			"installed JUMP %s with %d write(s), status=%v",
+			definition.Path,
+			len(moves),
+			got.Status,
+		)
+		return
+	}
+	t.Skip("no applicable JUMP definition for this ROM")
+}
+
+// verifyBinMoves compares every planned write with the saved document, using
+// the payload file for BIN/BINF steps and the preview bytes for hooks.
+func verifyBinMoves(
+	t *testing.T,
+	definition *patch.Definition,
+	moves []patch.InstallMove,
+	data []byte,
+) {
+	t.Helper()
+	for i, move := range moves {
+		operation := definition.Install.Operations[i]
+		end := move.Address + move.Size
+		if end > len(data) {
+			t.Fatalf("write at 0x%X exceeds the document", move.Address)
+		}
+		written := data[move.Address:end]
+		if strings.HasPrefix(operation.Key, "BIN:") ||
+			strings.HasPrefix(operation.Key, "BINF:") {
+			payload, err := fs.ReadFile(
+				patch.Bundled(),
+				path.Join(definition.Dir, operation.Value),
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if move.Size != len(payload) || !bytes.Equal(written, payload) {
+				t.Fatalf(
+					"payload %s not written at 0x%X",
+					operation.Value,
+					move.Address,
+				)
+			}
+			continue
+		}
+		if !bytes.Equal(written, move.After) {
+			t.Fatalf("hook at 0x%X differs from the preview", move.Address)
+		}
+	}
 }

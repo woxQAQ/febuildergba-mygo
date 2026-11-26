@@ -11382,6 +11382,36 @@ func (msgs Messages) PatchesInstallScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_scope", nil)
 }
 
+// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and targets overlapping confirme…"
+// in the language the app shows.
+func PatchesInstallBinScope() string { return In(i18n.Locale()).PatchesInstallBinScope() }
+
+// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and targets overlapping confirme…"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallBinScope() string {
+	return Catalog.Format(msgs.locale, "patches_install_bin_scope", nil)
+}
+
+// PatchesInstallAppend says "append"
+// in the language the app shows.
+func PatchesInstallAppend() string { return In(i18n.Locale()).PatchesInstallAppend() }
+
+// PatchesInstallAppend says "append"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallAppend() string {
+	return Catalog.Format(msgs.locale, "patches_install_append", nil)
+}
+
+// PatchesInstallOverwrite says "overwrite"
+// in the language the app shows.
+func PatchesInstallOverwrite() string { return In(i18n.Locale()).PatchesInstallOverwrite() }
+
+// PatchesInstallOverwrite says "overwrite"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallOverwrite() string {
+	return Catalog.Format(msgs.locale, "patches_install_overwrite", nil)
+}
+
 // PatchesPrerequisites says "Prerequisite candidates"
 // in the language the app shows.
 func PatchesPrerequisites() string { return In(i18n.Locale()).PatchesPrerequisites() }
@@ -11450,6 +11480,16 @@ func PatchesStatusUnknown() string { return In(i18n.Locale()).PatchesStatusUnkno
 // in the language of msgs.
 func (msgs Messages) PatchesStatusUnknown() string {
 	return Catalog.Format(msgs.locale, "patches_status_unknown", nil)
+}
+
+// SpaceClaimConflict says "The target overlaps data confirmed by the editor. No changes were applied."
+// in the language the app shows.
+func SpaceClaimConflict() string { return In(i18n.Locale()).SpaceClaimConflict() }
+
+// SpaceClaimConflict says "The target overlaps data confirmed by the editor. No changes were applied."
+// in the language of msgs.
+func (msgs Messages) SpaceClaimConflict() string {
+	return Catalog.Format(msgs.locale, "space_claim_conflict", nil)
 }
 
 // SpaceInvalidRange says "The declared free space is invalid or overlaps protected data. No changes were applied."
@@ -14596,11 +14636,11 @@ func (msgs Messages) GameUnsupportedTableGrow() string {
 	return Catalog.Format(msgs.locale, "game_unsupported_table_grow", nil)
 }
 
-// GameInvalidPatchCatalog says "The patch directory is unavailable. Choose the config/patch2 directory of an FEBuilderGBA installation."
+// GameInvalidPatchCatalog says "The bundled patch catalog for this game version is unavailable."
 // in the language the app shows.
 func GameInvalidPatchCatalog() string { return In(i18n.Locale()).GameInvalidPatchCatalog() }
 
-// GameInvalidPatchCatalog says "The patch directory is unavailable. Choose the config/patch2 directory of an FEBuilderGBA installation."
+// GameInvalidPatchCatalog says "The bundled patch catalog for this game version is unavailable."
 // in the language of msgs.
 func (msgs Messages) GameInvalidPatchCatalog() string {
 	return Catalog.Format(msgs.locale, "game_invalid_patch_catalog", nil)
@@ -14614,6 +14654,26 @@ func GameInvalidPatchDefinition() string { return In(i18n.Locale()).GameInvalidP
 // in the language of msgs.
 func (msgs Messages) GameInvalidPatchDefinition() string {
 	return Catalog.Format(msgs.locale, "game_invalid_patch_definition", nil)
+}
+
+// GameInvalidPatchInstall says "This patch definition does not describe a usable install."
+// in the language the app shows.
+func GameInvalidPatchInstall() string { return In(i18n.Locale()).GameInvalidPatchInstall() }
+
+// GameInvalidPatchInstall says "This patch definition does not describe a usable install."
+// in the language of msgs.
+func (msgs Messages) GameInvalidPatchInstall() string {
+	return Catalog.Format(msgs.locale, "game_invalid_patch_install", nil)
+}
+
+// GameUnsupportedPatchInstall says "This installer uses operations that are not supported yet."
+// in the language the app shows.
+func GameUnsupportedPatchInstall() string { return In(i18n.Locale()).GameUnsupportedPatchInstall() }
+
+// GameUnsupportedPatchInstall says "This installer uses operations that are not supported yet."
+// in the language of msgs.
+func (msgs Messages) GameUnsupportedPatchInstall() string {
+	return Catalog.Format(msgs.locale, "game_unsupported_patch_install", nil)
 }
 
 // GameUnsupportedPatchAddress says "This address expression is not supported for status detection."

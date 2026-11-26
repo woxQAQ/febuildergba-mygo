@@ -16,6 +16,13 @@ var ErrInstall = fault.Code{
 	Kind: fault.InvalidInput,
 }
 
+// ErrUnsupportedInstall marks a recognized installer operation that this
+// build does not implement yet.
+var ErrUnsupportedInstall = fault.Code{
+	ID:   "game.unsupported_patch_install",
+	Kind: fault.Unsupported,
+}
+
 // Source injects the session's range write protection for installs.
 type Source struct {
 	ProtectRange func(data []byte, owner romwrite.Owner, region romwrite.Range) error
@@ -128,11 +135,25 @@ func (d *AddrDraft) Set(value int64) error {
 	return nil
 }
 
-// InstallMove is one address write in an install preview.
+// InstallMove is one planned write in an install preview. Appended moves add a
+// payload at [Address, Address+Size) without replacing existing bytes. Before
+// and After keep only the leading display bytes; Size is authoritative.
 type InstallMove struct {
-	Address int
-	Before  []byte
-	After   []byte
+	Address  int
+	Before   []byte
+	After    []byte
+	Size     int
+	Appended bool
+}
+
+// installDisplayBytes bounds the byte excerpts kept for the preview.
+const installDisplayBytes = 32
+
+func displayExcerpt(data []byte) []byte {
+	if len(data) > installDisplayBytes {
+		data = data[:installDisplayBytes]
+	}
+	return append([]byte(nil), data...)
 }
 
 // InstallPlan is one immutable install preview tied to one document revision.
@@ -149,9 +170,11 @@ func (p *InstallPlan) Moves() []InstallMove {
 	moves := make([]InstallMove, len(p.moves))
 	for i, move := range p.moves {
 		moves[i] = InstallMove{
-			Address: move.Address,
-			Before:  append([]byte(nil), move.Before...),
-			After:   append([]byte(nil), move.After...),
+			Address:  move.Address,
+			Before:   displayExcerpt(move.Before),
+			After:    displayExcerpt(move.After),
+			Size:     move.Size,
+			Appended: move.Appended,
 		}
 	}
 	return moves
@@ -204,6 +227,7 @@ func (e *Editor) PlanAddrInstall(
 			Address: address,
 			Before:  before,
 			After:   append([]byte(nil), payload...),
+			Size:    len(payload),
 		})
 	}
 	plan.commit = edit.NewCommit(

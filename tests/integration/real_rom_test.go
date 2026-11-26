@@ -99,6 +99,8 @@ func TestROMWorkflows(t *testing.T) {
 				{"terrain-globals", editTerrainGlobals},
 				{"patches", evaluatePatches},
 				{"patch-install", installPatches},
+				{"patch-bin-install", installBinPatches},
+				{"patch-jump-install", installJumpPatch},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},
