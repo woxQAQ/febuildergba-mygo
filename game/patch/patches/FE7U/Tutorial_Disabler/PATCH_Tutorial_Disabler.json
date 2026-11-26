@@ -17,5 +17,42 @@
       "address": "0x2DF06",
       "bytes": "0x07 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xD7C6",
+        "value": "D7C6.bin"
+      },
+      {
+        "key": "BIN:0xD842",
+        "value": "D842.bin"
+      },
+      {
+        "key": "BIN:0x2DF06",
+        "value": "2DF06.bin"
+      },
+      {
+        "key": "BIN:0x78FC8",
+        "value": "mov_r0_bx_lr.bin"
+      },
+      {
+        "key": "BIN:0x79004",
+        "value": "mov_r0_bx_lr.bin"
+      },
+      {
+        "key": "BIN:0x7905C",
+        "value": "mov_r0_bx_lr.bin"
+      },
+      {
+        "key": "BIN:0x790C4",
+        "value": "mov_r0_bx_lr.bin"
+      },
+      {
+        "key": "BIN:0x79104",
+        "value": "mov_r0_bx_lr.bin"
+      }
+    ]
+  }
 }

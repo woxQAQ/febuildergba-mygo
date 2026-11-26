@@ -11,5 +11,11 @@
     "en": "Class ID to always force animations.  By default, this is used for the final boss, class 0x46.",
     "ja": "常にアニメーションを強制するためのクラスIDです。\\r\\nデフォルトでは、ラスボスであるクラス0x46に使用されます。",
     "zh": "Class ID to always force animations.  By default, this is used for the final boss, class 0x46."
+  },
+  "install": {
+    "address": "0x052784",
+    "datasize": 1,
+    "valueType": "CLASS",
+    "hex": true
   }
 }

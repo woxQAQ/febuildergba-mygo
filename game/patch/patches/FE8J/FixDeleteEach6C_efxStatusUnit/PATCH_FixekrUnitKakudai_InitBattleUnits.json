@@ -18,5 +18,18 @@
       "address": "0x5792C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "fix_ekrUnitKakudai_InitBattleUnits.dmp"
+      },
+      {
+        "key": "JUMP:0x5792C",
+        "value": "fix_ekrUnitKakudai_InitBattleUnits.dmp"
+      }
+    ]
+  }
 }

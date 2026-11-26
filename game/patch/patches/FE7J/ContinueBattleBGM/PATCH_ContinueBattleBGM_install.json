@@ -18,5 +18,18 @@
       "address": "0x67E8C",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "ContinueBattleBGM.dmp"
+      },
+      {
+        "key": "JUMP:0x67E8C:$r3",
+        "value": "ContinueBattleBGM.dmp"
+      }
+    ]
+  }
 }

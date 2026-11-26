@@ -11,5 +11,9 @@
     "en": "When fighting with the Demon King, once it fights, the flag 0x82 is set.At that time, BGM also changes.\\r\\nFight first and SongID: 0x55 will be played.\\r\\nThis patch will disable this feature.",
     "ja": "魔王との戦闘時は、一度戦うとフラグ0x82がセットされます。その時、BGMも変化します。\\r\\n最初に戦うとSongID: 0x55が再生されます。\\r\\nこのパッチは、この機能を無効化します。",
     "zh": "与恶魔之王战斗时，一旦打架，就会设置标志0x82。那时，BGM也发生了变化。\\r\\n首先战斗和SongID：将播放0x55。\\r\\n此修补程序将禁用此功能。"
+  },
+  "install": {
+    "address": "0x727A0",
+    "hex": true
   }
 }

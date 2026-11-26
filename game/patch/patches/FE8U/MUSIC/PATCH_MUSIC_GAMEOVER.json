@@ -10,5 +10,10 @@
     "en": "Select the song to be played during a Game Over.",
     "ja": "Select the song to be played during a Game Over.",
     "zh": "Select the song to be played during a Game Over."
+  },
+  "install": {
+    "address": "0x080835FA 0x080212CA 0x080837B8",
+    "valueType": "SONG",
+    "hex": true
   }
 }

@@ -314,7 +314,7 @@ func (c Catalog) grepAddress(
 			return 0, true, err
 		}
 	}
-	address := grep(data, need, mask, align)
+	address := grep(data, need, mask, 0x100, align)
 	if address < 0 {
 		return 0, true, ErrNotFound
 	}
@@ -365,14 +365,14 @@ func parseMaskedBytes(value string) ([]byte, []bool, error) {
 	return need, mask, nil
 }
 
-// grep scans for the pattern from 0x100 at aligned steps, skipping masked
+// grep scans for the pattern from start at aligned steps, skipping masked
 // positions, and returns the first match or -1.
-func grep(data, need []byte, mask []bool, align int) int {
+func grep(data, need []byte, mask []bool, start, align int) int {
 	if len(need) == 0 || len(data) < len(need) {
 		return -1
 	}
 	end := len(data) - len(need)
-	for at := 0x100; at <= end; at += align {
+	for at := start; at <= end; at += align {
 		match := true
 		for i := range need {
 			if mask != nil && mask[i] {

@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_Force_ChangeBattleBG.dmp",
       "bytes": "0x10 0xB5 0x80 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_Force_ChangeBattleBG.dmp"
+      }
+    ]
+  }
 }

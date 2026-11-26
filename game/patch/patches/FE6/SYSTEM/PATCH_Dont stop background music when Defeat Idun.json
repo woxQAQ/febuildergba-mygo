@@ -6,5 +6,9 @@
   },
   "type": "SWITCH",
   "author": "7743",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x5B008",
+    "hex": true
+  }
 }

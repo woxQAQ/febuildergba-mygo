@@ -5,5 +5,10 @@
     "zh": "音乐_支援_羁绊"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x080974d6 0x080983a0 0x080a46cc",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

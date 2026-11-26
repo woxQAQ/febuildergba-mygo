@@ -18,5 +18,14 @@
       "address": "$FGREP4 change_ai_all.dmp",
       "bytes": "0x70 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "change_ai_all.dmp"
+      }
+    ]
+  }
 }

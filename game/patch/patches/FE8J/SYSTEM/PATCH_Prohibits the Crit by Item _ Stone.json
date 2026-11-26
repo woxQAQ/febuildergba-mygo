@@ -18,5 +18,10 @@
       "address": "0x2AC26",
       "bytes": "0x00 0x00 0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x02AC26",
+    "valueType": "ITEM",
+    "hex": true
+  }
 }

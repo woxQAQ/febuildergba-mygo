@@ -11,5 +11,9 @@
     "en": "Default:70",
     "ja": "Default:70",
     "zh": "Default:70"
+  },
+  "install": {
+    "address": "0x16DB4",
+    "hex": false
   }
 }

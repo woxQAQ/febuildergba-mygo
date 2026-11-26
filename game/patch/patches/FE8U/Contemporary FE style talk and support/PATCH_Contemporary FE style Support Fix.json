@@ -18,5 +18,18 @@
       "address": "0x032438",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Supportfix.dmp"
+      },
+      {
+        "key": "JUMP:0x032438:$r3",
+        "value": "Supportfix.dmp"
+      }
+    ]
+  }
 }

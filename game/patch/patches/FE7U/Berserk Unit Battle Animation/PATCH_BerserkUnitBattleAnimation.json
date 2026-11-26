@@ -17,5 +17,18 @@
       "address": "0x527A2",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x527A2",
+        "value": "nop2byte.bin"
+      },
+      {
+        "key": "BIN:0x527EA",
+        "value": "nop2byte.bin"
+      }
+    ]
+  }
 }

@@ -17,5 +17,9 @@
       "address": "$FGREP4 main.dmp",
       "bytes": "0x00 0xB5 0x30 0xB4"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 1,
+    "hex": true
+  }
 }

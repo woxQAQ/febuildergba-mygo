@@ -11,5 +11,9 @@
     "en": "This is the initial value of the field of view that can be secured with the torch staff.\\r\\nThe default is 8.",
     "ja": "トーチの杖で確保できる視界の初期値です。\\r\\nディフォルトは8です。",
     "zh": "这是可以使用手电筒固定的视野的初始值。\\r\\n默认值为 8。"
+  },
+  "install": {
+    "address": "0x02faf0",
+    "hex": true
   }
 }

@@ -11,5 +11,9 @@
     "en": "Fix the Fimbulvetr Glitch.\\r\\nFimbulvetr Glitch occurs because drawing a lot of animation of a snowstorm causes the Procs area to be exhausted.\\r\\nThis patch reduces the amount of snow and makes bugs less likely to occur.\\r\\nThe more you reduce it, the safer it is, but the amount of snowstorm decreases.",
     "ja": "フィンブルバグを修正します。\\r\\nフィンブルバグは、吹雪のアニメーションを大量に描画することで、Procs領域が枯渇してしまうために発生します。\\r\\nこのパッチは、雪の量を減らしてバグを発生しにくくします。\\r\\n減らすほど、より安全になりますが、吹雪の量が減ります。",
     "zh": "终末之冬 bug fix\\r\\n发生终末之冬错误是因为通过绘制大量暴风雪动画来使Procs区域耗尽。\\r\\n这个补丁减少了雪的数量，并使错误不太可能发生。\\r\\n减少它越多，它就越安全，但暴风雪的数量会减少。"
+  },
+  "install": {
+    "address": "0x58D84",
+    "hex": true
   }
 }

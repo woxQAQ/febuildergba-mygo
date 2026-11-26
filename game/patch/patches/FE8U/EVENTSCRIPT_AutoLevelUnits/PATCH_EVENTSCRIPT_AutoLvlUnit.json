@@ -18,5 +18,14 @@
       "address": "$FGREP4 AutoLvlUnit.dmp",
       "bytes": "0xF0 0xB5 0x1D 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "AutoLvlUnit.dmp"
+      }
+    ]
+  }
 }

@@ -11,5 +11,9 @@
     "en": "Toggles whether the arena can be accessed (Default) or not (Patched)\\r\\n",
     "ja": "闘技場の利用を禁止します。\\r\\n闘技場があると好きなだけレベルを上げることができるため、ゲームバランスが壊れます。\\r\\nこのパッチは闘技場を利用できなくします。\\r\\n",
     "zh": "该补丁还禁止使用竞技场。\\r\\n游戏平衡将被打破，因为你可以像竞技场一样提高水平。\\r\\n这个补丁会让竞技场无法使用。\\r\\n"
+  },
+  "install": {
+    "address": "0x22F10",
+    "hex": true
   }
 }

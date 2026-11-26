@@ -22,5 +22,58 @@
       "address": "0xC258A4",
       "bytes": "0x10 0x00 0x20 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xC258A4:974",
+        "value": "0xC258A4"
+      },
+      {
+        "key": "CLEAR:0xCBFAD8:974",
+        "value": "0xCBFEA6"
+      },
+      {
+        "key": "CLEAR:0xCBFEA8:974",
+        "value": "0xCC0276"
+      },
+      {
+        "key": "CLEAR:0xD2B5F0:974",
+        "value": "0xD2B9BE"
+      },
+      {
+        "key": "CLEAR:0xD2D080:974",
+        "value": "0xD2D44E"
+      },
+      {
+        "key": "CLEAR:0xD7E080:974",
+        "value": "0xD7E44E"
+      },
+      {
+        "key": "CLEAR:0xD7E450:974",
+        "value": "0xD7E81E"
+      },
+      {
+        "key": "CLEAR:0xD914A0:974",
+        "value": "0xD9186E"
+      },
+      {
+        "key": "CLEAR:0xDCB4B0:974",
+        "value": "0xDCB87E"
+      },
+      {
+        "key": "CLEAR:0xDD2CA8:3246",
+        "value": "0xDD3956"
+      },
+      {
+        "key": "CLEAR:0xDD8604:2006",
+        "value": "0xDD8DDA"
+      },
+      {
+        "key": "CLEAR:0xDFB6D8:974",
+        "value": "0xDFBAA6"
+      }
+    ]
+  }
 }

@@ -10,5 +10,10 @@
     "en": "Select the song to be played when a unit is dancing.",
     "ja": "Select the song to be played when a unit is dancing.",
     "zh": "Select the song to be played when a unit is dancing."
+  },
+  "install": {
+    "address": "0x0807282A",
+    "valueType": "SONG",
+    "hex": true
   }
 }

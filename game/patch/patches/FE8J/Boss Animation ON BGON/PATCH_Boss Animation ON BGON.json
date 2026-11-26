@@ -28,5 +28,18 @@
       "address": "0x589C2",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Boss Animation ON BGON.dmp"
+      },
+      {
+        "key": "JUMP:0x05896C:$r3",
+        "value": "Boss Animation ON BGON.dmp"
+      }
+    ]
+  }
 }

@@ -10,5 +10,9 @@
     "en": "Delete the communication arena (network arena) from the extra menu in the start menu.",
     "ja": "スタートメニューにあるエクストラメニューの通信闘技場(ネットワークアリーナ)を削除します。",
     "zh": "从开始菜单的额外菜单中删除通信区域（网络区域）。"
+  },
+  "install": {
+    "address": "0x08A5EA",
+    "hex": true
   }
 }

@@ -5,5 +5,10 @@
     "zh": "音乐_竞技场胜利"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08045890 0x080ba87c",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

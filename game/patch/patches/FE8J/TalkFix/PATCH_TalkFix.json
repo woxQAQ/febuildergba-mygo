@@ -18,5 +18,18 @@
       "address": "0x32308",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "TalkFixFE8J.bin"
+      },
+      {
+        "key": "JUMP:0x32308:$r1",
+        "value": "TalkFixFE8J.bin"
+      }
+    ]
+  }
 }

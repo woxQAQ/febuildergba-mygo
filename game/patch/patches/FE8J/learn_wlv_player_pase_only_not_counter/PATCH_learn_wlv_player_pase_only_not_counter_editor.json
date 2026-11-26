@@ -16,5 +16,9 @@
       "address": "0x2C080",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA+0 learn_wlv_player_pase_only_not_counter.dmp",
+    "hex": true
+  }
 }

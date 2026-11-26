@@ -10,5 +10,10 @@
     "en": "Select the song to be played after clearing all floors of Lagdou Ruins/Tower of Valni.",
     "ja": "Select the song to be played after clearing all floors of Lagdou Ruins/Tower of Valni.",
     "zh": "Select the song to be played after clearing all floors of Lagdou Ruins/Tower of Valni."
+  },
+  "install": {
+    "address": "0x08085E56",
+    "valueType": "SONG",
+    "hex": true
   }
 }

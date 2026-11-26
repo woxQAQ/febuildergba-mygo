@@ -22,5 +22,18 @@
       "address": "0x9F7D20",
       "bytes": "0x87 0x77 0x67 0x64"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0x9F7D20:0x10000",
+        "value": "0xA07D1F"
+      },
+      {
+        "key": "CLEAR:0xA09920:0x2400",
+        "value": "0xA0BD1F"
+      }
+    ]
+  }
 }

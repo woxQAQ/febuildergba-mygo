@@ -10,5 +10,9 @@
     "en": "Set support value +1 that can reach support level A.Default:0xF1",
     "ja": "支援レベルAになれるサポート値+1の値を設定します. default:0xF1",
     "zh": "Set support value +1 that can reach support level A.Default:0xF1"
+  },
+  "install": {
+    "address": "0xC0344C",
+    "hex": true
   }
 }

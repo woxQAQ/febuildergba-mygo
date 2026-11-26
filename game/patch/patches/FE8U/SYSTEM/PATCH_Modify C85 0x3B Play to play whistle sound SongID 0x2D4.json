@@ -16,5 +16,9 @@
     "en": "bard",
     "ja": "バード",
     "zh": "bard"
+  },
+  "install": {
+    "address": "0x58D30",
+    "hex": true
   }
 }

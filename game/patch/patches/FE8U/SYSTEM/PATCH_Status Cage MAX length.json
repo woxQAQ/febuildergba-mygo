@@ -15,5 +15,9 @@
     "en": "changes the size of stat caps",
     "ja": "changes the size of stat caps",
     "zh": "changes the size of stat caps"
+  },
+  "install": {
+    "address": "0x87132 0x87142 0x870FE 0x87102 0x87154",
+    "hex": true
   }
 }

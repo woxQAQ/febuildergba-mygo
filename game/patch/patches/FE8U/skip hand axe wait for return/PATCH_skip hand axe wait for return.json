@@ -12,5 +12,18 @@
       "address": "0x58C90",
       "bytes": "0xCC 0x96 0x05 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x514E",
+        "value": "0000514E.bin"
+      },
+      {
+        "key": "BIN:0x058C90",
+        "value": "00058C90.bin"
+      }
+    ]
+  }
 }

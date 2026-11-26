@@ -10,5 +10,10 @@
     "en": "Select the song to be played during the player phase of the first 8 chapters (not 5x)",
     "ja": "Select the song to be played during the player phase of the first 8 chapters (not 5x)",
     "zh": "Select the song to be played during the player phase of the first 8 chapters (not 5x)"
+  },
+  "install": {
+    "address": "0x080A69C2",
+    "valueType": "SONG",
+    "hex": true
   }
 }

@@ -10,5 +10,10 @@
     "en": "Played when the 0x04 bitflag of ChapterStaff (0x14) in ChapterData is enabled.\\r\\nPresumably, this represents the Creature Campaign.",
     "ja": "ChapterDataのChapterStaff(0x14)の0x04 bitflag が有効な時に再生されます。\\r\\nおそらく、これが大陸の魔物退治を表していると思う。",
     "zh": "Played when the 0x04 bitflag of ChapterStaff (0x14) in ChapterData is enabled.\\r\\nPresumably, this represents the Creature Campaign."
+  },
+  "install": {
+    "address": "0x0BEDF6",
+    "valueType": "SONG",
+    "hex": true
   }
 }

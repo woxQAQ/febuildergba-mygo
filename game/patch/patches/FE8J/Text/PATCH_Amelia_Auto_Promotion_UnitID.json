@@ -22,5 +22,11 @@
       "address": "0xD1440",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "address": "0xD24FC 0x0D2500 0xD2596 0xD259A 0xD25F6 0xD25FA 0xD2656 0xD265A 0xD26B8 0xD26BC",
+    "datasize": 1,
+    "valueType": "UNIT",
+    "hex": true
+  }
 }

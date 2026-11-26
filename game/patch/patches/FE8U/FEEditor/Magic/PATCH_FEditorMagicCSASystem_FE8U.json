@@ -13,5 +13,18 @@
       "address": "0x95d780",
       "bytes": "0x01 0x00 0x00 0x00 0x90 0xD7 0x95 0x08 0x03 0x00 0x00 0x00 0x39 0xD9 0x95 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x95d780",
+        "value": "CSA System.dmp"
+      },
+      {
+        "key": "BIN:0x95DF9C",
+        "value": "0x895D1A8.dmp"
+      }
+    ]
+  }
 }

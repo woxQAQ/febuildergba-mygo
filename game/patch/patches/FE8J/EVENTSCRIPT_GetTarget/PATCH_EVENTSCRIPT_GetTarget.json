@@ -18,5 +18,18 @@
       "address": "$FGREP4 GetTargetCoords.dmp",
       "bytes": "0x00 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "GetTargetCoords.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "GetTargetUnitID.dmp"
+      }
+    ]
+  }
 }

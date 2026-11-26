@@ -18,5 +18,18 @@
       "address": "0x059ACC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "AutoGenLeftOAM.dmp"
+      },
+      {
+        "key": "JUMP:0x059ACC:$r3",
+        "value": "AutoGenLeftOAM.dmp"
+      }
+    ]
+  }
 }

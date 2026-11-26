@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Crazycolorz5",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x34378 0x34362",
+    "hex": true
+  }
 }

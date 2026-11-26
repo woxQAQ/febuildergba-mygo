@@ -13,5 +13,18 @@
       "address": "0x0EDE0",
       "bytes": "0x0A 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xEBCA",
+        "value": "EBCA.bin"
+      },
+      {
+        "key": "BIN:0xEDE0",
+        "value": "EDE0.bin"
+      }
+    ]
+  }
 }

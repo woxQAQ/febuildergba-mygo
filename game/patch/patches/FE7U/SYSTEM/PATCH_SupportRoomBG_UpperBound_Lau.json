@@ -11,5 +11,10 @@
     "en": "The upper bound of background IDs to use when viewing support conversations in the Support Viewer room.  The upper bound is non-inclusive, so the ID should be last background+1.",
     "ja": "支援会話一覧でサポート会話を閲覧する際に使用する背景IDの上限値です。\\r\\n上限は非包括なので、IDはlast background+1である必要があります。",
     "zh": "The upper bound of background IDs to use when viewing support conversations in the Support Viewer room.  The upper bound is non-inclusive, so the ID should be last background+1."
+  },
+  "install": {
+    "address": "0xB652",
+    "datasize": 1,
+    "hex": true
   }
 }

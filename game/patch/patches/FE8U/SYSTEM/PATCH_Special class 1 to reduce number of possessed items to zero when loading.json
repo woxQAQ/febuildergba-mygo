@@ -11,5 +11,10 @@
     "en": "In Vanilla, Gorgon's Eggs have their inventory all set to 0.",
     "ja": "バニラでは、ゴーゴンの卵は、所持アイテムをすべて0に設定されます。",
     "zh": "在香草中，高更的鸡蛋的库存全部设为0。"
+  },
+  "install": {
+    "address": "0x17D9A",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

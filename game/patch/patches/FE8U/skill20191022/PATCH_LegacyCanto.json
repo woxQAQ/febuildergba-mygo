@@ -17,5 +17,9 @@
       "address": "$FGREP4 canto.dmp",
       "bytes": "0x00 0xB5 0xE0 0x7C"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA+8 canto.dmp",
+    "hex": true
+  }
 }

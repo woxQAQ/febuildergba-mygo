@@ -6,5 +6,10 @@
   },
   "type": "ADDR",
   "author": "Tequila",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0xB9DC6",
+    "valueType": "ITEM",
+    "hex": true
+  }
 }

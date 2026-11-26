@@ -13,5 +13,18 @@
       "address": "0x067B0",
       "bytes": "0x24 0xD1 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x067B0",
+        "value": "67B0.bin"
+      },
+      {
+        "key": "BIN:0x0CB538",
+        "value": "CB538.bin"
+      }
+    ]
+  }
 }

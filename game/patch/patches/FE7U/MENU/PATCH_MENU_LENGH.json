@@ -11,5 +11,9 @@
     "en": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n",
     "ja": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n",
     "zh": "Patches the ROM to have a wider map menu window width.\\r\\nUse when editing map menu text to longer strings.\\r\\n"
+  },
+  "install": {
+    "address": "0x0B95AF6",
+    "hex": true
   }
 }

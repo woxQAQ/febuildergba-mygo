@@ -6,5 +6,10 @@
   },
   "type": "ADDR",
   "author": "Suusuke",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x187CC 0x16CF8",
+    "valueType": "ITEM",
+    "hex": true
+  }
 }

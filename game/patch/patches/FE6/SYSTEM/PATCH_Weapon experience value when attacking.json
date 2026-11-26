@@ -5,5 +5,9 @@
     "zh": "武器经验值在攻击"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x24e74",
+    "hex": true
+  }
 }

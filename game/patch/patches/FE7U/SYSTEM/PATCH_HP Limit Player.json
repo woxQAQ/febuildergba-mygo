@@ -15,5 +15,9 @@
     "en": "HP caps",
     "ja": "HP caps",
     "zh": "HP caps"
+  },
+  "install": {
+    "address": "0x00017C7C 0x00017C86 0x00029996 0x000299AC 0x00094C02 0x00094D94",
+    "hex": true
   }
 }

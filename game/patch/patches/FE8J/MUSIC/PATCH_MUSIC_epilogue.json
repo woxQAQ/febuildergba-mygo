@@ -22,5 +22,10 @@
       "address": "0xBCFDE",
       "bytes": "0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x080bcfda",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

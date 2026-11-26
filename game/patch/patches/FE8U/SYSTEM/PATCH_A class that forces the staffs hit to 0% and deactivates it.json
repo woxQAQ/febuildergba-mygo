@@ -11,5 +11,10 @@
     "en": "These class have a hit rate of 0% for Sleep, Berserk, and Silence. By default, 0x66 Deamon King.",
     "ja": "これらのクラスは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x66 魔王が設定されています。",
     "zh": "Sleep，Bataque和Siles的这些类的命中率为0％。\\r\\n默认情况下，设置为0x66。"
+  },
+  "install": {
+    "address": "0x002CD3C",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

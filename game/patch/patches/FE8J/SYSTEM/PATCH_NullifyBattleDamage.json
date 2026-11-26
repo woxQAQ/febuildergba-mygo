@@ -11,5 +11,10 @@
     "en": "This item reduces damage to 0.\\r\\nIn vanilla, it is set to 0xB5 stone.",
     "ja": "このアイテムはダメージを0にします。\\r\\nバニラでは、0xB5ストーンに設定されています。",
     "zh": "此物品可将伤害减至 0。\\r\\n在原版中，它设置为 0xB5 石头。"
+  },
+  "install": {
+    "address": "0x2B332",
+    "valueType": "ITEM",
+    "hex": true
   }
 }

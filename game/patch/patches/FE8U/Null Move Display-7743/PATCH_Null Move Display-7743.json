@@ -16,5 +16,18 @@
       "address": "0x01A3D0",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Null Move Display-7743.dmp"
+      },
+      {
+        "key": "JUMP:0x01A3D0:$r3",
+        "value": "Null Move Display-7743.dmp"
+      }
+    ]
+  }
 }

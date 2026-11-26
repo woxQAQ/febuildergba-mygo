@@ -18,5 +18,18 @@
       "address": "0x26F0A",
       "bytes": "0x00 0x00 0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "map_change_to_flag.bin"
+      },
+      {
+        "key": "JUMP:0x26F0A:$r0",
+        "value": "map_change_to_flag.bin"
+      }
+    ]
+  }
 }

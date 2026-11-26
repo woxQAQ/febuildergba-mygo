@@ -18,5 +18,14 @@
       "address": "0xA8E48",
       "bytes": "0x01 0x20 0x70 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xA8E48",
+        "value": "Fix_DoesThisChapterCount.dmp"
+      }
+    ]
+  }
 }

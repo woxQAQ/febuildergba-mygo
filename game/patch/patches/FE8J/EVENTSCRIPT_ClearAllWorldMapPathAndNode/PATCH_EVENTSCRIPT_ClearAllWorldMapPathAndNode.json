@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_ClearAllWorldMapPathAndNode.dmp",
       "bytes": "0x10 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_ClearAllWorldMapPathAndNode.dmp"
+      }
+    ]
+  }
 }

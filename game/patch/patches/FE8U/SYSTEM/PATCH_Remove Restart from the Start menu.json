@@ -11,5 +11,9 @@
     "en": "Erase Hide 隠す",
     "ja": "Erase Hide 隠す",
     "zh": "Erase Hide 隠す"
+  },
+  "install": {
+    "address": "0xAB8E4",
+    "hex": true
   }
 }

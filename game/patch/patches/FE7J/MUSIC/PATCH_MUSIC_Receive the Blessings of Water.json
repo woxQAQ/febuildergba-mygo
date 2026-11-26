@@ -5,5 +5,10 @@
     "zh": "音乐_轻轻从水中受益"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08068818",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

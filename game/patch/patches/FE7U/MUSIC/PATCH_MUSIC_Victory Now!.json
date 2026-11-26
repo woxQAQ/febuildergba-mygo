@@ -5,5 +5,10 @@
     "zh": "MUSIC_竞技场战斗"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08067EB8",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

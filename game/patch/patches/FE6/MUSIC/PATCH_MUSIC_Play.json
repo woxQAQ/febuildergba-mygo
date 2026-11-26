@@ -5,5 +5,10 @@
     "zh": "音乐_Play BGM"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x05C68A",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

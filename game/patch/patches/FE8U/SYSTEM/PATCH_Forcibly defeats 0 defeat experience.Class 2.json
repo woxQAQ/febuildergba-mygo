@@ -15,5 +15,10 @@
     "en": "SummonEXP",
     "ja": "SummonEXP",
     "zh": "SummonEXP"
+  },
+  "install": {
+    "address": "0x002C528",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

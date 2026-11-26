@@ -18,5 +18,18 @@
       "address": "0x8681C",
       "bytes": "0x00 0x4A 0x97 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Status Screen.dmp"
+      },
+      {
+        "key": "JUMP:0x8681C:$r2",
+        "value": "Status Screen.dmp"
+      }
+    ]
+  }
 }

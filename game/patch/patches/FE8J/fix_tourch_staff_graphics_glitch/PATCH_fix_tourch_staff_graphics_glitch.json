@@ -17,5 +17,18 @@
       "address": "0x7FF8C",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "fix_tourch_staff_graphics_glitch.dmp"
+      },
+      {
+        "key": "JUMP:0x7FF8C:$r3",
+        "value": "fix_tourch_staff_graphics_glitch.dmp"
+      }
+    ]
+  }
 }

@@ -13,5 +13,18 @@
       "address": "0x0067920",
       "bytes": "0xB0 0x7A 0x06 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xCB554",
+        "value": "CB554.bin"
+      },
+      {
+        "key": "BIN:0x67920",
+        "value": "67920.bin"
+      }
+    ]
+  }
 }

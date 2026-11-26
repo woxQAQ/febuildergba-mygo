@@ -10,5 +10,9 @@
     "en": "Sets the experience gained for battles where the unit doesn't strike the foe.",
     "ja": "Sets the experience gained for battles where the unit doesn't strike the foe.",
     "zh": "Sets the experience gained for battles where the unit doesn't strike the foe."
+  },
+  "install": {
+    "address": "0x2C574",
+    "hex": false
   }
 }

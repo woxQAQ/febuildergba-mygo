@@ -11,5 +11,11 @@
     "en": "Item ID to check for when determining availability of Door command.",
     "ja": "扉を開けられる「とびらのかぎ」のアイテムID",
     "zh": "可以开门的“飞鸟之剑”的物品ID。"
+  },
+  "install": {
+    "address": "0x018958",
+    "datasize": 1,
+    "valueType": "ITEM",
+    "hex": true
   }
 }

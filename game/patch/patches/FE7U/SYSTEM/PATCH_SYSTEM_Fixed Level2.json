@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "https://feuniverse.us/t/fe7-force-the-game-to-start-in-a-mode/834",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x0A06D0",
+    "hex": true
+  }
 }

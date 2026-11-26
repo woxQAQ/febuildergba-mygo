@@ -5,5 +5,10 @@
     "zh": "音乐_游戏结束"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08020fc2 0x08085932 0x08085af0",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

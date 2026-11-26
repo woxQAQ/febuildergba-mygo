@@ -18,5 +18,14 @@
       "address": "0xB48F0",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "EXTENDS:0x1100",
+        "value": "TEXT"
+      }
+    ]
+  }
 }

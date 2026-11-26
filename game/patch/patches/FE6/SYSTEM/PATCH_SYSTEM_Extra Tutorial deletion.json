@@ -10,5 +10,9 @@
     "en": "Delete the tutorial in the extra menu in the start menu.",
     "ja": "スタートメニューにあるエクストラメニューのチュートリアルを削除します。",
     "zh": "删除开始菜单中额外菜单中的教程。"
+  },
+  "install": {
+    "address": "0x08A5CE",
+    "hex": true
   }
 }

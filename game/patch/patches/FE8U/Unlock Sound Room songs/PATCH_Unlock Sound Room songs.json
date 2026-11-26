@@ -11,5 +11,9 @@
     "en": "The sound room will be fully opened.",
     "ja": "サウンドルームを全開放します。",
     "zh": "音室将完全开放。"
+  },
+  "install": {
+    "address": "0xaede0",
+    "hex": true
   }
 }

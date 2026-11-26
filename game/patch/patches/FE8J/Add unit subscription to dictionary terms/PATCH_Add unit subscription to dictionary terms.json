@@ -18,5 +18,34 @@
       "address": "0xD313C",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "check1.dmp"
+      },
+      {
+        "key": "JUMP:0xD313C:$r3",
+        "value": "check1.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "check2.dmp"
+      },
+      {
+        "key": "JUMP:0xD380C:$r3",
+        "value": "check2.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "check3.dmp"
+      },
+      {
+        "key": "JUMP:0xD38D0:$r3",
+        "value": "check3.dmp"
+      }
+    ]
+  }
 }

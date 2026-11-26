@@ -11,5 +11,10 @@
     "en": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n",
     "ja": "このクラスはステータス表示を抑制し表示しません。",
     "zh": "此类抑制并且不显示状态显示。"
+  },
+  "install": {
+    "address": "0x0801C596 0x08089C52 0x08089716",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

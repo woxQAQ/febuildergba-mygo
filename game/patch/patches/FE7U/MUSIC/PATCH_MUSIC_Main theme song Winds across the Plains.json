@@ -5,5 +5,10 @@
     "zh": "MUSIC_主题林恩"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x0809D6F8 0x0809D72E 0x0809D742 0x80A46EE",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

@@ -11,5 +11,10 @@
     "en": "Set the Pegasus icon of Pegasus Knight displayed on the status screen.",
     "ja": "ステータス画面に表示されるペガサスナイトのペガサスのアイコンを設定します。",
     "zh": "在状态屏幕上显示Pegasus Knight的Pegasus图标。"
+  },
+  "install": {
+    "address": "0x018982",
+    "valueType": "ITEMICONSRC",
+    "hex": true
   }
 }

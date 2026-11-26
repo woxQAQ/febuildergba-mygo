@@ -18,5 +18,22 @@
       "address": "$FGREP4 ASMC_weapon_level_has_S.dmp",
       "bytes": "0x70 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_weapon_level_has_S.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "ASMC_weapon_level_have_more_than_one.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "ASMC_weapon_level_reset_S.dmp"
+      }
+    ]
+  }
 }

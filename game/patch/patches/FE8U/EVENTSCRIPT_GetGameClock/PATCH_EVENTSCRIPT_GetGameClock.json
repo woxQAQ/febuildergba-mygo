@@ -18,5 +18,22 @@
       "address": "$FGREP4 ASMC_GetGameClock.dmp",
       "bytes": "0x00 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_GetGameClock.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "ASMC_GetChapterStartClock.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "ASMC_GetTurnStartClock.dmp"
+      }
+    ]
+  }
 }

@@ -13,5 +13,26 @@
       "address": "0x24670",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "FE8-Show Heal Amount.dmp"
+      },
+      {
+        "key": "JUMP:0x24670:$r3",
+        "value": "FE8-Show Heal Amount.dmp"
+      },
+      {
+        "key": "EXTENDS:0x1100",
+        "value": "TEXT"
+      },
+      {
+        "key": "TEXTADV:0xedc",
+        "value": "0xedc.txt"
+      }
+    ]
+  }
 }

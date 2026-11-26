@@ -27,5 +27,10 @@
       "address": "0x74ba6",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x08074BB6",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

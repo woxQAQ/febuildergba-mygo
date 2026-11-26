@@ -6,5 +6,9 @@
     "en": "Show Manage Item menu on world map even before clear Ide Village in Easy mode",
     "ja": "ワールドマップで簡単モードでイム村をクリアする前であっても、アイテム整理メニューを表示する",
     "zh": "Show Manage Item menu on world map even before clear Ide Village in Easy mode"
+  },
+  "install": {
+    "address": "0xB9333",
+    "hex": true
   }
 }

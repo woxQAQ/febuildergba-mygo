@@ -10,5 +10,9 @@
     "en": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)",
     "ja": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)",
     "zh": "Skip Intro and Class Roll (otherwise pre-battle anims will crash this)"
+  },
+  "install": {
+    "address": "0xc63ad",
+    "hex": true
   }
 }

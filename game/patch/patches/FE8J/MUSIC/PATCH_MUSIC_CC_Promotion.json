@@ -5,5 +5,10 @@
     "zh": "MUSIC_CC_Promotion"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08074c06",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

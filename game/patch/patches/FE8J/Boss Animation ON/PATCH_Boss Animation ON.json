@@ -28,5 +28,14 @@
       "address": "0x589C2",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x000589c2",
+        "value": "000589c2.bin"
+      }
+    ]
+  }
 }

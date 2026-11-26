@@ -23,5 +23,14 @@
       "address": "$FGREP4 item_find.bin",
       "bytes": "0xF0 0xB5 0x80 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "item_find.bin"
+      }
+    ]
+  }
 }

@@ -10,5 +10,10 @@
     "en": "Select the song to be played when visiting the Arena.",
     "ja": "Select the song to be played when visiting the Arena.",
     "zh": "Select the song to be played when visiting the Arena."
+  },
+  "install": {
+    "address": "0x08047C42 0x08047ED0 0x080B5D14 0x080B5D2E",
+    "valueType": "SONG",
+    "hex": true
   }
 }

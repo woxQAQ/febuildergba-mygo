@@ -18,5 +18,9 @@
       "address": "$FGREP4 Bargain.dmp",
       "bytes": "0xC0 0xB4 0x0F 0x48"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 1,
+    "hex": true
+  }
 }

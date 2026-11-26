@@ -11,5 +11,9 @@
     "en": "If the sum of Eliwood, Hector and Lyn LV exceeds this value, move to ch24A.\\r\\nIf the sum of Eliwood, Hector and Lyn LV is below this value, move to ch24B.",
     "ja": "エリウッド、ヘクトル、リンのLVの合計が、この値を超えるならば、ch24Aへ移動します。\\r\\nエリウッド、ヘクトル、リンのLVの合計が、この値を以下ならば、ch24Bへ移動します。",
     "zh": "如果Eliwood，Hector和Rin LV的总和超过此值，请移至ch24A。\\r\\n如果Eliwood，Hector和Rin的LV之和低于此值，请移至ch24B。"
+  },
+  "install": {
+    "address": "0x07D3AA",
+    "hex": false
   }
 }

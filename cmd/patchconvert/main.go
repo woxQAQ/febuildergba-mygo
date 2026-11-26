@@ -14,6 +14,8 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -29,6 +31,28 @@ type definition struct {
 	IfComment       map[string]string `json:"ifComment,omitempty"`
 	ConflictMessage map[string]string `json:"conflictMessage,omitempty"`
 	Conditions      []condition       `json:"conditions,omitempty"`
+	Install         *install          `json:"install,omitempty"`
+}
+
+// install keeps the installer payload: ADDR knobs as structured fields and
+// the BIN keyword operations verbatim in file order.
+type install struct {
+	Address    string      `json:"address,omitempty"`
+	DataSize   int         `json:"datasize,omitempty"`
+	ValueType  string      `json:"valueType,omitempty"`
+	Hex        bool        `json:"hex"`
+	Operations []operation `json:"operations,omitempty"`
+}
+
+type operation struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+// binKeywords are the BIN keyword prefixes kept verbatim, in legacy order.
+var binKeywords = []string{
+	"BIN", "BINP", "BINAP", "BINF", "UNINSTALL", "CLEAR", "COPY",
+	"SLIDE", "TEXT", "TEXTADV", "TEXT_IMPORT", "EXTENDS", "JUMP",
 }
 
 type condition struct {
@@ -124,6 +148,36 @@ func resolve(entries [][2]string, key, lang string) string {
 	return english
 }
 
+// convertInstall maps the legacy installer keys: ADDR knobs as structured
+// fields and BIN keyword operations verbatim in file order.
+func convertInstall(entries [][2]string) *install {
+	result := &install{}
+	result.Address = resolve(entries, "ADDRESS", "en")
+	size, err := strconv.Atoi(resolve(entries, "DATASIZE", "en"))
+	if err == nil && size > 0 {
+		result.DataSize = size
+	}
+	result.ValueType = resolve(entries, "ADDRESS_TYPE", "en")
+	result.Hex = resolve(entries, "HEX", "en") != "false"
+	for _, entry := range entries {
+		keyword, _, found := strings.Cut(entry[0], ":")
+		if !found {
+			continue
+		}
+		if slices.Contains(binKeywords, keyword) {
+			result.Operations = append(
+				result.Operations,
+				operation{Key: entry[0], Value: entry[1]},
+			)
+		}
+	}
+	if result.Address == "" && result.DataSize == 0 && result.ValueType == "" &&
+		len(result.Operations) == 0 {
+		return nil
+	}
+	return result
+}
+
 func convert(dir, path string, data []byte) (*definition, error) {
 	entries := parseLegacy(data)
 	def := &definition{}
@@ -147,6 +201,9 @@ func convert(dir, path string, data []byte) (*definition, error) {
 	}
 	def.Author = resolve(entries, "AUTHOR", "en")
 	def.Tags = resolve(entries, "TAG", "en")
+	if install := convertInstall(entries); install != nil {
+		def.Install = install
+	}
 	for _, target := range []struct {
 		key  string
 		into *map[string]string

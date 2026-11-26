@@ -27,5 +27,42 @@
       "address": "0x44D2",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "drawmultibyte_serif.bin"
+      },
+      {
+        "key": "JUMP:0x0800450C:$r1",
+        "value": "drawmultibyte_serif.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "drawmultibyte_serif_width.bin"
+      },
+      {
+        "key": "JUMP:0x08004540:$r1",
+        "value": "drawmultibyte_serif_width.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "drawmultibyte_item.bin"
+      },
+      {
+        "key": "JUMP:0x080044D2:$r1",
+        "value": "drawmultibyte_item.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:4",
+        "value": "drawmultibyte_item_width.bin"
+      },
+      {
+        "key": "JUMP:0x08004576:$r3",
+        "value": "drawmultibyte_item_width.bin"
+      }
+    ]
+  }
 }

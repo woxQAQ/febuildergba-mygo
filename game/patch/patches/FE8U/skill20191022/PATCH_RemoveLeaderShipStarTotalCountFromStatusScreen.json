@@ -18,5 +18,30 @@
       "address": "0x8E4D4",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "UNINSTALL:0x8E4D4",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x8E518",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x8E4E9",
+        "value": "1"
+      },
+      {
+        "key": "UNINSTALL:0xA01D2A",
+        "value": "2"
+      },
+      {
+        "key": "UNINSTALL:0xA01D46",
+        "value": "2"
+      }
+    ]
+  }
 }

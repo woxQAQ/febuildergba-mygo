@@ -13,5 +13,22 @@
       "address": "0x22440c",
       "bytes": "0x10 0x00 0x00 0x00 0x50 0x66 0x00 0x03 0xB0 0x67 0x00 0x03 0x10"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x2900",
+        "value": "2900.bin"
+      },
+      {
+        "key": "BIN:0x2924",
+        "value": "2924.bin"
+      },
+      {
+        "key": "BIN:0x22440c",
+        "value": "0022440c.bin"
+      }
+    ]
+  }
 }

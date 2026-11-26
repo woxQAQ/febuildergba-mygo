@@ -6,5 +6,10 @@
   },
   "type": "ADDR",
   "author": "7743",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x00590f4 0x00590da",
+    "valueType": "ITEM",
+    "hex": true
+  }
 }

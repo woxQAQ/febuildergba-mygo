@@ -13,5 +13,22 @@
       "address": "0x69D670",
       "bytes": "0x0C 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x3FCD",
+        "value": "3FCD.bin"
+      },
+      {
+        "key": "BIN:0x3FF6",
+        "value": "3FF6.bin"
+      },
+      {
+        "key": "BIN:0x69D668",
+        "value": "0069D668.bin"
+      }
+    ]
+  }
 }

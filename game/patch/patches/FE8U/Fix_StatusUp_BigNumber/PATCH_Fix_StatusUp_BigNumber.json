@@ -17,5 +17,26 @@
       "address": "0x7EFFC",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "Fix_StatusUp_BigNumber.dmp"
+      },
+      {
+        "key": "JUMP:0x7EFFC:$r3",
+        "value": "Fix_StatusUp_BigNumber.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "Fix_StatusUp_BigNumber_CC.dmp"
+      },
+      {
+        "key": "JUMP:0x74C7C:$r3",
+        "value": "Fix_StatusUp_BigNumber_CC.dmp"
+      }
+    ]
+  }
 }

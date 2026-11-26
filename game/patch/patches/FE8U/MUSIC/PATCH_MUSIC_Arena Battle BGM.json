@@ -10,5 +10,10 @@
     "en": "Select the song to be played during Arena Battles.",
     "ja": "Select the song to be played during Arena Battles.",
     "zh": "Select the song to be played during Arena Battles."
+  },
+  "install": {
+    "address": "0x08072714",
+    "valueType": "SONG",
+    "hex": true
   }
 }

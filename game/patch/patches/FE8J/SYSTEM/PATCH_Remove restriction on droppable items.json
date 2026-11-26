@@ -11,5 +11,9 @@
     "en": "Allow enemies and/or NPCs to get droppable items when they kill a unit with the \"Drops Last Item\" status.",
     "ja": "バニラでは、DropItemを指定できるのは、EnemyとNPCだけです。",
     "zh": "在香草中，DropItem只能由敌人和NPC指定。"
+  },
+  "install": {
+    "address": "0x3288E",
+    "hex": true
   }
 }

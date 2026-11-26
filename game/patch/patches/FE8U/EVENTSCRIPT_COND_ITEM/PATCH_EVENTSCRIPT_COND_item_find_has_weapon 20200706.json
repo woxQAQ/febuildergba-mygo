@@ -18,5 +18,14 @@
       "address": "$FGREP4 item_find_has_weapon20200706.dmp",
       "bytes": "0x70 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "item_find_has_weapon20200706.dmp"
+      }
+    ]
+  }
 }

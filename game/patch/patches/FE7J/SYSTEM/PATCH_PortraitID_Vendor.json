@@ -11,5 +11,11 @@
     "en": "Portrait ID for the character portrait to display in the vendor.",
     "ja": "道具屋の女性の顔画像",
     "zh": "工具店里一个女人的脸。"
+  },
+  "install": {
+    "address": "0x0DB079C",
+    "datasize": 2,
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

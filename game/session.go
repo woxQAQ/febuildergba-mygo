@@ -11,6 +11,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/itemicon"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -27,29 +28,30 @@ import (
 // Session assembles the editors for one document and the detected game version.
 // Each editor owns its interpretation and cache; all edits share document history.
 type Session struct {
-	Document    *rom.Document
-	Bytes       *edit.Bytes
-	Records     *records.Editor
-	Texts       *text.Editor
-	Portraits   *portrait.Editor
-	Sprites     *sprite.Reader
-	Images      *graphics.Editor
-	ItemIcons   *itemicon.Reader
-	Chapters    *chapter.Editor
-	Events      *event.Editor
-	Deployments *deployment.Editor
-	Maps        *maps.Editor
-	Shops       *shop.Editor
-	Quotes      *quote.Editor
-	Supports    *support.Editor
-	Arena       *arena.Editor
-	Terrain     *terrain.Editor
-	WorldMap    *worldmap.Editor
-	format      format
-	context     *edit.Context
-	claimsStamp edit.Stamp
-	claimsData  []byte
-	claimsCache []romwrite.Claim
+	Document     *rom.Document
+	Bytes        *edit.Bytes
+	Records      *records.Editor
+	Texts        *text.Editor
+	Portraits    *portrait.Editor
+	Sprites      *sprite.Reader
+	Images       *graphics.Editor
+	ItemIcons    *itemicon.Reader
+	Chapters     *chapter.Editor
+	Events       *event.Editor
+	Deployments  *deployment.Editor
+	Maps         *maps.Editor
+	Shops        *shop.Editor
+	Quotes       *quote.Editor
+	Supports     *support.Editor
+	Arena        *arena.Editor
+	Terrain      *terrain.Editor
+	WorldMap     *worldmap.Editor
+	PatchInstall *patch.Editor
+	format       format
+	context      *edit.Context
+	claimsStamp  edit.Stamp
+	claimsData   []byte
+	claimsCache  []romwrite.Claim
 }
 
 func Open(path string) (session *Session, err error) {
@@ -139,6 +141,11 @@ func Open(path string) (session *Session, err error) {
 			context,
 			format.terrain,
 			s.terrainSource(),
+		)
+		s.PatchInstall = patch.NewEditor(
+			context,
+			patch.Catalog{FS: patch.Bundled()},
+			patch.Source{ProtectRange: s.protectRange},
 		)
 		spriteFormat := format.sprites
 		spriteFormat.ItemIcons = format.icons.Pointer

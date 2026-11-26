@@ -18,5 +18,14 @@
       "address": "$FGREP4 GreenMenu0x26.dmp",
       "bytes": "0x70 0xB5 0x06 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "GreenMenu0x26.dmp"
+      }
+    ]
+  }
 }

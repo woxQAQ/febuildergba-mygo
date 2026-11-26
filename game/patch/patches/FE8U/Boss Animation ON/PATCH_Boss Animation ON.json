@@ -28,5 +28,14 @@
       "address": "0x57A7A",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x0057A7A",
+        "value": "00057A7A.bin"
+      }
+    ]
+  }
 }

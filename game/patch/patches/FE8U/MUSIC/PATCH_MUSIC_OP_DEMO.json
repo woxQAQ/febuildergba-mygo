@@ -9,5 +9,10 @@
     "en": "Select the song to be played during the Opening Cutscene post-bootup.",
     "ja": "Select the song to be played during the Opening Cutscene post-bootup.",
     "zh": "Select the song to be played during the Opening Cutscene post-bootup."
+  },
+  "install": {
+    "address": "0x080C6DD4",
+    "valueType": "SONG",
+    "hex": true
   }
 }

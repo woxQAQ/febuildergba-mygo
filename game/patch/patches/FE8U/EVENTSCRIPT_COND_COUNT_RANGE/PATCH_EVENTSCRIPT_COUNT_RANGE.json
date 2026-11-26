@@ -18,5 +18,14 @@
       "address": "$FGREP4 COUNT_RANGE.dmp",
       "bytes": "0x70 0xB5 0x00 0x26"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "COUNT_RANGE.dmp"
+      }
+    ]
+  }
 }

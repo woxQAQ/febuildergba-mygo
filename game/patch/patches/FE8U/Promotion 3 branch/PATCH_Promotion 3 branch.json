@@ -28,5 +28,30 @@
       "address": "0xCCD5C",
       "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xCCE90",
+        "value": "CCE90.bin"
+      },
+      {
+        "key": "BIN:0xCDD38",
+        "value": "CDD38.bin"
+      },
+      {
+        "key": "BIN:0xCDB80",
+        "value": "CDB80.bin"
+      },
+      {
+        "key": "BIN:0xCCE72",
+        "value": "CCE72.bin"
+      },
+      {
+        "key": "BIN:0xCCCD6",
+        "value": "CCCD6.bin"
+      }
+    ]
+  }
 }

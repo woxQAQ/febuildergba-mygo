@@ -18,5 +18,18 @@
       "address": "0x0571E8",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:0x09000000",
+        "value": "IndividualAnimation7743.bin"
+      },
+      {
+        "key": "JUMP:0x0571E8:$r0",
+        "value": "IndividualAnimation7743.bin"
+      }
+    ]
+  }
 }

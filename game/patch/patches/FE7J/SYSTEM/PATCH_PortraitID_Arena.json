@@ -11,5 +11,11 @@
     "en": "Portrait ID for the character portrait to display for the arena fightmonger. Unlike the armory and vendor portrait IDs, the arena man portrait ID can only be one byte without patches.",
     "ja": "闘技場の受付にいる男の顔画像です",
     "zh": "这是一个男人在竞技场接待处的面部图像。"
+  },
+  "install": {
+    "address": "0x0B354A",
+    "datasize": 1,
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

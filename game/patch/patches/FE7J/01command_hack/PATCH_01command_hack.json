@@ -13,5 +13,18 @@
       "address": "0x06642",
       "bytes": "0xC0 0x46 0xC0 0xF0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x06642",
+        "value": "6642.bin"
+      },
+      {
+        "key": "BIN:0x0C6988",
+        "value": "C6988.bin"
+      }
+    ]
+  }
 }

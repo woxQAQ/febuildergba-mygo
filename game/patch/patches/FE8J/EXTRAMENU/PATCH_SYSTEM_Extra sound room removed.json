@@ -10,5 +10,9 @@
   "info": {
     "en": "Sets whether the \"Sound Room\" option from the \"Extras\" menu is displayed or hidden.\\r\\nUseful to prevent player access to the Sound Room.",
     "ja": "エクストラメニューの、サウンドルームを削除します。\\r\\nサウンドルームを使わせたくない場合に利用します。"
+  },
+  "install": {
+    "address": "0x0B03D8",
+    "hex": true
   }
 }

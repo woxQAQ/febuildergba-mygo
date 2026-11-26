@@ -10,5 +10,10 @@
     "en": "Select the song to be played when a unit is promoting to a new class.",
     "ja": "Select the song to be played when a unit is promoting to a new class.",
     "zh": "Select the song to be played when a unit is promoting to a new class."
+  },
+  "install": {
+    "address": "0x0807272A",
+    "valueType": "SONG",
+    "hex": true
   }
 }

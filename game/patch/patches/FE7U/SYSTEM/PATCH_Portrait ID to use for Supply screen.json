@@ -11,5 +11,11 @@
     "en": "Portrait ID to use on the screen where items can be withdrawn/deposited.",
     "ja": "輸送体画面の左上に表示される顔画像",
     "zh": "人脸图像显示在运输机屏幕的左上方。"
+  },
+  "install": {
+    "address": "0x096094 0x0988E4",
+    "datasize": 1,
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

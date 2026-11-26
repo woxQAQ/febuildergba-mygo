@@ -23,5 +23,9 @@
       "address": "0x2FE14",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x2fe16",
+    "hex": false
+  }
 }

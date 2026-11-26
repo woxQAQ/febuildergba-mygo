@@ -11,5 +11,9 @@
     "en": "Dragon Specifies the magic effect ID at the time of zombie attack.",
     "ja": "ドラゴンゾンビの攻撃時の魔法エフェクトIDを指定します。",
     "zh": "龙指定僵尸攻击时的魔法效果ID。"
+  },
+  "install": {
+    "address": "0x72476",
+    "hex": true
   }
 }

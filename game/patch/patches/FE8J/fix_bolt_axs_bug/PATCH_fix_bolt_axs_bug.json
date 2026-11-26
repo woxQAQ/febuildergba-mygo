@@ -18,5 +18,18 @@
       "address": "0x05A15C",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "fix_bolt_axs_bug.dmp"
+      },
+      {
+        "key": "JUMP:0x05A15C:$r1",
+        "value": "fix_bolt_axs_bug.dmp"
+      }
+    ]
+  }
 }

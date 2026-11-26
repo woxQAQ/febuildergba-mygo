@@ -11,5 +11,10 @@
     "en": "Sets the horse icon of the cavalry unit displayed on the status screen.",
     "ja": "ステータス画面に表示される騎兵ユニットの馬のアイコンを設定します。",
     "zh": "设置状态屏幕上显示的骑兵人物的马图标。"
+  },
+  "install": {
+    "address": "0x018812",
+    "valueType": "ITEMICONSRC",
+    "hex": true
   }
 }

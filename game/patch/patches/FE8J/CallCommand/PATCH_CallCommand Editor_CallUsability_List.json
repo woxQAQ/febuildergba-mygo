@@ -18,5 +18,9 @@
       "address": "$FGREP4 CallCommandUsability.dmp",
       "bytes": "0x10 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 12,
+    "hex": true
+  }
 }

@@ -11,5 +11,10 @@
     "en": "Change item of Nightmare.\\r\\nWhen attacked with this item, surrounding units will sleep, centering on that unit.",
     "ja": "漆黒の悪夢のアイテムを変更します。\\r\\nこのアイテムで攻撃されると、そのユニットを中心に周囲のユニットがスリープ状態になります。",
     "zh": "改变喷黑噩梦项目。\\r\\n当受到这个项目的攻击时，周围的人物将在人物周围睡觉。"
+  },
+  "install": {
+    "address": "0x02FF78 0x032036 0x0322C6",
+    "valueType": "ITEM",
+    "hex": true
   }
 }

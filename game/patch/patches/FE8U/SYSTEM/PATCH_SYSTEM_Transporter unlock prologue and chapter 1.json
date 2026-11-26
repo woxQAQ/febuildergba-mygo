@@ -25,5 +25,9 @@
       "address": "0x031644",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x031644",
+    "hex": true
+  }
 }

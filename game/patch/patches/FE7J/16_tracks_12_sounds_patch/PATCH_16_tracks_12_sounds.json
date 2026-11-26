@@ -18,5 +18,22 @@
       "address": "0x6EA860",
       "bytes": "0xC 0x0 0x0 0x0 0x40 0x5C 0x0 0x3"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x3EA9",
+        "value": "3EA9.bin"
+      },
+      {
+        "key": "BIN:0x3ED2",
+        "value": "3ED2.bin"
+      },
+      {
+        "key": "BIN:0x6EA860",
+        "value": "006EA860.bin"
+      }
+    ]
+  }
 }

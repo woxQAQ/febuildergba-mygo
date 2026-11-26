@@ -18,5 +18,66 @@
       "address": "0x340cc",
       "bytes": "0x64 0xF0 0xFC 0xFB"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "c0p.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "c1p.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "c2p.bin"
+      },
+      {
+        "key": "JUMP:0x988c6:$B",
+        "value": "0x9893a"
+      },
+      {
+        "key": "JUMP:0x988c8:$r0",
+        "value": "c0p.bin"
+      },
+      {
+        "key": "JUMP:0x340cc:$BL",
+        "value": "0x988c8"
+      },
+      {
+        "key": "JUMP:0x988c2:$BL",
+        "value": "0x988c8"
+      },
+      {
+        "key": "JUMP:0xa46ee:$BL",
+        "value": "0x988c8"
+      },
+      {
+        "key": "JUMP:0xa5738:$BL",
+        "value": "0x988c8"
+      },
+      {
+        "key": "JUMP:0xb6910:$r0",
+        "value": "c1p.bin"
+      },
+      {
+        "key": "JUMP:0xB692A:$B",
+        "value": "0xB70BA"
+      },
+      {
+        "key": "JUMP:0xB692C:$r0",
+        "value": "c2p.bin"
+      },
+      {
+        "key": "JUMP:0x9ef6e:$BL",
+        "value": "0xB692C"
+      },
+      {
+        "key": "JUMP:0xd13d2:$BL",
+        "value": "0xB692C"
+      }
+    ]
+  }
 }

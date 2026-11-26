@@ -11,5 +11,9 @@
     "en": "This patches changes the initial value of the light warding duration. Default is 3.",
     "ja": "光の結界の持続時間の初期値を変更します。ディフォルトは3です。",
     "zh": "更改光障的初始持续时间。默认值为 3。"
+  },
+  "install": {
+    "address": "0x02E9AE",
+    "hex": false
   }
 }

@@ -16,5 +16,9 @@
     "en": "同行 Join(Refuge)",
     "ja": "同行 Join(Refuge)",
     "zh": "同行 Join(Refuge)"
+  },
+  "install": {
+    "address": "0x180bb",
+    "hex": true
   }
 }

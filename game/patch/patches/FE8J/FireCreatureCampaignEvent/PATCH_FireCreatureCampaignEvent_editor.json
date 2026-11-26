@@ -12,5 +12,9 @@
       "address": "$FGREP4 FireCreatureCampaignEvent.dmp",
       "bytes": "0x11 0x78"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 4,
+    "hex": true
+  }
 }

@@ -11,5 +11,10 @@
     "en": "Change person who will convey the message of the strategy evaluation of Bonding Comment.",
     "ja": "戦略評価の戦績コメントのメッセージを伝えてくれる人を変更します。",
     "zh": "该补丁还改变将传达战略评估卡拉OK评论信息的人。"
+  },
+  "install": {
+    "address": "0xA31F6",
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

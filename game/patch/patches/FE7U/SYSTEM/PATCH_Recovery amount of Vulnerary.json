@@ -10,5 +10,9 @@
     "en": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
     "ja": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP.",
     "zh": "Specifies the amount that vulneraries heal in hex. Convert to decimal for value.\\r\\nDefault is (0x0A) 10 HP."
+  },
+  "install": {
+    "address": "0x2d1e2",
+    "hex": true
   }
 }

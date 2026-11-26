@@ -11,5 +11,9 @@
     "en": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n",
     "ja": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n",
     "zh": "Edit field to toggle whether to skip the \"Health \u0026 Safety\" warning that plays upon bootup.\\r\\nThe ROM is default set to not skip.\\r\\n"
+  },
+  "install": {
+    "address": "0xCC20C",
+    "hex": true
   }
 }

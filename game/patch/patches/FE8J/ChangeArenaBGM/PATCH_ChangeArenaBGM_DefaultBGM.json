@@ -22,5 +22,10 @@
       "address": "0x74BEC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA+4 ChangeArenaBGM.dmp",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

@@ -10,5 +10,10 @@
     "en": "Palette data for highlights displayed when a menu is selected.",
     "ja": "メニューを選択しているときに表示されるハイライト用のパレットデータです。",
     "zh": "选择菜单时显示的高亮调色板数据。"
+  },
+  "install": {
+    "address": "0xA99EE0",
+    "datasize": 2,
+    "hex": true
   }
 }

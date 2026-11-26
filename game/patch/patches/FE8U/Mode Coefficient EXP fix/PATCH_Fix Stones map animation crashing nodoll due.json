@@ -5,5 +5,9 @@
     "zh": "修正了石头地图动画崩溃没有$ gba的错误"
   },
   "type": "ADDR",
-  "tags": "#ENGINE #ESSENTIALFIXES"
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "install": {
+    "address": "0x7E2B4",
+    "hex": true
+  }
 }

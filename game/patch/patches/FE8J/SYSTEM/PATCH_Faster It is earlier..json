@@ -11,5 +11,9 @@
     "en": "Toggles if characters move faster when the A button is held or not.",
     "ja": "ユニットの移動速度を、もっと早くします。",
     "zh": "更快地移动设备。"
+  },
+  "install": {
+    "address": "0x007b928",
+    "hex": true
   }
 }

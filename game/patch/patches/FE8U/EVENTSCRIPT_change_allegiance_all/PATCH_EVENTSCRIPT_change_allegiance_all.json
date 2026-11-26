@@ -18,5 +18,14 @@
       "address": "$FGREP4 change_allegiance_all.dmp",
       "bytes": "0xF0 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "change_allegiance_all.dmp"
+      }
+    ]
+  }
 }

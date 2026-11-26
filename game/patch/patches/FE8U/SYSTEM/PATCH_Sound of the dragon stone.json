@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Source: From aera's data",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x0224D60",
+    "hex": true
+  }
 }

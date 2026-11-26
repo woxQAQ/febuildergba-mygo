@@ -5,5 +5,9 @@
     "zh": "显示黄金第5x章"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x024DF2",
+    "hex": true
+  }
 }

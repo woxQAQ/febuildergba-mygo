@@ -18,5 +18,38 @@
       "address": "0x20D94",
       "bytes": "0x00 0x20"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "music10change.bin"
+      },
+      {
+        "key": "BIN:0x20FAC",
+        "value": "kill_chapter_prologue_bgm.bin"
+      },
+      {
+        "key": "BIN:0x20CF0",
+        "value": "kill_chapter_prologue_bgm2.bin"
+      },
+      {
+        "key": "BIN:0x20D84",
+        "value": "kill_chapter_prologue_bgm2.bin"
+      },
+      {
+        "key": "BIN:0x20D94",
+        "value": "kill_chapter_prologue_bgm3.bin"
+      },
+      {
+        "key": "BIN:0x20D00",
+        "value": "kill_chapter_prologue_bgm3.bin"
+      },
+      {
+        "key": "JUMP:0x080160C4:$r1",
+        "value": "music10change.bin"
+      }
+    ]
+  }
 }

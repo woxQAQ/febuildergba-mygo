@@ -18,5 +18,14 @@
       "address": "0xC16FC",
       "bytes": "0x70 0xB5 0x20 0x26 0x8D 0x5D"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0xC16FC",
+        "value": "SetupNewWMRoute_Fix.dmp"
+      }
+    ]
+  }
 }

@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "aera",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x029518 0x02952A",
+    "hex": true
+  }
 }

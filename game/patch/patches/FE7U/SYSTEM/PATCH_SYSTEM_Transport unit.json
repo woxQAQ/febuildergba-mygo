@@ -16,5 +16,10 @@
     "en": "convoy,supply,transporter,merlinus,wagon",
     "ja": "輸送体",
     "zh": "輸送体"
+  },
+  "install": {
+    "address": "0x22D5A 0x079D9E 0x8F076",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

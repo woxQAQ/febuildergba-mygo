@@ -18,5 +18,18 @@
       "address": "0xB65FE",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "show_10split_image_for_fe8u.bin"
+      },
+      {
+        "key": "JUMP:0x080B65FE:$r4",
+        "value": "show_10split_image_for_fe8u.bin"
+      }
+    ]
+  }
 }

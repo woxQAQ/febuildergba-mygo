@@ -10,5 +10,9 @@
     "en": "This patch is currently being tested.\\r\\nIf it doesn't work, please report.\\r\\n\\r\\nToggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n",
     "ja": "このパッチは現在テスト中です。\\r\\n動作しなかったら、報告してください。",
     "zh": "该补丁目前正在测试中。\\r\\n如果不起作用，请报告。"
+  },
+  "install": {
+    "address": "0x04D20",
+    "hex": true
   }
 }

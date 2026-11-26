@@ -17,5 +17,18 @@
       "address": "0x02B438",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Change from death to HP1 with Lethality.dmp"
+      },
+      {
+        "key": "JUMP:0x02B438:$r0",
+        "value": "Change from death to HP1 with Lethality.dmp"
+      }
+    ]
+  }
 }

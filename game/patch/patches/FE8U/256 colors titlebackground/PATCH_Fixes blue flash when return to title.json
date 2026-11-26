@@ -21,5 +21,14 @@
       "address": "0xC5724",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0xC579E",
+        "value": "nop.dmp"
+      }
+    ]
+  }
 }

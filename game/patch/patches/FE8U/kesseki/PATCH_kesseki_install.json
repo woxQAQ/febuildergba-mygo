@@ -18,5 +18,18 @@
       "address": "0x957F8",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:0x1000000",
+        "value": "kesseki.bin"
+      },
+      {
+        "key": "JUMP:0x000957F8:$r0",
+        "value": "kesseki.bin"
+      }
+    ]
+  }
 }

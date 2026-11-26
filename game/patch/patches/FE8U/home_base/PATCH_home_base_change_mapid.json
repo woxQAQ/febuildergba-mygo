@@ -18,5 +18,10 @@
       "address": "0x00023D16",
       "bytes": "0x12 0x4A 0x20 0x68 0x92 0x7B"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x023D1C",
+    "valueType": "MAP",
+    "hex": true
+  }
 }

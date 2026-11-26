@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_Unit_Take_Over.dmp",
       "bytes": "0x30 0xB5 0x85 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_Unit_Take_Over.dmp"
+      }
+    ]
+  }
 }

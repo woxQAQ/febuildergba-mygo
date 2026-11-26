@@ -10,5 +10,9 @@
     "en": "Sets the weapon experience required to S Rank a weapon type.\\r\\nDefault:250\\r\\nWeapon S Rank WEXP,Change Required WEXP for next level S",
     "ja": "Default:250",
     "zh": "Default:250"
+  },
+  "install": {
+    "address": "0x16DCC 0x029348",
+    "hex": false
   }
 }

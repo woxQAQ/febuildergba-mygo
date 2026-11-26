@@ -37,5 +37,42 @@
       "address": "0x154F6",
       "bytes": "0x23 0x48 0xC0 0x7B 0x00 0x28 0x05 0xD1 0x0F 0x49 0x09 0x20 0x88 0x75 0x03 0x20 0x90 0xF0 0x9F 0xFA 0x00 0xBD"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x154FE",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x1C318",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x1C89E",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x1D22C",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x2CDDE",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x31F06",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x377A2",
+        "value": "nop4byte.bin"
+      },
+      {
+        "key": "BIN:0x39AF4",
+        "value": "nop4byte.bin"
+      }
+    ]
+  }
 }

@@ -10,5 +10,9 @@
     "en": "Sets whether the Support Conversations option from the \"Extras\" menu is displayed or hidden.\\r\\nUseful to prevent the player from accessing the Support Room.",
     "ja": "エクストラメニューの支援会話を削除します。\\r\\n支援会話イベントを見せたくない場合に利用します。",
     "zh": "删除额外菜单的支援对话。\\r\\n当您不想显示支援会话事件时使用它。"
+  },
+  "install": {
+    "address": "0x0B03EA",
+    "hex": true
   }
 }

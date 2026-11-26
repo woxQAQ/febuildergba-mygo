@@ -8,5 +8,14 @@
       "address": "0x184DC",
       "bytes": "0x00 0xB5 0xFE 0xF7"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x184DC",
+        "value": "MeleeAndMagicFix_FE7U.dmp"
+      }
+    ]
+  }
 }

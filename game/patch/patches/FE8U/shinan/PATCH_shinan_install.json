@@ -28,5 +28,22 @@
       "address": "$FGREP4 ../ShinanEA/Shinan.dmp",
       "bytes": "0x00 0xB5 0x26 0x20"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0x0D7ECC",
+        "value": "menuname_shinan_name.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:0xe50000",
+        "value": "main.bin"
+      },
+      {
+        "key": "JUMP:0x59CEC8:$NONE:+1",
+        "value": "main.bin"
+      }
+    ]
+  }
 }

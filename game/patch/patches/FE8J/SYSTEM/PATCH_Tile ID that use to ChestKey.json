@@ -11,5 +11,10 @@
     "en": "The default is Chest (TileID=0x21).",
     "ja": "ディフォルトは、宝箱(TileID=0x21)が指定されています。",
     "zh": "The default is Chest (TileID=0x21)."
+  },
+  "install": {
+    "address": "0x00290BC",
+    "valueType": "TILE",
+    "hex": true
   }
 }

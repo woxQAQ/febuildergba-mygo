@@ -11,5 +11,10 @@
     "en": "These unit have a hit rate of 0% for Sleep, Berserk, and Silence. By default, 0x40 Lyon.",
     "ja": "これらのユニットは、スリープ、バサーク、サイレスの命中率の命中率を0%にします。\\r\\nディフォルトでは、0x40 リオンが設定されています。",
     "zh": "这些人物的睡眠，Bataque和Siles的命中率为0％。\\r\\n默认情况下，设置0x​​40 Rion。"
+  },
+  "install": {
+    "address": "0x002CD44",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

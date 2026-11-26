@@ -18,5 +18,22 @@
       "address": "0xB40EC",
       "bytes": "0x04 0x4B 0x1B 0x68"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xB40EC",
+        "value": "op class reel sort.dmp"
+      },
+      {
+        "key": "BIN:0xB292C",
+        "value": "op class reel fix upper limit1.dmp"
+      },
+      {
+        "key": "BIN:0xB2948",
+        "value": "op class reel fix upper limit2.dmp"
+      }
+    ]
+  }
 }

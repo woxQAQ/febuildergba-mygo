@@ -5,5 +5,10 @@
     "zh": "Mini Mug Portrait of Supply carriage wagon"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x9F9A8",
+    "valueType": "PORTRAIT",
+    "hex": true
+  }
 }

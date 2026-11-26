@@ -21,5 +21,14 @@
       "address": "0xCA4F4",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0xCA56E",
+        "value": "nop.dmp"
+      }
+    ]
+  }
 }

@@ -11,5 +11,9 @@
     "en": "Hayden joins when you defeat more than the specified number of enemies in the towers and ruins.(Default: 199)",
     "ja": "塔や遺跡で、指定数を超える数の敵を倒すと、ヘイデンが加入します。(ディフォルト:199)",
     "zh": "Hayden joins when you defeat more than the specified number of enemies in the towers and ruins.(Default: 199)"
+  },
+  "install": {
+    "address": "0x37CE0",
+    "hex": true
   }
 }

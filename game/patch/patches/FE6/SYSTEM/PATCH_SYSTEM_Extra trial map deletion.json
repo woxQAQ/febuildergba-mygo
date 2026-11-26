@@ -11,5 +11,9 @@
     "en": "The extra menu trials \"Valley of Death, Fog Warfare, Castle Defense, Pincer Attack, A Solo Mission\" will be removed from the extra menu that appears in the start menu that appears after clearing the game.",
     "ja": "ゲームクリア後に表示されるスタートメニューにあるエクストラメニューのトライアル「必殺の谷、豪雨の島、雪の中の防衛戦、海賊の挑戦、ロイの試練」を削除します。",
     "zh": "额外菜单试炼“必杀之谷、豪雨之岛、雪中的防卫战、海贼的挑战、罗伊的试炼”将从通关游戏后出现的开始菜单中出现的额外菜单中删除。"
+  },
+  "install": {
+    "address": "0x08A622",
+    "hex": true
   }
 }

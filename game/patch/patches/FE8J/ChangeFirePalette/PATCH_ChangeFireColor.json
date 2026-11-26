@@ -17,5 +17,9 @@
       "address": "0x5ED8C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 12,
+    "hex": true
+  }
 }

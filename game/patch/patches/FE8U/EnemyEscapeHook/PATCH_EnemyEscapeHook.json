@@ -17,5 +17,18 @@
       "address": "0x03E828",
       "bytes": "0x00 0x4A 0x97 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "EnemyEscapeHook.dmp"
+      },
+      {
+        "key": "JUMP:0x03E828:$r2",
+        "value": "EnemyEscapeHook.dmp"
+      }
+    ]
+  }
 }

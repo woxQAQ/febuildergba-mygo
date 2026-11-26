@@ -11,5 +11,9 @@
     "en": "Increase the hex value to expand the spacing for item name.\\r\\n",
     "ja": "Increase the hex value to expand the spacing for item name.\\r\\n",
     "zh": "Increase the hex value to expand the spacing for item name.\\r\\n"
+  },
+  "install": {
+    "address": "0xC04CFE",
+    "hex": true
   }
 }

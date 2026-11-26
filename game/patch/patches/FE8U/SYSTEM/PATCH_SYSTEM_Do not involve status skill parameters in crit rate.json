@@ -11,5 +11,9 @@
     "en": "This patch is modified to calculate the crit rate without including the unit \"skill\" parameter value.",
     "ja": "必殺率を計算するときに、ユニットの技パラメータの値を含めないで計算するように変更します。",
     "zh": "This patch is modified to calculate the crit rate without including the unit \"skill\" parameter value."
+  },
+  "install": {
+    "address": "0x2AC24",
+    "hex": true
   }
 }

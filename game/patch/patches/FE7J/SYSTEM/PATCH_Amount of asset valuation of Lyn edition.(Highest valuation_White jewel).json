@@ -11,5 +11,10 @@
     "en": "Asset evaluation after the end of the Lyn edition.\\r\\nIf your gold exceeds this amount, it will be the maximum rating and will be flagged to get a white jewel.",
     "ja": "リン編終了後の資産評価。\\r\\n所持金ゴールドがこの金額を越えるなら、最大評価となり、白の宝玉を得るためのフラグ起てを行います。",
     "zh": "Asset evaluation after the end of the Lyn edition.\\r\\nIf your gold exceeds this amount, it will be the maximum rating and will be flagged to get a white jewel."
+  },
+  "install": {
+    "address": "0x7FD80",
+    "datasize": 4,
+    "hex": false
   }
 }

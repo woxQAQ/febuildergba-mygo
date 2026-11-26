@@ -5,5 +5,10 @@
     "zh": "MUSIC_主题lyn"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x0809e110 0x0809e146 0x0809e15a 0x080a5366",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

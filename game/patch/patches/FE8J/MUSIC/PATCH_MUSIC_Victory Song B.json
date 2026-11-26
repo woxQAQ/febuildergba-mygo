@@ -5,5 +5,10 @@
     "zh": "音乐_胜利之歌β"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08088122",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

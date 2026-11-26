@@ -17,5 +17,18 @@
       "address": "0x49B00",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x49B00",
+        "value": "nop2byte.bin"
+      },
+      {
+        "key": "BIN:0x49B42",
+        "value": "nop2byte.bin"
+      }
+    ]
+  }
 }

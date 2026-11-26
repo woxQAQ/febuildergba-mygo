@@ -5,5 +5,10 @@
     "zh": "音乐_在悲伤中"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08079e60 0x08079eac",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

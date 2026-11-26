@@ -18,5 +18,122 @@
       "address": "0x2228B4",
       "bytes": "0x8 0x3C 0x0 0xA2 0x40 0x4F 0x50 0x8 0xFF 0x0 0xFF 0xE2 0x8 0x3C 0x0 0xD9 0x2C 0x5B 0x50 0x8 0xFF 0x0 0xFF 0xCC"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0x2228B4",
+        "value": "002228B4.bin"
+      },
+      {
+        "key": "BINF:0x2228E4",
+        "value": "002228E4.bin"
+      },
+      {
+        "key": "BINF:0x222974",
+        "value": "00222974.bin"
+      },
+      {
+        "key": "BINF:0x2229BC",
+        "value": "002229BC.bin"
+      },
+      {
+        "key": "BINF:0x2229EC",
+        "value": "002229EC.bin"
+      },
+      {
+        "key": "BINF:0x222A58",
+        "value": "00222A58.bin"
+      },
+      {
+        "key": "BINF:0x222AD0",
+        "value": "00222AD0.bin"
+      },
+      {
+        "key": "BINF:0x222AF4",
+        "value": "00222AF4.bin"
+      },
+      {
+        "key": "BINF:0x222B24",
+        "value": "00222B24.bin"
+      },
+      {
+        "key": "BINF:0x222BB4",
+        "value": "00222BB4.bin"
+      },
+      {
+        "key": "BINF:0x222BFC",
+        "value": "00222BFC.bin"
+      },
+      {
+        "key": "BINF:0x222C2C",
+        "value": "00222C2C.bin"
+      },
+      {
+        "key": "BINF:0x222C98",
+        "value": "00222C98.bin"
+      },
+      {
+        "key": "BINF:0x2231B4",
+        "value": "002231B4.bin"
+      },
+      {
+        "key": "BINF:0x2231E4",
+        "value": "002231E4.bin"
+      },
+      {
+        "key": "BINF:0x223208",
+        "value": "00223208.bin"
+      },
+      {
+        "key": "BINF:0x223274",
+        "value": "00223274.bin"
+      },
+      {
+        "key": "BINF:0x2232BC",
+        "value": "002232BC.bin"
+      },
+      {
+        "key": "BINF:0x2232EC",
+        "value": "002232EC.bin"
+      },
+      {
+        "key": "BINF:0x223358",
+        "value": "00223358.bin"
+      },
+      {
+        "key": "BINF:0x2233D0",
+        "value": "002233D0.bin"
+      },
+      {
+        "key": "BINF:0x2233F4",
+        "value": "002233F4.bin"
+      },
+      {
+        "key": "BINF:0x223424",
+        "value": "00223424.bin"
+      },
+      {
+        "key": "BINF:0x22349C",
+        "value": "0022349C.bin"
+      },
+      {
+        "key": "BINF:0x2234B4",
+        "value": "002234B4.bin"
+      },
+      {
+        "key": "BINF:0x2234FC",
+        "value": "002234FC.bin"
+      },
+      {
+        "key": "BINF:0x22352C",
+        "value": "0022352C.bin"
+      },
+      {
+        "key": "BINF:0x223598",
+        "value": "00223598.bin"
+      }
+    ]
+  }
 }

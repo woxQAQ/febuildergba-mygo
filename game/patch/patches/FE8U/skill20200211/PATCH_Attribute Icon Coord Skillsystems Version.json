@@ -17,5 +17,9 @@
       "address": "$FGREP4 mss_leftstatscreen.dmp",
       "bytes": "0xF0 0xB5 0x47 0x46"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA+4 mss_leftstatscreen.dmp",
+    "hex": true
+  }
 }

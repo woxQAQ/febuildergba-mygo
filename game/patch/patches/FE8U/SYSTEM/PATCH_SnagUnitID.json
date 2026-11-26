@@ -11,5 +11,10 @@
     "en": "The unit ID of an old tree that can be destroyed on the map.UnitID: 0xFF is used as the default value.",
     "ja": "マップ上の破壊できる古木のユニットIDです。ディフォルト値は、UnitID:0xFF が利用されます。",
     "zh": "可以在地图上销毁的老树的单位ID。UnitID：0xFF用作默认值。"
+  },
+  "install": {
+    "address": "0x002C936",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

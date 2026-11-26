@@ -11,5 +11,9 @@
     "en": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n",
     "ja": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n",
     "zh": "Toggles whether to use the max item icon list length of 0xC0 (Default) or 0xFE (Patched)\\r\\nIf unpatched, icons beyond 0xC0 will have errors.\\r\\n"
+  },
+  "install": {
+    "address": "0x034FC",
+    "hex": true
   }
 }

@@ -16,5 +16,18 @@
       "address": "0x032984",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Arena_NotDie.dmp"
+      },
+      {
+        "key": "JUMP:0x032984:$r3",
+        "value": "Arena_NotDie.dmp"
+      }
+    ]
+  }
 }

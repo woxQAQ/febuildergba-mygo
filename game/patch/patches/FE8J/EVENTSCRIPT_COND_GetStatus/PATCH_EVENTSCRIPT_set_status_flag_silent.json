@@ -18,5 +18,14 @@
       "address": "$FGREP4 set_status_flag_silent.dmp",
       "bytes": "0x30 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "set_status_flag_silent.dmp"
+      }
+    ]
+  }
 }

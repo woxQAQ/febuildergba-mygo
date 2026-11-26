@@ -23,5 +23,26 @@
       "address": "0xBA30",
       "bytes": "0x80 0xEE 0x03 0x02"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x0000BA30",
+        "value": "0000BA30.bin"
+      },
+      {
+        "key": "BIN:0x0000BA54",
+        "value": "0000BA54.bin"
+      },
+      {
+        "key": "BIN:0x0000FA34",
+        "value": "0000FA34.bin"
+      },
+      {
+        "key": "BIN:0x000D5B80",
+        "value": "000D5B80.bin"
+      }
+    ]
+  }
 }

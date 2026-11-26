@@ -10,5 +10,9 @@
     "en": "Sets the color that defines the growth rate in the SkillSystems status screen MSS.\\r\\nBy default, high growth rates are green and bad growth rates are red.",
     "ja": "SkillSystemsのステータス画面MSSでの成長率を定義する色を設定します。\\r\\nディフォルトでは、高い成長率が緑色で、悪い成長率は赤色になります。",
     "zh": "Sets the color that defines the growth rate in the SkillSystems status screen MSS.\\r\\nBy default, high growth rates are green and bad growth rates are red."
+  },
+  "install": {
+    "datasize": 2,
+    "hex": true
   }
 }

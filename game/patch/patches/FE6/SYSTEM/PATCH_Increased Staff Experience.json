@@ -10,5 +10,9 @@
     "en": "Determines the minimum experience earned when healing with staffs.",
     "ja": "回復の杖を際の基礎経験の量を定義します。",
     "zh": "确定恢复人员基本经验的数量。"
+  },
+  "install": {
+    "address": "0x025976",
+    "hex": true
   }
 }

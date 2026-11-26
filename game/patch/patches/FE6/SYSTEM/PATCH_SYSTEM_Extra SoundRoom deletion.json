@@ -10,5 +10,9 @@
     "en": "Delete the Sound Room from the Extras menu in the Start menu.",
     "ja": "スタートメニューにあるエクストラメニューのサウンドルームを削除します。",
     "zh": "从“开始”菜单的“附加”菜单中删除“声音室”。"
+  },
+  "install": {
+    "address": "0x08A606",
+    "hex": true
   }
 }

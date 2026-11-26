@@ -11,5 +11,9 @@
     "en": "Toggle automatic promotion events for trainee classes upon reaching level 10.\\r\\n",
     "ja": "このパッチは、見習い職がLv10で勝手にCCするのを禁止します。",
     "zh": "该补丁禁止学徒CC在10级任意CC。"
+  },
+  "install": {
+    "address": "0x0CC750",
+    "hex": true
   }
 }

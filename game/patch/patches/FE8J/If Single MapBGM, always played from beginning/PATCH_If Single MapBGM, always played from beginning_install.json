@@ -18,5 +18,18 @@
       "address": "0x025E8",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "If Single MapBGM, always played from beginning.dmp"
+      },
+      {
+        "key": "JUMP:0x25E8:$r3",
+        "value": "If Single MapBGM, always played from beginning.dmp"
+      }
+    ]
+  }
 }

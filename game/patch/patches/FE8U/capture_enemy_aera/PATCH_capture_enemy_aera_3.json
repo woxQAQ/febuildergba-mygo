@@ -22,5 +22,50 @@
       "address": "0x22CD0",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "hokaku3.dmp"
+      },
+      {
+        "key": "JUMP:0x25344:$r3",
+        "value": "hokaku3.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "kaihoh.bin"
+      },
+      {
+        "key": "JUMP:0x183B8:$r1",
+        "value": "kaihoh.bin"
+      },
+      {
+        "key": "BIN:0x22F3C",
+        "value": "Trade_Jouken.bin"
+      },
+      {
+        "key": "BIN:0x25222",
+        "value": "Trade.bin"
+      },
+      {
+        "key": "BIN:0x2529E",
+        "value": "2529E.bin"
+      },
+      {
+        "key": "BIN:0x2D7EC",
+        "value": "face.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "HowtoExp.bin"
+      },
+      {
+        "key": "JUMP:0x32264:$r1",
+        "value": "HowtoExp.bin"
+      }
+    ]
+  }
 }

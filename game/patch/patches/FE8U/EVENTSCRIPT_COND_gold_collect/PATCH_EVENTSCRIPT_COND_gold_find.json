@@ -18,5 +18,14 @@
       "address": "$FGREP4 gold_find.bin",
       "bytes": "0x00 0xB5 0x80 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "gold_find.bin"
+      }
+    ]
+  }
 }

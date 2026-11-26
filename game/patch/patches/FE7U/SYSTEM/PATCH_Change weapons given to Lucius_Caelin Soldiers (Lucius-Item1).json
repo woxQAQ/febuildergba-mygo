@@ -6,5 +6,10 @@
   },
   "type": "ADDR",
   "author": "Satel",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x7D0C2",
+    "valueType": "ITEM",
+    "hex": true
+  }
 }

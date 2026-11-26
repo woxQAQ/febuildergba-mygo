@@ -22,5 +22,26 @@
       "address": "0x0181CC",
       "bytes": "0x00 0x4A 0x97 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "SetHPClassLimit.dmp"
+      },
+      {
+        "key": "JUMP:0x0181CC:$r2",
+        "value": "SetHPClassLimit.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "SetHPClassLimit2.dmp"
+      },
+      {
+        "key": "JUMP:0x02BF4E:$r0",
+        "value": "SetHPClassLimit2.dmp"
+      }
+    ]
+  }
 }

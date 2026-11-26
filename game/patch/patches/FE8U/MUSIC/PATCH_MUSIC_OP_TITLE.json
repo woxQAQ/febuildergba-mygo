@@ -10,5 +10,10 @@
     "en": "Select the song to be played on the Title Screen.",
     "ja": "Select the song to be played on the Title Screen.",
     "zh": "Select the song to be played on the Title Screen."
+  },
+  "install": {
+    "address": "0x080C5C9C",
+    "valueType": "SONG",
+    "hex": true
   }
 }

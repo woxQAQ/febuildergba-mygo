@@ -27,5 +27,26 @@
       "address": "0x897FC",
       "bytes": "0x60 0x22 0xAA 0x5E"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "fix_hit_rate_255_bar_with_status.dmp"
+      },
+      {
+        "key": "JUMP:0x089810:$r3",
+        "value": "fix_hit_rate_255_bar_with_status.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "fix_hit_rate_255_bar_with_item.dmp"
+      },
+      {
+        "key": "JUMP:0x01E5E0:$r3",
+        "value": "fix_hit_rate_255_bar_with_item.dmp"
+      }
+    ]
+  }
 }

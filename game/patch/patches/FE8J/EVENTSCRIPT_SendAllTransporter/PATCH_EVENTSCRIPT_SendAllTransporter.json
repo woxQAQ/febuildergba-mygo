@@ -23,5 +23,14 @@
       "address": "$FGREP4 SendAllTransporter.dmp",
       "bytes": "0x10 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "SendAllTransporter.dmp"
+      }
+    ]
+  }
 }

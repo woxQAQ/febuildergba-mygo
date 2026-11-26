@@ -10,5 +10,10 @@
     "en": "Select the song to be played during the prologue text reel.",
     "ja": "Select the song to be played during the prologue text reel.",
     "zh": "Select the song to be played during the prologue text reel."
+  },
+  "install": {
+    "address": "0x080C4A0C",
+    "valueType": "SONG",
+    "hex": true
   }
 }

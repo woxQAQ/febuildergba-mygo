@@ -5,5 +5,11 @@
     "zh": "Text that Merlinus speaks in preparation"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x08FDDC",
+    "datasize": 4,
+    "valueType": "TEXT",
+    "hex": true
+  }
 }

@@ -17,5 +17,14 @@
       "address": "0x86A70",
       "bytes": "0x03 0x2C 0x05 0xD0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x86A70:1",
+        "value": "ChangeSupportTalkBGM.dmp"
+      }
+    ]
+  }
 }

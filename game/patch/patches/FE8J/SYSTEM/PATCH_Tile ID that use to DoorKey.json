@@ -11,5 +11,10 @@
     "en": "The default is Door (TileID=0x1E).",
     "ja": "ディフォルトは、扉(TileID=0x1E)が指定されています。",
     "zh": "The default is Door (TileID=0x1E)."
+  },
+  "install": {
+    "address": "0x290E2",
+    "valueType": "TILE",
+    "hex": true
   }
 }

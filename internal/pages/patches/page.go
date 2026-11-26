@@ -2,6 +2,8 @@
 package patches
 
 import (
+	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
@@ -10,7 +12,9 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
+	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
 
 // Page browses the bundled patch catalog of the session's game version and
@@ -32,6 +36,14 @@ type Page struct {
 	selected   int
 	list       ui.ListState
 	sidebar    components.Sidebar
+	installs   map[int]*installState
+}
+
+type installState struct {
+	draft *patch.AddrDraft
+	plan  *patch.InstallPlan
+	err   error
+	input string
 }
 
 type patchKey struct {
@@ -55,6 +67,7 @@ func (p *Page) Reset() {
 	p.err = nil
 	p.selected = 0
 	p.list = ui.ListState{}
+	p.installs = nil
 }
 
 func (p *Page) currentKey() patchKey {
@@ -288,6 +301,7 @@ func (p *Page) detail(c *ui.Context) {
 				TextColor(c.Theme().TextMuted).
 				Selectable()
 		}
+		p.install(c, index, definition)
 		p.conditions(c, definition)
 		if evaluation.Status == patch.StatusMissing ||
 			evaluation.Status == patch.StatusConflict {
@@ -299,6 +313,131 @@ func (p *Page) detail(c *ui.Context) {
 			TextColor(c.Theme().TextMuted).
 			Selectable()
 	})
+}
+
+// install edits one ADDR patch's value and applies it atomically. Other
+// installer types report their status only.
+func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
+	if definition.Type != "ADDR" || definition.Install == nil {
+		return
+	}
+	editor := p.state.Session.PatchInstall
+	if p.installs == nil {
+		p.installs = make(map[int]*installState)
+	}
+	st := p.installs[index]
+	if st == nil {
+		st = &installState{}
+		p.installs[index] = st
+	}
+	if st.draft != nil && !st.draft.Current(editor) && !st.draft.Modified() &&
+		st.input == formatInstallValue(st.draft) {
+		st.draft, st.plan = nil, nil
+	}
+	if st.draft == nil && st.err == nil {
+		st.draft, st.err = editor.NewAddrDraft(definition)
+		if st.draft != nil {
+			st.input = formatInstallValue(st.draft)
+		}
+	}
+	ui.Column(c.Key("install")).Gap(8).Children(func() {
+		ui.Text(c, locales.PatchesInstall()).Bold()
+		if st.err != nil && st.draft == nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			return
+		}
+		draft := st.draft
+		current := draft.Current(editor)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			components.TextDraft(
+				p.state,
+				ui.TextInput(c, &st.input).
+					Width(90).
+					Height(26).
+					Padding(3, 6).
+					FontFeatures("tnum").TextAlign(ui.End).
+					Label(locales.PatchesInstallValue()).
+					Tooltip(locales.PatchesInstallValueHelp()).
+					Disabled(p.state.Busy || !current).
+					OnChange(func() {
+						st.plan = nil
+						value, err := input.ParseInteger(st.input)
+						if err != nil {
+							st.err = err
+							return
+						}
+						st.err = draft.Set(value)
+					}),
+			)
+			if draft.ValueType() != "" {
+				ui.Text(c, draft.ValueType()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+			}
+			ui.Textf(c, "×%d B", draft.Size()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			ui.Button(c, locales.PatchesPreviewInstall()).
+				Disabled(p.state.Busy || !current || !draft.Modified()).
+				OnClick(func() {
+					st.plan, st.err = editor.PlanAddrInstall(draft)
+				})
+		})
+		if st.err != nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+		if !current && st.plan == nil {
+			ui.Text(c, components.ErrorText(rom.ErrStale)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+		if st.plan != nil {
+			ui.Column(c.Key("moves")).Gap(4).Children(func() {
+				for _, move := range st.plan.Moves() {
+					ui.Textf(
+						c,
+						"0x%08X: % X → % X",
+						move.Address,
+						move.Before,
+						move.After,
+					).
+						Font("monospace").
+						FontSize(components.FontCaption).
+						Selectable()
+				}
+				ui.Text(c, locales.PatchesInstallScope()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				ui.Button(c, locales.PatchesApplyInstall()).
+					Disabled(
+						p.state.Busy || !st.plan.Current(editor),
+					).
+					OnClick(func() {
+						if p.state.Busy || !st.plan.Current(editor) {
+							st.err = rom.ErrStale
+							return
+						}
+						st.err = p.state.Edit(
+							func() error { return editor.ApplyInstall(st.plan) },
+						)
+						if st.err == nil {
+							st.draft, st.plan, st.input = nil, nil, ""
+						}
+					})
+			})
+		}
+	})
+}
+
+func formatInstallValue(draft *patch.AddrDraft) string {
+	if draft.Hex() {
+		return fmt.Sprintf("0x%0*X", draft.Size()*2, draft.Value())
+	}
+	return strconv.FormatInt(draft.Value(), 10)
 }
 
 func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {

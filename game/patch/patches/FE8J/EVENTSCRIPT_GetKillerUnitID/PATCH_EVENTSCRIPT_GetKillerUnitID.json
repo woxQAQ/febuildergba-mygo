@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_GetKillerUnitID.dmp",
       "bytes": "0x0D 0x48 0x0E 0x49"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_GetKillerUnitID.dmp"
+      }
+    ]
+  }
 }

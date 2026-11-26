@@ -18,5 +18,22 @@
       "address": "0xB8C80",
       "bytes": "0x04 0x4B 0x1B 0x68"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xB8C80",
+        "value": "op class reel sort.dmp"
+      },
+      {
+        "key": "BIN:0xB7544",
+        "value": "op class reel fix upper limit1.dmp"
+      },
+      {
+        "key": "BIN:0xB7560",
+        "value": "op class reel fix upper limit2.dmp"
+      }
+    ]
+  }
 }

@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x28D6A 0x28D6E",
+    "hex": false
+  }
 }

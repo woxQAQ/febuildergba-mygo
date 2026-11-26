@@ -18,5 +18,334 @@
       "address": "0x016938",
       "bytes": "0x1 0xB4 0x0 0xF0 0x77 0xFD 0x2 0xBC 0x1 0xB4 0x8 0x1C 0x0 0xF0 0x66 0xFD 0x1 0x1C 0x4 0xBC 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINP:0xA72D0C",
+        "value": "00A72D0C.bin"
+      },
+      {
+        "key": "BINF:0x016938",
+        "value": "00016938.bin"
+      },
+      {
+        "key": "BINF:0x0169A4",
+        "value": "000169A4.bin"
+      },
+      {
+        "key": "BINF:0x016A4C",
+        "value": "00016A4C.bin"
+      },
+      {
+        "key": "BINF:0x016E7D",
+        "value": "00016E7D.bin"
+      },
+      {
+        "key": "BINF:0x017420",
+        "value": "00017420.bin"
+      },
+      {
+        "key": "BINF:0x01743C",
+        "value": "0001743C.bin"
+      },
+      {
+        "key": "BINF:0x017BDC",
+        "value": "00017BDC.bin"
+      },
+      {
+        "key": "BINF:0x019F28",
+        "value": "00019F28.bin"
+      },
+      {
+        "key": "BINF:0x01A1D1",
+        "value": "0001A1D1.bin"
+      },
+      {
+        "key": "BINF:0x01CEAC",
+        "value": "0001CEAC.bin"
+      },
+      {
+        "key": "BINF:0x01CED4",
+        "value": "0001CED4.bin"
+      },
+      {
+        "key": "BINF:0x01CEFD",
+        "value": "0001CEFD.bin"
+      },
+      {
+        "key": "BINF:0x028610",
+        "value": "00028610.bin"
+      },
+      {
+        "key": "BINF:0x02A491",
+        "value": "0002A491.bin"
+      },
+      {
+        "key": "BINF:0x02ABC4",
+        "value": "0002ABC4.bin"
+      },
+      {
+        "key": "BINF:0x02AC60",
+        "value": "0002AC60.bin"
+      },
+      {
+        "key": "BINF:0x02AEEC",
+        "value": "0002AEEC.bin"
+      },
+      {
+        "key": "BINF:0x02B005",
+        "value": "0002B005.bin"
+      },
+      {
+        "key": "BINF:0x02B1BE",
+        "value": "0002B1BE.bin"
+      },
+      {
+        "key": "BINF:0x02B21C",
+        "value": "0002B21C.bin"
+      },
+      {
+        "key": "BINF:0x02B304",
+        "value": "0002B304.bin"
+      },
+      {
+        "key": "BINF:0x02B360",
+        "value": "0002B360.bin"
+      },
+      {
+        "key": "BINF:0x02B3A4",
+        "value": "0002B3A4.bin"
+      },
+      {
+        "key": "BINF:0x02B3D8",
+        "value": "0002B3D8.bin"
+      },
+      {
+        "key": "BINF:0x02B484",
+        "value": "0002B484.bin"
+      },
+      {
+        "key": "BINF:0x02B666",
+        "value": "0002B666.bin"
+      },
+      {
+        "key": "BINF:0x02C358",
+        "value": "0002C358.bin"
+      },
+      {
+        "key": "BINF:0x0531D8",
+        "value": "000531D8.bin"
+      },
+      {
+        "key": "BINF:0x059423",
+        "value": "00059423.bin"
+      },
+      {
+        "key": "BINF:0x059456",
+        "value": "00059456.bin"
+      },
+      {
+        "key": "BINP:0x05948B",
+        "value": "0005948B.bin"
+      },
+      {
+        "key": "BINF:0x0594BC",
+        "value": "000594BC.bin"
+      },
+      {
+        "key": "BINF:0x074BA6",
+        "value": "00074BA6.bin"
+      },
+      {
+        "key": "BINF:0x089268",
+        "value": "00089268.bin"
+      },
+      {
+        "key": "BINF:0xA741AC",
+        "value": "00A741AC.bin"
+      },
+      {
+        "key": "BINF:0xF62DD0",
+        "value": "00F62DD0.bin"
+      },
+      {
+        "key": "COPY:0xF5AE50:0x6F00:0x6F00",
+        "value": "0x5BA470"
+      },
+      {
+        "key": "BINF:0xF61350",
+        "value": "00F61350_CA_icon.bin"
+      },
+      {
+        "key": "BINF:0xF61D50",
+        "value": "00F61D50_DE_icon.bin"
+      },
+      {
+        "key": "BINP:0x003600",
+        "value": "00003600_ICONPOINTER.bin"
+      },
+      {
+        "key": "BINP:0x0036D4",
+        "value": "000036D4_ICONPOINTER.bin"
+      },
+      {
+        "key": "BINP:0x005B537C",
+        "value": "005B537C_PARSENT_P.bin"
+      },
+      {
+        "key": "BINF:0x00F5AE08",
+        "value": "00F5AE08_PARSENT.bin"
+      },
+      {
+        "key": "EXTENDS:0x1100",
+        "value": "TEXT"
+      },
+      {
+        "key": "TEXT:0x0e00",
+        "value": "0x0e00.txt"
+      },
+      {
+        "key": "TEXT:0x0e01",
+        "value": "0x0e01.txt"
+      },
+      {
+        "key": "TEXT:0x0e02",
+        "value": "0x0e02.txt"
+      },
+      {
+        "key": "TEXT:0x0e03",
+        "value": "0x0e03.txt"
+      },
+      {
+        "key": "TEXT:0x0e04",
+        "value": "0x0e04.txt"
+      },
+      {
+        "key": "TEXT:0x0e05",
+        "value": "0x0e05.txt"
+      },
+      {
+        "key": "TEXT:0x0e06",
+        "value": "0x0e06.txt"
+      },
+      {
+        "key": "TEXT:0x0e07",
+        "value": "0x0e07.txt"
+      },
+      {
+        "key": "TEXT:0x0e08",
+        "value": "0x0e08.txt"
+      },
+      {
+        "key": "TEXT:0x0e09",
+        "value": "0x0e09.txt"
+      },
+      {
+        "key": "TEXT:0x0e0A",
+        "value": "0x0e0A.txt"
+      },
+      {
+        "key": "TEXT:0x0e0B",
+        "value": "0x0e0B.txt"
+      },
+      {
+        "key": "TEXT:0x0e0C",
+        "value": "0x0e0C.txt"
+      },
+      {
+        "key": "TEXT:0x0e0D",
+        "value": "0x0e0D.txt"
+      },
+      {
+        "key": "TEXT:0x0e0E",
+        "value": "0x0e0E.txt"
+      },
+      {
+        "key": "TEXT:0x0e0F",
+        "value": "0x0e0F.txt"
+      },
+      {
+        "key": "TEXT:0x0e10",
+        "value": "0x0e10.txt"
+      },
+      {
+        "key": "TEXT:0x0e11",
+        "value": "0x0e11.txt"
+      },
+      {
+        "key": "TEXT:0x0e12",
+        "value": "0x0e12.txt"
+      },
+      {
+        "key": "TEXT:0x0e13",
+        "value": "0x0e13.txt"
+      },
+      {
+        "key": "TEXT:0x0e14",
+        "value": "0x0e14.txt"
+      },
+      {
+        "key": "TEXT:0x0e15",
+        "value": "0x0e15.txt"
+      },
+      {
+        "key": "TEXT:0x0e16",
+        "value": "0x0e16.txt"
+      },
+      {
+        "key": "TEXT:0x0e17",
+        "value": "0x0e17.txt"
+      },
+      {
+        "key": "TEXT:0x0e18",
+        "value": "0x0e18.txt"
+      },
+      {
+        "key": "TEXT:0x0e19",
+        "value": "0x0e19.txt"
+      },
+      {
+        "key": "TEXT:0x0e1A",
+        "value": "0x0e1A.txt"
+      },
+      {
+        "key": "TEXT:0x0e1B",
+        "value": "0x0e1B.txt"
+      },
+      {
+        "key": "TEXT:0x0e1C",
+        "value": "0x0e1C.txt"
+      },
+      {
+        "key": "TEXT:0x0e1D",
+        "value": "0x0e1D.txt"
+      },
+      {
+        "key": "TEXT:0x0e1E",
+        "value": "0x0e1E.txt"
+      },
+      {
+        "key": "TEXT:0x0e1F",
+        "value": "0x0e1F.txt"
+      },
+      {
+        "key": "TEXT:0x0e20",
+        "value": "0x0e20.txt"
+      },
+      {
+        "key": "TEXT:0x0e21",
+        "value": "0x0e21.txt"
+      },
+      {
+        "key": "TEXT:0x0e22",
+        "value": "0x0e22.txt"
+      },
+      {
+        "key": "TEXT:0x0e23",
+        "value": "0x0e23.txt"
+      }
+    ]
+  }
 }

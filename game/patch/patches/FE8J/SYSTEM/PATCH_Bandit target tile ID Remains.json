@@ -11,5 +11,10 @@
     "en": "The default is Remains (TileID=0x37).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21.",
     "ja": "ディフォルトは、遺跡(TileID=0x37)が指定されています。\\r\\n注意:0x21 宝箱より小さい値を指定してはいけません。",
     "zh": "The default is Remains (TileID=0x37).\\r\\nNote: Do not specify a value greater than the treasure chest 0x21."
+  },
+  "install": {
+    "address": "0x3BFD4",
+    "valueType": "TILE",
+    "hex": true
   }
 }

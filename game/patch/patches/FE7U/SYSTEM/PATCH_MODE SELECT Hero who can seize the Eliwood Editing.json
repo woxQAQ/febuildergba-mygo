@@ -18,5 +18,10 @@
       "address": "0x34884",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x348C6",
+    "valueType": "UNIT",
+    "hex": true
+  }
 }

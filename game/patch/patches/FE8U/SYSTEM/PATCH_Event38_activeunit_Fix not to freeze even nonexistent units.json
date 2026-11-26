@@ -11,5 +11,9 @@
     "en": "Toggles the bugfix.\\r\\nIn the vanilla FE8U Rom, pointing to a nonexistent character with 0x38 freezes the ROM.\\r\\nThis patch ignores any commands given to non-existent characters.\\r\\n(SET_ACTIVE)",
     "ja": "存在しないキャラクターをアクティブに指定しようとすると、フリーズする問題を解決します。\\r\\n存在しないキャラクターへの命令を無視します。\\r\\n(SET_ACTIVE)",
     "zh": "解决了尝试主动指定不存在的字符时冻结的问题。\\r\\n忽略不存在的字符的命令。\\r\\n（SET_ACTIVE）。"
+  },
+  "install": {
+    "address": "0x1063C",
+    "hex": true
   }
 }

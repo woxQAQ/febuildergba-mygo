@@ -22,5 +22,10 @@
       "address": "0x72700",
       "bytes": "0xF0 0xBC 0x02 0x02"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x080726DA",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

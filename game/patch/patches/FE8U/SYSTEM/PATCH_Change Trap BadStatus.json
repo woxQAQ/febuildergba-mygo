@@ -11,5 +11,10 @@
     "en": "Sets the value of the bat status that is set when trap is directly hit. The default is 1 (poison).",
     "ja": "トラップが直撃した時に設定されるバットステータスの値を設定します。ディフォルトは1(毒)です。",
     "zh": "Sets the value of the bat status that is set when trap is directly hit. The default is 1 (poison)."
+  },
+  "install": {
+    "address": "0x3649E",
+    "valueType": "BADSTATUS",
+    "hex": true
   }
 }

@@ -18,5 +18,14 @@
       "address": "0x2CA70",
       "bytes": "0xC1 0x68 0x48 0x04"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x2CA70",
+        "value": "AnimeSwitchG.bin"
+      }
+    ]
+  }
 }

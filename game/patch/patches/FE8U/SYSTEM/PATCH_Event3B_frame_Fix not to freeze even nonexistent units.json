@@ -11,5 +11,9 @@
     "en": "Toggles the bugfix.\\r\\nIn the vanilla FE8U Rom, pointing to a nonexistent character with 0x3B freezes the ROM.\\r\\nThis patch ignores any commands given to non-existent characters.\\r\\n(CUMO)",
     "ja": "存在しないキャラクターに枠を表示しようとすると、フリーズする問題を解決します。\\r\\n存在しないキャラクターへの命令を無視します。\\r\\n(CUMO)",
     "zh": "尝试在不存在的角色上显示框架可解决冻结问题。\\r\\n忽略对不存在的字符的命令。\\r\\n(CUMO)"
+  },
+  "install": {
+    "address": "0x10804",
+    "hex": true
   }
 }

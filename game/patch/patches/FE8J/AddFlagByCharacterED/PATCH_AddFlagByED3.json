@@ -18,5 +18,26 @@
       "address": "0xBB63C",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "AddFlagByED3.dmp"
+      },
+      {
+        "key": "JUMP:0xBB63C:$r0",
+        "value": "AddFlagByED3.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "AddFlagByED3_2.dmp"
+      },
+      {
+        "key": "JUMP:0xBB5F8:$r3",
+        "value": "AddFlagByED3_2.dmp"
+      }
+    ]
+  }
 }

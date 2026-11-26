@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Thread 5/ZxdcXp9 https://www58.atwiki.jp/fekai2/pages/58.html.",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x09F45C",
+    "hex": true
+  }
 }

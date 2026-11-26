@@ -13,5 +13,18 @@
       "address": "0x2DBF5C",
       "bytes": "0x68 0xF5 0x32 0xFD"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x7874",
+        "value": "7874.bin"
+      },
+      {
+        "key": "BIN:0x2DBF50",
+        "value": "2DBF50.bin"
+      }
+    ]
+  }
 }

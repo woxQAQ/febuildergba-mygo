@@ -18,5 +18,10 @@
       "address": "0xB78CC",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA+0 fix_drawclearnturn_glitch.dmp",
+    "valueType": "MAP",
+    "hex": true
+  }
 }

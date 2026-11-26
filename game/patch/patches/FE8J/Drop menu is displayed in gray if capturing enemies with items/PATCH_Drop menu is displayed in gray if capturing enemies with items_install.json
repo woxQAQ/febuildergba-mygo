@@ -18,5 +18,14 @@
       "address": "$FGREP4 Drop menu is displayed in gray if capturing enemies with items.dmp",
       "bytes": "0x70 0xB5 0x06 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Drop menu is displayed in gray if capturing enemies with items.dmp"
+      }
+    ]
+  }
 }

@@ -28,5 +28,46 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x0178D8",
+        "value": "000178D8.bin"
+      },
+      {
+        "key": "BIN:0x02B638",
+        "value": "0002B638.bin"
+      },
+      {
+        "key": "BIN:0x02B8DC",
+        "value": "0002B8DC.bin"
+      },
+      {
+        "key": "BIN:0x07A922",
+        "value": "0007A922.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:0x08FFFEC0",
+        "value": "effect_noanime.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:0x08FFFF30",
+        "value": "effect(nop)2.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:0x08FFFF80",
+        "value": "aki.bin"
+      },
+      {
+        "key": "JUMP:0x7A928:$NONE",
+        "value": "effect_noanime.bin"
+      },
+      {
+        "key": "JUMP:0x2B63C:$NONE",
+        "value": "aki.bin"
+      }
+    ]
+  }
 }

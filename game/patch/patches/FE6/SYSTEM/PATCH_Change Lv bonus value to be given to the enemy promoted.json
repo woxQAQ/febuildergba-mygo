@@ -11,5 +11,9 @@
     "en": "As enemies grow in class(AutoLevel), promoted positions receive an Lv bonus.\\r\\nThe default value is Lv + 9.",
     "ja": "敵がクラス成長するとき、上級職は、Lvボーナスがもらえます。\\r\\nFE6では、Lv+19です。",
     "zh": "随着敌人在课堂上成长，高级职位获得Lv奖金。\\r\\nThe default value is Lv + 9."
+  },
+  "install": {
+    "address": "0x17944",
+    "hex": false
   }
 }

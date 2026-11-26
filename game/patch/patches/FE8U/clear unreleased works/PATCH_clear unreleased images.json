@@ -22,5 +22,18 @@
       "address": "0xDFA2C",
       "bytes": "0x10 0x00 0x18 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xDFA2C:0x1738",
+        "value": "0x0E1164"
+      },
+      {
+        "key": "CLEAR:0x5B0FA8:0x4300",
+        "value": "0x05B52A8"
+      }
+    ]
+  }
 }

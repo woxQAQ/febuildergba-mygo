@@ -18,5 +18,18 @@
       "address": "$FGREP4 ASMC_GetUnitDistance.dmp",
       "bytes": "0x70 0xB5 0x11 0x4E"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_GetUnitDistance.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "ASMC_GetUnitDistanceCoord.dmp"
+      }
+    ]
+  }
 }

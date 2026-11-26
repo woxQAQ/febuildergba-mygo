@@ -33,5 +33,9 @@
       "address": "0x726CA",
       "bytes": "0x0D 0x4E 0xB0 0x7B 0xC1 0xF7"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 8,
+    "hex": true
+  }
 }

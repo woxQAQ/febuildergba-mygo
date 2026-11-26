@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_ResetBWLRecord.dmp",
       "bytes": "0x00 0xB5 0x83 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_ResetBWLRecord.dmp"
+      }
+    ]
+  }
 }

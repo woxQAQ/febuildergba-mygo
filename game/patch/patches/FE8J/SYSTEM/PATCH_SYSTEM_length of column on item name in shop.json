@@ -11,5 +11,9 @@
     "en": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n",
     "ja": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n",
     "zh": "Increase the hex value to expand the spacing for item name.\\r\\nAfter the value exceeds 19, 4-digit sale prices won't fit.\\r\\n"
+  },
+  "install": {
+    "address": "0x1663E",
+    "hex": true
   }
 }

@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_ChangeMoveMotionToWaitMotion.dmp",
       "bytes": "0x00 0xB5 0x0A 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "ASMC_ChangeMoveMotionToWaitMotion.dmp"
+      }
+    ]
+  }
 }

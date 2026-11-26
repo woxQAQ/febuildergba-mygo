@@ -11,5 +11,9 @@
     "en": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n",
     "ja": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n",
     "zh": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or reduces HP to 1 like in FE6 (Patched)\\r\\n"
+  },
+  "install": {
+    "address": "0x02AE28",
+    "hex": true
   }
 }

@@ -13,5 +13,18 @@
       "address": "0x384c",
       "bytes": "0x03 0xB5 0x02 0xB0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x384c",
+        "value": "384c.bin"
+      },
+      {
+        "key": "BIN:0x2dc460",
+        "value": "2dc460.bin"
+      }
+    ]
+  }
 }

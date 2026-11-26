@@ -21,5 +21,26 @@
       "address": "0x00CB660",
       "bytes": "0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xB4680C:0x63ACF",
+        "value": "0xB4680C"
+      },
+      {
+        "key": "CLEAR:0xBAA2DC:0x1387",
+        "value": "0xBAA2DC"
+      },
+      {
+        "key": "BIN:0x0D0DD8",
+        "value": "clear_OP_bx_lr.bin"
+      },
+      {
+        "key": "BIN:0x0CB9A6",
+        "value": "clear_OP_Skip_ImgLoad.bin"
+      }
+    ]
+  }
 }

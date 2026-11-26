@@ -18,5 +18,18 @@
       "address": "0x03ECD0",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "ExtendsAIProhibition_DoNotDance.dmp"
+      },
+      {
+        "key": "JUMP:0x3ECD0:$r3",
+        "value": "ExtendsAIProhibition_DoNotDance.dmp"
+      }
+    ]
+  }
 }

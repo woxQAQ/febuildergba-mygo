@@ -18,5 +18,14 @@
       "address": "$FGREP4 get_status_param.dmp",
       "bytes": "0x10 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "get_status_param.dmp"
+      }
+    ]
+  }
 }

@@ -18,5 +18,18 @@
       "address": "0x298D8",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Fe7Promotion.dmp"
+      },
+      {
+        "key": "JUMP:0x298D8:$r0",
+        "value": "Fe7Promotion.dmp"
+      }
+    ]
+  }
 }

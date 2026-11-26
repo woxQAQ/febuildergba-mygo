@@ -12,5 +12,9 @@
       "address": "0x2BB44",
       "bytes": "0x01 0x4B 0xA5 0xF0 0xC1 0xFE"
     }
-  ]
+  ],
+  "install": {
+    "datasize": 4,
+    "hex": true
+  }
 }

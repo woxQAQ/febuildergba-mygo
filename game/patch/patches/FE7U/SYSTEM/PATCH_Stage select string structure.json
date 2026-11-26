@@ -11,5 +11,9 @@
     "en": "Change Stage Select text",
     "ja": "ステージセレクトのテキストを変更します",
     "zh": "更改舞台选择文字"
+  },
+  "install": {
+    "datasize": 12,
+    "hex": true
   }
 }

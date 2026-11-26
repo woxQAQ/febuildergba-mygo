@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -88,4 +89,86 @@ func evaluatePatches(t *testing.T, s *game.Session) {
 			)
 		}
 	}
+}
+
+// installPatches applies one installable ADDR definition dynamically chosen
+// from the bundled catalog, then verifies bytes, history and status flip.
+func installPatches(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	apply := func(definition *patch.Definition) bool {
+		draft, err := editor.NewAddrDraft(definition)
+		if err != nil {
+			return false
+		}
+		value := draft.Value() ^ 1
+		if err := draft.Set(value); err != nil {
+			return false
+		}
+		before := s.Document.Snapshot()
+		plan, err := editor.PlanAddrInstall(draft)
+		if err != nil {
+			return false
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			return false
+		}
+		if err := editor.ApplyInstall(plan); err != nil {
+			t.Fatal(err)
+		}
+		after := s.Document.Snapshot()
+		for _, move := range moves {
+			if !bytes.Equal(
+				move.After,
+				after.Data[move.Address:move.Address+len(move.After)],
+			) {
+				t.Fatalf("install did not write 0x%X", move.Address)
+			}
+		}
+		reopened := historyAndReopen(t, s, before)
+		data := reopened.Document.Snapshot().Data
+		detect := false
+		for _, condition := range definition.Conditions {
+			if condition.Kind == patch.ConditionPatched {
+				detect = true
+			}
+		}
+		got := catalog.Evaluate(data, definition)
+		if detect && got.Status != patch.StatusInstalled {
+			t.Fatalf(
+				"definition %s not installed after install: %v",
+				definition.Path,
+				got.Status,
+			)
+		}
+		t.Logf("installed %s at %d address(es), status=%v", definition.Path, len(moves), got.Status)
+		return true
+	}
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "ADDR" || definition.Install == nil {
+			continue
+		}
+		detect := false
+		for _, condition := range definition.Conditions {
+			if condition.Kind == patch.ConditionPatched {
+				detect = true
+			}
+		}
+		if detect && apply(definition) {
+			return
+		}
+	}
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "ADDR" || definition.Install == nil {
+			continue
+		}
+		if apply(definition) {
+			return
+		}
+	}
+	t.Skip("no applicable ADDR definition for this ROM")
 }

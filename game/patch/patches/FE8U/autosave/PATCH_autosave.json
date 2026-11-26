@@ -28,5 +28,14 @@
       "address": "0x0A6408",
       "bytes": "0x2A 0x20 0x70 0x47 0x06 0x49 0x07 0x4C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "EXTENDS:0x1100",
+        "value": "TEXT"
+      }
+    ]
+  }
 }

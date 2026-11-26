@@ -18,5 +18,14 @@
       "address": "$FGREP4 Get_Count_of_Unit.dmp",
       "bytes": "0x30 0xB5 0x00 0x25"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "Get_Count_of_Unit.dmp"
+      }
+    ]
+  }
 }

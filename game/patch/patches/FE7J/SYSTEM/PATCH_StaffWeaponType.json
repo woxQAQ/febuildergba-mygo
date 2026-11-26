@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Kirb",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x22DAE 0x22ED0",
+    "hex": true
+  }
 }

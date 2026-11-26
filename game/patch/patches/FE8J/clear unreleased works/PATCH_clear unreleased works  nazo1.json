@@ -22,5 +22,14 @@
       "address": "0xBBD970",
       "bytes": "0x0E 0x52 0xFF 0x7F"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xBBD970:24720",
+        "value": "0xBC39FF"
+      }
+    ]
+  }
 }

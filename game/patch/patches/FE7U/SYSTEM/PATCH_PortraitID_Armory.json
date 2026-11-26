@@ -11,5 +11,11 @@
     "en": "Portrait ID for the character portrait to display in the armory.",
     "ja": "武器屋の主人の顔画像",
     "zh": "武器店老板的头像。"
+  },
+  "install": {
+    "address": "0x0CE6F3C",
+    "datasize": 2,
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

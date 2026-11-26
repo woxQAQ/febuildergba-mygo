@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "FE8Gilrs Chap",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x78310 0x78314",
+    "hex": true
+  }
 }

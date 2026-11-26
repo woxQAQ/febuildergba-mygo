@@ -5,5 +5,9 @@
     "zh": "武器经验值当被打败"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x24ff4",
+    "hex": true
+  }
 }

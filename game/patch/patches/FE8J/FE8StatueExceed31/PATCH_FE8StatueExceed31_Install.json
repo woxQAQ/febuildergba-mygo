@@ -33,5 +33,318 @@
       "address": "0x0a9dfa",
       "bytes": "0x6B 0x46 0x5A 0x68 0x12 0x05 0x12 0x0D 0x38 0x7D 0x00 0x03 0x02 0x43 0x78 0x7D 0x80 0x04 0x02 0x43 0xB8 0x7D 0x00 0x06 0x02 0x43 0xF9 0x7D 0x88 0x07 0x02 0x43"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x017EF6",
+        "value": "00017EF6.bin"
+      },
+      {
+        "key": "BIN:0x017F64",
+        "value": "00017F64.bin"
+      },
+      {
+        "key": "BIN:0x01DC0E",
+        "value": "0001DC0E.bin"
+      },
+      {
+        "key": "BIN:0x01DCB6",
+        "value": "0001DCB6.bin"
+      },
+      {
+        "key": "BIN:0x01DD48",
+        "value": "0001DD48.bin"
+      },
+      {
+        "key": "BIN:0x02BE94",
+        "value": "0002BE94.bin"
+      },
+      {
+        "key": "BIN:0x02BF5E",
+        "value": "0002BF5E.bin"
+      },
+      {
+        "key": "BIN:0x02D1A6",
+        "value": "0002D1A6.bin"
+      },
+      {
+        "key": "BIN:0x031450",
+        "value": "00031450.bin"
+      },
+      {
+        "key": "BIN:0x031470",
+        "value": "00031470.bin"
+      },
+      {
+        "key": "BIN:0x0314C2",
+        "value": "000314C2.bin"
+      },
+      {
+        "key": "BIN:0x0314DC",
+        "value": "000314DC.bin"
+      },
+      {
+        "key": "BIN:0x031500",
+        "value": "00031500.bin"
+      },
+      {
+        "key": "BIN:0x03152C",
+        "value": "0003152C.bin"
+      },
+      {
+        "key": "BIN:0x031550",
+        "value": "00031550.bin"
+      },
+      {
+        "key": "BIN:0x0893CA",
+        "value": "000893CA.bin"
+      },
+      {
+        "key": "BIN:0x089546",
+        "value": "00089546.bin"
+      },
+      {
+        "key": "BIN:0x09A566",
+        "value": "0009A566.bin"
+      },
+      {
+        "key": "BIN:0x09C81C",
+        "value": "0009C81C.bin"
+      },
+      {
+        "key": "BIN:0x09C836",
+        "value": "0009C836.bin"
+      },
+      {
+        "key": "BIN:0x09F912",
+        "value": "0009F912.bin"
+      },
+      {
+        "key": "BIN:0x09F9D6",
+        "value": "0009F9D6.bin"
+      },
+      {
+        "key": "BIN:0x09FA00",
+        "value": "0009FA00.bin"
+      },
+      {
+        "key": "BIN:0x09FFB0",
+        "value": "0009FFB0.bin"
+      },
+      {
+        "key": "BIN:0x0A0BA2",
+        "value": "000A0BA2.bin"
+      },
+      {
+        "key": "BIN:0x0A76E8",
+        "value": "000A76E8.bin"
+      },
+      {
+        "key": "BIN:0x0A7AE8",
+        "value": "000A7AE8.bin"
+      },
+      {
+        "key": "BIN:0x0A7AFC",
+        "value": "000A7AFC.bin"
+      },
+      {
+        "key": "BIN:0x0A7B10",
+        "value": "000A7B10.bin"
+      },
+      {
+        "key": "BIN:0x0A7B30",
+        "value": "000A7B30.bin"
+      },
+      {
+        "key": "BIN:0x0A7B44",
+        "value": "000A7B44.bin"
+      },
+      {
+        "key": "BIN:0x0A7C46",
+        "value": "000A7C46.bin"
+      },
+      {
+        "key": "BIN:0x0A7C66",
+        "value": "000A7C66.bin"
+      },
+      {
+        "key": "BIN:0x0A7C8A",
+        "value": "000A7C8A.bin"
+      },
+      {
+        "key": "BIN:0x0A7CB2",
+        "value": "000A7CB2.bin"
+      },
+      {
+        "key": "BIN:0x0A832C",
+        "value": "000A832C.bin"
+      },
+      {
+        "key": "BIN:0x0A8388",
+        "value": "000A8388.bin"
+      },
+      {
+        "key": "BIN:0x0A83C4",
+        "value": "000A83C4.bin"
+      },
+      {
+        "key": "BIN:0x0A83F4",
+        "value": "000A83F4.bin"
+      },
+      {
+        "key": "BIN:0x0A88D8",
+        "value": "000A88D8.bin"
+      },
+      {
+        "key": "BIN:0x0A8910",
+        "value": "000A8910.bin"
+      },
+      {
+        "key": "BIN:0x0A8A34",
+        "value": "000A8A34.bin"
+      },
+      {
+        "key": "BIN:0x0A8A6C",
+        "value": "000A8A6C.bin"
+      },
+      {
+        "key": "BIN:0x0A9A18",
+        "value": "000A9A18.bin"
+      },
+      {
+        "key": "BIN:0x0A9A6C",
+        "value": "000A9A6C.bin"
+      },
+      {
+        "key": "BIN:0x0A9AAA",
+        "value": "000A9AAA.bin"
+      },
+      {
+        "key": "BIN:0x0A9AEA",
+        "value": "000A9AEA.bin"
+      },
+      {
+        "key": "BIN:0x0A9B24",
+        "value": "000A9B24.bin"
+      },
+      {
+        "key": "BIN:0x0A9B8C",
+        "value": "000A9B8C.bin"
+      },
+      {
+        "key": "BIN:0x0A9BDE",
+        "value": "000A9BDE.bin"
+      },
+      {
+        "key": "BIN:0x0A9C18",
+        "value": "000A9C18.bin"
+      },
+      {
+        "key": "BIN:0x0A9C88",
+        "value": "000A9C88.bin"
+      },
+      {
+        "key": "BIN:0x0A9CA4",
+        "value": "000A9CA4.bin"
+      },
+      {
+        "key": "BIN:0x0A9CCC",
+        "value": "000A9CCC.bin"
+      },
+      {
+        "key": "BIN:0x0A9D72",
+        "value": "000A9D72.bin"
+      },
+      {
+        "key": "BIN:0x0A9DFE",
+        "value": "000A9DFE.bin"
+      },
+      {
+        "key": "BIN:0x0AA196",
+        "value": "000AA196.bin"
+      },
+      {
+        "key": "BIN:0x0AA1B2",
+        "value": "000AA1B2.bin"
+      },
+      {
+        "key": "BIN:0x0AA1CE",
+        "value": "000AA1CE.bin"
+      },
+      {
+        "key": "BIN:0x0AA200",
+        "value": "000AA200.bin"
+      },
+      {
+        "key": "BIN:0x0AA3E4",
+        "value": "000AA3E4.bin"
+      },
+      {
+        "key": "BIN:0x0AA4C8",
+        "value": "000AA4C8.bin"
+      },
+      {
+        "key": "BIN:0x0AA4F2",
+        "value": "000AA4F2.bin"
+      },
+      {
+        "key": "BIN:0x0AA504",
+        "value": "000AA504.bin"
+      },
+      {
+        "key": "BIN:0x0AA520",
+        "value": "000AA520.bin"
+      },
+      {
+        "key": "BIN:0x0AA57A",
+        "value": "000AA57A.bin"
+      },
+      {
+        "key": "BIN:0x0AA5E8",
+        "value": "000AA5E8.bin"
+      },
+      {
+        "key": "BIN:0x0AA674",
+        "value": "000AA674.bin"
+      },
+      {
+        "key": "BIN:0x0AA688",
+        "value": "000AA688.bin"
+      },
+      {
+        "key": "BIN:0x0AA6AE",
+        "value": "000AA6AE.bin"
+      },
+      {
+        "key": "BIN:0x0AA6C4",
+        "value": "000AA6C4.bin"
+      },
+      {
+        "key": "BIN:0x0AA718",
+        "value": "000AA718.bin"
+      },
+      {
+        "key": "BIN:0x0AA784",
+        "value": "000AA784.bin"
+      },
+      {
+        "key": "BIN:0x0AA8A6",
+        "value": "000AA8A6.bin"
+      },
+      {
+        "key": "BIN:0x0AAB44",
+        "value": "000AAB44.bin"
+      },
+      {
+        "key": "BIN:0x0AAB92",
+        "value": "000AAB92.bin"
+      },
+      {
+        "key": "BIN:0x0B92C0",
+        "value": "000B92C0.bin"
+      }
+    ]
+  }
 }

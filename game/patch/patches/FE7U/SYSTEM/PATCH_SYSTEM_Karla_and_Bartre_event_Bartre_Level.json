@@ -11,5 +11,9 @@
     "en": "Karla and Bartre Events(This level needs +1)",
     "ja": "カーラとバートルのイベント(このレベル+1が必要)",
     "zh": "卡尔拉 巴特尔 事件(我需要这个级别+1)"
+  },
+  "install": {
+    "address": "0x7DA04",
+    "hex": true
   }
 }

@@ -5,5 +5,11 @@
     "zh": "Text1 that fortune teller speaks in preparation of ch14"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x08F51C",
+    "datasize": 4,
+    "valueType": "TEXT",
+    "hex": true
+  }
 }

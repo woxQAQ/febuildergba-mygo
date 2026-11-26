@@ -12,5 +12,18 @@
       "address": "0x4A768",
       "bytes": "0x76 0xAD 0x04 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x4A768",
+        "value": "4A768.bin"
+      },
+      {
+        "key": "BIN:0x2DBF74",
+        "value": "2DBF74.bin"
+      }
+    ]
+  }
 }

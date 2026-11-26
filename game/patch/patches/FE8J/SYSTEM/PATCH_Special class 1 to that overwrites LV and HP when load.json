@@ -11,5 +11,10 @@
     "en": "In vanilla, Gorgon's eggs have strange restrictions on LV and HP",
     "ja": "バニラでは、ゴーゴンの卵は、LVとHPが奇妙な制約を受けます。",
     "zh": "In vanilla, Gorgon's eggs have strange restrictions on LV and HP"
+  },
+  "install": {
+    "address": "0x179C6",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

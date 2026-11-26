@@ -10,5 +10,10 @@
     "en": "Select the song to be played when visiting Shops.",
     "ja": "Select the song to be played when visiting Shops.",
     "zh": "Select the song to be played when visiting Shops."
+  },
+  "install": {
+    "address": "0x080B4C0C",
+    "valueType": "SONG",
+    "hex": true
   }
 }

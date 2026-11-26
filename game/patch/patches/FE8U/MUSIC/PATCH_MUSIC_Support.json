@@ -10,5 +10,10 @@
     "en": "Select the song to be played during the Support Menu",
     "ja": "Select the song to be played during the Support Menu",
     "zh": "Select the song to be played during the Support Menu"
+  },
+  "install": {
+    "address": "0x080951F6 0x080960C0",
+    "valueType": "SONG",
+    "hex": true
   }
 }

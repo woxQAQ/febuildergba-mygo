@@ -11,5 +11,10 @@
     "en": "The Unit ID of the enemy in the arena.UnitID: 0xFD is used as the default value.",
     "ja": "闘技場の敵のUnitIDです。ディフォルト値は、UnitID:0xFD が利用されます。",
     "zh": "竞技场中敌人的单位ID。UnitID：0xFD用作默认值。"
+  },
+  "install": {
+    "address": "0x00319DA",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

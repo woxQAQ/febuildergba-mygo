@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_GetSuccessor.dmp",
       "bytes": "0xF0 0xB5 0x48 0x4C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_GetSuccessor.dmp"
+      }
+    ]
+  }
 }

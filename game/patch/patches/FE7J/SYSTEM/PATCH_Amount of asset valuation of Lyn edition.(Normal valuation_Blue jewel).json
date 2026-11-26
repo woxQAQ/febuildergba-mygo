@@ -11,5 +11,10 @@
     "en": "Asset evaluation after the end of the Lyn edition.\\r\\nIf the amount of gold you have exceeds this amount, it will be a normal evaluation, and you will be flagging to get a blue jewel.",
     "ja": "リン編終了後の資産評価。\\r\\n所持金ゴールドがこの金額を越える、通常評価となり、青の宝玉を得るためのフラグ起てを行います。",
     "zh": "Asset evaluation after the end of the Lyn edition.\\r\\nIf the amount of gold you have exceeds this amount, it will be a normal evaluation, and you will be flagging to get a blue jewel."
+  },
+  "install": {
+    "address": "0x7FD7C",
+    "datasize": 4,
+    "hex": false
   }
 }

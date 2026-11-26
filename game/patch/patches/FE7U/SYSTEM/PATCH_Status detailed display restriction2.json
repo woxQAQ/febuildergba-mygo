@@ -10,5 +10,10 @@
     "en": "Disables opening the Status menu to view detailed unit info for the selected unit.\\r\\n",
     "ja": "ステータスを表示しないユニットを指定します。",
     "zh": "指定不显示其状态的单位。"
+  },
+  "install": {
+    "address": "0x01C226 0x0805C8",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

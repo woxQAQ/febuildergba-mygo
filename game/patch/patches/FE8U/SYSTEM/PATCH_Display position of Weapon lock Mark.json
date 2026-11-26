@@ -11,5 +11,9 @@
     "en": "Adjust the display position of the mark indicating the special weapon.",
     "ja": "専用武器を示すマークの表示位置を調整します。\\r\\n日本語版では\"★\"、英語版では\"Prf\"になります。\\r\\n日本語版では4ドットの余白を利用してセンタリングして表示されます。",
     "zh": "Adjust the display position of the mark indicating the special weapon."
+  },
+  "install": {
+    "address": "0x871E0",
+    "hex": false
   }
 }

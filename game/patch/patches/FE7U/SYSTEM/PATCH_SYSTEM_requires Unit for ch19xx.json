@@ -11,5 +11,10 @@
     "en": "Unlocking chapter 19xx requires Unit. (This level +1, the default is 0x26 Nils)",
     "ja": "19�͈ٓ`�ɂ������߂Ƀ��x�������r�����郆�j�b�g���w�肵�܂��B(�f�B�t�H���g�� 0x26 �j���X)",
     "zh": "Unlocking chapter 19xx requires Unit. (This level +1, the default is  0x26 Nils)"
+  },
+  "install": {
+    "address": "0x07D242",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

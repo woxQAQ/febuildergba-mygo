@@ -16,5 +16,14 @@
       "address": "0xB49AA6",
       "bytes": "0x10 0x20"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0xB49AA6",
+        "value": "Fix Bug PersonalInfo Glitch for SkillSystems 20200223.dmp"
+      }
+    ]
+  }
 }

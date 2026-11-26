@@ -28,5 +28,10 @@
       "address": "0x2B2B4",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x0802B2B6",
+    "valueType": "CLASS",
+    "hex": true
+  }
 }

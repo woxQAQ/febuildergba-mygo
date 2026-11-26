@@ -11,5 +11,11 @@
     "en": "Item ID to use for tile healing animation.\\r\\nBy default, the game is hardcoded to use the animation effect from item ID 0x6B (Vulnerary)\\r\\nfor the animation to play when a unit recovers HP from a healing tile.\\r\\nChanging it to 0x6C, for example, will cause the Elixir map animation/effect to play when a unit recovers HP from a Fort.",
     "ja": "タイルのヒーリングアニメーションに使用するアイテムIDです。デフォルトでは、ユニットがヒーリングタイルからHPを回復するときのアニメーションは、アイテムID 0x6B (きずくすり) のアニメーション効果を使用するようにハードコーディングされています。",
     "zh": "用于瓷砖愈合动画的物品 ID。默认情况下，单位从治疗图块中恢复生命值时的动画被硬编码为使用项目 ID 0x6B（刮擦）的动画效果。"
+  },
+  "install": {
+    "address": "0x03286A",
+    "datasize": 1,
+    "valueType": "ITEM",
+    "hex": true
   }
 }

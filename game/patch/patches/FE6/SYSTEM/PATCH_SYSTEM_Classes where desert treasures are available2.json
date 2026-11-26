@@ -11,5 +11,10 @@
     "en": "Set the class of thief that can obtain desert treasures.",
     "ja": "砂漠の財宝を入手できる盗賊のクラスを設定します。",
     "zh": "设置可以获得沙漠宝藏的盗贼的等级。"
+  },
+  "install": {
+    "address": "0x6d03e",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

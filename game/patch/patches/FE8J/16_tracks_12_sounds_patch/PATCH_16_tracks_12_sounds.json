@@ -16,5 +16,22 @@
       "address": "0x2140BC",
       "bytes": "0x10 0x00 0x00 0x00 0x40 0x66 0x00 0x03 0xA0 0x67 0x00 0x03 0x10"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x2851",
+        "value": "2851.bin"
+      },
+      {
+        "key": "BIN:0x2874",
+        "value": "2874.bin"
+      },
+      {
+        "key": "BIN:0x2140BC",
+        "value": "002140BC.bin"
+      }
+    ]
+  }
 }

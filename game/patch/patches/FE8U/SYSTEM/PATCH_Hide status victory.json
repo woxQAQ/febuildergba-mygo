@@ -11,5 +11,9 @@
     "en": "Toggles whether the win/lose condition is displayed on the Status Screen.\\r\\n",
     "ja": "ステータスメニューに表示される勝利数、敗北数を消去します。",
     "zh": "删除状态菜单中显示的胜利和失败次数。"
+  },
+  "install": {
+    "address": "0x086FE7",
+    "hex": true
   }
 }

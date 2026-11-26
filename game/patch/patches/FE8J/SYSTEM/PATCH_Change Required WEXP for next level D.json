@@ -11,5 +11,9 @@
     "en": "Default:30",
     "ja": "Default:30",
     "zh": "Default:30"
+  },
+  "install": {
+    "address": "0x16B0E 0x16C38",
+    "hex": false
   }
 }

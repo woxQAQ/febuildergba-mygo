@@ -17,5 +17,11 @@
       "address": "0xD1440",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "address": "0x081F6D48",
+    "datasize": 2,
+    "valueType": "TEXT",
+    "hex": true
+  }
 }

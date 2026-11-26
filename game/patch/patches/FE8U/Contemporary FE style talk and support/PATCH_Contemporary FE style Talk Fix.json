@@ -18,5 +18,18 @@
       "address": "0x0323c2",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "TalkFix.dmp"
+      },
+      {
+        "key": "JUMP:0x0323c2:$r3",
+        "value": "TalkFix.dmp"
+      }
+    ]
+  }
 }

@@ -18,5 +18,18 @@
       "address": "0x004DA2",
       "bytes": "0x00 0x00 0x00 0x4D 0xAF 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "SpellFix.dmp"
+      },
+      {
+        "key": "JUMP:0x004DA2:$r5",
+        "value": "SpellFix.dmp"
+      }
+    ]
+  }
 }

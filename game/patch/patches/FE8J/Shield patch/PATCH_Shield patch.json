@@ -12,5 +12,94 @@
       "address": "0x0161DA",
       "bytes": "0x5 0x48 0x9 0x18 0xC8 0x68 0x0 0x28 0x2 0xD0 0x40 0x78 0x0 0x6 0x0 0x16 0x2 0x49 0x8F 0x46 0x0 0x0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BINF:0x0161CD",
+        "value": "000161CD.bin"
+      },
+      {
+        "key": "BIN:0x0161DA",
+        "value": "000161DA.bin"
+      },
+      {
+        "key": "BIN:0x01620A",
+        "value": "0001620A.bin"
+      },
+      {
+        "key": "BIN:0x01623A",
+        "value": "0001623A.bin"
+      },
+      {
+        "key": "BIN:0x01626A",
+        "value": "0001626A.bin"
+      },
+      {
+        "key": "BIN:0x01629A",
+        "value": "0001629A.bin"
+      },
+      {
+        "key": "BIN:0x0162CA",
+        "value": "000162CA.bin"
+      },
+      {
+        "key": "BIN:0x02A7B6",
+        "value": "0002A7B6.bin"
+      },
+      {
+        "key": "BIN:0x02B756",
+        "value": "0002B756.bin"
+      },
+      {
+        "key": "BIN:0x02BF98",
+        "value": "0002BF98.bin"
+      },
+      {
+        "key": "BIN:0x02BFBA",
+        "value": "0002BFBA.bin"
+      },
+      {
+        "key": "BINF:0xE48D10",
+        "value": "00E48D10.bin"
+      },
+      {
+        "key": "BINF:0xE48E10",
+        "value": "00E48E10.bin"
+      },
+      {
+        "key": "BINF:0xE48EE0",
+        "value": "00E48EE0.bin"
+      },
+      {
+        "key": "BINF:0xE48FB0",
+        "value": "00E48FB0.bin"
+      },
+      {
+        "key": "BINF:0xE49080",
+        "value": "00E49080.bin"
+      },
+      {
+        "key": "BINF:0xE49150",
+        "value": "00E49150.bin"
+      },
+      {
+        "key": "BINF:0xE49220",
+        "value": "00E49220.bin"
+      },
+      {
+        "key": "BINF:0xE49300",
+        "value": "00E49300.bin"
+      },
+      {
+        "key": "BINF:0xE49350",
+        "value": "00E49350.bin"
+      },
+      {
+        "key": "BINF:0xE493B0",
+        "value": "00E493B0.bin"
+      }
+    ]
+  }
 }

@@ -11,5 +11,9 @@
     "en": "The value used to draw the graph for the weapon level bar.\\r\\nSet the value so that WEXP of the previous one + this value = WEXP of the next level.\\r\\nDefault: 40.",
     "ja": "武器レベルバーのグラフを描画するために利用する値です。\\r\\n一つ前のWEXP+この値=次のレベルのWEXPになるように値を設定してください。\\r\\nDefault:40",
     "zh": "用于绘制武器等级栏图形的值。\\r\\n设置该值，以使上一个的WEXP +此值 = 下一个级别的WEXP。\\r\\n默认值：40"
+  },
+  "install": {
+    "address": "0x16ED6",
+    "hex": false
   }
 }

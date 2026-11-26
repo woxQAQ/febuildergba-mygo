@@ -53,5 +53,162 @@
       "address": "0x17E5C",
       "bytes": "0x01 0x4B 0xB9 0xF0 0x35 0xFD"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x0A53E2",
+        "value": "break_save_n.bin"
+      },
+      {
+        "key": "BIN:0x0A5E8E",
+        "value": "break_save_c.bin"
+      },
+      {
+        "key": "BIN:0x0A6146",
+        "value": "break_load_c.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "break_load_n.bin"
+      },
+      {
+        "key": "BIN:0x0A572A",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "BIN:0x0A5730",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "BIN:0x0A5976",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "BIN:0x0A597C",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "BIN:0x0A6078",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "BIN:0x0A607E",
+        "value": "data_46C0.bin"
+      },
+      {
+        "key": "JUMP:0xA57E8:$r0",
+        "value": "break_load_n.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "yuso_save.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:3",
+        "value": "yuso_load.bin"
+      },
+      {
+        "key": "JUMP:0x0A31E4:$r0",
+        "value": "yuso_save.bin"
+      },
+      {
+        "key": "JUMP:0x0A326C:$r0",
+        "value": "yuso_load.bin"
+      },
+      {
+        "key": "BIN:0xA324A",
+        "value": "nya_A7C8E.bin"
+      },
+      {
+        "key": "BIN:0xA32D2",
+        "value": "nya_0a7d16.bin"
+      },
+      {
+        "key": "BIN:0x01DFB2",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x01E05A",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x01E0EC",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x031504",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x031524",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x031590",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x0315B4",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x0315E0",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x031604",
+        "value": "data_203AB48.bin"
+      },
+      {
+        "key": "BIN:0x031528",
+        "value": "data_c8.bin"
+      },
+      {
+        "key": "BIN:0x031576",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x0315BC",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x09828E",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x09A550",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x09A56A",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x09D676",
+        "value": "data_c8.bin"
+      },
+      {
+        "key": "BIN:0x09D73E",
+        "value": "data_c8.bin"
+      },
+      {
+        "key": "BIN:0x09D768",
+        "value": "data_c8.bin"
+      },
+      {
+        "key": "BIN:0x09DD10",
+        "value": "data_c7.bin"
+      },
+      {
+        "key": "BIN:0x09E902",
+        "value": "data_c8.bin"
+      },
+      {
+        "key": "BIN:0x0B4738",
+        "value": "data_c7.bin"
+      }
+    ]
+  }
 }

@@ -5,5 +5,10 @@
     "zh": "音乐_舞蹈"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08074d06",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

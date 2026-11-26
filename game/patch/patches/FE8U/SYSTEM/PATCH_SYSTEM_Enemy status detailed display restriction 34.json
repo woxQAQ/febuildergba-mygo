@@ -11,5 +11,10 @@
     "en": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n",
     "ja": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n",
     "zh": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n"
+  },
+  "install": {
+    "address": "0x01C932 0x0879CA 0x0874B2",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

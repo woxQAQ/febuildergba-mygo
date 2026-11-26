@@ -32,5 +32,22 @@
       "address": "0x058158",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x5815c",
+        "value": "prologue.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA:0xe47190",
+        "value": "main.bin"
+      },
+      {
+        "key": "JUMP:0x58168:$r1:+0x50",
+        "value": "main.bin"
+      }
+    ]
+  }
 }

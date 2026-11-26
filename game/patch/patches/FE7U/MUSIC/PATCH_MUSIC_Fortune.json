@@ -5,5 +5,10 @@
     "zh": "MUSIC_算命先生"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x0808EB14 0x0809AE90",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

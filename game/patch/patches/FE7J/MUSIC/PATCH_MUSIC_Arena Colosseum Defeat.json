@@ -5,5 +5,10 @@
     "zh": "音乐_斗技场_胜败如何"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08040958 0x0804097e",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

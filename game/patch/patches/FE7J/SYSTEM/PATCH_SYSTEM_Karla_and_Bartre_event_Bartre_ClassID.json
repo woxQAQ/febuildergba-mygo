@@ -11,5 +11,10 @@
     "en": "Karla and Bartre Events",
     "ja": "カーラとバートルのイベント",
     "zh": "卡尔拉 巴特尔 事件"
+  },
+  "install": {
+    "address": "0x07E78C",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

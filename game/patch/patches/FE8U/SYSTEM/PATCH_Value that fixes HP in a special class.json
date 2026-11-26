@@ -11,5 +11,9 @@
     "en": "In vanilla, Gorgon's eggs are fixed at 5 HP",
     "ja": "バニラでは、ゴーゴンの卵は、HPを5に固定されます。",
     "zh": "在香草中，G实的卵固定为5 HP。"
+  },
+  "install": {
+    "address": "0x17D00",
+    "hex": true
   }
 }

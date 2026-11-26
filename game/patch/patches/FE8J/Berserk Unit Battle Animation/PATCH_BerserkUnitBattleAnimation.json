@@ -17,5 +17,18 @@
       "address": "0x58A40",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x58A40",
+        "value": "nop2byte.bin"
+      },
+      {
+        "key": "BIN:0x58A8A",
+        "value": "nop2byte.bin"
+      }
+    ]
+  }
 }

@@ -11,5 +11,11 @@
     "en": "Item ID to check for when determining availability of Door and Chest commands via Lockpick item.",
     "ja": "「とうぞくのかぎ」のアイテムID",
     "zh": "“Touzoku no Kagi”的物品ID。"
+  },
+  "install": {
+    "address": "0x018930",
+    "datasize": 1,
+    "valueType": "ITEM",
+    "hex": true
   }
 }

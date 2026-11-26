@@ -10,5 +10,9 @@
     "en": "Support value that can reach support level A. default:0xF0",
     "ja": "支援レベルAになれるサポート値. default:0xF0",
     "zh": "可以达到支持级别A的支持值。 default:0xF0"
+  },
+  "install": {
+    "address": "0x028244 0x59B9B0",
+    "hex": true
   }
 }

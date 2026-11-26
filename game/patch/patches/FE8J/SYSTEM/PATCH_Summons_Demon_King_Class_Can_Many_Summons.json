@@ -5,5 +5,10 @@
     "zh": "技能呼魔_可以召唤大量的职业"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x0244B6",
+    "valueType": "CLASS",
+    "hex": true
+  }
 }

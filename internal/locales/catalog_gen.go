@@ -11322,6 +11322,66 @@ func (msgs Messages) PatchesConditionMiss() string {
 	return Catalog.Format(msgs.locale, "patches_condition_miss", nil)
 }
 
+// PatchesInstall says "Install"
+// in the language the app shows.
+func PatchesInstall() string { return In(i18n.Locale()).PatchesInstall() }
+
+// PatchesInstall says "Install"
+// in the language of msgs.
+func (msgs Messages) PatchesInstall() string {
+	return Catalog.Format(msgs.locale, "patches_install", nil)
+}
+
+// PatchesInstallValue says "Value"
+// in the language the app shows.
+func PatchesInstallValue() string { return In(i18n.Locale()).PatchesInstallValue() }
+
+// PatchesInstallValue says "Value"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallValue() string {
+	return Catalog.Format(msgs.locale, "patches_install_value", nil)
+}
+
+// PatchesInstallValueHelp says "The value written at the patch's addresses; the current ROM value is prefilled."
+// in the language the app shows.
+func PatchesInstallValueHelp() string { return In(i18n.Locale()).PatchesInstallValueHelp() }
+
+// PatchesInstallValueHelp says "The value written at the patch's addresses; the current ROM value is prefilled."
+// in the language of msgs.
+func (msgs Messages) PatchesInstallValueHelp() string {
+	return Catalog.Format(msgs.locale, "patches_install_value_help", nil)
+}
+
+// PatchesPreviewInstall says "Preview install"
+// in the language the app shows.
+func PatchesPreviewInstall() string { return In(i18n.Locale()).PatchesPreviewInstall() }
+
+// PatchesPreviewInstall says "Preview install"
+// in the language of msgs.
+func (msgs Messages) PatchesPreviewInstall() string {
+	return Catalog.Format(msgs.locale, "patches_preview_install", nil)
+}
+
+// PatchesApplyInstall says "Apply install"
+// in the language the app shows.
+func PatchesApplyInstall() string { return In(i18n.Locale()).PatchesApplyInstall() }
+
+// PatchesApplyInstall says "Apply install"
+// in the language of msgs.
+func (msgs Messages) PatchesApplyInstall() string {
+	return Catalog.Format(msgs.locale, "patches_apply_install", nil)
+}
+
+// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; targets overlapping confirmed resources stop the…"
+// in the language the app shows.
+func PatchesInstallScope() string { return In(i18n.Locale()).PatchesInstallScope() }
+
+// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; targets overlapping confirmed resources stop the…"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallScope() string {
+	return Catalog.Format(msgs.locale, "patches_install_scope", nil)
+}
+
 // PatchesPrerequisites says "Prerequisite candidates"
 // in the language the app shows.
 func PatchesPrerequisites() string { return In(i18n.Locale()).PatchesPrerequisites() }

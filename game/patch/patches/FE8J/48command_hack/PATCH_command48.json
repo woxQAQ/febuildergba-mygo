@@ -17,5 +17,18 @@
       "address": "0x0059B94",
       "bytes": "0x40 0xA4 0x05 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "bin.bin"
+      },
+      {
+        "key": "JUMP:0x0059B94:$NONE",
+        "value": "bin.bin"
+      }
+    ]
+  }
 }

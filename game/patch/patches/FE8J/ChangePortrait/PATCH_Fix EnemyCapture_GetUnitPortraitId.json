@@ -17,5 +17,18 @@
       "address": "0x2D724",
       "bytes": "0x01 0x68 0xC9 0x88"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Fix_GetUnitPortraitId.dmp"
+      },
+      {
+        "key": "JUMP:0x2D724:$r1",
+        "value": "Fix_GetUnitPortraitId.dmp"
+      }
+    ]
+  }
 }

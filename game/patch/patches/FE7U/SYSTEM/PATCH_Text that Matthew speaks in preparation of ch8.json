@@ -5,5 +5,11 @@
     "zh": "Text that Matthew speaks in preparation of ch8"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x08F430",
+    "datasize": 4,
+    "valueType": "TEXT",
+    "hex": true
+  }
 }

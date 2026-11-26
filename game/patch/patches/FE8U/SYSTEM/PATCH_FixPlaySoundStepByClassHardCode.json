@@ -16,5 +16,9 @@
     "en": "Pegasus Falcon Moving sound Walking sound",
     "ja": "ペガサス ファルコン 移動音 歩行音",
     "zh": "飞马座 鹘 动感的声音 步行声"
+  },
+  "install": {
+    "address": "0x78d84",
+    "hex": true
   }
 }

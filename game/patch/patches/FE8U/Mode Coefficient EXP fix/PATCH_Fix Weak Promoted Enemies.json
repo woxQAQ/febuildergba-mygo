@@ -11,5 +11,9 @@
     "en": "Fixes glitch causing promoted enemies to sometimes not autolevel and become very weak when difficulty level bonus is negative (easy/normal). Ensures promoted enemies always get the autolevel bonus for being promoted.\\r\\n",
     "ja": "難易度ボーナスがマイナス（イージー/ノーマル）のとき、昇格した敵がオートレベルにならず、非常に弱くなることがある不具合を修正します。\\r\\n昇格した敵が、昇格したことによるオートレベル・ボーナスを常に得られるようにします。",
     "zh": "Fixes glitch causing promoted enemies to sometimes not autolevel and become very weak when difficulty level bonus is negative (easy/normal). Ensures promoted enemies always get the autolevel bonus for being promoted.\\r\\n"
+  },
+  "install": {
+    "address": "0x180b4",
+    "hex": true
   }
 }

@@ -17,5 +17,14 @@
       "address": "$GREP4 0x10 0xbd 0x02 0x82",
       "bytes": "0x10 0xbd 0x02 0x82"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "EXTENDS:0x1100",
+        "value": "TEXT"
+      }
+    ]
+  }
 }

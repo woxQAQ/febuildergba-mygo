@@ -10,5 +10,9 @@
     "en": "Determines the maximum luck stat in decimal.\\r\\nThis is a universal cap amongst all classes.",
     "ja": "幸運の上限値を設定します。\\r\\n幸運は全クラス共通です。\\r\\nディフォルトでは、30が設定されています。\\r\\n",
     "zh": "设定运气的上限。\\r\\n运气对所有班级都很常见。\\r\\n默认情况下，设置为30。\\r\\n"
+  },
+  "install": {
+    "address": "0x07FF3E 0x029A5E 0x029A62 0x017CE8 0x017CEC 0x094E38",
+    "hex": true
   }
 }

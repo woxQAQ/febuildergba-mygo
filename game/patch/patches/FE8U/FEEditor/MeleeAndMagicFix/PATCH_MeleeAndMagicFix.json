@@ -18,5 +18,14 @@
       "address": "0x18A58",
       "bytes": "0x00 0xB5 0xFE 0xF7"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x18A58",
+        "value": "MeleeAndMagicFix_FE8U.dmp"
+      }
+    ]
+  }
 }

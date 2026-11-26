@@ -11,5 +11,11 @@
     "en": "Portrait ID for the character portrait to give the ranking in the battle preparations screen.",
     "ja": "攻略評価に利用する自分物の顔画を指定します",
     "zh": "指定您自己的面部图像以用于捕获评估。"
+  },
+  "install": {
+    "address": "0x09A200",
+    "datasize": 1,
+    "valueType": "PORTRAIT",
+    "hex": true
   }
 }

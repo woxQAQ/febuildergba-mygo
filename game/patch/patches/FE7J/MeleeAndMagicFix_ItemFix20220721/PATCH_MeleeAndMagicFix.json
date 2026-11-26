@@ -18,5 +18,18 @@
       "address": "0x188CC",
       "bytes": "0x10 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x188CC",
+        "value": "MeleeAndMagicFix_FE7J.dmp"
+      },
+      {
+        "key": "BIN:0x28CBE",
+        "value": "MeleeAndMagicFix_Arena_FE7J.dmp"
+      }
+    ]
+  }
 }

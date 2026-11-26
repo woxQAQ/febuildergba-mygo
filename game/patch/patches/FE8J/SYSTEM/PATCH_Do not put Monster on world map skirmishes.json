@@ -11,5 +11,9 @@
     "en": "Sets whether or not monsters will spawn on the world map.\\r\\n",
     "ja": "ワールドマップに魔物を登場させないようにします。\\r\\nワールドマップでのフリーマップ戦闘を抑制します。\\r\\n",
     "zh": "我们不会让怪物出现在世界地图上。\\r\\n我们将在世界地图上压制免费的地图战。\\r\\n"
+  },
+  "install": {
+    "address": "0x0C66B4",
+    "hex": true
   }
 }

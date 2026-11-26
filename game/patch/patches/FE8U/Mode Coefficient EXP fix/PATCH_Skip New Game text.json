@@ -16,5 +16,9 @@
     "en": "Intro sequence",
     "ja": "Intro sequence",
     "zh": "Intro sequence"
+  },
+  "install": {
+    "address": "0xC4928",
+    "hex": true
   }
 }

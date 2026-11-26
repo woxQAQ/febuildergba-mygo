@@ -17,5 +17,122 @@
       "address": "0x22BF6",
       "bytes": "0xC0 0x46 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "UNINSTALL:0x8C634",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x88680",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x22BF6",
+        "value": "10"
+      },
+      {
+        "key": "UNINSTALL:0x9A950",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x99EE0",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x99530",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x73DBC",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x8E2FC",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9B9A0",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9B9BA",
+        "value": "10"
+      },
+      {
+        "key": "UNINSTALL:0x9AE8C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x98CC4",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x8C5F4",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x86E4C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x365EC",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9A5F0",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9A97C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9954C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9A1DC",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x5203C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x923A8",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9ECCE",
+        "value": "10"
+      },
+      {
+        "key": "UNINSTALL:0x8E240",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x34984",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x2D34C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x2D37C",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9B9F0",
+        "value": "8"
+      },
+      {
+        "key": "UNINSTALL:0x9BA24",
+        "value": "8"
+      }
+    ]
+  }
 }

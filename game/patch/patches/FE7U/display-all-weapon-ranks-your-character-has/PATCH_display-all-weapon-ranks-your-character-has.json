@@ -13,5 +13,26 @@
       "address": "0x8154C",
       "bytes": "0x34 0x24 0xCC 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x80440",
+        "value": "FE7_weaponranks.dmp"
+      },
+      {
+        "key": "BIN:0xCC2434",
+        "value": "FE7_weaponranks_fix.dmp"
+      },
+      {
+        "key": "BIN:0x8154C",
+        "value": "8154C.bin"
+      },
+      {
+        "key": "BIN:0x184DC",
+        "value": "184DC.bin"
+      }
+    ]
+  }
 }

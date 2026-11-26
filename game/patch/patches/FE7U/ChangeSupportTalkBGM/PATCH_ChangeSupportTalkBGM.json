@@ -17,5 +17,14 @@
       "address": "0x78B84",
       "bytes": "0x03 0x2D 0x05 0xD0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x78B84:1",
+        "value": "ChangeSupportTalkBGM.dmp"
+      }
+    ]
+  }
 }

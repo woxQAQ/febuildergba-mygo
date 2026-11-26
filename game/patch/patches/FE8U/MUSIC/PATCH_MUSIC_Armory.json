@@ -10,5 +10,10 @@
     "en": "Select the song to be played when visiting an Armory.",
     "ja": "Select the song to be played when visiting an Armory.",
     "zh": "Select the song to be played when visiting an Armory."
+  },
+  "install": {
+    "address": "0x080B4C02",
+    "valueType": "SONG",
+    "hex": true
   }
 }

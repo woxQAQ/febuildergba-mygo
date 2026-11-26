@@ -11,5 +11,9 @@
     "en": "battle crit below this number becomes set to 0.\\r\\nDefault is 0.",
     "ja": "この必殺率を下回ると必殺率を0に設定します。\\r\\nディフォルトは0です。",
     "zh": "如果死亡率低于此死亡率，则死亡率将设置为0。\\r\\n默认值为 0。"
+  },
+  "install": {
+    "address": "0x02ACC0",
+    "hex": false
   }
 }

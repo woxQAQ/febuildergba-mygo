@@ -10,5 +10,10 @@
     "en": "Disables opening the Status menu to view detailed unit info for the selected class.\\r\\n",
     "ja": "ステータスを表示しないクラスを指定します。",
     "zh": "指定不显示其状态的类。"
+  },
+  "install": {
+    "address": "0x01C21E 0x805C2",
+    "valueType": "CLASS",
+    "hex": true
   }
 }

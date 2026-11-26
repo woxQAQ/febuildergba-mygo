@@ -10,5 +10,9 @@
     "en": "Modifies the critical bonus granted by the class/character ability.\\r\\nConvert from hex to decimal for the value.",
     "ja": "Modifies the critical bonus granted by the class/character ability.\\r\\nConvert from hex to decimal for the value.",
     "zh": "Modifies the critical bonus granted by the class/character ability.\\r\\nConvert from hex to decimal for the value."
+  },
+  "install": {
+    "address": "0x080249BA",
+    "hex": false
   }
 }

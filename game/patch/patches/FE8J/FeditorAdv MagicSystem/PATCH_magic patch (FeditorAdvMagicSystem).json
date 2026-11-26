@@ -18,5 +18,18 @@
       "address": "0x0005C19C",
       "bytes": "0x00 0xB3 0xEF"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x05C19C",
+        "value": "0005C19C.bin"
+      },
+      {
+        "key": "BIN:0xEFB2F0",
+        "value": "00EFB2F0.bin"
+      }
+    ]
+  }
 }

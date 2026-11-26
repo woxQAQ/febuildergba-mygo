@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_Removetorch.dmp",
       "bytes": "0xF0 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_Removetorch.dmp"
+      }
+    ]
+  }
 }

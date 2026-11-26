@@ -11,5 +11,10 @@
     "en": "In map battle, specify the moving map anime to be used when transforming and attacking Manakete. Default is 0xE.",
     "ja": "マップ戦闘で、マムクート変身して攻撃するときに利用する移動アニメを指定します。ディフォルトは、0xEです。",
     "zh": "In map battle, specify the moving map anime to be used when transforming and attacking Manakete. Default is 0xE."
+  },
+  "install": {
+    "address": "0x007AC9C",
+    "valueType": "MOVEICON",
+    "hex": true
   }
 }

@@ -28,5 +28,18 @@
       "address": "0x726CA",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x726CA",
+        "value": "battle_changer.bin"
+      },
+      {
+        "key": "BIN:0x72700",
+        "value": "72700.bin"
+      }
+    ]
+  }
 }

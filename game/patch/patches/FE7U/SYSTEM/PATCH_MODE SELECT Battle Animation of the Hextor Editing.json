@@ -6,5 +6,11 @@
   },
   "type": "ADDR",
   "author": "Source: Tequila https://feuniverse.us/t/fe7-replace-hector-mode/3169/6",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x418DB0",
+    "datasize": 4,
+    "valueType": "BATTLEANIME_PLUS1",
+    "hex": true
+  }
 }

@@ -5,5 +5,10 @@
     "zh": "MUSIC_OP_TITLE"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x080BAAE4 0x0809A2B8 0x080ABD60 0x0809BE2A",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

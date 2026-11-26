@@ -17,5 +17,14 @@
       "address": "0x188F6",
       "bytes": "0x40 0xB4 0x01 0x4E 0xB8 0xF0 0xED 0xFF 0x01 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x188F6",
+        "value": "Uninstall SkillSystems Boon_188F6.bin"
+      }
+    ]
+  }
 }

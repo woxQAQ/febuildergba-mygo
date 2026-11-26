@@ -11,5 +11,9 @@
     "en": "Display the battle record under the status (judged as cleared)",
     "ja": "ステータス下の戦績とか出す(クリア済み判定)",
     "zh": "我会在状态下发起一场战斗（判断为清除）"
+  },
+  "install": {
+    "address": "0x30c1a",
+    "hex": true
   }
 }

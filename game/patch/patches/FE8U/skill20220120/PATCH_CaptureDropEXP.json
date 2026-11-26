@@ -12,5 +12,10 @@
       "address": "0x32264",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "address": "$FGREP4ENDA GiveDropExp.dmp",
+    "datasize": 1,
+    "hex": true
+  }
 }

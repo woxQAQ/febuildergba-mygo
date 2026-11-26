@@ -16,5 +16,14 @@
       "address": "0x7F4798",
       "bytes": "0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0x7F4798:0xD24C",
+        "value": "0x7F4798"
+      }
+    ]
+  }
 }

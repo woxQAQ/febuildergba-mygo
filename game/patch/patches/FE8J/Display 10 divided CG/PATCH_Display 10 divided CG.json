@@ -18,5 +18,18 @@
       "address": "0x0bb182",
       "bytes": "0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "show_10split_image.bin"
+      },
+      {
+        "key": "JUMP:0x080bb182:$r4",
+        "value": "show_10split_image.bin"
+      }
+    ]
+  }
 }

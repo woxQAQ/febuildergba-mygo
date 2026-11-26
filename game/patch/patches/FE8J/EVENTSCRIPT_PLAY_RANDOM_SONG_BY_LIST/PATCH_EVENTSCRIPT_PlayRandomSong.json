@@ -18,5 +18,14 @@
       "address": "$FGREP4 play_random_song.dmp",
       "bytes": "0x00 0xB5 0x00 0x20"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "play_random_song.dmp"
+      }
+    ]
+  }
 }

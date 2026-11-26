@@ -106,6 +106,23 @@ type Definition struct {
 	IfComment       map[string]string
 	ConflictMessage map[string]string
 	Conditions      []Condition
+	Install         *Install
+}
+
+// Install is the patch's installer payload: ADDR knobs as structured fields
+// and BIN keyword operations verbatim in file order.
+type Install struct {
+	Address    string `json:"address"`
+	DataSize   int    `json:"datasize"`
+	ValueType  string `json:"valueType"`
+	Hex        bool   `json:"hex"`
+	Operations []Operation
+}
+
+// Operation is one verbatim BIN keyword line.
+type Operation struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
 }
 
 // Text resolves a language map for a UI language base ("zh" or "en"),
@@ -146,6 +163,7 @@ type definitionJSON struct {
 	Hint            map[string]string `json:"hint"`
 	IfComment       map[string]string `json:"ifComment"`
 	ConflictMessage map[string]string `json:"conflictMessage"`
+	Install         *Install          `json:"install"`
 	Conditions      []struct {
 		Kind    string `json:"kind"`
 		Address string `json:"address"`
@@ -176,6 +194,7 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 		Hint:            raw.Hint,
 		IfComment:       raw.IfComment,
 		ConflictMessage: raw.ConflictMessage,
+		Install:         raw.Install,
 	}
 	for _, condition := range raw.Conditions {
 		kind, ok := conditionKinds[condition.Kind]

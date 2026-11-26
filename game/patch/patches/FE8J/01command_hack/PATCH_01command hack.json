@@ -17,5 +17,22 @@
       "address": "0x05040",
       "bytes": "0x00 0x48 0x00 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x05040",
+        "value": "2_5040.bin"
+      },
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "1_FREEAREA.bin"
+      },
+      {
+        "key": "JUMP:0x5044:$NONE:+1",
+        "value": "1_FREEAREA.bin"
+      }
+    ]
+  }
 }

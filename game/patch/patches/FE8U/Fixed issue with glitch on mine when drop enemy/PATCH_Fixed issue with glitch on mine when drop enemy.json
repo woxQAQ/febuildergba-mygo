@@ -12,5 +12,18 @@
       "address": "0x321BC",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Fixed issue with glitch on mine when drop enemy.dmp"
+      },
+      {
+        "key": "JUMP:0x321BC:$r3:+1",
+        "value": "Fixed issue with glitch on mine when drop enemy.dmp"
+      }
+    ]
+  }
 }

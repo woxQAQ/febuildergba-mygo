@@ -13,5 +13,18 @@
       "address": "0x05138",
       "bytes": "0x00 0x48 0x00 0x47"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x5138",
+        "value": "00005138.bin"
+      },
+      {
+        "key": "BIN:0x464420",
+        "value": "00464420.bin"
+      }
+    ]
+  }
 }

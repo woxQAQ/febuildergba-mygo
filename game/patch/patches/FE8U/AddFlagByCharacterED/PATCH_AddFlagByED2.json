@@ -18,5 +18,18 @@
       "address": "0xB672C",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "AddFlagByED2.dmp"
+      },
+      {
+        "key": "JUMP:0xB672C:$r3",
+        "value": "AddFlagByED2.dmp"
+      }
+    ]
+  }
 }

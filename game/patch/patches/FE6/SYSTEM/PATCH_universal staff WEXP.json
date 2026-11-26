@@ -11,5 +11,9 @@
     "en": "Specify the weapon experience value (WEXP) obtained when use the staff. The default is 1.",
     "ja": "杖を利用した時に得られる武器経験値(WEXP)を指定します。ディフォルトは1です。",
     "zh": "Specify the weapon experience value (WEXP) obtained when use the staff. The default is 1."
+  },
+  "install": {
+    "address": "0x025916",
+    "hex": false
   }
 }

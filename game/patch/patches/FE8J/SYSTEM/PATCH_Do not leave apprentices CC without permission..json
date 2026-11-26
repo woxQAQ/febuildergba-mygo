@@ -11,5 +11,9 @@
     "en": "Toggle automatic promotion events for trainee classes upon reaching level 10.\\r\\n",
     "ja": "Toggle automatic promotion events for trainee classes upon reaching level 10.\\r\\n",
     "zh": "Toggle automatic promotion events for trainee classes upon reaching level 10.\\r\\n"
+  },
+  "install": {
+    "address": "0xd146c",
+    "hex": true
   }
 }

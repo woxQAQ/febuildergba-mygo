@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "sme https://discord.com/channels/144670830150811649/894721150511374437/933185912819560488",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0x5827C",
+    "hex": true
+  }
 }

@@ -23,5 +23,14 @@
       "address": "0x59CC11",
       "bytes": "0x5B 0x00"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "SLIDE:0x59CC08:36:36",
+        "value": "0x59CE00"
+      }
+    ]
+  }
 }

@@ -10,5 +10,10 @@
     "en": "Select the song to be played when an Arena Battle is won.",
     "ja": "Select the song to be played when an Arena Battle is won.",
     "zh": "Select the song to be played when an Arena Battle is won."
+  },
+  "install": {
+    "address": "0x080B5CF8 0x080458F0",
+    "valueType": "SONG",
+    "hex": true
   }
 }

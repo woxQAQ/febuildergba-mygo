@@ -16,5 +16,18 @@
       "address": "0x056558",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "FixBattleAnimeExitNoise.dmp"
+      },
+      {
+        "key": "JUMP:0x056558:$r3",
+        "value": "FixBattleAnimeExitNoise.dmp"
+      }
+    ]
+  }
 }

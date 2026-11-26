@@ -12,5 +12,34 @@
       "address": "0x2a960",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x02A960",
+        "value": "0002A960.bin"
+      },
+      {
+        "key": "BIN:0x0895EC",
+        "value": "000895EC.bin"
+      },
+      {
+        "key": "BIN:0x0EE62A",
+        "value": "000EE62A.bin"
+      },
+      {
+        "key": "BIN:0x0F1149",
+        "value": "000F1149.bin"
+      },
+      {
+        "key": "BIN:0xA7323C",
+        "value": "00A7323C.bin"
+      },
+      {
+        "key": "BIN:0xFE4B00",
+        "value": "00FE4B00.bin"
+      }
+    ]
+  }
 }

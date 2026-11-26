@@ -11,5 +11,9 @@
     "en": "However, FE8U does not have the range motion of Ekkesachs, so it can not be displayed.",
     "ja": "ただし、FE8Uには、Ekkesachsのrange motionはないので、表示はできません。",
     "zh": "但是，FE8U没有Ekkesachs的范围运动，因此无法显示。"
+  },
+  "install": {
+    "address": "0x0224CD0",
+    "hex": true
   }
 }

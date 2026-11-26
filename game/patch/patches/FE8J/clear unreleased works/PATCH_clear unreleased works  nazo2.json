@@ -22,5 +22,14 @@
       "address": "0xBBB6C8",
       "bytes": "0x0E 0x52 0xFF 0x7F"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xBBB6C8:7472",
+        "value": "0x8BBD3F7"
+      }
+    ]
+  }
 }

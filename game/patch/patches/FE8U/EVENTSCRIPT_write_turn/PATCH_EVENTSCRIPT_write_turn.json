@@ -18,5 +18,22 @@
       "address": "$FGREP4 write_turn.dmp",
       "bytes": "0x00 0xB5 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "write_turn.dmp"
+      },
+      {
+        "key": "BIN:0x08009DAE",
+        "value": "08009D0E_nop.dmp"
+      },
+      {
+        "key": "BIN:0x080314B6",
+        "value": "08031402_MNC4_RegisterChapterTimeAndTurnCount_nop.dmp"
+      }
+    ]
+  }
 }

@@ -13,5 +13,22 @@
       "address": "0x02BA4",
       "bytes": "0x00 0xB5 0xC2 0x0F"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x2BA4",
+        "value": "2BA4.bin"
+      },
+      {
+        "key": "BIN:0xA24A",
+        "value": "A24A.bin"
+      },
+      {
+        "key": "BIN:0x464470",
+        "value": "464470.bin"
+      }
+    ]
+  }
 }

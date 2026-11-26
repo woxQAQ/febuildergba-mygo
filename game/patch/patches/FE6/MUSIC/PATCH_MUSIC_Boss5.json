@@ -5,5 +5,10 @@
     "zh": "音乐_战斗_攻击_BGM Boss5 (Boss BGM)"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x05C5BC",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

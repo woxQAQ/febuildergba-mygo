@@ -13,5 +13,14 @@
       "address": "$FGREP4 CHECK_TILE.dmp",
       "bytes": "0x70 0xB5 0x15 0x4C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "CHECK_TILE.dmp"
+      }
+    ]
+  }
 }

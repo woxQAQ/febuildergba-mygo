@@ -13,5 +13,18 @@
       "address": "0x0058d64",
       "bytes": "0x98 0x96 0x05 0x08"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x058D64",
+        "value": "00058D64.bin"
+      },
+      {
+        "key": "BIN:0x464400",
+        "value": "00464400.bin"
+      }
+    ]
+  }
 }

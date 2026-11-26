@@ -10,5 +10,10 @@
     "en": "Select the song to be played when using certain staffs.",
     "ja": "Select the song to be played when using certain staffs.",
     "zh": "Select the song to be played when using certain staffs."
+  },
+  "install": {
+    "address": "0x08072876",
+    "valueType": "SONG",
+    "hex": true
   }
 }

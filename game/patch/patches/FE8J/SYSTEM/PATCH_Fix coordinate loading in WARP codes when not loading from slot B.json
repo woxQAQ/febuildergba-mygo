@@ -11,5 +11,9 @@
     "en": "Fixes a problem with warping of event script causing a misalignment of co-ordinates.\\r\\n(WARP)",
     "ja": "イベント命令のワープで、SlotBから読み込む命令を利用せずに、直接WARP_OUT命令を呼び出した時に、座標がズレる問題を修正します。\\r\\n(WARP_OUT)",
     "zh": "Fixes a problem with warping of event script causing a misalignment of co-ordinates.\\r\\n(WARP)"
+  },
+  "install": {
+    "address": "0x10D50",
+    "hex": true
   }
 }

@@ -11,5 +11,9 @@
     "en": "Default:180",
     "ja": "Default:180",
     "zh": "Default:180"
+  },
+  "install": {
+    "address": "0x16968",
+    "hex": false
   }
 }

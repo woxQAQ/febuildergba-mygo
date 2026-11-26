@@ -11,5 +11,10 @@
     "en": "If you do not play Lyn mode, you can get a blue jewel on Ch15.",
     "ja": "リン編をスキップした時は、バニラでは青い宝玉をリンがもっています。",
     "zh": "If you do not play Lyn mode, you can get a blue jewel on Ch15."
+  },
+  "install": {
+    "address": "0x7D07E",
+    "valueType": "ITEM",
+    "hex": true
   }
 }

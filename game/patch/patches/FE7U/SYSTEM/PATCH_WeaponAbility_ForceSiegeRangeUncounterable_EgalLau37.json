@@ -11,5 +11,9 @@
     "en": "By default, flag 0x80, field 1 forces long-range distance in addition to disabling countering from either side.  This patch removes the forced distance.  Do not use with the \"Force specific distance\" patch.",
     "ja": "デフォルトでは、フラグ0x80、フィールド1は、どちらか一方からのカウンターを無効にすることに加えて、遠距離を強制します。\\r\\nこのパッチは、強制的な距離を削除します。 \"Force specific distance\"パッチとは併用しないでください。",
     "zh": "By default, flag 0x80, field 1 forces long-range distance in addition to disabling countering from either side.  This patch removes the forced distance.  Do not use with the \"Force specific distance\" patch."
+  },
+  "install": {
+    "address": "0x051FB2",
+    "hex": true
   }
 }

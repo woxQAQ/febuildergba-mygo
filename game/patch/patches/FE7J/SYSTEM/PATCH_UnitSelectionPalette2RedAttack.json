@@ -10,5 +10,10 @@
     "en": "Palette displayed for tiles a unit can attack.",
     "ja": "ユニットが攻撃可能なタイルを表示するパレット。",
     "zh": "显示一个单位可以攻击的瓷砖的调色板"
+  },
+  "install": {
+    "address": "0x404814",
+    "datasize": 2,
+    "hex": true
   }
 }

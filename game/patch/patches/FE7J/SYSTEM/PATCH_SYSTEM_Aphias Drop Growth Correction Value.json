@@ -10,5 +10,9 @@
     "en": "Boosts stat growth in all stats by specified value.",
     "ja": "メティスの書やアフアのしずく等の成長率するアイテムでの成長率補正値",
     "zh": "Boosts stat growth in all stats by specified value."
+  },
+  "install": {
+    "address": "0x29B64",
+    "hex": false
   }
 }

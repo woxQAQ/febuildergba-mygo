@@ -10,5 +10,9 @@
     "en": "Support value that can reach support level C. Default:0x50",
     "ja": "支援レベルCになれるサポート値 Default:0x50",
     "zh": "可以达到支撑级别C的支撑值。 Default:0x50"
+  },
+  "install": {
+    "address": "0x28254 0x59B9A8",
+    "hex": true
   }
 }

@@ -11,5 +11,10 @@
     "en": "Default value 0x54 (Warp)\\r\\nIn vanilla, the four staffs Warp (0x54), Rescue (0x55), Torch (0x56), and Unlock (0x58) force the magic effect of the battle animation to null.",
     "ja": "ディフォルト値 0x54 (ワープ)\\r\\nバニラでは、ワープ(0x54)、レスキュー(0x55)、トーチ(0x56)、アンロック(0x58)の4つの杖は戦闘アニメーションの魔法エフェクトを強制的にnullに設定します。",
     "zh": "Default value 0x54 (Warp)\\r\\nIn vanilla, the four staffs Warp (0x54), Rescue (0x55), Torch (0x56), and Unlock (0x58) force the magic effect of the battle animation to null."
+  },
+  "install": {
+    "address": "0x59018",
+    "valueType": "ITEM",
+    "hex": true
   }
 }

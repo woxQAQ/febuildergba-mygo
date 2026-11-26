@@ -11,5 +11,10 @@
     "en": "ASM event that Roy promotion's, specifying the unit ID of Roy to be promoted.",
     "ja": "ロイがCCするASMイベントで、昇格するRoyのユニットIDを指定します。",
     "zh": "指定 Roy 在 Roy CC 的 ASM 事件中提升的单位 ID。"
+  },
+  "install": {
+    "address": "0x6D0EA",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

@@ -18,5 +18,18 @@
       "address": "$FGREP4 eventwriter.dmp",
       "bytes": "0x08 0x48 0x81 0x68"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "eventwriter.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "eventreader.dmp"
+      }
+    ]
+  }
 }

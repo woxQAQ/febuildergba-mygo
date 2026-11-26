@@ -17,5 +17,18 @@
       "address": "0x004B54",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "fix_display_for_minus_statbooster.dmp"
+      },
+      {
+        "key": "JUMP:0x004B54:$r3",
+        "value": "fix_display_for_minus_statbooster.dmp"
+      }
+    ]
+  }
 }

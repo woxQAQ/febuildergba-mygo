@@ -18,5 +18,22 @@
       "address": "0x0C69B4",
       "bytes": "0x19 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x3 0x0 0x0 0x0 0x29 0x6B 0xC 0x8"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x1774",
+        "value": "00001774.bin"
+      },
+      {
+        "key": "BIN:0x31CC",
+        "value": "000031CC.bin"
+      },
+      {
+        "key": "BIN:0x0C69B4",
+        "value": "000C69B4.bin"
+      }
+    ]
+  }
 }

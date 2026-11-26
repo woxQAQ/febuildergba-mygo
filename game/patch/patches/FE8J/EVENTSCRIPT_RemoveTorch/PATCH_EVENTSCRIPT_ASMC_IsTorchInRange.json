@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_IsTorchInRange.dmp",
       "bytes": "0x70 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_IsTorchInRange.dmp"
+      }
+    ]
+  }
 }

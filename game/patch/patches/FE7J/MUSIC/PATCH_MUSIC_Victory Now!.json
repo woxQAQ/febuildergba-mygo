@@ -5,5 +5,10 @@
     "zh": "MUSIC_游戏"
   },
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x080687de",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

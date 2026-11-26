@@ -18,5 +18,14 @@
       "address": "$FGREP4 SilentGiveItem.dmp",
       "bytes": "0x30 0xB5 0x84 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "SilentGiveItem.dmp"
+      }
+    ]
+  }
 }

@@ -5,5 +5,10 @@
     "zh": "Mini Mug Portrait of carriage wagon at sale on world map"
   },
   "type": "ADDR",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0xA00BA",
+    "valueType": "PORTRAIT",
+    "hex": true
+  }
 }

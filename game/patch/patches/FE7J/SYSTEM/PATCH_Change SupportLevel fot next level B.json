@@ -10,5 +10,9 @@
     "en": "Support value that can reach support level B. Default:0xA0",
     "ja": "支援レベルBになれるサポート値 Default:0xA0",
     "zh": "可以达到支撑级别B的支撑值。 Default:0xA0"
+  },
+  "install": {
+    "address": "0x26B2E 0xC03444",
+    "hex": true
   }
 }

@@ -13,5 +13,18 @@
       "address": "0x0EFF4",
       "bytes": "0x0A 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0xEDDE",
+        "value": "EDDE.bin"
+      },
+      {
+        "key": "BIN:0xEFF4",
+        "value": "EFF4.bin"
+      }
+    ]
+  }
 }

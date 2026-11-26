@@ -11,5 +11,9 @@
     "en": "Value specifies a minimum hit percentage.\\r\\nEnemies will only target units with Status Staves if the hit% exceeds this value.\\r\\n",
     "ja": "敵AIが杖を使うかどうかを判別するために利用する最低命中率を指定します。\\r\\n魔法防御が高いキャラクターは、杖の命中率が低くなるので、敵は杖を利用しません。",
     "zh": "指定用于确定敌方AI是否使用手杖的最低命中率。\\r\\n具有高魔法防御的角色不会使用手杖，因为手杖的命中率会更低。"
+  },
+  "install": {
+    "address": "0x040312 0x0405B8",
+    "hex": false
   }
 }

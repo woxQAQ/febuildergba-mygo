@@ -6,5 +6,9 @@
   },
   "type": "ADDR",
   "author": "Vesly https://discord.com/channels/144670830150811649/470029781795078175/1019369794149040209",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "address": "0xBE1FB",
+    "hex": true
+  }
 }

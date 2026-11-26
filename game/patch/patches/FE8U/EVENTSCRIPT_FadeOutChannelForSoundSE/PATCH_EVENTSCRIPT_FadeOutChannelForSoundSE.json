@@ -18,5 +18,14 @@
       "address": "$FGREP4 FadeOutChannelForSoundSE.dmp",
       "bytes": "0x00 0xB5 0x04 0x20"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "FadeOutChannelForSoundSE.dmp"
+      }
+    ]
+  }
 }

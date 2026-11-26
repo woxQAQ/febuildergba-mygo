@@ -18,5 +18,18 @@
       "address": "$FGREP4 ASMC_Who_are_rescued_from.dmp",
       "bytes": "0x00 0xB5 0x0E 0x49"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_Who_are_rescued_from.dmp"
+      },
+      {
+        "key": "BIN:$FREEAREA:2",
+        "value": "ASMC_Who_is_rescued.dmp"
+      }
+    ]
+  }
 }

@@ -18,5 +18,14 @@
       "address": "$FGREP4 get_song_name.dmp",
       "bytes": "0x00 0xB5 0x0D 0x4A"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "get_song_name.dmp"
+      }
+    ]
+  }
 }

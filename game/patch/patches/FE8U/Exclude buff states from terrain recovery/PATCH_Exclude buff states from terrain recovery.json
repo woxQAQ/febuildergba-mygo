@@ -21,5 +21,18 @@
       "address": "0x0259BA",
       "bytes": "0x00 0x00 0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA",
+        "value": "Exclude buff states from terrain recovery.dmp"
+      },
+      {
+        "key": "JUMP:0x0259BA:$r3",
+        "value": "Exclude buff states from terrain recovery.dmp"
+      }
+    ]
+  }
 }

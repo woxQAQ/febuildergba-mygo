@@ -11,5 +11,10 @@
     "en": "Set the dragon icon of the dragon knight unit displayed on the status screen.",
     "ja": "ステータス画面に表示される竜騎士ユニットのドラゴンのアイコンを設定します。",
     "zh": "设置状态屏幕上显示的龙骑士人物的龙图标。"
+  },
+  "install": {
+    "address": "0x018996",
+    "valueType": "ITEMICONSRC",
+    "hex": true
   }
 }

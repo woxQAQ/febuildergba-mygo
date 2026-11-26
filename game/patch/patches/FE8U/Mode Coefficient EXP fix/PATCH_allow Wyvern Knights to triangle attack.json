@@ -5,5 +5,9 @@
     "zh": "允许飞龙夜也三角攻击"
   },
   "type": "ADDR",
-  "tags": "#ENGINE #ESSENTIALFIXES"
+  "tags": "#ENGINE #ESSENTIALFIXES",
+  "install": {
+    "address": "0x2b168",
+    "hex": true
+  }
 }

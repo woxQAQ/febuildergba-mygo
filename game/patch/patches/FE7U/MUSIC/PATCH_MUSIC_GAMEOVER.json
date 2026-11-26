@@ -1,4 +1,9 @@
 {
   "type": "ADDR",
-  "tags": "#MUSIC #SONG #SOUND #BGM"
+  "tags": "#MUSIC #SONG #SOUND #BGM",
+  "install": {
+    "address": "0x08020214 0x0807965C 0x0807970C",
+    "valueType": "SONG",
+    "hex": true
+  }
 }

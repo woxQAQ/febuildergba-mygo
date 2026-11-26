@@ -17,5 +17,14 @@
       "address": "$FGREP4 GetCurrentlyPressedKeys.dmp",
       "bytes": "0x03 0x48 0x81 0x88"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "GetCurrentlyPressedKeys.dmp"
+      }
+    ]
+  }
 }

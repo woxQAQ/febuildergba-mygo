@@ -22,5 +22,14 @@
       "address": "0xFE0000",
       "bytes": "0x0E 0x00 0x00 0xEA"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "CLEAR:0xFE0000:5460",
+        "value": "0xFE1553"
+      }
+    ]
+  }
 }

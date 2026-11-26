@@ -11,5 +11,10 @@
     "en": "Set the leading character unit that can seize.\\r\\n",
     "ja": "拠点を制圧できる主人公ユニットを設定します。",
     "zh": "设置一个可以控制基地的主角人物。"
+  },
+  "install": {
+    "address": "0x037c22 0x37c2e 0x33184 0x3318C",
+    "valueType": "UNIT",
+    "hex": true
   }
 }

@@ -18,5 +18,14 @@
       "address": "0x037838",
       "bytes": "0x07 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:0x37838",
+        "value": "37838.bin"
+      }
+    ]
+  }
 }

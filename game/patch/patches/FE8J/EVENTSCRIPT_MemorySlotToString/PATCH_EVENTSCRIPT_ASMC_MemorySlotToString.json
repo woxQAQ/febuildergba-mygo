@@ -18,5 +18,14 @@
       "address": "$FGREP4 ASMC_MemorySlotToString.dmp",
       "bytes": "0x00 0xB5 0x81 0x6B"
     }
-  ]
+  ],
+  "install": {
+    "hex": true,
+    "operations": [
+      {
+        "key": "BIN:$FREEAREA:1",
+        "value": "ASMC_MemorySlotToString.dmp"
+      }
+    ]
+  }
 }

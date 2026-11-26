@@ -11,5 +11,9 @@
     "en": "Sets the default max level for all playable units.",
     "ja": "注意:最大31まで。それを超えるには上限突破パッチが必要です。",
     "zh": "注意:最大31。要超过那个，需要上限突破补丁。"
+  },
+  "install": {
+    "address": "0x02B9C0",
+    "hex": false
   }
 }

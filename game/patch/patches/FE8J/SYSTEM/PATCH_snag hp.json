@@ -10,5 +10,9 @@
     "en": "Set the HP of snag that can be destroyed.\\r\\rThe default value is 20.",
     "ja": "破壊できる古木のHPを設定します。\\r\\rディフォルト値は、20です。",
     "zh": "设置可以毁坏的老树的HP。\\\\ r \\\\ r默认值为20。"
+  },
+  "install": {
+    "address": "0x2E34E",
+    "hex": true
   }
 }

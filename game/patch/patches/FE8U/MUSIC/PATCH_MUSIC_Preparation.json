@@ -10,5 +10,10 @@
     "en": "Select the song to be played on the Preparation Screen before chapters.",
     "ja": "Select the song to be played on the Preparation Screen before chapters.",
     "zh": "Select the song to be played on the Preparation Screen before chapters."
+  },
+  "install": {
+    "address": "0x0804D3E0 0x080B1CEE 0x080341BE 0x080965D6 0x080A195A",
+    "valueType": "SONG",
+    "hex": true
   }
 }
