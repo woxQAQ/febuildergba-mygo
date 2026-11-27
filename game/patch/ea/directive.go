@@ -66,6 +66,12 @@ func (p *preprocessor) directive(line string, pos Pos) error {
 		if err != nil {
 			return err
 		}
+		if libraryInclude(name) {
+			// The pinned install path read these files from the assembler's own
+			// directory. This package carries their macros, so the include is
+			// already satisfied.
+			return nil
+		}
 		resolved, err := p.resolve(pos, name)
 		if err != nil {
 			return err
@@ -215,6 +221,28 @@ func (p *preprocessor) skippingAbove() bool {
 	parents := p.cond[:len(p.cond)-1]
 	for _, frame := range parents {
 		if !frame.enabled {
+			return true
+		}
+	}
+	return false
+}
+
+// libraryIncludes names the Event Assembler extension files this package stands
+// in for. Nothing in the tree carries them, and a definition that includes one
+// expects the macros the prelude provides.
+var libraryIncludes = []string{
+	"eastdlib.event",
+	"extensions/hack installation.txt",
+}
+
+// libraryInclude reports whether name is one of those files.
+func libraryInclude(name string) bool {
+	normalized := strings.ToLower(
+		strings.ReplaceAll(strings.TrimSpace(name), "\\", "/"),
+	)
+	normalized = strings.TrimPrefix(normalized, "./")
+	for _, known := range libraryIncludes {
+		if normalized == known || strings.HasSuffix(normalized, "/"+known) {
 			return true
 		}
 	}

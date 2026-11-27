@@ -4,9 +4,11 @@
 // previewed, reviewed and undone like every other write.
 //
 // Only what the vendored patch tree actually needs is implemented: data
-// directives, labels, the preprocessor and the macros a definition brings with
-// it. ARM and Thumb instruction assembly, and the standard library that
-// normally defines ASMC and its relatives, are not part of this package.
+// directives, labels, the preprocessor, the event codes a definition writes and
+// the extension macros it calls. The extension library the pinned editor loaded
+// from its assembler directory is not in the tree, so prelude.event carries the
+// expansions this package stands in for. ARM and Thumb instruction assembly is
+// not part of this package.
 package ea
 
 import (
@@ -53,6 +55,8 @@ type Options struct {
 	DataArea    int
 	// Defines adds further prelude macros, spelled as their replacement text.
 	Defines map[string]string
+	// Language selects the event code table; empty means data directives only.
+	Language Language
 }
 
 // Write is one contiguous byte run placed at a file offset.

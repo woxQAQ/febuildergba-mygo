@@ -1,0 +1,14 @@
+// The macros the pinned install path took from the Event Assembler extension
+// library. The library itself is not part of the vendored tree, so every
+// expansion here is the one the tree's own copies spell out or the bytes its
+// definitions report after installing.
+
+// A hook: load the routine address and branch to it. The register a definition
+// leaves free decides which copy it uses.
+#define jumpToHack(offset) "BYTE 0x00 0x4B 0x18 0x47; POIN (offset|0x1)"
+#define jumpToHack_r0(offset) "BYTE 0x00 0x48 0x87 0x46; POIN (offset|0x1)"
+#define jumpToHack_r1(offset) "BYTE 0x00 0x49 0x08 0x47; POIN (offset|0x1)"
+#define jumpToHack_r4(offset) "BYTE 0x00 0x4C 0x20 0x47; POIN (offset|0x1)"
+
+// A hook that also keeps one instruction of the replaced code.
+#define callHackNew(offset) "BYTE 0x01 0x4B 0x9E 0x46 0x00 0xF8 0x01 0xE0; POIN (offset|0x1)"

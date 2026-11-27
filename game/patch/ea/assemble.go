@@ -3,6 +3,7 @@ package ea
 import (
 	"fmt"
 	"io/fs"
+	"strconv"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -10,6 +11,9 @@ import (
 
 // pointerBase turns a payload offset into the address a pointer holds.
 const pointerBase = 0x08000000
+
+// codeAlignment is the offset multiple an event code needs.
+const codeAlignment = 4
 
 // romWindow bounds the addresses a pointer can hold. ORG accepts either
 // spelling, because the wrapper defines table macros as addresses while
@@ -43,28 +47,40 @@ type origin struct {
 
 // pending is one value to encode once every label is known.
 type pending struct {
-	offset  int
-	op      string
-	terms   []term
-	data    []byte // used by INCBIN
-	pos     Pos
-	version int
+	offset int
+	op     string
+	terms  []term
+	data   []byte     // used by INCBIN
+	code   *eventCode // set for event codes
+	// protected counts the regions PROTECT declared above this write, so a
+	// definition can place its bytes first and protect them afterwards.
+	protected int
+	pos       Pos
+	version   int
+}
+
+// Range is a half-open byte range a payload protects from its own writes.
+type Range struct {
+	Start int
+	End   int
 }
 
 // assembler walks statements in source order. Sizes never depend on symbol
 // values, so labels are placed during the walk and expressions are resolved
 // afterwards; that keeps forward references working.
 type assembler struct {
-	fsys     fs.FS
-	history  []map[string]string
-	version  int
-	org      int
-	known    bool
-	unplaced map[string]bool
-	stack    []origin
-	labels   map[string]int
-	pending  []pending
-	extent   int
+	fsys      fs.FS
+	options   Options
+	history   []map[string]string
+	version   int
+	protected []Range
+	org       int
+	known     bool
+	unplaced  map[string]bool
+	stack     []origin
+	labels    map[string]int
+	pending   []pending
+	extent    int
 }
 
 func assemble(
@@ -75,6 +91,7 @@ func assemble(
 ) (*Program, error) {
 	a := &assembler{
 		fsys:     fsys,
+		options:  options,
 		history:  history,
 		labels:   make(map[string]int),
 		unplaced: make(map[string]bool),
@@ -126,9 +143,26 @@ func (a *assembler) step(item instr) error {
 	case "INCBIN":
 		return a.incbin(item)
 	}
-	if item.op == "ERROR" {
+	switch item.op {
+	case "ERROR":
 		return posError(ErrSyntax, "ea.error", item.pos,
 			"ERROR "+strings.Join(item.args, " "))
+	case "{", "}":
+		// Braces group statements in the assembler's own scopes. Symbols stay
+		// flat here, so a block changes nothing about the bytes it holds.
+		return nil
+	case "STRING":
+		return a.stringBytes(item)
+	case "MESSAGE", "WARNING":
+		// The assembler prints these to its log and writes nothing.
+		return nil
+	case "ASSERT":
+		return a.assert(item)
+	case "PROTECT":
+		return a.protect(item)
+	}
+	if template, ok := a.options.lookupCode(item.op); ok {
+		return a.code(item, template)
 	}
 	width, ok := writeWidths[item.op]
 	if !ok {
@@ -141,20 +175,17 @@ func (a *assembler) step(item instr) error {
 	}
 	// The number of values decides how far the cursor moves, so it is counted
 	// while walking; a label not placed yet counts as zero.
-	terms := make([]term, 0, len(item.args))
-	for _, group := range item.args {
-		parsed, err := a.terms(group, item.pos, a.org)
-		if err != nil {
-			return err
-		}
-		terms = append(terms, parsed...)
+	terms, err := a.termValues(item)
+	if err != nil {
+		return err
 	}
 	a.pending = append(a.pending, pending{
-		offset:  a.org,
-		op:      item.op,
-		terms:   terms,
-		pos:     item.pos,
-		version: item.version,
+		offset:    a.org,
+		op:        item.op,
+		terms:     terms,
+		protected: len(a.protected),
+		pos:       item.pos,
+		version:   item.version,
 	})
 	a.org += width * len(terms)
 	a.grow(a.org)
@@ -200,19 +231,155 @@ func (a *assembler) align(item instr) error {
 		// Aligning an origin no statement has set yet changes nothing.
 		return nil
 	}
+	// Aligning only moves the cursor. The assembler leaves the bytes it skips
+	// untouched, so a gap keeps whatever the input already holds.
 	remainder := a.org % int(size)
-	if remainder == 0 {
-		return nil
+	if remainder != 0 {
+		a.org += int(size) - remainder
+		a.grow(a.org)
 	}
-	padding := int(size) - remainder
+	return nil
+}
+
+// termValues parses every value a statement carries, in source order.
+func (a *assembler) termValues(item instr) ([]term, error) {
+	terms := make([]term, 0, len(item.args))
+	for _, group := range item.args {
+		parsed, err := a.terms(group, item.pos, a.org)
+		if err != nil {
+			return nil, err
+		}
+		terms = append(terms, parsed...)
+	}
+	return terms, nil
+}
+
+// stringBytes writes a String() argument as text. The pinned editor reads it as
+// Shift-JIS with a terminator; the tree only passes ASCII, so anything wider
+// stops instead of guessing an encoding.
+func (a *assembler) stringBytes(item instr) error {
+	if len(item.args) != 1 {
+		return posError(ErrSyntax, "ea.string", item.pos,
+			"String takes one text")
+	}
+	text := strings.Trim(item.args[0], "\"")
+	data := make([]byte, 0, len(text)+1)
+	for index := 0; index < len(text); index++ {
+		if text[index] >= 0x80 {
+			return posError(ErrUnsupported, "ea.string", item.pos,
+				"non-ASCII text "+text)
+		}
+		data = append(data, text[index])
+	}
+	data = append(data, 0)
+	if !a.known {
+		return posError(ErrSyntax, "ea.write", item.pos, "String before ORG")
+	}
 	a.pending = append(a.pending, pending{
-		offset:  a.org,
-		op:      "PAD",
-		data:    make([]byte, padding),
-		pos:     item.pos,
-		version: item.version,
+		offset:    a.org,
+		op:        "STRING",
+		data:      data,
+		protected: len(a.protected),
+		pos:       item.pos,
+		version:   item.version,
 	})
-	a.org += padding
+	a.org += len(data)
+	a.grow(a.org)
+	return nil
+}
+
+// assert reports a failing ASSERT, which the assembler spells as a negative
+// value.
+func (a *assembler) assert(item instr) error {
+	terms, err := a.termValues(item)
+	if err != nil {
+		return err
+	}
+	if len(terms) != 1 {
+		return posError(
+			ErrSyntax,
+			"ea.assert",
+			item.pos,
+			"ASSERT takes one value",
+		)
+	}
+	condition, err := a.evaluate(terms[0].text, item.pos, a.org)
+	if err != nil {
+		return err
+	}
+	if condition < 0 {
+		return posError(ErrSyntax, "ea.assert", item.pos, "assertion failed")
+	}
+	return nil
+}
+
+// protect records a region the payload refuses to write over. One address
+// protects the four bytes at it, two protect the range between them.
+func (a *assembler) protect(item instr) error {
+	terms, err := a.termValues(item)
+	if err != nil {
+		return err
+	}
+	if len(terms) == 0 || len(terms) > 2 {
+		return posError(ErrSyntax, "ea.protect", item.pos,
+			"PROTECT takes one or two addresses")
+	}
+	start, err := a.evaluate(terms[0].text, item.pos, a.org)
+	if err != nil {
+		return err
+	}
+	begin := int(offset(start))
+	end := begin + 4
+	if len(terms) == 2 {
+		limit, err := a.evaluate(terms[1].text, item.pos, a.org)
+		if err != nil {
+			return err
+		}
+		end = int(offset(limit))
+	}
+	if end < begin {
+		return posError(ErrSyntax, "ea.protect", item.pos,
+			"protected region ends before it starts")
+	}
+	a.protected = append(a.protected, Range{Start: begin, End: end})
+	return nil
+}
+
+// code places one event code, one copy per group of values.
+func (a *assembler) code(item instr, template eventCode) error {
+	if !a.known {
+		return posError(ErrSyntax, "ea.write", item.pos,
+			item.op+" before ORG")
+	}
+	terms, err := a.termValues(item)
+	if err != nil {
+		return err
+	}
+	if len(template.params) > 0 && len(terms)%len(template.params) != 0 {
+		return posError(
+			ErrSyntax,
+			"ea.code",
+			item.pos,
+			item.op+" takes a multiple of "+strconv.Itoa(
+				len(template.params),
+			)+" values",
+		)
+	}
+	if a.org%codeAlignment != 0 {
+		return posError(ErrSyntax, "ea.code", item.pos,
+			item.op+" is not aligned to "+strconv.Itoa(codeAlignment)+" bytes")
+	}
+	templateCopy := template
+	a.pending = append(a.pending, pending{
+		offset:    a.org,
+		op:        item.op,
+		terms:     terms,
+		code:      &templateCopy,
+		protected: len(a.protected),
+		pos:       item.pos,
+		version:   item.version,
+	})
+	a.org += template.size * max(1, template.copies(len(terms)))
 	a.grow(a.org)
 	return nil
 }
@@ -234,11 +401,12 @@ func (a *assembler) incbin(item instr) error {
 		return posError(ErrSyntax, "ea.incbin", item.pos, "#incbin before ORG")
 	}
 	a.pending = append(a.pending, pending{
-		offset:  a.org,
-		op:      "INCBIN",
-		data:    data,
-		pos:     item.pos,
-		version: item.version,
+		offset:    a.org,
+		op:        "INCBIN",
+		data:      data,
+		protected: len(a.protected),
+		pos:       item.pos,
+		version:   item.version,
 	})
 	a.org += len(data)
 	a.grow(a.org)
@@ -265,7 +433,14 @@ func (a *assembler) finish() (*Program, error) {
 	}
 	for _, item := range a.pending {
 		data := item.data
-		if item.op != "INCBIN" && item.op != "PAD" {
+		switch {
+		case item.code != nil:
+			encoded, err := a.encodeCode(item)
+			if err != nil {
+				return nil, err
+			}
+			data = encoded
+		case item.op != "INCBIN" && item.op != "STRING":
 			encoded, err := a.encode(item)
 			if err != nil {
 				return nil, err
@@ -275,12 +450,42 @@ func (a *assembler) finish() (*Program, error) {
 		if len(data) == 0 {
 			continue
 		}
+		if err := a.checkProtected(item, len(data)); err != nil {
+			return nil, err
+		}
 		program.Writes = append(program.Writes, Write{
 			Offset: item.offset,
 			Data:   append([]byte(nil), data...),
 		})
 	}
 	return program, nil
+}
+
+// checkProtected refuses a write that overlaps a region protected above it. A
+// definition may write first and protect the same bytes afterwards, which is how
+// a hook keeps later statements off its own bytes.
+func (a *assembler) checkProtected(item pending, length int) error {
+	for _, region := range a.protected[:item.protected] {
+		if item.offset < region.End && item.offset+length > region.Start {
+			return posError(ErrSyntax, "ea.protect", item.pos,
+				"write over the protected region at "+hex(region.Start))
+		}
+	}
+	return nil
+}
+
+// encodeCode writes one event code copy per group of values.
+func (a *assembler) encodeCode(item pending) ([]byte, error) {
+	a.version = item.version
+	values := make([]int64, 0, len(item.terms))
+	for _, argument := range item.terms {
+		value, err := a.evaluate(argument.text, item.pos, item.offset)
+		if err != nil {
+			return nil, err
+		}
+		values = append(values, value)
+	}
+	return item.code.encode(values), nil
 }
 
 func (a *assembler) encode(item pending) ([]byte, error) {

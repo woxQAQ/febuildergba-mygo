@@ -1,12 +1,20 @@
 package ea
 
 import (
+	_ "embed"
 	"io/fs"
 	"path"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 )
+
+// preludeSource carries the extension macros the pinned install path supplied
+// around a payload. It is read before the payload so a definition that tests for
+// one of them takes the branch the pinned editor takes.
+//
+//go:embed prelude.event
+var preludeSource string
 
 // Assemble compiles one payload. name resolves below dir, and every include or
 // #incbin below it resolves against the source that references it.
@@ -21,6 +29,9 @@ func Assemble(
 		macros:  make(map[string]macro),
 		values:  prelude,
 		history: []map[string]string{prelude},
+	}
+	if err := p.readText("ea prelude", preludeSource, 0); err != nil {
+		return nil, err
 	}
 	if err := p.readFile(path.Join(dir, name), 0); err != nil {
 		return nil, err
@@ -38,14 +49,26 @@ func (p *preprocessor) readFile(name string, depth int) error {
 			nil,
 		)
 	}
-	pos := Pos{File: name}
-	text, err := p.readSource(pos)
+	text, err := p.readSource(Pos{File: name})
 	if err != nil {
 		return err
 	}
+	return p.readText(name, text, depth)
+}
+
+// readText preprocesses source text that stands for the named file.
+func (p *preprocessor) readText(name, text string, depth int) error {
+	if depth > maxIncludeDepth {
+		return fault.New(
+			ErrSyntax,
+			"ea.include_depth",
+			fault.Context{Path: name},
+			nil,
+		)
+	}
 	p.stack = append(p.stack, name)
 	defer func() { p.stack = p.stack[:len(p.stack)-1] }()
-	if err = p.lines(text, pos); err != nil {
+	if err := p.lines(text, Pos{File: name}); err != nil {
 		return fault.Wrap(
 			err,
 			"ea.read_file",
@@ -104,6 +127,10 @@ func stripComments(line string, inBlock bool) (string, bool) {
 		switch {
 		case strings.HasPrefix(line[index:], "//"):
 			return out.String(), false
+		case line[index] == '@':
+			// Definitions in the tree also start trailing comments with @, the
+			// assembler dialect their authors wrote in.
+			return out.String(), false
 		case strings.HasPrefix(line[index:], "/*"):
 			inBlock = true
 			index++
@@ -133,12 +160,20 @@ func (p *preprocessor) statements(text string, pos Pos, depth int) error {
 		if piece == "" {
 			continue
 		}
-		if name, rest := splitLabel(piece); name != "" {
+		// A statement may carry several labels before it, all at one offset.
+		for {
+			name, rest := splitLabel(piece)
+			if name == "" {
+				break
+			}
 			p.out = append(p.out, p.instr(instr{name: name, pos: pos}))
 			piece = strings.TrimSpace(rest)
 			if piece == "" {
-				continue
+				break
 			}
+		}
+		if piece == "" {
+			continue
 		}
 		if err := p.statement(piece, pos, depth); err != nil {
 			return err
@@ -211,6 +246,16 @@ func (p *preprocessor) statement(text string, pos Pos, depth int) error {
 		return nil
 	}
 	if name, args, ok := splitCall(text); ok {
+		// String() writes its argument as text, so it carries a literal rather
+		// than an expression.
+		if strings.EqualFold(name, "String") {
+			p.out = append(p.out, p.instr(instr{
+				op:   "STRING",
+				args: args,
+				pos:  pos,
+			}))
+			return nil
+		}
 		if definition, found := p.macros[strings.ToLower(name)]; found &&
 			definition.quoted {
 			return p.expandQuoted(definition, args, pos, depth)

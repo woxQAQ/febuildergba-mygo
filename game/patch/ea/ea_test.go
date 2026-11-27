@@ -2,6 +2,8 @@ package ea_test
 
 import (
 	"bytes"
+	"fmt"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -45,18 +47,27 @@ Pool: POIN Pool
 	if err != nil {
 		t.Fatal(err)
 	}
+	writes := program.Writes
+	if len(writes) != 4 {
+		t.Fatalf("writes: %+v", writes)
+	}
+	// Aligning moves the cursor only, so the three skipped bytes are not part of
+	// the payload and the pointer lands on the next multiple of four.
+	if writes[3].Offset != 0x100C {
+		t.Fatalf("pointer offset: %X", writes[3].Offset)
+	}
+	var joinedBytes []byte
+	for _, write := range writes {
+		joinedBytes = append(joinedBytes, write.Data...)
+	}
 	want := []byte{
 		0x01, 0x02, 0x03, // BYTE
 		0x34, 0x12, // SHORT
 		0x04, 0x00, 0x00, 0x08, // WORD
-		0x00, 0x00, 0x00, // ALIGN 4 padding from 0x1009
 		0x0C, 0x10, 0x00, 0x08, // POIN of the label at 0x100C
 	}
-	if got := joined(program); !bytes.Equal(got, want) {
-		t.Fatalf("bytes: %X", got)
-	}
-	if program.Writes[0].Offset != 0x1000 {
-		t.Fatalf("offset: %X", program.Writes[0].Offset)
+	if !bytes.Equal(joinedBytes, want) {
+		t.Fatalf("bytes: %X", joinedBytes)
 	}
 	if program.Symbols["Pool"] != 0x100C {
 		t.Fatalf("symbols: %v", program.Symbols)
@@ -212,10 +223,20 @@ BYTE 0xFF
 
 func TestAssembleReportsMissingInclude(t *testing.T) {
 	_, err := assemble(t, map[string]string{"pack/install.event": `
-#include "EAstdlib.event"
+#include "nowhere/missing.event"
 `}, "pack/install.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrMissing {
 		t.Fatalf("missing include: %v", err)
+	}
+	// The extension library is not in the tree; this package stands in for it,
+	// so an include naming it is already satisfied.
+	if _, err := assemble(t, map[string]string{"pack/install.event": `
+#include "Extensions/Hack Installation.txt"
+#include "EAstdlib.event"
+ORG 0x1000
+BYTE 0x01
+`}, "pack/install.event", ea.Options{}); err != nil {
+		t.Fatalf("library include: %v", err)
 	}
 }
 
@@ -374,5 +395,230 @@ ORG later
 `}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("macro used above its definition: %v", err)
+	}
+}
+
+func TestAssembleHookMacros(t *testing.T) {
+	// The hook macros write the bytes definitions report in their PATCHED_IF
+	// entries, with a branch to the routine placed after them.
+	program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x0CB8
+jumpToHack(New2RN)
+jumpToHack_r0(New2RN)
+jumpToHack_r1(New2RN)
+jumpToHack_r4(New2RN)
+callHackNew(New2RN)
+ALIGN 4
+New2RN:
+BYTE 0xFF
+`}, "payload.event", ea.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[int]string{}
+	for _, write := range program.Writes {
+		got[write.Offset] = hexBytes(write.Data)
+	}
+	// Each hook writes its branch and then a pointer, which lands on the label
+	// placed after the hooks.
+	want := map[int]string{
+		0x0CB8: "00 4B 18 47",
+		0x0CBC: "E5 0C 00 08",
+		0x0CC0: "00 48 87 46",
+		0x0CC4: "E5 0C 00 08",
+		0x0CC8: "00 49 08 47",
+		0x0CCC: "E5 0C 00 08",
+		0x0CD0: "00 4C 20 47",
+		0x0CD4: "E5 0C 00 08",
+		0x0CD8: "01 4B 9E 46 00 F8 01 E0",
+		0x0CE0: "E5 0C 00 08",
+		0x0CE4: "FF",
+	}
+	for offset, bytesText := range want {
+		if got[offset] != bytesText {
+			t.Fatalf("%X: %q want %q", offset, got[offset], bytesText)
+		}
+	}
+}
+
+// hexBytes spells bytes the way a definition writes them.
+func hexBytes(data []byte) string {
+	parts := make([]string, len(data))
+	for index, item := range data {
+		parts[index] = fmt.Sprintf("%02X", item)
+	}
+	return strings.Join(parts, " ")
+}
+
+func TestAssembleEventCodes(t *testing.T) {
+	cases := []struct {
+		name     string
+		language ea.Language
+		source   string
+		want     string
+	}{
+		{
+			name:     "FE8 asmc",
+			language: ea.LanguageFE8,
+			source:   "ASMC routine",
+			want:     "40 0D 00 00 04 10 00 08",
+		},
+		{
+			name:     "FE8 asmc twice",
+			language: ea.LanguageFE8,
+			source:   "ASMC routine, routine",
+			want:     "40 0D 00 00 04 10 00 08 40 0D 00 00 04 10 00 08",
+		},
+		{
+			name:     "FE7 asmc",
+			language: ea.LanguageFE7,
+			source:   "ASMC routine",
+			want:     "3E 00 00 00 04 10 00 08",
+		},
+		{
+			name:     "FE6 asmc",
+			language: ea.LanguageFE6,
+			source:   "ASMC routine",
+			want:     "17 00 00 00 04 10 00 08",
+		},
+		{
+			name:     "FE8 enda",
+			language: ea.LanguageFE8,
+			source:   "ENDA",
+			want:     "20 01 00 00",
+		},
+		{
+			name:     "FE8 sval",
+			language: ea.LanguageFE8,
+			source:   "SVAL 0x3 0x1234",
+			want:     "40 05 03 00 34 12 00 00",
+		},
+		{
+			name:     "FE8 stal",
+			language: ea.LanguageFE8,
+			source:   "STAL 32",
+			want:     "20 0E 20 00",
+		},
+		{
+			name:     "FE8 sound",
+			language: ea.LanguageFE8,
+			source:   "SOUN 0x125",
+			want:     "20 16 25 01",
+		},
+		{
+			name:     "FE7 stal",
+			language: ea.LanguageFE7,
+			source:   "STAL 32",
+			want:     "02 00 20 00",
+		},
+		{
+			name:     "FE6 enda",
+			language: ea.LanguageFE6,
+			source:   "ENDA",
+			want:     "06 00 00 00 00 00 00 00",
+		},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+` + testCase.source + `
+ORG 0x1004
+routine: BYTE 0xEE
+`}, "payload.event", ea.Options{Language: testCase.language})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := hexBytes(program.Writes[0].Data); got != testCase.want {
+				t.Fatalf("code bytes: %q want %q", got, testCase.want)
+			}
+		})
+	}
+}
+
+func TestAssembleEventCodeNeedsAlignedOrigin(t *testing.T) {
+	_, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1002
+ENDA
+`}, "payload.event", ea.Options{Language: ea.LanguageFE8})
+	if code := fault.CodeOf(err); code != ea.ErrSyntax {
+		t.Fatalf("unaligned code: %v", err)
+	}
+}
+
+func TestAssembleRefusesProtectedWrites(t *testing.T) {
+	// PROTECT marks bytes the payload must not overwrite, which is how a
+	// definition keeps an existing hook intact.
+	_, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+PROTECT 0x1000
+ORG 0x1002
+BYTE 0x01 0x02
+`}, "payload.event", ea.Options{})
+	if code := fault.CodeOf(err); code != ea.ErrSyntax {
+		t.Fatalf("write over protected bytes: %v", err)
+	}
+	program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+PROTECT 0x1000 0x1004
+ORG 0x1004
+BYTE 0x01
+`}, "payload.event", ea.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if program.Writes[0].Offset != 0x1004 {
+		t.Fatalf("write after the region: %+v", program.Writes[0])
+	}
+}
+
+func TestAssembleProtectsOnlyFromItsLineDown(t *testing.T) {
+	// A definition writes a hook and then protects the bytes it wrote, so later
+	// statements cannot land inside them.
+	program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+BYTE 0x01 0x02 0x03 0x04
+PROTECT 0x1000 0x1004
+BYTE 0x05
+`}, "payload.event", ea.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Writes) != 2 || program.Writes[1].Offset != 0x1004 {
+		t.Fatalf("writes: %+v", program.Writes)
+	}
+	_, err = assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+PROTECT 0x1000 0x1004
+ORG 0x1002
+BYTE 0x05
+`}, "payload.event", ea.Options{})
+	if code := fault.CodeOf(err); code != ea.ErrSyntax {
+		t.Fatalf("write inside a protected region: %v", err)
+	}
+}
+
+func TestAssembleLogsInsteadOfWriting(t *testing.T) {
+	// MESSAGE prints to the assembler's log and ASSERT refuses a value; neither
+	// writes bytes.
+	program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+MESSAGE installing from CURRENTOFFSET
+ASSERT 1
+BYTE 0x01
+`}, "payload.event", ea.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Writes) != 1 ||
+		!bytes.Equal(program.Writes[0].Data, []byte{1}) {
+		t.Fatalf("writes: %+v", program.Writes)
+	}
+	_, err = assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+ASSERT -1
+`}, "payload.event", ea.Options{})
+	if code := fault.CodeOf(err); code != ea.ErrSyntax {
+		t.Fatalf("failing assertion: %v", err)
 	}
 }
