@@ -10,7 +10,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
-	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 func addrDefinition() *patch.Definition {
@@ -103,7 +102,8 @@ func TestAddrInstallConflictsAndStale(t *testing.T) {
 	s := testutil.Open(t, f)
 	editor := s.PatchInstall
 
-	// A target overlapping the confirmed units table stops the plan.
+	// A target overlapping the confirmed units table is planned for review and
+	// applies only after the caller authorizes it.
 	draft, err := editor.NewAddrDraft(&patch.Definition{
 		Path: "FE8U/knob/PATCH_knob.json",
 		Dir:  "FE8U/knob",
@@ -121,12 +121,31 @@ func TestAddrInstallConflictsAndStale(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := s.Document.Snapshot()
-	if _, err := editor.PlanAddrInstall(draft); err == nil ||
-		!errors.Is(err, romwrite.ErrClaim) {
-		t.Fatalf("claimed region accepted an install: %v", err)
+	conflicted, err := editor.PlanAddrInstall(draft)
+	if err != nil {
+		t.Fatalf("claimed region was not planned: %v", err)
+	}
+	if len(conflicted.Conflicts()) != 1 {
+		t.Fatalf("conflicts: %+v", conflicted.Conflicts())
+	}
+	if err := editor.ApplyInstall(conflicted); !errors.Is(
+		err,
+		patch.ErrConflictsPending,
+	) {
+		t.Fatalf("unauthorized install applied: %v", err)
 	}
 	if !bytes.Equal(before.Data, s.Document.Snapshot().Data) {
-		t.Fatal("rejected install changed bytes")
+		t.Fatal("unauthorized install changed bytes")
+	}
+	if err := editor.ApplyAuthorizedInstall(conflicted); err != nil {
+		t.Fatal(err)
+	}
+	if s.Document.Snapshot().Data[0x200000] != 1 {
+		t.Fatal("authorized value was not written")
+	}
+	if !s.Document.Undo() ||
+		!bytes.Equal(before.Data, s.Document.Snapshot().Data) {
+		t.Fatal("undo did not restore the authorized value")
 	}
 
 	// Foreign and stale drafts are rejected.

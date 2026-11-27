@@ -27,6 +27,26 @@ type Catalog struct {
 
 const maxCatalogErrors = 16
 
+// payloadPath resolves a payload or FGREP reference against the definition's
+// directory. A reference may leave that directory, as the pinned tree places
+// shared resources beside it, but it must stay inside the version tree: the
+// embedded catalog is read-only and never resolves across versions.
+func payloadPath(dir, name string) (string, bool) {
+	if name == "" || path.IsAbs(name) {
+		return "", false
+	}
+	joined := path.Clean(path.Join(dir, name))
+	root := dir
+	if cut, _, found := strings.Cut(dir, "/"); found {
+		root = cut
+	}
+	if root == "" || root == "." || joined == root ||
+		!strings.HasPrefix(joined, root+"/") {
+		return "", false
+	}
+	return joined, true
+}
+
 // Scan reads `PATCH_*.json` definitions recursively below dir in fsys. The
 // directory must exist; unreadable or typeless files are reported and
 // skipped.

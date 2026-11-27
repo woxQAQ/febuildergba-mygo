@@ -55,6 +55,83 @@ var binKeywords = []string{
 	"SLIDE", "TEXT", "TEXTADV", "TEXT_IMPORT", "EXTENDS", "JUMP",
 }
 
+// payloadKeywords carry a file name as their value. JUMP accepts an address
+// literal as well, so its value is resolved only when it names a file.
+var payloadKeywords = map[string]bool{
+	"BIN": true, "BINP": true, "BINAP": true, "BINF": true,
+	"TEXT": true, "TEXTADV": true, "TEXT_IMPORT": true, "JUMP": true,
+}
+
+// resolver spells one reference the way the tree stores it. A reference the tree
+// does not contain comes back unchanged, so a real gap stays visible.
+// treeNames resolves references against the tree being written. The legacy
+// loader ran on case-insensitive filesystems, so the pinned references and file
+// names disagree in case; the embedded tree matches names exactly.
+type treeNames struct {
+	fsys  fs.FS
+	cache map[string][]string
+}
+
+func newTreeNames(fsys fs.FS) *treeNames {
+	return &treeNames{fsys: fsys, cache: map[string][]string{}}
+}
+
+// resolve walks the reference segment by segment, keeping ".." and preferring an
+// exact name over a case-insensitive one.
+func (t *treeNames) resolve(dir, name string) string {
+	if name == "" {
+		return name
+	}
+	segments := strings.Split(name, "/")
+	resolved := make([]string, 0, len(segments))
+	current := dir
+	for _, segment := range segments {
+		switch segment {
+		case "", ".":
+			resolved = append(resolved, segment)
+			continue
+		case "..":
+			resolved = append(resolved, segment)
+			current = path.Dir(current)
+			continue
+		}
+		match, ok := t.match(current, segment)
+		if !ok {
+			return name
+		}
+		resolved = append(resolved, match)
+		current = path.Join(current, match)
+	}
+	return strings.Join(resolved, "/")
+}
+
+func (t *treeNames) match(dir, name string) (string, bool) {
+	entries, ok := t.cache[dir]
+	if !ok {
+		list, err := fs.ReadDir(t.fsys, dir)
+		if err != nil {
+			return "", false
+		}
+		entries = make([]string, 0, len(list))
+		for _, entry := range list {
+			entries = append(entries, entry.Name())
+		}
+		t.cache[dir] = entries
+	}
+	for _, entry := range entries {
+		if entry == name {
+			return entry, true
+		}
+	}
+	folded := strings.ToLower(name)
+	for _, entry := range entries {
+		if strings.ToLower(entry) == folded {
+			return entry, true
+		}
+	}
+	return "", false
+}
+
 type condition struct {
 	Kind    string `json:"kind"`
 	Address string `json:"address"`
@@ -73,13 +150,17 @@ func sanitizePath(rel string) string {
 }
 
 // sanitizeFGrep rewrites the file reference of an FGREP address expression to
-// the vendored tree's sanitized names.
-func sanitizeFGrep(address string) string {
+// the vendored tree's sanitized, spelled-out name.
+func sanitizeFGrep(address string, resolve func(string) string) string {
 	match := fgrepPattern.FindStringSubmatch(address)
 	if match == nil {
 		return address
 	}
-	return match[1] + " " + sanitizePath(match[2])
+	name := sanitizePath(match[2])
+	if resolve != nil {
+		name = resolve(name)
+	}
+	return match[1] + " " + name
 }
 
 var fgrepPattern = regexp.MustCompile(`^(\$FGREP[0-9]+) (.*)$`)
@@ -128,9 +209,9 @@ func clipComment(line string) string {
 	return line
 }
 
-// resolve picks language values with legacy fallback: an exact suffix, then
+// resolveValue picks language values with legacy fallback: an exact suffix, then
 // the base key, then English as the second language.
-func resolve(entries [][2]string, key, lang string) string {
+func resolveValue(entries [][2]string, key, lang string) string {
 	base, english := "", ""
 	for _, entry := range entries {
 		switch entry[0] {
@@ -152,29 +233,42 @@ func resolve(entries [][2]string, key, lang string) string {
 // value knobs as structured fields and, for BIN definitions, keyword operations
 // verbatim in file order. Other types keep their parameters for editors this
 // build does not implement, so no installer payload is claimed for them.
-func convertInstall(definitionType string, entries [][2]string) *install {
+// resolve spells payload names the way the vendored tree stores them.
+func convertInstall(
+	definitionType string,
+	entries [][2]string,
+	resolve func(string) string,
+) *install {
 	if definitionType != "ADDR" && definitionType != "BIN" {
 		return nil
 	}
 	result := &install{}
-	result.Address = resolve(entries, "ADDRESS", "en")
-	size, err := strconv.Atoi(resolve(entries, "DATASIZE", "en"))
+	result.Address = resolveValue(entries, "ADDRESS", "en")
+	size, err := strconv.Atoi(resolveValue(entries, "DATASIZE", "en"))
 	if err == nil && size > 0 {
 		result.DataSize = size
 	}
-	result.ValueType = resolve(entries, "ADDRESS_TYPE", "en")
-	result.Hex = resolve(entries, "HEX", "en") != "false"
+	result.ValueType = resolveValue(entries, "ADDRESS_TYPE", "en")
+	result.Hex = resolveValue(entries, "HEX", "en") != "false"
 	for _, entry := range entries {
 		keyword, _, found := strings.Cut(entry[0], ":")
 		if !found {
 			continue
 		}
-		if slices.Contains(binKeywords, keyword) {
-			result.Operations = append(
-				result.Operations,
-				operation{Key: entry[0], Value: entry[1]},
-			)
+		if !slices.Contains(binKeywords, keyword) {
+			continue
 		}
+		value := entry[1]
+		// A JUMP value may be an address literal instead of a payload name; text
+		// payloads commonly start with `0x` as well, so only JUMP skips resolution.
+		literal := keyword == "JUMP" && strings.HasPrefix(value, "0x")
+		if payloadKeywords[keyword] && !literal && resolve != nil {
+			value = resolve(value)
+		}
+		result.Operations = append(
+			result.Operations,
+			operation{Key: entry[0], Value: value},
+		)
 	}
 	if result.Address == "" && result.DataSize == 0 && result.ValueType == "" &&
 		len(result.Operations) == 0 {
@@ -183,7 +277,15 @@ func convertInstall(definitionType string, entries [][2]string) *install {
 	return result
 }
 
-func convert(dir, path string, data []byte) (*definition, error) {
+func convert(
+	names *treeNames,
+	dir, path string,
+	data []byte,
+) (*definition, error) {
+	var spell func(string) string
+	if names != nil {
+		spell = func(name string) string { return names.resolve(dir, name) }
+	}
 	entries := parseLegacy(data)
 	def := &definition{}
 	for _, entry := range entries {
@@ -195,18 +297,18 @@ func convert(dir, path string, data []byte) (*definition, error) {
 			}
 			def.Conditions = append(def.Conditions, condition{
 				Kind:    kind,
-				Address: sanitizeFGrep(address),
+				Address: sanitizeFGrep(address, spell),
 				Bytes:   value,
 			})
 		}
 	}
-	def.Type = resolve(entries, "TYPE", "en")
+	def.Type = resolveValue(entries, "TYPE", "en")
 	if def.Type == "" {
 		return nil, fmt.Errorf("definition without TYPE: %s", path)
 	}
-	def.Author = resolve(entries, "AUTHOR", "en")
-	def.Tags = resolve(entries, "TAG", "en")
-	if install := convertInstall(def.Type, entries); install != nil {
+	def.Author = resolveValue(entries, "AUTHOR", "en")
+	def.Tags = resolveValue(entries, "TAG", "en")
+	if install := convertInstall(def.Type, entries, spell); install != nil {
 		def.Install = install
 	}
 	for _, target := range []struct {
@@ -220,13 +322,13 @@ func convert(dir, path string, data []byte) (*definition, error) {
 		{"CONFLICT_MESSAGE", &def.ConflictMessage},
 	} {
 		resolved := map[string]string{}
-		if base := resolve(entries, target.key, ""); base != "" {
+		if base := resolveValue(entries, target.key, ""); base != "" {
 			resolved["ja"] = base
 		}
-		if en := resolve(entries, target.key, "en"); en != "" {
+		if en := resolveValue(entries, target.key, "en"); en != "" {
 			resolved["en"] = en
 		}
-		if zh := resolve(entries, target.key, "zh"); zh != "" {
+		if zh := resolveValue(entries, target.key, "zh"); zh != "" {
 			resolved["zh"] = zh
 		}
 		if len(resolved) > 0 {
@@ -264,6 +366,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer func() { _ = dst.Close() }()
+	names := newTreeNames(src.FS())
 	var converted, copied, skipped int
 	err = fs.WalkDir(
 		src.FS(),
@@ -283,7 +386,7 @@ func main() {
 				if err != nil {
 					return err
 				}
-				def, err := convert(path.Dir(rel), rel, data)
+				def, err := convert(names, path.Dir(rel), rel, data)
 				if err != nil {
 					fmt.Fprintln(os.Stderr, err)
 					skipped++

@@ -419,13 +419,7 @@ func (p *Page) installAddr(
 		}
 		if st.plan != nil {
 			p.installPlan(c, st.plan, locales.PatchesInstallScope(), func() {
-				if p.state.Busy || !st.plan.Current(editor) {
-					st.err = rom.ErrStale
-					return
-				}
-				st.err = p.state.Edit(
-					func() error { return editor.ApplyInstall(st.plan) },
-				)
+				st.err = p.commitInstall(st.plan)
 				if st.err == nil {
 					st.draft, st.plan, st.input = nil, nil, ""
 				}
@@ -457,13 +451,7 @@ func (p *Page) installBin(
 		}
 		if st.plan != nil {
 			p.installPlan(c, st.plan, locales.PatchesInstallBinScope(), func() {
-				if p.state.Busy || !st.plan.Current(editor) {
-					st.err = rom.ErrStale
-					return
-				}
-				st.err = p.state.Edit(
-					func() error { return editor.ApplyInstall(st.plan) },
-				)
+				st.err = p.commitInstall(st.plan)
 				if st.err == nil {
 					st.plan = nil
 				}
@@ -501,13 +489,57 @@ func (p *Page) installPlan(
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().TextMuted)
 		}
+		conflicts := plan.Conflicts()
+		if len(conflicts) > 0 {
+			ui.Text(c, locales.PatchesInstallConflicts()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+			for _, conflict := range conflicts {
+				ui.Text(c, installConflictText(conflict)).
+					Font("monospace").
+					FontSize(components.FontCaption).
+					Selectable()
+			}
+		}
 		ui.Text(c, scope).
 			FontSize(components.FontCaption).
 			TextColor(c.Theme().TextMuted)
-		ui.Button(c, locales.PatchesApplyInstall()).
+		label := locales.PatchesApplyInstall()
+		if len(conflicts) > 0 {
+			label = locales.PatchesInstallAuthorize()
+		}
+		ui.Button(c, label).
 			Disabled(p.state.Busy || !current).
 			OnClick(apply)
 	})
+}
+
+// commitInstall applies a frozen plan. The user accepted the confirmed resources
+// the preview listed, so a plan with conflicts uses the authorized path.
+func (p *Page) commitInstall(plan *patch.InstallPlan) error {
+	editor := p.state.Session.PatchInstall
+	if p.state.Busy || !plan.Current(editor) {
+		return rom.ErrStale
+	}
+	apply := editor.ApplyInstall
+	if len(plan.Conflicts()) > 0 {
+		apply = editor.ApplyAuthorizedInstall
+	}
+	return p.state.Edit(func() error { return apply(plan) })
+}
+
+// installConflictText names one write that replaces confirmed data.
+func installConflictText(conflict patch.Conflict) string {
+	resource := conflict.Resource
+	if resource == "" {
+		resource = locales.PatchesInstallConfirmedData()
+	}
+	return locales.PatchesInstallConflict(
+		strconv.Itoa(conflict.Operation),
+		resource,
+		fmt.Sprintf("0x%08X", conflict.Range.Start),
+		strconv.Itoa(conflict.Range.End-conflict.Range.Start),
+	)
 }
 
 // installMoveText keeps large payloads readable in the preview: short writes

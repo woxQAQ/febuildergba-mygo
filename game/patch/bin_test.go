@@ -9,6 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
@@ -613,18 +614,54 @@ func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
 		"FE8U/test/payload.bin": &fstest.MapFile{Data: payload},
 	}, func(_ []byte, _ romwrite.Owner, region romwrite.Range) error {
 		if region.Start < 0x301000 && region.End > 0x300F00 {
-			return romwrite.ErrClaim
+			return fault.New(
+				romwrite.ErrClaim,
+				"space.check_range_write",
+				fault.Context{
+					Resource: "record",
+					Range:    &fault.Range{Offset: 0x300F00, Length: 0x100},
+				},
+				nil,
+			)
 		}
 		return nil
 	})
 	before := document.Snapshot()
-	if _, err := editor.PlanBinInstall(binDefinition(
+	// A target inside a confirmed resource is planned and reported; applying it
+	// needs an explicit authorization.
+	conflicted, err := editor.PlanBinInstall(binDefinition(
 		patch.Operation{Key: "BIN:0x300FFF", Value: "payload.bin"},
-	)); !errors.Is(err, romwrite.ErrClaim) {
-		t.Fatalf("claimed region accepted: %v", err)
+	))
+	if err != nil {
+		t.Fatalf("claimed region was not planned: %v", err)
+	}
+	conflicts := conflicted.Conflicts()
+	if len(conflicts) != 1 || conflicts[0].Operation != 0 ||
+		conflicts[0].Resource != "record" ||
+		conflicts[0].Range != (romwrite.Range{Start: 0x300F00, End: 0x301000}) {
+		t.Fatalf("conflicts: %+v", conflicts)
+	}
+	if err := editor.ApplyInstall(conflicted); !errors.Is(
+		err,
+		patch.ErrConflictsPending,
+	) {
+		t.Fatalf("unauthorized install applied: %v", err)
 	}
 	if !bytes.Equal(before.Data, document.Snapshot().Data) {
-		t.Fatal("rejected install changed bytes")
+		t.Fatal("unauthorized install changed bytes")
+	}
+	if err := editor.ApplyAuthorizedInstall(conflicted); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(
+		document.Snapshot().Data[0x300FFF:0x301002],
+		payload,
+	) {
+		t.Fatal("authorized install did not write the payload")
+	}
+	if !document.Undo() ||
+		!bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore the authorized install")
 	}
 
 	// Later operations replace the bytes an earlier one planned, following the

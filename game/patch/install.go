@@ -177,13 +177,22 @@ func displayExcerpt(data []byte) []byte {
 }
 
 // InstallPlan is one immutable install preview tied to one document revision.
+// Conflicts lists the planned writes that replace confirmed resources; applying
+// such a plan needs an explicit authorization.
 type InstallPlan struct {
-	commit *edit.Commit
-	moves  []InstallMove
+	commit    *edit.Commit
+	moves     []InstallMove
+	conflicts []Conflict
 }
 
 func (p *InstallPlan) Current(e *Editor) bool {
 	return p != nil && p.commit.Current(e.context)
+}
+
+// Conflicts returns the planned writes that replace bytes a confirmed resource
+// claims, in planning order.
+func (p *InstallPlan) Conflicts() []Conflict {
+	return append([]Conflict(nil), p.conflicts...)
 }
 
 func (p *InstallPlan) Moves() []InstallMove {
@@ -241,11 +250,17 @@ func (e *Editor) PlanAddrInstall(
 		)
 	}
 	owner := romwrite.Owner{Resource: "patch", ID: -1}
-	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
-		Range: e.source.ProtectRange,
-	})
+	// A value draft may target bytes another resource declares; the overlap is
+	// reported for review instead of stopping the plan.
+	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	protection := romwrite.Protection{}
+	if recorder.check != nil {
+		protection.Range = recorder.protection
+	}
+	builder := romwrite.NewBuilder(image.Data, protection)
 	plan := &InstallPlan{}
-	for _, address := range d.addresses {
+	for index, address := range d.addresses {
+		recorder.operation = index
 		before := make([]byte, d.size)
 		copy(before, image.Data[address:address+d.size])
 		if err := builder.Patch(owner, address, payload); err != nil {
@@ -263,10 +278,38 @@ func (e *Editor) PlanAddrInstall(
 		"patch.install",
 		builder.Plan().Edit,
 	)
+	plan.conflicts = recorder.conflicts
 	return plan, nil
 }
 
+// ApplyInstall commits a plan whose writes stay inside every confirmed resource.
+// A plan that replaces confirmed data is refused until the caller authorizes it.
 func (e *Editor) ApplyInstall(plan *InstallPlan) error {
+	if plan == nil {
+		return rom.ErrStale
+	}
+	if len(plan.conflicts) > 0 {
+		conflict := plan.conflicts[0]
+		return fault.New(
+			ErrConflictsPending,
+			"game.apply_patch_install",
+			fault.Context{
+				Resource: conflict.Resource,
+				Range: &fault.Range{
+					Offset: conflict.Range.Start,
+					Length: conflict.Range.End - conflict.Range.Start,
+				},
+			},
+			nil,
+		)
+	}
+	return e.ApplyAuthorizedInstall(plan)
+}
+
+// ApplyAuthorizedInstall commits a plan after the user accepted the confirmed
+// resources it replaces. The plan stays bound to its document revision, so an
+// authorization cannot move to another input.
+func (e *Editor) ApplyAuthorizedInstall(plan *InstallPlan) error {
 	if plan == nil {
 		return rom.ErrStale
 	}

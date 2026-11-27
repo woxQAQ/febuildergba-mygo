@@ -4,6 +4,7 @@ package integration
 
 import (
 	"bytes"
+	"errors"
 	"io/fs"
 	"path"
 	"strings"
@@ -507,4 +508,64 @@ func covered(later []patch.InstallMove, offset int) bool {
 		}
 	}
 	return false
+}
+
+// installOverwritePatch applies one BIN definition that replaces bytes a
+// confirmed resource claims. The plan is refused until the caller authorizes it,
+// then the same payload, history and status evidence as a plain install applies.
+func installOverwritePatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			continue
+		}
+		conflicts := plan.Conflicts()
+		if len(conflicts) == 0 {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if err := editor.ApplyInstall(plan); !errors.Is(
+			err,
+			patch.ErrConflictsPending,
+		) {
+			t.Fatalf("unauthorized install applied: %v", err)
+		}
+		if s.Document.Snapshot().Revision != before.Revision {
+			t.Fatal("refused install changed the document")
+		}
+		if err := editor.ApplyAuthorizedInstall(plan); err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		if after.Revision == before.Revision {
+			continue
+		}
+		verifyBinMoves(t, definition, moves, after.Data)
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		t.Logf(
+			"installed %s over %d confirmed resource(s), status=%v",
+			definition.Path,
+			len(conflicts),
+			got.Status,
+		)
+		return
+	}
+	t.Skip("no definition replaces confirmed data for this ROM")
 }

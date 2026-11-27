@@ -11372,21 +11372,21 @@ func (msgs Messages) PatchesApplyInstall() string {
 	return Catalog.Format(msgs.locale, "patches_apply_install", nil)
 }
 
-// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; targets overlapping confirmed resources stop the…"
+// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; addresses that replace confirmed data need expli…"
 // in the language the app shows.
 func PatchesInstallScope() string { return In(i18n.Locale()).PatchesInstallScope() }
 
-// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; targets overlapping confirmed resources stop the…"
+// PatchesInstallScope says "Apply writes the value at the listed addresses as one undoable edit; addresses that replace confirmed data need expli…"
 // in the language of msgs.
 func (msgs Messages) PatchesInstallScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_scope", nil)
 }
 
-// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and targets overlapping confirme…"
+// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and writes that replace confirme…"
 // in the language the app shows.
 func PatchesInstallBinScope() string { return In(i18n.Locale()).PatchesInstallBinScope() }
 
-// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and targets overlapping confirme…"
+// PatchesInstallBinScope says "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and writes that replace confirme…"
 // in the language of msgs.
 func (msgs Messages) PatchesInstallBinScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_bin_scope", nil)
@@ -11422,6 +11422,48 @@ func PatchesInstallMovesTruncated(shown string, count string) string {
 // in the language of msgs.
 func (msgs Messages) PatchesInstallMovesTruncated(shown string, count string) string {
 	return Catalog.Format(msgs.locale, "patches_install_moves_truncated", map[string]any{"shown": shown, "count": count})
+}
+
+// PatchesInstallConflicts says "This install replaces data the editor confirmed:"
+// in the language the app shows.
+func PatchesInstallConflicts() string { return In(i18n.Locale()).PatchesInstallConflicts() }
+
+// PatchesInstallConflicts says "This install replaces data the editor confirmed:"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallConflicts() string {
+	return Catalog.Format(msgs.locale, "patches_install_conflicts", nil)
+}
+
+// PatchesInstallConflict says "step {step}: replaces {resource} at {address}, {length} B"
+// in the language the app shows.
+func PatchesInstallConflict(step string, resource string, address string, length string) string {
+	return In(i18n.Locale()).PatchesInstallConflict(step, resource, address, length)
+}
+
+// PatchesInstallConflict says "step {step}: replaces {resource} at {address}, {length} B"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallConflict(step string, resource string, address string, length string) string {
+	return Catalog.Format(msgs.locale, "patches_install_conflict", map[string]any{"step": step, "resource": resource, "address": address, "length": length})
+}
+
+// PatchesInstallConfirmedData says "confirmed data"
+// in the language the app shows.
+func PatchesInstallConfirmedData() string { return In(i18n.Locale()).PatchesInstallConfirmedData() }
+
+// PatchesInstallConfirmedData says "confirmed data"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallConfirmedData() string {
+	return Catalog.Format(msgs.locale, "patches_install_confirmed_data", nil)
+}
+
+// PatchesInstallAuthorize says "Write anyway"
+// in the language the app shows.
+func PatchesInstallAuthorize() string { return In(i18n.Locale()).PatchesInstallAuthorize() }
+
+// PatchesInstallAuthorize says "Write anyway"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallAuthorize() string {
+	return Catalog.Format(msgs.locale, "patches_install_authorize", nil)
 }
 
 // PatchesPrerequisites says "Prerequisite candidates"

@@ -225,24 +225,43 @@ func TestTextInstallRejectsUnrepresentablePayload(t *testing.T) {
 	}
 }
 
-// TestTextInstallRequiresTextOwnership keeps the table pointer and entry writes
-// inside the text table's own declarations.
-func TestTextInstallRequiresTextOwnership(t *testing.T) {
-	document, editor, _ := newTextInstallSession(
+// TestTextInstallOwnsTableWrites keeps the table pointer and entry writes inside
+// the text table's own declarations, so a text install reports no conflict while
+// its appended streams stay new bytes.
+func TestTextInstallOwnsTableWrites(t *testing.T) {
+	var owners []romwrite.Owner
+	document, editor, texts := newTextInstallSession(
 		t,
 		testutil.TextVersions[0],
 		fstest.MapFS{
 			"FE8U/test/note.txt": &fstest.MapFile{Data: []byte("AB")},
 		},
-		func([]byte, romwrite.Owner, romwrite.Range) error {
-			return romwrite.ErrClaim
+		func(_ []byte, owner romwrite.Owner, _ romwrite.Range) error {
+			owners = append(owners, owner)
+			return nil
 		},
 	)
-	before := document.Snapshot()
-	_, err := editor.PlanBinInstall(textDefinition(
-		patch.Operation{Key: "EXTENDS:0x0009", Value: "TEXT"},
+	plan, err := editor.PlanBinInstall(textDefinition(
+		patch.Operation{Key: "TEXT:0x0006", Value: "note.txt"},
 	))
-	if err == nil || !bytes.Equal(before.Data, document.Snapshot().Data) {
-		t.Fatalf("conflicting claims: %v", err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The entry word is the only existing byte a text write replaces; the stream
+	// is appended and needs no declaration.
+	if len(owners) != 1 || owners[0].Resource != "text" {
+		t.Fatalf("protected writes: %+v", owners)
+	}
+	if conflicts := plan.Conflicts(); len(conflicts) != 0 {
+		t.Fatalf("text write reported a conflict: %+v", conflicts)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	if value, err := texts.Read(6); err != nil || value.Content != "AB" {
+		t.Fatalf("installed text: %q, %v", value.Content, err)
+	}
+	if !document.Undo() {
+		t.Fatal("undo did not restore the text write")
 	}
 }

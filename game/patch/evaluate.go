@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
-	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -321,12 +320,11 @@ func (c Catalog) grepAddress(
 	return address + skip, true, nil
 }
 
-// readGrepFile reads the FGREP payload beside the definition; paths escaping
-// the definition directory are rejected.
+// readGrepFile reads the FGREP payload beside the definition. References stay
+// inside the version tree; see payloadPath.
 func (c Catalog) readGrepFile(d *Definition, name string) ([]byte, error) {
-	name = strings.TrimSpace(name)
-	joined := path.Join(d.Dir, name)
-	if !strings.HasPrefix(joined, d.Dir+"/") {
+	joined, ok := payloadPath(d.Dir, name)
+	if !ok {
 		return nil, ErrAddress
 	}
 	data, err := fs.ReadFile(c.FS, joined)

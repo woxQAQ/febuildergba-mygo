@@ -15,7 +15,7 @@
   "conditions": [
     {
       "kind": "installedIf",
-      "address": "$FGREP4 ASMC_RemoveFiretorch.dmp",
+      "address": "$FGREP4 ASMC_RemoveFireTorch.dmp",
       "bytes": "0xF0 0xB5"
     }
   ],
@@ -24,7 +24,7 @@
     "operations": [
       {
         "key": "BIN:$FREEAREA:1",
-        "value": "ASMC_RemoveFiretorch.dmp"
+        "value": "ASMC_RemoveFireTorch.dmp"
       }
     ]
   }

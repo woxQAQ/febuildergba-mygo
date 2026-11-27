@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"io/fs"
-	"path"
 	"strconv"
 	"strings"
 
@@ -405,16 +404,11 @@ func installDefinitionError(
 	)
 }
 
-// readPayload reads one installer payload beside the definition. Paths that
-// escape the definition directory are rejected.
+// readPayload reads one installer payload beside the definition. References stay
+// inside the version tree; see payloadPath.
 func (c Catalog) readPayload(d *Definition, name string) ([]byte, error) {
-	if c.FS == nil || name == "" || path.IsAbs(name) {
-		return nil, ErrInstall
-	}
-	dir := path.Clean(d.Dir)
-	joined := path.Join(dir, name)
-	if joined == ".." || strings.HasPrefix(joined, "../") ||
-		(dir != "." && !strings.HasPrefix(joined, dir+"/")) {
+	joined, ok := payloadPath(d.Dir, name)
+	if c.FS == nil || !ok {
 		return nil, ErrInstall
 	}
 	data, err := fs.ReadFile(c.FS, joined)
@@ -442,6 +436,7 @@ func (c Catalog) readPayload(d *Definition, name string) ([]byte, error) {
 type binPlan struct {
 	editor     *Editor
 	builder    *romwrite.Builder
+	conflicts  *conflictRecorder
 	owner      romwrite.Owner
 	definition *Definition
 	texts      text.Format
@@ -475,13 +470,17 @@ func (e *Editor) PlanBinInstall(
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
 	}
+	conflicts := &conflictRecorder{check: e.source.ProtectRange}
+	protection := romwrite.Protection{}
+	if conflicts.check != nil {
+		protection.Range = conflicts.protection
+	}
 	state := &binPlan{
 		editor: e,
 		// The legacy installer mutates the ROM in order, so a later operation
 		// replaces the bytes an earlier one planned.
-		builder: romwrite.NewOverwritingBuilder(image.Data, romwrite.Protection{
-			Range: e.source.ProtectRange,
-		}),
+		builder:    romwrite.NewOverwritingBuilder(image.Data, protection),
+		conflicts:  conflicts,
 		owner:      romwrite.Owner{Resource: "patch", ID: -1},
 		definition: d,
 		texts:      e.texts,
@@ -490,6 +489,7 @@ func (e *Editor) PlanBinInstall(
 	}
 	plan := &InstallPlan{}
 	for index, operation := range operations {
+		state.conflicts.operation = index
 		var moves []InstallMove
 		switch operation.kind {
 		case operationWrite:
@@ -537,6 +537,7 @@ func (e *Editor) PlanBinInstall(
 		"patch.install",
 		state.builder.Plan().Edit,
 	)
+	plan.conflicts = state.conflicts.conflicts
 	return plan, nil
 }
 
