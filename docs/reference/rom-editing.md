@@ -107,7 +107,7 @@
 | `AppendEncoded`／`ReplaceEncoded` | 将目标文件偏移传给领域编码器，在同一操作中完成编码与加入计划；编码失败不占用空间，回调不得修改同一构建器。           |
 | `Relocate`                        | 复制已声明的源区并修正选定外部／内部引用；与其他操作共享分配和冲突检查，外部引用与复用区间执行保护，源区保持不可写。 |
 | `Repoint`／`ClearPointer`         | Repoint 的目标是文件偏移，0 指向 ROM 起点；ClearPointer 写入空指针，领域含义由调用方确认。                           |
-| `Patch`                           | 覆盖原文件或本计划已追加载荷中的定长区间，执行区间保护，不平移后续字节；未知位在领域草稿编码时保留。             |
+| `Patch`                           | 覆盖原文件或本计划已追加载荷中的定长区间，执行区间保护，不平移后续字节；未知位在领域草稿编码时保留。                 |
 | `Plan`                            | 返回 `romwrite.WritePlan` 独立副本；Destination 是所有分配的外包区间，不赋予中间空隙的写入权限。                     |
 
 `edit.Context.Capture()` 将快照字节与 `Stamp` 一起返回为 `edit.Input`；`CaptureBytes()` 只用于不依赖解析设置的操作。`edit.NewCommit` 将写入和原始 stamp 冻结为 `edit.Commit`，不重新执行资源归属检查。旧草稿不能通过重新捕获输入绕过过期判断。

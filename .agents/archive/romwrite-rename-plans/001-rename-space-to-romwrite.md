@@ -55,6 +55,7 @@
   ```
 
   迁移只把 Go 包名和选择器换成 `romwrite`，继续使用默认包名导入，不引入 `space` 别名或兼容转发层。
+
 - 目前有 106 个 Go 文件导入旧路径，包含 59 个生产文件和 47 个测试文件。导入分布在 `space`、`game` 和 `tests/integration`。
 - `.golangci.yml:30,37` 的两组匹配为 `${config-path}/{game,rom,space,gba,fault}/**.go`，分别防止领域包导入应用日志和 MyGo/UI；`:101` 的 locales 规则禁止导入旧 `space` 路径。必须替换成新路径并保留匹配语义。
 - `justfile` 的 `test-core`、`test-race` 显式列出 `./space`。`check` 依次包含 lint、vet、翻译检查、测试和两种构建；其中 lint 会执行自动修复，因此只在执行 worktree 运行。
@@ -66,15 +67,15 @@
 
 以下是执行代理内部使用的 shell 命令；所有命令在独立执行 worktree 根目录运行。
 
-| 用途 | 命令 | 成功预期 |
-| --- | --- | --- |
-| 基线测试 | `GOTOOLCHAIN=local go test ./space ./game/edit` | 两包通过；原工作区审查时已通过（缓存） |
-| 迁移工作流 | `just test-core -count=1` | 新 `romwrite` 与 ROM、游戏领域测试全部通过 |
-| 常规检查 | `just check` | exit 0；不得保留无关自动修复 |
-| 迁移后 race | `just test-race -count=1` | recipe 范围内全部通过，无 race 报告 |
-| 边界探针 | `golangci-lint run --enable-only depguard ./romwrite/... ./internal/locales/...` | 允许探针 exit 0；禁止探针必须产生对应文件和目标边界的 depguard 诊断 |
-| 补丁空白 | `git diff --check 0650147` | exit 0，无输出 |
-| 结果范围 | `git diff --name-status -M 0650147` | 只有以下范围内的命名、路径和文档变更 |
+| 用途        | 命令                                                                             | 成功预期                                                            |
+| ----------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 基线测试    | `GOTOOLCHAIN=local go test ./space ./game/edit`                                  | 两包通过；原工作区审查时已通过（缓存）                              |
+| 迁移工作流  | `just test-core -count=1`                                                        | 新 `romwrite` 与 ROM、游戏领域测试全部通过                          |
+| 常规检查    | `just check`                                                                     | exit 0；不得保留无关自动修复                                        |
+| 迁移后 race | `just test-race -count=1`                                                        | recipe 范围内全部通过，无 race 报告                                 |
+| 边界探针    | `golangci-lint run --enable-only depguard ./romwrite/... ./internal/locales/...` | 允许探针 exit 0；禁止探针必须产生对应文件和目标边界的 depguard 诊断 |
+| 补丁空白    | `git diff --check 0650147`                                                       | exit 0，无输出                                                      |
+| 结果范围    | `git diff --name-status -M 0650147`                                              | 只有以下范围内的命名、路径和文档变更                                |
 
 ## 修改范围
 

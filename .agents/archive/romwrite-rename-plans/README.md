@@ -4,9 +4,9 @@
 
 ## 执行顺序与状态
 
-| 计划 | 内容 | 优先级 | 工作量 | 依赖 | 状态 |
-| --- | --- | --- | --- | --- | --- |
-| [001](001-rename-space-to-romwrite.md) | `space → romwrite`，`CheckWrite → CheckPointerWrite` | P3 | M | 无 | DONE |
+| 计划                                   | 内容                                                 | 优先级 | 工作量 | 依赖 | 状态 |
+| -------------------------------------- | ---------------------------------------------------- | ------ | ------ | ---- | ---- |
+| [001](001-rename-space-to-romwrite.md) | `space → romwrite`，`CheckWrite → CheckPointerWrite` | P3     | M      | 无   | DONE |
 
 状态仅记录归档时的计划完成情况；本次迁移已完成实施、验证及合并。
 
