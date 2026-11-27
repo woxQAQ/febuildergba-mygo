@@ -196,6 +196,10 @@ func fe8uFormat() format {
 			Recovery:    0x15D48C,
 			TreePointer: 0x6E0,
 			RootPointer: 0x6DC,
+			UnhuffmanSignatures: []text.Signature{
+				{Address: 0x2BA4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
+				{Address: 0x2BA4, Bytes: []byte{0x78, 0x47, 0xC0, 0x46}},
+			},
 		},
 		portraits: portrait.Format{
 			Layout:  portrait.FE7Layout(),

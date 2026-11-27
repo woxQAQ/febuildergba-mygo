@@ -135,6 +135,9 @@ func fe6Format() format {
 			RootPointer: 0x6DC,
 			ShiftJIS:    true,
 			Names:       text.FE6Names,
+			UnhuffmanSignatures: []text.Signature{
+				{Address: 0x384C, Bytes: []byte{0x03, 0xB5, 0x02, 0xB0}},
+			},
 		},
 		portraits: portrait.Format{
 			Layout:  portrait.FE6Layout(),

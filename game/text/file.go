@@ -404,7 +404,7 @@ func (f Format) fileValue(content string) (Value, error) {
 				if alias, ok := fileCommandAliases[name]; ok {
 					name = alias
 				}
-				units, next, _, err := f.marker("["+name+"]", pending)
+				units, next, _, err := f.marker("["+name+"]", pending, false)
 				if err != nil || ended {
 					return Value{}, ErrTextControl
 				}

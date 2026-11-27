@@ -171,7 +171,7 @@ func (f Format) descriptionValue(stream textStream) Value {
 	return f.textValue(units, reason)
 }
 
-func (f Format) parseDescription(content string) (Value, error) {
+func (f Format) parseDescription(content string, explicit bool) (Value, error) {
 	if !utf8.ValidString(content) {
 		return Value{}, ErrTextEncoding
 	}
@@ -206,7 +206,11 @@ func (f Format) parseDescription(content string) (Value, error) {
 			if err := flush(); err != nil {
 				return Value{}, err
 			}
-			next, nextPending, consumed, err := f.marker(content[i:], pending)
+			next, nextPending, consumed, err := f.marker(
+				content[i:],
+				pending,
+				explicit,
+			)
 			if err != nil {
 				return Value{}, err
 			}

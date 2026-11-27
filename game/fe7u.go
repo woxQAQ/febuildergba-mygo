@@ -154,6 +154,9 @@ func fe7uFormat() format {
 			Recovery:    0xB808AC,
 			TreePointer: 0x6BC,
 			RootPointer: 0x6B8,
+			UnhuffmanSignatures: []text.Signature{
+				{Address: 0x12C6C, Bytes: []byte{0x02, 0x49, 0x28, 0x1C}},
+			},
 		},
 		portraits: portrait.Format{
 			Layout:  portrait.FE7Layout(),

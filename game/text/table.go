@@ -9,6 +9,9 @@ type Format struct {
 	TreePointer, RootPointer int
 	ShiftJIS                 bool
 	Names                    *Symbols
+	// UnhuffmanSignatures identifies confirmed patched decode routines that
+	// accept uncompressed entries. Version files own the patterns.
+	UnhuffmanSignatures []Signature
 }
 
 type Role uint8

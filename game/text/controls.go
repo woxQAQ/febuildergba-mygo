@@ -101,9 +101,55 @@ func (g Format) command(code uint16, extended bool) (textCommand, bool) {
 	return textCommand{}, false
 }
 
+// markersNotWritten names legacy markers that carry no bytes.
+var markersNotWritten = map[string]bool{"N": true, "X": true}
+
+// markerAliases maps the pinned FEditorAdv spellings onto this language's
+// names. The legacy escape table lists both spellings for one code.
+var markerAliases = map[string]string{
+	"FarLeft":     "OpenFarLeft",
+	"MidLeft":     "OpenMidLeft",
+	"Left":        "OpenLeft",
+	"Right":       "OpenRight",
+	"MidRight":    "OpenMidRight",
+	"FarRight":    "OpenFarRight",
+	"FarFarLeft":  "OpenFarFarLeft",
+	"FarFarRight": "OpenFarFarRight",
+	"2NL":         "Clear",
+	"Tact2":       "Tact 2",
+}
+
+// CommandMarker converts one legacy FEditorAdv command name into this
+// language's spelling. An empty result means the marker writes no bytes (`[N]`,
+// `[X]`). The second result reports whether this format accepts the marker;
+// callers keep rejected markers as literal text.
+func (g Format) CommandMarker(name string) (string, bool) {
+	if markersNotWritten[name] {
+		return "", true
+	}
+	if alias, ok := markerAliases[name]; ok {
+		name = alias
+	}
+	if name == "@" {
+		return "[@]", true
+	}
+	for _, command := range textCommands {
+		if command.name != name || (command.english && g.ShiftJIS) {
+			continue
+		}
+		if command.code == 0x10 && !command.extended {
+			// The portrait argument is a separate marker.
+			return "[LoadFace]", true
+		}
+		return "[" + command.name + "]", true
+	}
+	return "", false
+}
+
 func (g Format) marker(
 	content string,
 	pending uint16,
+	explicit bool,
 ) ([]textUnit, uint16, int, error) {
 	end := strings.IndexByte(content, ']')
 	if end < 0 {
@@ -118,7 +164,7 @@ func (g Format) marker(
 		if err != nil {
 			return nil, 0, 0, ErrTextEncoding
 		}
-		units, next, err := g.rawControl(uint16(code), pending)
+		units, next, err := g.rawControl(uint16(code), pending, explicit)
 		return units, next, end + 1, err
 	}
 	if pending != 0 {
@@ -138,21 +184,25 @@ func (g Format) marker(
 					{symbol: command.code, control: true},
 				}, 0, end + 1, nil
 			}
-			units, next, err := g.rawControl(command.code, 0)
+			units, next, err := g.rawControl(command.code, 0, false)
 			return units, next, end + 1, err
 		}
 	}
 	return nil, 0, 0, ErrTextControl
 }
 
+// rawControl builds the units of one numeric code. explicit marks content that
+// carries a code this format has no name for, such as an installer payload
+// authored for the ROM; interactive edits reject such codes.
 func (g Format) rawControl(
 	code, pending uint16,
+	explicit bool,
 ) ([]textUnit, uint16, error) {
 	if pending != 0 {
 		if code&0xFF == 0 {
 			return nil, 0, ErrTextArgument
 		}
-		if pending == 0x80 {
+		if pending == 0x80 && !explicit {
 			if _, ok := g.command(code, true); !ok {
 				return nil, 0, ErrTextControl
 			}
@@ -170,7 +220,7 @@ func (g Format) rawControl(
 			}, 0, nil
 		}
 	}
-	if _, ok := g.command(code, false); !ok {
+	if _, ok := g.command(code, false); !ok && !explicit {
 		return nil, 0, ErrTextControl
 	}
 	return []textUnit{{symbol: code, pair: true, control: code != 1}}, 0, nil

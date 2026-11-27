@@ -191,6 +191,9 @@ func fe8jFormat() format {
 			RootPointer: 0x6DC,
 			ShiftJIS:    true,
 			Names:       text.FE8JNames,
+			UnhuffmanSignatures: []text.Signature{
+				{Address: 0x2AF4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
+			},
 		},
 		portraits: portrait.Format{
 			Layout:  portrait.FE7Layout(),

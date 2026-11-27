@@ -40,7 +40,7 @@ func (g Format) encodeText(
 				fault.Context{Resource: Resource, ResourceID: new(int(id))},
 			)
 		}
-		value, err := g.parseDescription(content)
+		value, err := g.parseDescription(content, false)
 		if err != nil {
 			return nil, "", fault.Wrap(
 				err,
