@@ -1155,6 +1155,7 @@
   "patches_install_bin_scope": "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and targets overlapping confirmed resources stop the install.",
   "patches_install_append": "append",
   "patches_install_overwrite": "overwrite",
+  "patches_install_moves_truncated": "Showing {shown} of {count} writes.",
   "patches_prerequisites": "Prerequisite candidates",
   "patches_related": "Related definitions",
   "patches_status_installed": "Installed",

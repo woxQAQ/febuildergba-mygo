@@ -5,6 +5,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
@@ -33,10 +34,21 @@ type Editor struct {
 	context *edit.Context
 	catalog Catalog
 	source  Source
+	texts   text.Format
 }
 
-func NewEditor(context *edit.Context, catalog Catalog, source Source) *Editor {
-	return &Editor{context: context, catalog: catalog, source: source}
+func NewEditor(
+	context *edit.Context,
+	catalog Catalog,
+	source Source,
+	texts text.Format,
+) *Editor {
+	return &Editor{
+		context: context,
+		catalog: catalog,
+		source:  source,
+		texts:   texts,
+	}
 }
 
 // AddrDraft edits one ADDR patch's value. It binds the definition, the
@@ -149,6 +161,11 @@ type InstallMove struct {
 // installDisplayBytes bounds the byte excerpts kept for the preview.
 const installDisplayBytes = 32
 
+// installPreviewMoves bounds the moves returned for display. Large text installs
+// plan thousands of writes; the commit keeps all of them, while the preview lists
+// the leading ones and reports the total.
+const installPreviewMoves = 128
+
 func displayExcerpt(data []byte) []byte {
 	if len(data) > installDisplayBytes {
 		data = data[:installDisplayBytes]
@@ -167,8 +184,12 @@ func (p *InstallPlan) Current(e *Editor) bool {
 }
 
 func (p *InstallPlan) Moves() []InstallMove {
-	moves := make([]InstallMove, len(p.moves))
-	for i, move := range p.moves {
+	shown := p.moves
+	if len(shown) > installPreviewMoves {
+		shown = shown[:installPreviewMoves]
+	}
+	moves := make([]InstallMove, len(shown))
+	for i, move := range shown {
 		moves[i] = InstallMove{
 			Address:  move.Address,
 			Before:   displayExcerpt(move.Before),
@@ -179,6 +200,9 @@ func (p *InstallPlan) Moves() []InstallMove {
 	}
 	return moves
 }
+
+// MoveCount returns the number of writes the plan commits.
+func (p *InstallPlan) MoveCount() int { return len(p.moves) }
 
 // PlanAddrInstall freezes the draft's value writes with range protection;
 // targets overlapping confirmed resources stop the plan with their claim

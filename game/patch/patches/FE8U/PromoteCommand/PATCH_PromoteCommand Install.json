@@ -18,14 +18,5 @@
       "address": "$FGREP4 PromoteUsability.dmp",
       "bytes": "0x70 0xB5"
     }
-  ],
-  "install": {
-    "hex": true,
-    "operations": [
-      {
-        "key": "EXTENDS:0x1100",
-        "value": "TEXT"
-      }
-    ]
-  }
+  ]
 }

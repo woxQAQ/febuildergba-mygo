@@ -10,10 +10,5 @@
     "en": "Palette displayed for tiles a unit can use a staff on.",
     "ja": "ユニットが杖を使用できるタイルを表示するパレットです。",
     "zh": "显示一个单位可以使用法杖的瓷砖的调色板。"
-  },
-  "install": {
-    "address": "0xA02FF4",
-    "datasize": 2,
-    "hex": true
   }
 }

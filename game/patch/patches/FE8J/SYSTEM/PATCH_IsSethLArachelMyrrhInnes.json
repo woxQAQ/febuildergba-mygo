@@ -17,9 +17,5 @@
       "address": "0x86B2A",
       "bytes": "0x01 0x49"
     }
-  ],
-  "install": {
-    "datasize": 1,
-    "hex": true
-  }
+  ]
 }

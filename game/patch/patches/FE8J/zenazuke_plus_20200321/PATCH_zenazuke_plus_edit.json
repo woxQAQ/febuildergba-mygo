@@ -17,9 +17,5 @@
       "address": "$FGREP4 zenazuke_plus_Usability.dmp",
       "bytes": "0x00 0xB5 0x37 0x4B"
     }
-  ],
-  "install": {
-    "datasize": 2,
-    "hex": true
-  }
+  ]
 }

@@ -18,9 +18,5 @@
       "address": "$FGREP4 ../ClassLevelMax/New_Unit_Exp.dmp",
       "bytes": "0x00 0xB5 0xFF 0x23"
     }
-  ],
-  "install": {
-    "datasize": 1,
-    "hex": true
-  }
+  ]
 }

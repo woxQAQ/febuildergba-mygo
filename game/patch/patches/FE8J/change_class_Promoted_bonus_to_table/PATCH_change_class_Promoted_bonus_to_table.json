@@ -18,9 +18,5 @@
       "address": "0x2C294",
       "bytes": "0x00 0x4A 0x97 0x46"
     }
-  ],
-  "install": {
-    "datasize": 4,
-    "hex": true
-  }
+  ]
 }

@@ -18,9 +18,5 @@
       "address": "$FGREP4 HeroesMovement/asm/CheckHasSkillStandalone.bin",
       "bytes": "0x30 0xB5 0x04 0x1C"
     }
-  ],
-  "install": {
-    "datasize": 4,
-    "hex": true
-  }
+  ]
 }

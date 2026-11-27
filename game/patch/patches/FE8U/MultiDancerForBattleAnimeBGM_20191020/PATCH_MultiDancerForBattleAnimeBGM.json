@@ -12,9 +12,5 @@
       "address": "0x727FC",
       "bytes": "0x00 0x4B"
     }
-  ],
-  "install": {
-    "datasize": 4,
-    "hex": true
-  }
+  ]
 }

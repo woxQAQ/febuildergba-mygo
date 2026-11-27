@@ -486,11 +486,20 @@ func (p *Page) installPlan(
 			TextColor(c.Theme().Danger)
 	}
 	ui.Column(c.Key("moves")).Gap(4).Children(func() {
-		for _, move := range plan.Moves() {
+		shown := plan.Moves()
+		for _, move := range shown {
 			ui.Text(c, installMoveText(move)).
 				Font("monospace").
 				FontSize(components.FontCaption).
 				Selectable()
+		}
+		if total := plan.MoveCount(); total > len(shown) {
+			ui.Text(c, locales.PatchesInstallMovesTruncated(
+				strconv.Itoa(len(shown)),
+				strconv.Itoa(total),
+			)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 		}
 		ui.Text(c, scope).
 			FontSize(components.FontCaption).

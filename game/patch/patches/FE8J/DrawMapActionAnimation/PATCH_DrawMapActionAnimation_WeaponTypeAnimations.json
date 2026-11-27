@@ -18,9 +18,5 @@
       "address": "$FGREP4 ASMC_Draw.dmp",
       "bytes": "0x30 0xB5 0x04 0x1C"
     }
-  ],
-  "install": {
-    "datasize": 2,
-    "hex": true
-  }
+  ]
 }

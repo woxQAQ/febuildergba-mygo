@@ -6,9 +6,5 @@
   },
   "type": "SWITCH",
   "author": "FE 6 analysis material",
-  "tags": "#ENGINE",
-  "install": {
-    "address": "0x16a52",
-    "hex": true
-  }
+  "tags": "#ENGINE"
 }

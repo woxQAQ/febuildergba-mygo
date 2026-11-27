@@ -10,9 +10,5 @@
     "en": "Units checked with the IsSethLArachelMyrrhInnes function.\\r\\nDisplays units even if these units are dead when loading units with LOAD2 for an event.",
     "ja": "IsSethLArachelMyrrhInnes関数でチェックされるユニット達。\\r\\nイベント用に、LOAD2でユニットを読込んだときに、これらのユニットが死亡していたとしても、ユニットを表示します。",
     "zh": "Units checked with the IsSethLArachelMyrrhInnes function.\\r\\nDisplays units even if these units are dead when loading units with LOAD2 for an event."
-  },
-  "install": {
-    "datasize": 1,
-    "hex": true
   }
 }

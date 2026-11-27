@@ -18,9 +18,5 @@
       "address": "$FGREP4 mss_page4_runa.dmp",
       "bytes": "0xF0 0xB5 0x47 0x46"
     }
-  ],
-  "install": {
-    "datasize": 12,
-    "hex": true
-  }
+  ]
 }

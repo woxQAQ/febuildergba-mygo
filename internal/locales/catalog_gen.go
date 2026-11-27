@@ -11412,6 +11412,18 @@ func (msgs Messages) PatchesInstallOverwrite() string {
 	return Catalog.Format(msgs.locale, "patches_install_overwrite", nil)
 }
 
+// PatchesInstallMovesTruncated says "Showing {shown} of {count} writes."
+// in the language the app shows.
+func PatchesInstallMovesTruncated(shown string, count string) string {
+	return In(i18n.Locale()).PatchesInstallMovesTruncated(shown, count)
+}
+
+// PatchesInstallMovesTruncated says "Showing {shown} of {count} writes."
+// in the language of msgs.
+func (msgs Messages) PatchesInstallMovesTruncated(shown string, count string) string {
+	return Catalog.Format(msgs.locale, "patches_install_moves_truncated", map[string]any{"shown": shown, "count": count})
+}
+
 // PatchesPrerequisites says "Prerequisite candidates"
 // in the language the app shows.
 func PatchesPrerequisites() string { return In(i18n.Locale()).PatchesPrerequisites() }

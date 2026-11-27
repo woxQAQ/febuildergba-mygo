@@ -41,6 +41,7 @@ func newBinSession(
 		context,
 		patch.Catalog{FS: fsys},
 		patch.Source{ProtectRange: protect},
+		testutil.TextVersions[0].Format(),
 	)
 	return document, editor
 }
@@ -463,11 +464,25 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 			want: patch.ErrInstall,
 		},
 		{
-			name: "text",
+			name: "menu table growth",
 			def: binDefinition(
-				patch.Operation{Key: "TEXTADV:0x002", Value: "payload.bin"},
+				patch.Operation{Key: "EXTENDS:0x2000", Value: "UNITMENU"},
 			),
 			want: patch.ErrUnsupportedInstall,
+		},
+		{
+			name: "malformed text id",
+			def: binDefinition(
+				patch.Operation{Key: "TEXT:abc", Value: "payload.bin"},
+			),
+			want: patch.ErrInstall,
+		},
+		{
+			name: "missing text payload",
+			def: binDefinition(
+				patch.Operation{Key: "TEXTADV:0x002", Value: "absent.txt"},
+			),
+			want: patch.ErrInstall,
 		},
 		{
 			name: "slide",
@@ -612,11 +627,27 @@ func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
 		t.Fatal("rejected install changed bytes")
 	}
 
-	if _, err := editor.PlanBinInstall(binDefinition(
+	// Later operations replace the bytes an earlier one planned, following the
+	// legacy in-order installer.
+	layered, err := editor.PlanBinInstall(binDefinition(
 		patch.Operation{Key: "BIN:0x300000", Value: "payload.bin"},
 		patch.Operation{Key: "BIN:0x300001", Value: "payload.bin"},
-	)); !errors.Is(err, romwrite.ErrRange) {
-		t.Fatalf("overlapping writes accepted: %v", err)
+	))
+	if err != nil {
+		t.Fatalf("layered writes: %v", err)
+	}
+	if err := editor.ApplyInstall(layered); err != nil {
+		t.Fatal(err)
+	}
+	if layered := document.Snapshot().Data[0x300000:0x300004]; !bytes.Equal(
+		layered,
+		[]byte{1, 1, 2, 3},
+	) {
+		t.Fatalf("layered bytes: % X", layered)
+	}
+	if !document.Undo() ||
+		!bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore the layered writes")
 	}
 
 	definition := binDefinition(

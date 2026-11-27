@@ -18,14 +18,5 @@
       "address": "$FGREP4 HeroesMovement/asm/Shove_TargetCheck.bin",
       "bytes": "0x10 0xB5 0x04 0x1C"
     }
-  ],
-  "install": {
-    "hex": true,
-    "operations": [
-      {
-        "key": "EXTENDS:0x2000",
-        "value": "TEXT"
-      }
-    ]
-  }
+  ]
 }

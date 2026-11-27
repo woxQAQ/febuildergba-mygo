@@ -105,7 +105,7 @@ with-env { MYGO_LOCALE: "en" } { just run }
 
 ## 补丁树
 
-自带补丁树位于 `game/patch/patches/`，由固定旧版基线的 patch2 目录转换而来。基线变更后重新生成并一起提交：
+自带补丁树位于 `game/patch/patches/`，由固定旧版基线的 patch2 目录转换而来。转换器只为 `ADDR` 与 `BIN` 定义保留安装载荷：旧版对其他类型的同名键（如 `EA` 补丁的 `TEXT:`）用于各自编辑器，不当作安装操作。基线变更后重新生成并一起提交：
 
 ```nu
 go run ./cmd/patchconvert FEBuilderGBA/FEBuilderGBA/bin/Debug/config/patch2 game/patch/patches

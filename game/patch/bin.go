@@ -11,16 +11,19 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 const (
-	operationWrite = "write"
-	operationJump  = "jump"
-	operationClear = "clear"
-	operationCopy  = "copy"
+	operationWrite   = "write"
+	operationJump    = "jump"
+	operationClear   = "clear"
+	operationCopy    = "copy"
+	operationExtends = "extends"
+	operationText    = "text"
 )
 
 const (
@@ -41,7 +44,8 @@ type jumpSpec struct {
 // binOperation is one supported installer step. Writes keep the legacy target
 // expression and payload name; jumps keep the injection site, the referenced
 // payload or literal, and the hook form; clears and copies keep the legacy
-// sizes and optional source expression.
+// sizes and optional source expression; table growth keeps the declared count
+// and table name, and text writes keep the text ID and payload name.
 type binOperation struct {
 	kind           string
 	target         string
@@ -54,9 +58,9 @@ type binOperation struct {
 	jump           jumpSpec
 }
 
-// parseBinOperations accepts definitions whose operations are entirely
-// BIN/BINF writes or JUMP hooks. Pointer, text and structure keywords stay
-// unsupported.
+// parseBinOperations accepts definitions whose operations are BIN/BINF/BINP/
+// BINAP writes, JUMP hooks, CLEAR, COPY, EXTENDS table growth or TEXT/TEXTADV
+// writes. Structure, image and assembler keywords stay unsupported.
 func parseBinOperations(d *Definition) ([]binOperation, error) {
 	if d.Type != "BIN" || d.Install == nil ||
 		len(d.Install.Operations) == 0 {
@@ -91,6 +95,23 @@ func parseBinOperations(d *Definition) ([]binOperation, error) {
 			}
 		case "COPY":
 			operation, parseErr := parseCopyOperation(d, key, parts, raw.Value)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "EXTENDS":
+			operation, parseErr := parseExtendsOperation(
+				d,
+				key,
+				parts,
+				raw.Value,
+			)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "TEXT", "TEXTADV":
+			operation, parseErr := parseTextOperation(d, key, parts, raw.Value)
 			err = parseErr
 			if err == nil {
 				operations = append(operations, operation)
@@ -268,6 +289,58 @@ func parseCount(text string) (int, error) {
 	return int(value), nil
 }
 
+// parseExtendsOperation reads `EXTENDS:<count>=TEXT`. Only the text table is a
+// supported target; the legacy menu tables are separate resources.
+func parseExtendsOperation(
+	d *Definition,
+	key string,
+	parts []string,
+	value string,
+) (binOperation, error) {
+	if len(parts) != 2 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	count := strings.TrimSpace(parts[1])
+	name := strings.TrimSpace(value)
+	if count == "" || name != "TEXT" {
+		return binOperation{}, installDefinitionError(
+			d,
+			key,
+			ErrUnsupportedInstall,
+			nil,
+		)
+	}
+	return binOperation{
+		kind:    operationExtends,
+		target:  count,
+		payload: name,
+	}, nil
+}
+
+// parseTextOperation reads `TEXT:<id>` and `TEXTADV:<id>` with the payload file
+// as the value. Both notations describe the same write; the payload converter
+// accepts the legacy escape and control syntax either form uses.
+func parseTextOperation(
+	d *Definition,
+	key string,
+	parts []string,
+	value string,
+) (binOperation, error) {
+	if len(parts) != 2 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	id := strings.TrimSpace(parts[1])
+	payload := strings.TrimSpace(value)
+	if _, err := parseCount(id); err != nil || payload == "" {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
+	}
+	return binOperation{
+		kind:    operationText,
+		target:  id,
+		payload: payload,
+	}, nil
+}
+
 // parseJumpSpec reads `$r0`-`$r7`, `$NONE`, `$B` and `$BL`; an absent suffix
 // uses register zero, matching the legacy default.
 func parseJumpSpec(text string) (jumpSpec, error) {
@@ -371,14 +444,16 @@ type binPlan struct {
 	builder    *romwrite.Builder
 	owner      romwrite.Owner
 	definition *Definition
+	texts      text.Format
 	working    []byte
 	written    map[string]int
 }
 
-// PlanBinInstall freezes the definition's writes, clears, copies and hooks.
-// Fixed targets keep in-place protection; `$FREEAREA` payloads are appended to
-// the ROM end at four-byte alignment. A hook may only target a payload written
-// earlier in the same definition or an address literal.
+// PlanBinInstall freezes the definition's writes, clears, copies, hooks, table
+// growth and text writes. Fixed targets keep in-place protection; `$FREEAREA`
+// payloads are appended to the ROM end at four-byte alignment. A hook may only
+// target a payload written earlier in the same definition or an address
+// literal.
 func (e *Editor) PlanBinInstall(
 	d *Definition,
 ) (result *InstallPlan, err error) {
@@ -402,44 +477,57 @@ func (e *Editor) PlanBinInstall(
 	}
 	state := &binPlan{
 		editor: e,
-		builder: romwrite.NewBuilder(image.Data, romwrite.Protection{
+		// The legacy installer mutates the ROM in order, so a later operation
+		// replaces the bytes an earlier one planned.
+		builder: romwrite.NewOverwritingBuilder(image.Data, romwrite.Protection{
 			Range: e.source.ProtectRange,
 		}),
 		owner:      romwrite.Owner{Resource: "patch", ID: -1},
 		definition: d,
+		texts:      e.texts,
 		working:    bytes.Clone(image.Data),
 		written:    make(map[string]int),
 	}
 	plan := &InstallPlan{}
 	for _, operation := range operations {
-		var move InstallMove
+		var moves []InstallMove
 		switch operation.kind {
 		case operationWrite:
 			payload, err := e.catalog.readPayload(d, operation.payload)
 			if err != nil {
 				return nil, err
 			}
-			move, err = state.write(operation, payload)
+			moves, err = state.write(operation, payload)
 			if err != nil {
 				return nil, err
 			}
 		case operationJump:
-			move, err = state.jump(operation)
+			moves, err = state.jump(operation)
 			if err != nil {
 				return nil, err
 			}
 		case operationClear:
-			move, err = state.clear(operation)
+			moves, err = state.clear(operation)
 			if err != nil {
 				return nil, err
 			}
 		case operationCopy:
-			move, err = state.copy(operation)
+			moves, err = state.copy(operation)
+			if err != nil {
+				return nil, err
+			}
+		case operationExtends:
+			moves, err = state.extendTable(operation)
+			if err != nil {
+				return nil, err
+			}
+		case operationText:
+			moves, err = state.writeText(operation)
 			if err != nil {
 				return nil, err
 			}
 		}
-		plan.moves = append(plan.moves, move)
+		plan.moves = append(plan.moves, moves...)
 	}
 	plan.commit = edit.NewCommit(
 		image.Stamp(),
@@ -452,24 +540,24 @@ func (e *Editor) PlanBinInstall(
 func (s *binPlan) write(
 	operation binOperation,
 	payload []byte,
-) (InstallMove, error) {
+) ([]InstallMove, error) {
 	address, appended, content, before, err := s.writePayload(
 		operation,
 		payload,
 	)
 	if err != nil {
-		return InstallMove{}, err
+		return nil, err
 	}
 	if _, seen := s.written[operation.payload]; !seen {
 		s.written[operation.payload] = address
 	}
-	return InstallMove{
+	return []InstallMove{{
 		Address:  address,
 		Before:   before,
 		After:    content,
 		Size:     len(content),
 		Appended: appended,
-	}, nil
+	}}, nil
 }
 
 func (s *binPlan) writePayload(
@@ -539,14 +627,14 @@ func (s *binPlan) writePayload(
 	return address, false, content, before, nil
 }
 
-func (s *binPlan) clear(operation binOperation) (InstallMove, error) {
+func (s *binPlan) clear(operation binOperation) ([]InstallMove, error) {
 	address, err := s.editor.catalog.resolve(
 		s.working,
 		s.definition,
 		operation.target,
 	)
 	if err != nil {
-		return InstallMove{}, s.editor.targetError(
+		return nil, s.editor.targetError(
 			s.definition,
 			operation.target,
 			err,
@@ -554,7 +642,7 @@ func (s *binPlan) clear(operation binOperation) (InstallMove, error) {
 	}
 	if operation.size <= 0 ||
 		!gba.Within(s.working, address, operation.size) {
-		return InstallMove{}, s.editor.rangeError(
+		return nil, s.editor.rangeError(
 			s.definition,
 			operation.target,
 			address,
@@ -568,27 +656,27 @@ func (s *binPlan) clear(operation binOperation) (InstallMove, error) {
 		s.working[address:address+operation.size]...,
 	)
 	if err := s.builder.Patch(s.owner, address, zeros); err != nil {
-		return InstallMove{}, err
+		return nil, err
 	}
 	copy(s.working[address:], zeros)
-	return InstallMove{
+	return []InstallMove{{
 		Address: address,
 		Before:  before,
 		After:   zeros,
 		Size:    len(zeros),
-	}, nil
+	}}, nil
 }
 
 // copy reads the declared source bytes and writes them at the target, padding
 // to the destination size with zeroes or truncating.
-func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
+func (s *binPlan) copy(operation binOperation) ([]InstallMove, error) {
 	target, err := s.editor.catalog.resolve(
 		s.working,
 		s.definition,
 		operation.target,
 	)
 	if err != nil {
-		return InstallMove{}, s.editor.targetError(
+		return nil, s.editor.targetError(
 			s.definition,
 			operation.target,
 			err,
@@ -600,7 +688,7 @@ func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
 		operation.source,
 	)
 	if err != nil {
-		return InstallMove{}, s.editor.targetError(
+		return nil, s.editor.targetError(
 			s.definition,
 			operation.source,
 			err,
@@ -608,7 +696,7 @@ func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
 	}
 	if operation.size <= 0 ||
 		!gba.Within(s.working, source, operation.size) {
-		return InstallMove{}, s.editor.rangeError(
+		return nil, s.editor.rangeError(
 			s.definition,
 			operation.source,
 			source,
@@ -618,7 +706,7 @@ func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
 	}
 	if operation.destSize <= 0 ||
 		!gba.Within(s.working, target, operation.destSize) {
-		return InstallMove{}, s.editor.rangeError(
+		return nil, s.editor.rangeError(
 			s.definition,
 			operation.target,
 			target,
@@ -633,32 +721,32 @@ func (s *binPlan) copy(operation binOperation) (InstallMove, error) {
 		s.working[target:target+operation.destSize]...,
 	)
 	if err := s.builder.Patch(s.owner, target, payload); err != nil {
-		return InstallMove{}, err
+		return nil, err
 	}
 	copy(s.working[target:], payload)
-	return InstallMove{
+	return []InstallMove{{
 		Address: target,
 		Before:  before,
 		After:   payload,
 		Size:    len(payload),
-	}, nil
+	}}, nil
 }
 
-func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
+func (s *binPlan) jump(operation binOperation) ([]InstallMove, error) {
 	injection, err := s.editor.catalog.resolve(
 		s.working,
 		s.definition,
 		operation.target,
 	)
 	if err != nil {
-		return InstallMove{}, s.editor.targetError(
+		return nil, s.editor.targetError(
 			s.definition,
 			operation.target,
 			err,
 		)
 	}
 	if injection%2 != 0 || !gba.Within(s.working, injection, 2) {
-		return InstallMove{}, fault.New(
+		return nil, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
@@ -679,7 +767,7 @@ func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
 		s.written,
 	)
 	if err != nil {
-		return InstallMove{}, fault.New(
+		return nil, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{Path: s.definition.Path, Field: operation.payload},
@@ -688,7 +776,7 @@ func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
 	}
 	hook, err := jumpBytes(injection, target, operation.jump)
 	if err != nil {
-		return InstallMove{}, fault.New(
+		return nil, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
@@ -704,7 +792,7 @@ func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
 		)
 	}
 	if !gba.Within(s.working, injection, len(hook)) {
-		return InstallMove{}, fault.New(
+		return nil, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
 			fault.Context{
@@ -724,15 +812,15 @@ func (s *binPlan) jump(operation binOperation) (InstallMove, error) {
 		s.working[injection:injection+len(hook)]...,
 	)
 	if err := s.builder.Patch(s.owner, injection, hook); err != nil {
-		return InstallMove{}, err
+		return nil, err
 	}
 	copy(s.working[injection:], hook)
-	return InstallMove{
+	return []InstallMove{{
 		Address: injection,
 		Before:  before,
 		After:   hook,
 		Size:    len(hook),
-	}, nil
+	}}, nil
 }
 
 func (e *Editor) targetError(

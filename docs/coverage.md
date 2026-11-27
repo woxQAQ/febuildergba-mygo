@@ -40,7 +40,7 @@
 | <a id="fe8u-batch"></a>fe8u.batch                 | 多选预览与批量应用         | 已实现   | 一次历史；搜索改变清空多选                                                                                                                                    |
 | <a id="fe8u-references"></a>fe8u.references       | 关联职业跳转               | 部分实现 | 正向跳转；全局反向引用待实现                                                                                                                                  |
 | <a id="fe8u-names"></a>fe8u.names                 | 名称读取                   | 部分实现 | 已有窄字库映射；其他字库待接入                                                                                                                                |
-| <a id="fe8u-patches"></a>fe8u.patches             | 布局相关补丁识别           | 部分实现 | 已知布局特征；ADDR 与 BIN／BINF／BINP／BINAP 固定地址、`$FREEAREA`、Thumb LDR 重定位、JUMP 钩子、CLEAR 和 COPY 安装已接入，其他安装类型与卸载未实现                    |
+| <a id="fe8u-patches"></a>fe8u.patches             | 布局相关补丁识别           | 部分实现 | 已知布局特征；ADDR 与 BIN／BINF／BINP／BINAP 固定地址、`$FREEAREA`、Thumb LDR 重定位、JUMP 钩子、CLEAR、COPY、EXTENDS 文本表扩容及 TEXT／TEXTADV 写入已接入；其他安装类型、`SLIDE` 与 `UNINSTALL` 及卸载未实现 |
 | <a id="fe8u-asset-preview"></a>fe8u.asset-preview | 头像、职业卡及图标预览     | 已实现   | 标准素材读写；扩展头像只读                                                                                                                                    |
 | <a id="fe8u-layout"></a>fe8u.layout               | 手动表定位                 | 已实现   | 只影响当前窗口解析                                                                                                                                            |
 | <a id="fe8u-raw"></a>fe8u.raw                     | 固定长度字节编辑           | 已实现   | 视图菜单打开独立窗口；固定长度、文档身份与修订检查                                                                                                            |
@@ -104,7 +104,7 @@
 | text.name-encode   | 按当前树压缩名称       | 已实现   | 英文 ASCII／日文 Shift-JIS；有效 Huffman 树      |
 | text.name-symbols  | 紧凑职业名双向映射     | 已实现   | FE8J／FE7J／FE6 原版字形                         |
 | text.name-write    | 追加文本并原子更新入口 | 已实现   | 有效主文本表指针；最多 32 MiB                    |
-| text.name-versions | 版本与字库边界         | 已实现   | 原版字符集；字库、扩表及 anti-Huffman 写入待实现 |
+| text.name-versions | 版本与字库边界         | 已实现   | 原版字符集；字库、扩表及交互编辑的 anti-Huffman 写入待实现；补丁安装路径可写未压缩条目 |
 
 ## 五版描述正文编辑
 
@@ -115,7 +115,7 @@
 | text.description-input    | 人物／职业／道具描述及使用描述 | 已实现   | FE8U／FE7U／FE8J／FE7J／FE6 原版；已有非零文本 ID |
 | text.description-controls | 正文与控制单元无损往返         | 已实现   | 英文 ASCII／日文 Shift-JIS、换行及原有控制码      |
 | text.description-write    | 追加描述并原子更新入口         | 已实现   | 有效主文本表指针与 Huffman 树                     |
-| text.description-versions | 版本与字库边界                 | 已实现   | 原版字符集；自定义字库及新 ID 待实现              |
+| text.description-versions | 版本与字库边界                 | 已实现   | 原版字符集；补丁安装路径可写未压缩条目；自定义字库及交互编辑新 ID 待实现 |
 
 ## 五版通用文本与控制指令
 
@@ -129,7 +129,7 @@
 | text.shared-preview      | 草稿与共享影响预览           | 已实现   | 已知记录字段、世界地图地名、原生支援及战斗／死亡对话表（含 FE6 终章文本）、已确认事件脚本直接文本操作数；脚本范围及未覆盖项见 scripts.text-uses                                                                                                                                                                                                                            |
 | text.dialogue-write      | 原子写入及历史               | 已实现   | 有效主入口；最多 32 MiB                                                                                                                                                                                                                                                                                                                                                    |
 | text.file                | 文本文件导入与导出           | 已实现   | FE6／FE7J/U／FE8J/U 已有非零文本 ID；UTF-8（可带 BOM）、`[ID]` 分段及原生标记／常用 FEditor 控制码；导出可读筛选结果、逐条错误／对照及共享用途审核、整批原子历史与保存重开；旧版 `TextForm.Export_Click`／`Import_Click`、`ToolTranslateROM`；写入需有效主入口和当前 Huffman 树，无额外补丁前提；UTF-16、新 ID、原始地址段、自定义引擎、字库／Huffman 重建及翻译服务未支持 |
-| text.dialogue-extensions | 表容量、自定义引擎与游戏预览 | 待实现   | 新 ID、自定义引擎、其他外部格式及游戏预览；已有 ID 的 UTF-8 文件流程见 text.file                                                                                                                                                                                                                                                                                           |
+| text.dialogue-extensions | 表容量、自定义引擎与游戏预览 | 部分实现 | 补丁安装路径已有文本表扩容与新 ID 写入（见 fe8u.patches）；独立新增 ID 入口、自定义引擎、其他外部格式及游戏预览待实现；已有 ID 的 UTF-8 文件流程见 text.file |
 
 ## 五版人物／职业详情与头像表
 
@@ -400,7 +400,7 @@ FE8J/U 原生据点、路线及写入边界见[世界地图参考](reference/wor
 | chapters.maps      | 章节、地图与部署             | [MapEditorForm.cs](../FEBuilderGBA/FEBuilderGBA/MapEditorForm.cs)                   | 图像、章节布局、空间     | 部分实现；已有绘制、尺寸、图块组成与地形 ID、`.mapchip_config` 原始配置文件、常规／迷雾配色及已有图像 PNG、变化资源及脚本联动、共享检查与原子保存；已有图像与单组配色联合导入；图像扩充／组合拆分、地形名称／其他规则及扩章待实现 |
 | chapters.events    | 事件指令、模板和世界地图     | [EventScriptForm.cs](../FEBuilderGBA/FEBuilderGBA/EventScriptForm.cs)               | 事件指令定义、引用       | 部分实现；已确认条件及常用脚本；其余工作流待盘点                                                                                                                                                                                  |
 | gameplay.tables    | 支援、商店、成长及规则表     | [SupportUnitForm.cs](../FEBuilderGBA/FEBuilderGBA/SupportUnitForm.cs)               | 表适配、引用             | 部分实现；原生商店、支援关系、现有对话、属性加成和斗技场表已接入；其他规则继续盘点                                                                                                                                                |
-| patches.manage     | 社区补丁管理                 | [PatchForm.cs](../FEBuilderGBA/FEBuilderGBA/PatchForm.cs)                           | 检测、空间、工具         | 部分实现；自带目录浏览、搜索、按字节的安装状态判定、前置候选与同目录定义跳转，ADDR 值编辑与 BIN／BINF／BINP／BINAP 固定地址、`$FREEAREA` 追加、Thumb LDR 重定位、JUMP 钩子、CLEAR 和 COPY 安装（一次原子历史、声明保护，目标与已确认资源重叠时停止）；格式见[补丁参考](reference/patches.md)；TEXT 系、EXTENDS／SLIDE／UNINSTALL 操作、IMAGE／STRUCT／EA／SWITCH 安装、配置、卸载、回滚和 EA 工具链未实现                                            |
+| patches.manage     | 社区补丁管理                 | [PatchForm.cs](../FEBuilderGBA/FEBuilderGBA/PatchForm.cs)                           | 检测、空间、工具         | 部分实现；自带目录浏览、搜索、按字节的安装状态判定、前置候选与同目录定义跳转，ADDR 值编辑与 BIN／BINF／BINP／BINAP 固定地址、`$FREEAREA` 追加、Thumb LDR 重定位、JUMP 钩子、CLEAR、COPY、EXTENDS 文本表扩容与 TEXT／TEXTADV 写入（同一处字节后写入者生效，一步失败停止整次安装）；一次原子历史、声明保护，目标与已确认资源重叠时停止；补丁预览最多列出前 128 处写入。格式与归一规则见[补丁参考](reference/patches.md)；`SLIDE`／`UNINSTALL` 操作、IMAGE／STRUCT／EA／SWITCH 安装、配置、卸载、回滚和 EA 工具链未实现 |
 | tools.assembly     | EA、ARM 与构建工具链         | [EventAssemblerForm.cs](../FEBuilderGBA/FEBuilderGBA/EventAssemblerForm.cs)         | 原生外部工具、操作导入   | 待实现；脚本、符号、工具协议和版本记录                                                                                                                                                                                            |
 | assets.animation   | 战斗、地图、魔法动画与 OAM   | [ImageBattleAnimeForm.cs](../FEBuilderGBA/FEBuilderGBA/ImageBattleAnimeForm.cs)     | OAM、压缩、图像、空间    | 待实现；资源、时序及外部格式仍需逐项盘点                                                                                                                                                                                          |
 | assets.audio       | 歌曲、音色与音频资源         | [SongTableForm.cs](../FEBuilderGBA/FEBuilderGBA/SongTableForm.cs)                   | 音频编解码、空间         | 待实现；播放、MIDI／WAV、歌曲交换及格式需展开                                                                                                                                                                                     |
@@ -487,6 +487,8 @@ FE8J/U 原生据点、路线及写入边界见[世界地图参考](reference/wor
 斗技场验证入口：`game/arena/editor_test.go`、`internal/testutil/arena.go`、`tests/integration/arena_test.go`；五版合成流程检查独立固定字节、权重与层级、共享及内部引用、全部武器消费者、固定缓冲区和联机半字、失败原子性、历史及保存重开。真实 ROM 流程动态发现输入与可编辑组。临时无窗口 UI 复核覆盖复制排序、数值与非法输入、切组保留、预览应用、忙碌禁用、过期重读及宽窄布局；未执行游戏内斗技场或联机验证。
 
 补丁目录验证入口：`game/patch/patch_test.go`、`cmd/patchconvert/main_test.go` 与动态 `patches`。合成定义与字节覆盖解析（语言映射、文件回退名、条件顺序）、五类条件的命中与失败、GBA 地址换算、GREP／FGREP／XGREP／P32 求值、越界与不支持表达式、目录扫描顺序与损坏文件；转换器覆盖旧版注释、多语言、条件映射与 FGREP 净化。动态流程对八份 ROM 逐版扫描自带补丁树并评估全部定义，原版未检出安装，改版检出安装与冲突，重开后判定不变。临时 UI 复核覆盖自带目录加载、状态列表、详情与逐条条件、搜索筛选、文档变化后的重新评估、前置候选与同目录定义跳转，以及 ADDR 预填、预览、应用与撤销，临时代码已移除。未执行安装后的游戏内验证。
+
+补丁安装验证入口：`game/patch/bin_test.go`、`game/patch/textops_test.go` 与 `romwrite/plan_builder_test.go`。五版合成文本样本覆盖 `EXTENDS` 文本表扩容（旧表字节与指向它的独立引用保留、原条目复制、主指针搬到追加的新表）、`TEXT`／`TEXTADV` 写入代码树可表示与只能未压缩表示的两类条目、扩容后未写入的新 ID 读为空、写入只落在预览列出的位置、一次撤销与重做恢复文件长度，以及未闭合的 `[LoadFace]` 参数停止整次安装、非文本所有者的表写入被声明保护拒绝；另覆盖同一次安装中后写入覆盖前写入的字节，且写入仍受声明保护。临时流程在真实 FE8U 原版 ROM 上预览并应用自带 `skill20220703` 定义（1071 个操作，文本 ID 0x002／0xE00／0xE03／0xE07 读回与真实改版对应文本一致），撤销恢复原长度与字节；同一次扫描下自带 BIN 定义可完成预览的比例为 FE8U 229／251、FE8J 211／222、FE7J 23／23、FE7U 29／29、FE6 12／12。其余定义因已确认资源声明冲突（如道具图标指针、事件脚本代码）、定义未自带 anti-Huffman 例程、载荷缺失或 `SLIDE`／`UNINSTALL` 未实现而停止。未执行安装后的游戏内验证。
 
 据点地图定位验证入口：`game/worldmap/editor_test.go` 的 `TestNodePositionEditingWithIndependentGraphics`，FE8J/U 合成流程覆盖路线表损坏时的独立底图、坐标联合写入、精确字节保留、缓存随修订失效、一次撤销重做和保存重开，以及底图损坏时的独立坐标编辑。本次临时无窗口 UI 复核覆盖地图缩放、重叠标记选择、地图与数值框同步、Esc、预览失效、非法输入跨据点保留、忙碌／过期保护、应用及撤销重做和宽窄布局；临时代码已移除。本次未执行真实 ROM 或游戏内验证。
 

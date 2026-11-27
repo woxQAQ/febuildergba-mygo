@@ -18,30 +18,5 @@
       "address": "$FGREP4 fe8_chapter_names.dmp",
       "bytes": "0x3D 0xE1 0x00 0xB5"
     }
-  ],
-  "install": {
-    "hex": true,
-    "operations": [
-      {
-        "key": "TEXT:0xDF",
-        "value": "Ch."
-      },
-      {
-        "key": "TEXT:0xE1",
-        "value": "x(gaiden)"
-      },
-      {
-        "key": "TEXT:0x61",
-        "value": "NO DATA"
-      },
-      {
-        "key": "TEXT:0x746",
-        "value": "Epilogue"
-      },
-      {
-        "key": "TEXT:0xE5",
-        "value": "Creature Campaign(Trial)"
-      }
-    ]
-  }
+  ]
 }

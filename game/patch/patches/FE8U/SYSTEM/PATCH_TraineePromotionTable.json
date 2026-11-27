@@ -22,9 +22,5 @@
       "address": "0xCC724",
       "bytes": "0x00 0x48"
     }
-  ],
-  "install": {
-    "datasize": 4,
-    "hex": true
-  }
+  ]
 }

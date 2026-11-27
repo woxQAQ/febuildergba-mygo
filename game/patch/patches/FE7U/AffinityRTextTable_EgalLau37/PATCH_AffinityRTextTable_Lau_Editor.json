@@ -17,9 +17,5 @@
       "address": "$FGREP4 AffinityTableCode.bin",
       "bytes": "0x05 0x48 0xC0 0x68"
     }
-  ],
-  "install": {
-    "datasize": 2,
-    "hex": true
-  }
+  ]
 }

@@ -1,5 +1,9 @@
 package testutil
 
+import (
+	"github.com/woxQAQ/febuildergba-mygo/game/text"
+)
+
 const (
 	DescriptionStream   = NameStream + 0x100
 	OriginalDescription = "A\n[ToggleRed][LoadFace][0x0141]B[.]"
@@ -53,14 +57,44 @@ type TextVersion struct {
 	Text, Tree, Root                    int
 	UnitStride, ClassStride, ItemStride int
 	Japanese                            bool
+	// Unhuffman is the pinned anti-Huffman decode routine for the version. A
+	// fixture that writes these bytes lets the patched reader accept plain
+	// entries.
+	Unhuffman text.Signature
+}
+
+// Format returns the version's text format for fixtures and installer tests.
+func (v TextVersion) Format() text.Format {
+	return text.Format{
+		Pointer:             v.Text,
+		TreePointer:         v.Tree,
+		RootPointer:         v.Root,
+		ShiftJIS:            v.Japanese,
+		UnhuffmanSignatures: []text.Signature{v.Unhuffman},
+	}
 }
 
 var TextVersions = []TextVersion{
-	{"FE8U", NewMinimalFE8U, 0xA2A0, 0x6E0, 0x6DC, 52, 84, 36, false},
-	{"FE8J", NewMinimalFE8J, 0xA000, 0x6E0, 0x6DC, 52, 84, 36, true},
-	{"FE7U", NewMinimalFE7U, 0x12CB8, 0x6BC, 0x6B8, 52, 84, 36, false},
-	{"FE7J", NewMinimalFE7J, 0x13370, 0x6E0, 0x6DC, 52, 84, 36, true},
-	{"FE6", NewMinimalFE6, 0x13B10, 0x6E0, 0x6DC, 48, 72, 32, true},
+	{
+		"FE8U", NewMinimalFE8U, 0xA2A0, 0x6E0, 0x6DC, 52, 84, 36, false,
+		text.Signature{Address: 0x2BA4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
+	},
+	{
+		"FE8J", NewMinimalFE8J, 0xA000, 0x6E0, 0x6DC, 52, 84, 36, true,
+		text.Signature{Address: 0x2AF4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
+	},
+	{
+		"FE7U", NewMinimalFE7U, 0x12CB8, 0x6BC, 0x6B8, 52, 84, 36, false,
+		text.Signature{Address: 0x12C6C, Bytes: []byte{0x02, 0x49, 0x28, 0x1C}},
+	},
+	{
+		"FE7J", NewMinimalFE7J, 0x13370, 0x6E0, 0x6DC, 52, 84, 36, true,
+		text.Signature{Address: 0x13324, Bytes: []byte{0x02, 0x49, 0x28, 0x1C}},
+	},
+	{
+		"FE6", NewMinimalFE6, 0x13B10, 0x6E0, 0x6DC, 48, 72, 32, true,
+		text.Signature{Address: 0x384C, Bytes: []byte{0x03, 0xB5, 0x02, 0xB0}},
+	},
 }
 
 func NameFixture() *FixtureBuilder { return NameFixtureFor(TextVersions[0]) }
@@ -93,6 +127,14 @@ func NameFixtureFor(version TextVersion) *FixtureBuilder {
 	f.WriteU16(f.GetPosition("classes")+version.ClassStride, 2)
 	f.WriteU16(f.GetPosition("items"), 1)
 	f.WriteU16(f.GetPosition("items")+version.ItemStride, 3)
+	return f
+}
+
+// UnhuffmanFixtureFor adds the version's pinned anti-Huffman routine to the text
+// fixture, so patched readers accept plain entries.
+func UnhuffmanFixtureFor(version TextVersion) *FixtureBuilder {
+	f := TextFixtureFor(version)
+	f.WriteAt(version.Unhuffman.Address, version.Unhuffman.Bytes)
 	return f
 }
 

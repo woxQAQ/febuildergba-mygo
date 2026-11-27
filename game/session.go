@@ -146,6 +146,7 @@ func Open(path string) (session *Session, err error) {
 			context,
 			patch.Catalog{FS: patch.Bundled()},
 			patch.Source{ProtectRange: s.protectRange},
+			format.text,
 		)
 		spriteFormat := format.sprites
 		spriteFormat.ItemIcons = format.icons.Pointer

@@ -148,9 +148,14 @@ func resolve(entries [][2]string, key, lang string) string {
 	return english
 }
 
-// convertInstall maps the legacy installer keys: ADDR knobs as structured
-// fields and BIN keyword operations verbatim in file order.
-func convertInstall(entries [][2]string) *install {
+// convertInstall maps the installer payloads the pinned loaders read: ADDR
+// value knobs as structured fields and, for BIN definitions, keyword operations
+// verbatim in file order. Other types keep their parameters for editors this
+// build does not implement, so no installer payload is claimed for them.
+func convertInstall(definitionType string, entries [][2]string) *install {
+	if definitionType != "ADDR" && definitionType != "BIN" {
+		return nil
+	}
 	result := &install{}
 	result.Address = resolve(entries, "ADDRESS", "en")
 	size, err := strconv.Atoi(resolve(entries, "DATASIZE", "en"))
@@ -201,7 +206,7 @@ func convert(dir, path string, data []byte) (*definition, error) {
 	}
 	def.Author = resolve(entries, "AUTHOR", "en")
 	def.Tags = resolve(entries, "TAG", "en")
-	if install := convertInstall(entries); install != nil {
+	if install := convertInstall(def.Type, entries); install != nil {
 		def.Install = install
 	}
 	for _, target := range []struct {

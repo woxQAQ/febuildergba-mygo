@@ -17,9 +17,5 @@
       "address": "$FGREP4 SetSuperArenaFlagIfWinByArena.dmp",
       "bytes": "0x70 0xB5"
     }
-  ],
-  "install": {
-    "datasize": 16,
-    "hex": true
-  }
+  ]
 }

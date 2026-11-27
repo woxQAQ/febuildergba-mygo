@@ -13,9 +13,5 @@
       "address": "$FGREP4 fe8_chapter_names.dmp",
       "bytes": "0x3D 0xE1 0x00 0xB5"
     }
-  ],
-  "install": {
-    "datasize": 4,
-    "hex": true
-  }
+  ]
 }

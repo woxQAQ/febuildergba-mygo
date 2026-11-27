@@ -33,14 +33,5 @@
       "address": "0x8D0DC",
       "bytes": "0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
     }
-  ],
-  "install": {
-    "hex": true,
-    "operations": [
-      {
-        "key": "EXTENDS:0x1100",
-        "value": "TEXT"
-      }
-    ]
-  }
+  ]
 }

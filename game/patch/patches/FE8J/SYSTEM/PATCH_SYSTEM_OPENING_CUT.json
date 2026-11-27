@@ -11,9 +11,5 @@
     "en": "Skip the opening title logo of the green dragon and start suddenly from the menu.",
     "ja": "緑のドラゴンのオープニングタイトルロゴをスキップして、いきなりメニューから開始するようにします。",
     "zh": "将跳过绿龙的开头标题，并从菜单中突然开始。"
-  },
-  "install": {
-    "address": "0x009961 0x009987",
-    "hex": true
   }
 }

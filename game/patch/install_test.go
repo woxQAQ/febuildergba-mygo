@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"testing"
+	"testing/fstest"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
@@ -174,5 +175,39 @@ func TestAddrInstallConflictsAndStale(t *testing.T) {
 		if _, err := editor.NewAddrDraft(def); err == nil {
 			t.Fatalf("invalid definition drafted an install: %+v", def.Install)
 		}
+	}
+}
+
+// TestInstallPreviewBoundsLargePlans keeps the displayed move list bounded while
+// the commit keeps every write: a large text install plans thousands of writes.
+func TestInstallPreviewBoundsLargePlans(t *testing.T) {
+	operations := make([]patch.Operation, 0, 200)
+	for range 200 {
+		operations = append(operations, patch.Operation{
+			Key:   "BIN:$FREEAREA",
+			Value: "payload.bin",
+		})
+	}
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/payload.bin": &fstest.MapFile{Data: []byte{1, 2, 3, 4}},
+	}, nil)
+	before := document.Snapshot()
+	plan, err := editor.PlanBinInstall(binDefinition(operations...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total := plan.MoveCount(); total != len(operations) {
+		t.Fatalf("planned writes: %d", total)
+	}
+	if shown := len(plan.Moves()); shown >= plan.MoveCount() || shown == 0 {
+		t.Fatalf("displayed writes: %d of %d", shown, plan.MoveCount())
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	if grown := len(document.Snapshot().Data) - len(before.Data); grown < len(
+		operations,
+	) {
+		t.Fatalf("appended %d bytes for %d payloads", grown, len(operations))
 	}
 }
