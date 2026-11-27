@@ -150,12 +150,15 @@ func (d *AddrDraft) Set(value int64) error {
 // InstallMove is one planned write in an install preview. Appended moves add a
 // payload at [Address, Address+Size) without replacing existing bytes. Before
 // and After keep only the leading display bytes; Size is authoritative.
+// Operation indexes the definition's installer steps, so one step that writes
+// several ranges stays identifiable.
 type InstallMove struct {
-	Address  int
-	Before   []byte
-	After    []byte
-	Size     int
-	Appended bool
+	Operation int
+	Address   int
+	Before    []byte
+	After     []byte
+	Size      int
+	Appended  bool
 }
 
 // installDisplayBytes bounds the byte excerpts kept for the preview.
@@ -191,11 +194,12 @@ func (p *InstallPlan) Moves() []InstallMove {
 	moves := make([]InstallMove, len(shown))
 	for i, move := range shown {
 		moves[i] = InstallMove{
-			Address:  move.Address,
-			Before:   displayExcerpt(move.Before),
-			After:    displayExcerpt(move.After),
-			Size:     move.Size,
-			Appended: move.Appended,
+			Operation: move.Operation,
+			Address:   move.Address,
+			Before:    displayExcerpt(move.Before),
+			After:     displayExcerpt(move.After),
+			Size:      move.Size,
+			Appended:  move.Appended,
 		}
 	}
 	return moves

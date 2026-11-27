@@ -4,11 +4,14 @@ package integration
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
+	"github.com/woxQAQ/febuildergba-mygo/rom"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 func editRecords(t *testing.T, s *game.Session) {
@@ -17,33 +20,18 @@ func editRecords(t *testing.T, s *game.Session) {
 		t.Run(string(kind), func(t *testing.T) {
 			s := openCopy(t, source)
 			table := requireTable(t, s, kind)
-			var selected *records.Field
-			for _, field := range table.Fields {
-				if field.ID != "id" && field.Text == text.NoRole &&
-					field.Reference == "" && field.Asset == "" && !field.Hex &&
-					field.Group != records.GroupAdvanced {
-					selected = &field
-					break
-				}
+			before := s.Document.Snapshot()
+			field, row, value, refused := writableScalar(t, s, table, before)
+			if field == nil {
+				t.Skip("no scalar field accepted a write in this table")
 			}
-			if selected == nil {
-				t.Skip("no scalar field in this table")
-			}
-			field, row := *selected, table.Rows[0]
-			value, err := s.Records.Value(kind, row.ID, field.ID)
-			if err != nil {
-				t.Fatal(err)
+			if refused > 0 {
+				t.Logf(
+					"%d candidate fields refused by confirmed declarations",
+					refused,
+				)
 			}
 			t.Logf("record=%d, field=%s", row.ID, field.ID)
-			before := s.Document.Snapshot()
-			if err := s.Records.Set(
-				kind,
-				[]int{row.ID},
-				field.ID,
-				value^1,
-			); err != nil {
-				t.Fatal(err)
-			}
 			// Flipping the low bit changes exactly one bit at the reported field
 			// position, irrespective of signedness or the input's original value.
 			expected := bytes.Clone(before.Data)
@@ -71,6 +59,65 @@ func editRecords(t *testing.T, s *game.Session) {
 			saveAndReopen(t, reopened, before.Data)
 		})
 	}
+}
+
+// writableScalar flips one scalar field of the table and returns it with the
+// value it replaced. Records of different tables may overlap in the declared
+// layout, such as a sentinel first record sharing bytes with the previous table's
+// tail; a write there is refused by the confirmed declarations, so discovery
+// moves on. Any other failure is reported, and no candidate keeps the document
+// unchanged because rejected writes stay atomic.
+func writableScalar(
+	t *testing.T,
+	s *game.Session,
+	table *records.Table,
+	before rom.Snapshot,
+) (*records.Field, records.Row, int64, int) {
+	t.Helper()
+	refused := 0
+	for _, row := range table.Rows {
+		for _, field := range table.Fields {
+			if !scalarField(field) {
+				continue
+			}
+			value, err := s.Records.Value(table.Kind, row.ID, field.ID)
+			if err != nil {
+				continue
+			}
+			err = s.Records.Set(
+				table.Kind,
+				[]int{row.ID},
+				field.ID,
+				value^1,
+			)
+			if errors.Is(err, romwrite.ErrClaim) {
+				refused++
+				continue
+			}
+			if err != nil {
+				t.Fatalf(
+					"%s record %d field %s: %v",
+					table.Kind,
+					row.ID,
+					field.ID,
+					err,
+				)
+			}
+			selected := field
+			return &selected, row, value, refused
+		}
+		if !bytes.Equal(before.Data, s.Document.Snapshot().Data) {
+			t.Fatal("a refused candidate changed the document")
+		}
+	}
+	return nil, records.Row{}, 0, refused
+}
+
+// scalarField reports whether the field holds one plain number an editor may flip.
+func scalarField(field records.Field) bool {
+	return field.ID != "id" && field.Text == text.NoRole &&
+		field.Reference == "" && field.Asset == "" && !field.Hex &&
+		field.Group != records.GroupAdvanced
 }
 
 func relocateRecords(t *testing.T, s *game.Session) {

@@ -489,7 +489,7 @@ func (e *Editor) PlanBinInstall(
 		written:    make(map[string]int),
 	}
 	plan := &InstallPlan{}
-	for _, operation := range operations {
+	for index, operation := range operations {
 		var moves []InstallMove
 		switch operation.kind {
 		case operationWrite:
@@ -526,6 +526,9 @@ func (e *Editor) PlanBinInstall(
 			if err != nil {
 				return nil, err
 			}
+		}
+		for at := range moves {
+			moves[at].Operation = index
 		}
 		plan.moves = append(plan.moves, moves...)
 	}

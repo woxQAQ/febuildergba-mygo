@@ -424,7 +424,9 @@ func installClearPatch(t *testing.T, s *game.Session) {
 }
 
 // verifyBinMoves compares every planned write with the saved document, using
-// the payload file for BIN/BINF steps and the preview bytes for hooks.
+// the payload file for BIN/BINF steps and the preview bytes for hooks, clears,
+// copies, table growth and text writes. One installer step may write several
+// ranges, so each move names the step it came from.
 func verifyBinMoves(
 	t *testing.T,
 	definition *patch.Definition,
@@ -432,8 +434,12 @@ func verifyBinMoves(
 	data []byte,
 ) {
 	t.Helper()
-	for i, move := range moves {
-		operation := definition.Install.Operations[i]
+	for index, move := range moves {
+		if move.Operation < 0 ||
+			move.Operation >= len(definition.Install.Operations) {
+			t.Fatalf("write at 0x%X names a missing step", move.Address)
+		}
+		operation := definition.Install.Operations[move.Operation]
 		end := move.Address + move.Size
 		if end > len(data) {
 			t.Fatalf("write at 0x%X exceeds the document", move.Address)
@@ -441,7 +447,7 @@ func verifyBinMoves(
 		written := data[move.Address:end]
 		parts := strings.Split(operation.Key, ":")
 		relocated := len(parts) == 3
-		if !relocated &&
+		if !move.Appended && !relocated &&
 			(strings.HasPrefix(operation.Key, "BIN:") ||
 				strings.HasPrefix(operation.Key, "BINF:") ||
 				strings.HasPrefix(operation.Key, "BINP:") ||
@@ -453,12 +459,28 @@ func verifyBinMoves(
 			if err != nil {
 				t.Fatal(err)
 			}
-			if move.Size != len(payload) || !bytes.Equal(written, payload) {
+			if move.Size != len(payload) {
 				t.Fatalf(
-					"payload %s not written at 0x%X",
+					"payload %s written as %d bytes at 0x%X",
 					operation.Value,
+					move.Size,
 					move.Address,
 				)
+			}
+			// A later step may layer a hook or value over part of the payload;
+			// those bytes come from the later write, not from the file.
+			for offset := range payload {
+				at := move.Address + offset
+				if covered(moves[index+1:], at) {
+					continue
+				}
+				if data[at] != payload[offset] {
+					t.Fatalf(
+						"payload %s not written at 0x%X",
+						operation.Value,
+						at,
+					)
+				}
 			}
 			continue
 		}
@@ -475,4 +497,14 @@ func verifyBinMoves(
 			t.Fatalf("write at 0x%X differs from the preview", move.Address)
 		}
 	}
+}
+
+// covered reports whether a later planned write replaces the byte at offset.
+func covered(later []patch.InstallMove, offset int) bool {
+	for _, move := range later {
+		if offset >= move.Address && offset < move.Address+move.Size {
+			return true
+		}
+	}
+	return false
 }
