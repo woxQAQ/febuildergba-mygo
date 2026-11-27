@@ -539,3 +539,45 @@ func openResourceDocument(t *testing.T, data []byte) *rom.Document {
 	}
 	return doc
 }
+
+// TestOverwritingBuilderLayersWrites keeps the in-order installer semantics: a
+// later write replaces the covered bytes and an earlier write keeps only its
+// outside parts, while declarations still reject layers over confirmed data.
+func TestOverwritingBuilderLayersWrites(t *testing.T) {
+	data, protection, record, _, _ := resourceEditFixture()
+	owner := romwrite.Owner{Resource: "install"}
+	layered := func(builder *romwrite.Builder) error {
+		if err := builder.Patch(owner, 40, []byte{1, 2, 3, 4, 5}); err != nil {
+			return err
+		}
+		return builder.Patch(owner, 42, []byte{7, 8})
+	}
+	strict := romwrite.NewBuilder(data, protection)
+	if err := layered(strict); !errors.Is(err, romwrite.ErrRange) {
+		t.Fatalf("strict builder accepted a layer: %v", err)
+	}
+	builder := romwrite.NewOverwritingBuilder(data, protection)
+	if err := layered(builder); err != nil {
+		t.Fatal(err)
+	}
+	plan := builder.Plan()
+	changes := plan.Edit.Changes
+	want := []rom.Change{
+		{Offset: 40, Data: []byte{1, 2}},
+		{Offset: 42, Data: []byte{7, 8}},
+		{Offset: 44, Data: []byte{5}},
+	}
+	if !reflect.DeepEqual(changes, want) {
+		t.Fatalf("layered writes: %+v", changes)
+	}
+	if err := builder.Patch(
+		record,
+		48,
+		[]byte{0},
+	); !errors.Is(
+		err,
+		romwrite.ErrClaim,
+	) {
+		t.Fatalf("layer over confirmed data: %v", err)
+	}
+}

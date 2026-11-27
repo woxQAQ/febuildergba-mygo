@@ -36,6 +36,8 @@ type Builder struct {
 	protection Protection
 	plan       WritePlan
 	sources    []Range
+	appended   []Range
+	overwrite  bool
 	encoding   bool
 }
 
@@ -45,6 +47,17 @@ func NewBuilder(data []byte, protection Protection) *Builder {
 		protection: protection,
 		plan:       WritePlan{Edit: rom.Edit{Size: len(data)}},
 	}
+}
+
+// NewOverwritingBuilder returns a builder whose in-place writes follow an
+// in-order installer: a later write replaces the bytes an earlier write in the
+// same plan covered instead of reporting an overlap. Bounds, source preservation
+// and resource declarations still apply, so layering payloads over confirmed
+// resources stays rejected.
+func NewOverwritingBuilder(data []byte, protection Protection) *Builder {
+	builder := NewBuilder(data, protection)
+	builder.overwrite = true
+	return builder
 }
 
 // AppendEncoded resolves the destination and encodes the payload as one
@@ -154,12 +167,17 @@ func (b *Builder) repointWord(pointer PointerSite, value uint32) error {
 	}}})
 }
 
-// Patch replaces existing bytes without shifting any subsequent content.
-// Changes to an appended payload must be encoded before Append or Replace.
+// Patch replaces existing bytes without shifting any subsequent content. The
+// range must lie in the source or in a payload an earlier operation in this plan
+// appended; allocation gaps and reserved expansion stay out of scope. Source
+// bytes keep resource declarations, payload bytes this plan created do not need
+// them. Changes to an appended payload are folded into that payload.
 func (b *Builder) Patch(owner Owner, offset int, content []byte) error {
-	if offset < 0 || offset > len(b.data) || len(content) == 0 ||
-		len(content) > len(b.data)-offset {
+	if offset < 0 || len(content) == 0 {
 		return ErrRange
+	}
+	if offset > len(b.data) || len(content) > len(b.data)-offset {
+		return b.reviseAppended(offset, content)
 	}
 	if b.protection.Range == nil {
 		return ErrClaim
@@ -177,6 +195,34 @@ func (b *Builder) Patch(owner Owner, offset int, content []byte) error {
 			Changes: []rom.Change{{Offset: offset, Data: bytes.Clone(content)}},
 		},
 	)
+}
+
+// reviseAppended rewrites bytes inside a payload this builder appended. The claim
+// callbacks do not apply: the bytes are this plan's own, and the payload keeps
+// its allocated extent.
+func (b *Builder) reviseAppended(offset int, content []byte) error {
+	region := Range{offset, offset + len(content)}
+	owned := false
+	for _, allocation := range b.appended {
+		if allocation.Start <= region.Start && region.End <= allocation.End {
+			owned = true
+			break
+		}
+	}
+	if !owned {
+		return ErrRange
+	}
+	for index, change := range b.plan.Edit.Changes {
+		if change.Offset > offset ||
+			region.End > change.Offset+len(change.Data) {
+			continue
+		}
+		revised := bytes.Clone(change.Data)
+		copy(revised[offset-change.Offset:], content)
+		b.plan.Edit.Changes[index].Data = revised
+		return nil
+	}
+	return ErrRange
 }
 
 // Plan returns an independent copy of the accumulated edit. Later operations
@@ -211,6 +257,9 @@ func (b *Builder) add(edit rom.Edit) error {
 		return ErrRange
 	}
 	ordered := append(slices.Clone(b.plan.Edit.Changes), edit.Changes...)
+	if b.overwrite {
+		ordered = mergeOverwrite(b.plan.Edit.Changes, edit.Changes)
+	}
 	slices.SortFunc(ordered, func(a, b rom.Change) int {
 		return cmp.Compare(a.Offset, b.Offset)
 	})
@@ -249,6 +298,7 @@ func (b *Builder) add(edit rom.Edit) error {
 }
 
 func (b *Builder) allocated(destination Range) {
+	b.appended = append(b.appended, destination)
 	if b.plan.Destination == (Range{}) {
 		b.plan.Destination = destination
 		return
@@ -264,6 +314,43 @@ func cloneChanges(changes []rom.Change) []rom.Change {
 			Offset: change.Offset,
 			Data:   bytes.Clone(change.Data),
 		}
+	}
+	return result
+}
+
+// mergeOverwrite layers added writes over existing ones: overlapping bytes come
+// from the added write, and the earlier write keeps only its outside parts. The
+// result stays sorted and non-overlapping.
+func mergeOverwrite(existing, added []rom.Change) []rom.Change {
+	result := cloneChanges(existing)
+	for _, change := range added {
+		var kept []rom.Change
+		for _, part := range result {
+			start, end := part.Offset, part.Offset+len(part.Data)
+			if end <= change.Offset || change.Offset+len(change.Data) <= start {
+				kept = append(kept, part)
+				continue
+			}
+			if start < change.Offset {
+				kept = append(kept, rom.Change{
+					Offset: start,
+					Data:   bytes.Clone(part.Data[:change.Offset-start]),
+				})
+			}
+			if covered := change.Offset + len(change.Data); covered < end {
+				kept = append(kept, rom.Change{
+					Offset: covered,
+					Data:   bytes.Clone(part.Data[covered-start:]),
+				})
+			}
+		}
+		result = append(kept, rom.Change{
+			Offset: change.Offset,
+			Data:   bytes.Clone(change.Data),
+		})
+		slices.SortFunc(result, func(a, b rom.Change) int {
+			return cmp.Compare(a.Offset, b.Offset)
+		})
 	}
 	return result
 }

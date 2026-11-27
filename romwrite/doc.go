@@ -98,10 +98,13 @@
 //	}, selected...)
 //
 // Repoint targets must lie in the source or the already planned expansion.
-// Patches are limited to the original file, so encode appended payloads fully
-// before adding them. Overlapping writes, including duplicate pointer sites,
-// are rejected even when the requested bytes are identical. Combine edits to
-// the same bytes in the domain draft before submitting them to the builder.
+// [Builder.Patch] covers the original file and payloads this plan appended;
+// allocation gaps stay out of scope. Overlapping writes, including duplicate
+// pointer sites, are rejected even when the requested bytes are identical.
+// [NewOverwritingBuilder] keeps in-order installer semantics instead: a later
+// write replaces the bytes an earlier one planned, while bounds, source
+// preservation and declarations still apply. Combine edits to the same bytes in
+// the domain draft before submitting them to a strict builder.
 //
 // # Claims and protection
 //
