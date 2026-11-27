@@ -11,5 +11,88 @@
     "en": "Move the gray palette used for the explanation of the advance preparation screen and the dialog display.\\r\\nThis makes it easier to change the menu palette.\\r\\nThe default is to use the 4th color (gray) of the menu palette.",
     "ja": "進撃準備画面の説明やダイアログ表示に利用されているグレーパレットを、移動させます。\\r\\nこれにより、メニューパレットを変更しやすくなります。\\r\\nディフォルトは、メニューパレットの第4色(グレー)が利用されます。",
     "zh": "Move the gray palette used for the explanation of the advance preparation screen and the dialog display.\\r\\nThis makes it easier to change the menu palette.\\r\\nThe default is to use the 4th color (gray) of the menu palette."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: MenuPalette",
+          "ja": "Default: MenuPalette",
+          "zh": "Default: MenuPalette"
+        },
+        "writes": [
+          {
+            "address": "0x95E38",
+            "bytes": "0xD4 0x6B 0x5B 0x08"
+          },
+          {
+            "address": "0x98980",
+            "bytes": "0x14 0x6C 0x5B 0x08"
+          },
+          {
+            "address": "0x98CBC",
+            "bytes": "0x14 0x6C 0x5B 0x08"
+          },
+          {
+            "address": "0x98D84",
+            "bytes": "0x14 0x6C 0x5B 0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "MAP",
+        "labels": {
+          "en": "MapAnime Window Palette",
+          "ja": "MapAnime Window Palette",
+          "zh": "MapAnime Window Palette"
+        },
+        "writes": [
+          {
+            "address": "0x95E38",
+            "bytes": "0x68 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x98980",
+            "bytes": "0xA8 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x98CBC",
+            "bytes": "0xA8 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x98D84",
+            "bytes": "0xA8 0xD6 0x9A 0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "UNK",
+        "labels": {
+          "en": "Nazo default palette",
+          "ja": "Nazo default palette",
+          "zh": "Nazo default palette"
+        },
+        "writes": [
+          {
+            "address": "0x95E38",
+            "bytes": "0x70 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x98980",
+            "bytes": "0xB0 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x98CBC",
+            "bytes": "0xB0 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x98D84",
+            "bytes": "0xB0 0xD8 0xA1 0x08"
+          }
+        ]
+      }
+    ],
+    "determination": "0x95E38"
   }
 }

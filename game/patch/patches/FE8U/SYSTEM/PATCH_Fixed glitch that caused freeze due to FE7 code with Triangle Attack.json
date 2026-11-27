@@ -10,5 +10,38 @@
     "en": "This patch fixes a bug where the animation would freeze during a triangle attack.\\r\\nRemnants of FE7's individual animation routines can sometimes cause the game to freeze.\\r\\nThis patch disables that code and resolves this issue.",
     "ja": "このパッチは、トライアングルアタック時にアニメーションが表示されずにフリーズしてしまうバグを修正します。\\r\\nFE7の個別アニメーションルーチンの残骸が悪さをしていてゲームがフリーズすることがあります。\\r\\nこのパッチはそのコードを無効にしてこの問題を解決します。",
     "zh": "此补丁修复了三角形攻击期间动画会冻结的错误。\\r\\nFE7 的各个动画例程的残余有时会导致游戏冻结。\\r\\n此补丁禁用该代码并解决此问题。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Not Fix",
+          "ja": "Default: Not Fix",
+          "zh": "Default: Not Fix"
+        },
+        "writes": [
+          {
+            "address": "0x08057D1A",
+            "bytes": "0x04 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x08057D1A",
+            "bytes": "0x04 0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x57D1A"
   }
 }

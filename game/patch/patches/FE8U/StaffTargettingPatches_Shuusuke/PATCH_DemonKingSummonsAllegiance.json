@@ -11,5 +11,65 @@
     "en": "Change the allegiance of demon king summons",
     "ja": "魔王の召喚で呼び出されるユニットの所属を変えます。バニラでは、常に敵軍に固定されています。",
     "zh": "Change the allegiance of demon king summons"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ENEMY",
+        "labels": {
+          "en": "Default: Enemy/Red",
+          "ja": "Default: Enemy/Red",
+          "zh": "Default: Enemy/Red"
+        },
+        "writes": [
+          {
+            "address": "0x7B2E8",
+            "bytes": "0x04"
+          }
+        ]
+      },
+      {
+        "keyword": "PLAYER",
+        "labels": {
+          "en": "Player/Blue",
+          "ja": "Player/Blue",
+          "zh": "Player/Blue"
+        },
+        "writes": [
+          {
+            "address": "0x7B2E8",
+            "bytes": "0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "NPC",
+        "labels": {
+          "en": "NPC/Green",
+          "ja": "NPC/Green",
+          "zh": "NPC/Green"
+        },
+        "writes": [
+          {
+            "address": "0x7B2E8",
+            "bytes": "0x02"
+          }
+        ]
+      },
+      {
+        "keyword": "FOURTH",
+        "labels": {
+          "en": "Fourth/Purple(Requires fourth allegiance patch)",
+          "ja": "Fourth/Purple(Requires fourth allegiance patch)",
+          "zh": "Fourth/Purple(Requires fourth allegiance patch)"
+        },
+        "writes": [
+          {
+            "address": "0x7B2E8",
+            "bytes": "0x06"
+          }
+        ]
+      }
+    ]
   }
 }

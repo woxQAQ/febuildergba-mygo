@@ -10,5 +10,38 @@
     "en": "Use RN1 instead of RN2 for random numbers.\\r\\nRN2 means execution accuracy.This patch disables execution accuracy to make attacks more difficult to evade.",
     "ja": "乱数にRN2ではなくRN1を利用します。\\r\\nRN2は実行命中率を意味します。このパッチは、実行命中率を無効にしてより攻撃を回避しにくくします。",
     "zh": "使用 RN1 而不是 RN2 作为随机数。\\r\\nRN2表示执行命中率。该补丁会降低执行的准确性，并使攻击更难以躲避。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: 2RN",
+          "ja": "Default: 2RN",
+          "zh": "Default: 2RN"
+        },
+        "writes": [
+          {
+            "address": "0x000CB8",
+            "bytes": "0x30 0xB5"
+          }
+        ]
+      },
+      {
+        "keyword": "1RN",
+        "labels": {
+          "en": "Fix: 1RN",
+          "ja": "Fix: 1RN",
+          "zh": "Fix: 1RN"
+        },
+        "writes": [
+          {
+            "address": "0x000CB8",
+            "bytes": "0xF2 0xE7"
+          }
+        ]
+      }
+    ],
+    "determination": "0x000CB8"
   }
 }

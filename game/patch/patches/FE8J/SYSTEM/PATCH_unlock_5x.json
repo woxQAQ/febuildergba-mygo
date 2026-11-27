@@ -16,5 +16,62 @@
     "en": "convoy,supply,transporter,merlinus,wagon",
     "ja": "輸送体",
     "zh": "輸送体"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Default: Lock",
+          "ja": "Default: Lock",
+          "zh": "Default: Lock"
+        },
+        "writes": [
+          {
+            "address": "0x024DA2",
+            "bytes": "0x03 0xD0"
+          },
+          {
+            "address": "0x031598",
+            "bytes": "0x05 0x28 0x03 0xD1"
+          },
+          {
+            "address": "0x03318B",
+            "bytes": "0xD1"
+          },
+          {
+            "address": "0x037C2D",
+            "bytes": "0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Unlock",
+          "ja": "Unlock",
+          "zh": "Unlock"
+        },
+        "writes": [
+          {
+            "address": "0x024DA2",
+            "bytes": "0x00 0x00"
+          },
+          {
+            "address": "0x031598",
+            "bytes": "0x04 0xE0 0x00 0x00"
+          },
+          {
+            "address": "0x03318B",
+            "bytes": "0xE0"
+          },
+          {
+            "address": "0x037C2D",
+            "bytes": "0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x024DA2"
   }
 }

@@ -10,5 +10,154 @@
     "en": "A correction bonus is added to this value at weapon level S.",
     "ja": "武器レベルSの時に、この値に補正ボーナスが加わります",
     "zh": "在武器等级S处将该校正加值添加到该值。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ATK",
+        "labels": {
+          "en": "Attack",
+          "ja": "攻撃",
+          "zh": "攻击"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x5a 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Defence",
+          "ja": "防御",
+          "zh": "防御"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x5c 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "AS",
+        "labels": {
+          "en": "Attack speed",
+          "ja": "攻速",
+          "zh": "速度"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x5e 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "HIT",
+        "labels": {
+          "en": "Hit",
+          "ja": "命中",
+          "zh": "命中"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x60 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "AVO",
+        "labels": {
+          "en": "Avoid",
+          "ja": "回避",
+          "zh": "躲避"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x62 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "CRT",
+        "labels": {
+          "en": "Critical",
+          "ja": "必殺",
+          "zh": "必杀"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x66 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "CAVO",
+        "labels": {
+          "en": "Critical Avoid",
+          "ja": "必殺回避",
+          "zh": "必杀躲避"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x68 0x22 0xA0 0x5a"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0xA0 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "DEFAULT",
+        "labels": {
+          "en": "Default: Critcal",
+          "ja": "Default: 必殺",
+          "zh": "Default: Critcal"
+        },
+        "writes": [
+          {
+            "address": "0x2AD82",
+            "bytes": "0x06 0x31 0x08 0x88"
+          },
+          {
+            "address": "0x2AD88",
+            "bytes": "0x08 0x80"
+          }
+        ]
+      }
+    ],
+    "determination": "0x2AD82"
   }
 }

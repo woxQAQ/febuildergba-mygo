@@ -11,5 +11,38 @@
     "en": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait.",
     "ja": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait.",
     "zh": "This patch changes the Item Select Menu.\\r\\nOld code: Check if unit's class matches 0x51 Phantom. If true, do not draw portrait\\r\\nNew code: Check if unit's portrait (unit ROM data +0x06) equals 0. If true, do not draw portrait."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x022BE8",
+            "bytes": "0x48 0x68 0x00 0x79 0x51 0x28"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x022BE8",
+            "bytes": "0x08 0x68 0xC0 0x88 0x00 0x28"
+          }
+        ]
+      }
+    ],
+    "determination": "0x022BE8"
   }
 }

@@ -25,7 +25,6 @@
     }
   ],
   "install": {
-    "address": "0x0002acba",
-    "hex": false
+    "address": "0x0002acba"
   }
 }

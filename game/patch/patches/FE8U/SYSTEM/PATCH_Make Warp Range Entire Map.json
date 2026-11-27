@@ -11,5 +11,37 @@
     "en": "Change range of the warp.",
     "ja": "ワープの射程を変更します",
     "zh": "改变扭曲的范围"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "DEFAULT",
+        "labels": {
+          "en": "Default: Range is magic",
+          "ja": "Default: 射程は魔力",
+          "zh": "Default：范围是神奇的"
+        },
+        "writes": [
+          {
+            "address": "0x01E380",
+            "bytes": "0xFA 0xF7 0x4C 0xFB"
+          }
+        ]
+      },
+      {
+        "keyword": "ALL",
+        "labels": {
+          "en": "Range is the entire map",
+          "ja": "射程はマップ全体",
+          "zh": "范围是整个地图"
+        },
+        "writes": [
+          {
+            "address": "0x01E380",
+            "bytes": "0xF7 0x20 0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

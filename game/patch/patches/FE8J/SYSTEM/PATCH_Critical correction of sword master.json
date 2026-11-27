@@ -12,7 +12,6 @@
     "zh": "Modifies the critical bonus granted by the class/character ability.\\r\\nConvert from hex to decimal for the value."
   },
   "install": {
-    "address": "0x0802ABBA",
-    "hex": false
+    "address": "0x0802ABBA"
   }
 }

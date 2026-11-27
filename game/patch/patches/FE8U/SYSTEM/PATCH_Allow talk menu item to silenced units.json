@@ -11,5 +11,37 @@
     "en": "In vanilla, it is not possible to talk to silenced units in the \"Talk\" menu.\\r\\nthis patch makes it possible.",
     "ja": "バニラでは、眠っているユニットとは「話す」メニューで会話をすることができません。\\r\\nこのパッチは、それを可能にします。",
     "zh": "In vanilla, it is not possible to talk to silenced units in the \"Talk\" menu.\\r\\nthis patch makes it possible."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Deny Talk to silenced unit",
+          "ja": "Default: Deny Talk to silenced unit",
+          "zh": "Default: Deny Talk to silenced unit"
+        },
+        "writes": [
+          {
+            "address": "0x255D6",
+            "bytes": "0x16 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Allow Talk to silenced unit",
+          "ja": "Fix: Allow Talk to silenced unit",
+          "zh": "Fix: Allow Talk to silenced unit"
+        },
+        "writes": [
+          {
+            "address": "0x255D6",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

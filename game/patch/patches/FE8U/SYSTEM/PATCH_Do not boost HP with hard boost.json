@@ -11,5 +11,37 @@
     "en": "Do not boost HP even with hard boost.",
     "ja": "ハードブーストでもHPをブーストさせない",
     "zh": "即使使用硬加速也不要提升HP。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x17FE0",
+            "bytes": "0xA1 0x74"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x17FE0",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

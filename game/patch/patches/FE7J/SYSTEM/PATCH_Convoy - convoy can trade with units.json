@@ -16,5 +16,37 @@
     "en": "convoy,supply,transporter,merlinus,wagon",
     "ja": "輸送体",
     "zh": "輸送体"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x222B6",
+            "bytes": "0x00 0x28 0x0C 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ON",
+        "labels": {
+          "en": "Convoy can trade",
+          "ja": "Convoy can trade",
+          "zh": "Convoy can trade"
+        },
+        "writes": [
+          {
+            "address": "0x222B6",
+            "bytes": "0xC0 0x46 0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

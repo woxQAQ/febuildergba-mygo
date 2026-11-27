@@ -11,5 +11,38 @@
     "en": "If no sniper and archer class (19,1A,1B,1C) battle animation palette is specified, GBAFE will rewrite the palette on its own.\\r\\nThis patch suppresses that behavior.",
     "ja": "スナイパーと弓兵のクラス(19,1A,1B,1C)の戦闘アニメのパレットが指定されていない場合、GBAFEは勝手にパレットを書き換えます。\\r\\nこのパッチはその挙動を抑制します。",
     "zh": "如果未指定战斗动画调色板，则GBAFE会重写狙击手和弓箭手类（19,1A,1B,1C）的调色板。\\r\\n此修补程序可以抑制该行为。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x5A75A",
+            "bytes": "0x0E 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Prohibit overwriting",
+          "ja": "上書きを禁止する",
+          "zh": "禁止覆盖"
+        },
+        "writes": [
+          {
+            "address": "0x5A75A",
+            "bytes": "0x14 0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x05A75A"
   }
 }

@@ -10,5 +10,37 @@
     "en": "Don't clear the unit's support when the unit dies.\\r\\nNormally, when a unit dies, the support associated with that unit disappears.",
     "ja": "ユニットが死亡した時に、ユニットの支援をクリアしないようにします。\\r\\n通常は、ユニットが死亡すると、そのユニットに関係した支援は消滅します。",
     "zh": "装置死亡时，请勿清除其支撑。\\r\\n通常，当一个单位死亡时，与该单位相关的支持就会消失。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x18136",
+            "bytes": "0x10 0xF0 0x1D 0xF9"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix (Do not clear)",
+          "ja": "Fix (Do not clear)",
+          "zh": "Fix (Do not clear)"
+        },
+        "writes": [
+          {
+            "address": "0x18136",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

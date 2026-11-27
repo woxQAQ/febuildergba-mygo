@@ -1,6 +1,6 @@
 {
   "name": {
-    "en": "ハマーンの杖のターゲット (Allegiance)",
+    "en": "Hammerne Staff Target (Allegiance)",
     "ja": "Hammerne Staff Target (Allegiance)",
     "zh": "Hammerne Staff Target (Allegiance)"
   },
@@ -11,5 +11,51 @@
     "en": "In vanilla you can target a unit with the Hammerne staff if the unit has the same allegiance. This patch can allow the player to be able to target allied units or any unit instead.",
     "ja": "バニラでは、ハマーン杖を持ったユニットが同じ所属である場合にのみ、そのユニットをターゲットにすることができます。このパッチにより、プレイヤーは代わりにNPCのユニットや任意のユニットをターゲットにすることができるようになります。",
     "zh": "In vanilla you can target a unit with the Hammerne staff if the unit has the same allegiance. This patch can allow the player to be able to target allied units or any unit instead."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "SAME",
+        "labels": {
+          "en": "Default: Can only target units with the same allegiance",
+          "ja": "Default: Can only target units with the same allegiance",
+          "zh": "Default: Can only target units with the same allegiance"
+        },
+        "writes": [
+          {
+            "address": "0x262B2",
+            "bytes": "0xFE 0xF7 0x4F 0xFD"
+          }
+        ]
+      },
+      {
+        "keyword": "ALLY",
+        "labels": {
+          "en": "Can only target allied units",
+          "ja": "Can only target allied units",
+          "zh": "Can only target allied units"
+        },
+        "writes": [
+          {
+            "address": "0x262B2",
+            "bytes": "0xFE 0xF7 0x43 0xFD"
+          }
+        ]
+      },
+      {
+        "keyword": "ANY",
+        "labels": {
+          "en": "Can target any unit regardless of allegiance",
+          "ja": "Can target any unit regardless of allegiance",
+          "zh": "Can target any unit regardless of allegiance"
+        },
+        "writes": [
+          {
+            "address": "0x262B2",
+            "bytes": "0x01 0x20 0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

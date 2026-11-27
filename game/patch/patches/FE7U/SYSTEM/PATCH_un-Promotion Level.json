@@ -12,7 +12,6 @@
     "zh": "Specifies the minimum level that units can promote at by using promotion items.\\r\\nMinimum level is value specified + 1. Default is (9+1) 10."
   },
   "install": {
-    "address": "0x002740A",
-    "hex": false
+    "address": "0x002740A"
   }
 }

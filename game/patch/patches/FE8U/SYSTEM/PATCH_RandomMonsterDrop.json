@@ -11,5 +11,65 @@
     "en": "By default, a monster with randomized inventory will drop their last item if they spawn with 2 and their first doesn't inflict poison.",
     "ja": "デフォルトでは、所持品のアイテムがランダムなモンスターは、2つのアイテムを持って出現し、最初のアイテムが毒を与えなければ、最後のアイテムをドロップします。",
     "zh": "By default, a monster with randomized inventory will drop their last item if they spawn with 2 and their first doesn't inflict poison."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Default: Drop if they have 2 items and the first doesn't cause poison",
+          "ja": "Default: Drop if they have 2 items and the first doesn't cause poison",
+          "zh": "Default: Drop if they have 2 items and the first doesn't cause poison"
+        },
+        "writes": [
+          {
+            "address": "0x17B30",
+            "bytes": "0x01 0xD0 0x00 0x2E 0x06 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "NO",
+        "labels": {
+          "en": "Do not drop their last item on spawn",
+          "ja": "Do not drop their last item on spawn",
+          "zh": "Do not drop their last item on spawn"
+        },
+        "writes": [
+          {
+            "address": "0x17B30",
+            "bytes": "0x01 0xE0 0x00 0x2E 0x06 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "YES",
+        "labels": {
+          "en": "Always drop their last item",
+          "ja": "Always drop their last item",
+          "zh": "Always drop their last item"
+        },
+        "writes": [
+          {
+            "address": "0x17B30",
+            "bytes": "0xC0 0x46 0x00 0x2E 0x06 0xE0"
+          }
+        ]
+      },
+      {
+        "keyword": "TWO",
+        "labels": {
+          "en": "Drop if they spawn with 2 items",
+          "ja": "Drop if they spawn with 2 items",
+          "zh": "Drop if they spawn with 2 items"
+        },
+        "writes": [
+          {
+            "address": "0x17B30",
+            "bytes": "0xC0 0x46 0x00 0x2E 0x06 0xD1"
+          }
+        ]
+      }
+    ]
   }
 }

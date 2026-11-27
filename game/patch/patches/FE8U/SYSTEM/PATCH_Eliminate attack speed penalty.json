@@ -11,5 +11,38 @@
     "en": "Do not lower attack speed even when your physique is inferior to the weight of the weapon.",
     "ja": "武器の重さに、体格が劣っているときでも、攻撃速度を下げないようにします。",
     "zh": "即使你的体格不如武器的重量，也不要降低攻击速度。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x02AB92",
+            "bytes": "0x40 0x1A"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x02AB92",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02AB92"
   }
 }

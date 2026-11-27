@@ -11,5 +11,54 @@
     "en": "From the Extras system menu, when you display a support conversation, modify it to see all the support conversations.",
     "ja": "エクストラのシステムメニューから、支援会話を表示した時、すべての支援会話を見れるように修正します。",
     "zh": "在Extras系统菜单中，当您显示支持对话时，请对其进行修改以查看所有支持对话。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Normal",
+          "ja": "Default: 通常",
+          "zh": "Default: 平时"
+        },
+        "writes": [
+          {
+            "address": "0xA36C4",
+            "bytes": "0x10 0x40"
+          },
+          {
+            "address": "0xAB93A",
+            "bytes": "0x03 0xD0"
+          },
+          {
+            "address": "0xA3824",
+            "bytes": "0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "All open",
+          "ja": "全開",
+          "zh": "完全打开"
+        },
+        "writes": [
+          {
+            "address": "0xA36C4",
+            "bytes": "0x03 0x20"
+          },
+          {
+            "address": "0xAB93A",
+            "bytes": "0x00 0x00"
+          },
+          {
+            "address": "0xA3824",
+            "bytes": "0x01"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0A36C4"
   }
 }

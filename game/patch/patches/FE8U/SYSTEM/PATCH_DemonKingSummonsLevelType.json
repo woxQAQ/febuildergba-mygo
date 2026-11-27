@@ -11,5 +11,37 @@
     "en": "In vanilla, the level specified by the patch \"Base level of monster units summoned by demon king summons\" is added to the summon list entry. You can use this patch to make it so the value is fixed instead of additive, making all summons have the level specified in the patch.",
     "ja": "バニラでは、パッチ「魔王召喚によって召喚されるモンスター・ユニットの基本レベル」で指定されたレベルが召喚リストの項目に加算される。このパッチを使用することで、この値を加算ではなく固定にし、すべての召喚獣がパッチで指定されたレベルを持つようにすることができます。",
     "zh": "In vanilla, the level specified by the patch \"Base level of monster units summoned by demon king summons\" is added to the summon list entry. You can use this patch to make it so the value is fixed instead of additive, making all summons have the level specified in the patch."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ADD",
+        "labels": {
+          "en": "Default: Default(Additive)",
+          "ja": "Default: Default(Additive)",
+          "zh": "Default: Default(Additive)"
+        },
+        "writes": [
+          {
+            "address": "0x7B2ED",
+            "bytes": "0x30"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fixed",
+          "ja": "Fixed",
+          "zh": "Fixed"
+        },
+        "writes": [
+          {
+            "address": "0x7B2ED",
+            "bytes": "0x20"
+          }
+        ]
+      }
+    ]
   }
 }

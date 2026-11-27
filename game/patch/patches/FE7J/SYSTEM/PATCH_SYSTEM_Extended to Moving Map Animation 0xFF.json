@@ -16,5 +16,133 @@
     "en": "fixed unit's standing map animations",
     "ja": "fixed unit's standing map animations",
     "zh": "fixed unit's standing map animations"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default 0x7F",
+          "ja": "Default 0x7F",
+          "zh": "Default 0x7F"
+        },
+        "writes": [
+          {
+            "address": "0x025202",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x025288",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x0256E4",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x025C48",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x026576",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x026662",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x026710",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x0267D0",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x026864",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x026940",
+            "bytes": "0x7F"
+          },
+          {
+            "address": "0x0254CE",
+            "bytes": "0xD0 0x09"
+          },
+          {
+            "address": "0x025360",
+            "bytes": "0xD0 0x09"
+          },
+          {
+            "address": "0x0255BE",
+            "bytes": "0xD0 0x09"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Extend 0xFF",
+          "ja": "Extend 0xFF",
+          "zh": "Extend 0xFF"
+        },
+        "writes": [
+          {
+            "address": "0x025202",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x025288",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x0256E4",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x025C48",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x026576",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x026662",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x026710",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x0267D0",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x026864",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x026940",
+            "bytes": "0xFF"
+          },
+          {
+            "address": "0x0254CE",
+            "bytes": "0x00 0x20"
+          },
+          {
+            "address": "0x025360",
+            "bytes": "0x00 0x20"
+          },
+          {
+            "address": "0x0255BE",
+            "bytes": "0x00 0x20"
+          }
+        ]
+      }
+    ]
   }
 }

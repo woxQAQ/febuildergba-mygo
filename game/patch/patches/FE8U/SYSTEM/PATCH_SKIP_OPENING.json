@@ -11,5 +11,38 @@
     "en": "Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S.",
     "ja": "Default: Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S.",
     "zh": "Skips the Opening cutscene/OP before the title screen.\\r\\nDoes not affect splashes and H\u0026S."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Don't Skip (Default)",
+          "ja": "Default: カットしない",
+          "zh": "Default: 跳过"
+        },
+        "writes": [
+          {
+            "address": "0x0C6714",
+            "bytes": "0x09 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Skip",
+          "ja": "OPデモをカットする",
+          "zh": "不跳过"
+        },
+        "writes": [
+          {
+            "address": "0x0C6714",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0C6714"
   }
 }

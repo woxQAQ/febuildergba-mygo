@@ -10,5 +10,52 @@
     "en": "Set the default option when starting with the new game.\\r\\nSet the presence or absence of battle animation.",
     "ja": "ニューゲームで開始した時の初期のディフォルトオプションを設定します。\\r\\n戦闘アニメの有無を設定します。",
     "zh": "从新游戏开始时设置默认选项。\\r\\n设置是否存在战斗动画。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ON1",
+        "labels": {
+          "en": "Default(Animation 1)",
+          "ja": "Default(Animation 1)",
+          "zh": "Default(Animation 1)"
+        },
+        "writes": [
+          {
+            "address": "0x030d8a",
+            "bytes": "0x03 0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Animation 2(With BG)",
+          "ja": "Animation 2(背景付き)",
+          "zh": "动画2（有背景）"
+        },
+        "writes": [
+          {
+            "address": "0x030d8a",
+            "bytes": "0x06 0x33"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Animation Off",
+          "ja": "Animation Off(アニメオフ)",
+          "zh": "动画关闭"
+        },
+        "writes": [
+          {
+            "address": "0x030d8a",
+            "bytes": "0x02 0x33"
+          }
+        ]
+      }
+    ],
+    "determination": "0x30d8a"
   }
 }

@@ -11,5 +11,45 @@
     "en": "Fix a bug that moves outside the screen range when using the camera movement command.",
     "ja": "カメラ移動命令を利用した時に画面範囲外に移動してまうバグを修正する",
     "zh": "修复使用相机移动命令时移出屏幕范围的错误。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0160A2",
+            "bytes": "0x8"
+          },
+          {
+            "address": "0x0160B6",
+            "bytes": "0x4"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x0160A2",
+            "bytes": "0xE"
+          },
+          {
+            "address": "0x0160B6",
+            "bytes": "0x9"
+          }
+        ]
+      }
+    ]
   }
 }

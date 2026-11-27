@@ -11,5 +11,46 @@
     "en": "nop out PromotionDisplay_InitClassName to prevent drawing the class name.\\r\\nIf you are using Narrow Font, it will not be displayed correctly, so you can use this patch to turn off the display.\\r\\n",
     "ja": "CC画面から、赤文字で表示されるクラス名を削除します。\\r\\nNarrow Fontを利用している場合、正しく表示されないので、このパッチを利用して表示をオフにすることができます。\\r\\n",
     "zh": "nop out PromotionDisplay_InitClassName to prevent drawing the class name.\\r\\nIf you are using Narrow Font, it will not be displayed correctly, so you can use this patch to turn off the display.\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: Show Class Name",
+          "ja": "Default: Show Class Name",
+          "zh": "Default: Show Class Name"
+        },
+        "writes": [
+          {
+            "address": "0xCCAAC",
+            "bytes": "0x30 0xB5"
+          },
+          {
+            "address": "0xCCB40",
+            "bytes": "0xF0 0xB5"
+          }
+        ]
+      },
+      {
+        "keyword": "DELL",
+        "labels": {
+          "en": "Remove Class Name",
+          "ja": "Remove Class Name",
+          "zh": "Remove Class Name"
+        },
+        "writes": [
+          {
+            "address": "0xCCAAC",
+            "bytes": "0x70 0x47"
+          },
+          {
+            "address": "0xCCB40",
+            "bytes": "0x70 0x47"
+          }
+        ]
+      }
+    ],
+    "determination": "0xCCAAC"
   }
 }

@@ -12,7 +12,6 @@
     "zh": "在武器等级S，此修正加值被添加到指定项目。\\r\\n如果更改此值，请务必更改项目2的值。"
   },
   "install": {
-    "address": "0x02AD7E",
-    "hex": false
+    "address": "0x02AD7E"
   }
 }

@@ -11,5 +11,100 @@
     "en": "Speed up for popups for got items and got gold.\\r\\nDefault is 96 frames.",
     "ja": "アイテム取得、ゴールド取得のポップアップの表示時間を短くします。\\r\\nディフォルトは96フレームです。",
     "zh": "Speed up for popups for got items and got gold.\\r\\nDefault is 96 frames."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default:96 frame",
+          "ja": "Default:96 frame",
+          "zh": "Default:96 frame"
+        },
+        "writes": [
+          {
+            "address": "0x114FA",
+            "bytes": "96"
+          },
+          {
+            "address": "0x1166C",
+            "bytes": "96"
+          }
+        ]
+      },
+      {
+        "keyword": "ON65",
+        "labels": {
+          "en": "1.5x speed: 65 frame",
+          "ja": "1.5倍速: 65 frame",
+          "zh": "1.5x speed: 65 frame"
+        },
+        "writes": [
+          {
+            "address": "0x114FA",
+            "bytes": "65"
+          },
+          {
+            "address": "0x1166C",
+            "bytes": "65"
+          }
+        ]
+      },
+      {
+        "keyword": "ON45",
+        "labels": {
+          "en": "2x speed: 45 frame",
+          "ja": "2倍速: 45 frame",
+          "zh": "2x speed: 45 frame"
+        },
+        "writes": [
+          {
+            "address": "0x114FA",
+            "bytes": "45"
+          },
+          {
+            "address": "0x1166C",
+            "bytes": "45"
+          }
+        ]
+      },
+      {
+        "keyword": "ON32",
+        "labels": {
+          "en": "3x speed: 32 frame",
+          "ja": "3倍速: 32 frame",
+          "zh": "3x speed: 32 frame"
+        },
+        "writes": [
+          {
+            "address": "0x114FA",
+            "bytes": "32"
+          },
+          {
+            "address": "0x1166C",
+            "bytes": "32"
+          }
+        ]
+      },
+      {
+        "keyword": "ON25",
+        "labels": {
+          "en": "4x speed: 25 frame",
+          "ja": "4倍速: 25 frame",
+          "zh": "4x speed: 25 frame"
+        },
+        "writes": [
+          {
+            "address": "0x114FA",
+            "bytes": "25"
+          },
+          {
+            "address": "0x1166C",
+            "bytes": "25"
+          }
+        ]
+      }
+    ],
+    "determination": "0x114FA"
   }
 }

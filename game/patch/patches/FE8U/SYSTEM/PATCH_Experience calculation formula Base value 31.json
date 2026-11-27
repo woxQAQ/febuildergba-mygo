@@ -12,7 +12,6 @@
     "zh": "这是用于通过GetUnitRoundExp函数计算体验值的基本值。默认值为31。\\r\\n相关词：击败经验点。\\r\\n\\r\\n"
   },
   "install": {
-    "address": "0x002c37c",
-    "hex": false
+    "address": "0x002c37c"
   }
 }

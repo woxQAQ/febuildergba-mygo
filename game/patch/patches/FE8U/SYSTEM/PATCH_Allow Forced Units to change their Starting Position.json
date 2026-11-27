@@ -11,5 +11,46 @@
     "en": "Patches the allow forced units to swap with other deployed player units, and also allow other player units to swap to those forced unit positions.",
     "ja": "強制出撃のユニットの位置を、他の出撃枠のユニットの位置と交換できるようにします。",
     "zh": "强制出击人物的位置，与拍摄框架的人物交换位置。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x033750",
+            "bytes": "0x61 0xF0 0x4E 0xFE"
+          },
+          {
+            "address": "0x09543E",
+            "bytes": "0xFF 0xF7 0xD7 0xFF"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Allow",
+          "ja": "Allow",
+          "zh": "Allow"
+        },
+        "writes": [
+          {
+            "address": "0x033750",
+            "bytes": "0x00 0x20 0x00 0x00"
+          },
+          {
+            "address": "0x09543E",
+            "bytes": "0x00 0x20 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x033750"
   }
 }

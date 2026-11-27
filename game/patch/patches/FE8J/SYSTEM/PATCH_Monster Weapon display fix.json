@@ -11,5 +11,62 @@
     "en": "Allows you to view the details of the monster's weapon.\\r\\nThis patch uses the string TextID: 0x26B as the name of the weapon.",
     "ja": "モンスターの武器の詳細を表示できるようにします。\\r\\nこのパッチは武器の名前としてTextID: 0x26Bの文字列を使用します。",
     "zh": "允许您查看怪物武器的详细信息。\\r\\n此补丁使用字符串 TextID: 0x26B 作为武器的名称。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x08B57E",
+            "bytes": "0xF"
+          },
+          {
+            "address": "0x01E458",
+            "bytes": "0xB"
+          },
+          {
+            "address": "0x016BCA",
+            "bytes": "0x8B 0xB0 0x6A 0x46 0x09 0x49 0x38 0xC9 0x38 0xC2 0x38 0xC9 0x38 0xC2 0x38 0xC9 0x38 0xC2 0x18 0xC9 0x18 0xC2"
+          },
+          {
+            "address": "0x016BEA",
+            "bytes": "0x0B 0xB0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x08B57E",
+            "bytes": "0x6"
+          },
+          {
+            "address": "0x01E458",
+            "bytes": "0xC"
+          },
+          {
+            "address": "0x016BCA",
+            "bytes": "0x0B 0x28 0x04 0xD0 0x09 0x49 0x80 0x00 0x08 0x18 0x00 0x68 0x06 0xE0 0x80 0x20 0x80 0x00 0x6B 0x30 0x02 0xE0"
+          },
+          {
+            "address": "0x016BEA",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ],
+    "determination": "0x16BCA"
   }
 }

@@ -10,5 +10,37 @@
     "en": "Enemies and NPCs are controlled by AI, with this patch you can individually set them to player control.",
     "ja": "敵とNPCをAIによる自動操作ではなく、プレイヤーが操作できるようにします。",
     "zh": "一旦适应，敌人也将能够移动玩家。\\r\\n请用于调试。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x01545a",
+            "bytes": "0x17 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Control Enemy",
+          "ja": "Control Enemy",
+          "zh": "Control Enemy"
+        },
+        "writes": [
+          {
+            "address": "0x01545a",
+            "bytes": "0x0A 0xE0"
+          }
+        ]
+      }
+    ]
   }
 }

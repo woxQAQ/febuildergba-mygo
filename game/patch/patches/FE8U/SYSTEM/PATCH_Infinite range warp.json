@@ -11,5 +11,37 @@
     "en": "Makes warp staff range infinite like FE3.",
     "ja": "FE3のようにワープのとび先を無限にします。",
     "zh": "Makes warp staff range infinite like FE3."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x1E380",
+            "bytes": "0xFA 0xF7 0x4C 0xFB"
+          }
+        ]
+      },
+      {
+        "keyword": "INF",
+        "labels": {
+          "en": "Infinite",
+          "ja": "Infinite",
+          "zh": "Infinite"
+        },
+        "writes": [
+          {
+            "address": "0x1E380",
+            "bytes": "0xF7 0x20 0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

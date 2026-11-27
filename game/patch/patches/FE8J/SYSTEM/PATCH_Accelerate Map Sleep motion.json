@@ -11,5 +11,100 @@
     "en": "Speed up for sleep motion of the map animation when using Sleep Staff.",
     "ja": "マップアニメのスリープの杖モーションから待機時間を減らして高速化します。",
     "zh": "Speed up for sleep motion of the map animation when using Sleep Staff."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0xA1541E",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0xA15436",
+            "bytes": "0x8C"
+          },
+          {
+            "address": "0xA15446",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0xA143AE",
+            "bytes": "0x32"
+          },
+          {
+            "address": "0xA143BE",
+            "bytes": "0x32"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Double speed",
+          "ja": "2倍速",
+          "zh": "双倍速度"
+        },
+        "writes": [
+          {
+            "address": "0xA1541E",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0xA15436",
+            "bytes": "0x46"
+          },
+          {
+            "address": "0xA15446",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0xA143AE",
+            "bytes": "0x19"
+          },
+          {
+            "address": "0xA143BE",
+            "bytes": "0x19"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "4 times faster",
+          "ja": "4倍速",
+          "zh": "快4倍"
+        },
+        "writes": [
+          {
+            "address": "0xA1541E",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0xA15436",
+            "bytes": "0x23"
+          },
+          {
+            "address": "0xA15446",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0xA143AE",
+            "bytes": "0x0C"
+          },
+          {
+            "address": "0xA143BE",
+            "bytes": "0x0C"
+          }
+        ]
+      }
+    ],
+    "determination": "0xA15436"
   }
 }

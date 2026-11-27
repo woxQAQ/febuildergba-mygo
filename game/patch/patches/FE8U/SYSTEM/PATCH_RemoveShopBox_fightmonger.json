@@ -10,5 +10,38 @@
     "en": "This patch removes the frame that appears behind the conversation scene between the arena man.",
     "ja": "このパッチは闘技場の親父の会話シーンの背後に表示される枠を取り除きます。",
     "zh": "此补丁删除了竞技场中父亲对话场景后面出现的框架。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Show Box",
+          "ja": "Default: Show Box",
+          "zh": "Default: Show Box"
+        },
+        "writes": [
+          {
+            "address": "0x080B581A",
+            "bytes": "0x21 0xF0 0x41 0xFE"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Remove Box",
+          "ja": "Remove Box",
+          "zh": "Remove Box"
+        },
+        "writes": [
+          {
+            "address": "0x080B581A",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0xB581A"
   }
 }

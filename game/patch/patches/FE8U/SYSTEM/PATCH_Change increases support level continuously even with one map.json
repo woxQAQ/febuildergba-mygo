@@ -23,5 +23,37 @@
       "address": "0x02879C",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: 1once",
+          "ja": "Default: 1once",
+          "zh": "Default: 1once"
+        },
+        "writes": [
+          {
+            "address": "0x2879E",
+            "bytes": "0xC0 0x0F"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Many count",
+          "ja": "Fix: Many count",
+          "zh": "Fix: Many count"
+        },
+        "writes": [
+          {
+            "address": "0x2879E",
+            "bytes": "0x00 0x20"
+          }
+        ]
+      }
+    ]
+  }
 }

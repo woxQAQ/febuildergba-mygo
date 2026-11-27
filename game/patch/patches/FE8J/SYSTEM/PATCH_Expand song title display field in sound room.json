@@ -11,5 +11,46 @@
     "en": "In vanilla, 4 dots on the left and right of the song title in the sound room cannot be used as margins.\\r\\nIn this patch, the margin is removed and an additional space of about 3 alphabetic characters (2 double-width characters) is secured.",
     "ja": "バニラでは、サウンドルームの曲名の左右4ドット程度は余白として利用できません。\\r\\nこのパッチではその余白をなくして、アルファベットで3文字(倍角文字で2文字)程度の追加スペースを確保します。",
     "zh": "在原版中，音室中歌名左右各4个点不能作为边距。\\r\\n在此补丁中，边距被移除，并确保了大约 3 个字母字符（2 个双角字符）的额外空间。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0B4D28",
+            "bytes": "0x24"
+          },
+          {
+            "address": "0x0B4D4C",
+            "bytes": "0x04"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "Fix: Expand",
+          "ja": "Fix: Expand",
+          "zh": "Fix: Expand"
+        },
+        "writes": [
+          {
+            "address": "0x0B4D28",
+            "bytes": "0x20"
+          },
+          {
+            "address": "0x0B4D4C",
+            "bytes": "0x05"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0B4D28"
   }
 }

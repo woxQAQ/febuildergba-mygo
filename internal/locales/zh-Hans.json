@@ -1146,6 +1146,8 @@
   "patches_install": "安装",
   "patches_install_value": "写入值",
   "patches_install_value_help": "写入补丁地址的值；预填 ROM 当前值。",
+  "patches_install_preset": "预设",
+  "patches_install_preset_help": "预设把固定字节写到固定地址；当前 ROM 已有的预设会被选中。",
   "patches_preview_install": "预览安装",
   "patches_apply_install": "应用安装",
   "patches_install_scope": "应用把值写入所列地址，形成一次可撤销修改；替换已确认数据的写入需明确确认。",

@@ -6,5 +6,45 @@
   },
   "type": "SWITCH",
   "author": "7743",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "make a sound",
+          "ja": "音を出す",
+          "zh": "发出声音"
+        },
+        "writes": [
+          {
+            "address": "0x215908",
+            "bytes": "0x54 0x27 0x57 0x08 0x06 0x00 0x06 0x00"
+          },
+          {
+            "address": "0x215910",
+            "bytes": "0x70 0x27 0x57 0x08 0x06 0x00 0x06 0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Default: No sound",
+          "ja": "Default: 音を出さない",
+          "zh": "Default: 没有声音"
+        },
+        "writes": [
+          {
+            "address": "0x215908",
+            "bytes": "0x60 0x60 0x21 0x08 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x215910",
+            "bytes": "0x60 0x60 0x21 0x08 0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
+  }
 }

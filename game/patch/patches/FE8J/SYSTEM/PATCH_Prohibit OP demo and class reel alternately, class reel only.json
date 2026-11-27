@@ -11,5 +11,38 @@
     "en": "In the OP screen, after a certain period of time, the class reel starts, and after a certain period of time, it moves to the OP DEMO screen. The implementation alternates between the two.\\r\\nHowever, if the OP DEMO is disabled, it will not go to the OP DEMO, but will go right back to the title screen.\\r\\nThis will cause the music to play back from the beginning.\\r\\nThis patch disables the transition to the OP DEMO altogether.\\r\\nIt will always take you to the class reel screen.",
     "ja": "OP画面では、一定時間経つと、クラス紹介が始まり、それが終って一定時間経つと、OP DEMO画面へ移行します。そして、これを交互に繰り返すという実装になっています。\\r\\nただ、OP DEMOを無効にしていると、OP DEMOには移行せずに、タイトル画面にすぐに戻ってきてしまいます。\\r\\nこの時に音楽が先頭から再生しなおされる現象が発生します。\\r\\nこのパッチは、OP DEMOへの移行を完全に禁止します。\\r\\n常にクラス紹介画面へ移行するようにします。",
     "zh": "In the OP screen, after a certain period of time, the class reel starts, and after a certain period of time, it moves to the OP DEMO screen. The implementation alternates between the two.\\r\\nHowever, if the OP DEMO is disabled, it will not go to the OP DEMO, but will go right back to the title screen.\\r\\nThis will cause the music to play back from the beginning.\\r\\nThis patch disables the transition to the OP DEMO altogether.\\r\\nIt will always take you to the class reel screen."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: OP demo and class reel alternately",
+          "ja": "Default: OP demo and class reel alternately",
+          "zh": "Default: OP demo and class reel alternately"
+        },
+        "writes": [
+          {
+            "address": "0x09A86",
+            "bytes": "0x05 0xD0 0x08 0xE0"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "FIX: class reel ONLY",
+          "ja": "FIX: class reel ONLY",
+          "zh": "FIX: class reel ONLY"
+        },
+        "writes": [
+          {
+            "address": "0x09A86",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x09A86"
   }
 }

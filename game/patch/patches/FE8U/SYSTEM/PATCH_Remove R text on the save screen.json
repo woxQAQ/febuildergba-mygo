@@ -11,5 +11,37 @@
     "en": "Prohibit R button help text on the save screen.\\r\\nsome patches, there is a freezing issue when pressing the R button on a save slot, to suppress this, the R button menu display is disabled.",
     "ja": "セーブ画面で、Rボタンのヘルプをテキストを禁止します。\\r\\n一部のパッチでは、セーブスロットの上でRボタンを押すとフリーズしてしまう問題があり、それを抑制するために、Rボタンのメニューの表示を無効化します。",
     "zh": "Prohibit R button help text on the save screen.\\r\\nsome patches, there is a freezing issue when pressing the R button on a save slot, to suppress this, the R button menu display is disabled."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Show RMenu on SaveSlot",
+          "ja": "Default: Show RMenu on SaveSlot",
+          "zh": "Default: Show RMenu on SaveSlot"
+        },
+        "writes": [
+          {
+            "address": "0xA8A22",
+            "bytes": "0x25 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Remove RMenu on SaveSlot",
+          "ja": "Fix: Remove RMenu on SaveSlot",
+          "zh": "Fix: Remove RMenu on SaveSlot"
+        },
+        "writes": [
+          {
+            "address": "0xA8A22",
+            "bytes": "0x25 0xE0"
+          }
+        ]
+      }
+    ]
   }
 }

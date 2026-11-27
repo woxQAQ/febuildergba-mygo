@@ -10,5 +10,86 @@
     "en": "We Change odd weights when stealing items to 1 frame weight to speed up processing.\\r\\nAlso, cancel the display of the dialog.Only sound effects will be played.",
     "ja": "アイテムを盗む時にある半端なウェイトを、すべて1フレームのウェイトに変えて、処理を早くします。\\r\\nまた、ダイアログの表示をキャンセルします。効果音だけ再生します。",
     "zh": "我们在将物品偷到1帧重时改变奇数，以加快处理速度。\\r\\n此外，取消对话框的显示。仅播放声音效果。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9A32D8",
+            "bytes": "0x0E 0x00 0x02 0x00"
+          },
+          {
+            "address": "0x9A32E8",
+            "bytes": "0x0E 0x00 0x02 0x00"
+          },
+          {
+            "address": "0x9A32F0",
+            "bytes": "0x0E 0x00 0x14 0x00"
+          },
+          {
+            "address": "0x9A3348",
+            "bytes": "0x0E 0x00 0x14 0x00"
+          },
+          {
+            "address": "0x9A3388",
+            "bytes": "0x0E 0x00 0x14 0x00"
+          },
+          {
+            "address": "0x9A33B0",
+            "bytes": "0x0E 0x00 0x05 0x00"
+          },
+          {
+            "address": "0x07A71C",
+            "bytes": "0x00 0x88 0x96 0xF7 0xb9 0xFF"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x9A32D8",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A32E8",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A32F0",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A3348",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A3388",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A33B0",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x07A71C",
+            "bytes": "0x5a 0x20 0x55 0xf0 0x6d 0xfd"
+          }
+        ]
+      }
+    ],
+    "determination": "0x9A32F0"
   }
 }

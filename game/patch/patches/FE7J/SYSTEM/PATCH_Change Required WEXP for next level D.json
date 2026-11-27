@@ -13,7 +13,6 @@
     "zh": "Default:30"
   },
   "install": {
-    "address": "0x16DAC 0x16ECC",
-    "hex": false
+    "address": "0x16DAC 0x16ECC"
   }
 }

@@ -11,5 +11,53 @@
     "en": "Change part to display the map ID in the upper right corner of the Preparation Screen\\r\\nruins 01 and the number of floors are displayed, but this patch erases the number part of 01.",
     "ja": "進撃準備画面の右上にあるマップIDを表示する部分を変更します\\r\\nruins 01 と、階数が表示されますが、このパッチは、01 の数字の部分を消去します。",
     "zh": "更改部件以在攻击推进屏幕的右上角显示地图ID\\r\\n显示遺跡01和楼层数，但此补丁会删除01的数字部分。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x968CA",
+            "bytes": "0x6E 0xF7 0xAD 0xFD"
+          },
+          {
+            "address": "0x968F6",
+            "bytes": "0x6E 0xF7 0x97 0xFD"
+          },
+          {
+            "address": "0x96918",
+            "bytes": "0x6E 0xF7 0x86 0xFD"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Hide",
+          "ja": "ExtraMapの表示にしない",
+          "zh": "Hide"
+        },
+        "writes": [
+          {
+            "address": "0x968CA",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x968F6",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x96918",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

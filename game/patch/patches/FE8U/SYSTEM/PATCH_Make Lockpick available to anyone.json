@@ -23,5 +23,46 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: Thief Only",
+          "ja": "Default: Thief Only",
+          "zh": "Default: Thief Only"
+        },
+        "writes": [
+          {
+            "address": "0x018AB2",
+            "bytes": "0x00 0x28 0x05 0xD0"
+          },
+          {
+            "address": "0x016F52",
+            "bytes": "0x0C 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ANYY",
+        "labels": {
+          "en": "Change to Anyone",
+          "ja": "Change to Anyone",
+          "zh": "Change to Anyone"
+        },
+        "writes": [
+          {
+            "address": "0x018AB2",
+            "bytes": "0x80 0x42 0x05 0xD1"
+          },
+          {
+            "address": "0x016F52",
+            "bytes": "0x0E 0xD0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x018AB2"
+  }
 }

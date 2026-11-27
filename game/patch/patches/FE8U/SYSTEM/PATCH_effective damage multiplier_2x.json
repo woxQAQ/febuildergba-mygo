@@ -6,5 +6,37 @@
   },
   "type": "SWITCH",
   "author": "krib",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "3XX",
+        "labels": {
+          "en": "Default: 3x",
+          "ja": "Default: 3x",
+          "zh": "Default: 3x"
+        },
+        "writes": [
+          {
+            "address": "0x2AB44",
+            "bytes": "0x40 0x18"
+          }
+        ]
+      },
+      {
+        "keyword": "2XX",
+        "labels": {
+          "en": "2",
+          "ja": "2",
+          "zh": "2"
+        },
+        "writes": [
+          {
+            "address": "0x2AB44",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ]
+  }
 }

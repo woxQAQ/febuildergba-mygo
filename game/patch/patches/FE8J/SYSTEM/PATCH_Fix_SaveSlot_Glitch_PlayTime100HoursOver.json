@@ -11,5 +11,38 @@
     "en": "Fixed a bug that the tens place is not displayed when the play time of the save screen is more than 100 hours and less than 110 hours.",
     "ja": "セーブ画面のプレイタイムで、100時間を超え110時間未満の場合、10の位が表示されないバグを修正します。",
     "zh": "修复了保存屏幕的播放时间大于100小时且小于110小时时不显示十位的错误。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0xAF394",
+            "bytes": "0x00 0x04 0x00 0x0C 0x70 0x43 0x24 0x1A 0x2C 0x80"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0xAF394",
+            "bytes": "0x70 0x43 0x24 0x1a 0x2c 0x80 0x20 0x1c 0x03 0xe0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0AF394"
   }
 }

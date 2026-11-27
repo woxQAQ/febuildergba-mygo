@@ -11,5 +11,38 @@
     "en": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this.",
     "ja": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this.",
     "zh": "For uncounterable items, a forced range animation is applied.\\r\\nThis patch fixes this."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Force range (Default)",
+          "ja": "Force range (Default)",
+          "zh": "Force range (Default)"
+        },
+        "writes": [
+          {
+            "address": "0x0581E4",
+            "bytes": "0x16 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x0581E4",
+            "bytes": "0x16 0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0581E4"
   }
 }

@@ -13,7 +13,6 @@
     "zh": "Adjust the display position of the mark indicating the special weapon."
   },
   "install": {
-    "address": "0x6EDAA",
-    "hex": false
+    "address": "0x6EDAA"
   }
 }

@@ -11,5 +11,38 @@
     "en": "When rendering the arrow of movement, do not advance the random number table.",
     "ja": "移動の矢印を描画するときに、乱数テーブルを進めないようにします。\\r\\nファルコン法を防止します。\\r\\nファルコン法を防止します。",
     "zh": "渲染移动箭头时，不要前进随机数表。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Do NOT use RN",
+          "ja": "Fix: Do NOT use RN",
+          "zh": "Fix: Do NOT use RN"
+        },
+        "writes": [
+          {
+            "address": "0x01A44E",
+            "bytes": "0x00 0x20 0x00 0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: use RN",
+          "ja": "Default: use RN",
+          "zh": "Default: use RN"
+        },
+        "writes": [
+          {
+            "address": "0x01A44E",
+            "bytes": "0xE6 0xF7 0x03 0xFC"
+          }
+        ]
+      }
+    ],
+    "determination": "0x01A44E"
   }
 }

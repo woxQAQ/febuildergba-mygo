@@ -6,5 +6,38 @@
   },
   "type": "SWITCH",
   "author": "Leonarth",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x8A5E0",
+            "bytes": "0x00 0xB5"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Hide the Platform",
+          "ja": "台座を消去",
+          "zh": "清除基座"
+        },
+        "writes": [
+          {
+            "address": "0x8A5E0",
+            "bytes": "0x70 0x47"
+          }
+        ]
+      }
+    ],
+    "determination": "0x8A5E0"
+  }
 }

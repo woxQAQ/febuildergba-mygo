@@ -11,5 +11,46 @@
     "en": "This patch removes the 3 frames that are wasted when displaying the status screen and displays the status screen more quickly.",
     "ja": "このパッチは、ステータス画面を表示する時の無駄なウェイトである3フレームを除去して、より早くステータス画面を表示します。",
     "zh": "该补丁消除了显示状态屏幕时浪费的 3 帧，并更快地显示状态屏幕。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Wait 3Frames",
+          "ja": "Default: Wait 3Frames",
+          "zh": "Default: Wait 3Frames"
+        },
+        "writes": [
+          {
+            "address": "0xA72B00",
+            "bytes": "0x0E 0x00 0x02 0x00 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0xA72B18",
+            "bytes": "0x0E 0x00 0x02 0x00 0x00 0x00 0x00 0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: No Wait",
+          "ja": "Fix: No Wait",
+          "zh": "Fix: No Wait"
+        },
+        "writes": [
+          {
+            "address": "0xA72B00",
+            "bytes": "0x13 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0xA72B18",
+            "bytes": "0x13 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0xA72B00"
   }
 }

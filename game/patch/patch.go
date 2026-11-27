@@ -109,20 +109,46 @@ type Definition struct {
 	Install         *Install
 }
 
-// Install is the patch's installer payload: ADDR knobs as structured fields
-// and BIN keyword operations verbatim in file order.
+// Install is the patch's installer payload: ADDR knobs as structured fields,
+// BIN keyword operations verbatim in file order, or SWITCH preset options.
 type Install struct {
 	Address    string `json:"address"`
 	DataSize   int    `json:"datasize"`
 	ValueType  string `json:"valueType"`
 	Hex        bool   `json:"hex"`
 	Operations []Operation
+	// Options are the SWITCH presets; Determination names the single address
+	// that decides the current selection when the definition declares one.
+	Options       []Option
+	Determination string `json:"determination,omitempty"`
 }
 
 // Operation is one verbatim BIN keyword line.
 type Operation struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
+}
+
+// Option is one SWITCH preset: the legacy keyword it writes, its per-language
+// labels, and the fixed bytes it places at each declared address.
+type Option struct {
+	Keyword string            `json:"keyword"`
+	Labels  map[string]string `json:"labels,omitempty"`
+	Writes  []Preset          `json:"writes"`
+}
+
+// Preset is one fixed write of a SWITCH option.
+type Preset struct {
+	Address string `json:"address"`
+	Bytes   string `json:"bytes"`
+}
+
+// LabelText resolves the option's display label, falling back to its keyword.
+func (o Option) LabelText(lang string) string {
+	if label := Text(lang, o.Labels); label != "" {
+		return label
+	}
+	return o.Keyword
 }
 
 // Text resolves a language map for a UI language base ("zh" or "en"),

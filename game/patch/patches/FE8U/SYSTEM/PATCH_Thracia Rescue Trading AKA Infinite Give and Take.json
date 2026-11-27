@@ -11,5 +11,45 @@
     "en": "This patch allows you to give and take unlimited units of rescued units, like Thrace.",
     "ja": "This patch allows you to give and take unlimited units of rescued units, like Thrace.",
     "zh": "This patch allows you to give and take unlimited units of rescued units, like Thrace."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Onces",
+          "ja": "Default: Onces",
+          "zh": "Default: Onces"
+        },
+        "writes": [
+          {
+            "address": "0x229A8",
+            "bytes": "0x10 0xD1"
+          },
+          {
+            "address": "0x22A10",
+            "bytes": "0x10 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Infinite Give\u0026Take",
+          "ja": "Fix: Infinite Give\u0026Take",
+          "zh": "Fix: Infinite Give\u0026Take"
+        },
+        "writes": [
+          {
+            "address": "0x229A8",
+            "bytes": "0x00 0x1C"
+          },
+          {
+            "address": "0x22A10",
+            "bytes": "0x00 0x1C"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -11,5 +11,66 @@
     "en": "Changed the calculation formula for critical damage.\\r\\nDefault is 3x damage.",
     "ja": "必殺ダメージの計算式を変更します。\\r\\nディフォルトはダメージ3倍です。",
     "zh": "更改了暴击伤害的计算公式。\\r\\n默认为 3 倍伤害。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: 3x",
+          "ja": "Default: 3x",
+          "zh": "Default: 3x"
+        },
+        "writes": [
+          {
+            "address": "0x02B47A",
+            "bytes": "0x48 0x00 0x40 0x18"
+          }
+        ]
+      },
+      {
+        "keyword": "X2XX",
+        "labels": {
+          "en": "2x",
+          "ja": "2x",
+          "zh": "2x"
+        },
+        "writes": [
+          {
+            "address": "0x02B47A",
+            "bytes": "0x48 0x00 0x01 0x1C"
+          }
+        ]
+      },
+      {
+        "keyword": "X15X",
+        "labels": {
+          "en": "1.5x",
+          "ja": "1.5x",
+          "zh": "1.5x"
+        },
+        "writes": [
+          {
+            "address": "0x02B47A",
+            "bytes": "0x48 0x08 0x40 0x18"
+          }
+        ]
+      },
+      {
+        "keyword": "X4XX",
+        "labels": {
+          "en": "4x",
+          "ja": "4x",
+          "zh": "4x"
+        },
+        "writes": [
+          {
+            "address": "0x02B47A",
+            "bytes": "0x88 0x00 0x01 0x1C"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02B47A"
   }
 }

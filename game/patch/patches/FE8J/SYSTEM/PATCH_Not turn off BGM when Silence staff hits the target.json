@@ -11,5 +11,38 @@
     "en": "In the battle animation of Silence staff, there is a production that turns off the music when hitting an enemy. This patch disables it.",
     "ja": "サイレスの杖の戦闘アニメで、敵に命中した時に音楽を消す演出があります。このパッチはそれを無効にします。",
     "zh": "In the battle animation of Silence staff, there is a production that turns off the music when hitting an enemy. This patch disables it."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Mute BGM",
+          "ja": "Default: Mute BGM",
+          "zh": "Default: Mute BGM"
+        },
+        "writes": [
+          {
+            "address": "0x0635C0",
+            "bytes": "0x10 0xF0 0xCE 0xFC"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Not turn off",
+          "ja": "Fix: Not turn off",
+          "zh": "Fix: Not turn off"
+        },
+        "writes": [
+          {
+            "address": "0x0635C0",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x635C0"
   }
 }

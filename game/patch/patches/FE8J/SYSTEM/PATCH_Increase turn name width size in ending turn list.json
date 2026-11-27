@@ -11,5 +11,134 @@
     "en": "Increase the number of characters in the turn name that can be displayed in the ending turn list display.\\r\\nSince the English version has a long number of characters, the column for displaying the chapter name will be slightly longer.\\r\\nThis patch also reproduces it on the FE8J.\\r\\nPlease use it when translating into English.",
     "ja": "エンディングのターン数一覧表示で表示できるターン名の文字数を増やす。\\r\\n英語版は文字数が長いので章の名前を表示する欄が少し横に長くなります。\\r\\nこのパッチはそれをFE8Jでも再現します。\\r\\n英語に翻訳する時などに利用してください。",
     "zh": "增加可在结束回合列表显示中显示的回合名称中的字符数。\\r\\n由于英文版的字数比较长，所以显示章节名称的栏位会稍微长一些。\\r\\n这个补丁也在 FE8J 上复制了它。\\r\\n翻译成英文时请使用。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0xBC320",
+            "bytes": "0x0B"
+          },
+          {
+            "address": "0xBC336",
+            "bytes": "0x15"
+          },
+          {
+            "address": "0xBC34C",
+            "bytes": "0x16"
+          },
+          {
+            "address": "0xBC442",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0xBC46C",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0xBC48C",
+            "bytes": "0xA1"
+          },
+          {
+            "address": "0xBC4B0",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0xBC4D0",
+            "bytes": "0xA1"
+          },
+          {
+            "address": "0xBC53C",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0xBC552",
+            "bytes": "0x0f"
+          },
+          {
+            "address": "0xBC554",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0xBC568",
+            "bytes": "0x10"
+          },
+          {
+            "address": "0xBC56A",
+            "bytes": "0x06"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Increase Width",
+          "ja": "Fix: Increase Width",
+          "zh": "Fix: Increase Width"
+        },
+        "writes": [
+          {
+            "address": "0xBC320",
+            "bytes": "0x0C"
+          },
+          {
+            "address": "0xBC336",
+            "bytes": "0x17"
+          },
+          {
+            "address": "0xBC34C",
+            "bytes": "0x18"
+          },
+          {
+            "address": "0xBC442",
+            "bytes": "0x04"
+          },
+          {
+            "address": "0xBC46C",
+            "bytes": "0x04"
+          },
+          {
+            "address": "0xBC48C",
+            "bytes": "0x21"
+          },
+          {
+            "address": "0xBC4B0",
+            "bytes": "0x04"
+          },
+          {
+            "address": "0xBC4D0",
+            "bytes": "0x21"
+          },
+          {
+            "address": "0xBC53C",
+            "bytes": "0x04"
+          },
+          {
+            "address": "0xBC552",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0xBC554",
+            "bytes": "0x03"
+          },
+          {
+            "address": "0xBC568",
+            "bytes": "0x15"
+          },
+          {
+            "address": "0xBC56A",
+            "bytes": "0x03"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0BC320"
   }
 }

@@ -11,5 +11,38 @@
     "en": "Since there is a Skirmish in FE8, game over is automatically called when all player units are killed and there are 0 parties.\\r\\nThis patch corrects this behavior and automatically prevents game over.\\r\\nIf you plan to use Skirmish, do NOT use this patch.",
     "ja": "FE8ではフリーマップがあるため、全てのプレイヤーユニットが倒されてパーティが0人になると、自動的にゲームオーバーが呼び出されます。\\r\\nこのパッチはこの挙動を修正し、自動的にゲームオーバーを発生させなくします。\\r\\nもし、フリーマップを使う予定ならば、このパッチを利用しないでください。",
     "zh": "由于FE8中有免费的地图，当所有玩家单位被杀死并且有0个政党时，游戏结束会自动被调用。\\r\\n此补丁可纠正此问题，并自动防止游戏结束。\\r\\n如果您打算使用免费地图，请不要使用此补丁。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x018D38",
+            "bytes": "0x18 0x1C"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Patched: Invalid game over",
+          "ja": "Patched: Invalid game over",
+          "zh": "Patched: Invalid game over"
+        },
+        "writes": [
+          {
+            "address": "0x018D38",
+            "bytes": "0x01 0x20"
+          }
+        ]
+      }
+    ],
+    "determination": "0x018D38"
   }
 }

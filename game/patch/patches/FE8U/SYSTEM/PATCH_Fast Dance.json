@@ -10,5 +10,62 @@
     "en": "We Change odd weights that we have when dancing with map animation, all to one frame weight, and speed up processing.",
     "ja": "マップアニメで踊る時にある半端なウェイトを、すべて1フレームのウェイトに変えて、処理を早くします。",
     "zh": "我们改变了与地图动画一起跳舞时的奇怪权重，全部为一帧重量，并加快处理速度。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9A34C8",
+            "bytes": "0x0E 0x00 0x14 0x00"
+          },
+          {
+            "address": "0x9A34E8",
+            "bytes": "0x0E 0x00 0x0A 0x00"
+          },
+          {
+            "address": "0x9A34F8",
+            "bytes": "0x0E 0x00 0x14 0x00"
+          },
+          {
+            "address": "0x9A3568",
+            "bytes": "0x0E 0x00 0x0F 0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x9A34C8",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A34E8",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A34F8",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          },
+          {
+            "address": "0x9A3568",
+            "bytes": "0x0E 0x00 0x01 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x09A34C8"
   }
 }

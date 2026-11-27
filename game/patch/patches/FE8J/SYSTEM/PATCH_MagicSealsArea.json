@@ -8,7 +8,6 @@
   "author": "beikehanmu https://feuniverse.us/t/fe-builder-gba/2845/1745",
   "tags": "#ENGINE",
   "install": {
-    "address": "0x0189f6 0x18a04 0x19d16 0x19de0 0x1b652",
-    "hex": false
+    "address": "0x0189f6 0x18a04 0x19d16 0x19de0 0x1b652"
   }
 }

@@ -13,7 +13,6 @@
     "zh": "小偷人物可以确保雾视距离+这个奖励值的可见性。"
   },
   "install": {
-    "address": "0x0175D4",
-    "hex": false
+    "address": "0x0175D4"
   }
 }

@@ -11,5 +11,37 @@
     "en": "Enables Lyn w/Sol Katti Animation.",
     "ja": "リンのソールカティのアニメーションを有効にします",
     "zh": "启用Lynn的Sorikati动画"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0xD60D84",
+            "bytes": "0x84"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "fix",
+          "ja": "fix",
+          "zh": "fix"
+        },
+        "writes": [
+          {
+            "address": "0xD60D84",
+            "bytes": "0x8C"
+          }
+        ]
+      }
+    ]
   }
 }

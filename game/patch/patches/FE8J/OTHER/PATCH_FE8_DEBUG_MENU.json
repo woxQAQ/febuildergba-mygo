@@ -9,5 +9,45 @@
     "en": "Display debug menu of FE8",
     "ja": "FE8のデバッグメニューを表示する",
     "zh": "显示FE8的调试菜单"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "ON",
+          "ja": "ON",
+          "zh": "开"
+        },
+        "writes": [
+          {
+            "address": "0x0AB0",
+            "bytes": "0x1B 0xF0 0x36 0xF9"
+          },
+          {
+            "address": "0x5C53A0",
+            "bytes": "0xBD 0x01 0x05 0x08 0x00 0x00 0x00 0x00 0xE9 0xB7 0x01"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "OFF",
+          "ja": "OFF",
+          "zh": "关"
+        },
+        "writes": [
+          {
+            "address": "0x0AB0",
+            "bytes": "0x09 0xF0 0xDA 0xF9"
+          },
+          {
+            "address": "0x5C53A0",
+            "bytes": "0x2D 0x26 0x02 0x08 0x45 0x26 0x02 0x08 0xAD 0x26 0x02"
+          }
+        ]
+      }
+    ]
   }
 }

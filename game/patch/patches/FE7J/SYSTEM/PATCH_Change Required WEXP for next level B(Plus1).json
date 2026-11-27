@@ -13,7 +13,6 @@
     "zh": "用于绘制武器等级栏的图形。\\r\\n设置所需的武器经验值+1。\\r\\n默认值：121"
   },
   "install": {
-    "address": "0x16EE6",
-    "hex": false
+    "address": "0x16EE6"
   }
 }

@@ -11,5 +11,37 @@
     "en": "In vanilla, WEXP is doubled when you defeat an enemy.\\r\\nThis patch suppresses it.",
     "ja": "バニラでは、敵を倒したときに、WEXPが2倍計上されます。\\r\\nこのパッチはそれを抑制します。",
     "zh": "In vanilla, WEXP is doubled when you defeat an enemy.\\r\\nThis patch suppresses it."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: 2x if defeate enemy",
+          "ja": "Default: 2x if defeate enemy",
+          "zh": "Default: 2x if defeate enemy"
+        },
+        "writes": [
+          {
+            "address": "0x2A03A",
+            "bytes": "0x09 0x06 0x09 0x16"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: 1x even if defeat enemy",
+          "ja": "Fix: 1x even if defeat enemy",
+          "zh": "Fix: 1x even if defeat enemy"
+        },
+        "writes": [
+          {
+            "address": "0x2A03A",
+            "bytes": "0x01 0x29 0x00 0xdc"
+          }
+        ]
+      }
+    ]
   }
 }

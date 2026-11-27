@@ -11,5 +11,100 @@
     "en": "In vanilla, there is a delay of about 32 frames (0.5 seconds) at the beginning of the battle in the map animation.\\r\\nThis patch removes it and makes it work faster.\\r\\nSpecifically, delete the Delay of MapAnimBattle Proc.",
     "ja": "バニラでは、マップアニメでの戦闘の開始時に、32フレーム(0.5秒)程度のディレイがあります。\\r\\nこのパッチはそれを削除して、より高速に動作させます。\\r\\n具体的には、MapAnimBattle Procのdelayを削除します。",
     "zh": "在原版中，地图动画中战斗开始时有大约 32 帧（0.5 秒）的延迟。\\r\\n此补丁将其删除并使其运行速度更快。\\r\\n具体来说，删除MapAnimBattle Proc的Delay。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: 32fsec",
+          "ja": "Default: 32fsec",
+          "zh": "Default: 32fsec"
+        },
+        "writes": [
+          {
+            "address": "0xA13BB2",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0xA13BCA",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0xA13BF2",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0xA13C92",
+            "bytes": "0x08"
+          },
+          {
+            "address": "0xA13CB2",
+            "bytes": "0x02"
+          }
+        ]
+      },
+      {
+        "keyword": "HALF",
+        "labels": {
+          "en": "Fix: HalfDely 16fsec",
+          "ja": "Fix: HalfDely 16fsec",
+          "zh": "Fix: HalfDely 16fsec"
+        },
+        "writes": [
+          {
+            "address": "0xA13BB2",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA13BCA",
+            "bytes": "0x03"
+          },
+          {
+            "address": "0xA13BF2",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0xA13C92",
+            "bytes": "0x08"
+          },
+          {
+            "address": "0xA13CB2",
+            "bytes": "0x01"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX5",
+        "labels": {
+          "en": "Fix: 5fsec Delay",
+          "ja": "Fix: 5fsec Delay",
+          "zh": "Fix: 5fsec Delay"
+        },
+        "writes": [
+          {
+            "address": "0xA13BB2",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA13BCA",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA13BF2",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA13C92",
+            "bytes": "0x08"
+          },
+          {
+            "address": "0xA13CB2",
+            "bytes": "0x01"
+          }
+        ]
+      }
+    ],
+    "determination": "0xA13BF2"
   }
 }

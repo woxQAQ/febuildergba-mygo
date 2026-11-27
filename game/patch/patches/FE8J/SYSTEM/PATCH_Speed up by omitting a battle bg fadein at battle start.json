@@ -11,5 +11,46 @@
     "en": "At the start of the battle, the process of darkening the surroundings and enlarging the floor and units to display them will occur.It takes about 1-2 seconds, but I will omit this production as much as possible to speed up.",
     "ja": "戦闘開始時には、周囲を暗くして、床とユニットを拡大して、表示するという処理が入ります。だいたい1-2秒程度ですが、この演出をできる限り省略して高速化します。",
     "zh": "在战斗开始时，将发生使周围环境变暗，扩大地板和单位以显示周围环境的过程。这大约需要1-2秒，但我会尽可能省略此制作以加快速度。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x5702E",
+            "bytes": "0x1C 0xF0 0xB9 0xFB"
+          },
+          {
+            "address": "0x57042",
+            "bytes": "0x04 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "omit: FAST",
+          "ja": "omit: FAST",
+          "zh": "omit: FAST"
+        },
+        "writes": [
+          {
+            "address": "0x5702E",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x57042",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x5702E"
   }
 }

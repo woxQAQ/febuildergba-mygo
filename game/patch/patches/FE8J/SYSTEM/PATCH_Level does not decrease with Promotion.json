@@ -11,5 +11,45 @@
     "en": "Change level so that it does not reset to 1 even if it is promoted.",
     "ja": "CCしてもレベルを1にリセットしないように変更します。",
     "zh": "更改CC，使其不会将级别重置为1。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Level Reset",
+          "ja": "Default: Level Reset",
+          "zh": "Default: Level Reset"
+        },
+        "writes": [
+          {
+            "address": "0x002bdb8",
+            "bytes": "0x28 0x72 0x69 0x72"
+          },
+          {
+            "address": "0x0075BB6",
+            "bytes": "0x01 0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "No Reset",
+          "ja": "No Reset",
+          "zh": "No Reset"
+        },
+        "writes": [
+          {
+            "address": "0x002bdb8",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x0075BB6",
+            "bytes": "0x18 0x7A"
+          }
+        ]
+      }
+    ]
   }
 }

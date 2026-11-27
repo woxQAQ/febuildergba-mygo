@@ -6,5 +6,46 @@
   },
   "type": "SWITCH",
   "author": "7743",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x5B008",
+            "bytes": "0x00 0xF0 0xC0 0xFE"
+          },
+          {
+            "address": "0x6B84C",
+            "bytes": "0x19"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "fix",
+          "ja": "fix",
+          "zh": "fix"
+        },
+        "writes": [
+          {
+            "address": "0x5B008",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x6B84C",
+            "bytes": "0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x5B008"
+  }
 }

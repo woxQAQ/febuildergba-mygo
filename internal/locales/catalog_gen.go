@@ -11352,6 +11352,26 @@ func (msgs Messages) PatchesInstallValueHelp() string {
 	return Catalog.Format(msgs.locale, "patches_install_value_help", nil)
 }
 
+// PatchesInstallPreset says "Preset"
+// in the language the app shows.
+func PatchesInstallPreset() string { return In(i18n.Locale()).PatchesInstallPreset() }
+
+// PatchesInstallPreset says "Preset"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallPreset() string {
+	return Catalog.Format(msgs.locale, "patches_install_preset", nil)
+}
+
+// PatchesInstallPresetHelp says "Presets write fixed bytes at fixed addresses; the one the current ROM already holds is preselected."
+// in the language the app shows.
+func PatchesInstallPresetHelp() string { return In(i18n.Locale()).PatchesInstallPresetHelp() }
+
+// PatchesInstallPresetHelp says "Presets write fixed bytes at fixed addresses; the one the current ROM already holds is preselected."
+// in the language of msgs.
+func (msgs Messages) PatchesInstallPresetHelp() string {
+	return Catalog.Format(msgs.locale, "patches_install_preset_help", nil)
+}
+
 // PatchesPreviewInstall says "Preview install"
 // in the language the app shows.
 func PatchesPreviewInstall() string { return In(i18n.Locale()).PatchesPreviewInstall() }

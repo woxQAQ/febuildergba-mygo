@@ -12,7 +12,6 @@
     "zh": "Default:250"
   },
   "install": {
-    "address": "0x16DCC 0x029348",
-    "hex": false
+    "address": "0x16DCC 0x029348"
   }
 }

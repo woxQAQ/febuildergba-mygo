@@ -11,5 +11,93 @@
     "en": "The default is 5 turns.",
     "ja": "ディフォルトは5ターンです。",
     "zh": "默认值为5转。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "5TT",
+        "labels": {
+          "en": "Default: 5turn",
+          "ja": "Default: 5turn",
+          "zh": "Default: 5turn"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x50"
+          }
+        ]
+      },
+      {
+        "keyword": "4TT",
+        "labels": {
+          "en": "4turn",
+          "ja": "4turn",
+          "zh": "4turn"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "3TT",
+        "labels": {
+          "en": "3turn",
+          "ja": "3turn",
+          "zh": "3turn"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x30"
+          }
+        ]
+      },
+      {
+        "keyword": "2TT",
+        "labels": {
+          "en": "2turn",
+          "ja": "2turn",
+          "zh": "2turn"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "1TT",
+        "labels": {
+          "en": "1turn",
+          "ja": "1turn",
+          "zh": "1turn"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x10"
+          }
+        ]
+      },
+      {
+        "keyword": "0TT",
+        "labels": {
+          "en": "Infinite",
+          "ja": "Infinite",
+          "zh": "Infinite"
+        },
+        "writes": [
+          {
+            "address": "0x178EA",
+            "bytes": "0x00"
+          }
+        ]
+      }
+    ]
   }
 }

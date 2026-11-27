@@ -10,5 +10,85 @@
     "en": "By default, the autolevel routine treats growths over 100% as 0%. The patch removes this limit.",
     "ja": "デフォルトでは、自動レベルルーチンは100%を超える成長を0%として扱います。\\r\\nパッチはこの制限を取り除きます。",
     "zh": "默认情况下，自动级别例程将100％以上的增长率视为0％。\\r\\n该补丁消除了此限制。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x017CF2",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D06",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D1A",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D2E",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D42",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D58",
+            "bytes": "0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x017D6E",
+            "bytes": "0x00 0x06 0x00 0x16"
+          }
+        ]
+      },
+      {
+        "keyword": "ON",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x017CF2",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D06",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D1A",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D2E",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D42",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D58",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          },
+          {
+            "address": "0x017D6E",
+            "bytes": "0x00 0x06 0x00 0x0E"
+          }
+        ]
+      }
+    ]
   }
 }

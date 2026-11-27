@@ -10,5 +10,37 @@
     "en": "In terrain, suppress the display of the bow and arrow icon that is displayed when arch or long is selected.",
     "ja": "地形で、アーチや、ロングを選択した場合に表示される、弓矢アイコンの表示を抑制します。",
     "zh": "在地形中，抑制选择弓形或长形时显示的弓箭图标的显示。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Default: Show",
+          "ja": "Default: Show",
+          "zh": "Default: Show"
+        },
+        "writes": [
+          {
+            "address": "0x8ED3C",
+            "bytes": "0x4A 0xDA"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Fix: Off",
+          "ja": "Fix: Off",
+          "zh": "Fix: Off"
+        },
+        "writes": [
+          {
+            "address": "0x8ED3C",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

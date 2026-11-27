@@ -13,7 +13,6 @@
     "zh": "如果死亡率低于此死亡率，则死亡率将设置为0。\\r\\n默认值为 0。"
   },
   "install": {
-    "address": "0x02ACC0",
-    "hex": false
+    "address": "0x02ACC0"
   }
 }

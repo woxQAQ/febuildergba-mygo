@@ -11,5 +11,65 @@
     "en": "By default, the game forces the Support Viewer room to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed.",
     "ja": "支援会話一覧で会話文を表示するテキストスピードを設定します。",
     "zh": "By default, the game forces the Support Viewer room to use the default text speed by constantly overwriting the text speed setting.  This allows changing the forced setting to a different speed."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Text speed: Default",
+          "ja": "Text speed: Default",
+          "zh": "Text speed: Default"
+        },
+        "writes": [
+          {
+            "address": "0x9D6C4",
+            "bytes": "0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Text speed: Slow",
+          "ja": "Text speed: Slow",
+          "zh": "Text speed: Slow"
+        },
+        "writes": [
+          {
+            "address": "0x9D6C4",
+            "bytes": "0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "ON3",
+        "labels": {
+          "en": "Text speed: Fast",
+          "ja": "Text speed: Fast",
+          "zh": "Text speed: Fast"
+        },
+        "writes": [
+          {
+            "address": "0x9D6C4",
+            "bytes": "0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "Text speed: Instant",
+          "ja": "Text speed: Instant",
+          "zh": "Text speed: Instant"
+        },
+        "writes": [
+          {
+            "address": "0x9D6C4",
+            "bytes": "0x60"
+          }
+        ]
+      }
+    ]
   }
 }

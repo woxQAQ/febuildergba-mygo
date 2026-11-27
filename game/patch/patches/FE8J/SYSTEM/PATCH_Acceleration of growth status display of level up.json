@@ -11,5 +11,154 @@
     "en": "Patches the ROM to speed up the level up menu.\\r\\n",
     "ja": "Patches the ROM to speed up the level up menu.\\r\\n",
     "zh": "Patches the ROM to speed up the level up menu.\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default 20 frame sec",
+          "ja": "Default 20 frame sec",
+          "zh": "默认 20 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x14"
+          }
+        ]
+      },
+      {
+        "keyword": "ON0",
+        "labels": {
+          "en": "0 frame sec",
+          "ja": "0 frame sec",
+          "zh": "0 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x01"
+          }
+        ]
+      },
+      {
+        "keyword": "ON1",
+        "labels": {
+          "en": "1 frame sec",
+          "ja": "1 frame sec",
+          "zh": "1 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x02"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "2 frame sec",
+          "ja": "2 frame sec",
+          "zh": "2 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x03"
+          }
+        ]
+      },
+      {
+        "keyword": "ON5",
+        "labels": {
+          "en": "5 frame sec",
+          "ja": "5 frame sec",
+          "zh": "5 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x06"
+          }
+        ]
+      },
+      {
+        "keyword": "ON7",
+        "labels": {
+          "en": "7 frame sec",
+          "ja": "7 frame sec",
+          "zh": "7 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "ONA",
+        "labels": {
+          "en": "10 frame sec",
+          "ja": "10 frame sec",
+          "zh": "10 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x0A"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x0B"
+          }
+        ]
+      },
+      {
+        "keyword": "ONF",
+        "labels": {
+          "en": "15 frame sec",
+          "ja": "15 frame sec",
+          "zh": "15 帧 秒"
+        },
+        "writes": [
+          {
+            "address": "0x0817A4",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0x076668",
+            "bytes": "0x10"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0817A4"
   }
 }

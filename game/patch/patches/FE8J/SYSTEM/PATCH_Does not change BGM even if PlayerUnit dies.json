@@ -11,5 +11,38 @@
     "en": "This patch prevents the BGM \"0x3f In Sorrow's Shroud\" from playing when a unit in your army(blue) dies.\\r\\nBy default, when a player unit dies, this BGM will be played.",
     "ja": "自軍のユニットが死亡したときに、BGMを「0x3f 悲しみの中で」を再生しないようにします。\\r\\nディフォルトでは、プレイヤーユニットが死亡すると、このBGMが再生されます。",
     "zh": "This patch prevents the BGM \"0x3f In Sorrow's Shroud\" from playing when a unit in your army(blue) dies.\\r\\nBy default, when a player unit dies, this BGM will be played."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: play song",
+          "ja": "Default: play song",
+          "zh": "Default: play song"
+        },
+        "writes": [
+          {
+            "address": "0x085964",
+            "bytes": "0x7C 0xF7 0x5E 0xFD"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Do not play song",
+          "ja": "Fix: Do not play song",
+          "zh": "Fix: Do not play song"
+        },
+        "writes": [
+          {
+            "address": "0x085964",
+            "bytes": "0xC0 0x46 0xC0 0x46"
+          }
+        ]
+      }
+    ],
+    "determination": "0x85964"
   }
 }

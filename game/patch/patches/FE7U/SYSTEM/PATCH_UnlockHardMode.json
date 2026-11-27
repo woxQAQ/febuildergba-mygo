@@ -11,5 +11,51 @@
     "en": "The hard mode and Hector's edition will be prohibited by the difficulty selection at the start.",
     "ja": "スタート時の難易度セレクトでハードモードや、ヘクトル編を解禁します。",
     "zh": "一开始难度选择将禁止硬模式和Hector版本。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x09E9FC",
+            "bytes": "0x30 0xB5 0x99 0xB0"
+          }
+        ]
+      },
+      {
+        "keyword": "ALL",
+        "labels": {
+          "en": "All Open",
+          "ja": "All Open",
+          "zh": "All Open"
+        },
+        "writes": [
+          {
+            "address": "0x09E9FC",
+            "bytes": "0x1F 0x20 0x70 0x47"
+          }
+        ]
+      },
+      {
+        "keyword": "LYN",
+        "labels": {
+          "en": "All open but force new game to be on Lyn mode",
+          "ja": "All open but force new game to be on Lyn mode",
+          "zh": "All open but force new game to be on Lyn mode"
+        },
+        "writes": [
+          {
+            "address": "0x09E9FC",
+            "bytes": "0x15 0x20 0x70 0x47"
+          }
+        ]
+      }
+    ]
   }
 }

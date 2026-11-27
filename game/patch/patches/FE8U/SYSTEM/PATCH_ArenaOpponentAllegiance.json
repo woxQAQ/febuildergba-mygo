@@ -11,5 +11,65 @@
     "en": "The opponent generated in the arena is normally an enemy (red). This patch can change that.",
     "ja": "闘技場に生成される相手は、通常、敵軍（赤/RED）ですが、このパッチでそれを変更することができます。",
     "zh": "在竞技场中生成的对手通常是敌方部队 (RED)，但您可以通过此补丁对其进行更改。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "RED",
+        "labels": {
+          "en": "Enemy(Red)",
+          "ja": "Enemy(Red)",
+          "zh": "Enemy(Red)"
+        },
+        "writes": [
+          {
+            "address": "0x31AD2",
+            "bytes": "0x80"
+          }
+        ]
+      },
+      {
+        "keyword": "BLU",
+        "labels": {
+          "en": "Player(Blue)",
+          "ja": "Player(Blue)",
+          "zh": "Player(Blue)"
+        },
+        "writes": [
+          {
+            "address": "0x31AD2",
+            "bytes": "0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "GRE",
+        "labels": {
+          "en": "NPC(Green)",
+          "ja": "NPC(Green)",
+          "zh": "NPC(Green)"
+        },
+        "writes": [
+          {
+            "address": "0x31AD2",
+            "bytes": "0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "PUR",
+        "labels": {
+          "en": "Other(Purple)",
+          "ja": "Other(Purple)",
+          "zh": "Other(Purple)"
+        },
+        "writes": [
+          {
+            "address": "0x31AD2",
+            "bytes": "0xC0"
+          }
+        ]
+      }
+    ]
   }
 }

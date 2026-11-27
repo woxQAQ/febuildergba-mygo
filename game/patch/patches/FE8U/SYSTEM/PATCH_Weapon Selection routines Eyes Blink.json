@@ -11,5 +11,82 @@
     "en": "This patch adds a blink to the character's portrait screen on the weapon selection screen, item exchange screen, etc.",
     "ja": "武器選択画面やアイテム交換画面等にキャラクターの顔画面に、瞬きを追加します。",
     "zh": "在武器选择画面、物品交换画面等角色的面部画面中添加了闪烁。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x05EA8",
+            "bytes": "0xFD 0xF7 0xE6 0xF8"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Eyes Blink",
+          "ja": "Fix: Eyes Blink",
+          "zh": "Fix: Eyes Blink"
+        },
+        "writes": [
+          {
+            "address": "0x1E0CC",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x22BB2",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x22C08",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2326E",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23324",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23582",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2361A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23B06",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2999E",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2D802",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2D80A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x05EA8",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x05EA8"
   }
 }

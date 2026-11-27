@@ -14,7 +14,6 @@
   },
   "install": {
     "address": "0x7FD98",
-    "datasize": 4,
-    "hex": false
+    "datasize": 4
   }
 }

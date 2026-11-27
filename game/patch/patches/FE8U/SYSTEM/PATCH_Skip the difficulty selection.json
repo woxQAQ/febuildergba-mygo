@@ -6,5 +6,66 @@
   },
   "type": "SWITCH",
   "author": "StanH Port:7743 https://feuniverse.us/t/fe8-skip-the-difficulty-selection-defaulting-to-a-set-one/2927",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Don't Skip",
+          "ja": "Default: スキップしない",
+          "zh": "Default: 不要跳过"
+        },
+        "writes": [
+          {
+            "address": "0xAC3E0",
+            "bytes": "0x00 0xB5 0x01 0x1C 0x02 0x48 0x56 0xF7 0x7B 0xFC 0x01 0xBC 0x00 0x47"
+          }
+        ]
+      },
+      {
+        "keyword": "ON0",
+        "labels": {
+          "en": "Skip And Set To Easy",
+          "ja": "簡単に固定する",
+          "zh": "易于修复"
+        },
+        "writes": [
+          {
+            "address": "0xAC3E0",
+            "bytes": "0x00 0x22 0x00 0x23 0x2A 0x21 0x42 0x54 0x3D 0x21 0x43 0x54 0x70 0x47"
+          }
+        ]
+      },
+      {
+        "keyword": "ON1",
+        "labels": {
+          "en": "Skip And Set To Normal",
+          "ja": "普通に固定する",
+          "zh": "正常修复"
+        },
+        "writes": [
+          {
+            "address": "0xAC3E0",
+            "bytes": "0x01 0x22 0x00 0x23 0x2A 0x21 0x42 0x54 0x3D 0x21 0x43 0x54 0x70 0x47"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Skip And Set To Hard",
+          "ja": "難しいに固定する",
+          "zh": "解决困难"
+        },
+        "writes": [
+          {
+            "address": "0xAC3E0",
+            "bytes": "0x02 0x22 0x00 0x23 0x2A 0x21 0x42 0x54 0x3D 0x21 0x43 0x54 0x70 0x47"
+          }
+        ]
+      }
+    ],
+    "determination": "0xAC3E0"
+  }
 }

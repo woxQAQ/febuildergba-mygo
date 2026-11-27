@@ -6,5 +6,45 @@
   },
   "type": "SWITCH",
   "author": "Satel (from Venno's notes: https://feuniverse.us/t/vennos-small-asm-hacks-and-notes/269)",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0A6CE",
+            "bytes": "0xC8 0x7E 0x03 0x28 0x0C 0xD1"
+          },
+          {
+            "address": "0x7A1A6",
+            "bytes": "0xC9 0x7E 0x03 0x29 0x15 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ON",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x0A6CE",
+            "bytes": "0x00 0x00 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x7A1A6",
+            "bytes": "0x00 0x00 0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -11,5 +11,38 @@
     "en": "When calculating the probability of self-destruction in Devil Ax, if fortune is too high, it underflows and corrects a bug that surely destroys self.\\r\\nIn case of underflow, change not to self-destruct but to hit the enemy without fail.",
     "ja": "デビルアクスで自滅する確率を計算するときに、幸運が高すぎると、アンダーフローして、必ず自滅するバグを修正します。\\r\\nアンダーフローした場合、自滅ではなく、逆に、必ず敵に命中するように変更します。",
     "zh": "当计算魔鬼斧中的自我毁灭概率时，如果命运太高，它会下溢并纠正一个肯定会破坏自我的错误。\\r\\n在下溢的情况下，改变不是自毁，而是必定击中敌人。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x02B6A6",
+            "bytes": "0x40 0x1A 0x00 0x04 0x00 0x0C"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x02B6A6",
+            "bytes": "0x88 0x42 0x22 0xdd 0x40 0x1a"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02B6A6"
   }
 }

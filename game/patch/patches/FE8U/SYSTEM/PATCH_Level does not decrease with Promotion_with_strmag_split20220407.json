@@ -18,5 +18,45 @@
       "address": "0x17E5C",
       "bytes": "0x01 0x4B 0xB9 0xF0 0x35 0xFD"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Level Reset",
+          "ja": "Default: Level Reset",
+          "zh": "Default: Level Reset"
+        },
+        "writes": [
+          {
+            "address": "0x002BE70",
+            "bytes": "0x28 0x72 0x69 0x72"
+          },
+          {
+            "address": "0x00736C4",
+            "bytes": "0x01 0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: No Reset",
+          "ja": "Fix: No Reset",
+          "zh": "Fix: No Reset"
+        },
+        "writes": [
+          {
+            "address": "0x002BE70",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x00736C4",
+            "bytes": "0x28 0x7A"
+          }
+        ]
+      }
+    ]
+  }
 }

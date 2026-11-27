@@ -23,5 +23,38 @@
       "address": "0x2C0BE",
       "bytes": "0x38 0x68"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x2C098",
+            "bytes": "0x99 0x42"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Removing S rank limit",
+          "ja": "Sランク制限の解除",
+          "zh": "发布S等级限制"
+        },
+        "writes": [
+          {
+            "address": "0x2C098",
+            "bytes": "0x11 0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x2C098"
+  }
 }

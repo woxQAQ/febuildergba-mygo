@@ -11,5 +11,45 @@
     "en": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n",
     "ja": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n",
     "zh": "Toggles whether to prevent healers from targeting full health units (patched) or not (default)\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: off",
+          "ja": "Default: off",
+          "zh": "Default: off"
+        },
+        "writes": [
+          {
+            "address": "0x3AD35",
+            "bytes": "0xD8"
+          },
+          {
+            "address": "0x3AF0D",
+            "bytes": "0xD8"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "fix",
+          "ja": "fix",
+          "zh": "fix"
+        },
+        "writes": [
+          {
+            "address": "0x3AD35",
+            "bytes": "0xD2"
+          },
+          {
+            "address": "0x3AF0D",
+            "bytes": "0xD2"
+          }
+        ]
+      }
+    ]
   }
 }

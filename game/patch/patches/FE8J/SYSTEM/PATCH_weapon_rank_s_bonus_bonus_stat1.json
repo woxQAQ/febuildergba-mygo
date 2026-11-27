@@ -10,5 +10,154 @@
     "en": "At weapon level S, this correction bonus is added to the specified item.\\r\\nIf you change this value, be sure to change item 2's value as well.",
     "ja": "武器レベルSの時に、指定した項目にこの補正ボーナスが加わります\\r\\nこの値を変更した場合、項目2の値も必ず変更してください。",
     "zh": "在武器等级S，此修正加值被添加到指定项目。\\r\\n如果更改此值，请务必更改项目2的值。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ATK",
+        "labels": {
+          "en": "Attack",
+          "ja": "攻撃",
+          "zh": "攻击"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x5a 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Defence",
+          "ja": "防御",
+          "zh": "防御"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x5c 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "AS",
+        "labels": {
+          "en": "Attack speed",
+          "ja": "攻速",
+          "zh": "速度"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x5e 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "HIT",
+        "labels": {
+          "en": "Hit",
+          "ja": "命中",
+          "zh": "命中"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x60 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "AVO",
+        "labels": {
+          "en": "Avoid",
+          "ja": "回避",
+          "zh": "躲避"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x62 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "CRT",
+        "labels": {
+          "en": "Critical",
+          "ja": "必殺",
+          "zh": "必杀"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x66 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "CAVO",
+        "labels": {
+          "en": "Critical Avoid",
+          "ja": "必殺回避",
+          "zh": "必杀躲避"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x68 0x22 0x88 0x5a"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x88 0x52"
+          }
+        ]
+      },
+      {
+        "keyword": "DEFAULT",
+        "labels": {
+          "en": "Default: Hit",
+          "ja": "Default: 命中",
+          "zh": "Default: 命中"
+        },
+        "writes": [
+          {
+            "address": "0x2ACEA",
+            "bytes": "0x60 0x31 0x08 0x88"
+          },
+          {
+            "address": "0x2ACF0",
+            "bytes": "0x08 0x80"
+          }
+        ]
+      }
+    ],
+    "determination": "0x2ACEA"
   }
 }

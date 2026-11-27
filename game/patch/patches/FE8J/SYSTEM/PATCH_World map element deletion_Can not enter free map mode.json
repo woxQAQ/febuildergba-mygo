@@ -6,5 +6,37 @@
   },
   "type": "SWITCH",
   "author": "Source: https://dw.ngmansion.xyz/doku.php?id=data:%E3%83%91%E3%83%83%E3%83%81",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0C66B4",
+            "bytes": "0xFB 0xF7 0xCE 0xFB"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "delete",
+          "ja": "フリーマップ禁止",
+          "zh": "自由地图禁止"
+        },
+        "writes": [
+          {
+            "address": "0x0C66B4",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
+  }
 }

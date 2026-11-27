@@ -11,5 +11,80 @@
     "en": "Set the default option when starting with the new game.\\r\\nYou can set game speed, text speed, auto cursor, balloon help.\\r\\nThe auto cursor is a setting as to whether or not to hover the cursor to the main character at the beginning of the turn.\\r\\nThe Terrain will be switched to auto save when applying the auto save patch.",
     "ja": "ニューゲームで開始した時の初期のディフォルトオプションを設定します。\\r\\nゲームスピード、テキストスピード、オートカーソル、吹き出しヘルプを設定できます。\\r\\nオートカーソルは、ターン開始時に主人公にカーソルを合わせるかどうかの設定です。\\r\\n地形表示は、オートセーブパッチを当てている場合に、オートセーブの切り替えになります。",
     "zh": "从新游戏开始时设置初始默认选项。\\r\\n您可以设置游戏速度，文本速度，自动光标，气球帮助。\\r\\n自动光标是关于是否在转弯开始时将光标悬停在主角上的设置。\\r\\n应用自动保存补丁时，地形显示将切换为自动保存。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x02DFCA",
+            "bytes": "0x02 0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "FAST_A",
+        "labels": {
+          "en": "Game/text speed Fast, Autocursor off",
+          "ja": "ゲームとテキストスピードを早い,オートカーソルをオフ",
+          "zh": "游戏和文字速度快，自动光标关闭"
+        },
+        "writes": [
+          {
+            "address": "0x02DFCA",
+            "bytes": "0xd0 0x22"
+          }
+        ]
+      },
+      {
+        "keyword": "FAST_CURSOL_A",
+        "labels": {
+          "en": "Game/text speed Fast",
+          "ja": "ゲームとテキストスピードを早い",
+          "zh": "游戏和文字速度很快"
+        },
+        "writes": [
+          {
+            "address": "0x02DFCA",
+            "bytes": "0xc0 0x22"
+          }
+        ]
+      },
+      {
+        "keyword": "FAST_A_TERRAINOFF",
+        "labels": {
+          "en": "Game/text speed Fast, Autocursor off,Terrain off",
+          "ja": "ゲームとテキストスピードを早い,オートカーソルをオフ,地形表示オフ",
+          "zh": "游戏和文字速度快，自动光标关闭，地形关闭"
+        },
+        "writes": [
+          {
+            "address": "0x02DFCA",
+            "bytes": "0xd2 0x22"
+          }
+        ]
+      },
+      {
+        "keyword": "FAST_CURSOL_A_TERRAINOFF",
+        "labels": {
+          "en": "Game/text speed Fast,Terrain off",
+          "ja": "ゲームとテキストスピードを早い,地形表示オフ",
+          "zh": "游戏和文字速度很快，地形关闭"
+        },
+        "writes": [
+          {
+            "address": "0x02DFCA",
+            "bytes": "0xc2 0x22"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02DFCA"
   }
 }

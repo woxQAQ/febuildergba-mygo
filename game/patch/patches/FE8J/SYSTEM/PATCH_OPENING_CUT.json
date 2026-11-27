@@ -11,5 +11,45 @@
     "en": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
     "ja": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these.",
     "zh": "H\u0026S,Nintendo log,IS Logo,Opening Demo.\\r\\nSkip all these."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Default: Don't Skip",
+          "ja": "Default: カットしない",
+          "zh": "Default: 跳过"
+        },
+        "writes": [
+          {
+            "address": "0x0CB660",
+            "bytes": "0x09 0xD0"
+          },
+          {
+            "address": "0x0D0DC4",
+            "bytes": "0x03 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Skip",
+          "ja": "いきなりタイトルロゴ",
+          "zh": "不跳过"
+        },
+        "writes": [
+          {
+            "address": "0x0CB660",
+            "bytes": "0xC0 0x46"
+          },
+          {
+            "address": "0x0D0DC4",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

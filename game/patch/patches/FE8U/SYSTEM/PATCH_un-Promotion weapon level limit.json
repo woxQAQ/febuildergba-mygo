@@ -13,7 +13,6 @@
     "zh": "Sets the maximum amount of weapon experience unpromoted classes. Default is 181(0xB5/A Rank)\\r\\nWLV D+1=31\\r\\nWLV C+1=71\\r\\nWLV B+1=121\\r\\nWLV A+1=181\\r\\n"
   },
   "install": {
-    "address": "0x2c1a2 0x2c1a6",
-    "hex": false
+    "address": "0x2c1a2 0x2c1a6"
   }
 }

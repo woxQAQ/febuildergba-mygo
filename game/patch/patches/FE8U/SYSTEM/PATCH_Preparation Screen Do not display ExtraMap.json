@@ -11,5 +11,37 @@
     "en": "Change part to display the map ID in the upper right corner of the Preparation Screen",
     "ja": "進撃準備画面の右上にあるマップIDを表示する部分を変更します",
     "zh": "更改部件以在攻击推进屏幕的右上角显示地图ID"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x96B46",
+            "bytes": "0x29 0xF0 0x0B 0xFF"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Do not ExtraMap",
+          "ja": "ExtraMapの表示にしない",
+          "zh": "Do not ExtraMap"
+        },
+        "writes": [
+          {
+            "address": "0x96B46",
+            "bytes": "0x00 0x00 0x00 0x20"
+          }
+        ]
+      }
+    ]
   }
 }

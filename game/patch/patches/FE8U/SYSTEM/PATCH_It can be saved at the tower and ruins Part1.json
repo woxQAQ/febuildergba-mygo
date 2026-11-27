@@ -6,5 +6,37 @@
   },
   "type": "SWITCH",
   "author": "circleseverywhere https://feuniverse.us/t/fe8-saving-in-the-tower-of-valni-and-lagdou-ruins/1266",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Saveable",
+          "ja": "セーブ可能",
+          "zh": "可保存的"
+        },
+        "writes": [
+          {
+            "address": "0x09500C",
+            "bytes": "0xC0 0x46 0x05 0xE0"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Can not save",
+          "ja": "Default: セーブ不可",
+          "zh": "Default: 不可保存"
+        },
+        "writes": [
+          {
+            "address": "0x09500C",
+            "bytes": "0x13 0x28 0x05 0xD8"
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -8,7 +8,6 @@
   "author": "Source: Chap@FE8_GIRLS 09.10.01 by the material.",
   "tags": "#ENGINE",
   "install": {
-    "address": "0x2920E 0x29212",
-    "hex": false
+    "address": "0x2920E 0x29212"
   }
 }

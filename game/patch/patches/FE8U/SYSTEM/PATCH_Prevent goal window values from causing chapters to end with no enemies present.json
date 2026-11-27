@@ -11,5 +11,38 @@
     "en": "In vanilla, if the chapter objective is to choose to annihilate the enemies or destroy the boss, the game is cleared when all the enemies are defeated. \\r\\nPlease note that this is probably a feature for world map skirmishes, but this patch suppresses that behavior. \\r\\n",
     "ja": "バニラでは、章の目的で敵の全滅またはボスの撃破を選んでいる場合、敵をすべて倒すとクリアになってしまいます。\\r\\nおそらくフリーマップ用の機能だと思われますが、このパッチはその動作を抑制します。\\r\\n",
     "zh": "在原版中，如果该章节的目标是杀死敌人或击败 Boss，则击败所有敌人即可完成该章节。\\r\\n这可能是免费地图的一个功能，但这个补丁抑制了这种行为。\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x83ED6",
+            "bytes": "0x1F 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x83ED6",
+            "bytes": "0x1F 0xE0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x83ED6"
   }
 }

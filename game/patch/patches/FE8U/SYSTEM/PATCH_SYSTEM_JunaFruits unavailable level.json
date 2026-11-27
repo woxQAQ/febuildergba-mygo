@@ -12,7 +12,6 @@
     "zh": "更改无法使用Juna水果的水平。\\r\\n超出此级别后，您将可以使用Juna的水果。"
   },
   "install": {
-    "address": "0x2950e",
-    "hex": false
+    "address": "0x2950e"
   }
 }

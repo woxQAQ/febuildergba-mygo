@@ -9,7 +9,8 @@
   "tags": "#ENGINE",
   "info": {
     "en": "Sets whether the \"Sound Room\" option from the \"Extras\" menu is displayed or hidden.\\r\\nUseful to prevent player access to the Sound Room.",
-    "ja": "エクストラメニューの、サウンドルームを削除します。\\r\\nサウンドルームを使わせたくない場合に利用します。"
+    "ja": "エクストラメニューの、サウンドルームを削除します。\\r\\nサウンドルームを使わせたくない場合に利用します。",
+    "zh": "在附加菜单中删除声音室。\\r\\n如果您不想使用声音室，请使用此选项。"
   },
   "install": {
     "address": "0x0B03D8",

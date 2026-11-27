@@ -11,5 +11,37 @@
     "en": "This skips the tile ID check for Visit command, allowing the Visit command to appear on any tile.",
     "ja": "訪問コマンドのタイルIDチェックをスキップし、任意のタイルに尋ねるを表示できるようにします。",
     "zh": "跳过访问命令的磁贴 ID 检查并允许您查看询问任何磁贴。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Check for specific tiles",
+          "ja": "Check for specific tiles",
+          "zh": "Check for specific tiles"
+        },
+        "writes": [
+          {
+            "address": "0x223BC",
+            "bytes": "0x03 0x28"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Can Visit from any tile",
+          "ja": "Can Visit from any tile",
+          "zh": "Can Visit from any tile"
+        },
+        "writes": [
+          {
+            "address": "0x223BC",
+            "bytes": "0x06 0xE0"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -11,5 +11,54 @@
     "en": "This patch speeds up the motion of taking damage from poison.",
     "ja": "毒でダメージを受ける時のモーションを高速化します。",
     "zh": "受到毒药伤害时会加快运动速度。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9A50AE",
+            "bytes": "0x32"
+          },
+          {
+            "address": "0x9A50BE",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0x9A50CE",
+            "bytes": "0x2C"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Double speed",
+          "ja": "2倍速",
+          "zh": "双倍速度。"
+        },
+        "writes": [
+          {
+            "address": "0x9A50AE",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0x9A50BE",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0x9A50CE",
+            "bytes": "0x5"
+          }
+        ]
+      }
+    ],
+    "determination": "0x9A50AE"
   }
 }

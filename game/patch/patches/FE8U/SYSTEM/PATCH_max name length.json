@@ -11,5 +11,64 @@
     "en": "In the event \"Call name input screen\", Change name that can be input from 5 characters to 9 characters.",
     "ja": "イベント「名前入力画面の呼び出し」で、入力できる名前を、5文字から9文字に変更します。",
     "zh": "在“呼叫姓名输入屏幕\"中，将可输入的名称从5个字符更改为9个字符。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x44800",
+            "bytes": "0x5"
+          },
+          {
+            "address": "0x482bA",
+            "bytes": "0x5"
+          }
+        ]
+      },
+      {
+        "keyword": "ON8",
+        "labels": {
+          "en": "8 characters",
+          "ja": "8文字",
+          "zh": "8个字符"
+        },
+        "writes": [
+          {
+            "address": "0x44800",
+            "bytes": "0x8"
+          },
+          {
+            "address": "0x482bA",
+            "bytes": "0x8"
+          }
+        ]
+      },
+      {
+        "keyword": "ON9",
+        "labels": {
+          "en": "9 characters",
+          "ja": "9文字",
+          "zh": "9个字符"
+        },
+        "writes": [
+          {
+            "address": "0x44800",
+            "bytes": "0x9"
+          },
+          {
+            "address": "0x482bA",
+            "bytes": "0x9"
+          }
+        ]
+      }
+    ],
+    "determination": "0x044800"
   }
 }

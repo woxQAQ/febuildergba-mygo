@@ -11,5 +11,66 @@
     "en": "Speed up for recovery motion when using Heal or Vulnerary.",
     "ja": "ライブや傷薬などを利用した時の回復モーションの速度を高速化します。",
     "zh": "使用带电或刮药时加快恢复运动的速度。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x07BCE2",
+            "bytes": "0x20 0x1D 0x00 0x04 0x04 0x0C 0x0F 0x20 0x20 0x40 0x00 0x28 0x09 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Double speed.",
+          "ja": "2倍速",
+          "zh": "双倍速度。"
+        },
+        "writes": [
+          {
+            "address": "0x07BCE2",
+            "bytes": "0x08 0x34 0x24 0x04 0x24 0x0c 0x00 0x00 0x00 0x00 0x8c 0x42 0x09 0xda"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "4 times faster.",
+          "ja": "4倍速",
+          "zh": "快4倍。"
+        },
+        "writes": [
+          {
+            "address": "0x07BCE2",
+            "bytes": "0x10 0x34 0x24 0x04 0x24 0x0c 0x00 0x00 0x00 0x00 0x8c 0x42 0x09 0xda"
+          }
+        ]
+      },
+      {
+        "keyword": "ON8",
+        "labels": {
+          "en": "8 times faster.",
+          "ja": "8倍速",
+          "zh": "快了8倍。"
+        },
+        "writes": [
+          {
+            "address": "0x07BCE2",
+            "bytes": "0x20 0x34 0x24 0x04 0x24 0x0c 0x00 0x00 0x00 0x00 0x8c 0x42 0x09 0xda"
+          }
+        ]
+      }
+    ],
+    "determination": "0x07BCE2"
   }
 }

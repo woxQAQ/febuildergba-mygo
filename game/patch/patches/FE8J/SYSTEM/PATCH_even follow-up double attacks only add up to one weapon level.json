@@ -11,5 +11,38 @@
     "en": "In vanilla, pursuit gains double(2x) weapon experience.\\r\\nThis patch suppresses that behaviour, so that you only get one weapon WEXP even if you follow-up attack.",
     "ja": "バニラでは、追撃すると、2倍の武器経験が得られます。\\r\\nこのパッチは、その挙動を抑制し、たとえ追撃しても1回分だけの武器WEXPを得るようにします。",
     "zh": "In vanilla, pursuit gains double(2x) weapon experience.\\r\\nThis patch suppresses that behaviour, so that you only get one weapon WEXP even if you follow-up attack."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: 2x WEXP if follow-up attack",
+          "ja": "Default: 2x WEXP if follow-up attack",
+          "zh": "Default: 2x WEXP if follow-up attack"
+        },
+        "writes": [
+          {
+            "address": "0x2C08A",
+            "bytes": "0x09 0x06 0x09 0x16 0x48 0x43"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: only add 1",
+          "ja": "Fix: only add 1",
+          "zh": "Fix: only add 1"
+        },
+        "writes": [
+          {
+            "address": "0x2C08A",
+            "bytes": "0x01 0x29 0x00 0xDA 0x00 0x20"
+          }
+        ]
+      }
+    ],
+    "determination": "0x2C08A"
   }
 }

@@ -11,5 +11,45 @@
     "en": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n",
     "ja": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n",
     "zh": "Sets whether the Eclipse tome reduces HP by 1/2 (Default) or deals damage equal to 1/2 of max HP (Patched)\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Half of HP",
+          "ja": "Default: HPの半分",
+          "zh": "Default: 惠普的一半"
+        },
+        "writes": [
+          {
+            "address": "0x024a5e",
+            "bytes": "0x11"
+          },
+          {
+            "address": "0x024a62",
+            "bytes": "0x01 0x38"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Half of maximum HP",
+          "ja": "最大HPの半分",
+          "zh": "最大HP的一半"
+        },
+        "writes": [
+          {
+            "address": "0x024a5e",
+            "bytes": "0x10"
+          },
+          {
+            "address": "0x024a62",
+            "bytes": "0x40 0x10"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -12,7 +12,6 @@
     "zh": "这是使用ModifyUnitSpecialExp函数强制覆盖终止体验值的类。\\r\\n默认值为50。\\r\\n相关词：破坏经验附加点，经验值计算公式。"
   },
   "install": {
-    "address": "0x002C508",
-    "hex": false
+    "address": "0x002C508"
   }
 }

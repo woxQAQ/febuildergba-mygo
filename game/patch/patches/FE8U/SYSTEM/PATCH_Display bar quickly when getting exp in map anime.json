@@ -11,5 +11,88 @@
     "en": "Display the bar graph that is displayed when you get experience points earlier, and close it earlier.\\r\\nBy default, a total delay of about 1 second is set.\\r\\nThis patch removes it and displays the bar faster.",
     "ja": "経験値を取得するときに表示する棒グラフ(バー)を早く表示して、早く閉じるようにします。\\r\\nディフォルトでは、合計で1秒程度のディレイが設定されています。\\r\\nこのパッチはそれを取り除き高速にバーを表示します。",
     "zh": "显示较早获得经验值时显示的条形图，并提前关闭它。\\r\\n默认情况下，设置的总延迟约为 1 秒。\\r\\n此补丁将其删除并更快地显示栏。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9A3722",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0x9A3732",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x9A3742",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0x9A3752",
+            "bytes": "0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "FAST1",
+        "labels": {
+          "en": "Display only faster",
+          "ja": "Display only faster",
+          "zh": "Display only faster"
+        },
+        "writes": [
+          {
+            "address": "0x9A3722",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x9A3732",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x9A3742",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0x9A3752",
+            "bytes": "0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "ALLLL",
+        "labels": {
+          "en": "Fastest!",
+          "ja": "Fastest!",
+          "zh": "Fastest!"
+        },
+        "writes": [
+          {
+            "address": "0x9A3722",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x9A3732",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x9A3742",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x9A3752",
+            "bytes": "0x01"
+          }
+        ]
+      }
+    ],
+    "determination": "0x9A3732"
   }
 }

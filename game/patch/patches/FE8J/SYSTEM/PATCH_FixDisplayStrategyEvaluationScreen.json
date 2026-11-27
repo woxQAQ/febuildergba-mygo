@@ -11,5 +11,38 @@
     "en": "Correct the bug background of the strategy evaluation.\\r\\nUse the background displayed just before \"Do not erase background\" as it is.\\r\\n",
     "ja": "攻略評価のバグ背景を修正します。\\r\\n「背景を消さない」直前に表示した背景をそのまま利用します。\\r\\n",
     "zh": "纠正策略评估的错误背景。\\r\\n使用“不要擦除背景\"之前显示的背景。\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Do not fix",
+          "ja": "Default: 修正しない",
+          "zh": "Default: 不要修改"
+        },
+        "writes": [
+          {
+            "address": "0xAC0F18",
+            "bytes": "0x02 0x00 0x00 0x00 0xF5 0xC0 0x0B 0x08 0x02 0x00 0x00 0x00 0x75 0xCA 0x0B 0x08 0x02 0x00 0x00 0x00 0x91 0xCC 0x0B 0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "NO_WIPE",
+        "labels": {
+          "en": "Do not erase the background",
+          "ja": "背景を消さない",
+          "zh": "不要删除背景"
+        },
+        "writes": [
+          {
+            "address": "0xAC0F18",
+            "bytes": "0x02 0x00 0x00 0x00 0xB9 0xCB 0x07 0x08 0x02 0x00 0x00 0x00 0x75 0xCA 0x0B 0x08 0x02 0x00 0x00 0x00 0x91 0xCC 0x0B 0x08"
+          }
+        ]
+      }
+    ],
+    "determination": "0xAC0F18"
   }
 }

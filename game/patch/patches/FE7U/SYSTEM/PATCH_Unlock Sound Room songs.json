@@ -6,5 +6,61 @@
   },
   "type": "SWITCH",
   "author": "https://feuniverse.us/t/fe7-unlocking-the-sound-room-by-default/37?source_topic_id=3290\\r\\nhttps://feuniverse.us/t/fe7-unlocking-the-sound-room-by-default/37/8",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0xA60EA",
+            "bytes": "0x03 0x0D"
+          },
+          {
+            "address": "0xA60EE",
+            "bytes": "0x20"
+          },
+          {
+            "address": "0xAAEBC",
+            "bytes": "0x0B 0xD0"
+          },
+          {
+            "address": "0xAAEA2",
+            "bytes": "0x18 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "unlock",
+          "ja": "unlock",
+          "zh": "unlock"
+        },
+        "writes": [
+          {
+            "address": "0xA60EA",
+            "bytes": "0x00 0x00"
+          },
+          {
+            "address": "0xA60EE",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0xAAEBC",
+            "bytes": "0x00 0x00"
+          },
+          {
+            "address": "0xAAEA2",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ]
+  }
 }

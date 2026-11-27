@@ -11,5 +11,46 @@
     "en": "This patch is a function for debugging.\\r\\nMake sure that the address of Exe6C_ being executed is loaded on the stack.\\r\\nThis makes it easier to locate the Procs running in the debugger.",
     "ja": "このパッチは、デバッグ用の機能です。\\r\\n実行しているExe6C_のアドレスをスタックに必ず積むようにします。\\r\\nこれによりデバッカーで実行しているProcsの位置を特定しやすくします。",
     "zh": "该补丁是一个调试功能。\\r\\n确保正在执行的Exe6C_的地址已加载到堆栈中。\\r\\n这样可以更轻松地找到在调试器中运行的Procs。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x02E28",
+            "bytes": "0x30"
+          },
+          {
+            "address": "0x02E7E",
+            "bytes": "0x30"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Debug Mode",
+          "ja": "Debug Mode",
+          "zh": "Debug Mode"
+        },
+        "writes": [
+          {
+            "address": "0x02E28",
+            "bytes": "0x31"
+          },
+          {
+            "address": "0x02E7E",
+            "bytes": "0x31"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02E7E"
   }
 }

@@ -23,5 +23,66 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: 3x",
+          "ja": "Default: 3x",
+          "zh": "Default: 3x"
+        },
+        "writes": [
+          {
+            "address": "0x2B526",
+            "bytes": "0x48 0x00 0x40 0x18"
+          }
+        ]
+      },
+      {
+        "keyword": "X2XX",
+        "labels": {
+          "en": "2x",
+          "ja": "2x",
+          "zh": "2x"
+        },
+        "writes": [
+          {
+            "address": "0x2B526",
+            "bytes": "0x48 0x00 0x01 0x1C"
+          }
+        ]
+      },
+      {
+        "keyword": "X15X",
+        "labels": {
+          "en": "1.5x",
+          "ja": "1.5x",
+          "zh": "1.5x"
+        },
+        "writes": [
+          {
+            "address": "0x2B526",
+            "bytes": "0x48 0x08 0x40 0x18"
+          }
+        ]
+      },
+      {
+        "keyword": "X4XX",
+        "labels": {
+          "en": "4x",
+          "ja": "4x",
+          "zh": "4x"
+        },
+        "writes": [
+          {
+            "address": "0x2B526",
+            "bytes": "0x88 0x00 0x01 0x1C"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02B526"
+  }
 }

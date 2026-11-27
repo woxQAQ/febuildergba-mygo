@@ -11,5 +11,99 @@
     "en": "Change the battle prediction palette displayed when attacking an enemy from the menu palette to the battle screen palette when animation is off.\\r\\nThis makes it easier to change the menu palette.",
     "ja": "敵を攻撃するときに表示される戦闘予測のパレットをメニューパレットから、アニメオフ時の戦闘画面のパレットに変更します。\\r\\nこれにより、メニューパレットを変更しやすくなります。",
     "zh": "Change the battle prediction palette displayed when attacking an enemy from the menu palette to the battle screen palette when animation is off.\\r\\nThis makes it easier to change the menu palette."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: MenuPalette",
+          "ja": "Default: MenuPalette",
+          "zh": "Default: MenuPalette"
+        },
+        "writes": [
+          {
+            "address": "0x36D2C",
+            "bytes": "0xB4 0x6B 0x5B 0x08"
+          },
+          {
+            "address": "0x36D34",
+            "bytes": "0xD4 0x6B 0x5B 0x08"
+          },
+          {
+            "address": "0x36D3C",
+            "bytes": "0xF4 0x6B 0x5B 0x08"
+          },
+          {
+            "address": "0x36D48",
+            "bytes": "0x14 0x6C 0x5B 0x08"
+          },
+          {
+            "address": "0x8E070",
+            "bytes": "0xB4 0x6B 0x5B 0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "MAP",
+        "labels": {
+          "en": "MapAnime Window Palette",
+          "ja": "MapAnime Window Palette",
+          "zh": "MapAnime Window Palette"
+        },
+        "writes": [
+          {
+            "address": "0x36D2C",
+            "bytes": "0x48 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x36D34",
+            "bytes": "0x68 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x36D3C",
+            "bytes": "0x88 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x36D48",
+            "bytes": "0xA8 0xD6 0x9A 0x08"
+          },
+          {
+            "address": "0x8E070",
+            "bytes": "0x48 0xD6 0x9A 0x08"
+          }
+        ]
+      },
+      {
+        "keyword": "UNK",
+        "labels": {
+          "en": "Nazo default palette",
+          "ja": "Nazo default palette",
+          "zh": "Nazo default palette"
+        },
+        "writes": [
+          {
+            "address": "0x36D2C",
+            "bytes": "0x50 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x36D34",
+            "bytes": "0x70 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x36D3C",
+            "bytes": "0x90 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x36D48",
+            "bytes": "0xB0 0xD8 0xA1 0x08"
+          },
+          {
+            "address": "0x8E070",
+            "bytes": "0x50 0xD8 0xA1 0x08"
+          }
+        ]
+      }
+    ]
   }
 }

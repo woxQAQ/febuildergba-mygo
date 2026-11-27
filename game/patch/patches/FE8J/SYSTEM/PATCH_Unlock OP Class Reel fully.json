@@ -23,5 +23,38 @@
       "address": "0xB8C80",
       "bytes": "0x04 0x4B 0x1B 0x68"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0B8C86",
+            "bytes": "0x00 0x78"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Unlock",
+          "ja": "Unlock",
+          "zh": "Unlock"
+        },
+        "writes": [
+          {
+            "address": "0x0B8C86",
+            "bytes": "0x00 0x20"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0B8C86"
+  }
 }

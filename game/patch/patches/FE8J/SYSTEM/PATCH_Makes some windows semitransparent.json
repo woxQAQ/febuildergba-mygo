@@ -23,5 +23,142 @@
       "address": "0x897FC",
       "bytes": "0x60 0x22 0xAA 0x5E"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x1D5F4",
+            "bytes": "0x0A 0x21 0x06 0x22 0x00 0x23"
+          },
+          {
+            "address": "0x1D602",
+            "bytes": "0x00 0x21"
+          },
+          {
+            "address": "0x8F46C",
+            "bytes": "0x72 0xF7 0x30 0xFD"
+          },
+          {
+            "address": "0x2D25E",
+            "bytes": "0x6"
+          },
+          {
+            "address": "0x2D26A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x9ABF6",
+            "bytes": "0x08 0x21 0x08"
+          },
+          {
+            "address": "0x9AC1A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x9DDC2",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0xA1318",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0xA24EC",
+            "bytes": "0x00 0x20 0x08 0x21 0x08 0x22"
+          },
+          {
+            "address": "0xA20D6",
+            "bytes": "0x08 0x80"
+          },
+          {
+            "address": "0xA20F4",
+            "bytes": "0x42 0x02"
+          },
+          {
+            "address": "0xC3F56",
+            "bytes": "0x3D 0xF7 0xBB 0xFF"
+          },
+          {
+            "address": "0xC8C5A",
+            "bytes": "0x39 0xF7 0x39 0xF9"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x1D5F4",
+            "bytes": "0x0b 0x21 0x04 0x22 0x00 0x23"
+          },
+          {
+            "address": "0x1D602",
+            "bytes": "0x01 0x21"
+          },
+          {
+            "address": "0x8F46C",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x2D25E",
+            "bytes": "0x4"
+          },
+          {
+            "address": "0x2D26A",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x9ABF6",
+            "bytes": "0x0e 0x21 0x02"
+          },
+          {
+            "address": "0x9AC1A",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x9DDC2",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA1318",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0xA24EC",
+            "bytes": "0x01 0x20 0x0e 0x21 0x02 0x22"
+          },
+          {
+            "address": "0xA20D6",
+            "bytes": "0x08 0x70"
+          },
+          {
+            "address": "0xA20F4",
+            "bytes": "0x42 0x0a"
+          },
+          {
+            "address": "0xC3F56",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0xC8C5A",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x1D5F4"
+  }
 }

@@ -18,5 +18,54 @@
       "address": "0x015520",
       "bytes": "0x05 0xD1 0x0F 0x49"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Save before poisoning",
+          "ja": "Default: Save before poisoning",
+          "zh": "Default: Save before poisoning"
+        },
+        "writes": [
+          {
+            "address": "0x5C26F8",
+            "bytes": "0x02 0x00 0x00 0x00 0x19 0x55 0x01 0x08"
+          },
+          {
+            "address": "0x1545A",
+            "bytes": "0x70 0xF0 0xD7 0xF8 0x00 0x06 0x00 0x16"
+          },
+          {
+            "address": "0x15524",
+            "bytes": "0x9"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "FIX: Save after poisoning",
+          "ja": "FIX: Save after poisoning",
+          "zh": "FIX: Save after poisoning"
+        },
+        "writes": [
+          {
+            "address": "0x5C26F8",
+            "bytes": "0x0E 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x1545A",
+            "bytes": "0x00 0xF0 0x5D 0xF8 0x00 0x00 0x00 0x20"
+          },
+          {
+            "address": "0x15524",
+            "bytes": "0x0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x15524"
+  }
 }

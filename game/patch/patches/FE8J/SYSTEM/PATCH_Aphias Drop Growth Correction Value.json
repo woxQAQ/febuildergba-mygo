@@ -12,7 +12,6 @@
     "zh": "Boosts stat growth in all stats by specified value."
   },
   "install": {
-    "address": "0x2b9e2",
-    "hex": false
+    "address": "0x2b9e2"
   }
 }

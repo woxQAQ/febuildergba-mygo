@@ -28,5 +28,65 @@
       "address": "0x1545A",
       "bytes": "0x0A 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "NONE",
+        "labels": {
+          "en": "Default: AI controls both",
+          "ja": "Default: AI controls both",
+          "zh": "Default: AI controls both"
+        },
+        "writes": [
+          {
+            "address": "0x1545A",
+            "bytes": "0x17 0xD0 0x40 0x28 0x05 0xDC"
+          }
+        ]
+      },
+      {
+        "keyword": "NPC",
+        "labels": {
+          "en": "Player controls NPCs",
+          "ja": "Player controls NPCs",
+          "zh": "Player controls NPCs"
+        },
+        "writes": [
+          {
+            "address": "0x1545A",
+            "bytes": "0x0A 0xD0 0x40 0x28 0x05 0xDC"
+          }
+        ]
+      },
+      {
+        "keyword": "ENEMY",
+        "labels": {
+          "en": "Player controls enemies",
+          "ja": "Player controls enemies",
+          "zh": "Player controls enemies"
+        },
+        "writes": [
+          {
+            "address": "0x1545A",
+            "bytes": "0x17 0xD0 0x40 0x28 0x08 0xDC"
+          }
+        ]
+      },
+      {
+        "keyword": "BOTH",
+        "labels": {
+          "en": "Player controls enemies and NPCs",
+          "ja": "Player controls enemies and NPCs",
+          "zh": "Player controls enemies and NPCs"
+        },
+        "writes": [
+          {
+            "address": "0x1545A",
+            "bytes": "0x0A 0xD0 0x40 0x28 0x08 0xDC"
+          }
+        ]
+      }
+    ]
+  }
 }

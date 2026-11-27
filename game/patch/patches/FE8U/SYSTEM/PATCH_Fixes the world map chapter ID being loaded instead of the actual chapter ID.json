@@ -10,5 +10,53 @@
     "en": "This patch avoids the phenomenon that place names are displayed instead of chapter IDs in chapters with Skirmish.",
     "ja": "フリーマップが設定されている章で、章IDの代わりに地名が表示される現象を回避します。",
     "zh": "This patch avoids the phenomenon that place names are displayed instead of chapter IDs in chapters with Worldmap Skirmish."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x897B2",
+            "bytes": "0x33 0xF0 0x13 0xFC"
+          },
+          {
+            "address": "0x897C4",
+            "bytes": "0x33 0xF0 0x26 0xFC"
+          },
+          {
+            "address": "0x206948",
+            "bytes": "0x04"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Show ChapterID",
+          "ja": "Fix: Show ChapterID",
+          "zh": "Fix: Show ChapterID"
+        },
+        "writes": [
+          {
+            "address": "0x897B2",
+            "bytes": "0x0 0x0 0x0 0x0"
+          },
+          {
+            "address": "0x897C4",
+            "bytes": "0x0E 0x20 0x20 0x56"
+          },
+          {
+            "address": "0x206948",
+            "bytes": "0x00"
+          }
+        ]
+      }
+    ]
   }
 }

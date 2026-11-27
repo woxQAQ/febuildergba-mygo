@@ -11,5 +11,38 @@
     "en": "Remove the English articles a, an, and the from the item acquisition pop-up dialog.",
     "ja": "英語の冠詞のa と an と the を、アイテム入手のポップアップダイアログから取り除きます。",
     "zh": "从项目获取弹出对话框中删除英文冠词 a、an 和 the。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x01619C",
+            "bytes": "0x00 0xD9"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "REMOVE: a an the",
+          "ja": "REMOVE: a an the",
+          "zh": "REMOVE: a an the"
+        },
+        "writes": [
+          {
+            "address": "0x01619C",
+            "bytes": "0x04 0xE1"
+          }
+        ]
+      }
+    ],
+    "determination": "0x01619C"
   }
 }

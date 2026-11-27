@@ -26,11 +26,6 @@
     {
       "kind": "conflictIf",
       "address": "0x58168",
-      "bytes": "0x00 0x48 0x87 0x46"
-    },
-    {
-      "kind": "conflictIf",
-      "address": "0x58168",
       "bytes": "0x00 0x49 0x8f 0x46"
     }
   ]

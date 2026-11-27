@@ -13,7 +13,6 @@
     "zh": "如果Eliwood，Hector和Rin LV的总和超过此值，请移至ch24A。\\r\\n如果Eliwood，Hector和Rin的LV之和低于此值，请移至ch24B。"
   },
   "install": {
-    "address": "0x07D3AA",
-    "hex": false
+    "address": "0x07D3AA"
   }
 }

@@ -13,7 +13,6 @@
     "zh": "用于绘制武器等级栏图形的值。\\r\\n设置该值，以使上一个的WEXP +该值\\u003d下一级别的WEXP。\\r\\n默认值：60"
   },
   "install": {
-    "address": "0x16EEA",
-    "hex": false
+    "address": "0x16EEA"
   }
 }

@@ -11,5 +11,38 @@
     "en": "This patch does not change the background music on the screen displaying the list of support on the Prepare Screen.",
     "ja": "進撃準備画面での支援一覧を表示する画面で音楽を変えません。",
     "zh": "攻击准备画面中显示支援列表的画面上的音乐没有变化。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Change BGM",
+          "ja": "Default: Change BGM",
+          "zh": "Default: Change BGM"
+        },
+        "writes": [
+          {
+            "address": "0x974DC",
+            "bytes": "0x6B 0xF7 0x2C 0xFA"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Do not change",
+          "ja": "Fix: Do not change",
+          "zh": "Fix: Do not change"
+        },
+        "writes": [
+          {
+            "address": "0x974DC",
+            "bytes": "0xC0 0x46 0xC0 0x46"
+          }
+        ]
+      }
+    ],
+    "determination": "0x974DC"
   }
 }

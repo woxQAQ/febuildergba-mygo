@@ -25,7 +25,6 @@
     }
   ],
   "install": {
-    "address": "0x16eae",
-    "hex": false
+    "address": "0x16eae"
   }
 }

@@ -11,5 +11,100 @@
     "en": "Speed up for Silence motion of the map animation when using Silence Staff.",
     "ja": "マップアニメのサイレスの杖モーションから待機時間を減らして高速化します。",
     "zh": "Speed up for Silence motion of the map animation when using Silence Staff."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9A4ED6",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0x9A4EEE",
+            "bytes": "0x40"
+          },
+          {
+            "address": "0x9A4EFE",
+            "bytes": "0x1E"
+          },
+          {
+            "address": "0x9A3E16",
+            "bytes": "0x32"
+          },
+          {
+            "address": "0x9A3E26",
+            "bytes": "0x28"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "Double speed",
+          "ja": "2倍速",
+          "zh": "双倍速度"
+        },
+        "writes": [
+          {
+            "address": "0x9A4ED6",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0x9A4EEE",
+            "bytes": "0x20"
+          },
+          {
+            "address": "0x9A4EFE",
+            "bytes": "0x0F"
+          },
+          {
+            "address": "0x9A3E16",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x9A3E26",
+            "bytes": "0x28"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "4 times faster",
+          "ja": "4倍速",
+          "zh": "快4倍"
+        },
+        "writes": [
+          {
+            "address": "0x9A4ED6",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0x9A4EEE",
+            "bytes": "0x10"
+          },
+          {
+            "address": "0x9A4EFE",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0x9A3E16",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x9A3E26",
+            "bytes": "0x16"
+          }
+        ]
+      }
+    ],
+    "determination": "0x9A4EEE"
   }
 }

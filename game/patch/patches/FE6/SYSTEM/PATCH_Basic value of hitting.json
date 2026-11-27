@@ -13,7 +13,6 @@
     "zh": "定义将成为魔杖命中率基值的值。\\r\\n它用于狂暴，睡眠，沉默等。"
   },
   "install": {
-    "address": "0x0025F9A",
-    "hex": false
+    "address": "0x0025F9A"
   }
 }

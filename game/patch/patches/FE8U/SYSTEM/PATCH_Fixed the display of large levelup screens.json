@@ -11,5 +11,53 @@
     "en": "Move the text tiles in vram so that they don't overwrite the battle screen's larger tiles",
     "ja": "VRAM内のテキストタイルを移動して、バトルスクリーンの大きいタイルを上書きしないようにします。",
     "zh": "Move the text tiles in vram so that they don't overwrite the battle screen's larger tiles"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x73758",
+            "bytes": "0xC0 0x28 0x00 0x06"
+          },
+          {
+            "address": "0x73D2C",
+            "bytes": "0x8C 0x22 0x12 0x01"
+          },
+          {
+            "address": "0x73722",
+            "bytes": "0xA3 0x22"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x73758",
+            "bytes": "0x00 0x3C 0x00 0x06"
+          },
+          {
+            "address": "0x73D2C",
+            "bytes": "0x1C 0x22 0x12 0x02"
+          },
+          {
+            "address": "0x73722",
+            "bytes": "0xF0 0x22"
+          }
+        ]
+      }
+    ]
   }
 }

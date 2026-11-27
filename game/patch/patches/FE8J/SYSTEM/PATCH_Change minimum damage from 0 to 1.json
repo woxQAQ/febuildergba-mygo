@@ -22,5 +22,110 @@
       "address": "0x89268",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x2B492",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2B496",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x369CE",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x369D2",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x36A64",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x36A68",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x58724",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x58728",
+            "bytes": "0x26"
+          },
+          {
+            "address": "0x58760",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x58764",
+            "bytes": "0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x2B492",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x2B496",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x369CE",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x369D2",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x36A64",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x36A68",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x58724",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x58728",
+            "bytes": "0x27"
+          },
+          {
+            "address": "0x58760",
+            "bytes": "0x01"
+          },
+          {
+            "address": "0x58764",
+            "bytes": "0x01"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02B492"
+  }
 }

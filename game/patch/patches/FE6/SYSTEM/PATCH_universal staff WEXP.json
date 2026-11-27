@@ -13,7 +13,6 @@
     "zh": "Specify the weapon experience value (WEXP) obtained when use the staff. The default is 1."
   },
   "install": {
-    "address": "0x025916",
-    "hex": false
+    "address": "0x025916"
   }
 }

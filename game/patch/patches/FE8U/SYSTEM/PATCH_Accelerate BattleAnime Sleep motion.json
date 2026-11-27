@@ -11,5 +11,62 @@
     "en": "Speed up for sleep motion of the battle animation when using Sleep Staff.",
     "ja": "戦闘アニメのスリープの杖モーションから待機時間を減らして高速化します。",
     "zh": "Speed up for sleep motion of the battle animation when using Sleep Staff."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0626FC",
+            "bytes": "0x64"
+          },
+          {
+            "address": "0x062710",
+            "bytes": "0x82"
+          },
+          {
+            "address": "0x062750",
+            "bytes": "0xA5"
+          },
+          {
+            "address": "0x062786",
+            "bytes": "0xB9"
+          }
+        ]
+      },
+      {
+        "keyword": "ON40",
+        "labels": {
+          "en": "Skip 0x40 frame",
+          "ja": "0x40フレーム削減",
+          "zh": "Skip 0x40 frame"
+        },
+        "writes": [
+          {
+            "address": "0x0626FC",
+            "bytes": "0x24"
+          },
+          {
+            "address": "0x062710",
+            "bytes": "0x32"
+          },
+          {
+            "address": "0x062750",
+            "bytes": "0x78"
+          },
+          {
+            "address": "0x062786",
+            "bytes": "0x90"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0626FC"
   }
 }

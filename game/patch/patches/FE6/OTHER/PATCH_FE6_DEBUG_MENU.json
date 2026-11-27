@@ -11,5 +11,53 @@
     "en": "Display FE6 debug menu",
     "ja": "FE6のデバッグメニューを表示する",
     "zh": "显示FE6调试菜单"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "ON",
+          "ja": "ON",
+          "zh": "ON"
+        },
+        "writes": [
+          {
+            "address": "0x0AC6",
+            "bytes": "0x1A 0xF0 0x0B 0xF8"
+          },
+          {
+            "address": "0x5C6728",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x5C7368",
+            "bytes": "0x75 0xA6"
+          }
+        ]
+      },
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: OFF",
+          "ja": "Default: OFF",
+          "zh": "Default: OFF"
+        },
+        "writes": [
+          {
+            "address": "0x0AC6",
+            "bytes": "0x12 0xF0 0x01 0xFF"
+          },
+          {
+            "address": "0x5C6728",
+            "bytes": "0x61 0xA7 0x01 0x08"
+          },
+          {
+            "address": "0x5C7368",
+            "bytes": "0x6D 0xEA"
+          }
+        ]
+      }
+    ]
   }
 }

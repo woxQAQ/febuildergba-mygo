@@ -11,5 +11,37 @@
     "en": "In vanilla, it is not possible to talk to sleeping units in the \"Talk\" menu.\\r\\nthis patch makes it possible.",
     "ja": "バニラでは、眠っているユニットとは「話す」メニューで会話をすることができません。\\r\\nこのパッチは、それを可能にします。",
     "zh": "In vanilla, it is not possible to talk to sleeping units in the \"Talk\" menu.\\r\\nthis patch makes it possible."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Deny Talk to sleeping unit",
+          "ja": "Default: Deny Talk to sleeping unit",
+          "zh": "Default: Deny Talk to sleeping unit"
+        },
+        "writes": [
+          {
+            "address": "0x255DA",
+            "bytes": "0x14 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Fix: Allow Talk to sleeping unit",
+          "ja": "Fix: Allow Talk to sleeping unit",
+          "zh": "Fix: Allow Talk to sleeping unit"
+        },
+        "writes": [
+          {
+            "address": "0x255DA",
+            "bytes": "0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

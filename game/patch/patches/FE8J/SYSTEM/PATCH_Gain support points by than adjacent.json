@@ -11,5 +11,118 @@
     "en": "This patch sets the range squares where support points can be obtained.\\r\\nSupport units will be accumulated if units are adjacent, Support can talk with Support and increase Support Level by Support.\\r\\nNormally one square (adjacent only), but change this range.\\r\\nSets the maximum range that units can gain support points.\\r\\nThe default is adjacency only.\\r\\nIf you set to \"Whole Map\", units will gain support points just by being deployed together like DS FE.\\r\\n",
     "ja": "ユニットが隣接していなくても支援ポイントを得られるようにします。\\r\\nディフォルトは隣接のみです。\\r\\nまた、「無限」にすると、DS FE のように、ユニットを一緒に配備するだけで支援ポイントが得られるようになります。\\r\\n",
     "zh": "即使人物不相邻，我们也可以获得支持点。\\r\\n默认值只是相邻的。\\r\\n此外，如果设置为“无穷大\"，您可以简单地通过像DS FE一样部署人物来获得支持点。\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Adjacent only",
+          "ja": "Default: 隣接のみ",
+          "zh": "Default: 邻接"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x01 0x28 0x04 0xD0"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ON2",
+        "labels": {
+          "en": "2 squares",
+          "ja": "2マス",
+          "zh": "2"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x02 0x28 0x04 0xDD"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ON3",
+        "labels": {
+          "en": "3 squares",
+          "ja": "3マス",
+          "zh": "3"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x03 0x28 0x04 0xDD"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ON4",
+        "labels": {
+          "en": "4 squares",
+          "ja": "4マス",
+          "zh": "4"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x04 0x28 0x04 0xDD"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ON5",
+        "labels": {
+          "en": "5 squares",
+          "ja": "5マス",
+          "zh": "5"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x05 0x28 0x04 0xDD"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "INF",
+        "labels": {
+          "en": "Infinity",
+          "ja": "無限",
+          "zh": "无穷"
+        },
+        "writes": [
+          {
+            "address": "0x028478",
+            "bytes": "0x00 0x00 0x04 0xE0"
+          },
+          {
+            "address": "0x0283D6",
+            "bytes": "0x6D 0xD1"
+          }
+        ]
+      }
+    ],
+    "determination": "0x028478"
   }
 }

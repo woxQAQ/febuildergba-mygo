@@ -13,7 +13,6 @@
     "zh": "改变价值以获得跳舞，偷盗等获得的经验值+10。"
   },
   "install": {
-    "address": "0x02A536 0x2A53C",
-    "hex": false
+    "address": "0x02A536 0x2A53C"
   }
 }

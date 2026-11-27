@@ -23,5 +23,37 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: 2x if defeate enemy",
+          "ja": "Default: 2x if defeate enemy",
+          "zh": "Default: 2x if defeate enemy"
+        },
+        "writes": [
+          {
+            "address": "0x2c142",
+            "bytes": "0x09 0x06 0x09 0x16"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: 1x even if defeat enemy",
+          "ja": "Fix: 1x even if defeat enemy",
+          "zh": "Fix: 1x even if defeat enemy"
+        },
+        "writes": [
+          {
+            "address": "0x2c142",
+            "bytes": "0x01 0x29 0x00 0xdc"
+          }
+        ]
+      }
+    ]
+  }
 }

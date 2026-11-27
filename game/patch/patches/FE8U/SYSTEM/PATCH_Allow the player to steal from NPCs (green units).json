@@ -11,5 +11,51 @@
     "en": "Normally blue units can only steal from enemies, but this patch also allows them to steal from NPCs if the other requirements for stealing are met.\\r\\nNPCs won't be able to steal from the player even if this is done.\\r\\n",
     "ja": "通常、プレイヤーは敵からしかアイテムを盗むことができませんが、このパッチは、NPCからもアイテムを盗めるようにします。",
     "zh": "Normally blue units can only steal from enemies, but this patch also allows them to steal from NPCs if the other requirements for stealing are met.\\r\\nNPCs won't be able to steal from the player even if this is done.\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x25BAA",
+            "bytes": "0x08 0x40 0x80 0x28 0x23 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Enable stealing from players and NPCs",
+          "ja": "Enable stealing from players and NPCs",
+          "zh": "Enable stealing from players and NPCs"
+        },
+        "writes": [
+          {
+            "address": "0x25BAA",
+            "bytes": "0x09 0x40 0x80 0x42 0x23 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "NPC",
+        "labels": {
+          "en": "Enable stealing from NPCs",
+          "ja": "Enable stealing from NPCs",
+          "zh": "Enable stealing from NPCs"
+        },
+        "writes": [
+          {
+            "address": "0x25BAA",
+            "bytes": "0x08 0x40 0x00 0x28 0x23 0xD0"
+          }
+        ]
+      }
+    ]
   }
 }

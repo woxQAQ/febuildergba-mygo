@@ -10,5 +10,38 @@
     "en": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed.",
     "ja": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed.",
     "zh": "Set the HP of Snag that can be destroyed to the same as the HP of walls that can be destroyed."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x02E3D8",
+            "bytes": "0x1A 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x02E3D8",
+            "bytes": "0x04 0xD0"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02E3D8"
   }
 }

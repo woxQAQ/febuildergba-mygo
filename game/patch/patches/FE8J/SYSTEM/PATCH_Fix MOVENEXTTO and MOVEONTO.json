@@ -10,5 +10,38 @@
     "en": "Fix the problem that does not work as expected if 0xFFFF is specified for the target unit in the MOVENEXTTO and MOVEONTO event commands.",
     "ja": "MOVENEXTTO と MOVEONTO イベントコマンドで、ターゲットユニットに、0xFFFF を指定すると、期待通り動作しない問題を修正します。",
     "zh": "Fix the problem that does not work as expected if 0xFFFF is specified for the target unit in the MOVENEXTTO and MOVEONTO event commands."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x0FF8E",
+            "bytes": "0x80 0x5E 0x00 0x28 0x00 0xDA 0x00 0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x0FF8E",
+            "bytes": "0x80 0x5A 0x00 0x00 0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0xFF8E"
   }
 }

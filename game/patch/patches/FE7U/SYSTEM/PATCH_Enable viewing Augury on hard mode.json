@@ -11,5 +11,37 @@
     "en": "Normally, you can only view Augury on normal mode.\\r\\nThis patch lets you change that.",
     "ja": "通常、進撃準備画面での、攻略用の占いはノーマルモードだけで利用できます。\\r\\nこのパッチは、それをハードモードでも利用できるように修正します。",
     "zh": "Normally, you can only view Augury on normal mode.\\r\\nThis patch lets you change that."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x9930A",
+            "bytes": "0x00 0x20"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x9930A",
+            "bytes": "0x01 0x20"
+          }
+        ]
+      }
+    ]
   }
 }

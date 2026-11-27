@@ -12,7 +12,6 @@
     "zh": "Default:251"
   },
   "install": {
-    "address": "0x02C0D0 0x2C0D4",
-    "hex": false
+    "address": "0x02C0D0 0x2C0D4"
   }
 }

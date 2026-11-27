@@ -12,7 +12,6 @@
     "zh": "如果您通过瞬间杀戮杀死敌人，那么您的经验值将增加一倍。预设值为2。\\r\\n相关词：销毁经验附加点，经验值计算公式，GetUnitExpMultiplier。"
   },
   "install": {
-    "address": "0x002C36C",
-    "hex": false
+    "address": "0x002C36C"
   }
 }

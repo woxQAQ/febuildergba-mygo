@@ -12,7 +12,6 @@
     "zh": "当使用GetUnitEffectiveLevel函数计算类值时，这是一个辅助值，如果您是高级员工，则会添加该值。默认值为20。\\r\\n相关词：破坏经验附加点，经验值计算公式。"
   },
   "install": {
-    "address": "0x0029D94",
-    "hex": false
+    "address": "0x0029D94"
   }
 }

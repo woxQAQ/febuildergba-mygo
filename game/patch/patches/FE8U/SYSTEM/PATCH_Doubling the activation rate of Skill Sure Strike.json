@@ -18,5 +18,38 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x02B246",
+            "bytes": "0x00 0x0C"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix 2x",
+          "ja": "Fix 2倍",
+          "zh": "Fix 2x"
+        },
+        "writes": [
+          {
+            "address": "0x02B246",
+            "bytes": "0xC0 0x0B"
+          }
+        ]
+      }
+    ],
+    "determination": "0x02B246"
+  }
 }

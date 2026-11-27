@@ -28,5 +28,37 @@
       "address": "0x1545A",
       "bytes": "0x0A 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "PLAYER",
+        "labels": {
+          "en": "Default: Player controls blue units",
+          "ja": "Default: Player controls blue units",
+          "zh": "Default: Player controls blue units"
+        },
+        "writes": [
+          {
+            "address": "0x15462",
+            "bytes": "0x06"
+          }
+        ]
+      },
+      {
+        "keyword": "AI",
+        "labels": {
+          "en": "Fix: AI controls blue units",
+          "ja": "Fix: AI controls blue units",
+          "zh": "Fix: AI controls blue units"
+        },
+        "writes": [
+          {
+            "address": "0x15462",
+            "bytes": "0x13"
+          }
+        ]
+      }
+    ]
+  }
 }

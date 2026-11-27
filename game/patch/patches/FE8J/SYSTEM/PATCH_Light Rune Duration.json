@@ -13,7 +13,6 @@
     "zh": "更改光障的初始持续时间。默认值为 3。"
   },
   "install": {
-    "address": "0x02E9AE",
-    "hex": false
+    "address": "0x02E9AE"
   }
 }

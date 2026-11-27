@@ -11,5 +11,125 @@
     "en": "This is a patch to use for translation.\\r\\nWeapon type is one character in kanji, but not in English.\\r\\nAt this time, we use this patch to shift the weapon rank in order to create a space to display the type of weapon.\\r\\nAlso, delete the attribute name and delete the weapon type from the weapon level page to ensure display compatibility with the English ROM.\\r\\nThis patch is based on \"Change weapon rank letters need spaces\" by pikmin.",
     "ja": "これは翻訳利用するパッチです。\\r\\n武器の種類は、漢字では1文字ですが、英語では違います。\\r\\nこの時、武器の種類を表示する余白を作るために、武器ランクをこのパッチを利用してシフトさせます。\\r\\nまた、属性名を消して、武器レベルのページから、武器の種類を消して、英語ROMとの表示互換性を確保します。\\r\\nこのパッチは、pikminの\"Change weapon rank letters need spaces\"を元にしています。",
     "zh": "这是用于翻译的补丁。\\r\\n武器类型是汉字中的一个字符，而不是英语中的一个字符。\\r\\n这时，我们使用此补丁来改变武器等级，以创建一个显示武器类型的空间。\\r\\n另外，从武器等级页面删除属性名称并删除武器类型，以确保与英文ROM的显示兼容性。\\r\\n该补丁基于pikmin的“更改武器等级字母需要空格”。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x08BFEE",
+            "bytes": "0x0C"
+          },
+          {
+            "address": "0x08BF6E",
+            "bytes": "0x26"
+          },
+          {
+            "address": "0x08C000",
+            "bytes": "0x39"
+          },
+          {
+            "address": "0x08C080",
+            "bytes": "0x0C"
+          },
+          {
+            "address": "0x08C092",
+            "bytes": "0x24"
+          },
+          {
+            "address": "0x08C0A4",
+            "bytes": "0x38"
+          },
+          {
+            "address": "0x089478",
+            "bytes": "0x04"
+          },
+          {
+            "address": "0x0286BC",
+            "bytes": "0x00 0x68"
+          },
+          {
+            "address": "0xA732A0",
+            "bytes": "0x94 0x04 0x00 0x00 0x95 0x04 0x00 0x00 0x96 0x04 0x00 0x00 0x97 0x04 0x00 0x00 0x98 0x04 0x00 0x00 0x9D 0x04 0x00 0x00 0x9E 0x04 0x00 0x00 0x9F 0x04 0x00 0x00"
+          },
+          {
+            "address": "0xAC1B0A",
+            "bytes": "0x06"
+          },
+          {
+            "address": "0x8F660",
+            "bytes": "0x14"
+          },
+          {
+            "address": "0x2341A",
+            "bytes": "0xA0"
+          }
+        ]
+      },
+      {
+        "keyword": "X21",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x08BFEE",
+            "bytes": "0x21"
+          },
+          {
+            "address": "0x08BF6E",
+            "bytes": "0x2f"
+          },
+          {
+            "address": "0x08C000",
+            "bytes": "0x44"
+          },
+          {
+            "address": "0x08C080",
+            "bytes": "0x21"
+          },
+          {
+            "address": "0x08C092",
+            "bytes": "0x2f"
+          },
+          {
+            "address": "0x08C0A4",
+            "bytes": "0x40"
+          },
+          {
+            "address": "0x089478",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x0286BC",
+            "bytes": "0x00 0x20"
+          },
+          {
+            "address": "0xA732A0",
+            "bytes": "0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0xAC1B0A",
+            "bytes": "0x07"
+          },
+          {
+            "address": "0x8F660",
+            "bytes": "0x10"
+          },
+          {
+            "address": "0x2341A",
+            "bytes": "0xE0"
+          }
+        ]
+      }
+    ]
   }
 }

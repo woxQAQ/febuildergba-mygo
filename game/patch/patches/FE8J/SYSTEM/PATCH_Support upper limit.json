@@ -2,7 +2,7 @@
   "name": {
     "en": "Support upper limit",
     "ja": "支援会話回数の上限",
-    "zh": "支援对话上限"
+    "zh": "支援对话限制"
   },
   "type": "ADDR",
   "author": "Brendor https://feuniverse.us/t/changing-fe7-support-limits/519   transport:7743",

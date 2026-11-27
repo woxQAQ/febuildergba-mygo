@@ -11,5 +11,140 @@
     "en": "Change the way items are sorted in the convoy and march preparation lists.\\r\\nThe default is ItemID order.\\r\\nIf you want to change it, please note that the sort order will be unstable if there are values in the same column.\\r\\n\\r\\nPrice Per Use: Sorts the items in order of lowest price (unit price).\\r\\nPOW: Sort in order of attack power. If you can also assign attack power to items, you can specify the sort order.\\r\\nWeaponLV: Sort by weapon level. If the item is also assigned a weapon level, the sort order can be fixed.\\r\\nIconID: Use the icon ID for the sort order. However, it may be slower than the others since it adds one more cmp.\\r\\n",
     "ja": "輸送隊や進撃準備のリストに表示されるアイテムのソート方法(並び順)を変更します。\\r\\nディフォルトはItemID順です。\\r\\n変更する場合は、同列の値があると、ソートの順番が不安定になるので注意してください。\\r\\n\\r\\n単価:　アイテムの価格(単価)が安い順番に並べます。\\r\\n攻撃力:　攻撃力が強い順に並べます。アイテムにも攻撃力を割り振れればソート順を指定できます。\\r\\n武器レベル:　武器レベル順に並べます。アイテムにも武器レベルを割り振れればソート順を固定できます。\\r\\nアイコンID:　アイコンIDをソート順に使います。ただ、cmpが一つ追加されるので他より遅くなる可能性もあります。",
     "zh": "Change the way items are sorted in the convoy and march preparation lists.\\r\\nThe default is ItemID order.\\r\\nIf you want to change it, please note that the sort order will be unstable if there are values in the same column.\\r\\n\\r\\nPrice Per Use: Sorts the items in order of lowest price (unit price).\\r\\nPOW: Sort in order of attack power. If you can also assign attack power to items, you can specify the sort order.\\r\\nWeaponLV: Sort by weapon level. If the item is also assigned a weapon level, the sort order can be fixed.\\r\\nIconID: Use the icon ID for the sort order. However, it may be slower than the others since it adds one more cmp.\\r\\n"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: ItemID",
+          "ja": "Default: ItemID",
+          "zh": "Default: ItemID"
+        },
+        "writes": [
+          {
+            "address": "0x09A432",
+            "bytes": "0x7C 0xF7 0x2F 0xFF"
+          },
+          {
+            "address": "0x09A444",
+            "bytes": "0x7C 0xF7 0x26 0xFF"
+          },
+          {
+            "address": "0x09A452",
+            "bytes": "0x7C 0xF7 0x1F 0xFF"
+          },
+          {
+            "address": "0x09A45A",
+            "bytes": "0x7C 0xF7 0x1B 0xFF"
+          }
+        ]
+      },
+      {
+        "keyword": "GOLD",
+        "labels": {
+          "en": "Price Per Use",
+          "ja": "単価",
+          "zh": "Price Per Use"
+        },
+        "writes": [
+          {
+            "address": "0x09A432",
+            "bytes": "0x7D 0xF7 0x63 0xF8"
+          },
+          {
+            "address": "0x09A444",
+            "bytes": "0x7D 0xF7 0x5A 0xF8"
+          },
+          {
+            "address": "0x09A452",
+            "bytes": "0x7D 0xF7 0x53 0xF8"
+          },
+          {
+            "address": "0x09A45A",
+            "bytes": "0x7D 0xF7 0x4F 0xF8"
+          }
+        ]
+      },
+      {
+        "keyword": "DMGG",
+        "labels": {
+          "en": "POW",
+          "ja": "攻撃力",
+          "zh": "POW"
+        },
+        "writes": [
+          {
+            "address": "0x09A432",
+            "bytes": "0x7C 0xF7 0xA7 0xFF"
+          },
+          {
+            "address": "0x09A444",
+            "bytes": "0x7C 0xF7 0x9E 0xFF"
+          },
+          {
+            "address": "0x09A452",
+            "bytes": "0x7C 0xF7 0x97 0xFF"
+          },
+          {
+            "address": "0x09A45A",
+            "bytes": "0x7C 0xF7 0x93 0xFF"
+          }
+        ]
+      },
+      {
+        "keyword": "WLVL",
+        "labels": {
+          "en": "WeaponLV",
+          "ja": "武器レベル",
+          "zh": "WeaponLV"
+        },
+        "writes": [
+          {
+            "address": "0x09A432",
+            "bytes": "0x7D 0xF7 0x15 0xF8"
+          },
+          {
+            "address": "0x09A444",
+            "bytes": "0x7D 0xF7 0x0C 0xF8"
+          },
+          {
+            "address": "0x09A452",
+            "bytes": "0x7D 0xF7 0x05 0xF8"
+          },
+          {
+            "address": "0x09A45A",
+            "bytes": "0x7D 0xF7 0x01 0xF8"
+          }
+        ]
+      },
+      {
+        "keyword": "ICON",
+        "labels": {
+          "en": "IconID",
+          "ja": "アイコンID",
+          "zh": "IconID"
+        },
+        "writes": [
+          {
+            "address": "0x09A432",
+            "bytes": "0x7D 0xF7 0x39 0xF8"
+          },
+          {
+            "address": "0x09A444",
+            "bytes": "0x7D 0xF7 0x30 0xF8"
+          },
+          {
+            "address": "0x09A452",
+            "bytes": "0x7D 0xF7 0x29 0xF8"
+          },
+          {
+            "address": "0x09A45A",
+            "bytes": "0x7D 0xF7 0x25 0xF8"
+          }
+        ]
+      }
+    ],
+    "determination": "0x09A432"
   }
 }

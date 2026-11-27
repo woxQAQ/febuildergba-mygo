@@ -6,5 +6,38 @@
   },
   "type": "SWITCH",
   "author": "aera",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0576CA",
+            "bytes": "0x48 0x80"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Dance animation off",
+          "ja": "Fix: 踊りのアニメオフ",
+          "zh": "Fix: Dance animation off"
+        },
+        "writes": [
+          {
+            "address": "0x0576CA",
+            "bytes": "0xD2 0xE2"
+          }
+        ]
+      }
+    ],
+    "determination": "0x0576CA"
+  }
 }

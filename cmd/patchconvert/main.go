@@ -34,14 +34,32 @@ type definition struct {
 	Install         *install          `json:"install,omitempty"`
 }
 
-// install keeps the installer payload: ADDR knobs as structured fields and
-// the BIN keyword operations verbatim in file order.
+// install keeps the installer payload: ADDR knobs as structured fields, BIN
+// keyword operations verbatim in file order, or the presets a SWITCH definition
+// chooses between.
 type install struct {
-	Address    string      `json:"address,omitempty"`
-	DataSize   int         `json:"datasize,omitempty"`
-	ValueType  string      `json:"valueType,omitempty"`
-	Hex        bool        `json:"hex"`
-	Operations []operation `json:"operations,omitempty"`
+	Address    string        `json:"address,omitempty"`
+	DataSize   int           `json:"datasize,omitempty"`
+	ValueType  string        `json:"valueType,omitempty"`
+	Hex        bool          `json:"hex,omitempty"`
+	Operations []operation   `json:"operations,omitempty"`
+	Options    []optionEntry `json:"options,omitempty"`
+
+	// Determination names the address that decides a SWITCH selection.
+	Determination string `json:"determination,omitempty"`
+}
+
+// optionEntry is one SWITCH preset: its legacy keyword, the labels the tree
+// localizes it under, and the fixed writes it performs.
+type optionEntry struct {
+	Keyword string            `json:"keyword"`
+	Labels  map[string]string `json:"labels,omitempty"`
+	Writes  []preset          `json:"writes"`
+}
+
+type preset struct {
+	Address string `json:"address"`
+	Bytes   string `json:"bytes"`
 }
 
 type operation struct {
@@ -174,9 +192,12 @@ var conditionKinds = map[string]string{
 }
 
 // legacy file parsing mirrors the pinned reader: comment lines and clipped
-// markers, first '=' split, and per-language key suffixes.
+// markers, first '=' split, and per-language key suffixes. Repeated keys keep
+// their first position and take the last value, as the pinned Dictionary does,
+// so a definition that lists a parameter twice writes only its later value.
 func parseLegacy(data []byte) [][2]string {
 	var entries [][2]string
+	index := make(map[string]int)
 	for line := range strings.SplitSeq(string(data), "\n") {
 		line = strings.TrimRight(line, "\r")
 		if line == "" || line[0] == '#' || line[0] == ';' ||
@@ -188,6 +209,11 @@ func parseLegacy(data []byte) [][2]string {
 		if !found {
 			continue
 		}
+		if at, seen := index[key]; seen {
+			entries[at][1] = value
+			continue
+		}
+		index[key] = len(entries)
 		entries = append(entries, [2]string{key, value})
 	}
 	return entries
@@ -230,8 +256,8 @@ func resolveValue(entries [][2]string, key, lang string) string {
 }
 
 // convertInstall maps the installer payloads the pinned loaders read: ADDR
-// value knobs as structured fields and, for BIN definitions, keyword operations
-// verbatim in file order. Other types keep their parameters for editors this
+// value knobs as structured fields, BIN keyword operations verbatim in file
+// order, and SWITCH presets. Other types keep their parameters for editors this
 // build does not implement, so no installer payload is claimed for them.
 // resolve spells payload names the way the vendored tree stores them.
 func convertInstall(
@@ -239,7 +265,11 @@ func convertInstall(
 	entries [][2]string,
 	resolve func(string) string,
 ) *install {
-	if definitionType != "ADDR" && definitionType != "BIN" {
+	switch definitionType {
+	case "SWITCH":
+		return convertSwitch(entries)
+	case "ADDR", "BIN":
+	default:
 		return nil
 	}
 	result := &install{}
@@ -275,6 +305,74 @@ func convertInstall(
 		return nil
 	}
 	return result
+}
+
+// comboLangs lists the languages the tree localizes SWITCH labels in. The
+// keyword column is shared, so only labels differ between them.
+var comboLangs = []string{"en", "zh"}
+
+// convertSwitch maps a SWITCH definition to its presets. The legacy loader takes
+// labels from COMBO, the fixed bytes from `keyword:address` parameters, and
+// selects a preset by comparing those bytes; DETERMINATION_ADDRESS narrows that
+// comparison to one address.
+func convertSwitch(entries [][2]string) *install {
+	base := resolveValue(entries, "COMBO", "")
+	if base == "" {
+		return nil
+	}
+	keywords, baseLabels := splitCombo(base)
+	if len(keywords) == 0 {
+		return nil
+	}
+	labels := make([]map[string]string, len(baseLabels))
+	for index, label := range baseLabels {
+		labels[index] = map[string]string{"ja": label}
+	}
+	for _, lang := range comboLangs {
+		localized := resolveValue(entries, "COMBO", lang)
+		if localized == "" {
+			continue
+		}
+		langKeywords, langLabels := splitCombo(localized)
+		// A language whose keyword column disagrees cannot be mapped onto the
+		// presets, so the base labels stand in for it.
+		if !slices.Equal(langKeywords, keywords) {
+			continue
+		}
+		for index, label := range langLabels {
+			labels[index][lang] = label
+		}
+	}
+	result := &install{
+		Determination: resolveValue(entries, "DETERMINATION_ADDRESS", "en"),
+	}
+	for index, keyword := range keywords {
+		option := optionEntry{Keyword: keyword, Labels: labels[index]}
+		for _, entry := range entries {
+			key, address, found := strings.Cut(entry[0], ":")
+			if !found || key != keyword {
+				continue
+			}
+			option.Writes = append(
+				option.Writes,
+				preset{Address: address, Bytes: entry[1]},
+			)
+		}
+		result.Options = append(result.Options, option)
+	}
+	return result
+}
+
+// splitCombo splits a COMBO list into its label and keyword columns.
+func splitCombo(value string) ([]string, []string) {
+	parts := strings.Split(value, "|")
+	keywords := make([]string, 0, len(parts)/2)
+	labels := make([]string, 0, len(parts)/2)
+	for index := 0; index+1 < len(parts); index += 2 {
+		keywords = append(keywords, parts[index+1])
+		labels = append(labels, parts[index])
+	}
+	return keywords, labels
 }
 
 func convert(

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -568,4 +569,126 @@ func installOverwritePatch(t *testing.T, s *game.Session) {
 		return
 	}
 	t.Skip("no definition replaces confirmed data for this ROM")
+}
+
+// installSwitchPatch picks one SWITCH preset, installs it and checks that the
+// definition's declared bytes landed, that a fresh draft reads the preset back,
+// and that history restores the previous selection.
+func installSwitchPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "SWITCH" || definition.Install == nil ||
+			len(definition.Install.Options) == 0 {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		draft, err := editor.NewSwitchDraft(definition)
+		if err != nil {
+			continue
+		}
+		options := draft.Options()
+		index := -1
+		for candidate := range options {
+			if candidate == draft.Selected() {
+				continue
+			}
+			if err := draft.Set(candidate); err == nil {
+				index = candidate
+				break
+			}
+		}
+		if index < 0 {
+			continue
+		}
+		plan, err := editor.PlanSwitchInstall(draft)
+		if err != nil {
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if len(plan.Conflicts()) > 0 {
+			err = editor.ApplyAuthorizedInstall(plan)
+		} else {
+			err = editor.ApplyInstall(plan)
+		}
+		if err != nil {
+			continue
+		}
+		after := s.Document.Snapshot()
+		verifyPresetWrites(t, options[index].Writes, after.Data)
+		again, err := editor.NewSwitchDraft(definition)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again.Selected() != index {
+			t.Fatalf(
+				"installed preset %d read back as %d",
+				index,
+				again.Selected(),
+			)
+		}
+		reopened := historyAndReopen(t, s, before)
+		verifyPresetWrites(
+			t,
+			options[index].Writes,
+			reopened.Document.Snapshot().Data,
+		)
+		t.Logf(
+			"installed %s preset %d (keyword %q) over %d write(s), %d conflict(s)",
+			definition.Path,
+			index,
+			options[index].Keyword,
+			len(moves),
+			len(plan.Conflicts()),
+		)
+		return
+	}
+	t.Skip("no applicable SWITCH definition for this ROM")
+}
+
+// verifyPresetWrites compares the preset's declared bytes with the document,
+// independent of the plan that produced them.
+func verifyPresetWrites(t *testing.T, writes []patch.Preset, data []byte) {
+	t.Helper()
+	for _, write := range writes {
+		address, err := strconv.ParseUint(
+			strings.TrimPrefix(write.Address, "0x"),
+			16,
+			32,
+		)
+		if err != nil {
+			t.Fatalf("preset address %q: %v", write.Address, err)
+		}
+		fields := strings.Fields(write.Bytes)
+		for offset, field := range fields {
+			value, err := strconv.ParseUint(
+				strings.TrimPrefix(field, "0x"),
+				16,
+				8,
+			)
+			if err != nil {
+				t.Fatalf("preset byte %q: %v", field, err)
+			}
+			at := int(address) + offset
+			if byte(value&0xFF) != data[at] {
+				t.Fatalf(
+					"preset byte %d at 0x%X is 0x%02X, wrote 0x%02X",
+					offset,
+					int(address),
+					data[at],
+					byte(value&0xFF),
+				)
+			}
+		}
+	}
 }

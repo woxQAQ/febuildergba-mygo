@@ -11,5 +11,62 @@
     "en": "This patch slightly increases the width of the chapter objective window displayed in the upper right (or lower right) of the map.",
     "ja": "マップの右上(または右下)に表示される章の目的ウィンドウの幅を少しだけ大きくします",
     "zh": "此补丁稍微增加了地图右上角（或右下角）显示的章节目标窗口的宽度"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFFF",
+        "labels": {
+          "en": "Default: 8 width",
+          "ja": "Default: 8 width",
+          "zh": "Default: 8 width"
+        },
+        "writes": [
+          {
+            "address": "0x8D2A6",
+            "bytes": "0x08"
+          },
+          {
+            "address": "0x8D2B2",
+            "bytes": "0x08"
+          },
+          {
+            "address": "0x8D2F6",
+            "bytes": "0x40"
+          },
+          {
+            "address": "0x8D3E8",
+            "bytes": "0x40"
+          }
+        ]
+      },
+      {
+        "keyword": "FIXA",
+        "labels": {
+          "en": "Fix: 10 width",
+          "ja": "Fix: 10 width",
+          "zh": "Fix: 10 width"
+        },
+        "writes": [
+          {
+            "address": "0x8D2A6",
+            "bytes": "0x0A"
+          },
+          {
+            "address": "0x8D2B2",
+            "bytes": "0x0A"
+          },
+          {
+            "address": "0x8D2F6",
+            "bytes": "0x48"
+          },
+          {
+            "address": "0x8D3E8",
+            "bytes": "0x48"
+          }
+        ]
+      }
+    ],
+    "determination": "0x8D2A6"
   }
 }

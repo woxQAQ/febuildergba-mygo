@@ -6,5 +6,37 @@
   },
   "type": "SWITCH",
   "author": "FE 6 analysis material",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x097533",
+            "bytes": "0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "fix",
+          "ja": "fix",
+          "zh": "fix"
+        },
+        "writes": [
+          {
+            "address": "0x097533",
+            "bytes": "0xE0"
+          }
+        ]
+      }
+    ]
+  }
 }

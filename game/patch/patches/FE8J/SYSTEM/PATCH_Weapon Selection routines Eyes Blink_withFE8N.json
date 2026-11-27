@@ -18,5 +18,126 @@
       "address": "0x0802D738",
       "bytes": "0xD7 0xF7 0x04 0xFF"
     }
-  ]
+  ],
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x05DAC",
+            "bytes": "0xFD 0xF7 0x0C 0xF9"
+          },
+          {
+            "address": "0x1DD28",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x22B7A",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x22BD0",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x23236",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x232EC",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x23546",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x235DE",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x23ACA",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x2992A",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x2D73E",
+            "bytes": "0x05"
+          },
+          {
+            "address": "0x2D746",
+            "bytes": "0x05"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix: Eyes Blink",
+          "ja": "Fix: Eyes Blink",
+          "zh": "Fix: Eyes Blink"
+        },
+        "writes": [
+          {
+            "address": "0x05DAC",
+            "bytes": "0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x1DD28",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x22B7A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x22BD0",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23236",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x232EC",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23546",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x235DE",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x23ACA",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2992A",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2D73E",
+            "bytes": "0x00"
+          },
+          {
+            "address": "0x2D746",
+            "bytes": "0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0x2D73E"
+  }
 }

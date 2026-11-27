@@ -1149,6 +1149,8 @@
   "patches_install": "Install",
   "patches_install_value": "Value",
   "patches_install_value_help": "The value written at the patch's addresses; the current ROM value is prefilled.",
+  "patches_install_preset": "Preset",
+  "patches_install_preset_help": "Presets write fixed bytes at fixed addresses; the one the current ROM already holds is preselected.",
   "patches_preview_install": "Preview install",
   "patches_apply_install": "Apply install",
   "patches_install_scope": "Apply writes the value at the listed addresses as one undoable edit; addresses that replace confirmed data need explicit confirmation.",

@@ -11,5 +11,45 @@
     "en": "However, FE8U does not have the magic of Erishkigal, so it can not be displayed.",
     "ja": "ただし、FE8Uには、Erishkigalの魔法はないので、表示はできません。",
     "zh": "但是，FE8U没有Erishkigal的魔力，因此无法显示。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "make a sound",
+          "ja": "音を出す",
+          "zh": "发出声音"
+        },
+        "writes": [
+          {
+            "address": "0x225C58",
+            "bytes": "0x88 0x2A 0x58 0x08 0x07 0x00 0x07 0x00"
+          },
+          {
+            "address": "0x225C60",
+            "bytes": "0xA4 0x2A 0x58 0x08 0x06 0x00 0x06 0x00"
+          }
+        ]
+      },
+      {
+        "keyword": "DEF",
+        "labels": {
+          "en": "Default: No sound",
+          "ja": "Default: 音を出さない",
+          "zh": "Default: 没有声音"
+        },
+        "writes": [
+          {
+            "address": "0x225C58",
+            "bytes": "0xB0 0x63 0x22 0x08 0x00 0x00 0x00 0x00"
+          },
+          {
+            "address": "0x225C60",
+            "bytes": "0xB0 0x63 0x22 0x08 0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ]
   }
 }

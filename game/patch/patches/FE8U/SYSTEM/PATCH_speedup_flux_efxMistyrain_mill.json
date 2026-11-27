@@ -11,5 +11,314 @@
     "en": "Increase the speed of the basic dark magic Flux(efxMistyrain) operation a little bit.\\r\\nIf you raise it too much, it will look weird.\\r\\nIn the arena, you will be using Flux continuously, so want it to be as fast as the other basic magic magic.",
     "ja": "闇魔法の基本魔法のミィル(efxMistyrain)の動作速度を少しだけ上げます。\\r\\nあまり上げ過ぎると変な感じになります。\\r\\n闘技場では、ミィルを使い続けることになるので、他の魔法の基本魔法と同じぐらいに早くしたい所ですね。",
     "zh": "Increase the speed of the basic dark magic Flux(efxMistyrain) operation a little bit.\\r\\nIf you raise it too much, it will look weird.\\r\\nIn the arena, you will be using Flux continuously, so want it to be as fast as the other basic magic magic."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: ",
+          "ja": "Default: ",
+          "zh": "Default: "
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x10"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x4A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x4B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x5E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x72"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x83"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0xA4"
+          }
+        ]
+      },
+      {
+        "keyword": "F10",
+        "labels": {
+          "en": "Fast: 10frame",
+          "ja": "Fast: 10frame",
+          "zh": "Fast: 10frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x3A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x3B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x4E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x62"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x73"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x94"
+          }
+        ]
+      },
+      {
+        "keyword": "F20",
+        "labels": {
+          "en": "Fast: 20frame",
+          "ja": "Fast: 20frame",
+          "zh": "Fast: 20frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x2A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x2B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x3E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x52"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x63"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x84"
+          }
+        ]
+      },
+      {
+        "keyword": "F25",
+        "labels": {
+          "en": "Fast: 25frame",
+          "ja": "Fast: 25frame",
+          "zh": "Fast: 25frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x2A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x2B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x3E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x52"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x5E"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x7E"
+          }
+        ]
+      },
+      {
+        "keyword": "F30",
+        "labels": {
+          "en": "Fast: 30frame",
+          "ja": "Fast: 30frame",
+          "zh": "Fast: 30frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x1A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x1B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x2E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x42"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x53"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x74"
+          }
+        ]
+      },
+      {
+        "keyword": "F35",
+        "labels": {
+          "en": "Fast: 35frame",
+          "ja": "Fast: 35frame",
+          "zh": "Fast: 35frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x1A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x1B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x2E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x42"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x3E"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x6E"
+          }
+        ]
+      },
+      {
+        "keyword": "F40",
+        "labels": {
+          "en": "Fast: 40frame",
+          "ja": "Fast: 40frame",
+          "zh": "Fast: 40frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x1A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x1B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x2E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x42"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x43"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x64"
+          }
+        ]
+      },
+      {
+        "keyword": "F45",
+        "labels": {
+          "en": "Fast: 45frame",
+          "ja": "Fast: 45frame",
+          "zh": "Fast: 45frame"
+        },
+        "writes": [
+          {
+            "address": "0x05EF50",
+            "bytes": "0x02"
+          },
+          {
+            "address": "0x05EF5C",
+            "bytes": "0x1A"
+          },
+          {
+            "address": "0x05EF72",
+            "bytes": "0x1B"
+          },
+          {
+            "address": "0x05EF84",
+            "bytes": "0x2E"
+          },
+          {
+            "address": "0x05EFAA",
+            "bytes": "0x42"
+          },
+          {
+            "address": "0x05EFBA",
+            "bytes": "0x43"
+          },
+          {
+            "address": "0x05EFEA",
+            "bytes": "0x5E"
+          }
+        ]
+      }
+    ],
+    "determination": "0x05EFEA"
   }
 }

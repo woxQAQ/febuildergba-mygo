@@ -11,5 +11,65 @@
     "en": "In vanilla you can only target a unit with the Berserk staff if the unit has no status or is already berserked. You can change it to make it able to override other status. This only affects the player's usage of the staff, it doesn't change the AI's usage.",
     "ja": "バニラでは、バサーク杖(バーサク)を持つユニットがステータスを持たないか、すでにバサークされている場合にのみ、そのユニットを対象にすることができます。他のステータスを上書きできるように変更することができます。これはプレイヤーの杖の使い方にのみ影響し、AIの使い方は変わりません。",
     "zh": "In vanilla you can only target a unit with the Berserk staff if the unit has no status or is already berserked. You can change it to make it able to override other status. This only affects the player's usage of the staff, it doesn't change the AI's usage."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "DEFAULT",
+        "labels": {
+          "en": "Default: No status or already berserked",
+          "ja": "Default: No status or already berserked",
+          "zh": "Default: No status or already berserked"
+        },
+        "writes": [
+          {
+            "address": "0x2615E",
+            "bytes": "0x0F 0x21 0x01 0x40 0x00 0x29 0x01 0xD0 0x04 0x29 0x08 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "ANY",
+        "labels": {
+          "en": "Can override any other status(including eggs)",
+          "ja": "Can override any other status(including eggs)",
+          "zh": "Can override any other status(including eggs)"
+        },
+        "writes": [
+          {
+            "address": "0x2615E",
+            "bytes": "0x0F 0x21 0x01 0x40 0x00 0x29 0x01 0xD0 0x89 0x42 0x08 0xD1"
+          }
+        ]
+      },
+      {
+        "keyword": "MAX",
+        "labels": {
+          "en": "Any other than max duration berserk(including eggs)",
+          "ja": "Any other than max duration berserk(including eggs)",
+          "zh": "Any other than max duration berserk(including eggs)"
+        },
+        "writes": [
+          {
+            "address": "0x2615E",
+            "bytes": "0xC0 0x46 0xC0 0x46 0x54 0x28 0x01 0xD1 0xC0 0x46 0x08 0xE0"
+          }
+        ]
+      },
+      {
+        "keyword": "BAD",
+        "labels": {
+          "en": "Bad status or no status (cannot override ring buffs or egg status)",
+          "ja": "Bad status or no status (cannot override ring buffs or egg status)",
+          "zh": "Bad status or no status (cannot override ring buffs or egg status)"
+        },
+        "writes": [
+          {
+            "address": "0x2615E",
+            "bytes": "0x0F 0x21 0x01 0x40 0x0B 0x29 0x01 0xD0 0x04 0x29 0x08 0xDC"
+          }
+        ]
+      }
+    ]
   }
 }

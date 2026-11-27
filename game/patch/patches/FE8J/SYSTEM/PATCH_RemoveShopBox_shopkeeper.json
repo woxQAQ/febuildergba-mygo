@@ -10,5 +10,38 @@
     "en": "This patch removes the frame that appears behind the conversation scene between the shopkeeper.",
     "ja": "このパッチはショップの店員の会話シーンの背後に表示される枠を取り除きます。",
     "zh": "此补丁删除了店员谈话场景后面出现的框架。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Show Box",
+          "ja": "Default: Show Box",
+          "zh": "Default: Show Box"
+        },
+        "writes": [
+          {
+            "address": "0x080B982C",
+            "bytes": "0x22 0xF0 0x56 0xFC"
+          }
+        ]
+      },
+      {
+        "keyword": "ONN",
+        "labels": {
+          "en": "Remove Box",
+          "ja": "Remove Box",
+          "zh": "Remove Box"
+        },
+        "writes": [
+          {
+            "address": "0x080B982C",
+            "bytes": "0x00 0x00 0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0xB982C"
   }
 }

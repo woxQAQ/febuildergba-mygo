@@ -11,5 +11,45 @@
     "en": "Clear Chapter Make the desired background transparent.",
     "ja": "章のクリア目的の背景を透過にします。",
     "zh": "清除章节使所需背景透明。"
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default: Off",
+          "ja": "Default: Off",
+          "zh": "Default: Off"
+        },
+        "writes": [
+          {
+            "address": "0x086786",
+            "bytes": "0x3A 0xF0 0x4F 0xFA"
+          },
+          {
+            "address": "0x0867A4",
+            "bytes": "0x3A 0xF0 0x40 0xFA"
+          }
+        ]
+      },
+      {
+        "keyword": "TRA",
+        "labels": {
+          "en": "Transparent",
+          "ja": "透過処理",
+          "zh": "透明处理"
+        },
+        "writes": [
+          {
+            "address": "0x086786",
+            "bytes": "0xC0 0x46 0xC0 0x46"
+          },
+          {
+            "address": "0x0867A4",
+            "bytes": "0xC0 0x46 0xC0 0x46"
+          }
+        ]
+      }
+    ]
   }
 }

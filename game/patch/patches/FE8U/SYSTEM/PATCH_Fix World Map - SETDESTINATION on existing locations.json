@@ -11,5 +11,38 @@
     "en": "This patch Fix SETDESTINATION glitch on existing locations on World Map.\\r\\nif you try to use SETDESTINATION to put the little \"next chapter\" flag on a world map location that has already been loaded, it will fail.",
     "ja": "既に出現しているノードを次の章の目的地に設定しようとSETDESTINATIONを発行しても動作しないバグを解決します。",
     "zh": "This patch Fix SETDESTINATION glitch on existing locations on World Map.\\r\\nif you try to use SETDESTINATION to put the little \"next chapter\" flag on a world map location that has already been loaded, it will fail."
+  },
+  "install": {
+    "options": [
+      {
+        "keyword": "OFF",
+        "labels": {
+          "en": "Default",
+          "ja": "Default",
+          "zh": "Default"
+        },
+        "writes": [
+          {
+            "address": "0x0c2fc",
+            "bytes": "0x1E 0xD0"
+          }
+        ]
+      },
+      {
+        "keyword": "FIX",
+        "labels": {
+          "en": "Fix",
+          "ja": "Fix",
+          "zh": "Fix"
+        },
+        "writes": [
+          {
+            "address": "0x0c2fc",
+            "bytes": "0x00 0x00"
+          }
+        ]
+      }
+    ],
+    "determination": "0xc2fc"
   }
 }
