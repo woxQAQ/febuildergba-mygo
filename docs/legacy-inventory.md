@@ -6,7 +6,7 @@
 
 先按[开发说明](development.md#环境与命令)准备工具，并执行 `git submodule update --init FEBuilderGBA` 初始化固定子模块。随后在仓库根目录执行 `just inventory`，默认输出 `.cache/legacy-inventory.csv`。需要其他位置时传入 `-root`、`-out`；`-root` 指向包含 `.csproj` 的 C# 项目目录，使用其他 checkout 时也须核对本页的固定基线。生成结果不纳入版本管理；旧版基线或扫描规则改变后重新生成。
 
-来源索引生成器（`cmd/legacy-inventory/main.go`）扫描 `.csproj` 的独立编译项、`Program.cs` 显式检查的 CLI 参数、配置目录 TXT 和静态可提取的窗口调用者。数量以当次生成结果为准；游戏、语言和补丁历史副本分别计数，来源数量不能换算为功能完成率。
+来源索引生成器（`tools/legacy-inventory/main.go`）扫描 `.csproj` 的独立编译项、`Program.cs` 显式检查的 CLI 参数、配置目录 TXT 和静态可提取的窗口调用者。数量以当次生成结果为准；游戏、语言和补丁历史副本分别计数，来源数量不能换算为功能完成率。
 
 TXT 以前缀做初步分类：`config` 标签仅表示未匹配 `PATCH_`，其中仍可能有补丁、游戏文本、汇编符号或说明文档，需结合读取器和内容判断。
 

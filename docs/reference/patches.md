@@ -6,7 +6,7 @@
 
 补丁树 vendor 在 `game/patch/patches/`，按游戏版本分目录（`FE6`／`FE7J`／`FE7U`／`FE8J`／`FE8U`，与 `ROMFE*.VersionToFilename` 一致），随应用二进制分发（`embed.FS`）。每个补丁目录包含一个或多个 `PATCH_*.json` 定义及原样保留的载荷文件；文件名中的撇号按 embed 命名规则去除。载荷与 FGREP 引用都按字节精确匹配：旧版在大小写不敏感的文件系统上运行，固定树里因此存在大小写不一致，转换时统一改写为文件的实际拼写。
 
-定义由 `cmd/patchconvert` 从固定旧版基线的 patch2 树转换（见[开发说明](../docs/development.md#补丁树)）。JSON 结构：
+定义由 `tools/patchconvert` 从固定旧版基线的 patch2 树转换（见[开发说明](../docs/development.md#补丁树)）。JSON 结构：
 
 ```json
 {

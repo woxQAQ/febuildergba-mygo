@@ -2,7 +2,7 @@
 // repository's JSON patch definitions under patches/. It reads legacy
 // PATCH_*.txt files and copies the remaining payload files unchanged:
 //
-//	go run ./cmd/patchconvert <legacy patch2 dir> <output patches dir>
+//	go run ./tools/patchconvert <legacy patch2 dir> <output patches dir>
 //
 // The legacy submodule is the fixed source; rerun after a baseline update.
 package main

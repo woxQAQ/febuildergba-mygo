@@ -35,7 +35,7 @@ i18n: generate i18n-check
 # 安装 @iconify-json 图标依赖并生成 Go 图标；生成的 *_gen.go 一起提交。
 icons:
     pnpm install
-    go run ./cmd/iconify-gen
+    go run ./tools/iconify-gen
 
 # 按 .golangci.yml 格式化 Go 代码。
 fmt:
@@ -76,8 +76,8 @@ check: lint vet i18n-check test check-build
 
 # 生成旧版来源索引，默认写入仓库根目录的 .cache/。
 inventory *args:
-    go run ./cmd/legacy-inventory "$@"
+    go run ./tools/legacy-inventory "$@"
 
 # 启动原生控件原型。
 ui-probe:
-    go run ./cmd/ui-probe
+    go run ./tools/ui-probe

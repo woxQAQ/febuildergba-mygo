@@ -3,7 +3,7 @@
 // only; installation is a separate concern.
 //
 // Definitions are JSON files converted from the pinned legacy patch2 tree by
-// cmd/patchconvert, one `PATCH_*.json` per definition, organized by game
+// tools/patchconvert, one `PATCH_*.json` per definition, organized by game
 // version directory. Conditions keep the legacy address expression text and
 // space-separated byte values.
 package patch
@@ -18,7 +18,7 @@ import (
 )
 
 // bundled holds the vendored patch tree converted from the pinned legacy
-// patch2 directory by cmd/patchconvert.
+// patch2 directory by tools/patchconvert.
 //
 //go:embed all:patches
 var bundled embed.FS
