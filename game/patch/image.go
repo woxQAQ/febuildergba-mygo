@@ -80,20 +80,24 @@ func (e *Editor) renderPicture(
 		}, err)
 	}
 	if spec.TSA.Present() {
-		if spec.TSA.Header {
-			return nil, unsupportedPart(d, "header tsa")
-		}
 		mapAt, err := e.slotTarget(data, d, spec.TSA)
 		if err != nil {
 			return nil, err
 		}
-		entries, err := partBytes(data, d, mapAt, spec.TSA.Compressed,
-			tileMapSize(spec))
+		// A header map holds its own extent, so its stored length is not the
+		// grid length the picture is drawn on.
+		length := tileMapSize(spec)
+		if spec.TSA.Header {
+			length = headerMapBytes(spec)
+		}
+		entries, err := partBytes(data, d, mapAt, spec.TSA.Compressed, length)
 		if err != nil {
 			return nil, err
 		}
-		map_, err := tileMap(entries)
-		if err != nil {
+		var map_ []uint16
+		if spec.TSA.Header {
+			map_ = headerToPlainMap(entries, spec.Width, spec.Height)
+		} else if map_, err = tileMap(entries); err != nil {
 			return fail(err)
 		}
 		decoded, err := gba.Background4BPP(
@@ -138,18 +142,14 @@ func tileMap(entries []byte) ([]uint16, error) {
 	return words, nil
 }
 
-// tileMapEntries is the tile map a freshly imported picture needs: its tiles in
-// reading order, in the first palette bank.
-func tileMapEntries(spec *ImageInstall) []byte {
-	tiles := spec.Width / 8 * (spec.Height / 8)
-	entries := make([]byte, tiles*2)
-	for index := range tiles {
-		binary.LittleEndian.PutUint16(
-			entries[index*2:],
-			uint16(index),
-		) // #nosec G115 -- 10-bit tile index.
+// headerMapBytes is the stored length of a header-form tile map: the header
+// itself plus the columns the form covers.
+func headerMapBytes(spec *ImageInstall) int {
+	columns, rows := spec.Width/8-headerMapMargin, spec.Height/8
+	if columns < 1 || rows < 1 {
+		return 2
 	}
-	return entries
+	return 2 + columns*rows*2
 }
 
 // PlanImageInstall encodes an imported PNG into the definition's slots. The
@@ -175,12 +175,8 @@ func (e *Editor) PlanImageInstall(
 	// The legacy page is a picture editor; the parts it cannot write yet are
 	// refused rather than approximated, because a wrong tile map or second frame
 	// shows as a corrupted picture.
-	switch {
-	case spec.TSA.Header:
-		return nil, unsupportedPart(d, "header tsa")
-	case spec.Second.Present():
-		return nil, unsupportedPart(d, "second")
-	case spec.Palettes > 1:
+	if spec.Palettes > 1 && !spec.TSA.Present() {
+		// Palette banks are only reachable through a tile map.
 		return nil, unsupportedPart(d, "palettes")
 	}
 	snapshot := e.context.Capture()
@@ -203,7 +199,7 @@ func (e *Editor) PlanImageInstall(
 			nil,
 		)
 	}
-	palette, tiles, err := e.encodePicture(snapshot.Data, d, source)
+	palette, tiles, map_, err := e.encodePicture(snapshot.Data, d, source)
 	if err != nil {
 		return nil, err
 	}
@@ -234,7 +230,18 @@ func (e *Editor) PlanImageInstall(
 	}
 	if spec.TSA.Present() && !spec.KeepTSA {
 		conflicts.operation = 2
-		entries := tileMapEntries(spec)
+		entries := map_
+		if spec.TSA.Header {
+			if entries = plainToHeaderMap(
+				entries,
+				spec.Width,
+				spec.Height,
+			); entries == nil {
+				// The header form always drops its margin columns, so a picture
+				// that has none cannot be stored that way.
+				return nil, unsupportedPart(d, "header tsa")
+			}
+		}
 		if spec.TSA.Compressed {
 			if entries, err = gba.CompressLZ77(entries); err != nil {
 				return nil, fault.New(
@@ -367,42 +374,45 @@ func (e *Editor) encodePicture(
 	data []byte,
 	d *Definition,
 	source image.Image,
-) (palette, tiles []byte, err error) {
-	if d.Install.Image.KeepPalette {
-		if palette, err = e.paletteBytes(data, d, d.Install.Image); err != nil {
-			return nil, nil, err
-		}
-	} else {
-		if palette, err = gba.Palette4BPP(source, nil); err != nil {
-			return nil, nil, fault.New(
-				ErrImage,
-				"game.encode_patch_image",
-				fault.Context{Path: d.Path, Field: "palette"},
-				err,
-			)
-		}
-		source = gba.Quantise4BPP(source)
-	}
-	if tiles, err = gba.EncodeTiles4BPP(source, palette); err != nil {
-		return nil, nil, fault.New(
+) (palette, tiles, map_ []byte, err error) {
+	spec := d.Install.Image
+	wrap := func(field string, cause error) error {
+		return fault.New(
 			ErrImage,
 			"game.encode_patch_image",
-			fault.Context{Path: d.Path, Field: "image"},
-			err,
+			fault.Context{Path: d.Path, Field: field},
+			cause,
 		)
 	}
-	if d.Install.Image.Image.Compressed {
-		inside := tiles
-		if tiles, err = gba.CompressLZ77(inside); err != nil {
-			return nil, nil, fault.New(
-				ErrImage,
-				"game.encode_patch_image",
-				fault.Context{Path: d.Path, Field: "image"},
-				err,
-			)
+	if spec.Palettes > 1 {
+		palette, tiles, map_, err = encodeBanks(source, spec.Palettes)
+		if err != nil {
+			return nil, nil, nil, wrap("palette rows", err)
+		}
+	} else {
+		if spec.KeepPalette {
+			palette, err = e.paletteBytes(data, d, spec)
+		} else {
+			palette, err = gba.Palette4BPP(source, nil)
+		}
+		if err != nil {
+			return nil, nil, nil, wrap("palette", err)
+		}
+		if !spec.KeepPalette {
+			source = gba.Quantise4BPP(source)
+		}
+		tiles, err = gba.EncodeTiles4BPP(source, palette)
+		if err != nil {
+			return nil, nil, nil, wrap("image", err)
+		}
+		map_ = mapEntries(make([]int, spec.Width/8*(spec.Height/8)))
+	}
+	if spec.Image.Compressed {
+		if tiles, err = gba.CompressLZ77(tiles); err != nil {
+			return nil, nil, nil, wrap("image", err)
 		}
 	}
-	return palette, tiles, nil
+	return palette, tiles, map_, nil
 }
 
 // paletteBytes reads the palette rows the definition's slot holds now.
@@ -459,7 +469,7 @@ func partBytes(
 	length int,
 ) ([]byte, error) {
 	if !compressed {
-		if !gba.Within(data, offset, length) {
+		if offset < 0 || offset >= len(data) {
 			return nil, fault.New(
 				ErrImage,
 				"game.read_patch_image",
@@ -474,7 +484,9 @@ func partBytes(
 				nil,
 			)
 		}
-		return slices.Clone(data[offset : offset+length]), nil
+		part := make([]byte, length)
+		copy(part, data[offset:min(len(data), offset+length)])
+		return part, nil
 	}
 	if offset < 0 || offset >= len(data) {
 		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
@@ -501,14 +513,10 @@ func partBytes(
 	)<<8 | int(
 		data[offset+3],
 	)<<16
-	if size < length {
+	if size < 1 {
 		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
-			Path: d.Path,
-			Range: &fault.Range{
-				Offset: offset,
-				Length: length,
-				Size:   len(data),
-			},
+			Path:  d.Path,
+			Range: &fault.Range{Offset: offset, Length: 4, Size: len(data)},
 		}, nil)
 	}
 	decoded, err := gba.DecompressLZ77(data[offset:], size)
@@ -522,7 +530,9 @@ func partBytes(
 			},
 		}, err)
 	}
-	return decoded[:length], nil
+	part := make([]byte, length)
+	copy(part, decoded)
+	return part, nil
 }
 
 // slotExpression names the offset a slot is resolved from.

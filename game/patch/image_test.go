@@ -288,13 +288,12 @@ func TestImageInstallRefusesPartsItCannotWrite(t *testing.T) {
 		name   string
 		mutate func(*patch.ImageInstall)
 	}{
-		// A header tile map carries a per-row header this build does not write.
+		// A header map covers two columns fewer than the picture, so a picture
+		// narrower than three tiles cannot be stored that way.
 		{"header tsa", func(spec *patch.ImageInstall) {
 			spec.TSA = patch.ImageSlot{Pointer: "0x400008", Header: true}
 		}},
-		{"second", func(spec *patch.ImageInstall) {
-			spec.Second = patch.ImageSlot{Pointer: "0x40000C"}
-		}},
+		// Palette banks are only reachable through a tile map.
 		{"palettes", func(spec *patch.ImageInstall) {
 			spec.Palettes = 16
 		}},
@@ -421,5 +420,257 @@ func TestCurrentImageNeedsAPointerSlot(t *testing.T) {
 	if _, err := editor.CurrentImage(imageDefinition()); fault.CodeOf(err) !=
 		patch.ErrImage {
 		t.Fatalf("dangling slot: %v", err)
+	}
+}
+
+// widePicture draws a picture of the given geometry from a small set of colors:
+// each tile holds one color, so a palette-bank import has to spread them.
+func widePicture(width, height int) image.Image {
+	colors := []color.NRGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+		{B: 255, A: 255},
+		{R: 255, G: 255, A: 255},
+		{B: 255, G: 255, A: 255},
+	}
+	canvas := image.NewRGBA(image.Rect(0, 0, width, height))
+	for y := range height {
+		for x := range width {
+			canvas.Set(x, y, colors[(x/8*3+y/8)%len(colors)])
+		}
+	}
+	return canvas
+}
+
+// sizedImageSession builds a fixture whose picture slot holds the given picture.
+func sizedImageSession(
+	t *testing.T,
+	picture image.Image,
+) (*rom.Document, *patch.Editor) {
+	t.Helper()
+	fixture := testutil.NewMinimalFE8U()
+	palette, err := gba.Palette4BPP(picture, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tiles, err := gba.EncodeTiles4BPP(gba.Quantise4BPP(picture), palette)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture.WriteAt(pictureAt, tiles)
+	fixture.WriteAt(paletteAt, palette)
+	fixture.WritePointer(imageSlot, pictureAt)
+	fixture.WritePointer(paletteSlot, paletteAt)
+	path := filepath.Join(t.TempDir(), "fixture.gba")
+	if err := fixture.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	document, err := rom.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	editor := patch.NewEditor(
+		edit.New(document, func([]byte) bool { return true }),
+		patch.Catalog{FS: fstest.MapFS{}},
+		patch.Source{
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+		},
+		testutil.TextVersions[0].Format(),
+	)
+	return document, editor
+}
+
+// TestImageInstallWritesHeaderTileMap covers a slot whose map is stored in the
+// header form: the import writes the header, then the covered rows, and the slot
+// reads the same picture back.
+func TestImageInstallWritesHeaderTileMap(t *testing.T) {
+	source := widePicture(256, 160)
+	document, editor := sizedImageSession(t, source)
+	definition := &patch.Definition{
+		Path: "FE8J/test/PATCH_image.json",
+		Dir:  "FE8J/test",
+		Type: "IMAGE",
+		Install: &patch.Install{Image: &patch.ImageInstall{
+			Width:    256,
+			Height:   160,
+			Palettes: 1,
+			Image:    patch.ImageSlot{Pointer: "0x400000"},
+			Palette:  patch.ImageSlot{Pointer: "0x400004"},
+			TSA:      patch.ImageSlot{Pointer: "0x400008", Header: true},
+		}},
+	}
+	plan, err := editor.PlanImageInstall(definition, pngBytes(t, source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entries patch.InstallMove
+	for _, move := range plan.Moves() {
+		if move.Address == 0x400008 {
+			continue
+		}
+		if move.Appended && move.Size == 2+(256/8-2)*(160/8)*2 {
+			entries = move
+		}
+	}
+	if entries.Size == 0 {
+		t.Fatalf("header map not planned: %+v", plan.Moves())
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	// The two-byte header names the covered extent: columns minus the margin,
+	// and every row.
+	mapAt, ok := gba.Pointer(after.Data, 0x400008)
+	if !ok || mapAt != entries.Address {
+		t.Fatalf("map slot points at %X want %X", mapAt, entries.Address)
+	}
+	if got := after.Data[mapAt : mapAt+2]; got[0] != 256/8-2-1 ||
+		got[1] != 160/8-1 {
+		t.Fatalf("header: %v", got)
+	}
+	// The first stored row is the bottom one, one full grid row before it.
+	stored := after.Data[mapAt+2:]
+	if word := binary.LittleEndian.Uint16(
+		stored[(160/8-1)*(256/8-2)*2:],
+	); word != 0 {
+		t.Fatalf("bottom row starts with tile %d", word&0x3FF)
+	}
+	// Reading the slot back draws the picture through the map the import wrote,
+	// leaving only the margin columns to whatever the ROM held.
+	decoded, err := editor.CurrentImage(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if decoded.Bounds() != source.Bounds() {
+		t.Fatalf("decoded bounds: %v", decoded.Bounds())
+	}
+	margin := (256/8 - 2) * 8
+	for y := 0; y < 160; y += 8 {
+		for x := 0; x < margin; x += 8 {
+			got := color.NRGBAModel.Convert(decoded.At(x, y)).(color.NRGBA)
+			want := color.NRGBAModel.Convert(source.At(x, y)).(color.NRGBA)
+			if got != want {
+				t.Fatalf("tile at %d,%d: %v want %v", x, y, got, want)
+			}
+		}
+	}
+}
+
+// TestImageInstallSpreadsPaletteBanks covers a slot with several palette rows: the
+// import assigns each tile the bank its colors need and spells the bank into the
+// map entry.
+func TestImageInstallSpreadsPaletteBanks(t *testing.T) {
+	// Sixteen colors in one picture need more than one bank.
+	source := image.NewRGBA(image.Rect(0, 0, 32, 16))
+	for y := range 16 {
+		for x := range 32 {
+			// Each tile keeps to its own set of eight colors, all of them
+			// representable in the five-bit channels a palette stores.
+			slot := (x / 8) * 8
+			value := uint8(8 * (1 + (y % 8)))
+			color := []color.NRGBA{
+				{R: value, A: 255},
+				{G: value, A: 255},
+			}[x/8%2]
+			color.R = color.R + uint8(slot)
+			source.Set(x, y, color)
+		}
+	}
+	document, editor := sizedImageSession(t, blocks(red, blue))
+	definition := &patch.Definition{
+		Path: "FE8U/test/PATCH_image.json",
+		Dir:  "FE8U/test",
+		Type: "IMAGE",
+		Install: &patch.Install{Image: &patch.ImageInstall{
+			Width:    32,
+			Height:   16,
+			Palettes: 16,
+			Image:    patch.ImageSlot{Pointer: "0x400000", Compressed: true},
+			Palette:  patch.ImageSlot{Pointer: "0x400004"},
+			TSA:      patch.ImageSlot{Pointer: "0x400008", Compressed: true},
+		}},
+	}
+	plan, err := editor.PlanImageInstall(definition, pngBytes(t, source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	// The palette slot holds sixteen banks of sixteen colors.
+	paletteAt, ok := gba.Pointer(after.Data, 0x400004)
+	if !ok {
+		t.Fatal("palette slot")
+	}
+	used := 0
+	for bank := range 16 {
+		for slot := 1; slot < 16; slot++ {
+			if binary.LittleEndian.Uint16(
+				after.Data[paletteAt+bank*32+slot*2:],
+			) != 0 {
+				used++
+			}
+		}
+	}
+	if used < 16 {
+		t.Fatalf("palette banks hold %d colors", used)
+	}
+	// The map names the bank each tile uses.
+	mapAt, ok := gba.Pointer(after.Data, 0x400008)
+	if !ok {
+		t.Fatal("map slot")
+	}
+	entries, err := gba.DecompressLZ77(after.Data[mapAt:], 8*2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	banks := map[int]bool{}
+	for index := range 4 {
+		banks[int(binary.LittleEndian.Uint16(entries[index*2:])>>12)] = true
+	}
+	if len(banks) < 2 {
+		t.Fatalf("tiles share one bank: %v", banks)
+	}
+	// The picture reads back through the banks the import assigned.
+	decoded, err := editor.CurrentImage(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 16; y += 8 {
+		for x := 0; x < 32; x += 8 {
+			got := color.NRGBAModel.Convert(decoded.At(x, y)).(color.NRGBA)
+			want := color.NRGBAModel.Convert(source.At(x, y)).(color.NRGBA)
+			if got != want {
+				t.Fatalf("tile at %d,%d: %v want %v", x, y, got, want)
+			}
+		}
+	}
+}
+
+// TestImageInstallLeavesTheSecondFrameAlone keeps the second picture slot as the
+// definition declares it: an import fills the main picture only.
+func TestImageInstallLeavesTheSecondFrameAlone(t *testing.T) {
+	document, editor := imageSession(t, nil)
+	definition := imageDefinition()
+	definition.Install.Image.Second = patch.ImageSlot{Pointer: "0x40000C"}
+	before := document.Snapshot()
+	plan, err := editor.PlanImageInstall(
+		definition,
+		pngBytes(t, blocks(blue, red)),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	if !bytes.Equal(
+		after.Data[0x40000C:0x400010],
+		before.Data[0x40000C:0x400010],
+	) {
+		t.Fatal("second frame slot was written")
 	}
 }
