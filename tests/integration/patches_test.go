@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 )
@@ -691,4 +692,79 @@ func verifyPresetWrites(t *testing.T, writes []patch.Preset, data []byte) {
 			}
 		}
 	}
+}
+
+// installEAPatch assembles one bundled EA definition, installs it and checks the
+// bytes its source asked for, the file length, history and reopen.
+func installEAPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	failures := map[string]int{}
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "EA" || definition.Install == nil ||
+			definition.Install.Payload == "" {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanEAInstall(definition)
+		if err != nil {
+			failures[fault.CodeOf(err).ID]++
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) == 0 {
+			continue
+		}
+		if len(plan.Conflicts()) > 0 {
+			err = editor.ApplyAuthorizedInstall(plan)
+		} else {
+			err = editor.ApplyInstall(plan)
+		}
+		if err != nil {
+			failures[fault.CodeOf(err).ID]++
+			continue
+		}
+		after := s.Document.Snapshot()
+		for index, move := range moves {
+			later := moves[index+1:]
+			for offset, planned := range move.After {
+				address := move.Address + offset
+				if address >= len(after.Data) {
+					t.Fatalf("write at 0x%X exceeds the document", address)
+				}
+				// A later statement or payload may rewrite part of this run.
+				if covered(later, address) {
+					continue
+				}
+				if after.Data[address] != planned {
+					t.Fatalf(
+						"byte at 0x%X holds %02X, planned %02X",
+						address,
+						after.Data[address],
+						planned,
+					)
+				}
+			}
+		}
+		reopened := historyAndReopen(t, s, before)
+		got := catalog.Evaluate(reopened.Document.Snapshot().Data, definition)
+		t.Logf(
+			"assembled %s: %d write(s), %d conflict(s), %d byte(s), status=%v (%d other definitions failed to assemble)",
+			definition.Path,
+			len(moves),
+			len(plan.Conflicts()),
+			len(after.Data)-len(before.Data),
+			got.Status,
+			len(failures),
+		)
+		return
+	}
+	t.Skip("no EA definition assembles for this ROM")
 }

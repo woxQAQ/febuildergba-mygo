@@ -18,5 +18,8 @@
       "address": "0x5870",
       "bytes": "0x01 0x48 0xD0 0xF0 0xA3 0xFE 0x01 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "payload": "MinimugPalette.event"
+  }
 }

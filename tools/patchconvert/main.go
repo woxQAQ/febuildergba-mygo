@@ -43,6 +43,7 @@ type install struct {
 	ValueType  string        `json:"valueType,omitempty"`
 	Hex        bool          `json:"hex,omitempty"`
 	Operations []operation   `json:"operations,omitempty"`
+	Payload    string        `json:"payload,omitempty"`
 	Options    []optionEntry `json:"options,omitempty"`
 
 	// Determination names the address that decides a SWITCH selection.
@@ -268,6 +269,13 @@ func convertInstall(
 	switch definitionType {
 	case "SWITCH":
 		return convertSwitch(entries)
+	case "EA":
+		// An EA definition installs by assembling its source; the payload stays
+		// verbatim, the assembler resolves it relative to the definition.
+		if payload := resolveValue(entries, "EA", "en"); payload != "" {
+			return &install{Payload: payload}
+		}
+		return nil
 	case "ADDR", "BIN":
 	default:
 		return nil

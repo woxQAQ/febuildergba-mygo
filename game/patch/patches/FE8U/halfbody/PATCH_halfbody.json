@@ -28,5 +28,8 @@
       "address": "0x55D2",
       "bytes": "0xC0 0x46 0x01 0xB0 0x03 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Portraits.event"
+  }
 }

@@ -18,5 +18,8 @@
       "address": "0x5CCA8",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "CustomHandAxs_Installer.event"
+  }
 }

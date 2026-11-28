@@ -18,5 +18,8 @@
       "address": "0x16328",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "EA.event"
+  }
 }

@@ -18,5 +18,8 @@
       "address": "$FGREP4 SetSuperArenaFlagIfWinByArena.dmp",
       "bytes": "0x70 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SetSuperArenaFlagIfWinByArena_installer.event"
+  }
 }

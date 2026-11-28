@@ -18,5 +18,8 @@
       "address": "$FGREP4 ASMC_UsePureWater.dmp",
       "bytes": "0x70 0xB5 0x04 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

@@ -5,5 +5,8 @@
     "en": "This patch has been created for internal processing. Please do nothing.",
     "ja": "This patch has been created for internal processing. Please do nothing.",
     "zh": "This patch has been created for internal processing. Please do nothing."
+  },
+  "install": {
+    "payload": "DummyCanNotInstallThisPatch.event"
   }
 }

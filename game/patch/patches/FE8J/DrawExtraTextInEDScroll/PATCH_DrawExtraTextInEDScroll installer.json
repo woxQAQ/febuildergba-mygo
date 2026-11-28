@@ -23,5 +23,8 @@
       "address": "0xBC5F6",
       "bytes": "0x00 0x00 0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.jp.event"
+  }
 }

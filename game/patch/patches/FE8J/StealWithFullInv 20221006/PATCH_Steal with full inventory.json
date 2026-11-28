@@ -18,5 +18,8 @@
       "address": "0x32452",
       "bytes": "0xc0 0x46 0xc0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

@@ -26,5 +26,8 @@
       "address": "0x89268",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "prohibits_bad_status_installer.event"
+  }
 }

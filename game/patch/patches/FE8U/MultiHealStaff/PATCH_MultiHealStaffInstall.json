@@ -18,5 +18,8 @@
       "address": "0x16FBC",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Install.event"
+  }
 }

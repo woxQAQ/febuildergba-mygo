@@ -18,5 +18,8 @@
       "address": "0x319B4",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SpawnSpecialRareEnemyInArena_installer.event"
+  }
 }

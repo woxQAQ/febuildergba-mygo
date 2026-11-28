@@ -18,5 +18,8 @@
       "address": "0xB9780",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeShopBGMEachChapter.event"
+  }
 }

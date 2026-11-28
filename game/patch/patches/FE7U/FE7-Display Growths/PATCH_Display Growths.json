@@ -17,5 +17,8 @@
       "address": "0x7FE78",
       "bytes": "0x30 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Display Growths EA.txt"
+  }
 }

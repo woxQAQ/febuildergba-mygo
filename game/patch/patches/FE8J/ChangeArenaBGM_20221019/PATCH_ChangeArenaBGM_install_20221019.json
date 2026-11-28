@@ -23,5 +23,8 @@
       "address": "0x74BEC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeArenaBGM_installer.event"
+  }
 }

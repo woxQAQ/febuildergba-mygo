@@ -18,5 +18,8 @@
       "address": "$FGREP4 JumpToStatusToSupportRelation.dmp",
       "bytes": "0x13 0x49 0x09 0x68"
     }
-  ]
+  ],
+  "install": {
+    "payload": "JumpToStatusToSupportRelation.event"
+  }
 }

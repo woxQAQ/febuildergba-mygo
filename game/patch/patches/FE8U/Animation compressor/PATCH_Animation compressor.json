@@ -18,5 +18,8 @@
       "address": "0x1c3280",
       "bytes": "0x00 0xB5 0x80 0x22 0x12 0x06 0x10 0x42"
     }
-  ]
+  ],
+  "install": {
+    "payload": "AnimCompressPatch.event"
+  }
 }

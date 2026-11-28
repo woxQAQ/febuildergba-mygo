@@ -28,5 +28,8 @@
       "address": "0x25344",
       "bytes": "0x70 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "payload": "multi_class_summon.event"
+  }
 }

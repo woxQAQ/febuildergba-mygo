@@ -16,5 +16,8 @@
       "address": "0x2AC1C",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "prohibits_critical_installer.event"
+  }
 }

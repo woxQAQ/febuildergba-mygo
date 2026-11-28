@@ -18,5 +18,8 @@
       "address": "0x49dc8",
       "bytes": "0x00 0x4a 0x10 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SpellLoader Installer FE6.event"
+  }
 }

@@ -18,5 +18,8 @@
       "address": "0x6C92C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeHitColor_installer.event"
+  }
 }

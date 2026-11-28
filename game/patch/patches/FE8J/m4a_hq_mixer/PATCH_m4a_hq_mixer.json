@@ -18,5 +18,8 @@
       "address": "0xD4ECC",
       "bytes": "0x96 0x02"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SoundMixer.txt"
+  }
 }

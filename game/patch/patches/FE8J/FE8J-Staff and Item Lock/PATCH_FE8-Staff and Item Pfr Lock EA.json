@@ -18,5 +18,8 @@
       "address": "0x02882C",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE8-Staff and Item Lock EA.txt"
+  }
 }

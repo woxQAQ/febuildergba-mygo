@@ -6,5 +6,8 @@
   },
   "type": "EA",
   "author": "aera",
-  "tags": "#ENGINE"
+  "tags": "#ENGINE",
+  "install": {
+    "payload": "EA.txt"
+  }
 }

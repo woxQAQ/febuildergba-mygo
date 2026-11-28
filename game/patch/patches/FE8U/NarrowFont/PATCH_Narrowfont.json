@@ -18,5 +18,8 @@
       "address": "$FGREP4 MenuLowercase/z.img.bin",
       "bytes": "0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Narrowfont installer.event"
+  }
 }

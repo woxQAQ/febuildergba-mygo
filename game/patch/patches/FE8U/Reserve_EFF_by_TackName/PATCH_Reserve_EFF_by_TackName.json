@@ -17,5 +17,8 @@
       "address": "$GREP4 0x10 0xbd 0x02 0x82",
       "bytes": "0x10 0xbd 0x02 0x82"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Reserve_EFF_by_TackName.event"
+  }
 }

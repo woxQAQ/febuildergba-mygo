@@ -18,5 +18,8 @@
       "address": "0x0274D8",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "MultiTileMarker_Install.event"
+  }
 }

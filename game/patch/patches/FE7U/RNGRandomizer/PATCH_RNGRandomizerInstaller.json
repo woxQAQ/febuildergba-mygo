@@ -18,5 +18,8 @@
       "address": "0xB5A",
       "bytes": "0x08 0xB4"
     }
-  ]
+  ],
+  "install": {
+    "payload": "RNGRandomizerInstaller.event"
+  }
 }

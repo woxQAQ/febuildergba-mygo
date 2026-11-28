@@ -18,5 +18,8 @@
       "address": "0x6D244",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeMagicRune_installer.event"
+  }
 }

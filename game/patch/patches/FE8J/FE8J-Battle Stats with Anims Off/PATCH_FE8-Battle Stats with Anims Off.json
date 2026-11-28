@@ -18,5 +18,8 @@
       "address": "0x7E21A",
       "bytes": "0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE8-Battle Stats Master EA File.txt"
+  }
 }

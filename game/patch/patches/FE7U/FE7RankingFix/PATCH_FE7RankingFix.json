@@ -13,5 +13,8 @@
       "address": "0x0315E8",
       "bytes": "0x00 0x4B 0x18 0x47 0x01 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE7RankingFix.event"
+  }
 }

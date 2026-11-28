@@ -18,5 +18,8 @@
       "address": "0x2AD90",
       "bytes": "0x10 0xB5 0x30 0x21"
     }
-  ]
+  ],
+  "install": {
+    "payload": "RingRework_Installer.event"
+  }
 }

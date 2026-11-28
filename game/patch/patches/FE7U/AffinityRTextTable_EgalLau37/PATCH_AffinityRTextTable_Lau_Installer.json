@@ -18,5 +18,8 @@
       "address": "$FGREP4 AffinityTableCode.bin",
       "bytes": "0x05 0x48 0xC0 0x68"
     }
-  ]
+  ],
+  "install": {
+    "payload": "AffinityTextTable_Lau.txt"
+  }
 }

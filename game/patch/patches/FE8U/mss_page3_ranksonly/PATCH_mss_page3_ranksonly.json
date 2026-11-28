@@ -28,5 +28,8 @@
       "address": "0x18A58",
       "bytes": "0x00 0xB5 0xFE 0xF7"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Buildfile.event"
+  }
 }

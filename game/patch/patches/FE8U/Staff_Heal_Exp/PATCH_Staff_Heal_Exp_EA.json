@@ -33,5 +33,8 @@
       "address": "0x17E5C",
       "bytes": "0x01 0x4B 0xB9 0xF0 0x35 0xFD"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE8_Staff_Heal_Exp_EA.event"
+  }
 }

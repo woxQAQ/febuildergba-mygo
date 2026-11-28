@@ -11412,6 +11412,16 @@ func (msgs Messages) PatchesInstallBinScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_bin_scope", nil)
 }
 
+// PatchesInstallEaScope says "Apply assembles the definition's source and writes the result as one undoable edit; bytes that extend the ROM are app…"
+// in the language the app shows.
+func PatchesInstallEaScope() string { return In(i18n.Locale()).PatchesInstallEaScope() }
+
+// PatchesInstallEaScope says "Apply assembles the definition's source and writes the result as one undoable edit; bytes that extend the ROM are app…"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallEaScope() string {
+	return Catalog.Format(msgs.locale, "patches_install_ea_scope", nil)
+}
+
 // PatchesInstallAppend says "append"
 // in the language the app shows.
 func PatchesInstallAppend() string { return In(i18n.Locale()).PatchesInstallAppend() }

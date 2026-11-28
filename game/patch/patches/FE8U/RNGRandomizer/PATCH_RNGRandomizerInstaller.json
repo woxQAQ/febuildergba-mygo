@@ -18,5 +18,8 @@
       "address": "0x1336",
       "bytes": "0x08 0xB4"
     }
-  ]
+  ],
+  "install": {
+    "payload": "RNGRandomizerInstaller.event"
+  }
 }

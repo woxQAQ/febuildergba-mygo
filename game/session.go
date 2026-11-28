@@ -145,7 +145,15 @@ func Open(path string) (session *Session, err error) {
 		s.PatchInstall = patch.NewEditor(
 			context,
 			patch.Catalog{FS: patch.Bundled()},
-			patch.Source{ProtectRange: s.protectRange},
+			patch.Source{
+				ProtectRange: s.protectRange,
+				Prelude: func(data []byte) patch.Prelude {
+					return patch.Prelude{
+						Language: format.patchPrelude.Language,
+						Defines:  format.preludeDefines(data),
+					}
+				},
+			},
 			format.text,
 		)
 		spriteFormat := format.sprites

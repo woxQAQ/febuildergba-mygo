@@ -28,5 +28,8 @@
       "address": "$FGREP4 Shinan.dmp",
       "bytes": "0x00 0xB5 0x26 0x20"
     }
-  ]
+  ],
+  "install": {
+    "payload": "shinan.event"
+  }
 }

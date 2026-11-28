@@ -18,5 +18,8 @@
       "address": "0x276b4",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "HpBars.event"
+  }
 }

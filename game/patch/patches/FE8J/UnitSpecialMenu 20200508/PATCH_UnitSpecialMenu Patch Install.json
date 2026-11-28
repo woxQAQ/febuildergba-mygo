@@ -18,5 +18,8 @@
       "address": "$FGREP4 special_Effect.dmp",
       "bytes": "0x30 0xB5 0x1C 0x4D"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Special.event"
+  }
 }

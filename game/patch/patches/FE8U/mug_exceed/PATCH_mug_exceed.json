@@ -28,5 +28,8 @@
       "address": "0x8540",
       "bytes": "0x01 0x3A"
     }
-  ]
+  ],
+  "install": {
+    "payload": "EA.txt"
+  }
 }

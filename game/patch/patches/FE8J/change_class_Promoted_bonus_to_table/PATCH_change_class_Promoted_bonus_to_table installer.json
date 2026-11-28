@@ -18,5 +18,8 @@
       "address": "2C294",
       "bytes": "0x00 0x4A 0x97 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "change_class_Promoted_bonus_to_table.event"
+  }
 }

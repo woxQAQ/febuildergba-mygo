@@ -18,5 +18,8 @@
       "address": "0x03FACA",
       "bytes": "0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "DanceAi.event"
+  }
 }

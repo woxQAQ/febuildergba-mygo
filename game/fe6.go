@@ -6,6 +6,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/itemicon"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch/ea"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -25,6 +26,17 @@ func fe6Format() format {
 		id:      version.FE6,
 		header:  "AFEJ01",
 		minimum: 8 << 20,
+		patchPrelude: patchPrelude{
+			Language: ea.LanguageFE6,
+			Guard:    "_FE6_",
+			Pointers: []patchPointer{
+				{Name: "TextTable", Slots: []int{0x13B10}},
+				{Name: "ItemTable", Slots: []int{0x16410}},
+				{Name: "ItemImage", Slots: []int{0x4CEC}},
+				{Name: "ItemPalette", Slots: []int{0x4AC4}},
+				{Name: "PortraitTable", Slots: []int{0x7FD8}},
+			},
+		},
 		tables: []records.Rule{
 			{
 				Kind:     records.Units,

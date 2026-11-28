@@ -16,5 +16,8 @@
       "address": "0xB4F64",
       "bytes": "0x62 0xD0"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SoundRoom_Remove control panel.event"
+  }
 }

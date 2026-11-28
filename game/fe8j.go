@@ -6,6 +6,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/itemicon"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch/ea"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -24,6 +25,21 @@ func fe8jFormat() format {
 		id:      version.FE8J,
 		header:  "BE8J01",
 		minimum: 16 << 20,
+		patchPrelude: patchPrelude{
+			Language: ea.LanguageFE8,
+			Guard:    "_FE8_",
+			Pointers: []patchPointer{
+				{Name: "TextTable", Slots: []int{0xA000}},
+				{
+					Name:  "ItemTable",
+					Slots: []int{0x17568, 0x17554, 0x1753C, 0x17510, 0x172BC},
+				},
+				{Name: "ItemImage", Slots: []int{0x36D4}},
+				{Name: "ItemPalette", Slots: []int{0x351C}},
+				{Name: "PortraitTable", Slots: []int{0x542C}},
+				{Name: "SummonUnitTable", Slots: []int{0x243E0}},
+			},
+		},
 		tables: []records.Rule{
 			{
 				Kind: records.Units,

@@ -18,5 +18,8 @@
       "address": "0x68DE0",
       "bytes": "0x38 0x18 0x01 0x78"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE7-Str Mag Master EA File.txt"
+  }
 }

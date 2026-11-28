@@ -18,5 +18,8 @@
       "address": "0x67E76",
       "bytes": "0x01 0x4A 0x97 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "BattleMusicByChapter_Lau_Installer.txt"
+  }
 }

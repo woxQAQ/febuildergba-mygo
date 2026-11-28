@@ -18,5 +18,8 @@
       "address": "0x51FB2",
       "bytes": "0x01 0x49 0x8F 0x46 0x69 0x69"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ForceSpecificRangeInstaller_Lau.txt"
+  }
 }

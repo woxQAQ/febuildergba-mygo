@@ -18,5 +18,8 @@
       "address": "0xE2DA",
       "bytes": "0xC0 0x46 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "CGCol.event"
+  }
 }

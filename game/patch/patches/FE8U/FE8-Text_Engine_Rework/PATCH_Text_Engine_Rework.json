@@ -18,5 +18,8 @@
       "address": "0x6FD0",
       "bytes": "0xF0 0xB5 0x82 0xB0"
     }
-  ]
+  ],
+  "install": {
+    "payload": "_FE8-Text_Engine_Rework_EA.event"
+  }
 }

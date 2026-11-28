@@ -16,5 +16,8 @@
       "address": "0xB42BC",
       "bytes": "0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SoundRoom_Remove Achievement panel.event"
+  }
 }

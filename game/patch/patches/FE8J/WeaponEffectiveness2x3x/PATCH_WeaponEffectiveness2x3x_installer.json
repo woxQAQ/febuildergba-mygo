@@ -18,5 +18,8 @@
       "address": "0x2AA88",
       "bytes": "0x05 0x49 0x0A 0x78"
     }
-  ]
+  ],
+  "install": {
+    "payload": "WeaponEffectiveness2x3x.event"
+  }
 }

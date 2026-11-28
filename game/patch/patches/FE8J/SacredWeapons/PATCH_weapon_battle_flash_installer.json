@@ -18,5 +18,8 @@
       "address": "0x59902",
       "bytes": "0x05 0x49 0x0A 0x78"
     }
-  ]
+  ],
+  "install": {
+    "payload": "weapon_battle_flash.event"
+  }
 }

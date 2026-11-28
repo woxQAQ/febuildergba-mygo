@@ -18,5 +18,8 @@
       "address": "0x60624",
       "bytes": "0x18 0x32 0x66 0x08"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Resire new palette.event"
+  }
 }

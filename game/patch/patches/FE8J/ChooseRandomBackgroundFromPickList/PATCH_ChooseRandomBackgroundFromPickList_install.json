@@ -17,5 +17,8 @@
       "address": "0xEA48",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "installer.event"
+  }
 }

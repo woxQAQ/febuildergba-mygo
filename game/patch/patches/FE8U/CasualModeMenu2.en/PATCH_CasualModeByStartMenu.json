@@ -33,5 +33,8 @@
       "address": "0x8D0DC",
       "bytes": "0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "CasualModeInstaller.event"
+  }
 }

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
@@ -8,6 +9,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/itemicon"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/patch/ea"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -17,6 +19,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 )
 
 // format groups the locations and encodings consumed by the shared editors.
@@ -48,6 +51,45 @@ type format struct {
 	shops                shop.Format
 	worldmap             worldmap.Format
 	features             func([]byte) (map[byte]string, []string)
+	patchPrelude         patchPrelude
+}
+
+// patchPrelude carries what the pinned install wrapper told the assembler about
+// the ROM: the table slots it exposed as macros and the language its event codes
+// belong to.
+type patchPrelude struct {
+	Language ea.Language
+	// Guard is the macro that marks the game for a definition's version check.
+	Guard    string
+	Pointers []patchPointer
+}
+
+// patchPointer names the ROM slots that can hold one table the wrapper handed
+// over as a macro. The pinned editor searched its candidates in order, so a
+// version whose table moved still resolves.
+type patchPointer struct {
+	Name  string
+	Slots []int
+}
+
+// defines renders the prelude for one snapshot. A slot that does not resolve is
+// left out, so a payload that needs it stops instead of writing at zero.
+func (g format) preludeDefines(data []byte) map[string]string {
+	defines := make(map[string]string, len(g.patchPrelude.Pointers)+1)
+	if g.patchPrelude.Guard != "" {
+		defines[g.patchPrelude.Guard] = "1"
+	}
+	for _, pointer := range g.patchPrelude.Pointers {
+		for _, slot := range pointer.Slots {
+			offset, ok := gba.Pointer(data, slot)
+			if !ok {
+				continue
+			}
+			defines[pointer.Name] = fmt.Sprintf("0x%08X", offset+0x08000000)
+			break
+		}
+	}
+	return defines
 }
 
 func (g format) Match(data []byte) bool {

@@ -18,5 +18,8 @@
       "address": "0x5ED8C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeChangeFireColor_installer.event"
+  }
 }

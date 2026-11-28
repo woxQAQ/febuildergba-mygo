@@ -31,5 +31,8 @@
       "address": "0x23F70",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SettingTransporterEachChapter_Install.event"
+  }
 }

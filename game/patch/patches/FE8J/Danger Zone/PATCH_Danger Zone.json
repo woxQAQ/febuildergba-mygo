@@ -18,5 +18,8 @@
       "address": "0x1CB6C",
       "bytes": "0x00 0x00 0x04 0x78"
     }
-  ]
+  ],
+  "install": {
+    "payload": "DangerZone.event"
+  }
 }

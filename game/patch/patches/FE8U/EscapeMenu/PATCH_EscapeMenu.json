@@ -18,5 +18,8 @@
       "address": "$FGREP4 IsLoca0x13.dmp",
       "bytes": "0x10 0xB5 0x0B 0x4C"
     }
-  ]
+  ],
+  "install": {
+    "payload": "EA.txt"
+  }
 }

@@ -28,5 +28,8 @@
       "address": "0x32808",
       "bytes": "0x01 0x49"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Less Annoying Fog Installer.event"
+  }
 }

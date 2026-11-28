@@ -18,5 +18,8 @@
       "address": "0x2a542",
       "bytes": "0x30 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "payload": "_MasterHackInstaller.txt"
+  }
 }

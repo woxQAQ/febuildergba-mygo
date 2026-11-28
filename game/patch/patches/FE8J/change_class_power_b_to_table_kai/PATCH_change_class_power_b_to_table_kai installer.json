@@ -18,5 +18,8 @@
       "address": "2C2F0",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "change_class_power_b_to_table_kai.event"
+  }
 }

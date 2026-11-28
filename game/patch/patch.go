@@ -117,6 +117,8 @@ type Install struct {
 	ValueType  string `json:"valueType"`
 	Hex        bool   `json:"hex"`
 	Operations []Operation
+	// Payload names the Event Assembler source an EA definition installs.
+	Payload string `json:"payload,omitempty"`
 	// Options are the SWITCH presets; Determination names the single address
 	// that decides the current selection when the definition declares one.
 	Options       []Option

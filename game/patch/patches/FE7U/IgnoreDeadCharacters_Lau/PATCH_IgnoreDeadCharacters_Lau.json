@@ -18,5 +18,8 @@
       "address": "0xA6AA",
       "bytes": "0x01 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "IgnoreDeadCharacters_Lau.txt"
+  }
 }

@@ -18,5 +18,8 @@
       "address": "$FGREP4 ArenaDicMain.dmp",
       "bytes": "0xF0 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Install.event"
+  }
 }

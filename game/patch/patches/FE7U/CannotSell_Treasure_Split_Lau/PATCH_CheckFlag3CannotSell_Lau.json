@@ -18,5 +18,8 @@
       "address": "0xB1DC6",
       "bytes": "0x19 0xF0 0x9B 0xFE"
     }
-  ]
+  ],
+  "install": {
+    "payload": "CheckFlag3CannotSell_Lau.txt"
+  }
 }

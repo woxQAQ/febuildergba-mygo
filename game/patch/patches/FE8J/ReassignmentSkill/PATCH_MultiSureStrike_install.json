@@ -28,5 +28,8 @@
       "address": "0x89268",
       "bytes": "0x00 0x4B 0x9F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Install_MultiSureStrike.event"
+  }
 }

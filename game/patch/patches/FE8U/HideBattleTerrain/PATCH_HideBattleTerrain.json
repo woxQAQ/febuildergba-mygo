@@ -17,5 +17,8 @@
       "address": "0x5AAA2",
       "bytes": "0x00 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "HideBattleTerrain.event"
+  }
 }

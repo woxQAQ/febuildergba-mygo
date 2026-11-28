@@ -18,5 +18,8 @@
       "address": "0xB5B3E",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Change_Arena_Bet.event"
+  }
 }

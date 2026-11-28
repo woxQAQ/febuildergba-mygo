@@ -18,5 +18,8 @@
       "address": "0x16e16",
       "bytes": "0xC0 0x46 0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "EA.txt"
+  }
 }

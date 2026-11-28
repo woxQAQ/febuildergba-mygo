@@ -16,5 +16,8 @@
       "address": "0x2ABB8",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "hit_mashimashi_installer.event"
+  }
 }

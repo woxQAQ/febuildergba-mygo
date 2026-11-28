@@ -17,5 +17,8 @@
       "address": "0x2534C",
       "bytes": "0x01 0x4B 0x9E 0x46 0x00 0xF8 0x01 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

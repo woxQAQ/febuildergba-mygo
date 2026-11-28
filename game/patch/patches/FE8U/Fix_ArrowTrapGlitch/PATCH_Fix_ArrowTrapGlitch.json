@@ -17,5 +17,8 @@
       "address": "0x0378e2",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Fix_ArrowTrapGlitch_install.txt"
+  }
 }

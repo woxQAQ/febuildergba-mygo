@@ -24,9 +24,11 @@ var ErrUnsupportedInstall = fault.Code{
 	Kind: fault.Unsupported,
 }
 
-// Source injects the session's range write protection for installs.
+// Source injects the session's range write protection for installs and the
+// ROM-derived macros an assembly payload resolves.
 type Source struct {
 	ProtectRange func(data []byte, owner romwrite.Owner, region romwrite.Range) error
+	Prelude      func(data []byte) Prelude
 }
 
 // Editor owns patch install drafts against one document.

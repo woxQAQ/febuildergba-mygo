@@ -18,5 +18,8 @@
       "address": "$FGREP4 ShootArrowASMC.dmp",
       "bytes": "0x00 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

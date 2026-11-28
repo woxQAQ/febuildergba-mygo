@@ -333,6 +333,10 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 		if definition.Install != nil && len(definition.Install.Options) > 0 {
 			p.installSwitch(c, index, definition)
 		}
+	case "EA":
+		if definition.Install != nil && definition.Install.Payload != "" {
+			p.installEA(c, index, definition)
+		}
 	}
 }
 
@@ -458,6 +462,38 @@ func (p *Page) installBin(
 		}
 		if st.plan != nil {
 			p.installPlan(c, st.plan, locales.PatchesInstallBinScope(), func() {
+				st.err = p.commitInstall(st.plan)
+				if st.err == nil {
+					st.plan = nil
+				}
+			})
+		}
+	})
+}
+
+// installEA assembles the definition's source and previews the writes it makes.
+func (p *Page) installEA(
+	c *ui.Context,
+	index int,
+	definition *patch.Definition,
+) {
+	editor := p.state.Session.PatchInstall
+	st := p.installState(index, "EA")
+	ui.Column(c.Key("install")).Gap(8).Children(func() {
+		ui.Text(c, locales.PatchesInstall()).Bold()
+		ui.Button(c, locales.PatchesPreviewInstall()).
+			Disabled(p.state.Busy).
+			OnClick(func() {
+				st.plan, st.err = editor.PlanEAInstall(definition)
+			})
+		if st.err != nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger).
+				Selectable()
+		}
+		if st.plan != nil {
+			p.installPlan(c, st.plan, locales.PatchesInstallEaScope(), func() {
 				st.err = p.commitInstall(st.plan)
 				if st.err == nil {
 					st.plan = nil

@@ -28,5 +28,8 @@
       "address": "0x18EDA",
       "bytes": "0xD0 0x7B 0xC0 0x09 0x01 0x28"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Summon.event"
+  }
 }

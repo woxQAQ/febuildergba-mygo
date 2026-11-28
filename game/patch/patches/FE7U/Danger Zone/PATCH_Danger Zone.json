@@ -18,5 +18,8 @@
       "address": "0x1c3e0",
       "bytes": "0x69 0xf0 0x4c 0xfc"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Dangerzone_FE7.event"
+  }
 }

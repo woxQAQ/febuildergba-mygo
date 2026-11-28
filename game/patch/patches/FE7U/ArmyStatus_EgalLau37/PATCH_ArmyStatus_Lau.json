@@ -18,5 +18,8 @@
       "address": "0x8E9B0",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ArmyStatus_Lau_Installer.txt"
+  }
 }

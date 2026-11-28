@@ -18,5 +18,8 @@
       "address": "0xA73A44",
       "bytes": "0x4D 0x4D 0x42 0x32 0x30 0x31 0x38 0x00"
     }
-  ]
+  ],
+  "install": {
+    "payload": "MMB Installer 2018 Default.event"
+  }
 }

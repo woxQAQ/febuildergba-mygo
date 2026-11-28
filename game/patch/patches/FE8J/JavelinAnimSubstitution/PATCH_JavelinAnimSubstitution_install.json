@@ -18,5 +18,8 @@
       "address": "0x58E80",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "JavelinAnimSubstitution.event"
+  }
 }

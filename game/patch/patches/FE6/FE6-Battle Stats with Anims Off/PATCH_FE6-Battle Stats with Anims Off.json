@@ -18,5 +18,8 @@
       "address": "0x632A8",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE6_show_stats_with_animations_off.event"
+  }
 }

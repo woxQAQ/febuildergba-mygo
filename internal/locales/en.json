@@ -1155,6 +1155,7 @@
   "patches_apply_install": "Apply install",
   "patches_install_scope": "Apply writes the value at the listed addresses as one undoable edit; addresses that replace confirmed data need explicit confirmation.",
   "patches_install_bin_scope": "Apply writes the payloads as one undoable edit; free-area payloads append to the ROM and writes that replace confirmed data need explicit confirmation.",
+  "patches_install_ea_scope": "Apply assembles the definition's source and writes the result as one undoable edit; bytes that extend the ROM are appended, and writes that replace confirmed data need explicit confirmation.",
   "patches_install_append": "append",
   "patches_install_overwrite": "overwrite",
   "patches_install_moves_truncated": "Showing {shown} of {count} writes.",

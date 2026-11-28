@@ -17,5 +17,8 @@
       "address": "0xCC5F6",
       "bytes": "0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "SplitPromoItems.event"
+  }
 }

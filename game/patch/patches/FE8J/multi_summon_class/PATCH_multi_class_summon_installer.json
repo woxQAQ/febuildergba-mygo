@@ -28,5 +28,8 @@
       "address": "0x251D2",
       "bytes": "0x2A 0x68"
     }
-  ]
+  ],
+  "install": {
+    "payload": "multi_class_summon.event"
+  }
 }

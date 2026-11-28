@@ -18,5 +18,8 @@
       "address": "0x5CFFC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "ChangeSealedSwordFireColor_installer.event"
+  }
 }

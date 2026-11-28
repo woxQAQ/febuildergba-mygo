@@ -17,5 +17,8 @@
       "address": "0x031858",
       "bytes": "0xF0 0xB5 0x06 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "payload": "install.txt"
+  }
 }

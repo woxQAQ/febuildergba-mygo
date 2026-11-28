@@ -28,5 +28,8 @@
       "address": "0x26ECC",
       "bytes": "0x48 0xF1 0x01 0x02"
     }
-  ]
+  ],
+  "install": {
+    "payload": "MinimugPalette.event"
+  }
 }

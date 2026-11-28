@@ -23,5 +23,8 @@
       "address": "0x85A88",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "RunSupportEvent_installer.event"
+  }
 }

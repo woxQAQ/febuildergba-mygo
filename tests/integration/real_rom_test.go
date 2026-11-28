@@ -105,6 +105,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"patch-reloc-install", installRelocatedPatch},
 				{"patch-overwrite-install", installOverwritePatch},
 				{"patch-switch-install", installSwitchPatch},
+				{"patch-ea-install", installEAPatch},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},

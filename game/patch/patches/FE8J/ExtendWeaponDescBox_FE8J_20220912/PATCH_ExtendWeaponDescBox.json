@@ -18,5 +18,8 @@
       "address": "0x02D222",
       "bytes": "0xB0 0x21"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

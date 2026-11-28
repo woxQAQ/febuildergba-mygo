@@ -38,5 +38,8 @@
       "address": "0x1553C",
       "bytes": "0x58 0xA9 0x03 0x02"
     }
-  ]
+  ],
+  "install": {
+    "payload": "Installer.event"
+  }
 }

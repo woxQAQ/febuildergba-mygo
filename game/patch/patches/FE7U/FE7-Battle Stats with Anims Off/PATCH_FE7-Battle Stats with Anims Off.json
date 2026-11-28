@@ -18,5 +18,8 @@
       "address": "0x13350",
       "bytes": "0x08 0xB4"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE7-Battle Stats Master EA File.txt"
+  }
 }

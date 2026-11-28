@@ -18,5 +18,8 @@
       "address": "0x67E6A",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "payload": "install battle_music_changer2.event"
+  }
 }

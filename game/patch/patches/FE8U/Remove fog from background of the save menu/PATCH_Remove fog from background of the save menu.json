@@ -22,5 +22,8 @@
       "address": "$FGREP4 A26380.png.dmp",
       "bytes": "0x10 0x20 0x08 0x00 0x3F 0x00 0x00 0xF0"
     }
-  ]
+  ],
+  "install": {
+    "payload": "RemoveEffects.event"
+  }
 }

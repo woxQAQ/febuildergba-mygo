@@ -18,5 +18,8 @@
       "address": "0x2432A",
       "bytes": "0x61 0x08 0xC0 0x46 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "payload": "FE8-Rogue Robbery EA.txt"
+  }
 }

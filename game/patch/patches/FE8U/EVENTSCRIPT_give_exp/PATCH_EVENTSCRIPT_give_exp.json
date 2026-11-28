@@ -18,5 +18,8 @@
       "address": "$FGREP4 give_exp.dmp",
       "bytes": "0x70 0xB5 0x05 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "payload": "give_exp_Install.event"
+  }
 }

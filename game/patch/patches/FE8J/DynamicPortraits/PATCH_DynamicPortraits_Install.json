@@ -18,5 +18,8 @@
       "address": "0x541C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "payload": "DynamicPortraitsInstaller.event"
+  }
 }
