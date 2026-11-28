@@ -1,6 +1,7 @@
 package app
 
 import (
+	"os"
 	"path/filepath"
 
 	"github.com/egoist/mygo"
@@ -34,16 +35,28 @@ func chooseReference(
 				{Name: "GBA", Extensions: []string{"gba"}},
 			},
 		})
+		var (
+			content []byte
+			name    string
+		)
 		if err == nil && len(paths) > 0 {
-			err = session.SetReference(paths[0])
-			err = fault.Wrap(
-				err,
-				"app.choose_reference",
-				fault.Context{Path: filepath.Base(paths[0])},
-			)
+			name = paths[0]
+			content, err = os.ReadFile(name)
+			if err == nil {
+				err = fault.Wrap(
+					err,
+					"app.choose_reference",
+					fault.Context{Path: filepath.Base(name)},
+				)
+			}
 		}
 		win.Update(func() {
 			workspace.Editor.SetBusy(false)
+			if err == nil && len(content) > 0 {
+				// The session keeps the image, so the version check and the
+				// assignment both run on the UI thread.
+				err = session.SetReference(content, name)
+			}
 			done(err)
 		})
 	}()

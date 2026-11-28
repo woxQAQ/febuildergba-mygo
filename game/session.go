@@ -2,8 +2,6 @@
 package game
 
 import (
-	"os"
-
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/chapter"
@@ -51,7 +49,11 @@ type Session struct {
 	PatchInstall *patch.Editor
 	// reference is the unmodified image the operator supplied for installer
 	// operations that restore bytes from it. It is held in memory only.
-	reference   []byte
+	reference []byte
+	// history is the install record kept beside the ROM, so an install can be
+	// reverted in a later session.
+	history     *patch.History
+	historyPath string
 	format      format
 	context     *edit.Context
 	claimsStamp edit.Stamp
@@ -61,15 +63,12 @@ type Session struct {
 
 // SetReference records the unmodified image an installer may restore bytes from.
 // The image has to be the same game version, because a restore copies bytes by
-// address; it is read once and kept in memory.
-func (s *Session) SetReference(path string) (err error) {
+// address; it is kept in memory and never written. The caller reads the file off
+// the UI thread and passes the bytes in.
+func (s *Session) SetReference(data []byte, path string) (err error) {
 	defer func() {
 		err = fault.Wrap(err, "game.read_reference", fault.Context{Path: path})
 	}()
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
 	if !s.format.Match(data) {
 		return fault.New(
 			ErrReference,
@@ -90,6 +89,24 @@ func (s *Session) Reference() ([]byte, bool) {
 	return s.reference, true
 }
 
+// historySuffix names the install record kept beside a ROM.
+const historySuffix = ".patches.json"
+
+// rememberInstall appends one applied install to the record beside the ROM and
+// writes it, so a later session can still revert it.
+func (s *Session) rememberInstall(record patch.InstallRecord) (err error) {
+	if s.history == nil {
+		return nil
+	}
+	s.history.Add(record)
+	s.history.Game = s.Version()
+	s.history.Size = len(s.Document.Snapshot().Data)
+	return s.history.Save(s.historyPath)
+}
+
+// InstallHistoryPath names the install record beside the ROM.
+func (s *Session) InstallHistoryPath() string { return s.historyPath }
+
 // ErrReference marks a reference image that is not the session's game version.
 var ErrReference = fault.Code{
 	ID:   "game.reference_mismatch",
@@ -109,6 +126,11 @@ func Open(path string) (session *Session, err error) {
 		}
 		context := edit.New(doc, format.Match)
 		s := &Session{Document: doc, format: format, context: context}
+		s.historyPath = path + historySuffix
+		s.history, err = patch.LoadHistory(s.historyPath)
+		if err != nil {
+			return nil, err
+		}
 		s.Bytes = edit.NewBytes(context)
 		s.Texts = text.New(
 			context,
@@ -190,6 +212,8 @@ func Open(path string) (session *Session, err error) {
 			patch.Source{
 				ProtectRange: s.protectRange,
 				Original:     s.Reference,
+				Loaded:       s.history.Records(),
+				Remember:     s.rememberInstall,
 				Prelude: func(data []byte) patch.Prelude {
 					return patch.Prelude{
 						Language: format.patchPrelude.Language,

@@ -880,7 +880,7 @@ func (p *Page) structList(
 		for index := from; index < to; index++ {
 			record := index
 			name := fmt.Sprintf("#%d %s", index,
-				structRecordName(snapshot, table, index))
+				p.structRecordName(snapshot, definition, table, index))
 			if record == st.structDraft.Index() {
 				ui.PrimaryButton(c, name).
 					Disabled(p.state.Busy).
@@ -945,9 +945,32 @@ func (p *Page) structExpand(
 	})
 }
 
-// structRecordName names a record by the value of its widest field, which is what
-// the page can show without the legacy page's per-kind icons.
-func structRecordName(
+// structRecordName names a record the way the definition asks: the field LISTNAME
+// names, shown as text when it names a text ID, otherwise by the value of the record's
+// widest field.
+func (p *Page) structRecordName(
+	image []byte,
+	definition *patch.Definition,
+	table *patch.StructTable,
+	index int,
+) string {
+	if field, ok := table.ListField(definition.Install.Struct.ListName); ok {
+		if value, found := table.ListValue(image, index, field); found {
+			if strings.EqualFold(field.Kind, "TEXT") {
+				// A text ID is sixteen bits; a wider value is not one.
+				text, err := p.state.Session.Texts.Value(uint16(value & 0xFFFF))
+				if err == nil && text.Plain != "" {
+					return text.Plain
+				}
+			}
+			return fmt.Sprintf("%0*X", field.Width*2, value)
+		}
+	}
+	return widestFieldName(image, table, index)
+}
+
+// widestFieldName names a record by its widest field.
+func widestFieldName(
 	image []byte,
 	table *patch.StructTable,
 	index int,

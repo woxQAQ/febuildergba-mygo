@@ -1075,6 +1075,24 @@ func revertPatchInstall(t *testing.T, s *game.Session) {
 		if len(records) == 0 {
 			t.Fatalf("install of %s was not recorded", definition.Path)
 		}
+		// The record is written beside the ROM, so a later session lists the same
+		// install and can revert it.
+		if err := s.Document.Save(); err != nil {
+			t.Fatal(err)
+		}
+		romPath := strings.TrimSuffix(
+			s.InstallHistoryPath(),
+			".patches.json",
+		)
+		elsewhere, err := game.Open(romPath)
+		if err != nil {
+			t.Fatalf("reopen with the install record: %v", err)
+		}
+		persisted := elsewhere.PatchInstall.Records(definition)
+		if len(persisted) == 0 {
+			t.Fatalf("install of %s was not kept beside the ROM", definition.Path)
+		}
+		records = persisted
 		revert, err := editor.PlanUninstall(records[0])
 		if errors.Is(err, patch.ErrUninstall) {
 			// An install that only appended past the end has nothing to restore.

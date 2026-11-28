@@ -44,12 +44,17 @@ func (e *Editor) Records(d *Definition) []InstallRecord {
 
 // remember appends one applied install, dropping the oldest when the record is
 // full.
-func (e *Editor) remember(path string, plan *InstallPlan, size int) {
+func (e *Editor) remember(
+	path string,
+	plan *InstallPlan,
+	size int,
+) InstallRecord {
 	record := InstallRecord{Moves: plan.moves, Size: size, Definition: path}
 	e.records = append(e.records, record)
 	if len(e.records) > installRecords {
 		e.records = e.records[len(e.records)-installRecords:]
 	}
+	return record
 }
 
 // original returns the unmodified image the session supplied, when it did.

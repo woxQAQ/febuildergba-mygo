@@ -406,3 +406,37 @@ func TestStructExpandMovesTheTableAndKeepsItsTerminator(t *testing.T) {
 		t.Fatal("undo did not restore the table")
 	}
 }
+
+// TestStructListNamesRecords covers LISTNAME: the definition names the field the list
+// shows, and a text kind is left to the caller to resolve through the text table.
+func TestStructListNamesRecords(t *testing.T) {
+	document, editor := structSession(t, nil)
+	definition := structDefinition()
+	definition.Install.Struct.ListName = "$W2:TEXT"
+	table, err := editor.StructTable(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	field, ok := table.ListField(definition.Install.Struct.ListName)
+	if !ok {
+		t.Fatal("LISTNAME did not resolve")
+	}
+	if field.Offset != 2 || field.Width != 2 || field.Kind != "TEXT" {
+		t.Fatalf("field: %+v", field)
+	}
+	value, found := table.ListValue(
+		document.Snapshot().Data,
+		1,
+		field,
+	)
+	if !found || value != 0x1312 {
+		t.Fatalf("record one names %X", value)
+	}
+	// A definition without a usable LISTNAME leaves naming to the caller.
+	if _, ok := table.ListField(""); ok {
+		t.Fatal("empty LISTNAME resolved")
+	}
+	if _, ok := table.ListField("$B99:TEXT"); ok {
+		t.Fatal("out-of-record LISTNAME resolved")
+	}
+}

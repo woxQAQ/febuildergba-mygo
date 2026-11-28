@@ -2,6 +2,7 @@ package patch
 
 import (
 	"image"
+	"slices"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -33,6 +34,13 @@ type Source struct {
 	// Original returns the unmodified image when the operator supplied one; the
 	// UNINSTALL operations restore bytes from it.
 	Original func() ([]byte, bool)
+	// Loaded holds the installs earlier sessions stored beside the ROM, oldest
+	// first. They are listed and revertable exactly like the ones this session
+	// applies.
+	Loaded []InstallRecord
+	// Remember stores one applied install beside the ROM. A failure is reported
+	// after the edit stands, because the bytes are already written.
+	Remember func(InstallRecord) error
 }
 
 // Editor owns patch install drafts against one document.
@@ -57,6 +65,7 @@ func NewEditor(
 		catalog: catalog,
 		source:  source,
 		texts:   texts,
+		records: slices.Clone(source.Loaded),
 	}
 }
 
@@ -343,6 +352,9 @@ func (e *Editor) ApplyAuthorizedInstall(plan *InstallPlan) error {
 	if err := plan.commit.Apply(e.context); err != nil {
 		return err
 	}
-	e.remember(plan.definition, plan, size)
-	return nil
+	record := e.remember(plan.definition, plan, size)
+	if e.source.Remember == nil {
+		return nil
+	}
+	return e.source.Remember(record)
 }

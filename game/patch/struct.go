@@ -2,6 +2,7 @@ package patch
 
 import (
 	"encoding/binary"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -554,4 +555,55 @@ func structTerminator(expr string) ([]byte, error) {
 		return nil, err
 	}
 	return need, nil
+}
+
+// listName matches a definition's LISTNAME: the field it names for the record list,
+// as a type letter, the offset inside the record and the kind it shows as.
+var listName = regexp.MustCompile(`^\$([WBbDPlh])([0-9]+)(?::(.*))?$`)
+
+// ListField resolves the field a definition names for naming records, when it names
+// one.
+func (t *StructTable) ListField(expr string) (StructField, bool) {
+	match := listName.FindStringSubmatch(strings.TrimSpace(expr))
+	if match == nil {
+		return StructField{}, false
+	}
+	width, ok := fieldWidths[match[1][0]]
+	if !ok {
+		return StructField{}, false
+	}
+	offset, err := plainAddress(match[2])
+	if err != nil || offset < 0 || offset+width > t.Size {
+		return StructField{}, false
+	}
+	return StructField{
+		Offset: offset,
+		Type:   match[1],
+		Width:  width,
+		Kind:   strings.TrimSpace(match[3]),
+	}, true
+}
+
+// ListValue reads the value the record list shows for one record.
+func (t *StructTable) ListValue(
+	image []byte,
+	index int,
+	field StructField,
+) (uint32, bool) {
+	at := t.Record(index)
+	if at < 0 || at+t.Size > len(image) {
+		return 0, false
+	}
+	return readStructField(image[at:], field), true
+}
+
+// fieldWidths maps the legacy type letters to the width each field occupies.
+var fieldWidths = map[byte]int{
+	'W': 2,
+	'B': 1,
+	'b': 1,
+	'D': 4,
+	'P': 4,
+	'l': 1,
+	'h': 1,
 }
