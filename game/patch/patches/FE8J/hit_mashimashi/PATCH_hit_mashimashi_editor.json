@@ -17,5 +17,91 @@
       "address": "0x2AB28",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END hit_mashimashi.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:DECIMAL",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL:",
+          "labels": {
+            "en": "Additional hit rate",
+            "ja": "追加する命中率",
+            "zh": "Additional hit rate"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF:",
+          "labels": {
+            "en": "MAPID(FF=ANY)",
+            "ja": "MAPID(FF=ANY)",
+            "zh": "MAPID(FF=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Combo_Difficulty.ja.txt:",
+          "labels": {
+            "en": "Difficulty",
+            "ja": "難易度",
+            "zh": "Difficulty"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Combo_Promoted.ja.txt:",
+          "labels": {
+            "en": "Promoted",
+            "ja": "上級職",
+            "zh": "Promoted"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Combo_Phase.ja.txt:",
+          "labels": {
+            "en": "Phase",
+            "ja": "フェーズ",
+            "zh": "Phase"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "en": "00",
+            "ja": "00",
+            "zh": "00"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG:",
+          "labels": {
+            "en": "FLAG(00=ANY)",
+            "ja": "FLAG(00=ANY)",
+            "zh": "FLAG(00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -17,5 +17,24 @@
       "address": "$FGREP4 AffinityTableCode.bin",
       "bytes": "0x05 0x48 0xC0 0x68"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END AffinityTableCode.bin",
+      "datasize": 2,
+      "datacount": "0x8",
+      "listName": "ATTRIBUTEICON0",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "Text for affinity"
+          }
+        }
+      ]
+    }
+  }
 }

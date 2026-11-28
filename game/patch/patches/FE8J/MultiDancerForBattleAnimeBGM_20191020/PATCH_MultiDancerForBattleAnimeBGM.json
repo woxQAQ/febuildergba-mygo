@@ -12,5 +12,42 @@
       "address": "0x74CD8",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END MultiDancerForBattleAnimeBGM.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$B1:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "DanceSE"
+          }
+        }
+      ]
+    }
+  }
 }

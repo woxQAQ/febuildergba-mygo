@@ -11,5 +11,50 @@
       "address": "0x27318",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x73 0x7C 0x05 0x08 0x04 0xE1 0x03 0x02 0x29 0x7C 0x05 0x08 0x05 0x49 0x08 0x78 0x00 0x28 0x05 0xD0 0xB8 0x42 0x01 0xD0 0x04 0x31 0xF8 0xE7 0x02 0x49 0x00 0xE0 0x02 0x49 0x08 0x47",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$B1:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "TILE",
+          "labels": {
+            "ja": "terrainID"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Units in combat"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "MaxHP"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

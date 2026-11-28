@@ -18,5 +18,24 @@
       "address": "0xBA6C2",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END Change_Arena_Bet.dmp",
+      "datasize": 4,
+      "datacount": "3",
+      "listName": "$COMBO Change_Arena_Bet_Label_Combo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "D",
+          "width": 4,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Rate(%)"
+          }
+        }
+      ]
+    }
+  }
 }

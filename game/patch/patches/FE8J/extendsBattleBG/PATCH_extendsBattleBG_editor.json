@@ -17,5 +17,34 @@
       "address": "0x58D1C",
       "bytes": "0x00 0xB5 0x05 0x4B 0xC9 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x58D34",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff",
+      "listName": "BATTLETERRAINSET",
+      "maxExpand": 256,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "TERRAINBATTLELISTPOINTER",
+          "labels": {
+            "ja": "Floor List"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "BATTLEBGLISTPOINTER",
+          "labels": {
+            "ja": "BG List"
+          }
+        }
+      ]
+    }
+  }
 }

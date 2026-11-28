@@ -17,5 +17,24 @@
       "address": "0x5ED8C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+4 ChangeChangeFireColorElFireBall.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$COMBO ColorElFireBall.combo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_PALETTE",
+          "labels": {
+            "ja": "Palette"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -23,5 +23,114 @@
       "address": "$GREP4 0x87 0x55 0x03 0x21 0x04 0x48 0xF2 0x00 0x80 0x58 0xFE 0xF7 0x51 0xFF 0xF0 0xBC 0x01 0xBC 0x00 0x47 0x00 0xE1 0x03 0x02 0x00 0x00 0x00 0x02",
       "bytes": "0x87 0x55 0x03 0x21"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x87 0x55 0x03 0x21 0x04 0x48 0xF2 0x00 0x80 0x58 0xFE 0xF7 0x51 0xFF 0xF0 0xBC 0x01 0xBC 0x00 0x47 0x00 0xE1 0x03 0x02 0x00 0x00 0x00 0x02",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "en": "Class ID",
+            "ja": "クラス",
+            "zh": "职业"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "en": "Item ID",
+            "ja": "アイテム",
+            "zh": "道具"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "BATTLEANIME",
+          "labels": {
+            "en": "Transform Beginning Anim",
+            "ja": "変身開始アニメ",
+            "zh": "变身开始动画"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "BATTLEANIME",
+          "labels": {
+            "en": "Transformed Battle Anim",
+            "ja": "変身戦闘アニメ",
+            "zh": "变身战斗动画"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "BATTLEANIME",
+          "labels": {
+            "en": "Transform Back Anim",
+            "ja": "変身解除アニメ",
+            "zh": "变身解除动画"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "BATTLEANIME",
+          "labels": {
+            "en": "Transform Finished Anim",
+            "ja": "変身終了アニメ",
+            "zh": "变身终了动画"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "en": "Transform Start Sound",
+            "ja": "変身開始時の音",
+            "zh": "变身开始的音效"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "en": "Transform Done Sound",
+            "ja": "変身完了時の音",
+            "zh": "变身完了的音效"
+          }
+        },
+        {
+          "offset": 14,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "en": "Detransform Sound",
+            "ja": "変身解除の音",
+            "zh": "变身解除的音效"
+          }
+        }
+      ]
+    }
+  }
 }

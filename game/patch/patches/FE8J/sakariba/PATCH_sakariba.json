@@ -17,5 +17,37 @@
       "address": "0x028234",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END sakariba.dmp",
+      "datasize": 2,
+      "datacount": "$GREP2 0x00 0x00",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "en": "Map",
+            "ja": "マップ",
+            "zh": "Map"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Multiple(1-30)",
+            "ja": "倍数(1-30)",
+            "zh": "Multiple(1-30)"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,24 @@
       "address": "0x16DD8",
       "bytes": "0x00 0x3C 0x3D 0xFF"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+4 AdvWeaponLocks.dmp",
+      "datasize": 4,
+      "datacount": "255",
+      "listName": "VENNOUWEAPONLOCK_INDEX",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "VENNOUWEAPONLOCK",
+          "labels": {
+            "ja": "WeaponLock"
+          }
+        }
+      ]
+    }
+  }
 }

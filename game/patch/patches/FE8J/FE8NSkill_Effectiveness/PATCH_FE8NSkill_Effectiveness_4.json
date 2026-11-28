@@ -17,5 +17,24 @@
       "address": "$FGREP4 main.dmp",
       "bytes": "0x00 0xB5 0x30 0xB4"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+28 main.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "CLASS"
+          }
+        }
+      ]
+    }
+  }
 }

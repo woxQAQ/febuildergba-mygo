@@ -10,5 +10,24 @@
     "en": "Palette data used in the process of highlighting text in green, such as when a parameter is counter-stopped.",
     "ja": "パラメータがカンストした場合など、テキストが緑色にハイライトされる処理で利用されるパレットデータです。",
     "zh": "在以绿色突出显示文本的过程中使用的调色板数据，例如当参数被计数器停止时。"
+  },
+  "install": {
+    "struct": {
+      "pointer": "0x49A8",
+      "datasize": 2,
+      "datacount": "16",
+      "listName": "$W0:PALETTE",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "PALETTE",
+          "labels": {
+            "ja": "color"
+          }
+        }
+      ]
+    }
   }
 }

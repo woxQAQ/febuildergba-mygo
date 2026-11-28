@@ -17,5 +17,92 @@
       "address": "0x259DC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangePoisonDamage.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B2:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Minimum damage",
+            "ja": "最低毒ダメージ",
+            "zh": "Minimum damage"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Maximum random damage",
+            "ja": "最大ブレ幅",
+            "zh": "Maximum random damage"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "en": "MAPID(0xFF=ANY)",
+            "ja": "MAPID(0xFF=ANY)",
+            "zh": "MAPID(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "en": "UNIT(0xFF=ANY or 0x00=ANY)",
+            "ja": "UNIT(0xFF=ANY or 0x00=ANY)",
+            "zh": "UNIT(0xFF=ANY or 0x00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "en": "CLASS(0xFF=ANY or 0x00=ANY)",
+            "ja": "CLASS(0xFF=ANY or 0x00=ANY)",
+            "zh": "CLASS(0xFF=ANY or 0x00=ANY)"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "If more than MaxHP(0x00=ANY)",
+            "ja": "このMaxHP以上だったら(0x00=ANY)",
+            "zh": "If more than MaxHP(0x00=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Flag(0x00=ANY)",
+            "ja": "Flag(0x00=ANY)",
+            "zh": "Flag(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

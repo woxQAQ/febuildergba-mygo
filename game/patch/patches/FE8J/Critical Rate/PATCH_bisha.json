@@ -13,5 +13,26 @@
       "address": "0x2ABA8",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END bisha.dmp",
+      "datasize": 1,
+      "datacount": "255",
+      "listName": "CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL:",
+          "labels": {
+            "en": "Critical Rate",
+            "ja": "必殺率",
+            "zh": "必杀"
+          }
+        }
+      ]
+    }
+  }
 }

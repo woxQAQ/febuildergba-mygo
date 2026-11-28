@@ -17,5 +17,68 @@
       "address": "0x27948",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END UnitDisplay.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "ja": "Map(FF=ANY)"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO tile.combo.txt",
+          "labels": {
+            "ja": "Tile(FF=Default)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

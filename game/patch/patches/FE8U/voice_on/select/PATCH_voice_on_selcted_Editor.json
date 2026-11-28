@@ -17,5 +17,132 @@
       "address": "0x1CAA8",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END voice_on_selcted.dmp",
+      "datasize": 24,
+      "datacount": "$GREP24 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit / ANY=0x00"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class / ANY=0x00"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag / ANY=0x00"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice1"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice2"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice3"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice4"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice5"
+          }
+        },
+        {
+          "offset": 14,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice6"
+          }
+        },
+        {
+          "offset": 16,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice7"
+          }
+        },
+        {
+          "offset": 18,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice8"
+          }
+        },
+        {
+          "offset": 20,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice9"
+          }
+        },
+        {
+          "offset": 22,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Voice10"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -17,5 +17,26 @@
       "address": "$FGREP4 Shinan.dmp",
       "bytes": "0x00 0xB5 0x26 0x20"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END Shinan.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "en": "Event Pointer",
+            "ja": "イベントポインタ",
+            "zh": "事件指针"
+          }
+        }
+      ]
+    }
+  }
 }

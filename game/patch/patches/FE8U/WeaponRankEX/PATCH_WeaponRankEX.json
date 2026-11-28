@@ -18,5 +18,24 @@
       "address": "0x16d5c",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x08590b44",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$COMBO RankNameCombo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Weapon_XP_for_next_rank"
+          }
+        }
+      ]
+    }
+  }
 }

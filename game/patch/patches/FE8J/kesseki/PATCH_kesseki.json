@@ -23,5 +23,57 @@
       "address": "0x97AD8",
       "bytes": "0x00 0x48"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x01 0x20 0x02 0xE0 0x04 0x32 0xEA 0xE7 0x00 0x20 0x10 0xBC 0x02 0x49 0x8F 0x46 0xEC 0xBC 0x02 0x02",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "en": "Unit",
+            "ja": "ユニット",
+            "zh": "人物"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "ZERO",
+            "zh": "0"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "CHAPTORMODE_ANYFF",
+          "labels": {
+            "en": "Editing(1=Prologue-Ch8,2=Eirika,3=Ephraim/FF=Any)",
+            "ja": "編(1=序盤/2=エイリーク編/3=エフラム編/FF=全編)",
+            "zh": "篇(1=序章/2=艾瑞克篇/3=伊弗列姆篇/FF=全篇)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "en": "Chaptor(FF=All Chaptor)",
+            "ja": "マップ(FF=全マップ禁止)",
+            "zh": "地图(FF=全地图禁止)"
+          }
+        }
+      ]
+    }
+  }
 }

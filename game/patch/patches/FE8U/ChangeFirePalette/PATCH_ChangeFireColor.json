@@ -17,5 +17,113 @@
       "address": "0x5DC8C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangeChangeFireColorStartBG.dmp",
+      "datasize": 12,
+      "datacount": "$GREP12 0xff 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B2:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item(00=ANY)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Affiliation.combo.txt",
+          "labels": {
+            "ja": "Affiliation(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(00=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ColorStartBG.combo.txt",
+          "labels": {
+            "ja": "StartBGColor"
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ColorOBJ.combo.txt",
+          "labels": {
+            "ja": "OBJColor"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ColorHitBG.combo.txt",
+          "labels": {
+            "ja": "HitBGColor(FireOnly)"
+          }
+        },
+        {
+          "offset": 9,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ColorElFireBG.combo.txt",
+          "labels": {
+            "ja": "HitBGColor(ElFireOnly)"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ColorElFireBall.combo.txt",
+          "labels": {
+            "ja": "BallColor(ElFireOnly)"
+          }
+        },
+        {
+          "offset": 11,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

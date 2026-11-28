@@ -17,5 +17,88 @@
       "address": "0x892B8",
       "bytes": "0x08 0x00 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x0892B4",
+      "datasize": 8,
+      "datacount": "255",
+      "listName": "SKILL",
+      "maxExpand": 255,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "ATK"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "HIT"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "CRT"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "AVO"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "COST"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "WEAPON"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "INFO"
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "DUMMY"
+          }
+        }
+      ]
+    }
+  }
 }

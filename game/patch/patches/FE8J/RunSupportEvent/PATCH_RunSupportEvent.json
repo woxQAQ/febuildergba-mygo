@@ -22,5 +22,50 @@
       "address": "0x85A88",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END RunSupportEvent.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit1"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit2"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "ja": "RunEvent"
+          }
+        }
+      ]
+    }
+  }
 }

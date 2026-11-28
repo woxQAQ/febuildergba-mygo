@@ -18,5 +18,51 @@
       "address": "0x1D640",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END+0 0x54 0xA9 0x03 0x02 0xD0 0x60 0x08 0x08 0xB0 0x4C 0x02 0x02 0xD0 0x11 0x00 0x08 0xDC 0xE4 0x02 0x02 0xBC 0x94 0x01 0x08 0xEC 0xE4 0x02 0x02",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00",
+      "listName": "$COMBO combo.RangeMask.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "AOERANGEPOINTER",
+          "labels": {
+            "ja": "Left"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "AOERANGEPOINTER",
+          "labels": {
+            "ja": "Top"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "P",
+          "width": 4,
+          "kind": "AOERANGEPOINTER",
+          "labels": {
+            "ja": "Right"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "kind": "AOERANGEPOINTER",
+          "labels": {
+            "ja": "Bottom"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -22,5 +22,71 @@
       "address": "0x72710",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangeArenaBGM.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xFF 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "EnemyClass(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "PlayerUnit(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Enemy Lv \u003e="
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Option.combo.jp.txt:",
+          "labels": {
+            "en": "Option",
+            "ja": "Option",
+            "zh": "Option"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(0=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "ChangeBGM"
+          }
+        }
+      ]
+    }
+  }
 }

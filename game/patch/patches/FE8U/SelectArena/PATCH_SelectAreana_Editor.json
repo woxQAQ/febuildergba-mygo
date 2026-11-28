@@ -17,5 +17,41 @@
       "address": "0x03190C",
       "bytes": "0xF0 0xB5 0x06 0x1C"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "address": "$FGREP4ENDA+0 SelectArena.dmp",
+      "datasize": 12,
+      "datacount": "1",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "D",
+          "width": 4,
+          "kind": "UNITCLASSABILITY",
+          "labels": {
+            "ja": "SuperArenaOnlyBit"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "D",
+          "width": 4,
+          "kind": "UNITCLASSABILITY",
+          "labels": {
+            "ja": "FlagOnlyBit"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "D",
+          "width": 4,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "FlagOnlyFlag"
+          }
+        }
+      ]
+    }
+  }
 }

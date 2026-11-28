@@ -18,5 +18,76 @@
       "address": "0x16634",
       "bytes": "0x00 0x49 0x08 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x00 0xF8 0x00 0x28 0xDD 0xD0 0x0A 0xE0 0x08 0x4C 0x08 0x3C 0x08 0x34 0x20 0x78 0x00 0x28 0x04 0xD0 0xB0 0x42 0x00 0xD0 0xF8 0xE7 0x00 0x20 0x00 0xE0 0x01 0x20 0x40 0xBC 0x30 0xBC 0x02 0xBC 0x08 0x47 0x5C 0xBA 0x06 0x08",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "en": "Item",
+            "ja": "アイテム",
+            "zh": "Item"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "en": "Unit / ANY=0x00",
+            "ja": "ユニット / ANY=0x00",
+            "zh": "人物 / ANY=0x00"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "en": "Class / ANY=0x00",
+            "ja": "クラス / ANY=0x00",
+            "zh": "Class / ANY=0x00"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Unit LV / ANY=0x00"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Judgment flag / ANY=0x00",
+            "ja": "判定フラグ / ANY=0x00",
+            "zh": "确定标志 / ANY=0x00"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

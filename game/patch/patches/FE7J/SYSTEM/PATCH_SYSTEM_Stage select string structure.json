@@ -11,5 +11,42 @@
     "en": "Change Stage Select text",
     "ja": "ステージセレクトのテキストを変更します",
     "zh": "更改舞台选择文字"
+  },
+  "install": {
+    "struct": {
+      "pointer": "0xA8568",
+      "datasize": 12,
+      "datacount": "3",
+      "maxExpand": 3,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "D",
+          "width": 4,
+          "kind": "CSTRING",
+          "labels": {
+            "ja": "名前"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "D",
+          "width": 4,
+          "kind": "CSTRING",
+          "labels": {
+            "ja": "詳細"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "D",
+          "width": 4,
+          "kind": "CSTRING",
+          "labels": {
+            "ja": "武器タイプ名"
+          }
+        }
+      ]
+    }
   }
 }

@@ -121,10 +121,39 @@ type Install struct {
 	Payload string `json:"payload,omitempty"`
 	// Image names the picture slots an IMAGE definition edits.
 	Image *ImageInstall `json:"image,omitempty"`
+	// Struct names the record table a STRUCT definition edits.
+	Struct *StructInstall `json:"struct,omitempty"`
 	// Options are the SWITCH presets; Determination names the single address
 	// that decides the current selection when the definition declares one.
 	Options       []Option
 	Determination string `json:"determination,omitempty"`
+}
+
+// StructInstall describes a STRUCT definition: one fixed table of records whose
+// fields the legacy page edits a record at a time. DataCount keeps the legacy
+// expression — a literal record count or a search for the table's terminator —
+// because it is resolved against the snapshot being planned. MaxExpand bounds how
+// far the list may be extended when the definition allows it.
+type StructInstall struct {
+	Pointer   string        `json:"pointer,omitempty"`
+	Address   string        `json:"address,omitempty"`
+	DataSize  int           `json:"datasize"`
+	DataCount string        `json:"datacount"`
+	ListName  string        `json:"listName,omitempty"`
+	MaxExpand int           `json:"maxExpand,omitempty"`
+	Fields    []StructField `json:"fields"`
+}
+
+// StructField is one field inside a record. The legacy key names the type letter
+// and the field's byte offset on its own (`W4`, `B2`, `P8`), so a definition never
+// depends on the order its lines appear in. Kind is the editor the definition
+// asks for, kept verbatim; Labels holds the localized field names.
+type StructField struct {
+	Offset int               `json:"offset"`
+	Type   string            `json:"type"`
+	Width  int               `json:"width"`
+	Kind   string            `json:"kind,omitempty"`
+	Labels map[string]string `json:"labels,omitempty"`
 }
 
 // ImageInstall names the picture slots an IMAGE definition edits. The legacy

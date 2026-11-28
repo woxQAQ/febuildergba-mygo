@@ -11464,6 +11464,66 @@ func (msgs Messages) PatchesInstallImageScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_image_scope", nil)
 }
 
+// PatchesInstallStruct says "Record table"
+// in the language the app shows.
+func PatchesInstallStruct() string { return In(i18n.Locale()).PatchesInstallStruct() }
+
+// PatchesInstallStruct says "Record table"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallStruct() string {
+	return Catalog.Format(msgs.locale, "patches_install_struct", nil)
+}
+
+// PatchesInstallRecord says "Record"
+// in the language the app shows.
+func PatchesInstallRecord() string { return In(i18n.Locale()).PatchesInstallRecord() }
+
+// PatchesInstallRecord says "Record"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallRecord() string {
+	return Catalog.Format(msgs.locale, "patches_install_record", nil)
+}
+
+// PatchesInstallRecordHelp says "Index of the record to edit."
+// in the language the app shows.
+func PatchesInstallRecordHelp() string { return In(i18n.Locale()).PatchesInstallRecordHelp() }
+
+// PatchesInstallRecordHelp says "Index of the record to edit."
+// in the language of msgs.
+func (msgs Messages) PatchesInstallRecordHelp() string {
+	return Catalog.Format(msgs.locale, "patches_install_record_help", nil)
+}
+
+// PatchesInstallRecordOpen says "Open record"
+// in the language the app shows.
+func PatchesInstallRecordOpen() string { return In(i18n.Locale()).PatchesInstallRecordOpen() }
+
+// PatchesInstallRecordOpen says "Open record"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallRecordOpen() string {
+	return Catalog.Format(msgs.locale, "patches_install_record_open", nil)
+}
+
+// PatchesInstallTable says "Table"
+// in the language the app shows.
+func PatchesInstallTable() string { return In(i18n.Locale()).PatchesInstallTable() }
+
+// PatchesInstallTable says "Table"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallTable() string {
+	return Catalog.Format(msgs.locale, "patches_install_table", nil)
+}
+
+// PatchesInstallStructScope says "Apply writes the record's changed bytes as one undoable edit; fields that share a byte are written together and field…"
+// in the language the app shows.
+func PatchesInstallStructScope() string { return In(i18n.Locale()).PatchesInstallStructScope() }
+
+// PatchesInstallStructScope says "Apply writes the record's changed bytes as one undoable edit; fields that share a byte are written together and field…"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallStructScope() string {
+	return Catalog.Format(msgs.locale, "patches_install_struct_scope", nil)
+}
+
 // PatchesInstallAppend says "append"
 // in the language the app shows.
 func PatchesInstallAppend() string { return In(i18n.Locale()).PatchesInstallAppend() }

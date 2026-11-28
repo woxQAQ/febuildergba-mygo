@@ -17,5 +17,72 @@
       "address": "$FGREP4 SetSuperArenaFlagIfWinByArena.dmp",
       "bytes": "0x70 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END SetSuperArenaFlagIfWinByArena.dmp",
+      "datasize": 16,
+      "datacount": "1",
+      "listName": "request",
+      "maxExpand": 1,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Your Lv \u003e="
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO isPromoted.combo.jp.txt:",
+          "labels": {
+            "en": "isPromoted",
+            "ja": "isPromoted",
+            "zh": "isPromoted"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "BWL wins \u003e="
+          }
+        },
+        {
+          "offset": 4,
+          "type": "D",
+          "width": 4,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Gold \u003e="
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(0=ANY)"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "ja": "RunEvent(0=None)"
+          }
+        }
+      ]
+    }
+  }
 }

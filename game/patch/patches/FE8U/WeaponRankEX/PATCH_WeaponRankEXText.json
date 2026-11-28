@@ -18,5 +18,24 @@
       "address": "0x16d5c",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0xA0 0x00 0x68 0x44 0x00 0x68 0x06 0x49 0x8E 0x46 0x00 0xF8 0x16 0xB0 0x30 0xBC 0x02 0xBC 0x08 0x47",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$COMBO RankNameTextCombo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "D",
+          "width": 4,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "Weapon_Rank_Text"
+          }
+        }
+      ]
+    }
+  }
 }

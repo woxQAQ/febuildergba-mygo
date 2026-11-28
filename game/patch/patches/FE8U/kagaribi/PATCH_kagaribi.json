@@ -17,5 +17,80 @@
       "address": "0x1A164",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x00 0xF8 0x00 0x28 0xEF 0xD0 0x70 0x78 0xB1 0x78 0xF2 0x78 0x01 0x23 0x05 0x4B 0x9E 0x46 0x00 0xF8 0xE7 0xE7 0xF0 0xBC 0x01 0xBC 0x00 0x47 0xF0 0xBC 0x02 0x02 0xA8 0x3D 0x08 0x08 0xBC 0xAA 0x01 0x08",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "en": "Map",
+            "ja": "マップ",
+            "zh": "地图"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPX",
+          "labels": {
+            "en": "X",
+            "ja": "X",
+            "zh": "X"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPY",
+          "labels": {
+            "en": "Y",
+            "ja": "Y",
+            "zh": "Y"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Width of sight(1-15)",
+            "ja": "視界の幅(1-15)",
+            "zh": "视线(1-15)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Judgment flag(0=ANY)",
+            "ja": "判定フラグ(0=ANY)",
+            "zh": "判定标志(0=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "en": "00",
+            "ja": "00",
+            "zh": "00"
+          }
+        }
+      ]
+    }
+  }
 }

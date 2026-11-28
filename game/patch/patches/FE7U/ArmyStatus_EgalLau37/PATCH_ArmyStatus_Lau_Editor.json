@@ -17,5 +17,23 @@
       "address": "0x8E9B0",
       "bytes": "0x00 0x49 0x8F 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ForceFortuneFlagCode.bin",
+      "datasize": 1,
+      "datacount": "$GREP1 0x69",
+      "listName": "MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "Flags"
+          }
+        }
+      ]
+    }
+  }
 }

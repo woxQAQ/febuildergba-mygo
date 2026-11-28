@@ -18,5 +18,48 @@
       "address": "0x1D9DC",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$XGREP4END+12 0x58 0xA9 0x03 0x02 0xA8 0x3D 0x08 0x08 0xB0 0x4C 0x02 0x02 0x20 0x12 0x00 0x08 0xE0 0xE4 0x02 0x02 0xE4 0x97 0x01 0x08 0xF0 0xE4 0x02 0x02 XXXX XXXX XXXX XXXX 0x98 0xDA 0x01 0x08 0x80 0xF7 0x01 0x08 0xD4 0xE4 0x02 0x02 0xB8 0x04 0x00 0x03",
+      "datasize": 12,
+      "datacount": "$GREP12 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$COMBO combo.Animation.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "ASM(Do NOT Use)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "ja": "EventPointer"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "1"
+          }
+        }
+      ]
+    }
+  }
 }

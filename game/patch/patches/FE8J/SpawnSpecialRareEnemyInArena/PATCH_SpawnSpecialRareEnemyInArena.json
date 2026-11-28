@@ -17,5 +17,62 @@
       "address": "0x31900",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END SpawnSpecialRareEnemyInArena.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xFF 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B1:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "FromClass"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "ToClass"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Your Lv \u003e="
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Option.combo.jp.txt:",
+          "labels": {
+            "en": "Option",
+            "ja": "Option",
+            "zh": "Option"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(0=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

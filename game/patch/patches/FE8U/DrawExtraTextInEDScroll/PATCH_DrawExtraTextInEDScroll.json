@@ -23,5 +23,69 @@
       "address": "0xB7B96",
       "bytes": "0x00 0x00 0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END DrawExtraTextInEDScroll.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff",
+      "listName": "$W4:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "ja": "MapID"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CHAPTORMODE_ANYFF",
+          "labels": {
+            "ja": "Edtion(ANY=FF)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(ANY=00)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "Text"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO color.combo.txt",
+          "labels": {
+            "ja": "Color"
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Add X"
+          }
+        }
+      ]
+    }
+  }
 }

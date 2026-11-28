@@ -45,6 +45,7 @@ type install struct {
 	Operations []operation   `json:"operations,omitempty"`
 	Payload    string        `json:"payload,omitempty"`
 	Image      *imageEntry   `json:"image,omitempty"`
+	Struct     *structEntry  `json:"struct,omitempty"`
 	Options    []optionEntry `json:"options,omitempty"`
 
 	// Determination names the address that decides a SWITCH selection.
@@ -73,6 +74,27 @@ type imageSlot struct {
 	Address    string `json:"address,omitempty"`
 	Compressed bool   `json:"compressed,omitempty"`
 	Header     bool   `json:"header,omitempty"`
+}
+
+// structEntry is a STRUCT definition's record table.
+type structEntry struct {
+	Pointer   string        `json:"pointer,omitempty"`
+	Address   string        `json:"address,omitempty"`
+	DataSize  int           `json:"datasize"`
+	DataCount string        `json:"datacount"`
+	ListName  string        `json:"listName,omitempty"`
+	MaxExpand int           `json:"maxExpand,omitempty"`
+	Fields    []structField `json:"fields"`
+}
+
+// structField is one field of a record: the offset its legacy key names, the
+// width its type letter implies, the editor kind and the localized names.
+type structField struct {
+	Offset int               `json:"offset"`
+	Type   string            `json:"type"`
+	Width  int               `json:"width"`
+	Kind   string            `json:"kind,omitempty"`
+	Labels map[string]string `json:"labels,omitempty"`
 }
 
 // optionEntry is one SWITCH preset: its legacy keyword, the labels the tree
@@ -303,6 +325,8 @@ func convertInstall(
 		return nil
 	case "IMAGE":
 		return convertImage(entries)
+	case "STRUCT":
+		return convertStruct(entries)
 	case "ADDR", "BIN":
 	default:
 		return nil
@@ -340,6 +364,88 @@ func convertInstall(
 		return nil
 	}
 	return result
+}
+
+// fieldTypes maps the legacy type letters to the width each field occupies.
+// The letters are also the nibble halves of a byte and a signed byte, which the
+// editor treats as one byte.
+var fieldTypes = map[byte]int{
+	'W': 2,
+	'B': 1,
+	'b': 1,
+	'D': 4,
+	'P': 4,
+	'l': 1,
+	'h': 1,
+}
+
+// fieldKey matches a legacy field key: one type letter and the field's byte
+// offset inside the record, optionally followed by the editor kind.
+var fieldKey = regexp.MustCompile(`^([WBbDPlh])([0-9]+)(?::(.*))?$`)
+
+// convertStruct maps a STRUCT definition to the record table its page edits. The
+// table location and record count stay as expressions because both are resolved
+// against the snapshot, and every field keeps the offset its key names.
+func convertStruct(entries [][2]string) *install {
+	size := atoiValue(resolveValue(entries, "DATASIZE", "en"))
+	if size <= 0 {
+		return nil
+	}
+	entry := &structEntry{
+		Pointer:   resolveValue(entries, "POINTER", "en"),
+		Address:   resolveValue(entries, "ADDRESS", "en"),
+		DataSize:  size,
+		DataCount: resolveValue(entries, "DATACOUNT", "en"),
+		ListName:  resolveValue(entries, "LISTNAME", "en"),
+		MaxExpand: atoiValue(resolveValue(entries, "MAX_EXPLANDS_SIZE", "en")),
+	}
+	if entry.Pointer == "" && entry.Address == "" {
+		return nil
+	}
+	byOffset := make(map[string]int)
+	for _, pair := range entries {
+		// A language suffix names the same field, so it comes off first; the
+		// kind follows the type letter and offset after a colon.
+		key, language := pair[0], "ja"
+		for _, candidate := range []string{"en", "zh", "ja"} {
+			if rest, found := strings.CutSuffix(key, "."+candidate); found {
+				key, language = rest, candidate
+				break
+			}
+		}
+		base, kind, _ := strings.Cut(key, ":")
+		match := fieldKey.FindStringSubmatch(base)
+		if match == nil {
+			continue
+		}
+		offset := atoiValue(match[2])
+		width := fieldTypes[match[1][0]]
+		if width == 0 || offset < 0 || offset+width > size {
+			continue
+		}
+		index, seen := byOffset[base]
+		if !seen {
+			index = len(entry.Fields)
+			byOffset[base] = index
+			entry.Fields = append(entry.Fields, structField{
+				Offset: offset,
+				Type:   match[1],
+				Width:  width,
+			})
+		}
+		field := &entry.Fields[index]
+		if field.Kind == "" {
+			field.Kind = strings.TrimSpace(kind)
+		}
+		if field.Labels == nil {
+			field.Labels = make(map[string]string)
+		}
+		field.Labels[language] = pair[1]
+	}
+	if len(entry.Fields) == 0 {
+		return nil
+	}
+	return &install{Struct: entry}
 }
 
 // convertImage maps an IMAGE definition to the slot its editor writes. The

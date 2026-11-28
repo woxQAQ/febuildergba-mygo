@@ -18,5 +18,51 @@
       "address": "0xCCD5C",
       "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "address": "$GREP4END 0x50 0x72 0x6F 0x6D 0x6F 0x4A 0x69 0x64 0x4C 0x75 0x74 0x45 0x78 0x70 0x61 0x00",
+      "datasize": 4,
+      "datacount": "0x100",
+      "listName": "CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "add class"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "add class"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "add class"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "add class"
+          }
+        }
+      ]
+    }
+  }
 }

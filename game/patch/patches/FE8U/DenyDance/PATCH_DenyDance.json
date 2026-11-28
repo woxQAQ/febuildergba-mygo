@@ -18,5 +18,42 @@
       "address": "0x025B50",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END DenyDance.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0xFF 0x00 0x00 0x00",
+      "listName": "$B1:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

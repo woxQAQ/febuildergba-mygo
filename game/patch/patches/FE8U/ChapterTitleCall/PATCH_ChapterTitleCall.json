@@ -17,5 +17,50 @@
       "address": "0x15518",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChapterTitleCall.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "ja": "Map(FF=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "$COMBO ChapterTitleCall_combo.txt",
+          "labels": {
+            "ja": "Procs"
+          }
+        }
+      ]
+    }
+  }
 }

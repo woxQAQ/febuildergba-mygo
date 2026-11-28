@@ -17,5 +17,80 @@
       "address": "0x19FFE",
       "bytes": "0x00 0x00 0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END kagaribi2.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "en": "Map",
+            "ja": "マップ",
+            "zh": "地图"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPX",
+          "labels": {
+            "en": "X",
+            "ja": "X",
+            "zh": "X"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPY",
+          "labels": {
+            "en": "Y",
+            "ja": "Y",
+            "zh": "Y"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Width of sight(1-15)",
+            "ja": "視界の幅(1-15)",
+            "zh": "视线(1-15)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Judgment flag(0=ANY)",
+            "ja": "判定フラグ(0=ANY)",
+            "zh": "判定标志(0=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "en": "00",
+            "ja": "00",
+            "zh": "00"
+          }
+        }
+      ]
+    }
+  }
 }

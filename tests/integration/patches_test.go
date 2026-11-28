@@ -924,3 +924,116 @@ func picturePNG(t *testing.T, current *image.RGBA, width, height int) []byte {
 	}
 	return buffer.Bytes()
 }
+
+// editStructPatch opens one record of the first bundled STRUCT definition whose
+// table this build resolves, changes a field, and applies the result.
+func editStructPatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	skipped := map[string]int{}
+	total, resolved := 0, 0
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "STRUCT" || definition.Install == nil ||
+			definition.Install.Struct == nil {
+			continue
+		}
+		total++
+		table, err := editor.StructTable(definition)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		resolved++
+		draft, err := editor.NewStructDraft(definition, 0)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		original := draft.Values()
+		values := draft.Values()
+		field := -1
+		for position, value := range original {
+			definition := table.Fields[position]
+			changed := value ^ 1
+			if draft.Set(position, changed) == nil {
+				field = position
+				break
+			}
+			_ = definition
+		}
+		if field < 0 {
+			continue
+		}
+		values = draft.Values()
+		before := s.Document.Snapshot()
+		plan, err := editor.PlanStructWrite(draft)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		apply := editor.ApplyInstall
+		if len(plan.Conflicts()) > 0 {
+			apply = editor.ApplyAuthorizedInstall
+		}
+		if err := apply(plan); err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		after := s.Document.Snapshot()
+		at := draft.Address()
+		moves := plan.Moves()
+		for index, move := range moves {
+			if covered(moves[index+1:], move.Address) {
+				continue
+			}
+			end := move.Address + move.Size
+			if !bytes.Equal(move.After, after.Data[move.Address:end]) {
+				t.Fatalf(
+					"byte at 0x%X holds % X, planned % X",
+					move.Address,
+					after.Data[move.Address:end],
+					move.After,
+				)
+			}
+		}
+		// Reopening the record reads the written value back.
+		reopened, err := editor.NewStructDraft(definition, 0)
+		if err != nil {
+			t.Fatalf("reopen of the edited record: %v", err)
+		}
+		if got := reopened.Values()[field]; got != values[field] {
+			t.Fatalf("field %d reads %X want %X", field, got, values[field])
+		}
+		reloaded := historyAndReopen(t, s, before)
+		elsewhere, err := reloaded.PatchInstall.NewStructDraft(definition, 0)
+		if err != nil {
+			t.Fatalf("reopen of the saved record: %v", err)
+		}
+		if got := elsewhere.Values()[field]; got != values[field] {
+			t.Fatalf("saved field %d reads %X want %X", field, got, values[field])
+		}
+		t.Logf(
+			"edited record 0 of %s (table 0x%08X, %d×%d B, %d field(s)): field %d %X→%X, %d write(s), %d conflict(s); %d of %d definitions resolved; skipped %v",
+			definition.Path,
+			table.Start,
+			table.Count,
+			table.Size,
+			len(table.Fields),
+			field,
+			original[field],
+			values[field],
+			len(moves),
+			len(plan.Conflicts()),
+			resolved,
+			total,
+			skipped,
+		)
+		_ = at
+		return
+	}
+	t.Skipf("no STRUCT definition resolves for %s: %d of %d resolved, skipped %v",
+		s.Version(), resolved, total, skipped)
+}

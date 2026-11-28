@@ -33,5 +33,70 @@
       "address": "0x726CA",
       "bytes": "0x0D 0x4E 0xB0 0x7B 0xC1 0xF7"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END battle_music_changer2.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B2:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "en": "BGM",
+            "ja": "BGM",
+            "zh": "BGM"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "en": "UNIT / ANY=0x00",
+            "ja": "ユニット / ANY=0x00",
+            "zh": "人物 / ANY=0x00"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "en": "MAP / ANY=0xFF",
+            "ja": "マップ / ANY=0xFF",
+            "zh": "地图 / ANY=0xFF"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "ITEM",
+          "labels": {
+            "en": "Equipment item / ANY=0x00",
+            "ja": "装備アイテム / ANY=0x00",
+            "zh": "Equipment item/ ANY=0x00"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Judgment flag / ANY=0x00",
+            "ja": "判定フラグ / ANY=0x00",
+            "zh": "确定标志 / ANY=0x00"
+          }
+        }
+      ]
+    }
+  }
 }

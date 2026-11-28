@@ -17,5 +17,69 @@
       "address": "0x5F4E4",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangeResireColor.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B2:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item(00=ANY)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Affiliation.combo.txt",
+          "labels": {
+            "ja": "Affiliation(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "CheckFlag(00=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "$COMBO Color.combo.txt",
+          "labels": {
+            "ja": "Color"
+          }
+        }
+      ]
+    }
+  }
 }

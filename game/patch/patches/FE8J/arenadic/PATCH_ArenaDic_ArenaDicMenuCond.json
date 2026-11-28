@@ -17,5 +17,33 @@
       "address": "$FGREP4 ArenaDicMain.dmp",
       "bytes": "0xF0 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+0 ArenaDicCommandUsability.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0xff 0xff 0xff 0xff",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "MAPID(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

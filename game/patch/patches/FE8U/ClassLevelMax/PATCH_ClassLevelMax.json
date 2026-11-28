@@ -18,5 +18,24 @@
       "address": "$FGREP4 ../ClassLevelMax/New_Unit_Exp.dmp",
       "bytes": "0x00 0xB5 0xFF 0x23"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ../ClassLevelMax/New_Unit_Exp.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "MaxLevel"
+          }
+        }
+      ]
+    }
+  }
 }

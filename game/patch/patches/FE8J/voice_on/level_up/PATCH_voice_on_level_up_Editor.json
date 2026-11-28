@@ -17,5 +17,96 @@
       "address": "0x76730",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END voice_on_level_up.dmp",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit / ANY=0x00"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class / ANY=0x00"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag / ANY=0x00"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Normal Grow1"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Normal Grow2"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Bad Grow1"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Bad Grow2"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Good Grow1"
+          }
+        },
+        {
+          "offset": 14,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "Good Grow2"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -12,5 +12,24 @@
       "address": "0x16E28",
       "bytes": "0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0xC0 0x46 0x80 0x00 0x40 0x18"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x16E4C",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$D0:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "D",
+          "width": 4,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "TypeName"
+          }
+        }
+      ]
+    }
+  }
 }

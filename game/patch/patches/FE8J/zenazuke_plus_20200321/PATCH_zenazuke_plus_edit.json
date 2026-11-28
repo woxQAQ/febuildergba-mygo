@@ -17,5 +17,35 @@
       "address": "$FGREP4 zenazuke_plus_Usability.dmp",
       "bytes": "0x00 0xB5 0x37 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END zenazuke_plus_Usability.dmp",
+      "datasize": 2,
+      "datacount": "$GREP2 0x00 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "ITEM"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Processing.jp.txt:",
+          "labels": {
+            "en": "processing",
+            "ja": "処理",
+            "zh": "processing"
+          }
+        }
+      ]
+    }
+  }
 }

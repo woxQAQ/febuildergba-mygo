@@ -17,5 +17,24 @@
       "address": "0x8681C",
       "bytes": "0x00 0x4D 0xAF 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END army.bin",
+      "datasize": 1,
+      "datacount": "$GREP1 0x69",
+      "listName": "MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Player faction army leader"
+          }
+        }
+      ]
+    }
+  }
 }

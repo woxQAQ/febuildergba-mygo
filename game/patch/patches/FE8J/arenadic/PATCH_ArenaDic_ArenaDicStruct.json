@@ -17,5 +17,147 @@
       "address": "$FGREP4 ArenaDicMain.dmp",
       "bytes": "0xF0 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+4 ArenaDicMain.dmp",
+      "datasize": 20,
+      "datacount": "$GREP20 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$W14:BATTLEANIME",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "CSTRING",
+          "labels": {
+            "en": "alphabetic name",
+            "ja": "英語名",
+            "zh": "alphabetic name"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "en": "2-line message",
+            "ja": "2行メッセージ",
+            "zh": "2-line message"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "en": "16char 1line part1",
+            "ja": "1行8文字その1",
+            "zh": "16char 1line part1"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "en": "16char 1line part2",
+            "ja": "1行8文字その2",
+            "zh": "16char 1line part2"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "en": "16char 1line part3",
+            "ja": "1行8文字その3",
+            "zh": "16char 1line part3"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO IsDefaultShow.combo.txt",
+          "labels": {
+            "en": "ShowAlways",
+            "ja": "ディフォルト表示",
+            "zh": "ShowAlways"
+          }
+        },
+        {
+          "offset": 13,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Magic.combo.txt",
+          "labels": {
+            "en": "Magic Effect",
+            "ja": "魔法エフェクト",
+            "zh": "Magic Effect"
+          }
+        },
+        {
+          "offset": 14,
+          "type": "W",
+          "width": 2,
+          "kind": "BATTLEANIME",
+          "labels": {
+            "en": "BattleAnimation",
+            "ja": "戦闘アニメ",
+            "zh": "BattleAnimation"
+          }
+        },
+        {
+          "offset": 16,
+          "type": "B",
+          "width": 1,
+          "kind": "UNITPALETTE",
+          "labels": {
+            "en": "Unit Palette(0=None)",
+            "ja": "キャラパレット(0=なし)",
+            "zh": "Unit Palette(0=None)"
+          }
+        },
+        {
+          "offset": 17,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO PlayerEnemyColor.combo.txt",
+          "labels": {
+            "en": "PlayerEnemyColor",
+            "ja": "敵味方カラー",
+            "zh": "PlayerEnemyColor"
+          }
+        },
+        {
+          "offset": 18,
+          "type": "B",
+          "width": 1,
+          "kind": "TERRAINBATTLE",
+          "labels": {
+            "en": "Terrain",
+            "ja": "地形",
+            "zh": "Terrain"
+          }
+        },
+        {
+          "offset": 19,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Animation.combo.txt",
+          "labels": {
+            "en": "AnimationDefine",
+            "ja": "AnimationDefinde",
+            "zh": "AnimationDefine"
+          }
+        }
+      ]
+    }
+  }
 }

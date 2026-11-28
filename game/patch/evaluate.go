@@ -188,6 +188,18 @@ func (c Catalog) resolve(
 	data []byte,
 	d *Definition,
 	expr string,
+) (int, error) {
+	return c.resolveFrom(data, d, expr, 0x100)
+}
+
+// resolveFrom resolves an expression that searches the image, starting the search
+// at the given offset. A record table's terminator is searched from the table's
+// own start, as the pinned loader does, so an earlier match cannot shorten it.
+func (c Catalog) resolveFrom(
+	data []byte,
+	d *Definition,
+	expr string,
+	start int,
 ) (result int, err error) {
 	defer func() {
 		err = fault.Wrap(
@@ -220,7 +232,13 @@ func (c Catalog) resolve(
 		}
 		return target, nil
 	}
-	if address, ok, err := c.grepAddress(data, d, body); ok || err != nil {
+	if address, ok, err := c.grepAddress(
+		data,
+		d,
+		body,
+		start,
+	); ok ||
+		err != nil {
 		return address, err
 	}
 	if rest, found := strings.CutPrefix(body, "P32+4 "); found {
@@ -304,6 +322,7 @@ func (c Catalog) grepAddress(
 	data []byte,
 	d *Definition,
 	body string,
+	start int,
 ) (int, bool, error) {
 	match := grepPattern.FindStringSubmatch(body)
 	if match == nil {
@@ -338,7 +357,7 @@ func (c Catalog) grepAddress(
 			return 0, true, err
 		}
 	}
-	at := grep(data, need, mask, 0x100, align)
+	at := grep(data, need, mask, start, align)
 	if at < 0 {
 		return 0, true, ErrNotFound
 	}

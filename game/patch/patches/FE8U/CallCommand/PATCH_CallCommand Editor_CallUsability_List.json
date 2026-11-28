@@ -18,5 +18,87 @@
       "address": "$FGREP4 CallCommandUsability.dmp",
       "bytes": "0x10 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END CallCommandUsability.dmp",
+      "datasize": 12,
+      "datacount": "$GREP12 0xff 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "MAPID(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "SKILL",
+          "labels": {
+            "ja": "Skill(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "HpCost"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "CALLMENUCONFIG",
+          "labels": {
+            "ja": "Config"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(00=ANY)"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "ja": "Feedback Event"
+          }
+        }
+      ]
+    }
+  }
 }

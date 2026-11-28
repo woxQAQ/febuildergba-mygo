@@ -56,6 +56,11 @@ type installState struct {
 	picture  *ui.Bitmap
 	imported *ui.Bitmap
 	request  *imageRequest
+	// structDraft edits one record of a STRUCT definition's table, and inputs
+	// holds the text each field shows.
+	structDraft *patch.StructDraft
+	record      string
+	inputs      []string
 }
 
 // imageRequest identifies one picture import by the definition it targets.
@@ -353,6 +358,10 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 		if definition.Install != nil && definition.Install.Image != nil {
 			p.installImage(c, index, definition)
 		}
+	case "STRUCT":
+		if definition.Install != nil && definition.Install.Struct != nil {
+			p.installStruct(c, index, definition)
+		}
 	}
 }
 
@@ -618,6 +627,197 @@ func (p *Page) importPicture(
 			st.imported.Pixelated()
 		}
 	})
+}
+
+// installStruct edits one record of a STRUCT definition's table. The legacy page
+// lists the records and shows their fields; this one opens a record by index and
+// edits its fields, writing the changed bytes as one undoable edit.
+func (p *Page) installStruct(
+	c *ui.Context,
+	index int,
+	definition *patch.Definition,
+) {
+	editor := p.state.Session.PatchInstall
+	st := p.installState(index, "STRUCT")
+	table := st.structTable(editor, definition)
+	ui.Column(c.Key("install")).Gap(8).Children(func() {
+		ui.Text(c, locales.PatchesInstallStruct()).Bold()
+		if st.err != nil && st.structDraft == nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger).
+				Selectable()
+			return
+		}
+		if table == nil || st.structDraft == nil {
+			ui.Text(c, components.ErrorText(rom.ErrStale)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			return
+		}
+		draft := st.structDraft
+		current := draft.Current(editor)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.TextInput(c, &st.record).
+				Width(70).
+				Height(26).
+				Padding(3, 6).
+				FontFeatures("tnum").TextAlign(ui.End).
+				Label(locales.PatchesInstallRecord()).
+				Tooltip(locales.PatchesInstallRecordHelp()).
+				Disabled(p.state.Busy || !current)
+			ui.Button(c, locales.PatchesInstallRecordOpen()).
+				Disabled(p.state.Busy || !current).
+				OnClick(func() {
+					record, err := input.ParseInteger(st.record)
+					if err != nil {
+						st.err = err
+						return
+					}
+					st.openRecord(editor, definition, int(record))
+				})
+			ui.Textf(c, "%s 0x%08X · %d×%d B",
+				locales.PatchesInstallTable(),
+				draft.Address(),
+				table.Count,
+				table.Size,
+			).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+		})
+		fields := draft.Fields()
+		values := draft.Values()
+		for position, definition := range fields {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, structFieldLabel(definition, position)).
+					Width(180).
+					FontSize(components.FontCaption)
+				ui.TextInput(c, &st.inputs[position]).
+					Width(90).
+					Height(26).
+					Padding(3, 6).
+					FontFeatures("tnum").TextAlign(ui.End).
+					Label(structFieldLabel(definition, position)).
+					Disabled(p.state.Busy || !current).
+					OnChange(func() {
+						st.plan = nil
+						value, err := input.ParseInteger(st.inputs[position])
+						if err != nil {
+							st.err = err
+							return
+						}
+						// The draft refuses a value wider than the field.
+						converted := uint32(
+							value,
+						) // #nosec G115 -- width checked by Set.
+						if err = draft.Set(position, converted); err != nil {
+							st.err = err
+							return
+						}
+						st.err = nil
+					})
+				ui.Textf(c, "%d B", definition.Width).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+			})
+			_ = values
+		}
+		if st.err != nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger).
+				Selectable()
+		}
+		ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Button(c, locales.PatchesPreviewInstall()).
+				Disabled(p.state.Busy || !current || !draft.Modified()).
+				OnClick(func() {
+					st.plan, st.err = editor.PlanStructWrite(draft)
+				})
+		})
+		if st.plan != nil {
+			p.installPlan(
+				c,
+				st.plan,
+				locales.PatchesInstallStructScope(),
+				func() {
+					st.err = p.commitInstall(st.plan)
+					if st.err == nil {
+						record := st.record
+						st.reset()
+						st.openRecord(editor, definition, atoiOrZero(record))
+					}
+				},
+			)
+		}
+	})
+}
+
+// structTable resolves the definition's table once per draft, so the section can
+// report the geometry before a record is opened.
+func (st *installState) structTable(
+	editor *patch.Editor,
+	definition *patch.Definition,
+) *patch.StructTable {
+	if st.structDraft == nil {
+		if st.record == "" {
+			st.record = "0"
+		}
+		st.openRecord(editor, definition, atoiOrZero(st.record))
+	}
+	if st.structDraft == nil {
+		return nil
+	}
+	return st.structDraft.Table()
+}
+
+// openRecord replaces the draft with the record at the given index.
+func (st *installState) openRecord(
+	editor *patch.Editor,
+	definition *patch.Definition,
+	index int,
+) {
+	draft, err := editor.NewStructDraft(definition, index)
+	if err != nil {
+		st.structDraft, st.plan, st.err = nil, nil, err
+		return
+	}
+	st.structDraft, st.plan, st.err = draft, nil, nil
+	st.inputs = make([]string, len(draft.Values()))
+	for position, value := range draft.Values() {
+		st.inputs[position] = fmt.Sprintf("%X", value)
+	}
+}
+
+// reset clears the section's draft state.
+func (st *installState) reset() {
+	st.structDraft, st.plan, st.err, st.inputs = nil, nil, nil, nil
+}
+
+// structFieldLabel names a field: the operator's language first, the definition's
+// own name second, and the type and offset when the definition carries neither.
+func structFieldLabel(field patch.StructField, position int) string {
+	locale := i18n.Locale()
+	for _, candidate := range []string{locale, "en", "ja", "zh"} {
+		if label := field.Labels[candidate]; label != "" {
+			return label
+		}
+	}
+	if strings.HasPrefix(locale, "zh") {
+		if label := field.Labels["zh"]; label != "" {
+			return label
+		}
+	}
+	return fmt.Sprintf("%s%d", field.Type, field.Offset)
+}
+
+// atoiOrZero parses an input value, falling back to the first record.
+func atoiOrZero(text string) int {
+	value, err := input.ParseInteger(text)
+	if err != nil {
+		return 0
+	}
+	return int(value)
 }
 
 // installSwitch picks one SWITCH preset and previews its fixed writes.

@@ -17,5 +17,33 @@
       "address": "0x2B578",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END prohibits_bad_status.dmp",
+      "datasize": 2,
+      "datacount": "$GREP2 0xff 0x00",
+      "listName": "$W0:W_UNITCLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "UNIT(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "CLASS(00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

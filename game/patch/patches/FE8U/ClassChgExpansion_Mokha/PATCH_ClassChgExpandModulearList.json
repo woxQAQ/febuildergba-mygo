@@ -18,5 +18,60 @@
       "address": "0xCCD5C",
       "bytes": "0x4D 0x6F 0x6B 0x68 0x61"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x43 0x6C 0x61 0x73 0x73 0x43 0x68 0x67 0x45 0x78 0x70 0x61 0x4D 0x6F 0x64 0x00",
+      "datasize": 8,
+      "datacount": "$GREP4 0 0 0 0 0 0 0 0",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Promotion class"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Current class"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Character, 0=ANY"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item, 0=ANY"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Event flag, 0=ANY"
+          }
+        }
+      ]
+    }
+  }
 }

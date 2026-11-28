@@ -17,5 +17,123 @@
       "address": "0x7D1D0",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END multi_summon_items.dmp",
+      "datasize": 12,
+      "datacount": "$GREP12 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(0x00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(0x00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Level1\u003c="
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item1"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Level2\u003c="
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item2"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Level3\u003c="
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item3"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Level4\u003c="
+          }
+        },
+        {
+          "offset": 9,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item4"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Rare(%)\u003c="
+          }
+        },
+        {
+          "offset": 11,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "RareItem"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -10,5 +10,24 @@
     "en": "This is white palette animation data that shows what is currently selected, such as a save slot.\\r\\nIn addition to the save slot, it is also used for screens such as \"Restart Game\".",
     "ja": "セーブスロット等の現在選択していることを示す白いパレットアニメーションのデータです。\\r\\nセーブスロットの他にも、「記録から始める」などの画面にも利用されます。",
     "zh": "这是白色调色板动画数据，显示当前选择的内容，例如保存槽。\\r\\n除了保存槽之外，它还用于“从录制开始”等屏幕。"
+  },
+  "install": {
+    "struct": {
+      "pointer": "0xAF2C0",
+      "datasize": 2,
+      "datacount": "16",
+      "listName": "$W0:PALETTE",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "PALETTE",
+          "labels": {
+            "ja": "color"
+          }
+        }
+      ]
+    }
   }
 }

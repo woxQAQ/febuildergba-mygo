@@ -23,5 +23,26 @@
       "address": "0x023F66",
       "bytes": "0x00 0x00 0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END SupplyUsability.dmp",
+      "datasize": 1,
+      "datacount": "0x4F",
+      "listName": "MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO SettingTransporterEachChapter_combo.txt:",
+          "labels": {
+            "en": "Transporter",
+            "ja": "輸送隊",
+            "zh": "运输车"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -17,5 +17,104 @@
       "address": "0x2AD90",
       "bytes": "0x10 0xB5 0x30 0x21"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END RingRework.dmp",
+      "datasize": 8,
+      "datacount": "16",
+      "listName": "$COMBO RingRework_Combo.en.txt",
+      "maxExpand": 16,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Attack",
+            "ja": "攻撃",
+            "zh": "攻击"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Defince",
+            "ja": "防御",
+            "zh": "防御"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Speed",
+            "ja": "速さ",
+            "zh": "速度"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Hit",
+            "ja": "命中",
+            "zh": "命中"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Avoid",
+            "ja": "回避",
+            "zh": "躲避"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "00",
+            "ja": "00",
+            "zh": "00"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "Crit",
+            "ja": "必殺",
+            "zh": "必杀"
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "en": "00",
+            "ja": "00",
+            "zh": "00"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -23,5 +23,46 @@
       "address": "0x8E5C4",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ShowDifficultyOnStatusScreen.dmp",
+      "datasize": 4,
+      "datacount": "6",
+      "listName": "$W0:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "Text"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO COMBO_SaveSlotPopupTextColor.ja.txt:",
+          "labels": {
+            "en": "SaveSlotPopupTextColor",
+            "ja": "SaveSlotPopupTextColor",
+            "zh": "SaveSlotPopupTextColor"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO COMBO_StatusScreenTextColor.ja.txt:",
+          "labels": {
+            "en": "StatusScreenTextColor",
+            "ja": "StatusScreenTextColor",
+            "zh": "StatusScreenTextColor"
+          }
+        }
+      ]
+    }
+  }
 }

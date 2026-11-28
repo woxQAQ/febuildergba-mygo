@@ -18,5 +18,24 @@
       "address": "0x2534C",
       "bytes": "0x01 0x4B 0x9E 0x46 0x00 0xF8 0x01 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ResetLevelOnlyIfNotPromoted.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item"
+          }
+        }
+      ]
+    }
+  }
 }

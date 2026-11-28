@@ -12,5 +12,51 @@
       "address": "0x68DE0",
       "bytes": "0x38 0x18 0x01 0x78"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END Autolevelling and Saves/Class Mag Autolevel.dmp",
+      "datasize": 4,
+      "datacount": "256",
+      "listName": "CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Base Magic"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Magic Growth"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Magic Cap"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Magic Promotion Bonus"
+          }
+        }
+      ]
+    }
+  }
 }

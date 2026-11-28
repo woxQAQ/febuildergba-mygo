@@ -17,5 +17,24 @@
       "address": "0x9EE61C",
       "bytes": "0x40 0x0D 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END MultiDiscoverDesertTreasuresTable.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -12,5 +12,36 @@
       "address": "$FGREP4 FireCreatureCampaignEvent.dmp",
       "bytes": "0x11 0x78"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END FireCreatureCampaignEvent.dmp",
+      "datasize": 4,
+      "datacount": "1",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Achievement Flag(0x00=ANY)",
+            "ja": "達成フラグ(0x00=ANY)",
+            "zh": "Achievement Flag(0x00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Trigger Flag(0x00=ANY)",
+            "ja": "判定フラグ(0x00=ANY)",
+            "zh": "Trigger Flag(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

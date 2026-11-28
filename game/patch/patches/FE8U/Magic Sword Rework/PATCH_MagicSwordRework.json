@@ -18,5 +18,60 @@
       "address": "0x2A882",
       "bytes": "0x02 0x4B 0x9E 0x46 0x70 0x47 0xC0 0x46 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END MagicSwordRework.dmp",
+      "datasize": 3,
+      "datacount": "$GREP3 0x00 0x00 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "h",
+          "width": 1,
+          "kind": "$COMBO weaponType.txt",
+          "labels": {
+            "ja": "weaponType"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "l",
+          "width": 1,
+          "kind": "$COMBO alwaysMagic.txt",
+          "labels": {
+            "ja": "alwaysMagic(only damage calculation)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "h",
+          "width": 1,
+          "kind": "$COMBO behavior.txt",
+          "labels": {
+            "ja": "meleeBehavior"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "l",
+          "width": 1,
+          "kind": "$COMBO behavior.txt",
+          "labels": {
+            "ja": "rangeBehavior"
+          }
+        }
+      ]
+    }
+  }
 }

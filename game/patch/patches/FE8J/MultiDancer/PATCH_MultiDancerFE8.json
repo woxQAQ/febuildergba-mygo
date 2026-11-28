@@ -17,5 +17,24 @@
       "address": "0x58608",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x01 0xD0 0x01 0x33 0xF8 0xE7 0x02 0x49 0x01 0xE0 0x02 0x49 0xFF 0xE7 0x08 0x47 0x11 0x86 0x05 0x08 0x17 0x86 0x05 0x08",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class"
+          }
+        }
+      ]
+    }
+  }
 }

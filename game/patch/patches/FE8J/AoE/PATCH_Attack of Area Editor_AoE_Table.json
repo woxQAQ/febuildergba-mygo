@@ -18,5 +18,148 @@
       "address": "0x1D640",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$XGREP4END+8 0x03 0x43 0x20 0x1C 0x00 0xF0 0x02 0xF8 0x10 0xBC 0x08 0xBC 0x18 0x47 0x00 0x00 0xB0 0x04 0x00 0x03 0xE4 0x2D 0x00 0x08 0xF0 0x4D 0x00 0x03 XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX 0x5C 0x4E 0x02 0x08 0x54 0xA9 0x03 0x02",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$COMBO combo.AoE_TableID.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Lv \u003e=(00=ANY)"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(00=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00(FE8U SkillSystems ONLY)"
+          }
+        },
+        {
+          "offset": 7,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00(Pokemblem Only)"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "HpCost"
+          }
+        },
+        {
+          "offset": 9,
+          "type": "B",
+          "width": 1,
+          "kind": "AOECONFIG",
+          "labels": {
+            "ja": "Config"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "PowerLowerBound"
+          }
+        },
+        {
+          "offset": 11,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "PowerUpperBound"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "MinRange"
+          }
+        },
+        {
+          "offset": 13,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "MaxRange"
+          }
+        },
+        {
+          "offset": 14,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO combo.RangeMask.txt",
+          "labels": {
+            "ja": "RangeMask"
+          }
+        },
+        {
+          "offset": 15,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO combo.Animation.txt",
+          "labels": {
+            "ja": "Animation"
+          }
+        }
+      ]
+    }
+  }
 }

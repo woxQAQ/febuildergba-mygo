@@ -17,5 +17,71 @@
       "address": "0x18bd8",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangePortraitStatus.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B2:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "PORTRAIT",
+          "labels": {
+            "ja": "PORTRAIT"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "UNIT"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "CLASS(0xFF=ANY or 0x00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "MAPID(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "CHAPTORMODE_ANYFF",
+          "labels": {
+            "en": "Edtion(1=Lyn/2=Eliwood/3=Hextor/FF=ANY)",
+            "ja": "編(1=リン/2=エリウッド/3=ヘクトル/FF=全編)",
+            "zh": "Edtion(1=Lyn/2=Eliwood/3=Hextor/FF=ANY)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

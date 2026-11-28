@@ -12,5 +12,33 @@
       "address": "0x68DE0",
       "bytes": "0x38 0x18 0x01 0x78"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END Autolevelling and Saves/Char Mag Autolevel.dmp",
+      "datasize": 2,
+      "datacount": "256",
+      "listName": "UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Base Magic"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Magic Growth"
+          }
+        }
+      ]
+    }
+  }
 }

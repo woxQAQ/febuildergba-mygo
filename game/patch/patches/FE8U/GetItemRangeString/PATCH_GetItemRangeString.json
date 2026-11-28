@@ -18,5 +18,43 @@
       "address": "0x16CC0",
       "bytes": "0x00 0xB5 0x0A 0x4B 0x9E 0x46 0x00 0xF8 0x0B 0x4B 0x04 0x3B 0x04 0x33 0x19 0x68"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END GetItemRangeString.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$W2:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO RangeType.txt:",
+          "labels": {
+            "en": "Range",
+            "ja": "射程",
+            "zh": "射程"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "String"
+          }
+        }
+      ]
+    }
+  }
 }

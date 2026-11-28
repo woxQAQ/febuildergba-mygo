@@ -17,5 +17,24 @@
       "address": "0xA6AA",
       "bytes": "0x01 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END deadcode.bin",
+      "datasize": 1,
+      "datacount": "$GREP1 0x69",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit ID"
+          }
+        }
+      ]
+    }
+  }
 }

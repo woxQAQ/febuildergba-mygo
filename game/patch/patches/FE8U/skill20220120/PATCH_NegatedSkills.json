@@ -11,5 +11,24 @@
       "address": "0x2AF94",
       "bytes": "0x00 0x4b"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+12 nihilTester.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:SKILL",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "SKILL",
+          "labels": {
+            "ja": "Skill"
+          }
+        }
+      ]
+    }
+  }
 }

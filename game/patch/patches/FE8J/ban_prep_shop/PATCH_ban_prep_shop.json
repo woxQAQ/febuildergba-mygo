@@ -17,5 +17,24 @@
       "address": "0x9B6EC",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ban_prep_shop_on_drawmenu.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0xFF",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "ja": "MAPID"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,80 @@
       "address": "$FGREP4 special_Effect.dmp",
       "bytes": "0x30 0xB5 0x1C 0x4D"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END special_Effect.dmp",
+      "datasize": 12,
+      "datacount": "$GREP4 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "UNIT(00=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "CLASS(00=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "HasItem(00=ANY)"
+          }
+        },
+        {
+          "offset": 5,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ExtraOptionCombo.ja.txt:",
+          "labels": {
+            "en": "ExtraOption",
+            "ja": "ExtraOption",
+            "zh": "ExtraOption"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "MenuName(00=Default)"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "ja": "EventPointer"
+          }
+        }
+      ]
+    }
+  }
 }

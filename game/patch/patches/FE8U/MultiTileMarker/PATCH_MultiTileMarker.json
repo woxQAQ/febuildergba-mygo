@@ -18,5 +18,72 @@
       "address": "0x027534",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END MultiTileMarker.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP",
+          "labels": {
+            "ja": "Map"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPX",
+          "labels": {
+            "ja": "X"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "MAPY",
+          "labels": {
+            "ja": "Y"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "en": "HasEnemyClass(0=ANY)",
+            "ja": "敵クラスがいるかどうか(0=ANY)",
+            "zh": "HasEnemyClass(0=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "Judgment flag(0=Any)",
+            "ja": "判定フラグ(0=Any)",
+            "zh": "Judgment flag(0=Any)"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

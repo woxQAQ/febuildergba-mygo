@@ -10,5 +10,24 @@
     "en": "Palette data for highlights displayed when a menu is selected.",
     "ja": "メニューを選択しているときに表示されるハイライト用のパレットデータです。",
     "zh": "选择菜单时显示的高亮调色板数据。"
+  },
+  "install": {
+    "struct": {
+      "address": "0xA1D448",
+      "datasize": 2,
+      "datacount": "16",
+      "listName": "$W0:PALETTE",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "PALETTE",
+          "labels": {
+            "ja": "color"
+          }
+        }
+      ]
+    }
   }
 }

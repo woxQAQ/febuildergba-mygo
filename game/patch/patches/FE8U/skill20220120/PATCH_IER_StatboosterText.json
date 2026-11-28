@@ -11,5 +11,42 @@
       "address": "0x28E80",
       "bytes": "0x03 0x4B 0x14 0x22 0x50 0x43 0x40 0x18 0xC0 0x18 0x00 0x68 0x70 0x47 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x05 0x4B 0x19 0x88 0x81 0x42 0x03 0xD0 0x00 0x29 0x01 0xD0 0x08 0x33 0xF8 0xE7 0x58 0x88 0x59 0x68 0x70 0x47 0xC0 0x46",
+      "datasize": 8,
+      "datacount": "$XGREP8 0x0 0x0 XXXX XXXX 0x0 0x0 0x0 0x0",
+      "listName": "$W0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "Item"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "Text message"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM_SWITCH",
+          "labels": {
+            "ja": "ASM(00=None)"
+          }
+        }
+      ]
+    }
+  }
 }

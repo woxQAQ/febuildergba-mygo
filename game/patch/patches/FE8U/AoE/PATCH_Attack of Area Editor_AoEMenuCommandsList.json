@@ -18,5 +18,122 @@
       "address": "0x1D9DC",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$XGREP4END+0 0x10 0xB5 0x08 0x4C 0x0C 0x34 0x23 0x68 0x00 0x2B 0x07 0xD0 0x20 0x1C 0x0C 0x38 0x9E 0x46 0x00 0xF8 0x01 0x28 0x02 0xD0 0x24 0x34 0xF4 0xE7 0x03 0x20 0x10 0xBC 0x02 0xBC 0x08 0x47",
+      "datasize": 36,
+      "datacount": "$GREP36 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$W4:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "CSTRING",
+          "labels": {
+            "ja": "Not Use(JP ONLY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "NameText"
+          }
+        },
+        {
+          "offset": 6,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "HelpText"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO combo.MenuColor.txt",
+          "labels": {
+            "ja": "Color"
+          }
+        },
+        {
+          "offset": 9,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO combo.AoE_TableID.txt",
+          "labels": {
+            "ja": "AoE_TableID"
+          }
+        },
+        {
+          "offset": 10,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Usability(Do NOT Change)"
+          }
+        },
+        {
+          "offset": 16,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Draw(Do NOT Change)"
+          }
+        },
+        {
+          "offset": 20,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Effect(Do NOT Change)"
+          }
+        },
+        {
+          "offset": 24,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Hover(Do NOT Change)"
+          }
+        },
+        {
+          "offset": 28,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Select(Do NOT Change)"
+          }
+        },
+        {
+          "offset": 32,
+          "type": "P",
+          "width": 4,
+          "kind": "ASM",
+          "labels": {
+            "ja": "Cancel(Do NOT Change)"
+          }
+        }
+      ]
+    }
+  }
 }

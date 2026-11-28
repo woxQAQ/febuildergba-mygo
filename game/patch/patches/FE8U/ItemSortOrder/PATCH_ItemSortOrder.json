@@ -17,5 +17,24 @@
       "address": "0x98134",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ItemSortOrder.dmp",
+      "datasize": 1,
+      "datacount": "256",
+      "listName": "ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "Priority"
+          }
+        }
+      ]
+    }
+  }
 }

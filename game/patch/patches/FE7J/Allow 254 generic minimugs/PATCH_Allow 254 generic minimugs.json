@@ -17,5 +17,33 @@
       "address": "0x007428",
       "bytes": "0x00 0xB5 0xFF 0x21 0x08 0x40 0xC0 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END Allow 254 generic minimugs_Graphics.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "maxExpand": 254,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_IMAGE",
+          "labels": {
+            "ja": "Image"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_PALETTE",
+          "labels": {
+            "ja": "Palette"
+          }
+        }
+      ]
+    }
+  }
 }

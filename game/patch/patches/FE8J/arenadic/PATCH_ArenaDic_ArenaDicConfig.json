@@ -17,5 +17,100 @@
       "address": "$FGREP4 ArenaDicMain.dmp",
       "bytes": "0xF0 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+8 ArenaDicMain.dmp",
+      "datasize": 28,
+      "datacount": "1",
+      "listName": "request",
+      "maxExpand": 1,
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNITPALETTE",
+          "labels": {
+            "en": "Unbroken black palette id",
+            "ja": "未撃破の黒パレット",
+            "zh": "Unbroken black palette id"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "en": "unbroken message",
+            "ja": "未撃破メッセージ",
+            "zh": "unbroken message"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "en": "Stop animation when unbroken",
+            "ja": "未撃破時の静止アニメーション",
+            "zh": "Stop animation when unbroken"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "D",
+          "width": 4,
+          "kind": "FLAG",
+          "labels": {
+            "en": "achievement flag when all completed",
+            "ja": "全制覇時の達成フラグ",
+            "zh": "achievement flag when all completed"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "kind": "EVENT",
+          "labels": {
+            "en": "Events when all completed",
+            "ja": "全制覇時のイベント",
+            "zh": "Events when all completed"
+          }
+        },
+        {
+          "offset": 16,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "en": "AnimetionType1",
+            "ja": "アニメーション1",
+            "zh": "AnimetionType1"
+          }
+        },
+        {
+          "offset": 20,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "en": "AnimetionType2",
+            "ja": "アニメーション2",
+            "zh": "AnimetionType2"
+          }
+        },
+        {
+          "offset": 24,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "en": "AnimetionType3",
+            "ja": "アニメーション3",
+            "zh": "AnimetionType3"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,35 @@
       "address": "0x58E80",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END asm/JavelinAnimSub.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$W0:CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "$COMBO ComboAnime.ja.txt:",
+          "labels": {
+            "en": "Anime",
+            "ja": "Anime",
+            "zh": "Anime"
+          }
+        }
+      ]
+    }
+  }
 }

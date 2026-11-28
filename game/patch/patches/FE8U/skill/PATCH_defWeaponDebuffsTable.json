@@ -17,5 +17,68 @@
       "address": "0x0800",
       "bytes": "0x0 0xC0 0x9F 0xE5 0x1C 0xFF 0x2F 0xE1 0xCD 0x23 0xB5 0x8"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+8 Set_Debuffs.dmp",
+      "datasize": 3,
+      "datacount": "$EndWeaponDebuffTable3 0x00",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "l",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "str"
+          }
+        },
+        {
+          "offset": 0,
+          "type": "h",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "skl"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "l",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "spd"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "h",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "def"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "l",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "res"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "h",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "luk"
+          }
+        }
+      ]
+    }
+  }
 }

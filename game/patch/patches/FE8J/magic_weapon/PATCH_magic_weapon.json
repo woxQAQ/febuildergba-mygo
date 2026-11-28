@@ -18,5 +18,56 @@
       "address": "0x2A7D0",
       "bytes": "0x30 0x70 0x0F 0x4F 0x39 0x88 0x04 0x20 0x08 0x40 0x00 0x28 0x4B 0xD1 0xE8 0x6C"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END magic_weapon.bin",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "en": "Item",
+            "ja": "アイテム",
+            "zh": "Item"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO WeaponType.txt:",
+          "labels": {
+            "en": "Weapon attributes",
+            "ja": "武器の属性",
+            "zh": "Weapon attributes"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO WeaponRange.txt:",
+          "labels": {
+            "en": "Melle range type",
+            "ja": "近接射程の種類",
+            "zh": "Melle range type"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

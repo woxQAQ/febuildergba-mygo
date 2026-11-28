@@ -18,5 +18,24 @@
       "address": "0x53BA6",
       "bytes": "0x00 0x00 0x00 0x28 0x06 0xD0"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x53BC8",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "ITEM"
+          }
+        }
+      ]
+    }
+  }
 }

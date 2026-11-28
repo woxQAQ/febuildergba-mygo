@@ -18,5 +18,33 @@
       "address": "0x2AA88",
       "bytes": "0x05 0x49 0x0A 0x78"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x2AAA0",
+      "datasize": 2,
+      "datacount": "$GREP2 0x00 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "ITEM"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "SCALE"
+          }
+        }
+      ]
+    }
+  }
 }

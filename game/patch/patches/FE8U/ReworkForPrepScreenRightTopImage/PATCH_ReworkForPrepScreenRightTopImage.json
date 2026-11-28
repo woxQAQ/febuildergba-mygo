@@ -17,5 +17,42 @@
       "address": "0x96B10",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ReworkForPrepScreenRightTopImage.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0xFF 0xFF 0xFF 0xFF",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "MAPID"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ReworkForPrepScreenRightTopImage_combo.txt",
+          "labels": {
+            "ja": "Type"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

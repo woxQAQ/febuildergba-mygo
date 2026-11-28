@@ -11,5 +11,55 @@
       "address": "0x28E80",
       "bytes": "0x03 0x4B 0x14 0x22 0x50 0x43 0x40 0x18 0xC0 0x18 0x00 0x68 0x70 0x47 0x00 0x00"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x28E90",
+      "datasize": 20,
+      "datacount": "81",
+      "listName": "ITEMSTAFFUSEEFFECT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "Usability"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "PrepScreenUsability"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "TargetingRoutine"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "ItemEffect"
+          }
+        },
+        {
+          "offset": 16,
+          "type": "P",
+          "width": 4,
+          "labels": {
+            "ja": "PostBattleItemEffect"
+          }
+        }
+      ]
+    }
+  }
 }

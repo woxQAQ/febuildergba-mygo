@@ -10,5 +10,24 @@
     "en": "Palette displayed for tiles a unit can attack.",
     "ja": "ユニットが攻撃可能なタイルを表示するパレット。",
     "zh": "显示一个单位可以攻击的瓷砖的调色板"
+  },
+  "install": {
+    "struct": {
+      "address": "0xA7504C",
+      "datasize": 2,
+      "datacount": "48",
+      "listName": "$W0:PALETTE",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "PALETTE",
+          "labels": {
+            "ja": "color"
+          }
+        }
+      ]
+    }
   }
 }

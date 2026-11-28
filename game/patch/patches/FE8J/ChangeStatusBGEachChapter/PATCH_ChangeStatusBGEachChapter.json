@@ -17,5 +17,69 @@
       "address": "0x8A820",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0xC0 0xBC 0x02 0x02 0xD4 0xE4 0x02 0x02 0x40 0xBE 0x02 0x02 0xFF 0xFF 0xFF 0xFF 0x00 0xB0 0x00 0x06 0x08 0x30 0x01 0x08 0x68 0x0D 0x00 0x08 0xC4 0xA8 0x08 0x08 0xCC 0xA8 0x08 0x08 0xD0 0xA8 0x08 0x08 0x3D 0xA8 0x08 0x08",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B0:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "MAPID(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO AllegianceCombo.txt",
+          "labels": {
+            "ja": "Allegiance(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag(0x00=ANY)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_ZIMAGE",
+          "labels": {
+            "ja": "Image"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_ZHEADERTSA",
+          "labels": {
+            "ja": "TSA"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_PALETTE",
+          "labels": {
+            "ja": "Palette"
+          }
+        }
+      ]
+    }
+  }
 }

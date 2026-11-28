@@ -18,5 +18,50 @@
       "address": "0x5BF0C",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+4 Code/7743/SelectAxsData.dmp",
+      "datasize": 16,
+      "datacount": "$GREP16 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0xff 0xff 0xff 0xff",
+      "listName": "$COMBO Type-1.combo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_ZIMAGE",
+          "labels": {
+            "ja": "Img"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_PALETTE",
+          "labels": {
+            "ja": "Palette"
+          }
+        },
+        {
+          "offset": 8,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "ja": "SE"
+          }
+        },
+        {
+          "offset": 12,
+          "type": "W",
+          "width": 2,
+          "labels": {
+            "ja": "00"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,45 @@
       "address": "0xABDB4",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangeSaveSlotColor.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0xFF 0xFF 0xFF 0xFF",
+      "listName": "$W0:$COMBO ChangeSaveSlotColor_Type_Combo.en.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "$COMBO ChangeSaveSlotColor_Type_Combo.ja.txt:",
+          "labels": {
+            "en": "Type",
+            "ja": "Type",
+            "zh": "Type"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ChangeSaveSlotColor_Color_Combo.ja.txt:",
+          "labels": {
+            "en": "Color",
+            "ja": "Color",
+            "zh": "Color"
+          }
+        }
+      ]
+    }
+  }
 }

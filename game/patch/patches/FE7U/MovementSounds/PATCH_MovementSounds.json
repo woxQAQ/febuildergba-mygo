@@ -18,5 +18,26 @@
       "address": "0x6CB12",
       "bytes": "0x01 0x79 0x01 0x4B 0x89 0x00 0x58 0x58 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x6CB1C",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "CLASS",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "P",
+          "width": 4,
+          "kind": "$COMBO MovementSounds_combo.txt:",
+          "labels": {
+            "en": "Sound",
+            "ja": "Sound",
+            "zh": "Sound"
+          }
+        }
+      ]
+    }
+  }
 }

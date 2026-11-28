@@ -18,5 +18,24 @@
       "address": "$FGREP4 Bargain.dmp",
       "bytes": "0xC0 0xB4 0x0F 0x48"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+8 Bargain.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$B0:ITEM",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "ITEM",
+          "labels": {
+            "ja": "SilverCard"
+          }
+        }
+      ]
+    }
+  }
 }

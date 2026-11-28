@@ -17,5 +17,54 @@
       "address": "0x2B9A8",
       "bytes": "0x00 0x4C"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END MultiLevelMaxFE8.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "ja": "Unit(0xFF=ANY)",
+            "zh": "人物(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "ja": "Class(0xFF=ANY)",
+            "zh": "职业(0xFF=ANY)"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "DECIMAL",
+          "labels": {
+            "ja": "MaxLevel",
+            "zh": "最高等级"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00",
+            "zh": "00"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,23 @@
       "address": "0xEA48",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END BGPickList.dmp",
+      "datasize": 1,
+      "datacount": "$GREP1 0xff",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "BGICON",
+          "labels": {
+            "ja": "BG"
+          }
+        }
+      ]
+    }
+  }
 }

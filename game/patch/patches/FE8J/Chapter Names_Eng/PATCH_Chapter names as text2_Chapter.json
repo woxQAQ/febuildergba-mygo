@@ -13,5 +13,33 @@
       "address": "$FGREP4 fe8_chapter_names.dmp",
       "bytes": "0x3D 0xE1 0x00 0xB5"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+8 fe8_chapter_names.dmp",
+      "datasize": 4,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00",
+      "listName": "$W2:TEXT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "MAP",
+          "labels": {
+            "ja": "MAPID"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "W",
+          "width": 2,
+          "kind": "TEXT",
+          "labels": {
+            "ja": "TEXT"
+          }
+        }
+      ]
+    }
+  }
 }

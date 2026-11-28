@@ -18,5 +18,59 @@
       "address": "0xB9780",
       "bytes": "0x00 0x4B"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END ChangeShopBGMEachChapter.dmp",
+      "datasize": 8,
+      "datacount": "$GREP4 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
+      "listName": "$B3:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "SONG",
+          "labels": {
+            "en": "BGM",
+            "ja": "BGM",
+            "zh": "BGM"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO ShopType.txt:",
+          "labels": {
+            "en": "Type",
+            "ja": "Type",
+            "zh": "Type"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "en": "MAPID(0xFF=ANY,0xFE=Worldmap)",
+            "ja": "MAPID(0xFF=ANY,0xFE=Worldmap)",
+            "zh": "MAPID(0xFF=ANY,0xFE=Worldmap)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "en": "FLAG(0x00=ANY)",
+            "ja": "FLAG(0x00=ANY)",
+            "zh": "FLAG(0x00=ANY)"
+          }
+        }
+      ]
+    }
+  }
 }

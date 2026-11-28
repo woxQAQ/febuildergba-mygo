@@ -22,5 +22,64 @@
       "address": "0x58168",
       "bytes": "0x00 0x48 0x87 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$GREP4END 0x08 0x33 0xF8 0xE7 0x59 0x68 0x1C 0xBC 0x70 0x47 0x00 0x00 0xFF 0xFF 0x00 0x00",
+      "datasize": 8,
+      "datacount": "$GREP4 0xFF 0xFF 0xFF 0xFF",
+      "listName": "$B0:UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "UNIT",
+          "labels": {
+            "en": "Unit",
+            "ja": "ユニット",
+            "zh": "人物"
+          }
+        },
+        {
+          "offset": 1,
+          "type": "B",
+          "width": 1,
+          "kind": "CLASS",
+          "labels": {
+            "en": "Class",
+            "ja": "クラス",
+            "zh": "职业"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "00"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "BATTLEANIMEPOINTER",
+          "labels": {
+            "en": "Anime",
+            "ja": "アニメ設定",
+            "zh": "战斗动画"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -18,5 +18,23 @@
       "address": "0x16d5c",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "0x08590b48",
+      "datasize": 1,
+      "datacount": "$GREP1 0x00",
+      "listName": "$COMBO RankNameGlyphCombo.txt",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "labels": {
+            "ja": "Weapon_Rank_Glyph"
+          }
+        }
+      ]
+    }
+  }
 }

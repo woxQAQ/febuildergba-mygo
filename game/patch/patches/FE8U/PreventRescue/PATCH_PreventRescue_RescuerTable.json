@@ -18,5 +18,26 @@
       "address": "0x25344",
       "bytes": "0x30 0xB5 0x01 0x4C 0x20 0x47 0xC0 0x46"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END+0 TryAddUnitToRescueTargetList.dmp",
+      "datasize": 1,
+      "datacount": "256",
+      "listName": "UNIT",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Combo.ja.txt:",
+          "labels": {
+            "en": "Prevent Rescuer",
+            "ja": "救出する禁止",
+            "zh": "Prevent Rescuer"
+          }
+        }
+      ]
+    }
+  }
 }

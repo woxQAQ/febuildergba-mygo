@@ -18,5 +18,51 @@
       "address": "0x26630",
       "bytes": "0x01 0x4B 0x9E 0x46 0x00 0xF8 0x01 0xE0"
     }
-  ]
+  ],
+  "install": {
+    "struct": {
+      "pointer": "$FGREP4END AllegiancePalette.dmp",
+      "datasize": 8,
+      "datacount": "$GREP8 0xff 0xff 0xff 0xff 0xff 0xff 0xff 0xff",
+      "listName": "$B3:MAP",
+      "fields": [
+        {
+          "offset": 0,
+          "type": "W",
+          "width": 2,
+          "kind": "FLAG",
+          "labels": {
+            "ja": "Flag"
+          }
+        },
+        {
+          "offset": 2,
+          "type": "B",
+          "width": 1,
+          "kind": "$COMBO Allegiance.combo.txt",
+          "labels": {
+            "ja": "Allegiance"
+          }
+        },
+        {
+          "offset": 3,
+          "type": "B",
+          "width": 1,
+          "kind": "MAP_ANYFF",
+          "labels": {
+            "ja": "Map(ANY=0xFF)"
+          }
+        },
+        {
+          "offset": 4,
+          "type": "P",
+          "width": 4,
+          "kind": "PatchImage_PALETTE",
+          "labels": {
+            "ja": "Palette"
+          }
+        }
+      ]
+    }
+  }
 }
