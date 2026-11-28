@@ -622,3 +622,42 @@ ASSERT -1
 		t.Fatalf("failing assertion: %v", err)
 	}
 }
+
+func TestAssembleBranchLink(t *testing.T) {
+	// A Thumb BL is two halfwords relative to the site plus four. The vectors
+	// follow the encoding the ARM architecture manual gives, which is what a
+	// definition expects when it calls a routine already in the ROM.
+	program, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+routine: BYTE 0x70 0x47
+ORG 0x2000
+BL routine
+BL(0x3000)
+`}, "payload.event", ea.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writes := program.Writes
+	if len(writes) != 3 {
+		t.Fatalf("writes: %+v", writes)
+	}
+	// 0x1000 - (0x2000 + 4) = -0x1004: high 0xF000|(-2 & 0x7FF),
+	// low 0xF800|(-0x802 & 0x7FF).
+	if got := hexBytes(writes[1].Data); got != "FE F7 FE FF" {
+		t.Fatalf("backward branch: %q", got)
+	}
+	// 0x3000 - (0x2004 + 4) = 0xFF8.
+	if got := hexBytes(writes[2].Data); got != "00 F0 FC FF" {
+		t.Fatalf("forward branch: %q", got)
+	}
+}
+
+func TestAssembleBranchLinkRange(t *testing.T) {
+	_, err := assemble(t, map[string]string{"payload.event": `
+ORG 0x1000
+BL 0x900000
+`}, "payload.event", ea.Options{})
+	if code := fault.CodeOf(err); code != ea.ErrSyntax {
+		t.Fatalf("distant branch: %v", err)
+	}
+}

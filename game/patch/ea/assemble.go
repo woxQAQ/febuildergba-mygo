@@ -147,6 +147,8 @@ func (a *assembler) step(item instr) error {
 	case "ERROR":
 		return posError(ErrSyntax, "ea.error", item.pos,
 			"ERROR "+strings.Join(item.args, " "))
+	case "BL":
+		return a.branchLink(item)
 	case "{", "}":
 		// Braces group statements in the assembler's own scopes. Symbols stay
 		// flat here, so a block changes nothing about the bytes it holds.
@@ -440,7 +442,7 @@ func (a *assembler) finish() (*Program, error) {
 				return nil, err
 			}
 			data = encoded
-		case item.op != "INCBIN" && item.op != "STRING":
+		case item.op != "INCBIN" && item.op != "STRING" && item.op != "BL":
 			encoded, err := a.encode(item)
 			if err != nil {
 				return nil, err
@@ -460,6 +462,69 @@ func (a *assembler) finish() (*Program, error) {
 	}
 	return program, nil
 }
+
+// branchLink writes a Thumb branch with link, which is how a definition calls a
+// routine that already sits in the ROM.
+func (a *assembler) branchLink(item instr) error {
+	if !a.known {
+		return posError(ErrSyntax, "ea.write", item.pos, "BL before ORG")
+	}
+	terms, err := a.termValues(item)
+	if err != nil {
+		return err
+	}
+	if len(terms) != 1 {
+		return posError(ErrSyntax, "ea.bl", item.pos, "BL takes one address")
+	}
+	target, err := a.evaluate(terms[0].text, item.pos, a.org)
+	if err != nil {
+		return err
+	}
+	encoded, err := thumbBranchLink(int(offset(target)), a.org)
+	if err != nil {
+		return posError(ErrSyntax, "ea.bl", item.pos, err.Error())
+	}
+	a.pending = append(a.pending, pending{
+		offset:    a.org,
+		op:        "BL",
+		data:      encoded,
+		protected: len(a.protected),
+		pos:       item.pos,
+		version:   item.version,
+	})
+	a.org += len(encoded)
+	a.grow(a.org)
+	return nil
+}
+
+// thumbBranchLink encodes the two halfwords of a Thumb BL from a site to a
+// target. The branch is relative to the site plus four, the pipeline-adjusted
+// value the processor adds, and reaches any offset inside a GBA image.
+func thumbBranchLink(target, site int) ([]byte, error) {
+	delta := target - (site + 4)
+	if delta < -0x400000 || delta >= 0x400000 {
+		return nil, errBranchRange
+	}
+	data := make([]byte, 4)
+	putHalfword(data, 0, 0xF000|(delta>>12&0x7FF))
+	putHalfword(data, 2, 0xF800|(delta>>1&0x7FF))
+	return data, nil
+}
+
+// putHalfword writes a 16-bit value in the order a GBA stores it.
+func putHalfword(data []byte, at, value int) {
+	for index := range 2 {
+		data[at+index] = byte( // #nosec G115 -- one byte per step.
+			value >> (8 * index),
+		)
+	}
+}
+
+type exprText string
+
+func (e exprText) Error() string { return string(e) }
+
+const errBranchRange = exprText("branch target out of range")
 
 // checkProtected refuses a write that overlaps a region protected above it. A
 // definition may write first and protect the same bytes afterwards, which is how

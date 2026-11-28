@@ -84,14 +84,14 @@
 已实现的语法是树里实际用到的子集：
 
 - 预处理：`#define`（值宏与带参语句宏，宏体是 `"SHORT 1; POIN x"` 这样以分号分隔的语句表）、`#ifdef`／`#ifndef`／`#else`／`#endif`、`#include`、`#incbin`、`#undef`。宏按行序生效，`#define` 只影响其后的语句；宏名大小写不敏感，标签大小写敏感。
-- 语句：`ORG`、`ALIGN`、`PUSH`／`POP`、`BYTE`／`SHORT`／`WORD`／`POIN`、标签（允许一行多个标签）、`String(...)`（把参数当文本写入，Shift-JIS 加终止字节；树里只出现 ASCII）、`{`／`}`（语句分组，不产生字节）、`MESSAGE`／`WARNING`（只写日志）、`ERROR`（报错）、`ASSERT`、`PROTECT 地址[ 结束地址]`（保护区间，之后写入该区间即报错，只对它下面的语句生效）。
+- 语句：`ORG`、`ALIGN`、`PUSH`／`POP`、`BYTE`／`SHORT`／`WORD`／`POIN`、`BL`（Thumb 带链接分支，相对当前语句后四位，可达整份镜像）、标签（允许一行多个标签）、`String(...)`（把参数当文本写入，Shift-JIS 加终止字节；树里只出现 ASCII）、`{`／`}`（语句分组，不产生字节）、`MESSAGE`／`WARNING`（只写日志）、`ERROR`（报错）、`ASSERT`、`PROTECT 地址[ 结束地址]`（保护区间，之后写入该区间即报错，只对它下面的语句生效）。
 - 事件码：按 `Options.Language`（FE6／FE7／FE8）查表，写入操作码与参数，`ASMC`／`STAL` 可按参数重复多次。编码取自 Event Assembler 的语言定义（`ASM Code.txt`、`Memory manipulation.txt`、`Stall.txt`、`Change music.txt`、`End of event.txt`、`Event ID manipulation.txt`）。
 - 表达式：`$`／`0x`／`0b`／十进制字面量、标签与宏、`+ - * / % & | ^ << >>`、括号、一元运算，`CURRENTOFFSET` 为当前写入地址。`ORG` 同时接受文件偏移与 `0x08` 起的指针地址，因为旧版包装把表指针定义为地址。
 - 旧版包装：`Options.Origin` 对应 include 前的 `ORG`，`FreeSpace`／`FEBUILDER_EXTRA_ORG`／`FEBUILDER_DATA_ORG` 与 ROM 表指针由调用方给出；`_FE6_`／`_FE7_`／`_FE8_` 由调用方按版本定义。
 
 `ALIGN` 只移动写入位置，不写填充字节，与旧版一致：跨过的那段保持原内容。`EAstdlib.event` 与 `Extensions/Hack Installation.txt` 不在仓库里，由本包的预置宏替代（`jumpToHack` 系列、`callHackNew` 等，展开字节取自树内同名宏的定义与定义自身的 `PATCHED_IF`）；这两个名字的 `#include` 视为已满足，其他缺失文件仍然报错。
 
-未实现：ARM／Thumb 指令汇编（`BL` 等）、`LYNJUMP`／`lyn` 工具链、`#incext`、`callHack_r*` 等尚未复刻的扩展宏，以及作用域内的符号隔离（本版符号是全局的）。
+未实现：Thumb 指令汇编只剩 `BL` 一种分支（`ldr rN, =…`、`strb`、`bx` 等写法出现在两份载荷里，尚未做指令编码器）、`LYNJUMP`／`lyn` 工具链、`#incext`／`#inctext`，以及 `callHack_r*`／`replaceWithHack`／`NoFade` 等没有字节证据的扩展宏（宁可不支持也不猜字节）。作用域内的符号隔离也未做：本版符号是全局的。
 
 ## 覆盖已确认资源
 
