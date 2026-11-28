@@ -24,6 +24,7 @@ const (
 	operationExtends = "extends"
 	operationText    = "text"
 	operationSlide   = "slide"
+	operationRestore = "uninstall"
 )
 
 const (
@@ -101,6 +102,17 @@ func parseBinOperations(d *Definition) ([]binOperation, error) {
 			}
 		case "EXTENDS":
 			operation, parseErr := parseExtendsOperation(
+				d,
+				key,
+				parts,
+				raw.Value,
+			)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "UNINSTALL":
+			operation, parseErr := parseUninstallOperation(
 				d,
 				key,
 				parts,
@@ -275,6 +287,26 @@ func parseCopyOperation(
 		size:     size,
 		destSize: destSize,
 	}, nil
+}
+
+// parseUninstallOperation reads `UNINSTALL:<address>=<length>`. The legacy value is
+// a byte count, and the bytes it names come from the unmodified image rather than
+// from a payload.
+func parseUninstallOperation(
+	d *Definition,
+	key string,
+	parts []string,
+	value string,
+) (binOperation, error) {
+	if len(parts) != 2 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	target := strings.TrimSpace(parts[1])
+	size, err := parseCount(strings.TrimSpace(value))
+	if target == "" || err != nil {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
+	}
+	return binOperation{kind: operationRestore, target: target, size: size}, nil
 }
 
 // parseSlideOperation reads `SLIDE:<address>:<source length>:<target
@@ -573,6 +605,11 @@ func (e *Editor) PlanBinInstall(
 			if err != nil {
 				return nil, err
 			}
+		case operationRestore:
+			moves, err = state.restore(operation)
+			if err != nil {
+				return nil, err
+			}
 		}
 		for at := range moves {
 			moves[at].Operation = index
@@ -841,6 +878,49 @@ func (s *binPlan) slide(operation binOperation) ([]InstallMove, error) {
 		Before:  before,
 		After:   shifted,
 		Size:    len(shifted),
+	}}, nil
+}
+
+// restore copies the bytes the unmodified image holds at an address, which is how
+// the pinned uninstaller undoes an install. Without a reference image there is
+// nothing to copy, so the operation is refused rather than approximated.
+func (s *binPlan) restore(operation binOperation) ([]InstallMove, error) {
+	original, ok := s.editor.original()
+	if !ok {
+		return nil, fault.New(ErrUninstall, "game.patch_restore", fault.Context{
+			Path:  s.definition.Path,
+			Field: operation.target,
+		}, nil)
+	}
+	target, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.target,
+	)
+	if err != nil {
+		return nil, s.editor.targetError(s.definition, operation.target, err)
+	}
+	if !gba.Within(s.working, target, operation.size) ||
+		!gba.Within(original, target, operation.size) {
+		return nil, s.editor.rangeError(
+			s.definition,
+			operation.target,
+			target,
+			operation.size,
+			len(s.working),
+		)
+	}
+	content := append([]byte(nil), original[target:target+operation.size]...)
+	before := append([]byte(nil), s.working[target:target+operation.size]...)
+	if err := s.builder.Patch(s.owner, target, content); err != nil {
+		return nil, err
+	}
+	copy(s.working[target:], content)
+	return []InstallMove{{
+		Address: target,
+		Before:  before,
+		After:   content,
+		Size:    len(content),
 	}}, nil
 }
 

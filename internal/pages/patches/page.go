@@ -23,11 +23,8 @@ import (
 // the owning window's actions; the page keeps the last loaded version and
 // document revision as its staleness key.
 type Page struct {
-	state *editor.State
-	load  func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
-	// importPNG opens the window's picture dialog; a definition whose page is a
-	// picture editor imports through it.
-	importPNG func(done func([]byte, error))
+	state   *editor.State
+	actions Actions
 
 	key        patchKey
 	loading    bool
@@ -62,6 +59,7 @@ type installState struct {
 	record      string
 	inputs      []string
 	page        int
+	expand      string
 }
 
 // imageRequest identifies one picture import by the definition it targets.
@@ -72,12 +70,16 @@ type patchKey struct {
 	revision uint64
 }
 
-func New(
-	state *editor.State,
-	load func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)),
-	importPNG func(done func([]byte, error)),
-) *Page {
-	return &Page{state: state, load: load, importPNG: importPNG}
+// Actions are the window operations the page needs: loading the catalog, importing
+// a picture, and naming the unmodified image an installer restores bytes from.
+type Actions struct {
+	Load            func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
+	ImportPNG       func(done func([]byte, error))
+	ChooseReference func(done func(error))
+}
+
+func New(state *editor.State, actions Actions) *Page {
+	return &Page{state: state, actions: actions}
 }
 
 func (p *Page) Reset() {
@@ -106,7 +108,7 @@ func (p *Page) currentKey() patchKey {
 // refresh triggers a guarded reload when the version or document changed; at
 // most one load is in flight and stale results are discarded.
 func (p *Page) refresh() {
-	if p.load == nil || p.state.Session == nil {
+	if p.actions.Load == nil || p.state.Session == nil {
 		return
 	}
 	key := p.currentKey()
@@ -116,7 +118,7 @@ func (p *Page) refresh() {
 	p.loading = true
 	p.generation++
 	want, generation := key, p.generation
-	p.load(
+	p.actions.Load(
 		func(catalog patch.Catalog, evals []patch.Evaluation, index map[patch.DetectionKey][]int, err error) {
 			p.loading = false
 			if generation != p.generation || want != p.currentKey() {
@@ -346,6 +348,7 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 		p.installAddr(c, index, definition)
 	case "BIN":
 		if definition.Install != nil && len(definition.Install.Operations) > 0 {
+			p.reference(c, definition)
 			p.installBin(c, index, definition)
 		}
 	case "SWITCH":
@@ -365,6 +368,42 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 			p.installStruct(c, index, definition)
 		}
 	}
+}
+
+// reference offers the unmodified image a definition restores bytes from. Only
+// definitions that name such an operation need one, and the choice is held by the
+// session until it changes.
+func (p *Page) reference(c *ui.Context, definition *patch.Definition) {
+	restores := false
+	for _, operation := range definition.Install.Operations {
+		if strings.HasPrefix(operation.Key, "UNINSTALL") {
+			restores = true
+			break
+		}
+	}
+	if !restores {
+		return
+	}
+	_, supplied := p.state.Session.Reference()
+	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Button(c, locales.PatchesChooseReference()).
+			Disabled(p.state.Busy || p.actions.ChooseReference == nil).
+			OnClick(func() {
+				if p.actions.ChooseReference == nil {
+					return
+				}
+				p.actions.ChooseReference(func(err error) {
+					if err != nil {
+						p.state.SetErr(err)
+					}
+				})
+			})
+		if !supplied {
+			ui.Text(c, locales.PatchesReferenceMissing()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+	})
 }
 
 // uninstall offers a revert for installs this session applied: the pinned
@@ -626,7 +665,7 @@ func (p *Page) installImage(
 			}
 			ui.Column(c).Gap(6).Grow(1).Children(func() {
 				ui.Button(c, locales.PatchesImportPicture()).
-					Disabled(p.state.Busy || p.importPNG == nil).
+					Disabled(p.state.Busy || p.actions.ImportPNG == nil).
 					OnClick(func() { p.importPicture(editor, definition, st) })
 				if st.err != nil {
 					ui.Text(c, components.ErrorText(st.err)).
@@ -659,13 +698,13 @@ func (p *Page) importPicture(
 	definition *patch.Definition,
 	st *installState,
 ) {
-	if p.state.Busy || p.importPNG == nil || p.state.Session == nil {
+	if p.state.Busy || p.actions.ImportPNG == nil || p.state.Session == nil {
 		return
 	}
 	session := p.state.Session
 	request := &imageRequest{definition: definition}
 	st.request = request
-	p.importPNG(func(content []byte, err error) {
+	p.actions.ImportPNG(func(content []byte, err error) {
 		if st.request != request || p.state.Session != session ||
 			p.state.Session.PatchInstall != editor {
 			return
@@ -720,6 +759,7 @@ func (p *Page) installStruct(
 		draft := st.structDraft
 		current := draft.Current(editor)
 		p.structList(c, editor, definition, st, table)
+		p.structExpand(c, editor, definition, st, table)
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.TextInput(c, &st.record).
 				Width(70).
@@ -860,6 +900,48 @@ func (p *Page) structList(
 				Disabled(p.state.Busy).
 				OnClick(func() { st.page = to })
 		}
+	})
+}
+
+// structExpand grows the table past the end of the image and repoints its slot,
+// which is what the pinned page's list expansion does. A table given by address
+// cannot move, so it cannot grow.
+func (p *Page) structExpand(
+	c *ui.Context,
+	editor *patch.Editor,
+	definition *patch.Definition,
+	st *installState,
+	table *patch.StructTable,
+) {
+	spec := definition.Install.Struct
+	if spec.Pointer == "" {
+		return
+	}
+	if st.expand == "" {
+		st.expand = strconv.Itoa(table.Count)
+	}
+	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.TextInput(c, &st.expand).
+			Width(70).
+			Height(26).
+			Padding(3, 6).
+			FontFeatures("tnum").TextAlign(ui.End).
+			Label(locales.PatchesInstallExpand()).
+			Tooltip(locales.PatchesInstallExpandHelp()).
+			Disabled(p.state.Busy)
+		ui.Button(c, locales.PatchesInstallExpandRun()).
+			Disabled(p.state.Busy).
+			OnClick(func() {
+				count, err := input.ParseInteger(st.expand)
+				if err != nil {
+					st.err = err
+					return
+				}
+				st.plan, st.err = editor.PlanStructExpand(
+					definition,
+					int(count),
+				)
+			})
 	})
 }
 

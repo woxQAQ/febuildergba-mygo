@@ -69,6 +69,7 @@ type Actions struct {
 	ImportTextFile            func(*text.File, func(*text.Import, string, error))
 	ExportTextFile            func(*text.File, []uint16)
 	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
+	ChooseReference           func(func(error))
 	MenuStateChanged          func()
 }
 
@@ -210,19 +211,23 @@ func New() *Workspace {
 		},
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
-	w.patches = patches.New(
-		w.Editor,
-		func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
+	w.patches = patches.New(w.Editor, patches.Actions{
+		Load: func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
 			if w.Actions.LoadPatches != nil {
 				w.Actions.LoadPatches(done)
 			}
 		},
-		func(done func([]byte, error)) {
+		ImportPNG: func(done func([]byte, error)) {
 			if w.Actions.ImportPNG != nil {
 				w.Actions.ImportPNG(done)
 			}
 		},
-	)
+		ChooseReference: func(done func(error)) {
+			if w.Actions.ChooseReference != nil {
+				w.Actions.ChooseReference(done)
+			}
+		},
+	})
 	w.quotes = quotes.New(
 		w.Editor,
 		w.records.Open,

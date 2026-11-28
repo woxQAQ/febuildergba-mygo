@@ -486,13 +486,12 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 			want: patch.ErrInstall,
 		},
 		{
-			// Uninstalling replaces bytes with the unmodified ROM's, which this
-			// build does not ask the operator to supply.
+			// A restore without the unmodified image has nothing to copy.
 			name: "uninstall",
 			def: binDefinition(
 				patch.Operation{Key: "UNINSTALL:0x300000", Value: "8"},
 			),
-			want: patch.ErrUnsupportedInstall,
+			want: patch.ErrUninstall,
 		},
 		{
 			name: "malformed clear",
@@ -832,5 +831,48 @@ func TestUninstallRevertsARecordedInstall(t *testing.T) {
 		before.Data[0x300000:0x300004],
 	) {
 		t.Fatal("undo did not restore the payload")
+	}
+}
+
+// TestBinInstallRestoresFromTheReferenceImage covers UNINSTALL: the bytes come from
+// the unmodified image the session supplied, not from a payload.
+func TestBinInstallRestoresFromTheReferenceImage(t *testing.T) {
+	document, _ := newBinSession(t, fstest.MapFS{}, nil)
+	// The fixture's own bytes stand in for the unmodified image.
+	original := document.Snapshot().Data
+	editor := patch.NewEditor(
+		edit.New(document, func([]byte) bool { return true }),
+		patch.Catalog{FS: fstest.MapFS{}},
+		patch.Source{
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+			Original:     func() ([]byte, bool) { return original, true },
+		},
+		testutil.TextVersions[0].Format(),
+	)
+	// Overwrite a header byte, then restore it.
+	payload := document.Snapshot().Data[0xA0:0xA4]
+	if err := document.Apply(
+		document.State().Revision,
+		"test",
+		[]rom.Change{{Offset: 0xA0, Data: []byte{0xEE, 0xEE, 0xEE, 0xEE}}},
+	); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := editor.PlanBinInstall(binDefinition(patch.Operation{
+		Key:   "UNINSTALL:0xA0",
+		Value: "4",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := plan.Moves()
+	if len(moves) != 1 || !bytes.Equal(moves[0].After, payload) {
+		t.Fatalf("restore plan: %+v want %X", moves, payload)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(document.Snapshot().Data[0xA0:0xA4], payload) {
+		t.Fatalf("restored %X", document.Snapshot().Data[0xA0:0xA4])
 	}
 }

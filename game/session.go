@@ -2,6 +2,8 @@
 package game
 
 import (
+	"os"
+
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/chapter"
@@ -47,11 +49,51 @@ type Session struct {
 	Terrain      *terrain.Editor
 	WorldMap     *worldmap.Editor
 	PatchInstall *patch.Editor
-	format       format
-	context      *edit.Context
-	claimsStamp  edit.Stamp
-	claimsData   []byte
-	claimsCache  []romwrite.Claim
+	// reference is the unmodified image the operator supplied for installer
+	// operations that restore bytes from it. It is held in memory only.
+	reference   []byte
+	format      format
+	context     *edit.Context
+	claimsStamp edit.Stamp
+	claimsData  []byte
+	claimsCache []romwrite.Claim
+}
+
+// SetReference records the unmodified image an installer may restore bytes from.
+// The image has to be the same game version, because a restore copies bytes by
+// address; it is read once and kept in memory.
+func (s *Session) SetReference(path string) (err error) {
+	defer func() {
+		err = fault.Wrap(err, "game.read_reference", fault.Context{Path: path})
+	}()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	if !s.format.Match(data) {
+		return fault.New(
+			ErrReference,
+			"game.read_reference",
+			fault.Context{Path: path},
+			nil,
+		)
+	}
+	s.reference = data
+	return nil
+}
+
+// Reference returns the unmodified image, when one was supplied.
+func (s *Session) Reference() ([]byte, bool) {
+	if len(s.reference) == 0 {
+		return nil, false
+	}
+	return s.reference, true
+}
+
+// ErrReference marks a reference image that is not the session's game version.
+var ErrReference = fault.Code{
+	ID:   "game.reference_mismatch",
+	Kind: fault.InvalidData,
 }
 
 func Open(path string) (session *Session, err error) {
@@ -147,6 +189,7 @@ func Open(path string) (session *Session, err error) {
 			patch.Catalog{FS: patch.Bundled()},
 			patch.Source{
 				ProtectRange: s.protectRange,
+				Original:     s.Reference,
 				Prelude: func(data []byte) patch.Prelude {
 					return patch.Prelude{
 						Language: format.patchPrelude.Language,

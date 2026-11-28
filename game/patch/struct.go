@@ -1,6 +1,7 @@
 package patch
 
 import (
+	"encoding/binary"
 	"slices"
 	"strings"
 
@@ -431,4 +432,126 @@ func structValueFits(field StructField, value uint32) bool {
 		return value <= 0xFF
 	}
 	return field.Width == 4 || value < 1<<(8*field.Width)
+}
+
+// PlanStructExpand grows a definition's table: the records move to a new table past
+// the end of the image, the definition's own terminator follows them, and the pointer
+// slot is repointed. A table given by address cannot move, so it cannot grow either.
+func (e *Editor) PlanStructExpand(
+	d *Definition,
+	count int,
+) (result *InstallPlan, err error) {
+	if d == nil || d.Install == nil || d.Install.Struct == nil {
+		return nil, ErrStruct
+	}
+	defer func() {
+		err = fault.Wrap(
+			err,
+			"game.plan_patch_struct_expand",
+			fault.Context{Path: d.Path},
+		)
+	}()
+	spec := d.Install.Struct
+	if spec.Pointer == "" {
+		return nil, fault.New(
+			ErrStruct,
+			"game.plan_patch_struct_expand",
+			fault.Context{
+				Path:  d.Path,
+				Field: "address",
+			},
+			nil,
+		)
+	}
+	table, err := e.StructTable(d)
+	if err != nil {
+		return nil, err
+	}
+	if count <= table.Count || (spec.MaxExpand > 0 && count > spec.MaxExpand) {
+		return nil, fault.New(
+			ErrStruct,
+			"game.plan_patch_struct_expand",
+			fault.Context{
+				Path:  d.Path,
+				Field: "count",
+			},
+			nil,
+		)
+	}
+	image := e.context.Capture()
+	terminator, err := structTerminator(spec.DataCount)
+	if err != nil {
+		return nil, err
+	}
+	content := make([]byte, count*table.Size+len(terminator))
+	copy(content, image.Data[table.Start:table.Start+table.Count*table.Size])
+	copy(content[count*table.Size:], terminator)
+	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	protection := romwrite.Protection{}
+	if recorder.check != nil {
+		protection.Range = recorder.protection
+	}
+	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
+	owner := romwrite.Owner{Resource: "patch", ID: -1}
+	address, err := builder.Append(content)
+	if err != nil {
+		return nil, err
+	}
+	plan := &InstallPlan{definition: d.Path}
+	plan.moves = append(plan.moves, InstallMove{
+		Address:  address,
+		After:    slices.Clone(content),
+		Size:     len(content),
+		Appended: true,
+	})
+	site, err := e.catalog.resolve(image.Data, d, spec.Pointer)
+	if err != nil {
+		return nil, err
+	}
+	recorder.operation = 1
+	word := make([]byte, 4)
+	// #nosec G115 -- a ROM offset below 32 bits.
+	binary.LittleEndian.PutUint32(word, uint32(0x08000000+address))
+	if err := builder.Patch(owner, site, word); err != nil {
+		return nil, err
+	}
+	plan.moves = append(plan.moves, InstallMove{
+		Operation: 1,
+		Address:   site,
+		Before:    slices.Clone(image.Data[site : site+4]),
+		After:     word,
+		Size:      4,
+	})
+	plan.commit = edit.NewCommit(
+		image.Stamp(),
+		"patch.install",
+		builder.Plan().Edit,
+	)
+	plan.conflicts = recorder.conflicts
+	return plan, nil
+}
+
+// structTerminator returns the bytes a definition searches for at the end of its
+// table, so a grown table stops where the definition expects.
+func structTerminator(expr string) ([]byte, error) {
+	expr = strings.TrimSpace(expr)
+	if !strings.HasPrefix(expr, "$") {
+		return nil, nil
+	}
+	match := grepPattern.FindStringSubmatch(expr[1:])
+	if match == nil {
+		return nil, fault.New(
+			ErrStruct,
+			"game.plan_patch_struct_expand",
+			fault.Context{
+				Field: expr,
+			},
+			nil,
+		)
+	}
+	need, _, err := parseMaskedBytes(match[5])
+	if err != nil {
+		return nil, err
+	}
+	return need, nil
 }

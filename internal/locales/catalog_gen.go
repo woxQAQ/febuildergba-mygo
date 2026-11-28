@@ -11546,6 +11546,56 @@ func (msgs Messages) PatchesInstallRecordsMore() string {
 	return Catalog.Format(msgs.locale, "patches_install_records_more", nil)
 }
 
+// PatchesInstallExpand says "Records after growth"
+// in the language the app shows.
+func PatchesInstallExpand() string { return In(i18n.Locale()).PatchesInstallExpand() }
+
+// PatchesInstallExpand says "Records after growth"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallExpand() string {
+	return Catalog.Format(msgs.locale, "patches_install_expand", nil)
+}
+
+// PatchesInstallExpandHelp says "How many records the table should hold. The table moves past the end of the image and its pointer slot is repointed."
+// in the language the app shows.
+func PatchesInstallExpandHelp() string { return In(i18n.Locale()).PatchesInstallExpandHelp() }
+
+// PatchesInstallExpandHelp says "How many records the table should hold. The table moves past the end of the image and its pointer slot is repointed."
+// in the language of msgs.
+func (msgs Messages) PatchesInstallExpandHelp() string {
+	return Catalog.Format(msgs.locale, "patches_install_expand_help", nil)
+}
+
+// PatchesInstallExpandRun says "Expand list"
+// in the language the app shows.
+func PatchesInstallExpandRun() string { return In(i18n.Locale()).PatchesInstallExpandRun() }
+
+// PatchesInstallExpandRun says "Expand list"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallExpandRun() string {
+	return Catalog.Format(msgs.locale, "patches_install_expand_run", nil)
+}
+
+// PatchesChooseReference says "Choose unmodified ROM"
+// in the language the app shows.
+func PatchesChooseReference() string { return In(i18n.Locale()).PatchesChooseReference() }
+
+// PatchesChooseReference says "Choose unmodified ROM"
+// in the language of msgs.
+func (msgs Messages) PatchesChooseReference() string {
+	return Catalog.Format(msgs.locale, "patches_choose_reference", nil)
+}
+
+// PatchesReferenceMissing says "This definition restores bytes from an unmodified ROM. Choose one first."
+// in the language the app shows.
+func PatchesReferenceMissing() string { return In(i18n.Locale()).PatchesReferenceMissing() }
+
+// PatchesReferenceMissing says "This definition restores bytes from an unmodified ROM. Choose one first."
+// in the language of msgs.
+func (msgs Messages) PatchesReferenceMissing() string {
+	return Catalog.Format(msgs.locale, "patches_reference_missing", nil)
+}
+
 // PatchesUninstall says "Applied in this session"
 // in the language the app shows.
 func PatchesUninstall() string { return In(i18n.Locale()).PatchesUninstall() }

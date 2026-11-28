@@ -30,6 +30,9 @@ var ErrUnsupportedInstall = fault.Code{
 type Source struct {
 	ProtectRange func(data []byte, owner romwrite.Owner, region romwrite.Range) error
 	Prelude      func(data []byte) Prelude
+	// Original returns the unmodified image when the operator supplied one; the
+	// UNINSTALL operations restore bytes from it.
+	Original func() ([]byte, bool)
 }
 
 // Editor owns patch install drafts against one document.

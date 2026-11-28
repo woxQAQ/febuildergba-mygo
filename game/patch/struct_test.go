@@ -9,6 +9,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
@@ -308,5 +309,100 @@ func TestStructValueWidthsMatchTheRecord(t *testing.T) {
 	}
 	if binary.LittleEndian.Uint16(move.After) != 0xBEEF {
 		t.Fatalf("word bytes: %X", move.After)
+	}
+}
+
+// TestStructExpandMovesTheTableAndKeepsItsTerminator covers growing a table: the
+// records move past the end of the image, the definition's own terminator follows
+// them, and the pointer slot names the new table.
+func TestStructExpandMovesTheTableAndKeepsItsTerminator(t *testing.T) {
+	// The table is followed by a non-zero terminator, which is what a definition
+	// searches for; zero bytes would also match the new, empty records.
+	fixture := testutil.NewMinimalFE8U()
+	for record := range tableCount {
+		for index := range tableSize {
+			fixture.WriteU8(
+				tableAt+record*tableSize+index,
+				byte(record*0x10+index),
+			)
+		}
+	}
+	for index := range 8 {
+		fixture.WriteU8(tableAt+tableCount*tableSize+index, 0xFF)
+	}
+	fixture.WritePointer(tablePointer, tableAt)
+	path := fixturePath(t, fixture)
+	document, err := rom.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	editor := patch.NewEditor(
+		edit.New(document, func([]byte) bool { return true }),
+		patch.Catalog{FS: fstest.MapFS{}},
+		patch.Source{
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+		},
+		testutil.TextVersions[0].Format(),
+	)
+	before := document.Snapshot()
+	// The fixture writes its terminator behavior through a search for eight zero
+	// bytes, which follow the last record.
+	definition := structDefinition()
+	definition.Install.Struct.DataCount = "$GREP4 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF"
+	plan, err := editor.PlanStructExpand(definition, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := plan.Moves()
+	if len(moves) != 2 {
+		t.Fatalf("moves: %+v", moves)
+	}
+	table := moves[0]
+	if !table.Appended || table.Size != 8*tableSize+8 {
+		t.Fatalf("table move: %+v", table)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	// The first records keep their bytes and the new ones are zero.
+	grown_ := after.Data[table.Address : table.Address+table.Size]
+	if !bytes.Equal(
+		grown_[:tableCount*tableSize],
+		before.Data[tableAt:tableAt+tableCount*tableSize],
+	) {
+		t.Fatal("existing records changed")
+	}
+	added := grown_[tableCount*tableSize : 8*tableSize]
+	if !bytes.Equal(added, make([]byte, len(added))) {
+		t.Fatalf("new records are not empty: %X", added)
+	}
+	// The definition's terminator follows the records it now holds.
+	if !bytes.Equal(
+		grown_[8*tableSize:],
+		bytes.Repeat([]byte{0xFF}, 8),
+	) {
+		t.Fatalf("terminator: %X", grown_[8*tableSize:])
+	}
+	site, ok := gba.Pointer(after.Data, tablePointer)
+	if !ok || site != table.Address {
+		t.Fatalf("table pointer: %X want %X", site, table.Address)
+	}
+	grown, err := editor.StructTable(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if grown.Start != table.Address || grown.Count != 8 {
+		t.Fatalf("grown table: %+v", grown)
+	}
+	last, err := editor.NewStructDraft(definition, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values := last.Values(); values[0] != 0 {
+		t.Fatalf("new record holds %X", values)
+	}
+	if !document.Undo() || !bytes.Equal(before.Data, document.Snapshot().Data) {
+		t.Fatal("undo did not restore the table")
 	}
 }

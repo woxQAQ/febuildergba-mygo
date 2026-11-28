@@ -52,6 +52,14 @@ func (e *Editor) remember(path string, plan *InstallPlan, size int) {
 	}
 }
 
+// original returns the unmodified image the session supplied, when it did.
+func (e *Editor) original() ([]byte, bool) {
+	if e.source.Original == nil {
+		return nil, false
+	}
+	return e.source.Original()
+}
+
 // ErrUninstall marks a revert that cannot be planned against the current bytes.
 var ErrUninstall = fault.Code{
 	ID:   "game.patch_uninstall_unavailable",
