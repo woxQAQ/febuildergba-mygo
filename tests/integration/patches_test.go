@@ -785,87 +785,110 @@ func installImagePatch(t *testing.T, s *game.Session) {
 	editor := s.PatchInstall
 	skipped := map[string]int{}
 	readable, total := 0, 0
+	// A slot shown through a tile map is the wider path, so it wins over a plain
+	// slot when both can be imported.
+	var chosen *patch.Definition
+	var plan *patch.InstallPlan
+	var content []byte
+	var current *image.RGBA
 	for _, definition := range catalog.Definitions {
 		if definition.Type != "IMAGE" || definition.Install == nil ||
 			definition.Install.Image == nil {
 			continue
 		}
 		total++
-		current, err := editor.CurrentImage(definition)
+		spec := definition.Install.Image
+		picture, err := editor.CurrentImage(definition)
 		if err != nil {
 			skipped[fault.CodeOf(err).ID]++
 			continue
 		}
 		readable++
-		spec := definition.Install.Image
-		content := picturePNG(t, current, spec.Width, spec.Height)
-		before := s.Document.Snapshot()
-		plan, err := editor.PlanImageInstall(definition, content)
+		if chosen != nil && chosen.Install.Image.TSA.Present() {
+			// One slot of each kind is enough; the rest only feed the counts.
+			continue
+		}
+		payload := picturePNG(t, picture, spec.Width, spec.Height)
+		candidate, err := editor.PlanImageInstall(definition, payload)
 		if err != nil {
 			skipped[fault.CodeOf(err).ID]++
 			continue
 		}
-		moves := plan.Moves()
-		if len(moves) < 2 {
-			continue
+		if chosen == nil ||
+			(spec.TSA.Present() && !chosen.Install.Image.TSA.Present()) {
+			chosen, plan, content, current = definition, candidate, payload, picture
 		}
-		if len(plan.Conflicts()) > 0 {
-			err = editor.ApplyAuthorizedInstall(plan)
-		} else {
-			err = editor.ApplyInstall(plan)
-		}
-		if err != nil {
-			skipped[fault.CodeOf(err).ID]++
-			continue
-		}
-		after := s.Document.Snapshot()
-		if len(after.Data) <= len(before.Data) {
-			t.Fatalf("import did not extend the file: %d bytes", len(after.Data))
-		}
-		// The append is the picture: reading the slot back decodes the picture
-		// the import encoded.
-		decoded, err := editor.CurrentImage(definition)
-		if err != nil {
-			t.Fatalf("reopen of the imported slot: %v", err)
-		}
-		if decoded.Bounds() != current.Bounds() {
-			t.Fatalf("decoded bounds %v want %v", decoded.Bounds(), current.Bounds())
-		}
-		source, err := png.Decode(bytes.NewReader(content))
-		if err != nil {
-			t.Fatal(err)
-		}
-		// Colours survive as BGR555, so the decoded pixels name the same ones.
-		if got, want := color.NRGBAModel.Convert(decoded.At(0, 0)),
-			color.NRGBAModel.Convert(source.At(0, 0)); got != want {
-			t.Fatalf("decoded %v want %v", got, want)
-		}
-		reopened := historyAndReopen(t, s, before)
-		t.Logf(
-			"imported a %d×%d picture into %s: %d write(s), %d conflict(s), %d bytes; %d of %d definitions readable, %d imported; skipped %v",
-			spec.Width,
-			spec.Height,
-			definition.Path,
-			len(moves),
-			len(plan.Conflicts()),
-			len(after.Data)-len(before.Data),
+	}
+	if chosen == nil {
+		t.Skipf(
+			"no IMAGE definition is readable and writable for %s: %d of %d readable, skipped %v",
+			s.Version(),
 			readable,
 			total,
-			1,
 			skipped,
 		)
-		// The written file reopens with the same picture in its slot.
-		elsewhere, err := reopened.PatchInstall.CurrentImage(definition)
-		if err != nil {
-			t.Fatalf("reopen of the saved slot: %v", err)
-		}
-		if elsewhere.Bounds() != decoded.Bounds() {
-			t.Fatalf("reopen bounds %v want %v", elsewhere.Bounds(), decoded.Bounds())
-		}
-		return
 	}
-	t.Skipf("no IMAGE definition is readable and writable for %s: %d of %d readable, skipped %v",
-		s.Version(), readable, total, skipped)
+	spec := chosen.Install.Image
+	before := s.Document.Snapshot()
+	apply := editor.ApplyInstall
+	if len(plan.Conflicts()) > 0 {
+		apply = editor.ApplyAuthorizedInstall
+	}
+	if err := apply(plan); err != nil {
+		t.Fatalf("apply of %s: %v", chosen.Path, err)
+	}
+	after := s.Document.Snapshot()
+	if len(after.Data) <= len(before.Data) {
+		t.Fatalf("import did not extend the file: %d bytes", len(after.Data))
+	}
+	// Reading the slot back decodes the picture the import encoded, through the
+	// tile map when the definition names one.
+	decoded, err := editor.CurrentImage(chosen)
+	if err != nil {
+		t.Fatalf("reopen of the imported slot: %v", err)
+	}
+	if decoded.Bounds() != current.Bounds() {
+		t.Fatalf(
+			"decoded bounds %v want %v",
+			decoded.Bounds(),
+			current.Bounds(),
+		)
+	}
+	source, err := png.Decode(bytes.NewReader(content))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Colours survive as BGR555, so the decoded pixels name the same ones.
+	if got, want := color.NRGBAModel.Convert(decoded.At(0, 0)),
+		color.NRGBAModel.Convert(source.At(0, 0)); got != want {
+		t.Fatalf("decoded %v want %v", got, want)
+	}
+	// The written file reopens with the same picture in its slot.
+	reopened := historyAndReopen(t, s, before)
+	elsewhere, err := reopened.PatchInstall.CurrentImage(chosen)
+	if err != nil {
+		t.Fatalf("reopen of the saved slot: %v", err)
+	}
+	if elsewhere.Bounds() != decoded.Bounds() {
+		t.Fatalf(
+			"reopen bounds %v want %v",
+			elsewhere.Bounds(),
+			decoded.Bounds(),
+		)
+	}
+	t.Logf(
+		"imported a %d×%d picture into %s (tile map %v): %d write(s), %d conflict(s), %d bytes; %d of %d definitions readable; skipped %v",
+		spec.Width,
+		spec.Height,
+		chosen.Path,
+		spec.TSA.Present(),
+		len(plan.Moves()),
+		len(plan.Conflicts()),
+		len(after.Data)-len(before.Data),
+		readable,
+		total,
+		skipped,
+	)
 }
 
 // picturePNG draws a picture from the colours the slot already holds, at the

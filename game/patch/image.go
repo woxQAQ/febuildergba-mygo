@@ -39,11 +39,6 @@ func (e *Editor) CurrentImage(d *Definition) (result *image.RGBA, err error) {
 		return nil, ErrImage
 	}
 	spec := d.Install.Image
-	if spec.Palettes > 1 {
-		// A picture with more than one palette row needs per-tile banks this
-		// build does not render or write yet.
-		return nil, unsupportedPart(d, "palettes")
-	}
 	snapshot := e.context.Capture()
 	if err = e.context.Validate(snapshot.Data); err != nil {
 		return nil, err
@@ -61,18 +56,100 @@ func (e *Editor) CurrentImage(d *Definition) (result *image.RGBA, err error) {
 	if err != nil {
 		return nil, err
 	}
-	decoded, err := gba.Tiles4BPP(tiles, palette, spec.Width, spec.Height)
+	decoded, err := e.renderPicture(snapshot.Data, d, spec, tiles, palette)
 	if err != nil {
-		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
-			Path: d.Path,
-			Range: &fault.Range{
-				Offset: target,
-				Length: len(tiles),
-				Size:   len(snapshot.Data),
-			},
-		}, err)
+		return nil, err
 	}
 	return decoded, nil
+}
+
+// renderPicture draws the picture the slot holds. A slot with a tile map is
+// drawn through it, which is the only way a shared or reordered tile blob shows
+// what the game shows; a slot without one draws its tiles in reading order and
+// therefore holds at most one palette row.
+func (e *Editor) renderPicture(
+	data []byte,
+	d *Definition,
+	spec *ImageInstall,
+	tiles, palette []byte,
+) (*image.RGBA, error) {
+	fail := func(err error) (*image.RGBA, error) {
+		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
+			Path:  d.Path,
+			Range: &fault.Range{Length: len(tiles), Size: len(data)},
+		}, err)
+	}
+	if spec.TSA.Present() {
+		if spec.TSA.Header {
+			return nil, unsupportedPart(d, "header tsa")
+		}
+		mapAt, err := e.slotTarget(data, d, spec.TSA)
+		if err != nil {
+			return nil, err
+		}
+		entries, err := partBytes(data, d, mapAt, spec.TSA.Compressed,
+			tileMapSize(spec))
+		if err != nil {
+			return nil, err
+		}
+		map_, err := tileMap(entries)
+		if err != nil {
+			return fail(err)
+		}
+		decoded, err := gba.Background4BPP(
+			tiles,
+			palette,
+			map_,
+			spec.Width/8,
+			spec.Height/8,
+		)
+		if err != nil {
+			return fail(err)
+		}
+		return decoded, nil
+	}
+	if spec.Palettes > 1 {
+		// Palette banks only make sense through a tile map.
+		return nil, unsupportedPart(d, "palettes")
+	}
+	decoded, err := gba.Tiles4BPP(tiles, palette, spec.Width, spec.Height)
+	if err != nil {
+		return fail(err)
+	}
+	return decoded, nil
+}
+
+// tileMapSize is the byte length of the tile map a definition declares.
+func tileMapSize(
+	spec *ImageInstall,
+) int {
+	return (spec.Width / 8) * (spec.Height / 8) * 2
+}
+
+// tileMap reads the words of a stored tile map.
+func tileMap(entries []byte) ([]uint16, error) {
+	if len(entries)%2 != 0 {
+		return nil, gba.ErrGraphics
+	}
+	words := make([]uint16, len(entries)/2)
+	for index := range words {
+		words[index] = binary.LittleEndian.Uint16(entries[index*2:])
+	}
+	return words, nil
+}
+
+// tileMapEntries is the tile map a freshly imported picture needs: its tiles in
+// reading order, in the first palette bank.
+func tileMapEntries(spec *ImageInstall) []byte {
+	tiles := spec.Width / 8 * (spec.Height / 8)
+	entries := make([]byte, tiles*2)
+	for index := range tiles {
+		binary.LittleEndian.PutUint16(
+			entries[index*2:],
+			uint16(index),
+		) // #nosec G115 -- 10-bit tile index.
+	}
+	return entries
 }
 
 // PlanImageInstall encodes an imported PNG into the definition's slots. The
@@ -99,8 +176,8 @@ func (e *Editor) PlanImageInstall(
 	// refused rather than approximated, because a wrong tile map or second frame
 	// shows as a corrupted picture.
 	switch {
-	case spec.TSA.Present():
-		return nil, unsupportedPart(d, "tsa")
+	case spec.TSA.Header:
+		return nil, unsupportedPart(d, "header tsa")
 	case spec.Second.Present():
 		return nil, unsupportedPart(d, "second")
 	case spec.Palettes > 1:
@@ -150,6 +227,28 @@ func (e *Editor) PlanImageInstall(
 	if !spec.KeepPalette {
 		conflicts.operation = 1
 		moves, err := plan.writePalette(d, spec, palette)
+		if err != nil {
+			return nil, err
+		}
+		plan.moves = append(plan.moves, moves...)
+	}
+	if spec.TSA.Present() && !spec.KeepTSA {
+		conflicts.operation = 2
+		entries := tileMapEntries(spec)
+		if spec.TSA.Compressed {
+			if entries, err = gba.CompressLZ77(entries); err != nil {
+				return nil, fault.New(
+					ErrImage,
+					"game.encode_patch_image",
+					fault.Context{
+						Path:  d.Path,
+						Field: "tsa",
+					},
+					err,
+				)
+			}
+		}
+		moves, err := plan.appendPart(entries, spec.TSA)
 		if err != nil {
 			return nil, err
 		}
@@ -316,7 +415,13 @@ func (e *Editor) paletteBytes(
 	if err != nil {
 		return nil, err
 	}
-	return partBytes(data, d, offset, spec.Palette.Compressed, paletteSize)
+	return partBytes(
+		data,
+		d,
+		offset,
+		spec.Palette.Compressed,
+		paletteSize*spec.Palettes,
+	)
 }
 
 // slotTarget resolves a slot to the offset of the bytes it names: the pointer a

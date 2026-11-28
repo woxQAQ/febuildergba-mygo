@@ -288,8 +288,9 @@ func TestImageInstallRefusesPartsItCannotWrite(t *testing.T) {
 		name   string
 		mutate func(*patch.ImageInstall)
 	}{
-		{"tsa", func(spec *patch.ImageInstall) {
-			spec.TSA = patch.ImageSlot{Pointer: "0x400008"}
+		// A header tile map carries a per-row header this build does not write.
+		{"header tsa", func(spec *patch.ImageInstall) {
+			spec.TSA = patch.ImageSlot{Pointer: "0x400008", Header: true}
 		}},
 		{"second", func(spec *patch.ImageInstall) {
 			spec.Second = patch.ImageSlot{Pointer: "0x40000C"}
@@ -325,6 +326,81 @@ func TestImageInstallRefusesWrongGeometry(t *testing.T) {
 		[]byte("not a png"),
 	); fault.CodeOf(err) != patch.ErrImage {
 		t.Fatalf("content: %v", err)
+	}
+}
+
+// TestImageInstallWritesItsTileMap covers a slot whose picture is shown through a
+// tile map: the import writes the map its own tile order needs, so the picture
+// reads back unchanged.
+func TestImageInstallWritesItsTileMap(t *testing.T) {
+	for _, compressed := range []bool{false, true} {
+		name := "plain"
+		if compressed {
+			name = "compressed"
+		}
+		t.Run(name, func(t *testing.T) {
+			document, editor := imageSession(t, nil)
+			definition := imageDefinition()
+			definition.Install.Image.TSA = patch.ImageSlot{
+				Pointer:    "0x400008",
+				Compressed: compressed,
+			}
+			plan, err := editor.PlanImageInstall(
+				definition,
+				pngBytes(t, blocks(blue, red)),
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			moves := plan.Moves()
+			if len(moves) != 6 {
+				t.Fatalf("moves: %+v", moves)
+			}
+			entries := moves[4]
+			if !entries.Appended {
+				t.Fatalf("tile map move: %+v", entries)
+			}
+			// Four tiles for a 16x16 picture.
+			if !compressed && entries.Size != 8 {
+				t.Fatalf("tile map size: %+v", entries)
+			}
+			if compressed && moves[4].After[0] != 0x10 {
+				t.Fatalf("tile map is not an LZ77 stream: %X", moves[4].After)
+			}
+			if err := editor.ApplyInstall(plan); err != nil {
+				t.Fatal(err)
+			}
+			after := document.Snapshot()
+			mapAt, ok := gba.Pointer(after.Data, 0x400008)
+			if !ok || mapAt != entries.Address {
+				t.Fatalf(
+					"tile map slot points at %X want %X",
+					mapAt,
+					entries.Address,
+				)
+			}
+			if !compressed {
+				want := []byte{0, 0, 1, 0, 2, 0, 3, 0}
+				if !bytes.Equal(after.Data[mapAt:mapAt+len(want)], want) {
+					t.Fatalf(
+						"tile map: %X want %X",
+						after.Data[mapAt:mapAt+len(want)],
+						want,
+					)
+				}
+			}
+			// Reading the slot back goes through the map, which the import wrote
+			// for exactly this tile order.
+			decoded, err := editor.CurrentImage(definition)
+			if err != nil {
+				t.Fatal(err)
+			}
+			top := color.NRGBAModel.Convert(decoded.At(0, 0)).(color.NRGBA)
+			bottom := color.NRGBAModel.Convert(decoded.At(0, 15)).(color.NRGBA)
+			if top != blue || bottom != red {
+				t.Fatalf("decoded colors: %v %v", top, bottom)
+			}
+		})
 	}
 }
 
