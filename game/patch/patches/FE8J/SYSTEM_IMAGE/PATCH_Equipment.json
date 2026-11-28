@@ -4,5 +4,21 @@
     "ja": "Equipment",
     "zh": "Equipment"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x08A8F0//0xA741A8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x08A8EC//0xA7429C"
+      },
+      "tsa": {}
+    }
+  }
 }

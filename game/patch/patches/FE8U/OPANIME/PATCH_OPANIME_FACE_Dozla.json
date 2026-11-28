@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Dozla Face image.",
     "ja": "Edit and import OP Anime Graphic for the Dozla Face image.",
     "zh": "Edit and import OP Anime Graphic for the Dozla Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8EB4//0x08ADD070",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C8EBC//0x08ADDA54"
+      },
+      "tsa": {}
+    }
   }
 }

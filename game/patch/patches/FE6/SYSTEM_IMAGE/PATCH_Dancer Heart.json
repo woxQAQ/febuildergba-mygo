@@ -4,5 +4,21 @@
     "ja": "Dancer's Heart",
     "zh": "Dancer's Heart"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00057658//0x0811C964",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00057654//0x0811CAD8"
+      },
+      "tsa": {}
+    }
+  }
 }

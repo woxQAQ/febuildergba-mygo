@@ -11,5 +11,21 @@
     "en": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode",
     "ja": "難易度の選択画像のパレット\\r\\n簡単、通常、難しい",
     "zh": "Palette of Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0xb0c34",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xAA7194"
+      },
+      "tsa": {}
+    }
   }
 }

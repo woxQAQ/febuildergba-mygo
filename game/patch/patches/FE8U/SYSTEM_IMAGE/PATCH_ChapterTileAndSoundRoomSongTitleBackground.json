@@ -4,5 +4,21 @@
     "ja": "ChapterTileAndSoundRoomSongTitleBackground",
     "zh": "ChapterTileAndSoundRoomSongTitleBackground"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 64,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0008E088//0x08A2D32C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0008E090//0x08A2E1B8"
+      },
+      "tsa": {}
+    }
+  }
 }

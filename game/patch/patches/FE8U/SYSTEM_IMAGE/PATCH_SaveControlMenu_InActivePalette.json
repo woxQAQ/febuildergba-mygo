@@ -6,5 +6,21 @@
   },
   "type": "IMAGE",
   "author": "Eretein https://feuniverse.us/t/fe8-main-menu-tiles-palette/20607/",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 112,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0A8EDC//0xA26A74",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xA27FE8"
+      },
+      "tsa": {}
+    }
+  }
 }

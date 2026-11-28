@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Franz Face image.",
     "ja": "Edit and import OP Anime Graphic for the Franz Face image.",
     "zh": "Edit and import OP Anime Graphic for the Franz Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9808//0x08AEAB70",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9810//0x08AEB56C"
+      },
+      "tsa": {}
+    }
   }
 }

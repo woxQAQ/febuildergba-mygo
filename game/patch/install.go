@@ -1,6 +1,7 @@
 package patch
 
 import (
+	"image"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -185,10 +186,24 @@ type InstallPlan struct {
 	commit    *edit.Commit
 	moves     []InstallMove
 	conflicts []Conflict
+	// picture is the imported picture a preview renders, for definitions that
+	// install one; byte installers leave it nil.
+	picture *image.RGBA
 }
 
 func (p *InstallPlan) Current(e *Editor) bool {
 	return p != nil && p.commit.Current(e.context)
+}
+
+// Picture returns the imported picture a plan writes, or nil when the definition
+// installs bytes rather than a picture.
+func (p *InstallPlan) Picture() *image.RGBA {
+	if p == nil || p.picture == nil {
+		return nil
+	}
+	picture := image.NewRGBA(p.picture.Bounds())
+	copy(picture.Pix, p.picture.Pix)
+	return picture
 }
 
 // Conflicts returns the planned writes that replace bytes a confirmed resource

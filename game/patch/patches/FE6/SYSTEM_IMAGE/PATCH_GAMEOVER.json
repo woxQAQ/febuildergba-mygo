@@ -4,5 +4,21 @@
     "ja": "GAMEOVER",
     "zh": "GAMEOVER"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001E8C8//0x0830D604",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0001E8DC//0x0830D93C"
+      },
+      "tsa": {}
+    }
+  }
 }

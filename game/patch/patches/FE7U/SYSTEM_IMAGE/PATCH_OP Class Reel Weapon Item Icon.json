@@ -4,5 +4,21 @@
     "ja": "OP Class Reel Weapon Item Icon",
     "zh": "OP Class Reel Weapon Item Icon"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0AF22C//0x0115E448",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0AF228//0x41ED84"
+      },
+      "tsa": {}
+    }
+  }
 }

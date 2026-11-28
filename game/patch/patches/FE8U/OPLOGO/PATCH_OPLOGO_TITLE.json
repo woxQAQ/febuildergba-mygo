@@ -10,5 +10,21 @@
     "en": "Edit and import the Series Logo image of the Title Screen.",
     "ja": "Edit and import the Series Logo image of the Title Screen.",
     "zh": "Edit and import the Series Logo image of the Title Screen."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 64,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C5808//0xAAC5AC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xAADBA8"
+      },
+      "tsa": {}
+    }
   }
 }

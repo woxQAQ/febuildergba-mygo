@@ -4,5 +4,24 @@
     "ja": "LevelUpBG",
     "zh": "LevelUpBG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0005D964//0x08114D80",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000375D4//0x08109A00"
+      },
+      "tsa": {
+        "pointer": "0x0005D96C//0x08114FCC",
+        "compressed": true
+      }
+    }
+  }
 }

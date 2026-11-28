@@ -4,5 +4,21 @@
     "ja": "ArrowTrapImage",
     "zh": "ArrowTrapImage"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x01F830//0x5A20AC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x01F838//0x5A208C"
+      },
+      "tsa": {}
+    }
+  }
 }

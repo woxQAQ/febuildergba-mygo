@@ -5,5 +5,24 @@
     "zh": "OP动画伊弗列姆立画"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0xCC3EC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xCC3F8"
+      },
+      "tsa": {
+        "pointer": "0xCC3F0",
+        "compressed": true
+      }
+    }
+  }
 }

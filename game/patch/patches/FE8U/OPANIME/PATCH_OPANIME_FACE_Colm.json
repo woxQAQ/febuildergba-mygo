@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Colm Face image.",
     "ja": "Edit and import OP Anime Graphic for the Colm Face image.",
     "zh": "Edit and import OP Anime Graphic for the Colm Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C93A8//0x08AE5750",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C93B0//0x08AE60B0"
+      },
+      "tsa": {}
+    }
   }
 }

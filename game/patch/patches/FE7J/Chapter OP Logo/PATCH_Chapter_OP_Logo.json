@@ -5,5 +5,24 @@
     "zh": "ChapterOPLogo"
   },
   "type": "IMAGE",
-  "author": "laqieer"
+  "author": "laqieer",
+  "install": {
+    "image": {
+      "width": 192,
+      "height": 144,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x01FB84//0x405010",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x01FB8C//0x4061F8"
+      },
+      "tsa": {
+        "pointer": "0x01F810//0x405FD0",
+        "compressed": true
+      }
+    }
+  }
 }

@@ -10,5 +10,27 @@
     "en": "It is provided for display purposes.Edit data is not supported.\\r\\nOP Anime Graphic for the Saleh image.",
     "ja": "これは表示用に用意しています。データを編集は未対応です。\\r\\nOP Anime Graphic for the Saleh image.",
     "zh": "它用于显示目的。不支持编辑数据。\\r\\n萨利赫形象的 OP 动漫图形。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0x000C8B70//0x08AD563C",
+        "compressed": true
+      },
+      "second": {
+        "pointer": "0x000C8B9C//0x08AD72FC",
+        "compressed": true
+      },
+      "palette": {
+        "pointer": "0x000C9D98//0x08AD89A8"
+      },
+      "tsa": {
+        "pointer": "0x000C8B74//0x08AD8518",
+        "compressed": true
+      }
+    }
   }
 }

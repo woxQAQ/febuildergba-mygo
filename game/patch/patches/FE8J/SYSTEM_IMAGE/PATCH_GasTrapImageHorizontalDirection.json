@@ -4,5 +4,21 @@
     "ja": "GasTrapImageHorizontalDirection",
     "zh": "GasTrapImageHorizontalDirection"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001F1E8//0x085CA018",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0001F250//0x085CA58C"
+      },
+      "tsa": {}
+    }
+  }
 }

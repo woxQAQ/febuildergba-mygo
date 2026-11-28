@@ -5,8 +5,12 @@ package integration
 import (
 	"bytes"
 	"errors"
+	"image"
+	"image/color"
+	"image/png"
 	"io/fs"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -767,4 +771,133 @@ func installEAPatch(t *testing.T, s *game.Session) {
 		return
 	}
 	t.Skip("no EA definition assembles for this ROM")
+}
+
+// installImagePatch imports a synthetic picture into the first bundled IMAGE
+// definition whose slots this build can read and write. IMAGE definitions are
+// picture editors in the legacy tree: the page shows the slot's current picture
+// and an import is the install.
+func installImagePatch(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	skipped := map[string]int{}
+	readable, total := 0, 0
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "IMAGE" || definition.Install == nil ||
+			definition.Install.Image == nil {
+			continue
+		}
+		total++
+		current, err := editor.CurrentImage(definition)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		readable++
+		spec := definition.Install.Image
+		content := picturePNG(t, current, spec.Width, spec.Height)
+		before := s.Document.Snapshot()
+		plan, err := editor.PlanImageInstall(definition, content)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		moves := plan.Moves()
+		if len(moves) < 2 {
+			continue
+		}
+		if len(plan.Conflicts()) > 0 {
+			err = editor.ApplyAuthorizedInstall(plan)
+		} else {
+			err = editor.ApplyInstall(plan)
+		}
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		after := s.Document.Snapshot()
+		if len(after.Data) <= len(before.Data) {
+			t.Fatalf("import did not extend the file: %d bytes", len(after.Data))
+		}
+		// The append is the picture: reading the slot back decodes the picture
+		// the import encoded.
+		decoded, err := editor.CurrentImage(definition)
+		if err != nil {
+			t.Fatalf("reopen of the imported slot: %v", err)
+		}
+		if decoded.Bounds() != current.Bounds() {
+			t.Fatalf("decoded bounds %v want %v", decoded.Bounds(), current.Bounds())
+		}
+		source, err := png.Decode(bytes.NewReader(content))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Colours survive as BGR555, so the decoded pixels name the same ones.
+		if got, want := color.NRGBAModel.Convert(decoded.At(0, 0)),
+			color.NRGBAModel.Convert(source.At(0, 0)); got != want {
+			t.Fatalf("decoded %v want %v", got, want)
+		}
+		reopened := historyAndReopen(t, s, before)
+		t.Logf(
+			"imported a %d×%d picture into %s: %d write(s), %d conflict(s), %d bytes; %d of %d definitions readable, %d imported; skipped %v",
+			spec.Width,
+			spec.Height,
+			definition.Path,
+			len(moves),
+			len(plan.Conflicts()),
+			len(after.Data)-len(before.Data),
+			readable,
+			total,
+			1,
+			skipped,
+		)
+		// The written file reopens with the same picture in its slot.
+		elsewhere, err := reopened.PatchInstall.CurrentImage(definition)
+		if err != nil {
+			t.Fatalf("reopen of the saved slot: %v", err)
+		}
+		if elsewhere.Bounds() != decoded.Bounds() {
+			t.Fatalf("reopen bounds %v want %v", elsewhere.Bounds(), decoded.Bounds())
+		}
+		return
+	}
+	t.Skipf("no IMAGE definition is readable and writable for %s: %d of %d readable, skipped %v",
+		s.Version(), readable, total, skipped)
+}
+
+// picturePNG draws a picture from the colours the slot already holds, at the
+// geometry the definition declares. The imported picture therefore stays inside
+// the palette an import may use.
+func picturePNG(t *testing.T, current *image.RGBA, width, height int) []byte {
+	t.Helper()
+	colours := make([]color.NRGBA, 0, 4)
+	for y := 0; y < current.Bounds().Dy() && len(colours) < 2; y++ {
+		for x := 0; x < current.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(current.At(x, y)).(color.NRGBA)
+			if pixel.A == 0 || slices.Contains(colours, pixel) {
+				continue
+			}
+			colours = append(colours, pixel)
+			if len(colours) == 2 {
+				break
+			}
+		}
+	}
+	if len(colours) == 0 {
+		colours = append(colours, color.NRGBA{R: 255, A: 255})
+	}
+	canvas := image.NewRGBA(image.Rect(0, 0, width, height))
+	for y := range height {
+		for x := range width {
+			canvas.Set(x, y, colours[(x/8+y/8)%len(colours)])
+		}
+	}
+	var buffer bytes.Buffer
+	if err := png.Encode(&buffer, canvas); err != nil {
+		t.Fatal(err)
+	}
+	return buffer.Bytes()
 }

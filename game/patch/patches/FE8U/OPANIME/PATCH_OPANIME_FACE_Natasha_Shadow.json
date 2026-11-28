@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Natasha Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Natasha Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Natasha Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C94D0//0x08AE8AB8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C93F4//0x08AE69EC"
+      },
+      "tsa": {}
+    }
   }
 }

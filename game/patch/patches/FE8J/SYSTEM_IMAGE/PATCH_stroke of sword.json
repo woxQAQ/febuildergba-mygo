@@ -4,5 +4,25 @@
     "ja": "イベント画像 一太刀",
     "zh": "活动图片一把剑"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x02228C//0x5D14D4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x022294//0x5D188C"
+      },
+      "tsa": {
+        "pointer": "0x022298//0x5D1A8C",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

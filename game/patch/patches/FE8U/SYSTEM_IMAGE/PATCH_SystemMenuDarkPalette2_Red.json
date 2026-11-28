@@ -4,5 +4,26 @@
     "ja": "システムメニューの暗いパレット2(赤)",
     "zh": "SystemMenu Dark Palette2 (Red)"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x005B6470//0x085B65C0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x05B6C54"
+      },
+      "tsa": {
+        "pointer": "0x0008C70C//0x08A17484",
+        "header": true
+      },
+      "keepImage": true,
+      "keepTSA": true
+    }
+  }
 }

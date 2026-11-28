@@ -10,5 +10,24 @@
     "en": "This image is also used for OP Class Reel.",
     "ja": "この画像はOPのクラス紹介の背景にも使われています。",
     "zh": "该图像也用于OP类的介绍背景。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0B85E4//0xAB1C58",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0B85E8//0xAB6768"
+      },
+      "tsa": {
+        "pointer": "0x0B85F0//0xAB62B4",
+        "header": true
+      }
+    }
   }
 }

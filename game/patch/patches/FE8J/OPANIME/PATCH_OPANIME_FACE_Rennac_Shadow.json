@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_雷纳克_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CDE38//0xB75D88",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CDE34//0xB760D0"
+      },
+      "tsa": {}
+    }
+  }
 }

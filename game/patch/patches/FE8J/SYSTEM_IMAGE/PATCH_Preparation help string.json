@@ -4,5 +4,21 @@
     "ja": "進撃準備のヘルプ文字列",
     "zh": "Preparation help string"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x098108//0xA99FE8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x03352C//0xA97BEC"
+      },
+      "tsa": {}
+    }
+  }
 }

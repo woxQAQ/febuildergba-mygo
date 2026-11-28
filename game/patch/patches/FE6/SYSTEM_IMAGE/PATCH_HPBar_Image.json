@@ -4,5 +4,20 @@
     "ja": "HPBar_Image",
     "zh": "HPBar_Image"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 128,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x043634//0x08113224"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x043860//0x08113424"
+      },
+      "tsa": {}
+    }
+  }
 }

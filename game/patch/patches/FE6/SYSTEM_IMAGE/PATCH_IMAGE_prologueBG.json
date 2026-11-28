@@ -4,5 +4,21 @@
     "ja": "IMAGE_prologueBG",
     "zh": "IMAGE_prologueBG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 176,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x075308//0x31B0A8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x07530C//0x320D98"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -4,5 +4,21 @@
     "ja": "LanceTrapImage",
     "zh": "LanceTrapImage"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001F5BC//0x085CB9D0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0001F5C4//0x085CBE64"
+      },
+      "tsa": {}
+    }
+  }
 }

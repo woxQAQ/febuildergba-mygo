@@ -5,5 +5,24 @@
     "zh": "系统_战绩背景"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 2,
+      "image": {
+        "pointer": "0x03855C//0xA12AC0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x038568//0xA12F68"
+      },
+      "tsa": {
+        "pointer": "0x038564//0xA12E44",
+        "compressed": true
+      }
+    }
+  }
 }

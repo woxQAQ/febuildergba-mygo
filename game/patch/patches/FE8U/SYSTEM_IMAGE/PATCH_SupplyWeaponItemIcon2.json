@@ -9,5 +9,21 @@
     "en": "輸送隊アイコン",
     "ja": "輸送隊アイコン",
     "zh": "輸送隊アイコン"
+  },
+  "install": {
+    "image": {
+      "width": 128,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0009D2F8//0x08A1A23C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0009D2F0//0x08A1A3FC"
+      },
+      "tsa": {}
+    }
   }
 }

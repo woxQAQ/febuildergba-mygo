@@ -18,5 +18,21 @@
       "address": "0x30DAC",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "$GREP4END 0xD8 0x68 0xA2 0x08 0x68 0x7F 0xA2 0x08 0xB4 0x95 0xA2 0x08",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xA29498"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -5,5 +5,24 @@
     "zh": "OP_MAP_云雾"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 256,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CBD10//0xB4FCF4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CBD14//0xB51778"
+      },
+      "tsa": {
+        "pointer": "0x0CBD1C//0xB51488",
+        "compressed": true
+      }
+    }
+  }
 }

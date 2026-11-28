@@ -4,5 +4,25 @@
     "ja": "Health \u0026 Safety Warning Press Any Button",
     "zh": "Health \u0026 Safety Warning Press Any Button"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CC2D0//0xB11D0C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CC19C//0xB11864"
+      },
+      "tsa": {
+        "pointer": "0x0CC2E0//0xB11C0C",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

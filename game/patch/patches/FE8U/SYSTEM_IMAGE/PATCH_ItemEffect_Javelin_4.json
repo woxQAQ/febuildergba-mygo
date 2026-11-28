@@ -5,5 +5,21 @@
     "zh": "项目效果_标枪_4"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x05C55C//0x5DAFC4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x05C558//0x5DB1E0"
+      },
+      "tsa": {}
+    }
+  }
 }

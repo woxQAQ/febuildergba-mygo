@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Duessel Face image.",
     "ja": "Edit and import OP Anime Graphic for the Duessel Face image.",
     "zh": "Edit and import OP Anime Graphic for the Duessel Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C96B8//0x08AECAE0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C96C0//0x08AED3E8"
+      },
+      "tsa": {}
+    }
   }
 }

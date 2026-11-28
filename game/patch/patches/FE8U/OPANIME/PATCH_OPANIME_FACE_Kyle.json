@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Kyle Face image.",
     "ja": "Edit and import OP Anime Graphic for the Kyle Face image.",
     "zh": "Edit and import OP Anime Graphic for the Kyle Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C97D4//0x08AEA04C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C97DC//0x08AEAB50"
+      },
+      "tsa": {}
+    }
   }
 }

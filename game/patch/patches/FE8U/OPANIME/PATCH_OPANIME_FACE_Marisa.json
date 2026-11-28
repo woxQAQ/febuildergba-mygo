@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Marisa Face image.",
     "ja": "Edit and import OP Anime Graphic for the Marisa Face image.",
     "zh": "Edit and import OP Anime Graphic for the Marisa Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9004//0x08ADFA28",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C900C//0x08AE04D4"
+      },
+      "tsa": {}
+    }
   }
 }

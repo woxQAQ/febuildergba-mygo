@@ -11422,6 +11422,48 @@ func (msgs Messages) PatchesInstallEaScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_ea_scope", nil)
 }
 
+// PatchesInstallPicture says "Current picture"
+// in the language the app shows.
+func PatchesInstallPicture() string { return In(i18n.Locale()).PatchesInstallPicture() }
+
+// PatchesInstallPicture says "Current picture"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallPicture() string {
+	return Catalog.Format(msgs.locale, "patches_install_picture", nil)
+}
+
+// PatchesInstallPalettes says "{rows} palette row(s)"
+// in the language the app shows.
+func PatchesInstallPalettes(rows string) string {
+	return In(i18n.Locale()).PatchesInstallPalettes(rows)
+}
+
+// PatchesInstallPalettes says "{rows} palette row(s)"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallPalettes(rows string) string {
+	return Catalog.Format(msgs.locale, "patches_install_palettes", map[string]any{"rows": rows})
+}
+
+// PatchesImportPicture says "Import picture"
+// in the language the app shows.
+func PatchesImportPicture() string { return In(i18n.Locale()).PatchesImportPicture() }
+
+// PatchesImportPicture says "Import picture"
+// in the language of msgs.
+func (msgs Messages) PatchesImportPicture() string {
+	return Catalog.Format(msgs.locale, "patches_import_picture", nil)
+}
+
+// PatchesInstallImageScope says "Import encodes the picture into the definition's slot and writes it as one undoable edit: the picture and its palette…"
+// in the language the app shows.
+func PatchesInstallImageScope() string { return In(i18n.Locale()).PatchesInstallImageScope() }
+
+// PatchesInstallImageScope says "Import encodes the picture into the definition's slot and writes it as one undoable edit: the picture and its palette…"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallImageScope() string {
+	return Catalog.Format(msgs.locale, "patches_install_image_scope", nil)
+}
+
 // PatchesInstallAppend says "append"
 // in the language the app shows.
 func PatchesInstallAppend() string { return In(i18n.Locale()).PatchesInstallAppend() }

@@ -10,5 +10,21 @@
     "en": "Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode\\r\\nIn this image, the palette is very important data.\\r\\nBe careful not to destroy the pallet.",
     "ja": "難易度の選択画像\\r\\n簡単、通常、難しい\\r\\nこの画像は、パレットがとても重要なデータです。パレットを破壊しないように注意してください。",
     "zh": "Difficulty Selection Image\\r\\nKeywords: Easy, Normal, Hard, Mode\\r\\nIn this image, the palette is very important data.\\r\\nBe careful not to destroy the pallet."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0xb0c34",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xb0c3c"
+      },
+      "tsa": {}
+    }
   }
 }

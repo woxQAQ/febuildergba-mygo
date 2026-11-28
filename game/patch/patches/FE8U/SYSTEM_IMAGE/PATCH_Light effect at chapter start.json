@@ -5,5 +5,21 @@
     "zh": "章节开始时的光效果"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 144,
+      "height": 112,
+      "palettes": 16,
+      "image": {
+        "pointer": "0x000202A0//0x08B17B64",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000202A8//0x08B18ED4"
+      },
+      "tsa": {}
+    }
+  }
 }

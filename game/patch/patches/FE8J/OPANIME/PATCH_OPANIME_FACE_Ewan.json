@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_尤恩"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CDF48//0xB7743C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CDF50//0xB77E44"
+      },
+      "tsa": {}
+    }
+  }
 }

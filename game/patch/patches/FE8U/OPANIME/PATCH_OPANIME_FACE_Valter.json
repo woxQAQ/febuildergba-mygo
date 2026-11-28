@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Valter Face image.",
     "ja": "Edit and import OP Anime Graphic for the Valter Face image.",
     "zh": "Edit and import OP Anime Graphic for the Valter Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9920//0x08AEE584",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9928//0x08AEEECC"
+      },
+      "tsa": {}
+    }
   }
 }

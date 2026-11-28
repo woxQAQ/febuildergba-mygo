@@ -5,5 +5,21 @@
     "zh": "SaveSLot Palette: Normal Inactive"
   },
   "type": "IMAGE",
-  "author": "Fatih"
+  "author": "Fatih",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x08B968//0xA7D10C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xA79BF0"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -4,5 +4,21 @@
     "ja": "Image_BowBattleAnimationEffect 弓矢の画像",
     "zh": "Image_BowBattleAnimationEffect"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 24,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x05D158//0x604ED4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x05D154//0x604784"
+      },
+      "tsa": {}
+    }
+  }
 }

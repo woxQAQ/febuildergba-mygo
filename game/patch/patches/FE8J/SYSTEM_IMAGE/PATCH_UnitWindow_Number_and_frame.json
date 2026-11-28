@@ -4,5 +4,21 @@
     "ja": "ユニットウィンドウなどのシステムで使われている数字フォントとフレーム",
     "zh": "UnitWindow_Number_and_frame"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0008F3A8//0x08A92514",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x05C1490"
+      },
+      "tsa": {}
+    }
+  }
 }

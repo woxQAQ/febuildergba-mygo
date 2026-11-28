@@ -4,5 +4,21 @@
     "ja": "進撃準備画像",
     "zh": "Preparation Image"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x098100//0xA96D18",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x03352C//0xA97BEC"
+      },
+      "tsa": {}
+    }
+  }
 }

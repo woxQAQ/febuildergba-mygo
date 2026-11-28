@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Tethys Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Tethys Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Tethys Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8F98//0x08ADF58C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C8F94//0x08ADFA08"
+      },
+      "tsa": {}
+    }
   }
 }

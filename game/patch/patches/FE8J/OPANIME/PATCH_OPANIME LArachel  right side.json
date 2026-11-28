@@ -5,5 +5,24 @@
     "zh": "OP动画拉切尔左端"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 11,
+      "image": {
+        "pointer": "0x000CD83C//0x08B65F08",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000CEC70//0x08B68CDC"
+      },
+      "tsa": {
+        "pointer": "0x000CD870//0x08B68BC8",
+        "compressed": true
+      }
+    }
+  }
 }

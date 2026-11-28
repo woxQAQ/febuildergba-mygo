@@ -9,5 +9,22 @@
     "en": "This is the palette used to draw the map battle screen.",
     "ja": "マップ戦闘の画面の描画に使うパレット",
     "zh": "This is the palette used to draw the map battle screen."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x07DF8C//0xA1DB88",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xA1DCF0"
+      },
+      "tsa": {},
+      "keepImage": true
+    }
   }
 }

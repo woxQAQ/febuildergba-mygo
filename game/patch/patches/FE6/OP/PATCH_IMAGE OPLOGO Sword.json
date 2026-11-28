@@ -6,5 +6,21 @@
   },
   "type": "IMAGE",
   "author": "7743",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 200,
+      "palettes": 3,
+      "image": {
+        "pointer": "0x09B480//0x35CC90",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x09B490//0x35CB90"
+      },
+      "tsa": {}
+    }
+  }
 }

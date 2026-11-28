@@ -5,5 +5,24 @@
     "zh": "Evaluation TSA"
   },
   "type": "IMAGE",
-  "tags": "#HIDDEN"
+  "tags": "#HIDDEN",
+  "install": {
+    "image": {
+      "width": 120,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0BCB5C//0xAC5598",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0BCB58//0xAC5558"
+      },
+      "tsa": {
+        "pointer": "0x0BCB54//0xAC718C"
+      },
+      "keepImage": true
+    }
+  }
 }

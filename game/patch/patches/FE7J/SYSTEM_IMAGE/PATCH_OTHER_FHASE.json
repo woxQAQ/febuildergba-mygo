@@ -5,5 +5,21 @@
     "zh": "其他_阶段文字"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 24,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x01EDF0//0x190BFC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x01EDF8//0x191054"
+      },
+      "tsa": {}
+    }
+  }
 }

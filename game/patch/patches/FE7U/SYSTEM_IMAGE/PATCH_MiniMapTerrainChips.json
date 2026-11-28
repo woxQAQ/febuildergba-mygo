@@ -9,5 +9,21 @@
     "en": "Map tiles used for the minimap.",
     "ja": "ミニマップに利用されるマップタイル",
     "zh": "用于小地图的地图图块。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000A2E9C//0x0840F4D8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0008125C//0x083FCBCC"
+      },
+      "tsa": {}
+    }
   }
 }

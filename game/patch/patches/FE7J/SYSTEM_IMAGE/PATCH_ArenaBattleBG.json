@@ -4,5 +4,24 @@
     "ja": "ArenaBattleBG",
     "zh": "ArenaBattleBG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 368,
+      "height": 160,
+      "palettes": 4,
+      "image": {
+        "pointer": "0x00055E90//0x081E1404",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00055E24//0x081E4210"
+      },
+      "tsa": {
+        "pointer": "0x00055E98//0x081E3A70",
+        "compressed": true
+      }
+    }
+  }
 }

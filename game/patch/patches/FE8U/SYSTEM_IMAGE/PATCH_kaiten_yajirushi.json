@@ -10,5 +10,21 @@
     "en": "Specify the image for the rotating arrow.",
     "ja": "回転矢印の画像を定義します",
     "zh": "定义旋转箭头的图像"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x09773C//0xA19C0C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x097738//0xA19CAC"
+      },
+      "tsa": {}
+    }
   }
 }

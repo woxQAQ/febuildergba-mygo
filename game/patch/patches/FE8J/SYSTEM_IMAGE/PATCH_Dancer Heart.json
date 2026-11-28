@@ -9,5 +9,21 @@
     "en": "Probably a unuse image",
     "ja": "おそらくボツ画像",
     "zh": "Probably a unuse image"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x06FAF0//0x607238",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x06FAEC//0x6073AC"
+      },
+      "tsa": {}
+    }
   }
 }

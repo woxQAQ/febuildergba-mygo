@@ -5,5 +5,25 @@
     "zh": "章标题雾。"
   },
   "type": "IMAGE",
-  "author": "Kirb"
+  "author": "Kirb",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 256,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00038544//0x08AA32E8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00038554//0x08AA3840"
+      },
+      "tsa": {
+        "pointer": "0x0003854C//0x08AA3860",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

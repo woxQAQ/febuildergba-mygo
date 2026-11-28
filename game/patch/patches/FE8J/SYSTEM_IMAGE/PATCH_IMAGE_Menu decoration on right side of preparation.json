@@ -5,5 +5,21 @@
     "zh": "Menu decoration on right side of preparation."
   },
   "type": "IMAGE",
-  "author": "Zane"
+  "author": "Zane",
+  "install": {
+    "image": {
+      "width": 112,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0009AF8C//0x08A9A328",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00036E48//0x085E0DF4"
+      },
+      "tsa": {}
+    }
+  }
 }

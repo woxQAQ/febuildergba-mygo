@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Franz Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Franz Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Franz Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9814//0x08AEB1B8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9738//0x08AEE564"
+      },
+      "tsa": {}
+    }
   }
 }

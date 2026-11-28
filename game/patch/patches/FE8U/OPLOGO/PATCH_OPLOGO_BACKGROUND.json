@@ -10,5 +10,27 @@
     "en": "If you want to change it, do not change it with this patch, but use the \"Use 256-color image for OP title\" patch.",
     "ja": "もし、変更する場合は、このパッチで変更するのではなく、\"OPタイトルに256色の画像を利用する\"パッチを利用してください。",
     "zh": "如果你想改变它，不要用这个补丁来改变它，而是使用“使用 256 色图像作为 OP 标题”补丁。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C5730//0xAA7760",
+        "compressed": true
+      },
+      "second": {
+        "pointer": "0x0C5780//0xAA9708",
+        "compressed": true
+      },
+      "palette": {
+        "pointer": "0x0C5790//0xAAB3F4"
+      },
+      "tsa": {
+        "pointer": "0xC5788//0xAAAE90",
+        "compressed": true
+      }
+    }
   }
 }

@@ -5,5 +5,21 @@
     "zh": "Level Up图像（仅当关闭战斗动画时）"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x073DA8//0x5BB0C8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x073DB4//0x5BB2DC"
+      },
+      "tsa": {}
+    }
+  }
 }

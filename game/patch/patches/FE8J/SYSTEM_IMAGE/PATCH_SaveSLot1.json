@@ -4,5 +4,21 @@
     "ja": "SaveSLot1",
     "zh": "SaveSLot1"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x08B968//0xA7D10C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xA79BB0"
+      },
+      "tsa": {}
+    }
+  }
 }

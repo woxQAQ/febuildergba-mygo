@@ -4,5 +4,21 @@
     "ja": "Net match wins and losses",
     "zh": "Net match wins and losses"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0457AC//0x5AD0CC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x043AE4//0x5ADC48"
+      },
+      "tsa": {}
+    }
+  }
 }

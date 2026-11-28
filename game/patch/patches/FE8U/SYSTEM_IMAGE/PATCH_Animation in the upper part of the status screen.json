@@ -5,5 +5,25 @@
     "zh": "状态屏幕上部的动画"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x088620//0xA064E0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x088628//0xA0731C"
+      },
+      "tsa": {
+        "pointer": "0x08862C//0xA071FC",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

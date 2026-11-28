@@ -10,5 +10,25 @@
     "en": "Change background image of the status screen(stat screen)",
     "ja": "ステータス画面の背景画像を変更します。",
     "zh": "更改状态屏幕的背景图像。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 4,
+      "image": {
+        "pointer": "0x88638",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x88640"
+      },
+      "tsa": {
+        "pointer": "0x88644",
+        "compressed": true,
+        "header": true
+      }
+    }
   }
 }

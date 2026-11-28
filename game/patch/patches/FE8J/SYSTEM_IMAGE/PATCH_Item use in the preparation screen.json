@@ -10,5 +10,25 @@
     "en": "Warning: It has been reported that changing the image with this patch causes a crash.",
     "ja": "警告: このパッチで画像を変更すると、クラッシュするという報告がされています。",
     "zh": "Warning: It has been reported that changing the image with this patch causes a crash."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x5E0650//0x5E07A0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x036E2C//0x5E0D94"
+      },
+      "tsa": {
+        "pointer": "0x09EAA8//0xA9857C",
+        "compressed": true,
+        "header": true
+      }
+    }
   }
 }

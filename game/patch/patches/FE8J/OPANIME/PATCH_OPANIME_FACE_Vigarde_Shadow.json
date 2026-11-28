@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_彼加尔德_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CEA70//0xB8B094",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE990//0xB89AF8"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -18,5 +18,21 @@
       "address": "0x30CF8",
       "bytes": "0x00 0x4B 0x18 0x47"
     }
-  ]
+  ],
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "$GREP4END 0x40 0x38 0xAA 0x08 0xBC 0x51 0xAA 0x08 0x10 0x73 0xAA 0x08",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xAA7114"
+      },
+      "tsa": {}
+    }
+  }
 }

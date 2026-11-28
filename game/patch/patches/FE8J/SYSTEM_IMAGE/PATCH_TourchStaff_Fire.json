@@ -4,5 +4,21 @@
     "ja": "トーチの杖の炎",
     "zh": "TourchStaff_Fire"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 24,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x07FFC4//0xA20A5C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x07FFCC//0xA20D14"
+      },
+      "tsa": {}
+    }
+  }
 }

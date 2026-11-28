@@ -5,5 +5,25 @@
     "zh": "OPLOGO斧头"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0BA538//0x66F294",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0BA534//0x66F274"
+      },
+      "tsa": {
+        "pointer": "0x0BA544//0x66FB1C",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

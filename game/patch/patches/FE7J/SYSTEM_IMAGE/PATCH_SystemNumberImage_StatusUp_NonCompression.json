@@ -4,5 +4,20 @@
     "ja": "システムで利用するステータスアップの数字 無圧縮",
     "zh": "SystemNumberImage_StatusUp_NonCompression"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x06AA08//0x3FA1B8"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0004080C//0x081CD938"
+      },
+      "tsa": {}
+    }
+  }
 }

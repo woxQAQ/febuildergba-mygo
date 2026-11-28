@@ -4,5 +4,26 @@
     "ja": "システムメニューのパレット3(緑)",
     "zh": "SystemMenu Palette3 (Green)"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x005B6470//0x085B65C0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x085B6BF4"
+      },
+      "tsa": {
+        "pointer": "0x0008C70C//0x08A17484",
+        "header": true
+      },
+      "keepImage": true,
+      "keepTSA": true
+    }
+  }
 }

@@ -5,5 +5,20 @@
     "zh": "HPBar_Image"
   },
   "type": "IMAGE",
-  "author": "Ainz Ooal Gown"
+  "author": "Ainz Ooal Gown",
+  "install": {
+    "image": {
+      "width": 128,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00050E88//0x08802904"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x50F8C//0x08802B04"
+      },
+      "tsa": {}
+    }
+  }
 }

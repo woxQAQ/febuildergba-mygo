@@ -5,5 +5,24 @@
     "zh": "OPLOGO字符阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0xbb094",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xbb090"
+      },
+      "tsa": {
+        "pointer": "0xbb0a0",
+        "header": true
+      }
+    }
+  }
 }

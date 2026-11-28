@@ -5,5 +5,21 @@
     "zh": "FireTrapImage"
   },
   "type": "IMAGE",
-  "author": "EMBLEM ENGAGE https://discord.com/channels/144670830150811649/235253973588639747/1022912808557481994"
+  "author": "EMBLEM ENGAGE https://discord.com/channels/144670830150811649/235253973588639747/1022912808557481994",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001F2D4//0x085CAE60",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0001F30C//0x085CB2FC"
+      },
+      "tsa": {}
+    }
+  }
 }

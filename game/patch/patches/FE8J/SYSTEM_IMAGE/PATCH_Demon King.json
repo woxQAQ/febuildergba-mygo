@@ -11,5 +11,24 @@
     "en": "It is provided for display purposes.Edit data is not supported.Because it's shared by the TSA.",
     "ja": "これは表示用に用意しています。データを編集は未対応です。TSAで共有されているためです。",
     "zh": "它用于显示目的。不支持编辑数据。因为它由 TSA 共享。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 152,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x078B9C//0x848CF0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0728A8//0x84CB34"
+      },
+      "tsa": {
+        "pointer": "0x078BA4//0x84BEE4",
+        "compressed": true
+      }
+    }
   }
 }

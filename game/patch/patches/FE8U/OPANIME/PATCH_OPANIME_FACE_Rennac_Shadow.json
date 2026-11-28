@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Rennac Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Rennac Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Rennac Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C8E48//0xADC3C0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C8E44//0xADC708"
+      },
+      "tsa": {}
+    }
   }
 }

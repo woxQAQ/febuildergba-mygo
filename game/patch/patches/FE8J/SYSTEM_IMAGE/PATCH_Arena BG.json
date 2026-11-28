@@ -4,5 +4,25 @@
     "ja": "闘技場背景",
     "zh": "Arena BG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00045768//0x085D9350",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0004576C//0x085DA9FC"
+      },
+      "tsa": {
+        "pointer": "0x00045770//0x085DAA7C",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

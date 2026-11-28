@@ -233,7 +233,9 @@ func (c Catalog) resolve(
 }
 
 // plainAddress parses legacy atoi0x values and converts GBA ROM addresses to
-// file offsets.
+// file offsets. The legacy parser reads the longest numeric prefix and ignores
+// what follows, so a value that still carries a comment or a second address
+// resolves the way it does for the pinned loaders.
 func plainAddress(expr string) (int, error) {
 	base := 10
 	text := expr
@@ -242,7 +244,19 @@ func plainAddress(expr string) (int, error) {
 	} else if rest, found := strings.CutPrefix(expr, "0X"); found {
 		base, text = 16, rest
 	}
-	value, err := strconv.ParseUint(text, base, 32)
+	digits := 0
+	for digits < len(text) && hexDigit(text[digits], base) {
+		digits++
+	}
+	if digits == 0 {
+		return 0, fault.New(
+			ErrAddress,
+			"game.parse_patch_address",
+			fault.Context{Field: expr},
+			nil,
+		)
+	}
+	value, err := strconv.ParseUint(text[:digits], base, 32)
 	if err != nil {
 		return 0, fault.New(
 			ErrAddress,
@@ -252,6 +266,19 @@ func plainAddress(expr string) (int, error) {
 		)
 	}
 	return toOffset(int(value)), nil
+}
+
+// hexDigit reports whether the character is a digit in the given base.
+func hexDigit(char byte, base int) bool {
+	switch {
+	case char >= '0' && char <= '9':
+		return true
+	case base == 16 && char >= 'a' && char <= 'f':
+		return true
+	case base == 16 && char >= 'A' && char <= 'F':
+		return true
+	}
+	return false
 }
 
 // toOffset converts a GBA ROM address to a file offset, following the legacy
@@ -266,8 +293,9 @@ func toOffset(value int) int {
 	return value
 }
 
-// grepPattern matches `$GREP4`, `$FGREP4 file`, `$XGREP4` and the aligned skip
-// suffix; END/ENDA variants are write-time and unsupported in detection.
+// grepPattern matches `$GREP4`, `$FGREP4 file`, `$XGREP4` and both suffixes:
+// `+n` shifts past the anchor bytes, and the END/ENDA forms always read from
+// the position after them, requiring a pointer there for END.
 var grepPattern = regexp.MustCompile(
 	`^(F|X)?GREP([0-9]+)(ENDA|END)?\+?([0-9]*) (.*)$`,
 )
@@ -280,9 +308,6 @@ func (c Catalog) grepAddress(
 	match := grepPattern.FindStringSubmatch(body)
 	if match == nil {
 		return 0, false, nil
-	}
-	if match[3] != "" {
-		return 0, true, ErrAddress
 	}
 	align, err := strconv.Atoi(match[2])
 	if err != nil || align <= 0 {
@@ -313,11 +338,36 @@ func (c Catalog) grepAddress(
 			return 0, true, err
 		}
 	}
-	address := grep(data, need, mask, 0x100, align)
-	if address < 0 {
+	at := grep(data, need, mask, 0x100, align)
+	if at < 0 {
 		return 0, true, ErrNotFound
 	}
-	return address + skip, true, nil
+	if match[3] == "" {
+		return at + skip, true, nil
+	}
+	// END/ENDA name the pointer slot that follows the anchor bytes, so the
+	// whole sequence moves by the anchor length as well. END additionally
+	// requires the slot to hold a pointer; a false match is skipped, as in the
+	// legacy GrepEnd recursion.
+	offset := len(need) + skip
+	requirePointer := match[3] == "END"
+	for {
+		slot := at + offset
+		if slot+4 > len(data) {
+			return 0, true, ErrNotFound
+		}
+		if !requirePointer {
+			return slot, true, nil
+		}
+		if _, ok := gba.Pointer(data, slot); ok {
+			return slot, true, nil
+		}
+		next := grep(data, need, mask, at+align, align)
+		if next < 0 {
+			return 0, true, ErrNotFound
+		}
+		at = next
+	}
 }
 
 // readGrepFile reads the FGREP payload beside the definition. References stay

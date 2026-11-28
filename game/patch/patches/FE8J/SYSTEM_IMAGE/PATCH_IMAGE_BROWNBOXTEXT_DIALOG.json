@@ -4,5 +4,21 @@
     "ja": "IMAGE_BROWNBOXTEXT_DIALOG 地名表示のための茶色のダイアログ",
     "zh": "IMAGE_BROWNBOXTEXT_DIALOG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 160,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x011D6C//0xAD1284",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x011D64//0xAD1424"
+      },
+      "tsa": {}
+    }
+  }
 }

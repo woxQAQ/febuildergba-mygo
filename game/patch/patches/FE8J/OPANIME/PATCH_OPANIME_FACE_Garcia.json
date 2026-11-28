@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_加西亚_"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE08C//0xB79EBC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE094//0xB7A73C"
+      },
+      "tsa": {}
+    }
+  }
 }

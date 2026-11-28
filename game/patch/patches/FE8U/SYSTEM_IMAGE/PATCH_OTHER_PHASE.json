@@ -5,5 +5,21 @@
     "zh": "OTHER_PHASE"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 24,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x01F39C//0x5A0088",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x01F3A4//0x5A0698"
+      },
+      "tsa": {}
+    }
+  }
 }

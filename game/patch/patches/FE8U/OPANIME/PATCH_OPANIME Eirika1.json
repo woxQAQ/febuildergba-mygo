@@ -5,5 +5,24 @@
     "zh": "OP动画艾瑞珂立画"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0xC7E74",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xC7E80"
+      },
+      "tsa": {
+        "pointer": "0xC7E78",
+        "compressed": true
+      }
+    }
+  }
 }

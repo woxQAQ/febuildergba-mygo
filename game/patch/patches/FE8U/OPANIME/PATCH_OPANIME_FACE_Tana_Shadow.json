@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Tana Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Tana Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Tana Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C91C0//0x08AE281C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C90E8//0x08AE1634"
+      },
+      "tsa": {}
+    }
   }
 }

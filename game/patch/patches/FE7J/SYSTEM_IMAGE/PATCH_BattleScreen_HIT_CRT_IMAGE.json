@@ -4,5 +4,22 @@
     "ja": "BattleScreen_HIT_CRT_IMAGE",
     "zh": "BattleScreen_HIT_CRT_IMAGE"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 112,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0004CBCC//0x081DEC94",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0004CBDC//0x081DEFA4"
+      },
+      "tsa": {},
+      "keepPalette": true
+    }
+  }
 }

@@ -5,5 +5,25 @@
     "zh": "IS LOGO"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 256,
+      "palettes": 3,
+      "image": {
+        "pointer": "0x0CBEE0//0xB10CA4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CC19C//0xB11864"
+      },
+      "tsa": {
+        "pointer": "0x0CBEE8//0xB10ADC",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

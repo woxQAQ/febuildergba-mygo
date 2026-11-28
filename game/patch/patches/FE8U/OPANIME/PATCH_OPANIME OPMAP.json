@@ -10,5 +10,24 @@
     "en": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only.",
     "ja": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only.",
     "zh": "Edit and import OP Anime Graphic for the world map image.\\r\\nAffects OP Anime image only."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 8,
+      "image": {
+        "pointer": "0xC6DEC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xC7034"
+      },
+      "tsa": {
+        "pointer": "0xC6DF0",
+        "compressed": true
+      }
+    }
   }
 }

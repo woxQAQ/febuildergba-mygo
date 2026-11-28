@@ -4,5 +4,22 @@
     "ja": "BattleScreen_HIT_CRT_PALETTE_NPC",
     "zh": "BattleScreen_HIT_CRT_PALETTE_NPC"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 112,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0004CBD4//0x081DED34",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x1DEFE4"
+      },
+      "tsa": {},
+      "keepImage": true
+    }
+  }
 }

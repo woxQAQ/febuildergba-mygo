@@ -9,5 +9,22 @@
     "en": "This image palette is also used for the status screen display palette when leveling up.",
     "ja": "この画像のパレットは、レベルアップ時のステータス画面表示のパレットにも利用されます。",
     "zh": "升级时，此图像调色板也用于状态屏幕显示调色板。"
+  },
+  "install": {
+    "image": {
+      "width": 144,
+      "height": 24,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00051508//0x0885729C"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00051518//0x08857AE8"
+      },
+      "tsa": {
+        "pointer": "0x00051510//0x08857A7C"
+      }
+    }
   }
 }

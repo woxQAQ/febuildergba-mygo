@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Ewan Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Ewan Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Ewan Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8F64//0x08ADE080",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C8F60//0x08ADE47C"
+      },
+      "tsa": {}
+    }
   }
 }

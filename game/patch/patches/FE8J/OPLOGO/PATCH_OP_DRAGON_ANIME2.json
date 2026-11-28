@@ -5,5 +5,24 @@
     "zh": "OP_界面龙_动画2"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 128,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CA7A8//0xB47510",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CA7B8//0xB48918"
+      },
+      "tsa": {
+        "pointer": "0x0CA7B0//0xB4854C",
+        "compressed": true
+      }
+    }
+  }
 }

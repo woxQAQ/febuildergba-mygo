@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_露忒_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE5D0//0xB82D2C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE4F0//0xB815F4"
+      },
+      "tsa": {}
+    }
+  }
 }

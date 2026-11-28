@@ -5,5 +5,21 @@
     "zh": "OP LOGO_FE_消散"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CA820//0xB4B200",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CA828//0xB4BB80"
+      },
+      "tsa": {}
+    }
+  }
 }

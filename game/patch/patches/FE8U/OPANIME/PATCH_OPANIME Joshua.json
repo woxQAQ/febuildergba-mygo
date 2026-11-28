@@ -10,5 +10,27 @@
     "en": "It is provided for display purposes.Edit data is not supported.\\r\\nOP Anime Graphic for the Joshua Image.",
     "ja": "これは表示用に用意しています。データを編集は未対応です。\\r\\nOP Anime Graphic for the Joshua Image.",
     "zh": "它用于显示目的。不支持编辑数据。\\r\\nJoshua Image 的 OP 动画图形。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0x000C8760//0x08AC949C",
+        "compressed": true
+      },
+      "second": {
+        "pointer": "0x000C878C//0x08ACAF70",
+        "compressed": true
+      },
+      "palette": {
+        "pointer": "0x000C9C54//0x08ACC3E0"
+      },
+      "tsa": {
+        "pointer": "0x000C8764//0x08ACBF58",
+        "compressed": true
+      }
+    }
   }
 }

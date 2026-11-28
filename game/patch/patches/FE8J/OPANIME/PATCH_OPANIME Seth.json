@@ -10,5 +10,27 @@
     "en": "It is provided for display purposes.Edit data is not supported.",
     "ja": "これは表示用に用意しています。データを編集は未対応です。",
     "zh": "它用于显示目的。不支持编辑数据。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0x0CD934//0xB68E3C",
+        "compressed": true
+      },
+      "second": {
+        "pointer": "0x0CD960//0xB6AA10",
+        "compressed": true
+      },
+      "palette": {
+        "pointer": "0x0CECC0//0xB6BE7C"
+      },
+      "tsa": {
+        "pointer": "0x0CD938//0xB6BA34",
+        "compressed": true
+      }
+    }
   }
 }

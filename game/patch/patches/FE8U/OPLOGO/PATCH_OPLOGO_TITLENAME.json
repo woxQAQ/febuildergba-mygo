@@ -10,5 +10,21 @@
     "en": "Edit and import the Game Title image of the Title Screen.",
     "ja": "Edit and import the Game Title image of the Title Screen.",
     "zh": "Edit and import the Game Title image of the Title Screen."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 40,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C5830//0xAACEDC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C5790//0xAAB3F4"
+      },
+      "tsa": {}
+    }
   }
 }

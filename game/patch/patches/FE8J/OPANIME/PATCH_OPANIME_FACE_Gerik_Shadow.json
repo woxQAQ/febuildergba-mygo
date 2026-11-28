@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_杰斯特_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CDFBC//0xB784E4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CDFB8//0xB7889C"
+      },
+      "tsa": {}
+    }
+  }
 }

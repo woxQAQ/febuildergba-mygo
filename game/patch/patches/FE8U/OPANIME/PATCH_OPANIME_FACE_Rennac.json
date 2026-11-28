@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Amelia Face image.",
     "ja": "Edit and import OP Anime Graphic for the Amelia Face image.",
     "zh": "Edit and import OP Anime Graphic for the Amelia Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C8E3C//0xADBE98",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C8E44//0xADC708"
+      },
+      "tsa": {}
+    }
   }
 }

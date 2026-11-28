@@ -5,5 +5,24 @@
     "zh": "OP动画艾瑞珂 模糊1"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 11,
+      "image": {
+        "pointer": "0x0CCF64//0xB5C67C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CCDD8//0xB62D04"
+      },
+      "tsa": {
+        "pointer": "0x0CCF88//0xB5D3F4",
+        "compressed": true
+      }
+    }
+  }
 }

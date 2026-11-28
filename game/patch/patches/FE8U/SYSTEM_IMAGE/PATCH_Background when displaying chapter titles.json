@@ -5,5 +5,25 @@
     "zh": "显示章节标题时的背景"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 256,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0209C0//0xB18F34",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0209C8//0xB19854"
+      },
+      "tsa": {
+        "pointer": "0x0209CC//0xB196D8",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

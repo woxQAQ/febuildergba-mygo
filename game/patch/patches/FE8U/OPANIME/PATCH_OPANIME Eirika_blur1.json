@@ -10,5 +10,24 @@
     "en": "Edit and import OP Anime Graphic for Eirika Blur 1 image.",
     "ja": "Edit and import OP Anime Graphic for Eirika Blur 1 image.",
     "zh": "Edit and import OP Anime Graphic for Eirika Blur 1 image."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 11,
+      "image": {
+        "pointer": "0x0C800C//0xAC2CB4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C7E80//0xAC933C"
+      },
+      "tsa": {
+        "pointer": "0x0C8030//0xAC3A2C",
+        "compressed": true
+      }
+    }
   }
 }

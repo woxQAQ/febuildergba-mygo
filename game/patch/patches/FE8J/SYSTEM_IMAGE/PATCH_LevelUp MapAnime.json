@@ -4,5 +4,21 @@
     "ja": "LevelUp MapAnime",
     "zh": "LevelUp MapAnime"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x081860//0xA1CE1C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x077020//0xA1D030"
+      },
+      "tsa": {}
+    }
+  }
 }

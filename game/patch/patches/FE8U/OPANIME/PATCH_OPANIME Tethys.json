@@ -10,5 +10,27 @@
     "en": "It is provided for display purposes.Edit data is not supported.\\r\\nOP Anime Graphic for the Tethys image.",
     "ja": "これは表示用に用意しています。データを編集は未対応です。\\r\\nOP Anime Graphic for the Tethys image.",
     "zh": "它用于显示目的。不支持编辑数据。\\r\\nTethys 图像的 OP 动画图形。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8C5C//0x08AD8B08",
+        "compressed": true
+      },
+      "second": {
+        "pointer": "0x000C8C88//0x08ADA31C",
+        "compressed": true
+      },
+      "palette": {
+        "pointer": "0x000C9DE8//0x08ADBD18"
+      },
+      "tsa": {
+        "pointer": "0x000C8C60//0x08ADB804",
+        "compressed": true
+      }
+    }
   }
 }

@@ -5,5 +5,24 @@
     "zh": "神秘圆角"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 88,
+      "palettes": 1,
+      "image": {
+        "pointer": "0xA60AE8//0xA0DE50",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x08804C//0xA12048"
+      },
+      "tsa": {
+        "pointer": "0xA60B00//0xA115F8",
+        "compressed": true
+      }
+    }
+  }
 }

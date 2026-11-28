@@ -106,6 +106,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"patch-overwrite-install", installOverwritePatch},
 				{"patch-switch-install", installSwitchPatch},
 				{"patch-ea-install", installEAPatch},
+				{"patch-image", installImagePatch},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},

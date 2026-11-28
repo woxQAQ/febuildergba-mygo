@@ -9,5 +9,24 @@
     "en": "Specifies the background image showing the front of the arena building.",
     "ja": "闘技場の受付の背景を指定します。",
     "zh": "指定体育场接待的背景。"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000B3864//0x083F64B8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000B3870//0x083F9548"
+      },
+      "tsa": {
+        "pointer": "0x000B386C//0x083F9094",
+        "header": true
+      }
+    }
   }
 }

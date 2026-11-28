@@ -5,5 +5,24 @@
     "zh": "OP背景3"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CD6CC//0xB52694",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xB53234"
+      },
+      "tsa": {
+        "pointer": "0x0CD6D4//0xB52DF4",
+        "compressed": true
+      }
+    }
+  }
 }

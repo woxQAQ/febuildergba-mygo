@@ -9,5 +9,25 @@
     "en": "\"One year later...\" An image that says",
     "ja": "\"一年後...\"という画像",
     "zh": "\"One year later...\" An image that says"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x07F16C//0x1C3590",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x07F174//0x1C39A4"
+      },
+      "tsa": {
+        "pointer": "0x07F17C//0x1C39C4",
+        "compressed": true,
+        "header": true
+      }
+    }
   }
 }

@@ -13,5 +13,24 @@
       "address": "0x60624",
       "bytes": "0x18 0x32 0x66 0x08"
     }
-  ]
+  ],
+  "install": {
+    "image": {
+      "width": 240,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x005FFDD8//0x0865A8E4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x60624"
+      },
+      "tsa": {
+        "pointer": "0x005FFEA4//0x08663238",
+        "compressed": true
+      }
+    }
+  }
 }

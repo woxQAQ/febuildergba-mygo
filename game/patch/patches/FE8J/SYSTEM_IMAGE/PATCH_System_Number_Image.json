@@ -4,5 +4,21 @@
     "ja": "メニューなどのシステムで使われている数字フォント",
     "zh": "System_Number_Image"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 80,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0008F3B0//0x08A92AB8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00004310//0x085C7420"
+      },
+      "tsa": {}
+    }
+  }
 }

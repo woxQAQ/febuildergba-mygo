@@ -4,5 +4,25 @@
     "ja": "Health \u0026 Safety Warning",
     "zh": "Health \u0026 Safety Warning"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CC2D0//0xB11D0C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CC19C//0xB11864"
+      },
+      "tsa": {
+        "pointer": "0x0CC2D4//0xB118C4",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

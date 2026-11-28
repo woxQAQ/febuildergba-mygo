@@ -4,5 +4,21 @@
     "ja": "通信闘技場と名前入力画面",
     "zh": "Network arena and Name Input Screen"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x043A54//0x5D6004",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x043A70//0xA98798"
+      },
+      "tsa": {}
+    }
+  }
 }

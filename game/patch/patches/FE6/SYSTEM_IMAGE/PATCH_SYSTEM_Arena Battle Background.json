@@ -5,5 +5,24 @@
     "zh": "战场战斗背景"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 368,
+      "height": 136,
+      "palettes": 4,
+      "image": {
+        "pointer": "0x04C6B8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x04C64C"
+      },
+      "tsa": {
+        "pointer": "0x04C6C0",
+        "compressed": true
+      }
+    }
+  }
 }

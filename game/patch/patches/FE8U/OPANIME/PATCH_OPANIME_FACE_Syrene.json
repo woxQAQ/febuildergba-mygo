@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Syrene Face image.",
     "ja": "Edit and import OP Anime Graphic for the Syrene Face image.",
     "zh": "Edit and import OP Anime Graphic for the Syrene Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C91F8//0x08AE2C14",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9200//0x08AE3734"
+      },
+      "tsa": {}
+    }
   }
 }

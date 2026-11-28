@@ -5,5 +5,24 @@
     "zh": "OP-魔王"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0C5F70//0xAB0B44",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C5F80//0xAB1C04"
+      },
+      "tsa": {
+        "pointer": "0x0C5F78//0xAB1890",
+        "compressed": true
+      }
+    }
+  }
 }

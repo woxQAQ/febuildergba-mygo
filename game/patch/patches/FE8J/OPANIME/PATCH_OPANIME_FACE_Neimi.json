@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_梅米"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE3DC//0xB7FA98",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE3E4//0xB803B4"
+      },
+      "tsa": {}
+    }
+  }
 }

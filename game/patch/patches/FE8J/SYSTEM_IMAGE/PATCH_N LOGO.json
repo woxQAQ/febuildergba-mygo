@@ -5,5 +5,25 @@
     "zh": "Nintendo LOGO"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 256,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0D0E9C//0xBAA2E0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0D109C//0xBAB5E4"
+      },
+      "tsa": {
+        "pointer": "0x0D0EA0//0xBAB2DC",
+        "compressed": true,
+        "header": true
+      }
+    }
+  }
 }

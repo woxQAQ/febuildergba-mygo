@@ -9,5 +9,22 @@
     "en": "This image is divided into 4 parts",
     "ja": "This image is divided into 4 parts",
     "zh": "This image is divided into 4 parts"
+  },
+  "install": {
+    "image": {
+      "width": 80,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x418DD0//0x415E54",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x3FE4B8"
+      },
+      "tsa": {},
+      "keepPalette": true
+    }
   }
 }

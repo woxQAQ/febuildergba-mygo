@@ -44,10 +44,35 @@ type install struct {
 	Hex        bool          `json:"hex,omitempty"`
 	Operations []operation   `json:"operations,omitempty"`
 	Payload    string        `json:"payload,omitempty"`
+	Image      *imageEntry   `json:"image,omitempty"`
 	Options    []optionEntry `json:"options,omitempty"`
 
 	// Determination names the address that decides a SWITCH selection.
 	Determination string `json:"determination,omitempty"`
+}
+
+// imageEntry is an IMAGE definition's picture slot: the geometry the editor
+// enforces, the parts it rewrites, and the parts it keeps.
+type imageEntry struct {
+	Width       int       `json:"width"`
+	Height      int       `json:"height"`
+	Palettes    int       `json:"palettes"`
+	Image       imageSlot `json:"image"`
+	Second      imageSlot `json:"second"`
+	Palette     imageSlot `json:"palette"`
+	TSA         imageSlot `json:"tsa"`
+	KeepImage   bool      `json:"keepImage,omitempty"`
+	KeepPalette bool      `json:"keepPalette,omitempty"`
+	KeepTSA     bool      `json:"keepTSA,omitempty"`
+}
+
+// imageSlot is one part of the picture: the pointer slot holding its address or
+// the fixed address it occupies, and its storage.
+type imageSlot struct {
+	Pointer    string `json:"pointer,omitempty"`
+	Address    string `json:"address,omitempty"`
+	Compressed bool   `json:"compressed,omitempty"`
+	Header     bool   `json:"header,omitempty"`
 }
 
 // optionEntry is one SWITCH preset: its legacy keyword, the labels the tree
@@ -276,6 +301,8 @@ func convertInstall(
 			return &install{Payload: payload}
 		}
 		return nil
+	case "IMAGE":
+		return convertImage(entries)
 	case "ADDR", "BIN":
 	default:
 		return nil
@@ -313,6 +340,112 @@ func convertInstall(
 		return nil
 	}
 	return result
+}
+
+// convertImage maps an IMAGE definition to the slot its editor writes. The
+// pointer keys are alternatives, in the order the legacy loader tries them, and
+// the compressed forms carry an LZ77 stream; PALETTE_ADDRESS names a palette
+// stored without a pointer.
+func convertImage(entries [][2]string) *install {
+	width := atoiValue(resolveValue(entries, "WIDTH", "en"))
+	height := atoiValue(resolveValue(entries, "HEIGHT", "en"))
+	if width <= 0 || height <= 0 {
+		return nil
+	}
+	// The editor trims the geometry to whole tiles and uses one palette row
+	// unless the definition asks for more.
+	width, height = width/8*8, height/8*8
+	if width == 0 || height == 0 {
+		return nil
+	}
+	entry := &imageEntry{
+		Width:       width,
+		Height:      height,
+		Palettes:    atoiValue(resolveValue(entries, "PALETTE", "en")),
+		KeepImage:   atoiValue(resolveValue(entries, "KEEPIMAGE", "en")) != 0,
+		KeepPalette: atoiValue(resolveValue(entries, "KEEPPALETTE", "en")) != 0,
+		KeepTSA:     atoiValue(resolveValue(entries, "KEEPTSA", "en")) != 0,
+	}
+	if entry.Palettes <= 0 {
+		entry.Palettes = 1
+	}
+	switch {
+	case resolveValue(entries, "IMAGE_POINTER", "en") != "":
+		entry.Image = imageSlot{
+			Pointer: resolveValue(entries, "IMAGE_POINTER", "en"),
+		}
+	case resolveValue(entries, "ZIMAGE_POINTER", "en") != "":
+		entry.Image = imageSlot{
+			Pointer:    resolveValue(entries, "ZIMAGE_POINTER", "en"),
+			Compressed: true,
+		}
+	case resolveValue(entries, "Z256IMAGE_POINTER", "en") != "":
+		// A 256-color slot always holds sixteen palette rows.
+		entry.Image = imageSlot{
+			Pointer:    resolveValue(entries, "Z256IMAGE_POINTER", "en"),
+			Compressed: true,
+		}
+		entry.Palettes = 16
+	default:
+		return nil
+	}
+	if second := resolveValue(entries, "Z2IMAGE_POINTER", "en"); second != "" {
+		entry.Second = imageSlot{Pointer: second, Compressed: true}
+	}
+	switch {
+	case resolveValue(entries, "PALETTE_POINTER", "en") != "":
+		entry.Palette = imageSlot{
+			Pointer: resolveValue(entries, "PALETTE_POINTER", "en"),
+		}
+	case resolveValue(entries, "PALETTE_ADDRESS", "en") != "":
+		entry.Palette = imageSlot{
+			Address: resolveValue(entries, "PALETTE_ADDRESS", "en"),
+		}
+	default:
+		return nil
+	}
+	switch {
+	case resolveValue(entries, "TSA_POINTER", "en") != "":
+		entry.TSA = imageSlot{
+			Pointer: resolveValue(entries, "TSA_POINTER", "en"),
+		}
+	case resolveValue(entries, "ZTSA_POINTER", "en") != "":
+		entry.TSA = imageSlot{
+			Pointer:    resolveValue(entries, "ZTSA_POINTER", "en"),
+			Compressed: true,
+		}
+	case resolveValue(entries, "HEADERTSA_POINTER", "en") != "":
+		entry.TSA = imageSlot{
+			Pointer: resolveValue(entries, "HEADERTSA_POINTER", "en"),
+			Header:  true,
+		}
+	case resolveValue(entries, "ZHEADERTSA_POINTER", "en") != "":
+		entry.TSA = imageSlot{
+			Pointer:    resolveValue(entries, "ZHEADERTSA_POINTER", "en"),
+			Compressed: true,
+			Header:     true,
+		}
+	}
+	return &install{Image: entry}
+}
+
+// atoiValue parses a legacy numeric parameter, which may be hex and may carry
+// a trailing comment.
+func atoiValue(value string) int {
+	fields := strings.Fields(value)
+	if len(fields) == 0 {
+		return 0
+	}
+	value = fields[0]
+	base := 10
+	if rest, found := strings.CutPrefix(value, "0x"); found {
+		base, value = 16, rest
+	}
+	parsed, err := strconv.ParseInt(value, base, 32)
+	if err != nil {
+		return 0
+	}
+	return int(parsed)
 }
 
 // comboLangs lists the languages the tree localizes SWITCH labels in. The

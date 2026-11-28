@@ -5,5 +5,21 @@
     "zh": "ED"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 2,
+      "image": {
+        "pointer": "0x08F04C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x08F01C"
+      },
+      "tsa": {}
+    }
+  }
 }

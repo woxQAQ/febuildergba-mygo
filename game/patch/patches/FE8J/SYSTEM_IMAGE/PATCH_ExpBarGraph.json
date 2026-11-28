@@ -4,5 +4,20 @@
     "ja": "経験値バーのグラフのメモリ",
     "zh": "记忆体验图条形图。"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 192,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00051614//0x0885761C"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00051518//0x08857AE8"
+      },
+      "tsa": {}
+    }
+  }
 }

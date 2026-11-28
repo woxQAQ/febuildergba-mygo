@@ -4,5 +4,21 @@
     "ja": "サポートメニューの画像",
     "zh": "SupportMenu Graphics"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0004D828//0x08A1DD0C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0004D830//0x08A1E0D8"
+      },
+      "tsa": {}
+    }
+  }
 }

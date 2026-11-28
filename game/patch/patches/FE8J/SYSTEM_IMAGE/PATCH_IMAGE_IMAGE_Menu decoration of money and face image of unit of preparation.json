@@ -5,5 +5,21 @@
     "zh": "IMAGE_Menu decoration of money and face image(mini portrait) of unit of preparation"
   },
   "type": "IMAGE",
-  "author": "Zane"
+  "author": "Zane",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0009A740//0x08A97C94",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0009A748//0x08A980D0"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Duessel Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Duessel Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Duessel Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C96C4//0x08AED0A4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C95DC//0x08AE9720"
+      },
+      "tsa": {}
+    }
   }
 }

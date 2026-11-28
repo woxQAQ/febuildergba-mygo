@@ -5,5 +5,21 @@
     "zh": "OP界面标题"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 80,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CA5D8//0xB44B40",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xB467CC"
+      },
+      "tsa": {}
+    }
+  }
 }

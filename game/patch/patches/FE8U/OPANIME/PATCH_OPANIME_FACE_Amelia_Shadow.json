@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Amelia Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Amelia Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Amelia Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9548//0x08AE819C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9498//0x08AE72C8"
+      },
+      "tsa": {}
+    }
   }
 }

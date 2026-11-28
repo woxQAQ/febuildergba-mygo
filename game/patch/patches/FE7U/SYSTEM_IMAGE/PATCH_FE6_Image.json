@@ -5,5 +5,24 @@
     "zh": "FE 6的图像"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0x000433AC//0x081CE25C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000433B8//0x081D235C"
+      },
+      "tsa": {
+        "pointer": "0x000433B0//0x081D1DF8",
+        "compressed": true
+      }
+    }
+  }
 }

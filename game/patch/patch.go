@@ -119,11 +119,47 @@ type Install struct {
 	Operations []Operation
 	// Payload names the Event Assembler source an EA definition installs.
 	Payload string `json:"payload,omitempty"`
+	// Image names the picture slots an IMAGE definition edits.
+	Image *ImageInstall `json:"image,omitempty"`
 	// Options are the SWITCH presets; Determination names the single address
 	// that decides the current selection when the definition declares one.
 	Options       []Option
 	Determination string `json:"determination,omitempty"`
 }
+
+// ImageInstall names the picture slots an IMAGE definition edits. The legacy
+// page for such a definition is a picture editor rather than a byte installer:
+// the operator picks an image and the editor rewrites the data its slots point
+// at. Width and Height bound the picture, Palettes is the number of 4bpp palette
+// rows it may use, and the Keep flags mark the parts the definition leaves as
+// they are.
+type ImageInstall struct {
+	Width    int       `json:"width"`
+	Height   int       `json:"height"`
+	Palettes int       `json:"palettes"`
+	Image    ImageSlot `json:"image"`
+	Second   ImageSlot `json:"second"`
+	Palette  ImageSlot `json:"palette"`
+	TSA      ImageSlot `json:"tsa"`
+	// KeepImage, KeepPalette and KeepTSA mark parts the definition preserves.
+	KeepImage   bool `json:"keepImage,omitempty"`
+	KeepPalette bool `json:"keepPalette,omitempty"`
+	KeepTSA     bool `json:"keepTSA,omitempty"`
+}
+
+// ImageSlot is one part of a definition's picture: the pointer slot that holds
+// its address or the fixed address it occupies, and how the bytes are stored.
+// Compressed marks LZ77 storage, Header a TSA kept as a header entry, and the
+// pointer target keeps its own compression.
+type ImageSlot struct {
+	Pointer    string `json:"pointer,omitempty"`
+	Address    string `json:"address,omitempty"`
+	Compressed bool   `json:"compressed,omitempty"`
+	Header     bool   `json:"header,omitempty"`
+}
+
+// Present reports whether the definition names this part at all.
+func (s ImageSlot) Present() bool { return s.Pointer != "" || s.Address != "" }
 
 // Operation is one verbatim BIN keyword line.
 type Operation struct {

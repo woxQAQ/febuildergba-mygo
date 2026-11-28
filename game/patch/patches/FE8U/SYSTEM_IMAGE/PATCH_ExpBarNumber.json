@@ -4,5 +4,20 @@
     "ja": "経験値バーの数字",
     "zh": "体验酒吧编号。"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 88,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0508E4//0x8033C4"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0507E4//0x803590"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -9,5 +9,21 @@
     "en": "Special font with class name displayed in OP and Promotion",
     "ja": "OPとCCの時に表示されるクラス名の特殊フォント",
     "zh": "Special font with class name displayed in OP and Promotion"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 80,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000B3F84//0x08A36338",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000B3F8C//0x08A372C0"
+      },
+      "tsa": {}
+    }
   }
 }

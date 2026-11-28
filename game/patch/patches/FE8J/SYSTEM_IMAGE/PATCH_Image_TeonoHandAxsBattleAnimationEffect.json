@@ -4,5 +4,21 @@
     "ja": "Image_TeonoHandAxsBattleAnimationEffect 手斧",
     "zh": "Image_TeonoHandAxsBattleAnimationEffect"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0005CE18//0x08604384",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0005CE14//0x08604784"
+      },
+      "tsa": {}
+    }
+  }
 }

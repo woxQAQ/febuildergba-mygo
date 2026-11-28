@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the L'Arachel Face image.",
     "ja": "Edit and import OP Anime Graphic for the L'Arachel Face image.",
     "zh": "Edit and import OP Anime Graphic for the L'Arachel Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8E70//0x08ADC728",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C8E78//0x08ADD050"
+      },
+      "tsa": {}
+    }
   }
 }

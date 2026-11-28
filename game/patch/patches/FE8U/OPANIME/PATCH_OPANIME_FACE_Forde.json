@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Forde Face image.",
     "ja": "Edit and import OP Anime Graphic for the Forde Face image.",
     "zh": "Edit and import OP Anime Graphic for the Forde Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C983C//0x08AEB58C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9844//0x08AEC048"
+      },
+      "tsa": {}
+    }
   }
 }

@@ -5,5 +5,24 @@
     "zh": "僵尸龙动画 没有头"
   },
   "type": "IMAGE",
-  "author": "ainz ooal gown"
+  "author": "ainz ooal gown",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0006FD5C//0x0878D648",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0006FD68//0x08791D5C"
+      },
+      "tsa": {
+        "pointer": "0x0006FCCC//0x08790F88",
+        "compressed": true
+      }
+    }
+  }
 }

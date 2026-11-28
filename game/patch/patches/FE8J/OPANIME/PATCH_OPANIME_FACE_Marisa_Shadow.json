@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_玛莉卡_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE000//0xB79AAC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CDFFC//0xB79E9C"
+      },
+      "tsa": {}
+    }
+  }
 }

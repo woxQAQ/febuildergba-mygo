@@ -4,5 +4,26 @@
     "ja": "システムメニュー Ending Single Name",
     "zh": "SystemMenu Ending Single Name"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0B6800//0xA3F750",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0B687C//0xA3F710"
+      },
+      "tsa": {
+        "pointer": "0x0B6EB8//0xA400E4",
+        "compressed": true,
+        "header": true
+      },
+      "keepImage": true
+    }
+  }
 }

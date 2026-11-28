@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Caellach Face image.",
     "ja": "Edit and import OP Anime Graphic for the Caellach Face image.",
     "zh": "Edit and import OP Anime Graphic for the Caellach Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9998//0x08AEF8A0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C99A0//0x08AF0130"
+      },
+      "tsa": {}
+    }
   }
 }

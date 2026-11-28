@@ -4,5 +4,21 @@
     "ja": "ER_BG",
     "zh": "ER_BG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 64,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001F710//0x083FF780",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00020338//0x08402588"
+      },
+      "tsa": {}
+    }
+  }
 }

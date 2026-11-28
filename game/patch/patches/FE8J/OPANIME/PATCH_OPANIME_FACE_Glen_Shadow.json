@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_格伦_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE72C//0xB87BE0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE6B0//0xB86DB0"
+      },
+      "tsa": {}
+    }
+  }
 }

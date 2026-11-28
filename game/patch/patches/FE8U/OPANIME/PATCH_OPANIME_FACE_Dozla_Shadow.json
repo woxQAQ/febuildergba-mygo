@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Dozla Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Dozla Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Dozla Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C8EC0//0x08ADD6EC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C8EBC//0x08ADDA54"
+      },
+      "tsa": {}
+    }
   }
 }

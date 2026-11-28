@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Glen Face image.",
     "ja": "Edit and import OP Anime Graphic for the Glen Face image.",
     "zh": "Edit and import OP Anime Graphic for the Glen Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9730//0x08AEDCA0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9738//0x08AEE564"
+      },
+      "tsa": {}
+    }
   }
 }

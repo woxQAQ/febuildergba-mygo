@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Lyon Face image.",
     "ja": "Edit and import OP Anime Graphic for the Lyon Face image.",
     "zh": "Edit and import OP Anime Graphic for the Lyon Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9A30//0x08AF0150",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9A38//0x08AF0DE8"
+      },
+      "tsa": {}
+    }
   }
 }

@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Artur Face image.",
     "ja": "Edit and import OP Anime Graphic for the Artur Face image.",
     "zh": "Edit and import OP Anime Graphic for the Artur Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9618//0x08AE9740",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9620//0x08AEA02C"
+      },
+      "tsa": {}
+    }
   }
 }

@@ -10,5 +10,21 @@
     "en": "Background of preparation for advance.",
     "ja": "進撃準備の背景",
     "zh": "提前准备的背景"
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 2,
+      "image": {
+        "pointer": "0x1FD84",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x1FD80"
+      },
+      "tsa": {}
+    }
   }
 }

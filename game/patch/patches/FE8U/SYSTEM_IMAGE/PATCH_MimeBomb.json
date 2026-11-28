@@ -4,5 +4,21 @@
     "ja": "MimeBomb",
     "zh": "MimeBomb"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x022368//0x5A7CC0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x022370//0x5A7EC8"
+      },
+      "tsa": {}
+    }
+  }
 }

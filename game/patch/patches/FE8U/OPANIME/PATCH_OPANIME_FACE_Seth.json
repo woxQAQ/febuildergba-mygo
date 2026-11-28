@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Seth Face image.",
     "ja": "Edit and import OP Anime Graphic for the Seth Face image.",
     "zh": "Edit and import OP Anime Graphic for the Seth Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C9880//0x08AEC068",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C9888//0x08AECAC0"
+      },
+      "tsa": {}
+    }
   }
 }

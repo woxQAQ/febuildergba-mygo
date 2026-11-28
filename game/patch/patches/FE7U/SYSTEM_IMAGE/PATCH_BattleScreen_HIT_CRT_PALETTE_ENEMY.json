@@ -4,5 +4,22 @@
     "ja": "BattleScreen_HIT_CRT_PALETTE_ENEMY",
     "zh": "BattleScreen_HIT_CRT_PALETTE_ENEMY"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 112,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x04C3F8//0x1D90C0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x1D9350"
+      },
+      "tsa": {},
+      "keepImage": true
+    }
+  }
 }

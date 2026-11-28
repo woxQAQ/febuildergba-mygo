@@ -5,5 +5,21 @@
     "zh": "CG2"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 120,
+      "height": 88,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x68A9A0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x68A99C"
+      },
+      "tsa": {}
+    }
+  }
 }

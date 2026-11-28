@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Knoll Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Knoll Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Knoll Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C949C//0x08AE6FA8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C93B0//0x08AE60B0"
+      },
+      "tsa": {}
+    }
   }
 }

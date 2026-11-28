@@ -4,5 +4,21 @@
     "ja": "StatusScreenGraphics1",
     "zh": "StatusScreenGraphics1"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x08A8DC//0xA7432C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x08A8EC//0xA7429C"
+      },
+      "tsa": {}
+    }
+  }
 }

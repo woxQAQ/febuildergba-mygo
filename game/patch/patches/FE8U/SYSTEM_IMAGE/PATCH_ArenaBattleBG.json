@@ -4,5 +4,24 @@
     "ja": "闘技場 戦闘背景 ArenaBattleBG",
     "zh": "ArenaBattleBG"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 368,
+      "height": 160,
+      "palettes": 4,
+      "image": {
+        "pointer": "0x0005B1EC//0x085BC188",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0005B180//0x085BEF94"
+      },
+      "tsa": {
+        "pointer": "0x0005B1F4//0x085BE7F4",
+        "compressed": true
+      }
+    }
+  }
 }

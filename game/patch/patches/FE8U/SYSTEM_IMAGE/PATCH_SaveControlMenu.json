@@ -6,5 +6,21 @@
   },
   "type": "IMAGE",
   "author": "Kirb",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 112,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0A8EDC//0xA26A74",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0A8EE4//0xA27F68"
+      },
+      "tsa": {}
+    }
+  }
 }

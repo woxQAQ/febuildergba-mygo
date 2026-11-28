@@ -5,5 +5,24 @@
     "zh": "OP动画迷你世界地图"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 8,
+      "image": {
+        "pointer": "0xCBCF8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xCBF40"
+      },
+      "tsa": {
+        "pointer": "0xCBCFC",
+        "compressed": true
+      }
+    }
+  }
 }

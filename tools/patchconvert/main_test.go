@@ -207,3 +207,55 @@ FIX:0x102=0x03
 		t.Fatalf("repeated preset: %+v", writes)
 	}
 }
+
+// TestConvertImageDefinition keeps the picture slot an IMAGE definition edits:
+// the tile-aligned geometry, the compressed pointer form, the palette address
+// alternative and the parts the definition leaves alone.
+func TestConvertImageDefinition(t *testing.T) {
+	legacy := `NAME=背景
+TYPE=IMAGE
+WIDTH=242
+HEIGHT=161
+PALETTE=16
+ZIMAGE_POINTER=$GREP4END 0x8C 0x30
+PALETTE_ADDRESS=0x36E2C
+KEEPPALETTE=1
+ZTSA_POINTER=0x0CB000
+`
+	def, err := convert(nil, "FE8J/dir", "FE8J/dir/PATCH_x.txt", []byte(legacy))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := def.Install.Image
+	if spec == nil {
+		t.Fatal("no picture slot")
+	}
+	if spec.Width != 240 || spec.Height != 160 || spec.Palettes != 16 {
+		t.Fatalf("geometry: %+v", spec)
+	}
+	if spec.Image.Pointer != "$GREP4END 0x8C 0x30" || !spec.Image.Compressed {
+		t.Fatalf("picture slot: %+v", spec.Image)
+	}
+	if spec.Palette.Address != "0x36E2C" || spec.Palette.Pointer != "" {
+		t.Fatalf("palette: %+v", spec.Palette)
+	}
+	if !spec.KeepPalette || spec.KeepImage || spec.KeepTSA {
+		t.Fatalf("keeps: %+v", spec)
+	}
+	if spec.TSA.Pointer != "0x0CB000" || !spec.TSA.Compressed {
+		t.Fatalf("tsa: %+v", spec.TSA)
+	}
+	// A definition without a geometry cannot be edited as a picture.
+	plain := []byte(
+		"NAME=x\nTYPE=IMAGE\nZIMAGE_POINTER=0x100\nPALETTE_POINTER=0x104\n",
+	)
+	if other, err := convert(
+		nil,
+		"FE8U/dir",
+		"FE8U/dir/PATCH_y.txt",
+		plain,
+	); err != nil ||
+		other.Install != nil {
+		t.Fatalf("geometry-less definition: %+v %v", other, err)
+	}
+}

@@ -5,5 +5,25 @@
     "zh": "Text box at the bottom of the Promotion screen"
   },
   "type": "IMAGE",
-  "tags": "#HIDDEN"
+  "tags": "#HIDDEN",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000B3A48//0x08A30800",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00036D2C//0x085B6BB4"
+      },
+      "tsa": {
+        "pointer": "0x000B3A50//0x08A30978",
+        "header": true
+      },
+      "keepImage": true
+    }
+  }
 }

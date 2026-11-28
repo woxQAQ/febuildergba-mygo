@@ -5,5 +5,21 @@
     "zh": "ExtraMenu"
   },
   "type": "IMAGE",
-  "author": "laqieer"
+  "author": "laqieer",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x087F74//0x32B554",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x32BEC8"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -9,5 +9,21 @@
     "en": "Image when clearing towers and ruins.",
     "ja": "塔や遺跡をクリアした時の画像",
     "zh": "Image when clearing towers and ruins."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x088050//0xA12068",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x088058//0xA12A80"
+      },
+      "tsa": {}
+    }
   }
 }

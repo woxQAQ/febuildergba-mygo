@@ -6,5 +6,21 @@
   },
   "type": "IMAGE",
   "author": "Rayfa.",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0007BA20//0x089AD868",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0007BB0C//0x08A1D79C"
+      },
+      "tsa": {}
+    }
+  }
 }

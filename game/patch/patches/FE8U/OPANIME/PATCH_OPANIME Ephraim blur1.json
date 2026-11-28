@@ -10,5 +10,24 @@
     "en": "Edit and import OP Anime Graphic for the Ephraim Blur 1 image.",
     "ja": "Edit and import OP Anime Graphic for the Ephraim Blur 1 image.",
     "zh": "Edit and import OP Anime Graphic for the Ephraim Blur 1 image."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 11,
+      "image": {
+        "pointer": "0x0C7744//0xABC22C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0C74E8//0xAC1C8C"
+      },
+      "tsa": {
+        "pointer": "0x0C7768//0xABD174",
+        "compressed": true
+      }
+    }
   }
 }

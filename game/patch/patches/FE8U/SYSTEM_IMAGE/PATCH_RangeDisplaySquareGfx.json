@@ -5,5 +5,20 @@
     "zh": "范围显示"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 8,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0001D8C4//0x08A02EB4"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0001DA54//0x08A02F34"
+      },
+      "tsa": {}
+    }
+  }
 }

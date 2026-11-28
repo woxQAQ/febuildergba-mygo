@@ -4,5 +4,21 @@
     "ja": "Attack2x4xImage",
     "zh": "Attack2x4xImage"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x036E08//0x5A0C80",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x036E14//0x5A0D2C"
+      },
+      "tsa": {}
+    }
+  }
 }

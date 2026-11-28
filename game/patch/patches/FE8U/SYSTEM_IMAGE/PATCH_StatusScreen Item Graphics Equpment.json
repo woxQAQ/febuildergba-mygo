@@ -4,5 +4,21 @@
     "ja": "StatusScreen Item: Graphics Equpment",
     "zh": "StatusScreen Item: Graphics Equpment"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 24,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x088664//0xA020F0",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x088628//0xA0731C"
+      },
+      "tsa": {}
+    }
+  }
 }

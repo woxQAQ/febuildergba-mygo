@@ -4,5 +4,21 @@
     "ja": "攻略評価のスター",
     "zh": "Strategy evaluation Star"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0009A0D8//0x0842B374",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00099E14//0x0842B4BC"
+      },
+      "tsa": {}
+    }
+  }
 }

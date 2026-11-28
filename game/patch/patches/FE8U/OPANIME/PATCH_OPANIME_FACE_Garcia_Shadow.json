@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Garcia Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Garcia Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Garcia Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C90A8//0x08AE0A48",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C90A4//0x08AE0D74"
+      },
+      "tsa": {}
+    }
   }
 }

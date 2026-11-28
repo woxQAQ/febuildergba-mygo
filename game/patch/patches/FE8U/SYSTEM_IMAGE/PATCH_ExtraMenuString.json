@@ -4,5 +4,21 @@
     "ja": "エクストラメニュー文字列",
     "zh": "ExtraMenuString"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000A8F34//0x08A2812C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000A8EE4//0x08A27F68"
+      },
+      "tsa": {}
+    }
+  }
 }

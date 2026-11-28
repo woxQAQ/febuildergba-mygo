@@ -217,6 +217,11 @@ func New() *Workspace {
 				w.Actions.LoadPatches(done)
 			}
 		},
+		func(done func([]byte, error)) {
+			if w.Actions.ImportPNG != nil {
+				w.Actions.ImportPNG(done)
+			}
+		},
 	)
 	w.quotes = quotes.New(
 		w.Editor,

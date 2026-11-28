@@ -4,5 +4,21 @@
     "ja": "画像 戦闘開始時の回転する床",
     "zh": "Image战斗开始时旋转的地板。"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 64,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x5E3DD8//0x0E0E2C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x057514//0x0E186C"
+      },
+      "tsa": {}
+    }
+  }
 }

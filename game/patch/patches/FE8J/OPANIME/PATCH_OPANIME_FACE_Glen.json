@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_格伦"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE720//0xB87668",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE728//0xB87F2C"
+      },
+      "tsa": {}
+    }
+  }
 }

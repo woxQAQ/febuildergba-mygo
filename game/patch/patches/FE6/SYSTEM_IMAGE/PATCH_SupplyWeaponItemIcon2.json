@@ -4,5 +4,21 @@
     "ja": "SupplyWeaponItemIcon2",
     "zh": "SupplyWeaponItemIcon2"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 128,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x07E2E8//0x31A088",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x07E2DC//0x31A248"
+      },
+      "tsa": {}
+    }
+  }
 }

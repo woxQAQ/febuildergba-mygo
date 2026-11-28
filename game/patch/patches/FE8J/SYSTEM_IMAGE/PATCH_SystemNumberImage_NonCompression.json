@@ -4,5 +4,20 @@
     "ja": "システムで利用する数字 無圧縮",
     "zh": "SystemNumberImage_NonCompression"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x770A4//0x085F24A8"
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x77020//0x08A1D030"
+      },
+      "tsa": {}
+    }
+  }
 }

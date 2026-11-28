@@ -4,5 +4,21 @@
     "ja": "魔王を倒したときの顔2",
     "zh": "DeamonKingFaceWhenDefeated2"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 64,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x079A8C//0x854BA4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x079A04//0x855D38"
+      },
+      "tsa": {}
+    }
+  }
 }

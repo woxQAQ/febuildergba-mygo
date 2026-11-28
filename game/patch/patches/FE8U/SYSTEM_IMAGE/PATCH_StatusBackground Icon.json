@@ -5,5 +5,21 @@
     "zh": "状态屏幕背景图标"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CEEEC//0xB17864",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CEEE8//0xB17B44"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -4,5 +4,21 @@
     "ja": "支援関係",
     "zh": "Support relationship"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000A14E4//0x08A1A8E4",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00095C80//0x08A1B174"
+      },
+      "tsa": {}
+    }
+  }
 }

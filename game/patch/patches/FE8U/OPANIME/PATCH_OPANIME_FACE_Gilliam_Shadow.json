@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Gilliam Face (Shadow) image.",
     "ja": "Edit and import OP Anime Graphic for the Gilliam Face (Shadow) image.",
     "zh": "Edit and import OP Anime Graphic for the Gilliam Face (Shadow) image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C92A4//0x08AE3E54",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C91BC//0x08AE2BF4"
+      },
+      "tsa": {}
+    }
   }
 }

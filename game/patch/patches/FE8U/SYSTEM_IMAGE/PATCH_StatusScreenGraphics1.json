@@ -5,5 +5,21 @@
     "zh": "StatusScreenGraphics1"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00088650//0x08A02274",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x00088660//0x08A021E4"
+      },
+      "tsa": {}
+    }
+  }
 }

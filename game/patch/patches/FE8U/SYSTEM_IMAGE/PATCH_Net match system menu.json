@@ -4,5 +4,21 @@
     "ja": "Net match system menu",
     "zh": "Net match system menu"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 48,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x047BC8//0x5AB358",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x047BD0//0x5ADBE8"
+      },
+      "tsa": {}
+    }
+  }
 }

@@ -10,5 +10,24 @@
     "en": "Edit and import OP Anime Graphic for the Ephraim distant image.",
     "ja": "Edit and import OP Anime Graphic for the Ephraim distant image.",
     "zh": "Edit and import OP Anime Graphic for the Ephraim distant image."
+  },
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 16,
+      "image": {
+        "pointer": "0xC74DC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0xC74E8"
+      },
+      "tsa": {
+        "pointer": "0xC74E0",
+        "compressed": true
+      }
+    }
   }
 }

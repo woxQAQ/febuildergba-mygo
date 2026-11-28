@@ -5,5 +5,21 @@
     "zh": "战斗画面_DMG_HIT_CRT图像"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 8,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x05111C//0x8025D8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x050F8C//0x802B04"
+      },
+      "tsa": {}
+    }
+  }
 }

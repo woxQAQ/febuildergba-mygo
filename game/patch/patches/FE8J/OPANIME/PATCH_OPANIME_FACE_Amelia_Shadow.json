@@ -5,5 +5,21 @@
     "zh": "OP动画_脸_阿米莉亚_阴影"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0CE538//0xB81B64",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CE488//0xB80C90"
+      },
+      "tsa": {}
+    }
+  }
 }

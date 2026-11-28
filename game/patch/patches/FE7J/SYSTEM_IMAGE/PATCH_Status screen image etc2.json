@@ -4,5 +4,21 @@
     "ja": "Status screen image etc2",
     "zh": "Status screen image etc2"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 32,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x00081EBC//0x0840392C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x0C7314"
+      },
+      "tsa": {}
+    }
+  }
 }

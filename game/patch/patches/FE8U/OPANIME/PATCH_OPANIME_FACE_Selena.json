@@ -10,5 +10,21 @@
     "en": "Edit and import OP Anime Graphic for the Selena Face image.",
     "ja": "Edit and import OP Anime Graphic for the Selena Face image.",
     "zh": "Edit and import OP Anime Graphic for the Selena Face image."
+  },
+  "install": {
+    "image": {
+      "width": 64,
+      "height": 120,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x000C96EC//0x08AED408",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x000C96F4//0x08AEDC80"
+      },
+      "tsa": {}
+    }
   }
 }

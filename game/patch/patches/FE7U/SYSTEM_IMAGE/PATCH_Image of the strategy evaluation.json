@@ -5,5 +5,21 @@
     "zh": "攻略评价的图像"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 112,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0B9C20//0x5DE58C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0B9C28//0x5DFA70"
+      },
+      "tsa": {}
+    }
+  }
 }

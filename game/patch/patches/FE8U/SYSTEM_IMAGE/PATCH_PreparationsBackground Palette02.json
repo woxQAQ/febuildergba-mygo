@@ -5,5 +5,21 @@
     "zh": "攻击的背景调色板02"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x2008C",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0xB1758C"
+      },
+      "tsa": {}
+    }
+  }
 }

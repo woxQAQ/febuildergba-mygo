@@ -5,5 +5,24 @@
     "zh": "OP动画伊弗列姆 模糊3"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 11,
+      "image": {
+        "pointer": "0x0CC410//0xB57CCC",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0CC3F8//0xB5B654"
+      },
+      "tsa": {
+        "pointer": "0x0CC418//0xB58938",
+        "compressed": true
+      }
+    }
+  }
 }

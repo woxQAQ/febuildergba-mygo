@@ -5,5 +5,24 @@
     "zh": "SKILL_IMAGE_瞬间杀人1"
   },
   "type": "IMAGE",
-  "tags": "IMAGE"
+  "tags": "IMAGE",
+  "install": {
+    "image": {
+      "width": 240,
+      "height": 128,
+      "palettes": 5,
+      "image": {
+        "pointer": "0x064884//0x72E998",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "address": "0x745708"
+      },
+      "tsa": {
+        "pointer": "0x5D92D4//0x7457A8",
+        "compressed": true
+      }
+    }
+  }
 }

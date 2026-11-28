@@ -5,5 +5,23 @@
     "zh": "谜魔法1"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 160,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x062E30//0x6849B8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x062E2C//0x68C338"
+      },
+      "tsa": {
+        "pointer": "0x062E34//0x684AB8"
+      }
+    }
+  }
 }

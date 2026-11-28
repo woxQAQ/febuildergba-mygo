@@ -5,5 +5,21 @@
     "zh": "SYSTEM_背景壁画"
   },
   "type": "IMAGE",
-  "tags": "#IMAGE"
+  "tags": "#IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 176,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x0910F8",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x0910FC"
+      },
+      "tsa": {}
+    }
+  }
 }

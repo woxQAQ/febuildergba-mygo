@@ -4,5 +4,21 @@
     "ja": "クリア条件、ターンや所持金",
     "zh": "Clear conditions, turn and money"
   },
-  "type": "IMAGE"
+  "type": "IMAGE",
+  "install": {
+    "image": {
+      "width": 256,
+      "height": 16,
+      "palettes": 1,
+      "image": {
+        "pointer": "0x090AE0//0xAAEB40",
+        "compressed": true
+      },
+      "second": {},
+      "palette": {
+        "pointer": "0x090AD8//0xAAEE7C"
+      },
+      "tsa": {}
+    }
+  }
 }
