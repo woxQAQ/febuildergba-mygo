@@ -76,7 +76,7 @@ func (e *Editor) PlanEAInstall(
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
-	plan := &InstallPlan{}
+	plan := &InstallPlan{definition: d.Path}
 	if program.Extent > len(image.Data) {
 		// The payload owns the space it extends into; the appended run is the
 		// zeros those bytes start as.

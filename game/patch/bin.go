@@ -23,6 +23,7 @@ const (
 	operationCopy    = "copy"
 	operationExtends = "extends"
 	operationText    = "text"
+	operationSlide   = "slide"
 )
 
 const (
@@ -105,6 +106,12 @@ func parseBinOperations(d *Definition) ([]binOperation, error) {
 				parts,
 				raw.Value,
 			)
+			err = parseErr
+			if err == nil {
+				operations = append(operations, operation)
+			}
+		case "SLIDE":
+			operation, parseErr := parseSlideOperation(d, key, parts, raw.Value)
 			err = parseErr
 			if err == nil {
 				operations = append(operations, operation)
@@ -267,6 +274,41 @@ func parseCopyOperation(
 		source:   source,
 		size:     size,
 		destSize: destSize,
+	}, nil
+}
+
+// parseSlideOperation reads `SLIDE:<address>:<source length>:<target
+// length>=<source expression>`. The slide rotates the region between the two
+// addresses so the source block ends where the target starts, which is how the
+// pinned installer makes room for code it moves.
+func parseSlideOperation(
+	d *Definition,
+	key string,
+	parts []string,
+	value string,
+) (binOperation, error) {
+	if len(parts) != 4 {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	target := strings.TrimSpace(parts[1])
+	sourceSize, err := parseCount(strings.TrimSpace(parts[2]))
+	if err != nil || target == "" {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
+	}
+	targetSize, err := parseCount(strings.TrimSpace(parts[3]))
+	if err != nil {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
+	}
+	source := strings.TrimSpace(value)
+	if source == "" {
+		return binOperation{}, installDefinitionError(d, key, ErrInstall, nil)
+	}
+	return binOperation{
+		kind:     operationSlide,
+		target:   target,
+		source:   source,
+		size:     sourceSize,
+		destSize: targetSize,
 	}, nil
 }
 
@@ -487,7 +529,7 @@ func (e *Editor) PlanBinInstall(
 		working:    bytes.Clone(image.Data),
 		written:    make(map[string]int),
 	}
-	plan := &InstallPlan{}
+	plan := &InstallPlan{definition: d.Path}
 	for index, operation := range operations {
 		state.conflicts.operation = index
 		var moves []InstallMove
@@ -523,6 +565,11 @@ func (e *Editor) PlanBinInstall(
 			}
 		case operationText:
 			moves, err = state.writeText(operation)
+			if err != nil {
+				return nil, err
+			}
+		case operationSlide:
+			moves, err = state.slide(operation)
 			if err != nil {
 				return nil, err
 			}
@@ -733,6 +780,67 @@ func (s *binPlan) copy(operation binOperation) ([]InstallMove, error) {
 		Before:  before,
 		After:   payload,
 		Size:    len(payload),
+	}}, nil
+}
+
+// slide rotates the region between the source and the target so the source block
+// lands where the target starts. Only bytes inside that region change, so a slide
+// never depends on anything outside it.
+func (s *binPlan) slide(operation binOperation) ([]InstallMove, error) {
+	source, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.source,
+	)
+	if err != nil {
+		return nil, s.editor.targetError(s.definition, operation.source, err)
+	}
+	target, err := s.editor.catalog.resolve(
+		s.working,
+		s.definition,
+		operation.target,
+	)
+	if err != nil {
+		return nil, s.editor.targetError(s.definition, operation.target, err)
+	}
+	if source > target {
+		source, target = target, source
+	}
+	region := target - source
+	if region <= 0 || operation.size > region {
+		return nil, fault.New(ErrInstall, "game.patch_slide", fault.Context{
+			Path:  s.definition.Path,
+			Field: operation.target,
+			Range: &fault.Range{
+				Offset: source,
+				Length: region,
+				Size:   len(s.working),
+			},
+		}, nil)
+	}
+	if target+operation.size > len(s.working) {
+		return nil, s.editor.rangeError(
+			s.definition,
+			operation.target,
+			source,
+			region,
+			len(s.working),
+		)
+	}
+	before := append([]byte(nil), s.working[source:target]...)
+	shifted := append(
+		append([]byte(nil), s.working[source+operation.size:target]...),
+		s.working[source:source+operation.size]...,
+	)
+	if err := s.builder.Patch(s.owner, source, shifted); err != nil {
+		return nil, err
+	}
+	copy(s.working[source:], shifted)
+	return []InstallMove{{
+		Address: source,
+		Before:  before,
+		After:   shifted,
+		Size:    len(shifted),
 	}}, nil
 }
 

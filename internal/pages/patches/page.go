@@ -56,11 +56,12 @@ type installState struct {
 	picture  *ui.Bitmap
 	imported *ui.Bitmap
 	request  *imageRequest
-	// structDraft edits one record of a STRUCT definition's table, and inputs
-	// holds the text each field shows.
+	// structDraft edits one record of a STRUCT definition's table, inputs holds
+	// the text each field shows, and page is the first record the list shows.
 	structDraft *patch.StructDraft
 	record      string
 	inputs      []string
+	page        int
 }
 
 // imageRequest identifies one picture import by the definition it targets.
@@ -323,6 +324,7 @@ func (p *Page) detail(c *ui.Context) {
 				Selectable()
 		}
 		p.install(c, index, definition)
+		p.uninstall(c, index, definition)
 		p.conditions(c, definition)
 		if evaluation.Status == patch.StatusMissing ||
 			evaluation.Status == patch.StatusConflict {
@@ -364,6 +366,66 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 		}
 	}
 }
+
+// uninstall offers a revert for installs this session applied: the pinned
+// uninstaller needs an unmodified ROM, and this build instead remembers the bytes
+// it replaced.
+func (p *Page) uninstall(
+	c *ui.Context,
+	index int,
+	definition *patch.Definition,
+) {
+	editor := p.state.Session.PatchInstall
+	records := editor.Records(definition)
+	if len(records) == 0 {
+		return
+	}
+	st := p.installState(index, "UNINSTALL")
+	ui.Column(c.Key("uninstall")).Gap(6).Children(func() {
+		ui.Text(c, locales.PatchesUninstall()).Bold()
+		for position, record := range records {
+			if position >= uninstallListLimit {
+				ui.Text(c, locales.PatchesUninstallMore(
+					strconv.Itoa(len(records)-uninstallListLimit),
+				)).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				break
+			}
+			current := record
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, locales.PatchesUninstallRecord(
+					strconv.Itoa(len(current.Moves)),
+					strconv.Itoa(current.Size),
+				)).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				ui.Button(c, locales.PatchesUninstallPreview()).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						st.plan, st.err = editor.PlanUninstall(current)
+					})
+			})
+		}
+		if st.err != nil {
+			ui.Text(c, components.ErrorText(st.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger).
+				Selectable()
+		}
+		if st.plan != nil {
+			p.installPlan(c, st.plan, locales.PatchesUninstallScope(), func() {
+				st.err = p.commitInstall(st.plan)
+				if st.err == nil {
+					st.plan = nil
+				}
+			})
+		}
+	})
+}
+
+// uninstallListLimit bounds how many remembered installs the page lists.
+const uninstallListLimit = 4
 
 func (p *Page) installState(index int, kind string) *installState {
 	if p.installs == nil {
@@ -657,6 +719,7 @@ func (p *Page) installStruct(
 		}
 		draft := st.structDraft
 		current := draft.Current(editor)
+		p.structList(c, editor, definition, st, table)
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.TextInput(c, &st.record).
 				Width(70).
@@ -751,6 +814,73 @@ func (p *Page) installStruct(
 			)
 		}
 	})
+}
+
+// structRecordPage is how many records the list shows at a time.
+const structRecordPage = 16
+
+// structList shows the records around the one being edited. The legacy page keeps
+// a scrolling list named through LISTNAME; this one pages through indices and names
+// each record by the value of its first field.
+func (p *Page) structList(
+	c *ui.Context,
+	editor *patch.Editor,
+	definition *patch.Definition,
+	st *installState,
+	table *patch.StructTable,
+) {
+	snapshot := p.state.Session.Document.Snapshot().Data
+	from := min(st.page, table.Count-1)
+	to := min(from+structRecordPage, table.Count)
+	ui.Text(c, locales.PatchesInstallRecords(strconv.Itoa(from),
+		strconv.Itoa(to), strconv.Itoa(table.Count))).
+		FontSize(components.FontCaption).
+		TextColor(c.Theme().TextMuted)
+	ui.Row(c).Wrap().Gap(4).Children(func() {
+		for index := from; index < to; index++ {
+			record := index
+			name := fmt.Sprintf("#%d %s", index,
+				structRecordName(snapshot, table, index))
+			if record == st.structDraft.Index() {
+				ui.PrimaryButton(c, name).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						st.record = strconv.Itoa(record)
+						st.openRecord(editor, definition, record)
+					})
+				continue
+			}
+			ui.Button(c, name).Disabled(p.state.Busy).OnClick(func() {
+				st.record = strconv.Itoa(record)
+				st.openRecord(editor, definition, record)
+			})
+		}
+		if to < table.Count {
+			ui.Button(c, locales.PatchesInstallRecordsMore()).
+				Disabled(p.state.Busy).
+				OnClick(func() { st.page = to })
+		}
+	})
+}
+
+// structRecordName names a record by the value of its widest field, which is what
+// the page can show without the legacy page's per-kind icons.
+func structRecordName(
+	image []byte,
+	table *patch.StructTable,
+	index int,
+) string {
+	values, err := table.Values(image, index)
+	if err != nil || len(values) == 0 {
+		return "?"
+	}
+	widest := 0
+	for position, field := range table.Fields {
+		if field.Width > table.Fields[widest].Width {
+			widest = position
+		}
+	}
+	return fmt.Sprintf("%0*X", table.Fields[widest].Width*2, values[widest])
 }
 
 // structTable resolves the definition's table once per draft, so the section can

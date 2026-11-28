@@ -37,6 +37,32 @@ func (t *StructTable) Record(index int) int {
 	return t.Start + index*t.Size
 }
 
+// Values reads one record's field values from an image without binding a draft,
+// which is what a record list needs.
+func (t *StructTable) Values(image []byte, index int) ([]uint32, error) {
+	at := t.Record(index)
+	if at < 0 || at+t.Size > len(image) {
+		return nil, fault.New(
+			ErrStruct,
+			"game.read_patch_struct",
+			fault.Context{
+				Field: "index",
+				Range: &fault.Range{
+					Offset: at,
+					Length: t.Size,
+					Size:   len(image),
+				},
+			},
+			nil,
+		)
+	}
+	values := make([]uint32, len(t.Fields))
+	for position, field := range t.Fields {
+		values[position] = readStructField(image[at:], field)
+	}
+	return values, nil
+}
+
 // StructTable resolves the definition's table against the current snapshot. A
 // table reached through a pointer is read at that pointer; one given by address is
 // read where it is. The record count is either a literal or the search a definition
@@ -210,9 +236,9 @@ func (e *Editor) NewStructDraft(
 		)
 	}
 	image := e.context.Capture()
-	values := make([]uint32, len(table.Fields))
-	for position, field := range table.Fields {
-		values[position] = readStructField(image.Data[at:], field)
+	values, err := table.Values(image.Data, index)
+	if err != nil {
+		return nil, err
 	}
 	return &StructDraft{
 		binding:    image.Stamp(),
@@ -312,7 +338,7 @@ func (e *Editor) PlanStructWrite(
 			field[definition.Offset+index] = position
 		}
 	}
-	plan := &InstallPlan{}
+	plan := &InstallPlan{definition: draft.definition.Path}
 	for start := 0; start < len(record); {
 		if record[start] == image.Data[at+start] {
 			start++

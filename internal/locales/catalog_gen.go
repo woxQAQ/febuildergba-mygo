@@ -11524,6 +11524,80 @@ func (msgs Messages) PatchesInstallStructScope() string {
 	return Catalog.Format(msgs.locale, "patches_install_struct_scope", nil)
 }
 
+// PatchesInstallRecords says "Records {from}–{to} of {count}"
+// in the language the app shows.
+func PatchesInstallRecords(from string, to string, count string) string {
+	return In(i18n.Locale()).PatchesInstallRecords(from, to, count)
+}
+
+// PatchesInstallRecords says "Records {from}–{to} of {count}"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallRecords(from string, to string, count string) string {
+	return Catalog.Format(msgs.locale, "patches_install_records", map[string]any{"from": from, "to": to, "count": count})
+}
+
+// PatchesInstallRecordsMore says "More records"
+// in the language the app shows.
+func PatchesInstallRecordsMore() string { return In(i18n.Locale()).PatchesInstallRecordsMore() }
+
+// PatchesInstallRecordsMore says "More records"
+// in the language of msgs.
+func (msgs Messages) PatchesInstallRecordsMore() string {
+	return Catalog.Format(msgs.locale, "patches_install_records_more", nil)
+}
+
+// PatchesUninstall says "Applied in this session"
+// in the language the app shows.
+func PatchesUninstall() string { return In(i18n.Locale()).PatchesUninstall() }
+
+// PatchesUninstall says "Applied in this session"
+// in the language of msgs.
+func (msgs Messages) PatchesUninstall() string {
+	return Catalog.Format(msgs.locale, "patches_uninstall", nil)
+}
+
+// PatchesUninstallRecord says "{moves} write(s), {size} B before"
+// in the language the app shows.
+func PatchesUninstallRecord(moves string, size string) string {
+	return In(i18n.Locale()).PatchesUninstallRecord(moves, size)
+}
+
+// PatchesUninstallRecord says "{moves} write(s), {size} B before"
+// in the language of msgs.
+func (msgs Messages) PatchesUninstallRecord(moves string, size string) string {
+	return Catalog.Format(msgs.locale, "patches_uninstall_record", map[string]any{"moves": moves, "size": size})
+}
+
+// PatchesUninstallPreview says "Preview revert"
+// in the language the app shows.
+func PatchesUninstallPreview() string { return In(i18n.Locale()).PatchesUninstallPreview() }
+
+// PatchesUninstallPreview says "Preview revert"
+// in the language of msgs.
+func (msgs Messages) PatchesUninstallPreview() string {
+	return Catalog.Format(msgs.locale, "patches_uninstall_preview", nil)
+}
+
+// PatchesUninstallMore says "{count} more not shown"
+// in the language the app shows.
+func PatchesUninstallMore(count string) string { return In(i18n.Locale()).PatchesUninstallMore(count) }
+
+// PatchesUninstallMore says "{count} more not shown"
+// in the language of msgs.
+func (msgs Messages) PatchesUninstallMore(count string) string {
+	return Catalog.Format(msgs.locale, "patches_uninstall_more", map[string]any{"count": count})
+}
+
+// PatchesUninstallScope says "Revert writes back the bytes this session's install replaced. Bytes the install appended past the end of the image st…"
+// in the language the app shows.
+func PatchesUninstallScope() string { return In(i18n.Locale()).PatchesUninstallScope() }
+
+// PatchesUninstallScope says "Revert writes back the bytes this session's install replaced. Bytes the install appended past the end of the image st…"
+// in the language of msgs.
+func (msgs Messages) PatchesUninstallScope() string {
+	return Catalog.Format(msgs.locale, "patches_uninstall_scope", nil)
+}
+
 // PatchesInstallAppend says "append"
 // in the language the app shows.
 func PatchesInstallAppend() string { return In(i18n.Locale()).PatchesInstallAppend() }

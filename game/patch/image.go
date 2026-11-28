@@ -262,6 +262,7 @@ func (e *Editor) PlanImageInstall(
 		plan.moves = append(plan.moves, moves...)
 	}
 	install := &InstallPlan{
+		definition: d.Path,
 		commit: edit.NewCommit(
 			snapshot.Stamp(),
 			"patch.install",

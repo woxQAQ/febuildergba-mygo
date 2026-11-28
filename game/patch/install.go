@@ -38,6 +38,9 @@ type Editor struct {
 	catalog Catalog
 	source  Source
 	texts   text.Format
+	// records remembers the installs this session applied, so the same settings
+	// can be reverted later without an unmodified ROM.
+	records []InstallRecord
 }
 
 func NewEditor(
@@ -189,6 +192,9 @@ type InstallPlan struct {
 	// picture is the imported picture a preview renders, for definitions that
 	// install one; byte installers leave it nil.
 	picture *image.RGBA
+	// definition is the path of the definition the plan installs, so a revert can
+	// name it.
+	definition string
 }
 
 func (p *InstallPlan) Current(e *Editor) bool {
@@ -275,7 +281,7 @@ func (e *Editor) PlanAddrInstall(
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewBuilder(image.Data, protection)
-	plan := &InstallPlan{}
+	plan := &InstallPlan{definition: d.definition.Path}
 	for index, address := range d.addresses {
 		recorder.operation = index
 		before := make([]byte, d.size)
@@ -330,5 +336,10 @@ func (e *Editor) ApplyAuthorizedInstall(plan *InstallPlan) error {
 	if plan == nil {
 		return rom.ErrStale
 	}
-	return plan.commit.Apply(e.context)
+	size := len(e.context.Capture().Data)
+	if err := plan.commit.Apply(e.context); err != nil {
+		return err
+	}
+	e.remember(plan.definition, plan, size)
+	return nil
 }

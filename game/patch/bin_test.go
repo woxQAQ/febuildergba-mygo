@@ -486,12 +486,11 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 			want: patch.ErrInstall,
 		},
 		{
-			name: "slide",
+			// Uninstalling replaces bytes with the unmodified ROM's, which this
+			// build does not ask the operator to supply.
+			name: "uninstall",
 			def: binDefinition(
-				patch.Operation{
-					Key:   "SLIDE:0x300000:4:4",
-					Value: "0x300100",
-				},
+				patch.Operation{Key: "UNINSTALL:0x300000", Value: "8"},
 			),
 			want: patch.ErrUnsupportedInstall,
 		},
@@ -714,5 +713,124 @@ func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
 	moves := display.Moves()
 	if len(moves) != 1 || !moves[0].Appended || moves[0].Size != len(payload) {
 		t.Fatalf("appended move: %+v", moves)
+	}
+}
+
+// TestBinInstallSlidesRegion covers SLIDE: the region between the two addresses is
+// rotated so the source block lands where the target starts.
+func TestBinInstallSlidesRegion(t *testing.T) {
+	document, editor := newBinSession(t, fstest.MapFS{}, nil)
+	before := document.Snapshot()
+	editorOriginal := append([]byte(nil), before.Data...)
+	// The header holds distinct bytes, so a rotation is visible.
+	const source, target = 0xA0, 0xA8
+	definition := binDefinition(patch.Operation{
+		Key:   "SLIDE:0xA8:4:4",
+		Value: "0xA0",
+	})
+	plan, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := plan.Moves()
+	if len(moves) != 1 || moves[0].Address != source || moves[0].Size != 8 {
+		t.Fatalf("slide plan: %+v", moves)
+	}
+	// The region rotates left: the bytes after the source come first, the
+	// source block follows.
+	want := append(
+		append([]byte(nil), editorOriginal[source+4:target]...),
+		editorOriginal[source:source+4]...,
+	)
+	if !bytes.Equal(moves[0].After, want) {
+		t.Fatalf("slide bytes: %X want %X", moves[0].After, want)
+	}
+	if err := editor.ApplyInstall(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	if !bytes.Equal(after.Data[source:target], want) {
+		t.Fatalf("region not rotated: %X", after.Data[source:target])
+	}
+	if !document.Undo() {
+		t.Fatal("no history")
+	}
+	if !bytes.Equal(
+		before.Data[source:target],
+		document.Snapshot().Data[source:target],
+	) {
+		t.Fatal("undo did not restore the region")
+	}
+}
+
+// TestUninstallRevertsARecordedInstall covers reverting an install this session
+// applied: the bytes the install replaced come back, and the bytes it appended stay
+// because the image cannot shrink.
+func TestUninstallRevertsARecordedInstall(t *testing.T) {
+	document, editor := newBinSession(t, fstest.MapFS{
+		"FE8U/test/payload.bin": &fstest.MapFile{
+			Data: []byte{0x11, 0x22, 0x33, 0x44},
+		},
+	}, nil)
+	before := document.Snapshot()
+	definition := binDefinition(patch.Operation{
+		Key:   "BIN:0x300000",
+		Value: "payload.bin",
+	})
+	install, err := editor.PlanBinInstall(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(install); err != nil {
+		t.Fatal(err)
+	}
+	records := editor.Records(definition)
+	if len(records) != 1 {
+		t.Fatalf("records: %d", len(records))
+	}
+	appended, err := editor.PlanBinInstall(binDefinition(patch.Operation{
+		Key:   "BIN:$FREEAREA",
+		Value: "payload.bin",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(appended); err != nil {
+		t.Fatal(err)
+	}
+	// The newest record is the free-area install: everything it wrote is past the
+	// old end of the image, so there is nothing to restore.
+	if _, err := editor.PlanUninstall(
+		editor.Records(definition)[0],
+	); !errors.Is(err, patch.ErrUninstall) {
+		t.Fatalf("append-only revert: %v", err)
+	}
+	// Records are listed newest first, so the in-place install is last.
+	revert, err := editor.PlanUninstall(editor.Records(definition)[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(revert); err != nil {
+		t.Fatal(err)
+	}
+	after := document.Snapshot()
+	if !bytes.Equal(
+		after.Data[0x300000:0x300004],
+		before.Data[0x300000:0x300004],
+	) {
+		t.Fatalf("revert left %X", after.Data[0x300000:0x300004])
+	}
+	// History holds the two installs and the revert, so three undos walk back to
+	// the input.
+	for range 3 {
+		if !document.Undo() {
+			t.Fatal("no history")
+		}
+	}
+	if !bytes.Equal(
+		document.Snapshot().Data[0x300000:0x300004],
+		before.Data[0x300000:0x300004],
+	) {
+		t.Fatal("undo did not restore the payload")
 	}
 }

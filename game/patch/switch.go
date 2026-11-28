@@ -189,7 +189,7 @@ func (e *Editor) PlanSwitchInstall(
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewBuilder(image.Data, protection)
-	plan := &InstallPlan{}
+	plan := &InstallPlan{definition: d.definition.Path}
 	for index, write := range option.writes {
 		recorder.operation = index
 		if err := builder.Patch(

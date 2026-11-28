@@ -1037,3 +1037,93 @@ func editStructPatch(t *testing.T, s *game.Session) {
 	t.Skipf("no STRUCT definition resolves for %s: %d of %d resolved, skipped %v",
 		s.Version(), resolved, total, skipped)
 }
+
+// revertPatchInstall installs one bundled definition and reverts it from the record
+// the editor keeps, which is the uninstall this build offers without an unmodified
+// ROM.
+func revertPatchInstall(t *testing.T, s *game.Session) {
+	catalog, err := patch.Scan(patch.Bundled(), s.Version())
+	if err != nil {
+		t.Skipf("no bundled patch catalog for %s: %v", s.Version(), err)
+	}
+	editor := s.PatchInstall
+	skipped := map[string]int{}
+	for _, definition := range catalog.Definitions {
+		if definition.Type != "BIN" || definition.Install == nil ||
+			len(definition.Install.Operations) == 0 {
+			continue
+		}
+		before := s.Document.Snapshot()
+		status := catalog.Evaluate(before.Data, definition).Status
+		if status == patch.StatusInstalled || status == patch.StatusConflict {
+			continue
+		}
+		plan, err := editor.PlanBinInstall(definition)
+		if err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		apply := editor.ApplyInstall
+		if len(plan.Conflicts()) > 0 {
+			apply = editor.ApplyAuthorizedInstall
+		}
+		if err := apply(plan); err != nil {
+			skipped[fault.CodeOf(err).ID]++
+			continue
+		}
+		records := editor.Records(definition)
+		if len(records) == 0 {
+			t.Fatalf("install of %s was not recorded", definition.Path)
+		}
+		revert, err := editor.PlanUninstall(records[0])
+		if errors.Is(err, patch.ErrUninstall) {
+			// An install that only appended past the end has nothing to restore.
+			continue
+		}
+		if err != nil {
+			t.Fatalf("revert of %s: %v", definition.Path, err)
+		}
+		authorize := editor.ApplyInstall
+		if len(revert.Conflicts()) > 0 {
+			authorize = editor.ApplyAuthorizedInstall
+		}
+		if err := authorize(revert); err != nil {
+			t.Fatalf("apply of the revert: %v", err)
+		}
+		after := s.Document.Snapshot()
+		// Everything the install wrote inside the image is back to the bytes the
+		// first write of that region replaced; appended bytes stay, because the
+		// image cannot shrink.
+		expected := map[int]byte{}
+		for _, move := range records[0].Moves {
+			if move.Appended {
+				continue
+			}
+			for offset, value := range move.Before {
+				if _, seen := expected[move.Address+offset]; !seen {
+					expected[move.Address+offset] = value
+				}
+			}
+		}
+		for address, value := range expected {
+			if after.Data[address] != value {
+				t.Fatalf(
+					"revert left %02X at 0x%X, install replaced %02X",
+					after.Data[address],
+					address,
+					value,
+				)
+			}
+		}
+		t.Logf(
+			"installed and reverted %s: %d write(s), %d revert write(s), %d appended byte(s)",
+			definition.Path,
+			len(records[0].Moves),
+			len(revert.Moves()),
+			len(after.Data)-len(before.Data),
+		)
+		return
+	}
+	t.Skipf("no BIN definition could be installed and reverted for %s: %v",
+		s.Version(), skipped)
+}
