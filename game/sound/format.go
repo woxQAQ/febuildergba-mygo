@@ -346,12 +346,30 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				Site:  true,
 			})
 		}
+		for index, site := range song.TrackSlots {
+			track := ReadTrack(data, index, site)
+			if !gba.Within(data, site, 4) {
+				continue
+			}
+			claims = append(claims, romwrite.Claim{
+				Start: site,
+				End:   site + 4,
+				Owner: owner,
+				Site:  true,
+			})
+			// A walked track has an extent, so the word can be a pointer position
+			// without reporting a dangling reference: what it names is claimed.
+			if track.Length() <= 0 ||
+				!gba.Within(data, track.At, track.Length()) {
+				continue
+			}
+			claims = append(claims, romwrite.Claim{
+				Start: track.At,
+				End:   track.At + track.Length(),
+				Owner: owner,
+			})
+		}
 	}
-	// The track pointer words stay inside the header's extent rather than being
-	// declared as sites of their own: a track's score has no declared length until
-	// the commands are walked, and a site whose target is unclaimed would be
-	// reported as a dangling reference for every track of every song. The header
-	// still guards the words, so a write there is refused without that noise.
 	return groupClaims(data, f.voiceOwners(table.Songs), claims)
 }
 

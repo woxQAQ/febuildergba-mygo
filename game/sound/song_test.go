@@ -426,3 +426,97 @@ func TestVoiceGroupClaimsAreShared(t *testing.T) {
 		t.Fatalf("voice group %#x is not claimed", at)
 	}
 }
+
+// TestTrackWalkFindsTheEndOfTheStream covers the width rules that decide where a
+// track stops: a note whose third byte decides whether a fourth follows, a wait, and
+// the FINE command.
+func TestTrackWalkFindsTheEndOfTheStream(t *testing.T) {
+	session := testutil.Open(t, testutil.NewSongFixture("FE8U"))
+	data := session.Document.Snapshot().Data
+	table, err := session.SongTable(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := table.Songs[0].TrackList(data)
+	if len(first) != 2 {
+		t.Fatalf("tracks = %d", len(first))
+	}
+	track := first[0]
+	if !track.Terminated || track.Err != nil {
+		t.Fatalf("terminated=%v err=%v", track.Terminated, track.Err)
+	}
+	if track.At != 0x187000 || track.Length() != 5 {
+		t.Fatalf("extent = %#x..%#x", track.At, track.End)
+	}
+	if track.Notes != 1 || track.Ticks != 0 {
+		t.Fatalf("notes/ticks = %d/%d", track.Notes, track.Ticks)
+	}
+	// One note command, a wait and the FINE.
+	if len(track.Commands) != 3 {
+		t.Fatalf("commands = %+v", track.Commands)
+	}
+	if note := track.Commands[0]; len(note.Operands) != 2 ||
+		note.Operands[0] != 0x30 || note.Operands[1] != 0x64 {
+		t.Fatalf("note = %+v", note)
+	}
+	// The waiting track reads its wait before the note: 0x8A is ten ticks.
+	waiting := first[1]
+	if waiting.Ticks != 10 || waiting.Notes != 1 {
+		t.Fatalf("waiting track = %+v", waiting)
+	}
+	// Song 2's single track is an empty stream.
+	empty := table.Songs[2].TrackList(data)
+	if len(empty) != 1 || !empty[0].Terminated || empty[0].Notes != 0 {
+		t.Fatalf("empty track = %+v", empty)
+	}
+}
+
+// TestTrackWalkReportsWhatLeavesTheImage covers a stream with no FINE: the walk keeps
+// what it read and says the end was not found, instead of inventing a length.
+func TestTrackWalkReportsWhatLeavesTheImage(t *testing.T) {
+	f := testutil.NewSongFixture("FE8U")
+	// One wait and nothing else: the stream runs into the end of the image because no
+	// FINE command ends it. The track starts near the end so the walk stays short.
+	slot := f.GetPosition("song_first") + 8
+	end := len(f.Bytes()) - 4
+	f.WritePointer(slot, end-1)
+	f.WriteAt(end-1, []byte{0x81, 0x81})
+	session := testutil.Open(t, f)
+	data := session.Document.Snapshot().Data
+	table, err := session.SongTable(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	track := table.Songs[0].TrackList(data)[0]
+	if track.Terminated || !errors.Is(track.Err, sound.ErrTrack) {
+		t.Fatalf("terminated=%v err=%v", track.Terminated, track.Err)
+	}
+	// The walk stops at the command it cannot finish, so the end is at most the image
+	// size and the bytes it did read are kept.
+	if track.Length() == 0 || track.End > len(data) || track.End < end-2 {
+		t.Fatalf("end=%#x image=%#x", track.End, len(data))
+	}
+}
+
+// TestTrackClaimsCoverTheWalkedBytes covers the claim a walked track buys: the word
+// is a pointer position and what it names is declared, so neither a dangling
+// reference nor an unclaimed payload is reported for it.
+func TestTrackClaimsCoverTheWalkedBytes(t *testing.T) {
+	f := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, f)
+	data := session.Document.Snapshot().Data
+	claims := session.SongFormat().Claims(data)
+	at := f.GetPosition("track_first")
+	var sites, payloads bool
+	for _, claim := range claims {
+		if claim.Site && claim.Start == f.GetPosition("song_first")+8 {
+			sites = true
+		}
+		if !claim.Site && claim.Start == at && claim.End == at+5 {
+			payloads = true
+		}
+	}
+	if !sites || !payloads {
+		t.Fatalf("track word site=%v payload=%v", sites, payloads)
+	}
+}

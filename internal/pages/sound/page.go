@@ -32,16 +32,20 @@ type entry struct {
 	list   ui.ListState
 	// tone is the selected tone of the song's voice group, and toneLoaded records
 	// which tone the three inputs were filled from.
+	trackList  ui.ListState
 	tone       int
 	toneLoaded int
 	tones      ui.ListState
-	key        value
-	length     value
-	pan        value
-	priority   value
-	reverb     value
-	group      value
-	focus      ui.Handle
+	// detail switches the lower pane between the read-only track list and the tone
+	// table.
+	detail   int
+	key      value
+	length   value
+	pan      value
+	priority value
+	reverb   value
+	group    value
+	focus    ui.Handle
 }
 
 func (e *entry) invalid() bool {
@@ -108,6 +112,18 @@ func (p *Page) View(c *ui.Context) {
 				ui.Column(c).Fill().MinHeight(0).Padding(0, 12, 0, 0).Gap(8).
 					Children(func() {
 						p.form(c, current, songs)
+						ui.Row(c).Shrink(0).Children(func() {
+							ui.Tabs(
+								c,
+								&current.detail,
+								locales.SongDetailTracks(),
+								locales.SongDetailTones(),
+							).Shrink(0)
+						})
+						if current.detail == 0 {
+							p.tracks(c, current, songs)
+							return
+						}
 						p.tones(c, current, songs)
 					})
 			},
@@ -288,6 +304,47 @@ func changeText(change sound.Change) string {
 		strconv.Itoa(change.After.Reverb),
 		fmt.Sprintf("0x%08X", change.After.VoiceGroup),
 	)
+}
+
+// tracks lists what each declared track reaches: the walk is the only way to know a
+// track's extent, so the list is read only and reports a stream that does not end.
+func (p *Page) tracks(c *ui.Context, current *entry, songs []sound.Song) {
+	song := songs[current.song]
+	data := p.state.Session.Document.Snapshot().Data
+	tracks := song.TrackList(data)
+	ui.Column(c.Key("tracks")).Grow(1).MinHeight(0).Children(func() {
+		columns := []ui.TableColumn{
+			{Title: locales.SongTrackIndex(), Width: 60},
+			{Title: locales.SongTrackNotes(), Width: 70},
+			{Title: locales.SongTrackTicks(), Width: 70},
+			{Title: locales.SongTrackBytes(), Width: 70},
+			{Title: locales.SongTrackAddress()},
+		}
+		ui.Table(c.Key("track-rows"), &current.trackList, columns, len(tracks),
+			func(row, column int) {
+				track := tracks[row]
+				switch column {
+				case 0:
+					ui.Textf(c, "%d", track.Index).FontFeatures("tnum")
+				case 1:
+					ui.Textf(c, "%d", track.Notes).FontFeatures("tnum")
+				case 2:
+					ui.Textf(c, "%d", track.Ticks).FontFeatures("tnum")
+				case 3:
+					ui.Textf(c, "%d", track.Length()).FontFeatures("tnum")
+				case 4:
+					address := fmt.Sprintf("0x%08X", track.Address)
+					element := ui.Text(c, address).
+						Font("monospace").
+						SingleLine().
+						Tooltip(address)
+					if track.Err != nil {
+						element.TextColor(c.Theme().Danger).
+							Tooltip(locales.SongTrackUnreadable())
+					}
+				}
+			}).Grow(1).MinHeight(0)
+	})
 }
 
 // tones shows the voice group the selected song names. The type byte decides what

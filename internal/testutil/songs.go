@@ -87,6 +87,15 @@ func NewSongFixture(version string) *FixtureBuilder {
 	f.WriteU8(0x189003, 0x00)
 	f.WriteU32(0x189004, 0x00000000)
 
+	// The three tracks the songs name, as command streams: one note and a FINE, a
+	// wait before the note, and an empty track.
+	f.MarkPosition("track_first", 0x187000)
+	f.MarkPosition("track_waiting", 0x188000)
+	f.MarkPosition("track_empty", 0x18A000)
+	f.WriteAt(0x187000, []byte{0xD2, 0x30, 0x64, 0x80, 0xB1})
+	f.WriteAt(0x188000, []byte{0x80, 0xD2, 0x30, 0x64, 0x8A, 0xB1})
+	f.WriteAt(0x18A000, []byte{0xB1})
+
 	// Song 0: two tracks, priority 10, reverb 100, voice group at 0x186000.
 	f.WriteU8(firstHeader, 2)
 	f.WriteU8(firstHeader+1, 0)

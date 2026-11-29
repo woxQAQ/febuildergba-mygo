@@ -894,6 +894,26 @@ func (msgs Messages) SongChange(id string, p0 string, p1 string, r0 string, r1 s
 	return Catalog.Format(msgs.locale, "song_change", map[string]any{"id": id, "p0": p0, "p1": p1, "r0": r0, "r1": r1, "v0": v0, "v1": v1})
 }
 
+// SongDetailTones says "Tones"
+// in the language the app shows.
+func SongDetailTones() string { return In(i18n.Locale()).SongDetailTones() }
+
+// SongDetailTones says "Tones"
+// in the language of msgs.
+func (msgs Messages) SongDetailTones() string {
+	return Catalog.Format(msgs.locale, "song_detail_tones", nil)
+}
+
+// SongDetailTracks says "Tracks"
+// in the language the app shows.
+func SongDetailTracks() string { return In(i18n.Locale()).SongDetailTracks() }
+
+// SongDetailTracks says "Tracks"
+// in the language of msgs.
+func (msgs Messages) SongDetailTracks() string {
+	return Catalog.Format(msgs.locale, "song_detail_tracks", nil)
+}
+
 // SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
 // in the language the app shows.
 func SongHelp() string { return In(i18n.Locale()).SongHelp() }
@@ -1132,6 +1152,66 @@ func SongToneWave() string { return In(i18n.Locale()).SongToneWave() }
 // in the language of msgs.
 func (msgs Messages) SongToneWave() string {
 	return Catalog.Format(msgs.locale, "song_tone_wave", nil)
+}
+
+// SongTrackAddress says "Address"
+// in the language the app shows.
+func SongTrackAddress() string { return In(i18n.Locale()).SongTrackAddress() }
+
+// SongTrackAddress says "Address"
+// in the language of msgs.
+func (msgs Messages) SongTrackAddress() string {
+	return Catalog.Format(msgs.locale, "song_track_address", nil)
+}
+
+// SongTrackBytes says "Bytes"
+// in the language the app shows.
+func SongTrackBytes() string { return In(i18n.Locale()).SongTrackBytes() }
+
+// SongTrackBytes says "Bytes"
+// in the language of msgs.
+func (msgs Messages) SongTrackBytes() string {
+	return Catalog.Format(msgs.locale, "song_track_bytes", nil)
+}
+
+// SongTrackIndex says "Track"
+// in the language the app shows.
+func SongTrackIndex() string { return In(i18n.Locale()).SongTrackIndex() }
+
+// SongTrackIndex says "Track"
+// in the language of msgs.
+func (msgs Messages) SongTrackIndex() string {
+	return Catalog.Format(msgs.locale, "song_track_index", nil)
+}
+
+// SongTrackNotes says "Notes"
+// in the language the app shows.
+func SongTrackNotes() string { return In(i18n.Locale()).SongTrackNotes() }
+
+// SongTrackNotes says "Notes"
+// in the language of msgs.
+func (msgs Messages) SongTrackNotes() string {
+	return Catalog.Format(msgs.locale, "song_track_notes", nil)
+}
+
+// SongTrackTicks says "Ticks"
+// in the language the app shows.
+func SongTrackTicks() string { return In(i18n.Locale()).SongTrackTicks() }
+
+// SongTrackTicks says "Ticks"
+// in the language of msgs.
+func (msgs Messages) SongTrackTicks() string {
+	return Catalog.Format(msgs.locale, "song_track_ticks", nil)
+}
+
+// SongTrackUnreadable says "The track pointer does not resolve, or the stream leaves the image before its end command."
+// in the language the app shows.
+func SongTrackUnreadable() string { return In(i18n.Locale()).SongTrackUnreadable() }
+
+// SongTrackUnreadable says "The track pointer does not resolve, or the stream leaves the image before its end command."
+// in the language of msgs.
+func (msgs Messages) SongTrackUnreadable() string {
+	return Catalog.Format(msgs.locale, "song_track_unreadable", nil)
 }
 
 // SongTracks says "Tracks"
