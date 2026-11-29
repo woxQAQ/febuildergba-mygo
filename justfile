@@ -39,7 +39,7 @@ icons:
 
 # 按 .golangci.yml 格式化 Go 代码。
 fmt:
-    rg --files "$PWD" -g "*.go" -g "!FEBuilderGBA/**" -g "!game/patch/patches/**" -0 | xargs -0 go -C tools tool structfmt -split-fields -w
+    rg --files "$PWD" -g "*.go" -g "!FEBuilderGBA/**" -g "!game/patch/patches/**" -g "!*_gen.go" -0 | xargs -0 go -C tools tool structfmt -split-fields -w
     golangci-lint fmt ./... && oxfmt . "!FEBuilderGBA/**" "!game/patch/patches/**"
 
 # 运行项目配置的静态检查。
