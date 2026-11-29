@@ -114,6 +114,7 @@ func (a *Page) readRaw() {
 	a.raw.original = formatHex(region.Bytes())
 	a.raw.text = a.raw.original
 	a.raw.err = nil
+	a.refresh()
 }
 
 func (a *Page) applyRaw() {
@@ -228,6 +229,7 @@ func (a *Page) View(c *ui.Context) {
 				)
 			})
 		})
+		a.referencesSection(c)
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 			ui.Button(c, locales.ApplyBytes()).
 				Disabled(a.state.Busy || stale || moved || err != nil || changed == 0).
@@ -244,6 +246,7 @@ func (a *Page) View(c *ui.Context) {
 type Page struct {
 	state *editor.State
 	raw   rawDraft
+	refs  referenceView
 }
 
 func New(state *editor.State) *Page {

@@ -34,6 +34,86 @@ type Messages struct{ locale string }
 // source language.
 func In(locale string) Messages { return Messages{locale} }
 
+// Arena says "Arena"
+// in the language the app shows.
+func Arena() string { return In(i18n.Locale()).Arena() }
+
+// Arena says "Arena"
+// in the language of msgs.
+func (msgs Messages) Arena() string {
+	return Catalog.Format(msgs.locale, "arena", nil)
+}
+
+// Conditions says "Conditions"
+// in the language the app shows.
+func Conditions() string { return In(i18n.Locale()).Conditions() }
+
+// Conditions says "Conditions"
+// in the language of msgs.
+func (msgs Messages) Conditions() string {
+	return Catalog.Format(msgs.locale, "conditions", nil)
+}
+
+// Default says "Default goods"
+// in the language the app shows.
+func Default() string { return In(i18n.Locale()).Default() }
+
+// Default says "Default goods"
+// in the language of msgs.
+func (msgs Messages) Default() string {
+	return Catalog.Format(msgs.locale, "default", nil)
+}
+
+// Deployment says "Initial deployment"
+// in the language the app shows.
+func Deployment() string { return In(i18n.Locale()).Deployment() }
+
+// Deployment says "Initial deployment"
+// in the language of msgs.
+func (msgs Messages) Deployment() string {
+	return Catalog.Format(msgs.locale, "deployment", nil)
+}
+
+// Events says "Chapter events"
+// in the language the app shows.
+func Events() string { return In(i18n.Locale()).Events() }
+
+// Events says "Chapter events"
+// in the language of msgs.
+func (msgs Messages) Events() string {
+	return Catalog.Format(msgs.locale, "events", nil)
+}
+
+// Itemicon says "Item icons"
+// in the language the app shows.
+func Itemicon() string { return In(i18n.Locale()).Itemicon() }
+
+// Itemicon says "Item icons"
+// in the language of msgs.
+func (msgs Messages) Itemicon() string {
+	return Catalog.Format(msgs.locale, "itemicon", nil)
+}
+
+// LocationResource says "Location data"
+// in the language the app shows.
+func LocationResource() string { return In(i18n.Locale()).LocationResource() }
+
+// LocationResource says "Location data"
+// in the language of msgs.
+func (msgs Messages) LocationResource() string {
+	return Catalog.Format(msgs.locale, "location_resource", nil)
+}
+
+// Portrait says "Portraits"
+// in the language the app shows.
+func Portrait() string { return In(i18n.Locale()).Portrait() }
+
+// Portrait says "Portraits"
+// in the language of msgs.
+func (msgs Messages) Portrait() string {
+	return Catalog.Format(msgs.locale, "portrait", nil)
+}
+
 // PortraitChoose says "Change portrait…"
 // in the language the app shows.
 func PortraitChoose() string { return In(i18n.Locale()).PortraitChoose() }
@@ -336,6 +416,36 @@ func (msgs Messages) PortraitEmptyInteractionHelp() string {
 	return Catalog.Format(msgs.locale, "portrait_empty_interaction_help", nil)
 }
 
+// Root says "Root table"
+// in the language the app shows.
+func Root() string { return In(i18n.Locale()).Root() }
+
+// Root says "Root table"
+// in the language of msgs.
+func (msgs Messages) Root() string {
+	return Catalog.Format(msgs.locale, "root", nil)
+}
+
+// Script says "Event script"
+// in the language the app shows.
+func Script() string { return In(i18n.Locale()).Script() }
+
+// Script says "Event script"
+// in the language of msgs.
+func (msgs Messages) Script() string {
+	return Catalog.Format(msgs.locale, "script", nil)
+}
+
+// ScriptCode says "Script code"
+// in the language the app shows.
+func ScriptCode() string { return In(i18n.Locale()).ScriptCode() }
+
+// ScriptCode says "Script code"
+// in the language of msgs.
+func (msgs Messages) ScriptCode() string {
+	return Catalog.Format(msgs.locale, "script_code", nil)
+}
+
 // ShopPatchParameters says "Patch parameters"
 // in the language the app shows.
 func ShopPatchParameters() string { return In(i18n.Locale()).ShopPatchParameters() }
@@ -354,6 +464,36 @@ func OpenReference(target string) string { return In(i18n.Locale()).OpenReferenc
 // in the language of msgs.
 func (msgs Messages) OpenReference(target string) string {
 	return Catalog.Format(msgs.locale, "open_reference", map[string]any{"target": target})
+}
+
+// Support says "Supports"
+// in the language the app shows.
+func Support() string { return In(i18n.Locale()).Support() }
+
+// Support says "Supports"
+// in the language of msgs.
+func (msgs Messages) Support() string {
+	return Catalog.Format(msgs.locale, "support", nil)
+}
+
+// Terrain says "Terrain"
+// in the language the app shows.
+func Terrain() string { return In(i18n.Locale()).Terrain() }
+
+// Terrain says "Terrain"
+// in the language of msgs.
+func (msgs Messages) Terrain() string {
+	return Catalog.Format(msgs.locale, "terrain", nil)
+}
+
+// Text says "Text"
+// in the language the app shows.
+func Text() string { return In(i18n.Locale()).Text() }
+
+// Text says "Text"
+// in the language of msgs.
+func (msgs Messages) Text() string {
+	return Catalog.Format(msgs.locale, "text", nil)
 }
 
 // TextFileExport says "Export filtered text…"
@@ -1058,6 +1198,16 @@ func Worldmap() string { return In(i18n.Locale()).Worldmap() }
 // in the language of msgs.
 func (msgs Messages) Worldmap() string {
 	return Catalog.Format(msgs.locale, "worldmap", nil)
+}
+
+// WorldmapRoot says "World map events"
+// in the language the app shows.
+func WorldmapRoot() string { return In(i18n.Locale()).WorldmapRoot() }
+
+// WorldmapRoot says "World map events"
+// in the language of msgs.
+func (msgs Messages) WorldmapRoot() string {
+	return Catalog.Format(msgs.locale, "worldmap_root", nil)
 }
 
 // WorldmapUndoRoad says "Undo road stroke"
@@ -12060,6 +12210,66 @@ func HexScope() string { return In(i18n.Locale()).HexScope() }
 // in the language of msgs.
 func (msgs Messages) HexScope() string {
 	return Catalog.Format(msgs.locale, "hex_scope", nil)
+}
+
+// HexDeclaredRegions says "Declared here"
+// in the language the app shows.
+func HexDeclaredRegions() string { return In(i18n.Locale()).HexDeclaredRegions() }
+
+// HexDeclaredRegions says "Declared here"
+// in the language of msgs.
+func (msgs Messages) HexDeclaredRegions() string {
+	return Catalog.Format(msgs.locale, "hex_declared_regions", nil)
+}
+
+// HexDeclaredNone says "No resource is declared over these bytes."
+// in the language the app shows.
+func HexDeclaredNone() string { return In(i18n.Locale()).HexDeclaredNone() }
+
+// HexDeclaredNone says "No resource is declared over these bytes."
+// in the language of msgs.
+func (msgs Messages) HexDeclaredNone() string {
+	return Catalog.Format(msgs.locale, "hex_declared_none", nil)
+}
+
+// HexUses says "Confirmed references"
+// in the language the app shows.
+func HexUses() string { return In(i18n.Locale()).HexUses() }
+
+// HexUses says "Confirmed references"
+// in the language of msgs.
+func (msgs Messages) HexUses() string {
+	return Catalog.Format(msgs.locale, "hex_uses", nil)
+}
+
+// HexUsesNone says "Nothing declared names these bytes."
+// in the language the app shows.
+func HexUsesNone() string { return In(i18n.Locale()).HexUsesNone() }
+
+// HexUsesNone says "Nothing declared names these bytes."
+// in the language of msgs.
+func (msgs Messages) HexUsesNone() string {
+	return Catalog.Format(msgs.locale, "hex_uses_none", nil)
+}
+
+// HexCandidates says "Pointer-shaped words"
+// in the language the app shows.
+func HexCandidates() string { return In(i18n.Locale()).HexCandidates() }
+
+// HexCandidates says "Pointer-shaped words"
+// in the language of msgs.
+func (msgs Messages) HexCandidates() string {
+	return Catalog.Format(msgs.locale, "hex_candidates", nil)
+}
+
+// HexCandidatesNone says "No other word resolves here."
+// in the language the app shows.
+func HexCandidatesNone() string { return In(i18n.Locale()).HexCandidatesNone() }
+
+// HexCandidatesNone says "No other word resolves here."
+// in the language of msgs.
+func (msgs Messages) HexCandidatesNone() string {
+	return Catalog.Format(msgs.locale, "hex_candidates_none", nil)
 }
 
 // ByteCount says "Byte count"
