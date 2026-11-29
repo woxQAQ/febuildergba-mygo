@@ -1013,7 +1013,12 @@ func editStructPatch(t *testing.T, s *game.Session) {
 			t.Fatalf("reopen of the saved record: %v", err)
 		}
 		if got := elsewhere.Values()[field]; got != values[field] {
-			t.Fatalf("saved field %d reads %X want %X", field, got, values[field])
+			t.Fatalf(
+				"saved field %d reads %X want %X",
+				field,
+				got,
+				values[field],
+			)
 		}
 		t.Logf(
 			"edited record 0 of %s (table 0x%08X, %d×%d B, %d field(s)): field %d %X→%X, %d write(s), %d conflict(s); %d of %d definitions resolved; skipped %v",
@@ -1034,8 +1039,13 @@ func editStructPatch(t *testing.T, s *game.Session) {
 		_ = at
 		return
 	}
-	t.Skipf("no STRUCT definition resolves for %s: %d of %d resolved, skipped %v",
-		s.Version(), resolved, total, skipped)
+	t.Skipf(
+		"no STRUCT definition resolves for %s: %d of %d resolved, skipped %v",
+		s.Version(),
+		resolved,
+		total,
+		skipped,
+	)
 }
 
 // revertPatchInstall installs one bundled definition and reverts it from the record
@@ -1090,7 +1100,10 @@ func revertPatchInstall(t *testing.T, s *game.Session) {
 		}
 		persisted := elsewhere.PatchInstall.Records(definition)
 		if len(persisted) == 0 {
-			t.Fatalf("install of %s was not kept beside the ROM", definition.Path)
+			t.Fatalf(
+				"install of %s was not kept beside the ROM",
+				definition.Path,
+			)
 		}
 		records = persisted
 		revert, err := editor.PlanUninstall(records[0])
