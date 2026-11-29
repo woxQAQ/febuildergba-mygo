@@ -790,6 +790,8 @@ func (p *Page) installStruct(
 		})
 		fields := draft.Fields()
 		values := draft.Values()
+		// Field values that name a record or a text show that name beside them.
+		references := links{session: p.state.Session}
 		for position, definition := range fields {
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, structFieldLabel(definition, position)).
@@ -822,6 +824,13 @@ func (p *Page) installStruct(
 				ui.Textf(c, "%d B", definition.Width).
 					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
+				if name, ok := references.Label(definition.Kind,
+					values[position]); ok && name != "" {
+					ui.Text(c, name).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted).
+						Selectable()
+				}
 			})
 			_ = values
 		}
