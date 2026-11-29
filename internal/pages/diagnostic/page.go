@@ -150,13 +150,22 @@ func (p *Page) View(c *ui.Context) {
 			{ID: "finding", Title: locales.DiagnosticFinding()},
 			{ID: "resource", Title: locales.DiagnosticResource()},
 			{ID: "address", Title: locales.DiagnosticAddress()},
-		}, len(p.rows), func(row, _ int) {
+		}, len(p.rows), func(row, column int) {
+			// The callback builds one cell per call: the table places each
+			// element in the column it asks about.
 			finding := p.rows[row].finding
-			ui.Text(c, severityLabel(finding)).SingleLine()
-			ui.Text(c, codeLabel(finding)).SingleLine()
-			ui.Text(c, components.OwnerLabel(finding.Owner)).SingleLine()
-			address := fmt.Sprintf("0x%08X", finding.Where)
-			ui.Text(c, address).Font("monospace").Selectable()
+			switch column {
+			case 0:
+				ui.Text(c, severityLabel(finding)).SingleLine()
+			case 1:
+				ui.Text(c, codeLabel(finding)).SingleLine()
+			case 2:
+				ui.Text(c, components.OwnerLabel(finding.Owner)).SingleLine()
+			case 3:
+				ui.Text(c, addressLabel(finding)).
+					Font("monospace").
+					Selectable()
+			}
 		})
 		ui.Row(c).Wrap().Gap(8).Padding(10, 12).Children(func() {
 			ui.Button(c, locales.DiagnosticOpenBytes()).
@@ -173,6 +182,15 @@ func (p *Page) View(c *ui.Context) {
 			}
 		})
 	})
+}
+
+// addressLabel places a finding: where to look, and where a pointer leads when
+// the finding is about a reference.
+func addressLabel(finding diagnostic.Finding) string {
+	if finding.Target > 0 {
+		return fmt.Sprintf("0x%08X → 0x%08X", finding.Where, finding.Target)
+	}
+	return fmt.Sprintf("0x%08X", finding.Where)
 }
 
 // current reports whether a row is selected.
