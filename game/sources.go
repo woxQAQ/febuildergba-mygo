@@ -1,0 +1,345 @@
+package game
+
+// Domain source adapters: each domain editor receives the current record layout,
+// resource validation and external declarations through these Session methods.
+
+import (
+	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/game/arena"
+	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/game/event"
+	"github.com/woxQAQ/febuildergba-mygo/game/quote"
+	"github.com/woxQAQ/febuildergba-mygo/game/records"
+	"github.com/woxQAQ/febuildergba-mygo/game/shop"
+	"github.com/woxQAQ/febuildergba-mygo/game/support"
+	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
+	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
+)
+
+func (s *Session) arenaTable(
+	data []byte,
+	kind records.Kind,
+) (records.Table, error) {
+	for _, table := range s.Records.Inspect(data).Tables {
+		if table.Kind == kind {
+			return table, table.Err
+		}
+	}
+	return records.Table{}, edit.ErrLayout
+}
+
+func (s *Session) arenaIDs(data []byte, kind records.Kind) ([]int, error) {
+	table, err := s.arenaTable(data, kind)
+	if err != nil {
+		return nil, err
+	}
+	var ids []int
+	for _, row := range table.Rows {
+		if row.ID > 0 && row.ID <= 255 {
+			ids = append(ids, row.ID)
+		}
+	}
+	return ids, nil
+}
+
+func (s *Session) arenaSource() arena.Source {
+	return arena.Source{
+		Classes: func(data []byte) ([]arena.Class, error) {
+			table, err := s.arenaTable(data, records.Classes)
+			if err != nil {
+				return nil, err
+			}
+			var flags *records.Field
+			for _, field := range table.Fields {
+				if field.ID == "flags" {
+					flags = new(field)
+					break
+				}
+			}
+			if flags == nil {
+				return nil, edit.ErrLayout
+			}
+			var classes []arena.Class
+			for _, row := range table.Rows {
+				if row.ID > 0 && row.ID <= 255 {
+					classes = append(
+						classes,
+						arena.Class{
+							ID:       row.ID,
+							Promoted: flags.Value(data, row.Address)&0x100 != 0,
+						},
+					)
+				}
+			}
+			return classes, nil
+		},
+		Items: func(data []byte) ([]int, error) { return s.arenaIDs(data, records.Items) },
+		Units: func(data []byte) ([]int, error) { return s.arenaIDs(data, records.Units) },
+		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
+			return s.guardPointer(data, owner, site, arena.ErrReference)
+		},
+	}
+}
+
+func (s *Session) quoteScriptEntries(data []byte) ([]event.ScriptEntry, bool) {
+	references, complete := s.format.quotes.ScriptReferences(data)
+	entries := make([]event.ScriptEntry, len(references))
+	for i, reference := range references {
+		entries[i] = event.ScriptEntry{
+			Chapter: event.QuoteScripts,
+			Pointer: reference.Pointer,
+			Source: string(
+				reference.Kind,
+			),
+			Record: reference.Record,
+			Err:    reference.Err,
+		}
+	}
+	return entries, complete
+}
+
+func (s *Session) quoteSource() quote.Source {
+	return quote.Source{
+		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
+			return s.guardPointer(data, owner, site, edit.ErrLayout)
+		},
+		ValidateText: func(data []byte, id uint16) error {
+			_, err := s.format.text.Read(data, id)
+			return err
+		},
+	}
+}
+
+func (s *Session) shopSource() shop.Source {
+	return shop.Source{
+		References: s.shopReferences,
+		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
+			return s.guardPointer(data, owner, site, edit.ErrLayout)
+		},
+	}
+}
+
+func (s *Session) shopReferences(data []byte) ([]shop.Reference, []error) {
+	g := s.format
+	var result []shop.Reference
+	var warnings []error
+	config := g.chapterConfig()
+	for _, table := range s.Records.Inspect(data).Tables {
+		if table.Kind != records.Chapters {
+			continue
+		}
+		if table.Err != nil {
+			warnings = append(warnings, table.Err)
+			continue
+		}
+		for _, row := range table.Rows {
+			conditions, err := config.Conditions(
+				data,
+				row.ID,
+				row.Address,
+				event.LocationEvents,
+			)
+			if err != nil {
+				warnings = append(
+					warnings,
+					fault.Wrap(
+						err,
+						"game.shop_chapter_references",
+						fault.Context{
+							Resource: "chapter",
+							Field:    "locations",
+							RecordID: &row.ID,
+						},
+					),
+				)
+				continue
+			}
+			for i, condition := range conditions.Events {
+				if condition.OperandKind != event.ShopTarget {
+					continue
+				}
+				result = append(result, shop.Reference{
+					Key: shop.Key{
+						Origin: shop.Chapter,
+						ID:     row.ID,
+						Slot:   i,
+					},
+					Pointer: condition.Address + 4,
+					Name:    row.Name,
+					Kind:    int(condition.Location.ShopKind),
+				})
+			}
+		}
+	}
+	nodes, err := g.worldmap.Nodes(data)
+	if err != nil {
+		warnings = append(warnings, err)
+	}
+	var aliases map[byte]string
+	if g.features != nil {
+		aliases, _ = g.features(data)
+	}
+	for _, node := range nodes {
+		name, _ := g.text.ReadName(data, node.Name, aliases)
+		for kind, site := range node.Shops {
+			result = append(result, shop.Reference{
+				Key: shop.Key{
+					Origin: shop.WorldMap,
+					ID:     node.ID,
+					Slot:   kind,
+				},
+				Pointer: site,
+				Name:    name,
+				Kind:    kind,
+			})
+		}
+	}
+	return result, warnings
+}
+
+// inventoryUses combines native owners without scanning pointer-shaped bytes.
+func (s *Session) inventoryUses(data []byte, address int) []shop.Reference {
+	refs, _ := s.shopReferences(data)
+	refs = append(s.format.shops.References(), refs...)
+	var result []shop.Reference
+	defaults, _ := s.format.shops.Default(data)
+	for _, ref := range refs {
+		at, valid := gba.Pointer(data, ref.Pointer)
+		if gba.Within(data, ref.Pointer, 4) &&
+			gba.Uint32(data, ref.Pointer) == 0 &&
+			(ref.Key.Origin == shop.Chapter || ref.Key.Origin == shop.Preparation) &&
+			defaults != nil {
+			at, valid = defaults.Address(), true
+		}
+		if valid && at == address {
+			result = append(result, ref)
+		}
+	}
+	return result
+}
+
+func supportUnits(data []byte, table records.Table) []support.Unit {
+	var result []support.Unit
+	if table.Err != nil || table.Stride < 48 {
+		return result
+	}
+	var affinity records.Field
+	for _, field := range table.Fields {
+		if field.ID == "affinity" {
+			affinity = field
+			break
+		}
+	}
+	for _, row := range table.Rows {
+		if row.ID > 0 && row.ID <= 255 {
+			result = append(
+				result,
+				support.Unit{
+					ID: row.ID,
+					Affinity: uint8( // #nosec G115 -- Native affinity field is one byte.
+						affinity.Value(data, row.Address),
+					),
+					Pointer: row.Address + 44,
+					Name:    row.Name,
+					Host:    recordOwner(records.Units, row.ID),
+				},
+			)
+		}
+	}
+	return result
+}
+
+func (s *Session) supportUnits(data []byte) ([]support.Unit, error) {
+	for _, table := range s.Records.Inspect(data).Tables {
+		if table.Kind != records.Units {
+			continue
+		}
+		if table.Err != nil {
+			return nil, table.Err
+		}
+		if table.Stride < 48 {
+			return nil, edit.ErrLayout
+		}
+		return supportUnits(data, table), nil
+	}
+	return nil, edit.ErrLayout
+}
+
+func (s *Session) supportSource() support.Source {
+	return support.Source{
+		Units:        s.supportUnits,
+		ValidateText: func(data []byte, id uint16) error { _, err := s.format.text.Read(data, id); return err },
+		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
+			return s.guardPointer(data, owner, site, edit.ErrLayout)
+		},
+	}
+}
+
+func terrainClasses(table records.Table) []terrain.Class {
+	if table.Err != nil {
+		return nil
+	}
+	result := make([]terrain.Class, len(table.Rows))
+	for i, row := range table.Rows {
+		result[i] = terrain.Class{
+			ID:      row.ID,
+			Name:    row.Name,
+			Address: row.Address,
+			Length:  table.Stride,
+			Host:    recordOwner(records.Classes, row.ID),
+		}
+	}
+	return result
+}
+
+func (s *Session) terrainClasses(data []byte) ([]terrain.Class, error) {
+	for _, table := range s.Records.Inspect(data).Tables {
+		if table.Kind != records.Classes {
+			continue
+		}
+		if table.Err != nil {
+			return nil, table.Err
+		}
+		return terrainClasses(table), nil
+	}
+	return nil, edit.ErrLayout
+}
+
+func (s *Session) terrainSource() terrain.Source {
+	return terrain.Source{
+		Classes: s.terrainClasses,
+		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
+			return s.guardPointer(data, owner, site, edit.ErrLayout)
+		},
+	}
+}
+
+func (s *Session) worldmapSource() worldmap.Source {
+	return worldmap.Source{
+		ValidateChapter: func(data []byte, id int) error {
+			for _, table := range s.Records.Inspect(data).Tables {
+				if table.Kind != records.Chapters {
+					continue
+				}
+				if table.Err != nil {
+					return table.Err
+				}
+				for _, row := range table.Rows {
+					if row.ID == id {
+						return nil
+					}
+				}
+				return edit.ErrValue
+			}
+			return edit.ErrLayout
+		},
+		ValidateText: func(data []byte, id uint16) error {
+			_, err := s.format.text.Read(data, id)
+			return err
+		},
+		ProtectRange:   s.protectRange,
+		ProtectPointer: s.protectPointer,
+	}
+}
