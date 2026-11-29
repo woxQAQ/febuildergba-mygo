@@ -9,6 +9,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
@@ -361,5 +362,98 @@ func TestInspectCollapsesOneOperandReachedTwice(t *testing.T) {
 	})
 	if len(report.Findings) != 1 {
 		t.Fatalf("findings: %+v", report.Findings)
+	}
+}
+
+// TestInspectChecksImagePayloads covers the geometry half: a plain sheet has to
+// be in the image, and a compressed stream has to decode to the size the domain
+// declares.
+func TestInspectChecksImagePayloads(t *testing.T) {
+	data := make([]byte, 0x400)
+	plain := []byte{0xAA, 0xBB, 0xCC, 0xDD}
+	copy(data[0x200:], plain)
+	encoded, err := gba.CompressLZ77(make([]byte, 0x40))
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(data[0x300:], encoded)
+	cases := []struct {
+		name  string
+		image diagnostic.Image
+		want  bool
+	}{
+		{"plain fits", diagnostic.Image{At: 0x200, Size: 4}, false},
+		{"plain past end", diagnostic.Image{At: 0x3FE, Size: 4}, true},
+		{
+			"stream fits",
+			diagnostic.Image{At: 0x300, Size: 0x40, Compressed: true},
+			false,
+		},
+		{
+			"stream too small",
+			diagnostic.Image{At: 0x300, Size: 0x80, Compressed: true},
+			true,
+		},
+	}
+	for _, test := range cases {
+		report := diagnostic.Inspect(diagnostic.Input{
+			Data:   data,
+			Images: []diagnostic.Image{test.image},
+		})
+		found := report.Count(diagnostic.ImagePayload) == 1
+		if found != test.want {
+			t.Fatalf(
+				"%s: %d findings",
+				test.name,
+				report.Count(diagnostic.ImagePayload),
+			)
+		}
+	}
+	finding := diagnostic.Inspect(diagnostic.Input{
+		Data: data,
+		Images: []diagnostic.Image{{
+			Owner:      romwrite.Owner{Resource: "itemicon"},
+			At:         0x300,
+			Size:       0x80,
+			Compressed: true,
+		}},
+	}).Findings[0]
+	if finding.Where != 0x300 || finding.Limit != 0x80 || finding.Value == 0 {
+		t.Fatalf("finding: %+v", finding)
+	}
+}
+
+// TestInspectChecksConditionTexts covers what a condition list entry names: a
+// text ID past the table is an error at the entry, and one the table holds is
+// normal. Flags are not compared, because their validity is configuration data
+// this build does not carry.
+func TestInspectChecksConditionTexts(t *testing.T) {
+	condition := diagnostic.Condition{
+		Owner:   romwrite.Owner{Resource: "event.conditions", ID: 1},
+		Address: 0x180,
+		Texts:   []uint16{1, 7},
+	}
+	report := diagnostic.Inspect(diagnostic.Input{
+		Data:       make([]byte, 0x400),
+		Texts:      text.Table{Address: 0x200, Count: 4},
+		Conditions: []diagnostic.Condition{condition},
+	})
+	findings := report.Severe(diagnostic.Error)
+	if len(findings) != 1 {
+		t.Fatalf("findings: %+v", report.Findings)
+	}
+	finding := findings[0]
+	if finding.Code != diagnostic.TextOutOfRange || finding.Where != 0x180 ||
+		finding.Value != 7 || finding.Limit != 4 ||
+		finding.Owner != condition.Owner {
+		t.Fatalf("finding: %+v", finding)
+	}
+	// A table this build could not locate leaves condition texts alone.
+	report = diagnostic.Inspect(diagnostic.Input{
+		Data:       make([]byte, 0x400),
+		Conditions: []diagnostic.Condition{condition},
+	})
+	if got := report.Count(diagnostic.TextOutOfRange); got != 0 {
+		t.Fatalf("missing table: %d", got)
 	}
 }

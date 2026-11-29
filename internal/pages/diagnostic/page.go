@@ -89,7 +89,10 @@ func (p *Page) regroup() {
 	}
 	p.groups = p.groups[:0]
 	for resource, count := range counts {
-		p.groups = append(p.groups, group{resource: resource, count: count})
+		p.groups = append(p.groups, group{
+			resource: resource,
+			count:    count,
+		})
 	}
 	slices.SortFunc(p.groups, func(a, b group) int {
 		if a.count != b.count {
@@ -119,7 +122,9 @@ func (p *Page) filter() {
 		if resource != "" && finding.Owner.Resource != resource {
 			continue
 		}
-		p.rows = append(p.rows, findingRow{finding: finding})
+		p.rows = append(p.rows, findingRow{
+			finding: finding,
+		})
 	}
 	if p.selected < 0 || p.selected >= len(p.rows) {
 		p.selected = 0
@@ -140,6 +145,8 @@ func codeLabel(finding diagnostic.Finding) string {
 		return locales.DiagnosticUnknownTarget()
 	case diagnostic.SiteOutsideImage:
 		return locales.DiagnosticSiteOutsideImage()
+	case diagnostic.ImagePayload:
+		return locales.DiagnosticImagePayload()
 	case diagnostic.ScriptPointer:
 		return locales.DiagnosticScriptPointer()
 	case diagnostic.TextOutOfRange:
@@ -193,8 +200,12 @@ func (p *Page) View(c *ui.Context) {
 		p.sidebar.Render(
 			c,
 			240,
-			func() { p.resourceList(c) },
-			func() { p.findings(c) },
+			func() {
+				p.resourceList(c)
+			},
+			func() {
+				p.findings(c)
+			},
 		)
 	})
 }
@@ -213,7 +224,10 @@ func (p *Page) resourceList(c *ui.Context) {
 			labels = append(labels, fmt.Sprintf(
 				"%s (%d)",
 				components.OwnerLabel(
-					romwrite.Owner{Resource: entry.resource, ID: -1},
+					romwrite.Owner{
+						Resource: entry.resource,
+						ID:       -1,
+					},
 				),
 				entry.count,
 			))
@@ -223,8 +237,15 @@ func (p *Page) resourceList(c *ui.Context) {
 			p.navPicked = 0
 		}
 		p.navList.Selected = &p.navPicked
-		p.navList.Key = func(index int) any { return index }
-		ui.Table(c, &p.navList, []ui.TableColumn{{ID: "resource", Title: locales.DiagnosticResources()}}, len(labels), func(row, _ int) {
+		p.navList.Key = func(index int) any {
+			return index
+		}
+		ui.Table(c, &p.navList, []ui.TableColumn{
+			{
+				ID:    "resource",
+				Title: locales.DiagnosticResources(),
+			},
+		}, len(labels), func(row, _ int) {
 			ui.Text(c, labels[row]).SingleLine()
 		}).
 			OnChange(func() {

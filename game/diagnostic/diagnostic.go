@@ -17,6 +17,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
@@ -46,6 +47,10 @@ const (
 	// ScriptPointer marks a script operand that names a resource through a word
 	// that is not a code pointer into the image.
 	ScriptPointer Code = "diagnostic.script_pointer"
+	// ImagePayload marks a declared image payload that is not all there: a
+	// compressed stream that does not decode to the size its geometry needs, or a
+	// plain sheet the image does not hold.
+	ImagePayload Code = "diagnostic.image_payload"
 )
 
 // Severity orders findings. Only Error claims the image contradicts a declaration
@@ -96,6 +101,30 @@ type Input struct {
 	// Scripts are the operands the event index reached. An empty list means the
 	// script graph was not read, not that scripts name nothing.
 	Scripts []event.ScriptOperand
+	// Conditions are the confirmed condition-list entries and what they name.
+	Conditions []Condition
+	// Images are the compressed payloads a domain declares, with the size their
+	// geometry requires.
+	Images []Image
+}
+
+// Condition is one confirmed condition-list entry.
+type Condition struct {
+	Owner romwrite.Owner
+	// Address is the entry, and Texts the text IDs it names.
+	Address int
+	Texts   []uint16
+}
+
+// Image is one compressed payload, named by the byte count its geometry needs.
+// The size is the domain's claim about the payload, so a stream that decodes to
+// less is a disagreement rather than a guess.
+type Image struct {
+	Owner romwrite.Owner
+	At    int
+	Size  int
+	// Compressed marks a GBA 0x10 stream; a plain sheet is read as tiles.
+	Compressed bool
 }
 
 // Report is one scan's findings, ordered by address and then by code.
@@ -132,6 +161,8 @@ func Inspect(input Input) Report {
 	findings = append(findings, referenceFindings(input.Graph)...)
 	findings = append(findings, textFindings(input)...)
 	findings = append(findings, scriptFindings(input)...)
+	findings = append(findings, conditionFindings(input)...)
+	findings = append(findings, imageFindings(input)...)
 	slices.SortFunc(findings, func(a, b Finding) int {
 		if a.Where != b.Where {
 			return a.Where - b.Where
@@ -356,4 +387,75 @@ func codePointer(value int64, size int) (int, bool) {
 		return 0, false
 	}
 	return offset, true
+}
+
+// conditionFindings checks what a condition list entry names. Only text operands
+// are checked: a flag operand would need the set of usable flags, which the
+// pinned editor takes from configuration data this repository does not carry.
+func conditionFindings(input Input) []Finding {
+	if input.Texts.Count <= 0 {
+		return nil
+	}
+	limit := int64(input.Texts.Count)
+	var findings []Finding
+	for _, condition := range input.Conditions {
+		for _, id := range condition.Texts {
+			value := int64(id)
+			if value < limit {
+				continue
+			}
+			findings = append(findings, Finding{
+				Code:     TextOutOfRange,
+				Severity: Error,
+				Owner:    condition.Owner,
+				Record:   -1,
+				Field:    "condition_text",
+				Where:    condition.Address,
+				Value:    value,
+				Limit:    limit,
+			})
+		}
+	}
+	return findings
+}
+
+// imageFindings checks the declared image payloads. The size comes from the
+// geometry the domain reads, so a payload that cannot supply those bytes cannot be
+// shown as declared.
+func imageFindings(input Input) []Finding {
+	var findings []Finding
+	for _, image := range input.Images {
+		if image.Size <= 0 || image.At < 0 {
+			continue
+		}
+		available := int64(0)
+		if !image.Compressed {
+			if gba.Within(input.Data, image.At, image.Size) {
+				continue
+			}
+			available = int64(max(0, len(input.Data)-image.At))
+		} else {
+			if !gba.Within(input.Data, image.At, 4) {
+				continue
+			}
+			decoded, err := gba.DecompressLZ77(
+				input.Data[image.At:],
+				image.Size,
+			)
+			if err == nil && len(decoded) == image.Size {
+				continue
+			}
+			available = int64(len(decoded))
+		}
+		findings = append(findings, Finding{
+			Code:     ImagePayload,
+			Severity: Error,
+			Owner:    image.Owner,
+			Record:   -1,
+			Where:    image.At,
+			Value:    available,
+			Limit:    int64(image.Size),
+		})
+	}
+	return findings
 }

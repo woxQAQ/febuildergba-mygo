@@ -124,6 +124,16 @@ func (msgs Messages) DiagnosticFinding() string {
 	return Catalog.Format(msgs.locale, "diagnostic_finding", nil)
 }
 
+// DiagnosticImagePayload says "Image payload cannot supply the bytes its geometry needs"
+// in the language the app shows.
+func DiagnosticImagePayload() string { return In(i18n.Locale()).DiagnosticImagePayload() }
+
+// DiagnosticImagePayload says "Image payload cannot supply the bytes its geometry needs"
+// in the language of msgs.
+func (msgs Messages) DiagnosticImagePayload() string {
+	return Catalog.Format(msgs.locale, "diagnostic_image_payload", nil)
+}
+
 // DiagnosticNone says "No finding at this level."
 // in the language the app shows.
 func DiagnosticNone() string { return In(i18n.Locale()).DiagnosticNone() }

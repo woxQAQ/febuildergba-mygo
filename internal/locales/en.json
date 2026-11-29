@@ -8,6 +8,7 @@
   "diagnostic_address": "Address",
   "diagnostic_all_resources": "Every resource",
   "diagnostic_finding": "Finding",
+  "diagnostic_image_payload": "Image payload cannot supply the bytes its geometry needs",
   "diagnostic_none": "No finding at this level.",
   "diagnostic_not_a_pointer": "Declared pointer position holds no pointer",
   "diagnostic_only_errors": "Only errors",

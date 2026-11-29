@@ -8,6 +8,7 @@
   "diagnostic_address": "地址",
   "diagnostic_all_resources": "全部资源",
   "diagnostic_finding": "问题",
+  "diagnostic_image_payload": "图像载荷无法提供其尺寸所需的字节",
   "diagnostic_none": "该级别下没有问题。",
   "diagnostic_not_a_pointer": "声明为指针位但内容不是指针",
   "diagnostic_only_errors": "只显示错误",
