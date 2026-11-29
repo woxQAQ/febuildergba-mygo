@@ -21,6 +21,7 @@ const referenceLimit = 8
 type referenceView struct {
 	revision        uint64
 	graph           *references.Graph
+	free            []romwrite.FreeRange
 	address, length int
 	report          references.Report
 	ready           bool
@@ -37,6 +38,9 @@ func (a *Page) refresh() {
 	if a.refs.graph == nil || a.refs.revision != revision {
 		data := a.state.Session.Document.Snapshot().Data
 		a.refs.graph = a.state.Session.ReferenceGraph(data)
+		// The proven-unused intervals answer the same question from the other
+		// side, and cost one scan, so they are refreshed with the graph.
+		a.refs.free = a.state.Session.FreeRanges(data)
 		a.refs.revision = revision
 		a.refs.ready = false
 	}
@@ -132,6 +136,30 @@ func (a *Page) referencesSection(c *ui.Context) {
 			offsets(report.Candidates),
 		).Font("monospace")
 	})
+	a.reuseNote(c)
+}
+
+// reuseNote names the proven interval the read bytes belong to. Silence means the
+// session cannot prove anything here, which is not the same as claiming the bytes
+// are in use, so nothing is said.
+func (a *Page) reuseNote(c *ui.Context) {
+	region := romwrite.Range{
+		Start: a.refs.address,
+		End:   a.refs.address + a.refs.length,
+	}
+	for _, free := range a.refs.free {
+		if free.Start <= region.Start && region.End <= free.End {
+			ui.Textf(
+				c,
+				"%s 0x%08X–0x%08X · %s",
+				locales.HexReusable(),
+				free.Start,
+				free.End-1,
+				free.Source,
+			).TextColor(c.Theme().TextMuted)
+			return
+		}
+	}
 }
 
 // useLabel spells where a reference sits and what holds it.

@@ -14,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // tableOrigin keeps interpretation drafts and move reviews bound to their table.
@@ -58,7 +59,11 @@ type tableMoveReview struct {
 	open   bool
 	source tableOrigin
 	plan   *records.MovePlan
-	err    error
+	// reuse places the payload inside bytes the session proved unused instead of
+	// appending it, and evidence spells why those bytes are reusable.
+	reuse    bool
+	evidence string
+	err      error
 }
 
 type tableGrowReview struct {
@@ -323,6 +328,40 @@ func (a *Page) previewTableMove() {
 	}
 }
 
+// replanTableMove rebuilds the preview for the current reuse choice. Only proven
+// intervals are offered, so asking for reuse cannot land on bytes that merely
+// look empty.
+func (a *Page) replanTableMove(table *records.Table, review *tableMoveReview) {
+	var available []romwrite.FreeRange
+	if review.reuse {
+		available = a.state.Session.FreeRanges(
+			a.state.Session.Document.Snapshot().Data,
+		)
+	}
+	plan, err := a.state.Session.Records.PlanTableMove(table.Kind, available)
+	if err != nil {
+		review.plan = nil
+		review.evidence = ""
+		review.err = err
+		review.reuse = false
+		return
+	}
+	review.plan = plan
+	review.err = nil
+	review.evidence = freeEvidence(available, plan.Destination(), plan.Length())
+}
+
+// freeEvidence names the proven interval a plan landed in, so the review shows
+// the evidence rather than only the address.
+func freeEvidence(available []romwrite.FreeRange, target, length int) string {
+	for _, free := range available {
+		if free.Start <= target && target+length <= free.End {
+			return free.Source
+		}
+	}
+	return ""
+}
+
 func (a *Page) closeTableMove(c *ui.Context) {
 	draft := &a.panes[a.tab].layout
 	draft.move = nil
@@ -350,6 +389,11 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 					Gap(12).
 					Children(func() {
 						ui.Text(c, locales.MoveTableScope())
+						ui.Checkbox(c.Key("reuse"), &review.reuse, locales.TableMoveReuse()).
+							Disabled(a.state.Busy).
+							OnChange(func() {
+								a.replanTableMove(table, review)
+							})
 						ui.Grid(c).Columns(2).Gap(8).Children(func() {
 							fields := []struct{ label, value string }{
 								{
@@ -372,6 +416,10 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 									strconv.Itoa(review.plan.ReferenceCount()),
 								},
 								{
+									locales.TableMoveEvidence(),
+									review.evidence,
+								},
+								{
 									locales.TableMoveSize(),
 									fmt.Sprintf(
 										"%.2f MiB",
@@ -387,6 +435,11 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 									Selectable()
 							}
 						})
+						if review.reuse && review.evidence == "" &&
+							review.plan != nil {
+							ui.Text(c, locales.TableMoveReuseNone()).
+								TextColor(c.Theme().TextMuted)
+						}
 						if !current {
 							ui.Text(c, components.ErrorText(rom.ErrStale)).
 								TextColor(c.Theme().Danger)

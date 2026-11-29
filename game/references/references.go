@@ -13,6 +13,7 @@ package references
 
 import (
 	"slices"
+	"sort"
 
 	"github.com/woxQAQ/febuildergba-mygo/gba"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
@@ -88,6 +89,8 @@ type Graph struct {
 	targets []int
 	// byStart maps a region's first offset to its node index.
 	byStart map[int]int
+	// targetsIndex caches Targets, which walks the image once.
+	targetsIndex []int
 }
 
 // New resolves the declared sites against the image. A site whose word is not a
@@ -150,6 +153,36 @@ func (g *Graph) Report(region romwrite.Range) Report {
 		}
 	}
 	return report
+}
+
+// Targets returns every offset a 4-aligned word in the image resolves to, in
+// ascending order, including the declared sites. This is the conservative side of
+// the graph: the set mixes real references with data that only looks like a
+// pointer, which is what reuse has to respect.
+func (g *Graph) Targets() []int {
+	if g.targetsIndex != nil {
+		return g.targetsIndex
+	}
+	seen := make(map[int]bool)
+	for at := 0; at+4 <= len(g.data); at += 4 {
+		if target, ok := gba.Pointer(g.data, at); ok {
+			seen[target] = true
+		}
+	}
+	targets := make([]int, 0, len(seen))
+	for target := range seen {
+		targets = append(targets, target)
+	}
+	slices.Sort(targets)
+	g.targetsIndex = targets
+	return targets
+}
+
+// Reaches reports whether a word in the image resolves into region.
+func (g *Graph) Reaches(region romwrite.Range) bool {
+	targets := g.Targets()
+	at := sort.SearchInts(targets, region.Start)
+	return at < len(targets) && targets[at] < region.End
 }
 
 // Node returns the declared region starting at target.

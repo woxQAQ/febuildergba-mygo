@@ -84,6 +84,16 @@ func (msgs Messages) Events() string {
 	return Catalog.Format(msgs.locale, "events", nil)
 }
 
+// HexReusable says "Reusable:"
+// in the language the app shows.
+func HexReusable() string { return In(i18n.Locale()).HexReusable() }
+
+// HexReusable says "Reusable:"
+// in the language of msgs.
+func (msgs Messages) HexReusable() string {
+	return Catalog.Format(msgs.locale, "hex_reusable", nil)
+}
+
 // Itemicon says "Item icons"
 // in the language the app shows.
 func Itemicon() string { return In(i18n.Locale()).Itemicon() }
@@ -474,6 +484,36 @@ func Support() string { return In(i18n.Locale()).Support() }
 // in the language of msgs.
 func (msgs Messages) Support() string {
 	return Catalog.Format(msgs.locale, "support", nil)
+}
+
+// TableMoveEvidence says "Evidence"
+// in the language the app shows.
+func TableMoveEvidence() string { return In(i18n.Locale()).TableMoveEvidence() }
+
+// TableMoveEvidence says "Evidence"
+// in the language of msgs.
+func (msgs Messages) TableMoveEvidence() string {
+	return Catalog.Format(msgs.locale, "table_move_evidence", nil)
+}
+
+// TableMoveReuse says "Reuse proven-unused bytes"
+// in the language the app shows.
+func TableMoveReuse() string { return In(i18n.Locale()).TableMoveReuse() }
+
+// TableMoveReuse says "Reuse proven-unused bytes"
+// in the language of msgs.
+func (msgs Messages) TableMoveReuse() string {
+	return Catalog.Format(msgs.locale, "table_move_reuse", nil)
+}
+
+// TableMoveReuseNone says "No proven-unused interval fits this table, so the payload is still appended at the end of the file."
+// in the language the app shows.
+func TableMoveReuseNone() string { return In(i18n.Locale()).TableMoveReuseNone() }
+
+// TableMoveReuseNone says "No proven-unused interval fits this table, so the payload is still appended at the end of the file."
+// in the language of msgs.
+func (msgs Messages) TableMoveReuseNone() string {
+	return Catalog.Format(msgs.locale, "table_move_reuse_none", nil)
 }
 
 // Terrain says "Terrain"
