@@ -179,6 +179,7 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 	claims = append(claims, g.terrain.GlobalClaims(data)...)
 
 	claims = append(claims, g.maps.Claims(data, chapters)...)
+	claims = append(claims, g.songs.Claims(data)...)
 
 	// Chapter resources: event headers, condition lists, script code and
 	// sites, location payloads and deployment groups.

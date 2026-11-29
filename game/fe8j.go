@@ -11,6 +11,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
+	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/game/sprite"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
@@ -129,6 +130,14 @@ func fe8jFormat() format {
 				},
 				Fields: records.FE7ItemFields(),
 			},
+		},
+		// The song table and sound room locations follow the same ROMFE file.
+		songs: sound.Format{
+			Table:    0xd5024,
+			Room:     0xb5044,
+			RoomSize: 16,
+			RoomSong: 0,
+			RoomName: 12,
 		},
 		sprites: sprite.Format{
 			Standing: []int{

@@ -16,6 +16,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
+	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/game/sprite"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
@@ -36,6 +37,7 @@ type Session struct {
 	Sprites      *sprite.Reader
 	Images       *graphics.Editor
 	ItemIcons    *itemicon.Reader
+	Songs        *sound.Editor
 	Chapters     *chapter.Editor
 	Events       *event.Editor
 	Deployments  *deployment.Editor
@@ -249,6 +251,9 @@ func Open(path string) (session *Session, err error) {
 		spriteFormat.ItemIcons = format.icons.Pointer
 		s.Sprites = sprite.New(context, spriteFormat)
 		s.ItemIcons = itemicon.New(context, format.icons)
+		s.Songs = sound.New(context, format.songs, sound.Source{
+			ProtectRange: s.protectRange,
+		})
 		s.Images = graphics.New(context, map[graphics.Kind]graphics.Backend{
 			graphics.Portrait: format.portraits,
 			graphics.ItemIcon: format.icons,

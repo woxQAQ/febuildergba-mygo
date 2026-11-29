@@ -36,6 +36,7 @@
 | 斗技场                | [对手职业、基础／升级武器与联机名单](reference/arena.md)                      | [斗技场操作](user-guide.md#斗技场)                                                                |
 | 补丁目录与状态        | [目录、定义格式、条件与状态判定](reference/patches.md)                        | [补丁操作](user-guide.md#补丁)                                                                    |
 | 支援                  | [人物关系、数值同步、对话、属性加成与消费者](reference/supports.md)           | [支援操作](user-guide.md#支援)                                                                    |
+| 歌曲与音色            | [歌曲表、歌曲头、名称来源与可写字段](reference/audio.md)                      | [音乐操作](user-guide.md#音乐)                                                                    |
 
 ## 暂缓设计与历史
 

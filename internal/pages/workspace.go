@@ -26,6 +26,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/quotes"
 	recordspage "github.com/woxQAQ/febuildergba-mygo/internal/pages/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/shops"
+	sound "github.com/woxQAQ/febuildergba-mygo/internal/pages/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/supports"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/texteditor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/worldmaps"
@@ -43,6 +44,7 @@ const (
 	quotesTab
 	supportsTab
 	arenasTab
+	soundTab
 	worldmapTab
 	patchesTab
 )
@@ -88,6 +90,7 @@ type Workspace struct {
 	defeats   map[int]*quotes.Page
 	supports  *supports.Page
 	arenas    *arenas.Page
+	songs     *sound.Page
 	worldmap  *worldmaps.Page
 	patches   *patches.Page
 	zoomLevel int
@@ -222,6 +225,7 @@ func New() *Workspace {
 		},
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
+	w.songs = sound.New(w.Editor)
 	w.patches = patches.New(w.Editor, patches.Actions{
 		Load: func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
 			if w.Actions.LoadPatches != nil {
@@ -329,6 +333,7 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.defeats = make(map[int]*quotes.Page)
 	w.supports.Reset()
 	w.arenas.Reset()
+	w.songs.Reset()
 	w.worldmap.Reset()
 	w.patches.Reset()
 	w.tab = 0
@@ -478,6 +483,7 @@ func (w *Workspace) View(c *ui.Context) {
 			locales.QuoteEditor(),
 			locales.SupportEditor(),
 			locales.ArenaEditor(),
+			locales.SoundEditor(),
 		)
 		if state.Session.WorldMap.Available() {
 			labels = append(labels, locales.Worldmap())
@@ -517,6 +523,8 @@ func (w *Workspace) View(c *ui.Context) {
 			w.supports.View(c)
 		case len(records.Kinds) + arenasTab:
 			w.arenas.View(c)
+		case len(records.Kinds) + soundTab:
+			w.songs.View(c)
 		case len(records.Kinds) + worldmapTab:
 			w.worldmap.View(c)
 		case patchTab:

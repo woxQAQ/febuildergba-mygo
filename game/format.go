@@ -14,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
+	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/game/sprite"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
@@ -41,6 +42,7 @@ type format struct {
 	quotes           quote.Format
 	terrain          terrain.Format
 	sprites          sprite.Format
+	songs            sound.Format
 	// classAnimationOffset is the class record's battle-animation pointer
 	// position, 48 in FE6 and 52 in the later generations.
 	classAnimationOffset int

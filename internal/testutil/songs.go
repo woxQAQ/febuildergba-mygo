@@ -1,0 +1,97 @@
+package testutil
+
+// NewSongFixture writes a song table at the version's confirmed song-table slot:
+// one song with two tracks, one whose header declares no tracks (a reserved row),
+// and a sound room naming both. The room names the first song with a text ID and,
+// where the version writes names inline, the second with a Shift-JIS string.
+//
+// Addresses come from the version files, not from production format wiring, so a
+// wrong slot is a fixture bug rather than a passing test.
+func NewSongFixture(version string) *FixtureBuilder {
+	var f *FixtureBuilder
+	var table, room, roomSize, roomName int
+	switch version {
+	case versionFE8U:
+		f = NewMinimalFE8U()
+		table, room, roomSize, roomName = 0x28BC, 0x1BC14, 16, 12
+	case versionFE8J:
+		f = NewMinimalFE8J()
+		table, room, roomSize, roomName = 0xD5024, 0xB5044, 16, 12
+	case versionFE7U:
+		f = NewMinimalFE7U()
+		table, room, roomSize, roomName = 0x3F50, 0x1B468, 16, 12
+	case versionFE7J:
+		f = NewMinimalFE7J()
+		table, room, roomSize, roomName = 0x3E2C, 0x1B844, 16, 12
+	case versionFE6:
+		f = NewMinimalFE6()
+		table, room, roomSize, roomName = 0x3748, 0x8B9C4, 12, 4
+	default:
+		panic("unsupported song fixture")
+	}
+	// The payloads live above the tables the minimal fixtures define, leaving their
+	// bytes untouched.
+	tableAt := 0x180000
+	firstHeader := 0x181000
+	reservedHeader := 0x182000
+	secondHeader := 0x183000
+	roomAt := 0x184000
+	inlineName := 0x185000
+	f.MarkPosition("song_table", table)
+	f.MarkPosition("song_room", room)
+	f.MarkPosition("song_first", firstHeader)
+	f.MarkPosition("song_second", secondHeader)
+	f.MarkPosition("song_reserved", reservedHeader)
+	f.MarkPosition("song_inline_name", inlineName)
+
+	f.WritePointer(table, tableAt)
+	f.WritePointer(tableAt, firstHeader)
+	f.WritePointer(tableAt+4, 0)
+	f.WritePointer(tableAt+8, reservedHeader)
+	f.WritePointer(tableAt+12, 0)
+	f.WritePointer(tableAt+16, secondHeader)
+	f.WritePointer(tableAt+20, 0)
+
+	// Song 0: two tracks, priority 10, reverb 100, voice group at 0x186000.
+	f.WriteU8(firstHeader, 2)
+	f.WriteU8(firstHeader+1, 0)
+	f.WriteU8(firstHeader+2, 10)
+	f.WriteU8(firstHeader+3, 100)
+	f.WritePointer(firstHeader+4, 0x186000)
+	f.WritePointer(firstHeader+8, 0x187000)
+	f.WritePointer(firstHeader+12, 0x188000)
+
+	// Song 1: a reserved row the version never filled.
+	f.WriteU8(reservedHeader, 0)
+
+	// Song 2: one track, distinct field values.
+	f.WriteU8(secondHeader, 1)
+	f.WriteU8(secondHeader+1, 0)
+	f.WriteU8(secondHeader+2, 20)
+	f.WriteU8(secondHeader+3, 50)
+	f.WritePointer(secondHeader+4, 0x189000)
+	f.WritePointer(secondHeader+8, 0x18A000)
+
+	f.WritePointer(room, roomAt)
+	f.WriteU32(roomAt, 0)
+	if roomName == 4 {
+		// FE6 writes the name id in the second word of a twelve-byte row.
+		f.WriteU32(roomAt+4, 0x21)
+	} else {
+		f.WriteU32(roomAt+roomName, 0x21)
+	}
+	second := roomAt + roomSize
+	f.WriteU32(second, 2)
+	switch {
+	case version == versionFE7J:
+		// The Japanese release writes the name where the localization keeps an id:
+		// a pointer to a NUL-terminated Shift-JIS string.
+		f.WriteAt(inlineName, []byte{0x83, 0x65, 0x83, 0x58, 0x83, 0x67, 0})
+		f.WritePointer(second+roomName, inlineName)
+	case roomName == 4:
+		f.WriteU32(second+4, 0x22)
+	default:
+		f.WriteU32(second+roomName, 0x22)
+	}
+	return f
+}

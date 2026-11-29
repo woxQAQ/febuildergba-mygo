@@ -872,6 +872,158 @@ func (msgs Messages) OpenReference(target string) string {
 	return Catalog.Format(msgs.locale, "open_reference", map[string]any{"target": target})
 }
 
+// SongApply says "Apply changes"
+// in the language the app shows.
+func SongApply() string { return In(i18n.Locale()).SongApply() }
+
+// SongApply says "Apply changes"
+// in the language of msgs.
+func (msgs Messages) SongApply() string {
+	return Catalog.Format(msgs.locale, "song_apply", nil)
+}
+
+// SongChange says "Song {id}: priority {p0}→{p1}, reverb {r0}→{r1}, voice group {v0}→{v1}"
+// in the language the app shows.
+func SongChange(id string, p0 string, p1 string, r0 string, r1 string, v0 string, v1 string) string {
+	return In(i18n.Locale()).SongChange(id, p0, p1, r0, r1, v0, v1)
+}
+
+// SongChange says "Song {id}: priority {p0}→{p1}, reverb {r0}→{r1}, voice group {v0}→{v1}"
+// in the language of msgs.
+func (msgs Messages) SongChange(id string, p0 string, p1 string, r0 string, r1 string, v0 string, v1 string) string {
+	return Catalog.Format(msgs.locale, "song_change", map[string]any{"id": id, "p0": p0, "p1": p1, "r0": r0, "r1": r1, "v0": v0, "v1": v1})
+}
+
+// SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
+// in the language the app shows.
+func SongHelp() string { return In(i18n.Locale()).SongHelp() }
+
+// SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
+// in the language of msgs.
+func (msgs Messages) SongHelp() string {
+	return Catalog.Format(msgs.locale, "song_help", nil)
+}
+
+// SongId says "ID"
+// in the language the app shows.
+func SongId() string { return In(i18n.Locale()).SongId() }
+
+// SongId says "ID"
+// in the language of msgs.
+func (msgs Messages) SongId() string {
+	return Catalog.Format(msgs.locale, "song_id", nil)
+}
+
+// SongName says "Name"
+// in the language the app shows.
+func SongName() string { return In(i18n.Locale()).SongName() }
+
+// SongName says "Name"
+// in the language of msgs.
+func (msgs Messages) SongName() string {
+	return Catalog.Format(msgs.locale, "song_name", nil)
+}
+
+// SongPreview says "Preview"
+// in the language the app shows.
+func SongPreview() string { return In(i18n.Locale()).SongPreview() }
+
+// SongPreview says "Preview"
+// in the language of msgs.
+func (msgs Messages) SongPreview() string {
+	return Catalog.Format(msgs.locale, "song_preview", nil)
+}
+
+// SongPriority says "Priority"
+// in the language the app shows.
+func SongPriority() string { return In(i18n.Locale()).SongPriority() }
+
+// SongPriority says "Priority"
+// in the language of msgs.
+func (msgs Messages) SongPriority() string {
+	return Catalog.Format(msgs.locale, "song_priority", nil)
+}
+
+// SongPriorityField says "Priority (0-255)"
+// in the language the app shows.
+func SongPriorityField() string { return In(i18n.Locale()).SongPriorityField() }
+
+// SongPriorityField says "Priority (0-255)"
+// in the language of msgs.
+func (msgs Messages) SongPriorityField() string {
+	return Catalog.Format(msgs.locale, "song_priority_field", nil)
+}
+
+// SongReverb says "Reverb"
+// in the language the app shows.
+func SongReverb() string { return In(i18n.Locale()).SongReverb() }
+
+// SongReverb says "Reverb"
+// in the language of msgs.
+func (msgs Messages) SongReverb() string {
+	return Catalog.Format(msgs.locale, "song_reverb", nil)
+}
+
+// SongReverbField says "Reverb (0-127)"
+// in the language the app shows.
+func SongReverbField() string { return In(i18n.Locale()).SongReverbField() }
+
+// SongReverbField says "Reverb (0-127)"
+// in the language of msgs.
+func (msgs Messages) SongReverbField() string {
+	return Catalog.Format(msgs.locale, "song_reverb_field", nil)
+}
+
+// SongTracks says "Tracks"
+// in the language the app shows.
+func SongTracks() string { return In(i18n.Locale()).SongTracks() }
+
+// SongTracks says "Tracks"
+// in the language of msgs.
+func (msgs Messages) SongTracks() string {
+	return Catalog.Format(msgs.locale, "song_tracks", nil)
+}
+
+// SongUnnamed says "Unnamed"
+// in the language the app shows.
+func SongUnnamed() string { return In(i18n.Locale()).SongUnnamed() }
+
+// SongUnnamed says "Unnamed"
+// in the language of msgs.
+func (msgs Messages) SongUnnamed() string {
+	return Catalog.Format(msgs.locale, "song_unnamed", nil)
+}
+
+// SongVoiceGroup says "Voice group"
+// in the language the app shows.
+func SongVoiceGroup() string { return In(i18n.Locale()).SongVoiceGroup() }
+
+// SongVoiceGroup says "Voice group"
+// in the language of msgs.
+func (msgs Messages) SongVoiceGroup() string {
+	return Catalog.Format(msgs.locale, "song_voice_group", nil)
+}
+
+// SongVoiceGroupField says "Voice group address"
+// in the language the app shows.
+func SongVoiceGroupField() string { return In(i18n.Locale()).SongVoiceGroupField() }
+
+// SongVoiceGroupField says "Voice group address"
+// in the language of msgs.
+func (msgs Messages) SongVoiceGroupField() string {
+	return Catalog.Format(msgs.locale, "song_voice_group_field", nil)
+}
+
+// SoundEditor says "Songs"
+// in the language the app shows.
+func SoundEditor() string { return In(i18n.Locale()).SoundEditor() }
+
+// SoundEditor says "Songs"
+// in the language of msgs.
+func (msgs Messages) SoundEditor() string {
+	return Catalog.Format(msgs.locale, "sound_editor", nil)
+}
+
 // Support says "Supports"
 // in the language the app shows.
 func Support() string { return In(i18n.Locale()).Support() }
