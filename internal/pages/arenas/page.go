@@ -283,6 +283,7 @@ func (p *Page) table(
 				}
 				ui.Text(c, label).
 					FontSize(components.FontCaption).
+					SingleLine().
 					FontFeatures("tnum")
 				return
 			}

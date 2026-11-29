@@ -289,16 +289,25 @@ func (p *Page) findings(c *ui.Context) {
 			// The callback builds one cell per call: the table places each
 			// element in the column it asks about.
 			finding := p.rows[row].finding
+			// Every cell stays on one line: a row is laid out at the table's row
+			// height, so a wrapped cell is clipped rather than shown. The full
+			// value stays reachable through the tooltip.
 			switch column {
 			case 0:
-				ui.Text(c, severityLabel(finding)).SingleLine()
+				text := severityLabel(finding)
+				ui.Text(c, text).SingleLine().Tooltip(text)
 			case 1:
-				ui.Text(c, codeLabel(finding)).SingleLine()
+				text := codeLabel(finding)
+				ui.Text(c, text).SingleLine().Tooltip(text)
 			case 2:
-				ui.Text(c, components.OwnerLabel(finding.Owner)).SingleLine()
+				text := components.OwnerLabel(finding.Owner)
+				ui.Text(c, text).SingleLine().Tooltip(text)
 			case 3:
-				ui.Text(c, addressLabel(finding)).
+				text := addressLabel(finding)
+				ui.Text(c, text).
 					Font("monospace").
+					SingleLine().
+					Tooltip(text).
 					Selectable()
 			}
 		})

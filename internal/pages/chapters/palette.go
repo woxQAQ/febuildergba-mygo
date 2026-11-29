@@ -362,6 +362,7 @@ func paletteChangesTable(
 				Background(ui.RGB(value.R, value.G, value.B))
 			ui.Text(c, paletteColorText(value)).
 				Font("monospace").
+				SingleLine().
 				FontSize(components.FontCaption)
 		})
 	}).Height(float32(min(240, max(70, (len(changes)+1)*28)))).MaxWidthPercent(100)

@@ -298,6 +298,8 @@ func (p *Page) navigation(c *ui.Context) {
 					MinWidth(0)
 				ui.Text(c, statusLabel[evaluation.Status]()).
 					FontSize(components.FontCaption).
+					SingleLine().
+					Tooltip(statusLabel[evaluation.Status]()).
 					TextColor(p.statusColor(c, evaluation.Status))
 			})
 		},

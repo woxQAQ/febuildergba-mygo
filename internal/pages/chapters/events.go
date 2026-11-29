@@ -339,7 +339,7 @@ func (v *Page) eventTable(
 			case talk:
 				ui.Textf(c, "0x%08X", condition.Script).FontFeatures("tnum")
 			default:
-				ui.Text(c, phaseLabel(condition.Phase))
+				ui.Text(c, phaseLabel(condition.Phase)).SingleLine()
 			}
 		case 3:
 			ui.Textf(c, "0x%04X", condition.Flag).FontFeatures("tnum")

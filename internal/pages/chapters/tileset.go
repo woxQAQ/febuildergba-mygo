@@ -652,7 +652,9 @@ func (v *Page) tilesetReview(
 					row.before,
 					row.after,
 				}
-				ui.Text(c, values[column]).Tooltip(values[column])
+				ui.Text(c, values[column]).
+					SingleLine().
+					Tooltip(values[column])
 			}).Height(float32(min(270, max(72, (len(rows)+1)*32)))).MaxWidthPercent(100)
 			mapUses(
 				c,
