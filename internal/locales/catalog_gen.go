@@ -44,6 +44,16 @@ func (msgs Messages) Arena() string {
 	return Catalog.Format(msgs.locale, "arena", nil)
 }
 
+// Chapter says "Chapter"
+// in the language the app shows.
+func Chapter() string { return In(i18n.Locale()).Chapter() }
+
+// Chapter says "Chapter"
+// in the language of msgs.
+func (msgs Messages) Chapter() string {
+	return Catalog.Format(msgs.locale, "chapter", nil)
+}
+
 // Conditions says "Conditions"
 // in the language the app shows.
 func Conditions() string { return In(i18n.Locale()).Conditions() }
@@ -92,6 +102,16 @@ func DiagnosticAddress() string { return In(i18n.Locale()).DiagnosticAddress() }
 // in the language of msgs.
 func (msgs Messages) DiagnosticAddress() string {
 	return Catalog.Format(msgs.locale, "diagnostic_address", nil)
+}
+
+// DiagnosticAllResources says "Every resource"
+// in the language the app shows.
+func DiagnosticAllResources() string { return In(i18n.Locale()).DiagnosticAllResources() }
+
+// DiagnosticAllResources says "Every resource"
+// in the language of msgs.
+func (msgs Messages) DiagnosticAllResources() string {
+	return Catalog.Format(msgs.locale, "diagnostic_all_resources", nil)
 }
 
 // DiagnosticFinding says "Finding"
@@ -164,6 +184,16 @@ func (msgs Messages) DiagnosticResource() string {
 	return Catalog.Format(msgs.locale, "diagnostic_resource", nil)
 }
 
+// DiagnosticResources says "Resources"
+// in the language the app shows.
+func DiagnosticResources() string { return In(i18n.Locale()).DiagnosticResources() }
+
+// DiagnosticResources says "Resources"
+// in the language of msgs.
+func (msgs Messages) DiagnosticResources() string {
+	return Catalog.Format(msgs.locale, "diagnostic_resources", nil)
+}
+
 // DiagnosticScriptPointer says "Script operand names a resource through a word outside the image"
 // in the language the app shows.
 func DiagnosticScriptPointer() string { return In(i18n.Locale()).DiagnosticScriptPointer() }
@@ -224,16 +254,16 @@ func (msgs Messages) DiagnosticSiteOutsideImage() string {
 	return Catalog.Format(msgs.locale, "diagnostic_site_outside_image", nil)
 }
 
-// DiagnosticSummary says "{shown} shown · {errors} errors · {notes} notes"
+// DiagnosticSummary says "Showing {shown}/{total} · {errors} errors · {notes} notes"
 // in the language the app shows.
-func DiagnosticSummary(shown string, errors string, notes string) string {
-	return In(i18n.Locale()).DiagnosticSummary(shown, errors, notes)
+func DiagnosticSummary(shown string, total string, errors string, notes string) string {
+	return In(i18n.Locale()).DiagnosticSummary(shown, total, errors, notes)
 }
 
-// DiagnosticSummary says "{shown} shown · {errors} errors · {notes} notes"
+// DiagnosticSummary says "Showing {shown}/{total} · {errors} errors · {notes} notes"
 // in the language of msgs.
-func (msgs Messages) DiagnosticSummary(shown string, errors string, notes string) string {
-	return Catalog.Format(msgs.locale, "diagnostic_summary", map[string]any{"shown": shown, "errors": errors, "notes": notes})
+func (msgs Messages) DiagnosticSummary(shown string, total string, errors string, notes string) string {
+	return Catalog.Format(msgs.locale, "diagnostic_summary", map[string]any{"shown": shown, "total": total, "errors": errors, "notes": notes})
 }
 
 // DiagnosticTextOutOfRange says "Text ID {id} is beyond the table's {limit} entries"
@@ -336,6 +366,16 @@ func LocationResource() string { return In(i18n.Locale()).LocationResource() }
 // in the language of msgs.
 func (msgs Messages) LocationResource() string {
 	return Catalog.Format(msgs.locale, "location_resource", nil)
+}
+
+// Patch says "Patch"
+// in the language the app shows.
+func Patch() string { return In(i18n.Locale()).Patch() }
+
+// Patch says "Patch"
+// in the language of msgs.
+func (msgs Messages) Patch() string {
+	return Catalog.Format(msgs.locale, "patch", nil)
 }
 
 // Portrait says "Portraits"
@@ -650,6 +690,56 @@ func (msgs Messages) PortraitEmptyInteractionHelp() string {
 	return Catalog.Format(msgs.locale, "portrait_empty_interaction_help", nil)
 }
 
+// Preparation says "Preparation screen"
+// in the language the app shows.
+func Preparation() string { return In(i18n.Locale()).Preparation() }
+
+// Preparation says "Preparation screen"
+// in the language of msgs.
+func (msgs Messages) Preparation() string {
+	return Catalog.Format(msgs.locale, "preparation", nil)
+}
+
+// Quotes says "Quotes"
+// in the language the app shows.
+func Quotes() string { return In(i18n.Locale()).Quotes() }
+
+// Quotes says "Quotes"
+// in the language of msgs.
+func (msgs Messages) Quotes() string {
+	return Catalog.Format(msgs.locale, "quotes", nil)
+}
+
+// Record says "Record"
+// in the language the app shows.
+func Record() string { return In(i18n.Locale()).Record() }
+
+// Record says "Record"
+// in the language of msgs.
+func (msgs Messages) Record() string {
+	return Catalog.Format(msgs.locale, "record", nil)
+}
+
+// Resource says "Referenced data"
+// in the language the app shows.
+func Resource() string { return In(i18n.Locale()).Resource() }
+
+// Resource says "Referenced data"
+// in the language of msgs.
+func (msgs Messages) Resource() string {
+	return Catalog.Format(msgs.locale, "resource", nil)
+}
+
+// Roads says "Roads"
+// in the language the app shows.
+func Roads() string { return In(i18n.Locale()).Roads() }
+
+// Roads says "Roads"
+// in the language of msgs.
+func (msgs Messages) Roads() string {
+	return Catalog.Format(msgs.locale, "roads", nil)
+}
+
 // Root says "Root table"
 // in the language the app shows.
 func Root() string { return In(i18n.Locale()).Root() }
@@ -658,6 +748,26 @@ func Root() string { return In(i18n.Locale()).Root() }
 // in the language of msgs.
 func (msgs Messages) Root() string {
 	return Catalog.Format(msgs.locale, "root", nil)
+}
+
+// Routes says "Routes"
+// in the language the app shows.
+func Routes() string { return In(i18n.Locale()).Routes() }
+
+// Routes says "Routes"
+// in the language of msgs.
+func (msgs Messages) Routes() string {
+	return Catalog.Format(msgs.locale, "routes", nil)
+}
+
+// Scene says "World map scene"
+// in the language the app shows.
+func Scene() string { return In(i18n.Locale()).Scene() }
+
+// Scene says "World map scene"
+// in the language of msgs.
+func (msgs Messages) Scene() string {
+	return Catalog.Format(msgs.locale, "scene", nil)
 }
 
 // Script says "Event script"
@@ -678,6 +788,16 @@ func ScriptCode() string { return In(i18n.Locale()).ScriptCode() }
 // in the language of msgs.
 func (msgs Messages) ScriptCode() string {
 	return Catalog.Format(msgs.locale, "script_code", nil)
+}
+
+// Shop says "Shop"
+// in the language the app shows.
+func Shop() string { return In(i18n.Locale()).Shop() }
+
+// Shop says "Shop"
+// in the language of msgs.
+func (msgs Messages) Shop() string {
+	return Catalog.Format(msgs.locale, "shop", nil)
 }
 
 // ShopPatchParameters says "Patch parameters"

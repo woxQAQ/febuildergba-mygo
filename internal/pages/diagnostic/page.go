@@ -4,7 +4,9 @@ package diagnostic
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // findingRow is one line of the list, bound to the report so a rescan replaces it
@@ -20,19 +23,34 @@ type findingRow struct {
 	finding diagnostic.Finding
 }
 
+// group is one resource the scan reported against, with how much it reported.
+// Reading a few hundred notes needs an order, and a resource is the order an
+// operator works in.
+type group struct {
+	resource string
+	count    int
+}
+
 // Page is the scan window. The report is a snapshot: it never changes under the
 // list, and a rescan replaces it whole.
 type Page struct {
 	state *editor.State
 	// OpenHex shows a finding's bytes in the byte window.
-	OpenHex  func(address, length int)
-	onlyErr  bool
-	scanned  bool
-	err      error
-	report   diagnostic.Report
-	rows     []findingRow
-	list     ui.ListState
-	selected int
+	OpenHex func(address, length int)
+	onlyErr bool
+	scanned bool
+	err     error
+	report  diagnostic.Report
+	// groups counts the report per resource; active is the selected entry, zero
+	// meaning every resource.
+	groups    []group
+	active    int
+	navPicked int
+	navList   ui.ListState
+	sidebar   components.Sidebar
+	rows      []findingRow
+	list      ui.ListState
+	selected  int
 }
 
 // New binds the window to the session it scans.
@@ -51,6 +69,7 @@ func (p *Page) Scan() {
 	data := p.state.Session.Document.Snapshot().Data
 	p.report = p.state.Session.Diagnose(data)
 	p.scanned = true
+	p.regroup()
 	p.filter()
 }
 
@@ -61,20 +80,48 @@ func (p *Page) Reload() {
 	p.Scan()
 }
 
-// filter rebuilds the visible rows from the severity choice.
+// regroup counts the report per resource, busiest first, because that is where a
+// scan usually has something to say.
+func (p *Page) regroup() {
+	counts := make(map[string]int)
+	for _, finding := range p.report.Findings {
+		counts[finding.Owner.Resource]++
+	}
+	p.groups = p.groups[:0]
+	for resource, count := range counts {
+		p.groups = append(p.groups, group{resource: resource, count: count})
+	}
+	slices.SortFunc(p.groups, func(a, b group) int {
+		if a.count != b.count {
+			return b.count - a.count
+		}
+		return strings.Compare(a.resource, b.resource)
+	})
+	if p.active < 0 || p.active > len(p.groups) {
+		p.active = 0
+	}
+}
+
+// filter rebuilds the visible rows from the severity and resource choices. The
+// first list entry is every resource, so a scan can still be read as a whole.
 func (p *Page) filter() {
 	severity := diagnostic.Note
 	if p.onlyErr {
 		severity = diagnostic.Error
 	}
-	findings := p.report.Severe(severity)
-	p.rows = make([]findingRow, len(findings))
-	for index, finding := range findings {
-		p.rows[index] = findingRow{
-			finding: finding,
-		}
+	resource := ""
+	if p.active > 0 && p.active <= len(p.groups) {
+		resource = p.groups[p.active-1].resource
 	}
-	if p.selected >= len(p.rows) {
+	findings := p.report.Severe(severity)
+	p.rows = p.rows[:0]
+	for _, finding := range findings {
+		if resource != "" && finding.Owner.Resource != resource {
+			continue
+		}
+		p.rows = append(p.rows, findingRow{finding: finding})
+	}
+	if p.selected < 0 || p.selected >= len(p.rows) {
 		p.selected = 0
 	}
 }
@@ -143,10 +190,57 @@ func (p *Page) View(c *ui.Context) {
 				TextColor(c.Theme().Danger)
 			return
 		}
+		p.sidebar.Render(
+			c,
+			240,
+			func() { p.resourceList(c) },
+			func() { p.findings(c) },
+		)
+	})
+}
+
+// resourceList shows what the scan found, per resource, so a few hundred notes
+// can be read one resource at a time.
+func (p *Page) resourceList(c *ui.Context) {
+	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
+		labels := make([]string, 1, len(p.groups)+1)
+		labels[0] = fmt.Sprintf(
+			"%s (%d)",
+			locales.DiagnosticAllResources(),
+			len(p.report.Findings),
+		)
+		for _, entry := range p.groups {
+			labels = append(labels, fmt.Sprintf(
+				"%s (%d)",
+				components.OwnerLabel(
+					romwrite.Owner{Resource: entry.resource, ID: -1},
+				),
+				entry.count,
+			))
+		}
+		p.navPicked = p.active
+		if p.navPicked >= len(labels) {
+			p.navPicked = 0
+		}
+		p.navList.Selected = &p.navPicked
+		p.navList.Key = func(index int) any { return index }
+		ui.Table(c, &p.navList, []ui.TableColumn{{ID: "resource", Title: locales.DiagnosticResources()}}, len(labels), func(row, _ int) {
+			ui.Text(c, labels[row]).SingleLine()
+		}).
+			OnChange(func() {
+				p.active = p.navPicked
+				p.selected = 0
+				p.list = ui.ListState{}
+				p.filter()
+			})
+	})
+}
+
+// findings draws the filtered rows of the scan.
+func (p *Page) findings(c *ui.Context) {
+	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 		if len(p.rows) == 0 {
-			ui.Text(c, locales.DiagnosticNone()).
-				Padding(10, 12).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(c, locales.DiagnosticNone()).TextColor(c.Theme().TextMuted)
 			return
 		}
 		p.list.Selected = &p.selected
@@ -229,6 +323,7 @@ func (p *Page) summary() string {
 		p.report.Count(diagnostic.NotAPointer)
 	return locales.DiagnosticSummary(
 		strconv.Itoa(len(p.rows)),
+		strconv.Itoa(len(p.report.Findings)),
 		strconv.Itoa(errors),
 		strconv.Itoa(notes),
 	)
