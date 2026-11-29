@@ -440,3 +440,41 @@ func TestStructListNamesRecords(t *testing.T) {
 		t.Fatal("out-of-record LISTNAME resolved")
 	}
 }
+
+// TestStructComboOptionsReadsAResource covers a field whose kind names a resource:
+// the file beside the definition holds `id=label` lines with hexadecimal ids, and a
+// kind without one has no options.
+func TestStructComboOptionsReadsAResource(t *testing.T) {
+	catalog := patch.Catalog{FS: fstest.MapFS{
+		"FE8U/test/Anime.txt": &fstest.MapFile{Data: []byte(
+			"// a comment line\n0x1=Sword\n2=Lance // trailing\n\n# another\n0x10=Axe\n",
+		)},
+	}}
+	definition := structDefinition()
+	options, err := catalog.ComboOptions(definition, "$COMBO Anime.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(options) != 3 {
+		t.Fatalf("options: %+v", options)
+	}
+	if options[0].Value != 1 || options[0].Label != "Sword" {
+		t.Fatalf("first option: %+v", options[0])
+	}
+	if options[1].Value != 2 || options[1].Label != "Lance" {
+		t.Fatalf("second option: %+v", options[1])
+	}
+	if options[2].Value != 0x10 {
+		t.Fatalf("third option: %+v", options[2])
+	}
+	if other, err := catalog.ComboOptions(definition, "DECIMAL"); err != nil ||
+		len(other) != 0 {
+		t.Fatalf("plain kind: %+v %v", other, err)
+	}
+	if missing, err := catalog.ComboOptions(
+		definition,
+		"$COMBO Absent.txt",
+	); err == nil || len(missing) != 0 {
+		t.Fatalf("missing resource: %+v %v", missing, err)
+	}
+}

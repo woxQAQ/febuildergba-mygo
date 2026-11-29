@@ -2,8 +2,10 @@ package patch
 
 import (
 	"encoding/binary"
+	"io/fs"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -606,4 +608,87 @@ var fieldWidths = map[byte]int{
 	'P': 4,
 	'l': 1,
 	'h': 1,
+}
+
+// ComboOption is one entry of the resource a definition names for a field, such as
+// the anime list a class may use.
+type ComboOption struct {
+	Value uint32
+	Label string
+}
+
+// comboKind is the kind prefix a definition uses to point a field at a resource.
+const comboKind = "$COMBO "
+
+// ComboOptions reads the resource a field's kind names. The file lives beside the
+// definition and holds `id=label` lines with hexadecimal ids, which is the format the
+// pinned loader reads.
+func (c Catalog) ComboOptions(
+	d *Definition,
+	kind string,
+) ([]ComboOption, error) {
+	kind = strings.TrimSpace(kind)
+	rest, found := strings.CutPrefix(kind, comboKind)
+	if !found {
+		return nil, nil
+	}
+	name := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(rest), ":"))
+	if name == "" {
+		return nil, nil
+	}
+	joined, ok := payloadPath(d.Dir, name)
+	if !ok {
+		return nil, ErrAddress
+	}
+	data, err := fs.ReadFile(c.FS, joined)
+	if err != nil {
+		return nil, err
+	}
+	var options []ComboOption
+	for line := range strings.SplitSeq(string(data), "\n") {
+		line = strings.TrimSpace(strings.TrimRight(line, "\r"))
+		if line == "" || strings.HasPrefix(line, "#") ||
+			strings.HasPrefix(line, ";") || strings.HasPrefix(line, "//") {
+			continue
+		}
+		line = strings.TrimSpace(clipLegacyComment(line))
+		key, label, found := strings.Cut(line, "=")
+		if !found {
+			continue
+		}
+		value, err := comboValue(key)
+		if err != nil {
+			continue
+		}
+		options = append(options, ComboOption{Value: value, Label: label})
+	}
+	return options, nil
+}
+
+// clipLegacyComment drops a trailing comment the way the pinned file reader does: only
+// a `//` that follows whitespace starts one.
+func clipLegacyComment(line string) string {
+	for _, marker := range []string{"{J}", "{U}", "//"} {
+		index := strings.Index(line, marker)
+		if index <= 0 {
+			continue
+		}
+		if line[index-1] == ' ' || line[index-1] == '\t' {
+			line = line[:index-1]
+		}
+	}
+	return line
+}
+
+// comboValue reads one resource key, which is hexadecimal with or without a prefix.
+func comboValue(text string) (uint32, error) {
+	text = strings.TrimSpace(text)
+	if rest, found := strings.CutPrefix(text, "0x"); found {
+		text = rest
+	}
+	value, err := strconv.ParseUint(text, 16, 32)
+	if err != nil {
+		return 0, err
+	}
+	return uint32(value), nil
 }

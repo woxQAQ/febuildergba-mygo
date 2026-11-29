@@ -60,6 +60,9 @@ type installState struct {
 	inputs      []string
 	page        int
 	expand      string
+	// thumbs caches the pictures fields point at, so the section decodes each one
+	// once per value.
+	thumbs map[string]*ui.Bitmap
 }
 
 // imageRequest identifies one picture import by the definition it targets.
@@ -757,6 +760,7 @@ func (p *Page) installStruct(
 			return
 		}
 		draft := st.structDraft
+		definitionDefinition := definition
 		current := draft.Current(editor)
 		p.structList(c, editor, definition, st, table)
 		p.structExpand(c, editor, definition, st, table)
@@ -792,17 +796,25 @@ func (p *Page) installStruct(
 		values := draft.Values()
 		// Field values that name a record or a text show that name beside them.
 		references := links{session: p.state.Session}
-		for position, definition := range fields {
+		for position, field := range fields {
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, structFieldLabel(definition, position)).
+				ui.Text(c, structFieldLabel(field, position)).
 					Width(180).
 					FontSize(components.FontCaption)
+				if options := p.comboOptions(definitionDefinition,
+					field.Kind); len(options) > 0 {
+					p.structCombo(c, st, draft, position, options, current)
+					ui.Textf(c, "%d B", field.Width).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted)
+					return
+				}
 				ui.TextInput(c, &st.inputs[position]).
 					Width(90).
 					Height(26).
 					Padding(3, 6).
 					FontFeatures("tnum").TextAlign(ui.End).
-					Label(structFieldLabel(definition, position)).
+					Label(structFieldLabel(field, position)).
 					Disabled(p.state.Busy || !current).
 					OnChange(func() {
 						st.plan = nil
@@ -821,15 +833,21 @@ func (p *Page) installStruct(
 						}
 						st.err = nil
 					})
-				ui.Textf(c, "%d B", definition.Width).
+				ui.Textf(c, "%d B", field.Width).
 					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
-				if name, ok := references.Label(definition.Kind,
+				if name, ok := references.Label(field.Kind,
 					values[position]); ok && name != "" {
 					ui.Text(c, name).
 						FontSize(components.FontCaption).
 						TextColor(c.Theme().TextMuted).
 						Selectable()
+				}
+				if thumb := st.thumbnail(references, field.Kind,
+					values[position]); thumb != nil {
+					ui.Image(c, thumb).
+						Size(24, 24).
+						Label(structFieldLabel(field, position))
 				}
 			})
 			_ = values
@@ -995,6 +1013,85 @@ func widestFieldName(
 		}
 	}
 	return fmt.Sprintf("%0*X", table.Fields[widest].Width*2, values[widest])
+}
+
+// comboOptions reads the resource a field's kind names, if it names one.
+func (p *Page) comboOptions(
+	definition *patch.Definition,
+	kind string,
+) []patch.ComboOption {
+	if !strings.HasPrefix(strings.TrimSpace(kind), "$COMBO") {
+		return nil
+	}
+	catalog := patch.Catalog{FS: patch.Bundled()}
+	options, err := catalog.ComboOptions(definition, kind)
+	if err != nil {
+		return nil
+	}
+	return options
+}
+
+// structCombo shows a field whose kind names a resource as a choice among its
+// entries, which is what the pinned page's COMBO control does. The field's input holds
+// the chosen label, and the value follows from the resource.
+func (p *Page) structCombo(
+	c *ui.Context,
+	st *installState,
+	draft *patch.StructDraft,
+	position int,
+	options []patch.ComboOption,
+	current bool,
+) {
+	labels := make([]string, 0, len(options))
+	byLabel := make(map[string]uint32, len(options))
+	value := draft.Values()[position]
+	for _, option := range options {
+		labels = append(labels, option.Label)
+		byLabel[option.Label] = option.Value
+		if option.Value == value {
+			st.inputs[position] = option.Label
+		}
+	}
+	ui.Select(c, &st.inputs[position], labels).
+		Width(220).
+		Label(structFieldLabel(draft.Fields()[position], position)).
+		Disabled(p.state.Busy || !current).
+		OnChange(func() {
+			chosen, ok := byLabel[st.inputs[position]]
+			if !ok {
+				return
+			}
+			st.plan = nil
+			if err := draft.Set(position, chosen); err != nil {
+				st.err = err
+				return
+			}
+			st.err = nil
+		})
+}
+
+// thumbnail returns the picture a field names, decoding it once per value. The
+// section renders every frame, so a picture that is already known is reused.
+func (st *installState) thumbnail(
+	references links,
+	kind string,
+	value uint32,
+) *ui.Bitmap {
+	key := strings.ToUpper(
+		strings.TrimSpace(kind),
+	) + ":" + strconv.FormatUint(
+		uint64(value),
+		16,
+	)
+	if thumb, seen := st.thumbs[key]; seen {
+		return thumb
+	}
+	thumb := references.Thumbnail(kind, value)
+	if st.thumbs == nil {
+		st.thumbs = make(map[string]*ui.Bitmap)
+	}
+	st.thumbs[key] = thumb
+	return thumb
 }
 
 // structTable resolves the definition's table once per draft, so the section can
