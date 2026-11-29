@@ -114,6 +114,36 @@ func (msgs Messages) DiagnosticAllResources() string {
 	return Catalog.Format(msgs.locale, "diagnostic_all_resources", nil)
 }
 
+// DiagnosticDetail says "Selected finding"
+// in the language the app shows.
+func DiagnosticDetail() string { return In(i18n.Locale()).DiagnosticDetail() }
+
+// DiagnosticDetail says "Selected finding"
+// in the language of msgs.
+func (msgs Messages) DiagnosticDetail() string {
+	return Catalog.Format(msgs.locale, "diagnostic_detail", nil)
+}
+
+// DiagnosticDetailNone says "Select a row to read it in full."
+// in the language the app shows.
+func DiagnosticDetailNone() string { return In(i18n.Locale()).DiagnosticDetailNone() }
+
+// DiagnosticDetailNone says "Select a row to read it in full."
+// in the language of msgs.
+func (msgs Messages) DiagnosticDetailNone() string {
+	return Catalog.Format(msgs.locale, "diagnostic_detail_none", nil)
+}
+
+// DiagnosticField says "Field: {field}"
+// in the language the app shows.
+func DiagnosticField(field string) string { return In(i18n.Locale()).DiagnosticField(field) }
+
+// DiagnosticField says "Field: {field}"
+// in the language of msgs.
+func (msgs Messages) DiagnosticField(field string) string {
+	return Catalog.Format(msgs.locale, "diagnostic_field", map[string]any{"field": field})
+}
+
 // DiagnosticFinding says "Finding"
 // in the language the app shows.
 func DiagnosticFinding() string { return In(i18n.Locale()).DiagnosticFinding() }
@@ -316,6 +346,18 @@ func DiagnosticUnsetRoot() string { return In(i18n.Locale()).DiagnosticUnsetRoot
 // in the language of msgs.
 func (msgs Messages) DiagnosticUnsetRoot() string {
 	return Catalog.Format(msgs.locale, "diagnostic_unset_root", nil)
+}
+
+// DiagnosticValueLimit says "Value {value} · limit {limit}"
+// in the language the app shows.
+func DiagnosticValueLimit(value string, limit string) string {
+	return In(i18n.Locale()).DiagnosticValueLimit(value, limit)
+}
+
+// DiagnosticValueLimit says "Value {value} · limit {limit}"
+// in the language of msgs.
+func (msgs Messages) DiagnosticValueLimit(value string, limit string) string {
+	return Catalog.Format(msgs.locale, "diagnostic_value_limit", map[string]any{"value": value, "limit": limit})
 }
 
 // Events says "Chapter events"

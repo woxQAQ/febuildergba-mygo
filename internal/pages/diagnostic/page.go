@@ -311,19 +311,48 @@ func (p *Page) findings(c *ui.Context) {
 					Selectable()
 			}
 		})
-		ui.Row(c).Wrap().Gap(8).Padding(10, 12).Children(func() {
+		p.detailPane(c)
+	})
+}
+
+// detailPane expands the selected finding. A table cell keeps one line, so the
+// sentence it was cut from is only readable here; these lines wrap and can be
+// selected, and the numbers a finding carries appear as their own rows.
+func (p *Page) detailPane(c *ui.Context) {
+	muted := c.Theme().TextMuted
+	ui.Column(c.Key("detail")).Gap(6).Padding(10, 12).Children(func() {
+		ui.Text(c, locales.DiagnosticDetail()).TextColor(muted)
+		if !p.current() {
+			ui.Text(c, locales.DiagnosticDetailNone()).TextColor(muted)
+			return
+		}
+		finding := p.rows[p.selected].finding
+		ui.Scroll(c).MaxHeight(150).Gap(4).Children(func() {
+			ui.Text(c, codeLabel(finding)).Selectable()
+			ui.Textf(c, "%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
+				Font("monospace").
+				FontSize(components.FontCaption).
+				TextColor(muted)
+			ui.Text(c, addressLabel(finding)).Font("monospace").Selectable()
+			if finding.Field != "" {
+				ui.Text(c, locales.DiagnosticField(finding.Field)).Selectable()
+			}
+			if finding.Value >= 0 {
+				ui.Text(c, locales.DiagnosticValueLimit(
+					strconv.FormatInt(finding.Value, 10),
+					strconv.FormatInt(finding.Limit, 10),
+				)).Selectable()
+			}
+		})
+		ui.Row(c).Wrap().Gap(8).Children(func() {
 			ui.Button(c, locales.DiagnosticOpenBytes()).
-				Disabled(p.state.Busy || p.OpenHex == nil || !p.current()).
+				Disabled(p.state.Busy || p.OpenHex == nil).
 				OnClick(func() {
 					if p.OpenHex == nil || !p.current() {
 						return
 					}
 					p.OpenHex(p.rows[p.selected].finding.Where, 16)
 				})
-			if p.current() {
-				finding := p.rows[p.selected].finding
-				ui.Text(c, p.detail(finding)).TextColor(c.Theme().TextMuted)
-			}
 		})
 	})
 }
@@ -348,7 +377,9 @@ func (p *Page) summary() string {
 	errors := p.report.Count(diagnostic.UnreadableTable) +
 		p.report.Count(diagnostic.UnsetRoot) +
 		p.report.Count(diagnostic.TextOutOfRange) +
-		p.report.Count(diagnostic.SiteOutsideImage)
+		p.report.Count(diagnostic.SiteOutsideImage) +
+		p.report.Count(diagnostic.ScriptPointer) +
+		p.report.Count(diagnostic.ImagePayload)
 	notes := p.report.Count(diagnostic.UnknownTarget) +
 		p.report.Count(diagnostic.NotAPointer)
 	return locales.DiagnosticSummary(
@@ -357,13 +388,4 @@ func (p *Page) summary() string {
 		strconv.Itoa(errors),
 		strconv.Itoa(notes),
 	)
-}
-
-// detail spells the numbers a finding carries, since a table cell cannot hold
-// the sentence that explains them.
-func (p *Page) detail(finding diagnostic.Finding) string {
-	if finding.Field != "" {
-		return finding.Field
-	}
-	return ""
 }
