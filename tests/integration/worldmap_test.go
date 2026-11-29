@@ -110,7 +110,9 @@ func editWorldMapRoute(t *testing.T, s *game.Session) {
 		points := route.Points()
 		if len(points) == 0 {
 			points = []worldmap.MovementPoint{
-				{Progress: worldmap.MovementEnd / 2},
+				{
+					Progress: worldmap.MovementEnd / 2,
+				},
 			}
 		} else {
 			points[0].X ^= 1

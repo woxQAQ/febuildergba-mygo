@@ -25,7 +25,10 @@ func TestFE6WorldMapNarrationAndHistory(t *testing.T) {
 	if err != nil || len(directory) != 4 {
 		t.Fatal("chapter-selected entries", directory, err)
 	}
-	if !slices.Equal(directory[0].Chapters, []int{0, 1}) ||
+	if !slices.Equal(directory[0].Chapters, []int{
+		0,
+		1,
+	}) ||
 		directory[1].Entry.EventID != 9 ||
 		directory[2].Entry.EventID != 0 ||
 		directory[3].Entry.EventID != 255 {
@@ -75,7 +78,18 @@ func TestFE6WorldMapNarrationAndHistory(t *testing.T) {
 		row   int
 		field string
 		value int64
-	}{{1, event.ScriptWMX, 120}, {2, event.ScriptWMPortrait, 2}, {2, event.ScriptWMFaceSlot, 2}, {3, event.ScriptTextID, 2}, {4, event.ScriptWMFaceX, 200}, {5, event.ScriptWMGraphicID, 46}, {6, event.ScriptWMGraphicID, 5}, {7, event.ScriptWMPaletteBank, 3}, {8, event.ScriptWMMarkerSlot, 2}, {9, event.ScriptWMGraphicID, 4}}
+	}{
+		{1, event.ScriptWMX, 120},
+		{2, event.ScriptWMPortrait, 2},
+		{2, event.ScriptWMFaceSlot, 2},
+		{3, event.ScriptTextID, 2},
+		{4, event.ScriptWMFaceX, 200},
+		{5, event.ScriptWMGraphicID, 46},
+		{6, event.ScriptWMGraphicID, 5},
+		{7, event.ScriptWMPaletteBank, 3},
+		{8, event.ScriptWMMarkerSlot, 2},
+		{9, event.ScriptWMGraphicID, 4},
+	}
 	for _, change := range changes {
 		if err = d.Set(change.row, change.field, change.value); err != nil {
 			t.Fatal(change, err)
@@ -205,7 +219,13 @@ func TestFE6WorldMapSharedSiteRelocationAndCreation(t *testing.T) {
 	if len(empty.Instructions()) != 0 {
 		t.Fatal("empty entry")
 	}
-	for i, op := range []event.ScriptOp{event.ScriptWMInitScene, event.ScriptWMTextTop, event.ScriptWMText, event.ScriptWMEndScene, event.ScriptEnd} {
+	for i, op := range []event.ScriptOp{
+		event.ScriptWMInitScene,
+		event.ScriptWMTextTop,
+		event.ScriptWMText,
+		event.ScriptWMEndScene,
+		event.ScriptEnd,
+	} {
 		if err = empty.Insert(i, op); err != nil {
 			t.Fatal(err)
 		}
@@ -245,13 +265,29 @@ func TestFE6WorldMapSharedSiteRelocationAndCreation(t *testing.T) {
 }
 
 func TestFE6WorldMapProtectsMapWrites(t *testing.T) {
-	for _, mode := range []string{"shared-site", "script-payload"} {
+	for _, mode := range []string{
+		"shared-site",
+		"script-payload",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE6")
 			f.WritePointer(0x9310C, 0x289000)
 			f.WriteU8(f.GetPosition("chapters")+59, 7)
 			f.WritePointer(0x289000+7*4, 0x28A000)
-			f.WriteAt(0x28A000, []byte{0x4D, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+			f.WriteAt(0x28A000, []byte{
+				0x4D,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+			})
 			if mode == "shared-site" {
 				f.WritePointer(0x9310C, f.GetPosition("map_layout_list"))
 				f.WriteU8(f.GetPosition("chapters")+59, 4)
@@ -264,7 +300,9 @@ func TestFE6WorldMapProtectsMapWrites(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err = d.Stroke([]image.Point{{}}, 4); err != nil {
+			if err = d.Stroke([]image.Point{
+				{},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			before, state := s.Document.Snapshot(), s.Document.State()
@@ -280,7 +318,24 @@ func TestFE6WorldMapProtectsMapWrites(t *testing.T) {
 }
 
 func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
-	for _, name := range []string{"text", "portrait", "stale", "layout", "capacity", "record-overlap", "map-site", "map-payload", "bad-root", "bad-entry", "bad-chapters", "broken-header", "relocated-root", "opaque", "callback", "manual-chapters"} {
+	for _, name := range []string{
+		"text",
+		"portrait",
+		"stale",
+		"layout",
+		"capacity",
+		"record-overlap",
+		"map-site",
+		"map-payload",
+		"bad-root",
+		"bad-entry",
+		"bad-chapters",
+		"broken-header",
+		"relocated-root",
+		"opaque",
+		"callback",
+		"manual-chapters",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewFE6WorldMapFixture(t)
 			site, scene := f.GetPosition(
@@ -324,7 +379,11 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 			if name == "record-overlap" {
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: scene, Stride: 48, Count: 1},
+					records.Layout{
+						Address: scene,
+						Stride:  48,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -335,7 +394,9 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 				if err != nil ||
 					!slices.ContainsFunc(
 						directory,
-						func(e event.WorldMapEvent) bool { return e.Entry.Err != nil },
+						func(e event.WorldMapEvent) bool {
+							return e.Entry.Err != nil
+						},
 					) {
 					t.Fatal("missing bounded diagnostic", directory, err)
 				}
@@ -373,7 +434,14 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 				if err := s.Document.Apply(
 					s.Document.Snapshot().Revision,
 					"other",
-					[]rom.Change{{Offset: 0x28E000, Data: []byte{1}}},
+					[]rom.Change{
+						{
+							Offset: 0x28E000,
+							Data: []byte{
+								1,
+							},
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -412,7 +480,9 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 					if e != nil ||
 						!slices.ContainsFunc(
 							entries,
-							func(entry event.ScriptEntry) bool { return entry.WorldMap && entry.Pointer == site },
+							func(entry event.ScriptEntry) bool {
+								return entry.WorldMap && entry.Pointer == site
+							},
 						) {
 						t.Fatal(
 							"world-map hidden by chapter header",
@@ -449,7 +519,16 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 		row   int
 		field string
 		value int64
-	}{{2, event.ScriptWMFaceSlot, 4}, {4, event.ScriptWMFaceX, -2}, {5, event.ScriptWMGraphicID, 47}, {6, event.ScriptWMMarkerSlot, 2}, {6, event.ScriptWMGraphicID, 7}, {7, event.ScriptWMMarkerSlot, 2}, {8, event.ScriptWMMarkerSlot, 4}, {9, event.ScriptWMGraphicID, 35}} {
+	}{
+		{2, event.ScriptWMFaceSlot, 4},
+		{4, event.ScriptWMFaceX, -2},
+		{5, event.ScriptWMGraphicID, 47},
+		{6, event.ScriptWMMarkerSlot, 2},
+		{6, event.ScriptWMGraphicID, 7},
+		{7, event.ScriptWMMarkerSlot, 2},
+		{8, event.ScriptWMMarkerSlot, 4},
+		{9, event.ScriptWMGraphicID, 35},
+	} {
 		if err := d.Set(
 			v.row,
 			v.field,

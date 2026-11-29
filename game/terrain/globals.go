@@ -24,7 +24,10 @@ func (e *Editor) NewGlobalDraft(kind Kind) (result *GlobalDraft, err error) {
 		err = fault.Wrap(
 			err,
 			"terrain.global_draft",
-			fault.Context{Resource: "terrain", Field: string(kind)},
+			fault.Context{
+				Resource: "terrain",
+				Field:    string(kind),
+			},
 		)
 	}()
 	image := e.context.Capture()
@@ -54,11 +57,17 @@ func (d *GlobalDraft) Current(e *Editor) bool {
 	return d != nil && d.binding.Current(e.context)
 }
 
-func (d *GlobalDraft) Kind() Kind { return d.table.Kind }
+func (d *GlobalDraft) Kind() Kind {
+	return d.table.Kind
+}
 
-func (d *GlobalDraft) Empty() bool { return d.table.Empty }
+func (d *GlobalDraft) Empty() bool {
+	return d.table.Empty
+}
 
-func (d *GlobalDraft) Values() []int { return slices.Clone(d.values) }
+func (d *GlobalDraft) Values() []int {
+	return slices.Clone(d.values)
+}
 
 func (d *GlobalDraft) Modified() bool {
 	return !slices.Equal(d.values, d.original)
@@ -101,7 +110,9 @@ func (p *GlobalPlan) Current(e *Editor) bool {
 	return p != nil && p.commit.Current(e.context)
 }
 
-func (p *GlobalPlan) Size() int { return p.commit.Size() }
+func (p *GlobalPlan) Size() int {
+	return p.commit.Size()
+}
 
 func (p *GlobalPlan) Move() GlobalMove {
 	move := p.move
@@ -167,10 +178,16 @@ func (e *Editor) PlanGlobal(d *GlobalDraft) (result *GlobalPlan, err error) {
 	}
 	builder := romwrite.NewBuilder(
 		image.Data,
-		romwrite.Protection{Pointer: e.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: e.source.ProtectPointer,
+		},
 	)
 	destination, err := builder.Replace(payload, romwrite.PointerSite{
-		Owner:   romwrite.Owner{Resource: "terrain", ID: -1, Slot: d.slot},
+		Owner: romwrite.Owner{
+			Resource: "terrain",
+			ID:       -1,
+			Slot:     d.slot,
+		},
 		Address: d.table.Pointer,
 		ExpectedWord: uint32( // #nosec G115 -- the address was read from a valid GBA ROM pointer.
 			0x08000000 + d.table.Address,

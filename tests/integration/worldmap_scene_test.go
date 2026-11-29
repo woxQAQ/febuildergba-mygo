@@ -158,7 +158,16 @@ func editWorldMapScene(t *testing.T, s *game.Session) {
 			uint16(faceID),
 		)
 		split := rows[textRow].Address - entry.Address
-		command := []byte{0x40, 0x91, 0, 0, 0, 0, 0, 0}
+		command := []byte{
+			0x40,
+			0x91,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+		}
 		binary.LittleEndian.PutUint32(command[4:], uint32(routes[0].ID))
 		want := bytes.Clone(before.Data)
 		binary.LittleEndian.PutUint32(

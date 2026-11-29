@@ -23,7 +23,11 @@ func NewTalkFixture(version string) *FixtureBuilder {
 	default:
 		panic("unknown talk fixture: " + version)
 	}
-	for i, word := range []uint32{0x00020001, 0x80000041, 0x80000000} {
+	for i, word := range []uint32{
+		0x00020001,
+		0x80000041,
+		0x80000000,
+	} {
 		f.WriteU32(tree+i*4, word)
 	}
 	f.WritePointer(treeRoot, tree)
@@ -35,8 +39,16 @@ func NewTalkFixture(version string) *FixtureBuilder {
 	f.WriteU32(textTable+8, 0x88000000|plain)
 	f.WriteU32(textTable+12, 0x02000000)
 	f.WriteU32(textTable+16, 0)
-	f.WriteAt(stream, []byte{2, 0, 0, 0}) // A=0, end=1.
-	f.WriteAt(plain, []byte{'B', 0})
+	f.WriteAt(stream, []byte{
+		2,
+		0,
+		0,
+		0,
+	}) // A=0, end=1.
+	f.WriteAt(plain, []byte{
+		'B',
+		0,
+	})
 	f.MarkPosition("talk_text_root", textRoot)
 	f.MarkPosition("talk_text_table", textTable)
 
@@ -86,12 +98,30 @@ func NewTalkFixture(version string) *FixtureBuilder {
 		)
 		f.WritePointer(script+20, units)
 	} else {
-		words := []uint32{0x0D, 1, 0x09, 0x30, 0, 0x39, 0x0A, 0}
+		words := []uint32{
+			0x0D,
+			1,
+			0x09,
+			0x30,
+			0,
+			0x39,
+			0x0A,
+			0,
+		}
 		if version == versionFE7U {
 			words[3], words[5] = 0x32, 0x3B
 		}
 		if version == versionFE6 {
-			words = []uint32{0x07, 1, 0x05, 0x12, 0, 0x14, 0x06, 0}
+			words = []uint32{
+				0x07,
+				1,
+				0x05,
+				0x12,
+				0,
+				0x14,
+				0x06,
+				0,
+			}
 		}
 		for i, word := range words {
 			f.WriteU32(script+i*4, word)
@@ -99,9 +129,26 @@ func NewTalkFixture(version string) *FixtureBuilder {
 		f.WritePointer(script+16, units)
 	}
 	f.WritePointer(f.GetPosition("deploy_header")+4, table)
-	for i, k := range []byte{asmKind, kind, 0x7F} {
+	for i, k := range []byte{
+		asmKind,
+		kind,
+		0x7F,
+	} {
 		at := table + i*stride
-		f.WriteAt(at, []byte{k, 0, 0x55, 0, 0, 0, 0, 0, 1, 2, 0xA6, 0xB7})
+		f.WriteAt(at, []byte{
+			k,
+			0,
+			0x55,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			2,
+			0xA6,
+			0xB7,
+		})
 		f.WritePointer(at+4, script)
 		if stride == 16 {
 			f.WriteU32(at+12, 0x002A0003)
@@ -114,7 +161,13 @@ func NewTalkFixture(version string) *FixtureBuilder {
 		}
 	}
 	f.WriteU32(table+3*stride, 0)
-	for name, at := range map[string]int{"talk_table": table, "talk_script": script, "talk_units": units, "talk_path": path, "talk_terminator": table + 3*stride} {
+	for name, at := range map[string]int{
+		"talk_table":      table,
+		"talk_script":     script,
+		"talk_units":      units,
+		"talk_path":       path,
+		"talk_terminator": table + 3*stride,
+	} {
 		f.MarkPosition(name, at)
 	}
 	return f

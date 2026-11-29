@@ -29,7 +29,11 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 func (e *Editor) Records() ([]Record, error) {
@@ -91,7 +95,11 @@ func (d *TalkDraft) Current(
 ) bool {
 	return d != nil && d.binding.Current(e.context)
 }
-func (d *TalkDraft) Talks() []Talk { return cloneTalks(d.rows) }
+
+func (d *TalkDraft) Talks() []Talk {
+	return cloneTalks(d.rows)
+}
+
 func (d *TalkDraft) Modified() bool {
 	for i, row := range d.rows {
 		if !bytes.Equal(row.Raw, d.table.rows[i].Raw) {
@@ -120,11 +128,12 @@ func (d *TalkDraft) SetText(index, rank int, id uint16) error {
 }
 
 type Draft struct {
-	binding       edit.Stamp
-	format        Format
-	record        Record
-	original, raw []byte
-	talks         *TalkDraft
+	binding  edit.Stamp
+	format   Format
+	record   Record
+	original []byte
+	raw      []byte
+	talks    *TalkDraft
 }
 
 func (e *Editor) NewDraft(id int) (*Draft, error) {
@@ -165,12 +174,31 @@ func (d *Draft) Current(
 ) bool {
 	return d != nil && d.binding.Current(e.context)
 }
-func (d *Draft) Unit() Unit                    { return d.record.Unit }
-func (d *Draft) Address() int                  { return d.record.Address }
-func (d *Draft) Capacity() int                 { return d.format.Capacity }
-func (d *Draft) TalkError() error              { return d.talks.table.err }
-func (d *Draft) Raw() []byte                   { return bytes.Clone(d.raw) }
-func (d *Draft) Relationships() []Relationship { return d.relationships(d.raw) }
+
+func (d *Draft) Unit() Unit {
+	return d.record.Unit
+}
+
+func (d *Draft) Address() int {
+	return d.record.Address
+}
+
+func (d *Draft) Capacity() int {
+	return d.format.Capacity
+}
+
+func (d *Draft) TalkError() error {
+	return d.talks.table.err
+}
+
+func (d *Draft) Raw() []byte {
+	return bytes.Clone(d.raw)
+}
+
+func (d *Draft) Relationships() []Relationship {
+	return d.relationships(d.raw)
+}
+
 func (d *Draft) relationships(raw []byte) []Relationship {
 	n := d.format.Capacity
 	result := make([]Relationship, int(raw[3*n]))
@@ -210,7 +238,11 @@ func (d *Draft) Remove(index int) error {
 	if index < 0 || index >= count {
 		return edit.ErrValue
 	}
-	for _, base := range []int{0, n, 2 * n} {
+	for _, base := range []int{
+		0,
+		n,
+		2 * n,
+	} {
 		copy(d.raw[base+index:base+count-1], d.raw[base+index+1:base+count])
 		d.raw[base+count-1] = 0
 	}
@@ -244,13 +276,16 @@ func (d *Draft) SetText(index, rank int, id uint16) error {
 	return d.talks.SetText(index, rank, id)
 }
 
-func (d *Draft) Modified() bool { return !bytes.Equal(d.raw, d.original) || d.talks.Modified() }
+func (d *Draft) Modified() bool {
+	return !bytes.Equal(d.raw, d.original) || d.talks.Modified()
+}
 
 type Move struct {
-	Unit          int // Zero denotes the global dialog table.
-	Before, After int
-	Pointers      []int
-	Shared        []Unit
+	Unit     int // Zero denotes the global dialog table.
+	Before   int
+	After    int
+	Pointers []int
+	Shared   []Unit
 }
 
 type Plan struct {
@@ -264,7 +299,11 @@ func (p *Plan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *Plan) Size() int { return p.commit.Size() }
+
+func (p *Plan) Size() int {
+	return p.commit.Size()
+}
+
 func (p *Plan) Moves() []Move {
 	result := slices.Clone(p.moves)
 	for i := range result {
@@ -273,7 +312,10 @@ func (p *Plan) Moves() []Move {
 	}
 	return result
 }
-func (p *Plan) Missing() []Unit { return slices.Clone(p.missing) }
+
+func (p *Plan) Missing() []Unit {
+	return slices.Clone(p.missing)
+}
 
 func (e *Editor) Plan(d *Draft, synchronize bool) (*Plan, error) {
 	if d == nil {
@@ -295,7 +337,11 @@ func (e *Editor) plan(
 	talks *TalkDraft,
 	synchronize bool,
 ) (result *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "support.plan", fault.Context{Resource: "support"}) }()
+	defer func() {
+		err = fault.Wrap(err, "support.plan", fault.Context{
+			Resource: "support",
+		})
+	}()
 	if err = binding.Check(e.context); err != nil {
 		return nil, err
 	}
@@ -360,14 +406,20 @@ func (e *Editor) plan(
 	}
 	builder := romwrite.NewBuilder(
 		image.Data,
-		romwrite.Protection{Pointer: e.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: e.source.ProtectPointer,
+		},
 	)
 	appendResource := func(payload []byte, move Move) error {
 		pointers := make([]romwrite.PointerSite, len(move.Pointers))
 		for i, site := range move.Pointers {
 			pointers[i] = romwrite.PointerSite{
-				Owner:   romwrite.Owner{Resource: "support", ID: move.Unit},
-				Address: site, ExpectedWord: gba.Uint32(image.Data, site),
+				Owner: romwrite.Owner{
+					Resource: "support",
+					ID:       move.Unit,
+				},
+				Address:      site,
+				ExpectedWord: gba.Uint32(image.Data, site),
 			}
 		}
 		destination, err := builder.Replace(payload, pointers...)
@@ -385,9 +437,11 @@ func (e *Editor) plan(
 		}
 		r := e.format.Read(image.Data, unit)
 		move := Move{
-			Unit:     unit.ID,
-			Before:   r.Address,
-			Pointers: []int{unit.Pointer},
+			Unit:   unit.ID,
+			Before: r.Address,
+			Pointers: []int{
+				unit.Pointer,
+			},
 		}
 		for _, other := range units {
 			if _, changed := pending[other.ID]; changed {

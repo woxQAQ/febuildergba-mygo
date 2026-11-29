@@ -19,14 +19,19 @@ const (
 
 // DeploymentField describes one value without exposing packed bits to the UI.
 type Field struct {
-	ID, Group            string
-	Min, Max             int64
-	offset, width, shift int
-	movement             bool
+	ID       string
+	Group    string
+	Min      int64
+	Max      int64
+	offset   int
+	width    int
+	shift    int
+	movement bool
 }
 
 type deploymentRecord struct {
-	data, movement []byte
+	data           []byte
+	movement       []byte
 	movementEdited bool
 }
 
@@ -123,7 +128,12 @@ func deploymentFields(stride int) []Field {
 			},
 		)
 	} else {
-		for i, id := range []string{"deploy_start_x", "deploy_start_y", "deploy_end_x", "deploy_end_y"} {
+		for i, id := range []string{
+			"deploy_start_x",
+			"deploy_start_y",
+			"deploy_end_x",
+			"deploy_end_y",
+		} {
 			fields = append(
 				fields,
 				Field{
@@ -136,7 +146,12 @@ func deploymentFields(stride int) []Field {
 			)
 		}
 	}
-	for i, id := range []string{"deploy_item_1", "deploy_item_2", "deploy_item_3", "deploy_item_4"} {
+	for i, id := range []string{
+		"deploy_item_1",
+		"deploy_item_2",
+		"deploy_item_3",
+		"deploy_item_4",
+	} {
 		fields = append(
 			fields,
 			Field{
@@ -148,7 +163,12 @@ func deploymentFields(stride int) []Field {
 			},
 		)
 	}
-	for i, id := range []string{"deploy_ai_1", "deploy_ai_2", "deploy_ai_3", "deploy_ai_4"} {
+	for i, id := range []string{
+		"deploy_ai_1",
+		"deploy_ai_2",
+		"deploy_ai_3",
+		"deploy_ai_4",
+	} {
 		fields = append(
 			fields,
 			Field{
@@ -252,17 +272,29 @@ func (s *Editor) NewDraft(
 }
 
 // Generation changes with local edits, independently of the ROM revision.
-func (d *Draft) Generation() uint64 { return d.generation }
+func (d *Draft) Generation() uint64 {
+	return d.generation
+}
 
-func (d *Draft) Revision() uint64 { return d.binding.Revision() }
+func (d *Draft) Revision() uint64 {
+	return d.binding.Revision()
+}
 
-func (d *Draft) Pointer() int { return d.group.Pointer }
+func (d *Draft) Pointer() int {
+	return d.group.Pointer
+}
 
-func (d *Draft) Address() int { return d.group.Address }
+func (d *Draft) Address() int {
+	return d.group.Address
+}
 
-func (d *Draft) Count() int { return len(d.records) }
+func (d *Draft) Count() int {
+	return len(d.records)
+}
 
-func (d *Draft) Fields() []Field { return deploymentFields(d.group.Stride) }
+func (d *Draft) Fields() []Field {
+	return deploymentFields(d.group.Stride)
+}
 
 func (d *Draft) Units() []Unit {
 	result := make([]Unit, len(d.records))
@@ -313,7 +345,9 @@ func (d *Draft) Set(
 		Field:    fieldID,
 		Value:    new(value),
 	}
-	defer func() { err = fault.Wrap(err, "game.change_deployment_draft", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.change_deployment_draft", ctx)
+	}()
 	if index < 0 || index >= len(d.records) {
 		return edit.ErrField
 	}
@@ -322,7 +356,10 @@ func (d *Draft) Set(
 			continue
 		}
 		if value < field.Min || value > field.Max {
-			ctx.Bounds = &fault.Bounds{Min: field.Min, Max: field.Max}
+			ctx.Bounds = &fault.Bounds{
+				Min: field.Min,
+				Max: field.Max,
+			}
 			return edit.ErrValue
 		}
 		record := &d.records[index]
@@ -368,7 +405,9 @@ func (d *Draft) Add() error {
 	data := make([]byte, d.group.Stride)
 	data[0], data[3] = 1, 8|byte((d.group.faction&3)<<1)
 	d.generation++
-	d.records = append(d.records, deploymentRecord{data: data})
+	d.records = append(d.records, deploymentRecord{
+		data: data,
+	})
 	return nil
 }
 

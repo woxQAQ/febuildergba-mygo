@@ -15,13 +15,33 @@ import (
 )
 
 func TestCapturedCommitLifecycle(t *testing.T) {
-	data := bytes.Repeat([]byte{0xCC}, 129)
-	copy(data[4:12], []byte{0x20, 0, 0, 8, 0x20, 0, 0, 8})
+	data := bytes.Repeat([]byte{
+		0xCC,
+	}, 129)
+	copy(data[4:12], []byte{
+		0x20,
+		0,
+		0,
+		8,
+		0x20,
+		0,
+		0,
+		8,
+	})
 	doc, context := capturedDocument(t, data)
 	context.Interpret("automatic")
 	input := context.Capture()
-	owner := romwrite.Owner{Resource: "resource"}
-	claims := []romwrite.Claim{{Start: 4, End: 8, Owner: owner, Site: true}}
+	owner := romwrite.Owner{
+		Resource: "resource",
+	}
+	claims := []romwrite.Claim{
+		{
+			Start: 4,
+			End:   8,
+			Owner: owner,
+			Site:  true,
+		},
+	}
 	builder := romwrite.NewBuilder(input.Data, romwrite.Protection{
 		Pointer: func(_ []byte, owner romwrite.Owner, site int) error {
 			return romwrite.CheckPointerWrite(claims, owner, site)
@@ -34,7 +54,11 @@ func TestCapturedCommitLifecycle(t *testing.T) {
 			testutil.PointerWord(at+4),
 		)
 		return append(encoded, 0xA1, 0xA2, 0xA3, 0xA4), nil
-	}, romwrite.PointerSite{Owner: owner, Address: 4, ExpectedWord: 0x08000020}); err != nil {
+	}, romwrite.PointerSite{
+		Owner:        owner,
+		Address:      4,
+		ExpectedWord: 0x08000020,
+	}); err != nil {
 		t.Fatal(err)
 	}
 	plan := builder.Plan()
@@ -83,7 +107,12 @@ func TestCapturedCommitLifecycle(t *testing.T) {
 		0xA3,
 		0xA4,
 	)
-	copy(want[4:8], []byte{0x84, 0, 0, 8})
+	copy(want[4:8], []byte{
+		0x84,
+		0,
+		0,
+		8,
+	})
 	if !bytes.Equal(doc.Snapshot().Data, want) ||
 		!bytes.Equal(input.Data, data) {
 		t.Fatal("frozen write, independent reference or captured input differs")
@@ -114,7 +143,9 @@ func TestCapturedCommitLifecycle(t *testing.T) {
 }
 
 func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
-	data := bytes.Repeat([]byte{0xCC}, 64)
+	data := bytes.Repeat([]byte{
+		0xCC,
+	}, 64)
 	doc, context := capturedDocument(t, data)
 	context.Interpret("first")
 	interpreted := context.Capture()
@@ -134,7 +165,15 @@ func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
 		Size: len(
 			raw.Data,
 		),
-		Changes: []rom.Change{{Offset: 20, Data: []byte{1, 2}}},
+		Changes: []rom.Change{
+			{
+				Offset: 20,
+				Data: []byte{
+					1,
+					2,
+				},
+			},
+		},
 	})
 	if err := commit.Apply(context); err != nil {
 		t.Fatal(err)
@@ -142,7 +181,10 @@ func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
 	before := doc.State()
 	if err := editor.Apply(
 		region,
-		[]byte{3, 4},
+		[]byte{
+			3,
+			4,
+		},
 	); !errors.Is(err, rom.ErrStale) ||
 		doc.State() != before {
 		t.Fatalf("raw draft ignored a byte revision change: %v", err)
@@ -169,5 +211,7 @@ func capturedDocument(
 	if err != nil {
 		t.Fatal(err)
 	}
-	return document, edit.New(document, func([]byte) bool { return true })
+	return document, edit.New(document, func([]byte) bool {
+		return true
+	})
 }

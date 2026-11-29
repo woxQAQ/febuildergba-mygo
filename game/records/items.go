@@ -44,11 +44,17 @@ func (s *Editor) ItemChoices(field string) ([]ItemChoice, error) {
 	case "weapon_type":
 		choices := make([]ItemChoice, len(WeaponNames))
 		for index, name := range WeaponNames {
-			choices[index] = ItemChoice{Value: int64(index), Name: name}
+			choices[index] = ItemChoice{
+				Value: int64(index),
+				Name:  name,
+			}
 		}
 		return append(
 			choices,
-			ItemChoice{Value: 9, Name: "item_type_item"},
+			ItemChoice{
+				Value: 9,
+				Name:  "item_type_item",
+			},
 		), nil
 	case "weapon_rank":
 		thresholds, err := s.weaponThresholds()
@@ -61,7 +67,10 @@ func (s *Editor) ItemChoices(field string) ([]ItemChoice, error) {
 			if index == 0 {
 				name = "item_rank_none"
 			}
-			choices[index] = ItemChoice{Value: value, Name: name}
+			choices[index] = ItemChoice{
+				Value: value,
+				Name:  name,
+			}
 		}
 		return choices, nil
 	case "use_effect":
@@ -70,16 +79,46 @@ func (s *Editor) ItemChoices(field string) ([]ItemChoice, error) {
 		return slices.Clone(s.definition.ItemWeaponEffects), nil
 	case "combat.range":
 		return []ItemChoice{
-			{Value: 0, Name: "item_range_none"},
-			{Value: 0x11, Name: "1"},
-			{Value: 0x12, Name: "1–2"},
-			{Value: 0x13, Name: "1–3"},
-			{Value: 0x22, Name: "2"},
-			{Value: 0x23, Name: "2–3"},
-			{Value: 0x3A, Name: "3–10"},
-			{Value: 0x3F, Name: "3–15"},
-			{Value: 0x10, Name: "item_range_magic"},
-			{Value: 0xFF, Name: "item_range_all"},
+			{
+				Value: 0,
+				Name:  "item_range_none",
+			},
+			{
+				Value: 0x11,
+				Name:  "1",
+			},
+			{
+				Value: 0x12,
+				Name:  "1–2",
+			},
+			{
+				Value: 0x13,
+				Name:  "1–3",
+			},
+			{
+				Value: 0x22,
+				Name:  "2",
+			},
+			{
+				Value: 0x23,
+				Name:  "2–3",
+			},
+			{
+				Value: 0x3A,
+				Name:  "3–10",
+			},
+			{
+				Value: 0x3F,
+				Name:  "3–15",
+			},
+			{
+				Value: 0x10,
+				Name:  "item_range_magic",
+			},
+			{
+				Value: 0xFF,
+				Name:  "item_range_all",
+			},
 		}, nil
 	default:
 		return nil, edit.ErrField

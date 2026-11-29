@@ -57,7 +57,8 @@ func (f Format) ScriptReferences(data []byte) ([]ScriptReference, bool) {
 						continue
 					}
 					result = append(result, ScriptReference{
-						Kind: rule.Kind, Record: index,
+						Kind:    rule.Kind,
+						Record:  index,
 						Pointer: entry.Address + field.Offset,
 					})
 				}

@@ -12,22 +12,50 @@ import (
 )
 
 func relocationProtection() Protection {
-	owner := Owner{Resource: "resource"}
+	owner := Owner{
+		Resource: "resource",
+	}
 	claims := []Claim{
-		{Start: 4, End: 8, Owner: owner, Site: true},
-		{Start: 8, End: 12, Owner: Owner{Resource: "independent"}, Site: true},
-		{Start: 32, End: 48, Owner: owner},
+		{
+			Start: 4,
+			End:   8,
+			Owner: owner,
+			Site:  true,
+		},
+		{
+			Start: 8,
+			End:   12,
+			Owner: Owner{
+				Resource: "independent",
+			},
+			Site: true,
+		},
+		{
+			Start: 32,
+			End:   48,
+			Owner: owner,
+		},
 	}
 	return Protection{
-		Pointer: func(_ []byte, owner Owner, site int) error { return CheckPointerWrite(claims, owner, site) },
-		Range:   func(_ []byte, owner Owner, region Range) error { return CheckRangeWrite(claims, owner, region) },
+		Pointer: func(_ []byte, owner Owner, site int) error {
+			return CheckPointerWrite(claims, owner, site)
+		},
+		Range: func(_ []byte, owner Owner, region Range) error {
+			return CheckRangeWrite(claims, owner, region)
+		},
 	}
 }
 
 func TestResourceMove(t *testing.T) {
-	for _, reuse := range []bool{false, true} {
+	for _, reuse := range []bool{
+		false,
+		true,
+	} {
 		t.Run(
-			map[bool]string{false: "append", true: "declared space"}[reuse],
+			map[bool]string{
+				false: "append",
+				true:  "declared space",
+			}[reuse],
 			func(t *testing.T) {
 				data := make([]byte, 129)
 				binary.LittleEndian.PutUint32(data[4:], 0x08000020)
@@ -40,19 +68,30 @@ func TestResourceMove(t *testing.T) {
 					0x08000024,
 				) // Known internal reference.
 				copy(data[36:48], "resourceDATA")
-				owner := Owner{Resource: "resource"}
+				owner := Owner{
+					Resource: "resource",
+				}
 				move := Move{
 					Owner:  owner,
 					Source: Range{32, 48},
 					References: []Reference{
-						{Owner: owner, Address: 4},
-						{Address: 32, Offset: 4},
+						{
+							Owner:   owner,
+							Address: 4,
+						},
+						{
+							Address: 32,
+							Offset:  4,
+						},
 					},
 				}
 				want := 132
 				if reuse {
 					move.Available = []FreeRange{
-						{Range: Range{65, 96}, Source: "explicit allocation"},
+						{
+							Range:  Range{65, 96},
+							Source: "explicit allocation",
+						},
 					}
 					want = 68
 				}
@@ -96,7 +135,11 @@ func TestResourceMove(t *testing.T) {
 					t.Fatal("resource or selected references differ")
 				}
 				if !reuse &&
-					!bytes.Equal(after[129:132], []byte{0xFF, 0xFF, 0xFF}) {
+					!bytes.Equal(after[129:132], []byte{
+						0xFF,
+						0xFF,
+						0xFF,
+					}) {
 					t.Fatal("alignment gap was not filled with FF")
 				}
 				if !doc.Undo() || !bytes.Equal(data, doc.Snapshot().Data) ||
@@ -116,20 +159,127 @@ func TestMoveRejectsConflicts(t *testing.T) {
 		move Move
 		want error
 	}{
-		{"missing reference", Move{Source: Range{32, 48}}, ErrReference},
-		{"wrong pointer", Move{Source: Range{32, 48}, References: []Reference{{Address: 8}}}, ErrReference},
-		{"interior target mismatch", Move{Source: Range{32, 48}, References: []Reference{{Address: 4, Offset: 1}}}, ErrReference},
-		{"duplicate reference", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}, {Address: 4}}}, ErrReference},
-		{"unbounded source", Move{Source: Range{32, 129}, References: []Reference{{Address: 4}}}, ErrRange},
-		{"no evidence", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}}, Available: []FreeRange{{Range: Range{64, 96}}}}, ErrRange},
-		{"source overlap", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}}, Available: []FreeRange{{Range: Range{40, 96}, Source: "declared"}}}, ErrRange},
-		{"reference overlap", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}}, Available: []FreeRange{{Range: Range{0, 32}, Source: "declared"}}}, ErrRange},
-		{"reserved overlap", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}}, Available: []FreeRange{{Range: Range{64, 96}, Source: "declared"}}, Reserved: []Range{{80, 84}}}, ErrRange},
-		{"free range overlap", Move{Source: Range{32, 48}, References: []Reference{{Address: 4}}, Available: []FreeRange{{Range: Range{64, 96}, Source: "declared"}, {Range: Range{80, 100}, Source: "declared"}}}, ErrRange},
+		{"missing reference", Move{
+			Source: Range{32, 48},
+		}, ErrReference},
+		{"wrong pointer", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 8,
+				},
+			},
+		}, ErrReference},
+		{"interior target mismatch", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+					Offset:  1,
+				},
+			},
+		}, ErrReference},
+		{"duplicate reference", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+				{
+					Address: 4,
+				},
+			},
+		}, ErrReference},
+		{"unbounded source", Move{
+			Source: Range{32, 129},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+		}, ErrRange},
+		{"no evidence", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+			Available: []FreeRange{
+				{
+					Range: Range{64, 96},
+				},
+			},
+		}, ErrRange},
+		{"source overlap", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+			Available: []FreeRange{
+				{
+					Range:  Range{40, 96},
+					Source: "declared",
+				},
+			},
+		}, ErrRange},
+		{"reference overlap", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+			Available: []FreeRange{
+				{
+					Range:  Range{0, 32},
+					Source: "declared",
+				},
+			},
+		}, ErrRange},
+		{"reserved overlap", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+			Available: []FreeRange{
+				{
+					Range:  Range{64, 96},
+					Source: "declared",
+				},
+			},
+			Reserved: []Range{
+				{80, 84},
+			},
+		}, ErrRange},
+		{"free range overlap", Move{
+			Source: Range{32, 48},
+			References: []Reference{
+				{
+					Address: 4,
+				},
+			},
+			Available: []FreeRange{
+				{
+					Range:  Range{64, 96},
+					Source: "declared",
+				},
+				{
+					Range:  Range{80, 100},
+					Source: "declared",
+				},
+			},
+		}, ErrRange},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			for i := range tt.move.References {
-				tt.move.References[i].Owner = Owner{Resource: "resource"}
+				tt.move.References[i].Owner = Owner{
+					Resource: "resource",
+				}
 			}
 			builder := NewBuilder(data, relocationProtection())
 			if _, err := builder.Relocate(tt.move); !errors.Is(err, tt.want) {
@@ -140,13 +290,22 @@ func TestMoveRejectsConflicts(t *testing.T) {
 }
 
 func TestFullROMRequiresDeclaredSpace(t *testing.T) {
-	data := bytes.Repeat([]byte{0xFF}, rom.MaxSize)
+	data := bytes.Repeat([]byte{
+		0xFF,
+	}, rom.MaxSize)
 	binary.LittleEndian.PutUint32(data[4:], 0x08000020)
-	owner := Owner{Resource: "resource"}
+	owner := Owner{
+		Resource: "resource",
+	}
 	move := Move{
-		Owner:      owner,
-		Source:     Range{32, 48},
-		References: []Reference{{Owner: owner, Address: 4}},
+		Owner:  owner,
+		Source: Range{32, 48},
+		References: []Reference{
+			{
+				Owner:   owner,
+				Address: 4,
+			},
+		},
 	}
 	builder := NewBuilder(data, relocationProtection())
 	if _, err := builder.Relocate(move); !errors.Is(err, ErrCapacity) {

@@ -40,7 +40,9 @@ func (choice *TextChoice) Open(id uint32, restore func()) {
 	choice.search.Focus()
 }
 
-func (choice *TextChoice) IsOpen() bool { return choice.open }
+func (choice *TextChoice) IsOpen() bool {
+	return choice.open
+}
 
 func (choice *TextChoice) close(c *ui.Context) {
 	choice.open = false
@@ -103,7 +105,11 @@ func (choice *TextChoice) Render(
 							locales.TextChoiceSearch(),
 							currentErr != nil,
 							TextReferenceActions{
-								Choose: func(id uint16) { choice.selected, choice.err = uint32(id), nil },
+								Choose: func(id uint16) {
+									choice.selected, choice.err = uint32(
+										id,
+									), nil
+								},
 							},
 						).
 							Bind(&choice.search)
@@ -164,7 +170,9 @@ func (choice *TextChoice) Render(
 							}
 						})
 					ui.Button(c, locales.Cancel()).
-						OnClick(func() { choice.close(c) })
+						OnClick(func() {
+							choice.close(c)
+						})
 				})
 			})
 	})

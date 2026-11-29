@@ -96,12 +96,18 @@ func (f Format) descriptionGlyph(
 	word := stream.words[at]
 	lo, hi := word&0xFF, word>>8
 	if hi == 0 && at+1 < len(stream.words) && stream.words[at+1] <= 0xFF &&
-		shiftJISPair([]byte{byte(lo), byte(stream.words[at+1])}) {
+		shiftJISPair([]byte{
+			byte(lo),
+			byte(stream.words[at+1]),
+		}) {
 		word |= stream.words[at+1] << 8
 		hi = word >> 8
 		at++
 	}
-	return word, at, shiftJISPair([]byte{byte(lo), byte(hi)})
+	return word, at, shiftJISPair([]byte{
+		byte(lo),
+		byte(hi),
+	})
 }
 
 func (f Format) descriptionValue(stream textStream) Value {
@@ -112,7 +118,10 @@ func (f Format) descriptionValue(stream textStream) Value {
 		word := stream.words[i]
 		if pending != 0 {
 			argument, last, complete := stream.argument(i, pending)
-			units = append(units, textUnit{symbol: argument, control: true})
+			units = append(units, textUnit{
+				symbol:  argument,
+				control: true,
+			})
 			if !complete || argument&0xFF == 0 {
 				reason = ErrTextArgument
 			} else if pending == 0x80 {
@@ -124,7 +133,10 @@ func (f Format) descriptionValue(stream textStream) Value {
 			continue
 		}
 		if glyph, last, valid := f.descriptionGlyph(stream, i); valid {
-			units = append(units, textUnit{symbol: glyph, pair: true})
+			units = append(units, textUnit{
+				symbol: glyph,
+				pair:   true,
+			})
 			i = last
 			continue
 		}
@@ -133,19 +145,31 @@ func (f Format) descriptionValue(stream textStream) Value {
 			if lo == 0x80 {
 				units = append(
 					units,
-					textUnit{symbol: lo, control: true},
-					textUnit{symbol: hi, control: true},
+					textUnit{
+						symbol:  lo,
+						control: true,
+					},
+					textUnit{
+						symbol:  hi,
+						control: true,
+					},
 				)
 				if _, ok := f.command(hi, true); !ok {
 					reason = ErrTextControl
 				}
 			} else {
-				units = append(units, textUnit{symbol: word, control: true})
+				units = append(units, textUnit{
+					symbol:  word,
+					control: true,
+				})
 				reason = ErrTextArgument
 			}
 			continue
 		}
-		for _, code := range []uint16{lo, hi} {
+		for _, code := range []uint16{
+			lo,
+			hi,
+		} {
 			if code == 0 {
 				continue
 			}
@@ -154,7 +178,11 @@ func (f Format) descriptionValue(stream textStream) Value {
 				(code < 0x20 || (code >= 0x7F && !halfWidth))
 			units = append(
 				units,
-				textUnit{symbol: code, pair: true, control: control},
+				textUnit{
+					symbol:  code,
+					pair:    true,
+					control: control,
+				},
 			)
 			if code == 0x10 || code == 0x80 {
 				pending = code
@@ -232,7 +260,10 @@ func (f Format) parseDescription(content string, explicit bool) (Value, error) {
 			if err := flush(); err != nil {
 				return Value{}, err
 			}
-			if err := appendUnits(textUnit{symbol: 1, pair: true}); err != nil {
+			if err := appendUnits(textUnit{
+				symbol: 1,
+				pair:   true,
+			}); err != nil {
 				return Value{}, err
 			}
 			if b == '\r' {

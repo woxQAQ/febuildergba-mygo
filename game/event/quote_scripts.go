@@ -10,7 +10,9 @@ import (
 // chapter and world-map contexts.
 const QuoteScripts = -2
 
-func (s *Editor) QuoteScriptsAvailable() bool { return s.source.QuoteScripts != nil }
+func (s *Editor) QuoteScriptsAvailable() bool {
+	return s.source.QuoteScripts != nil
+}
 
 func (s *Editor) quoteScriptIndex(format Format) (scriptIndex, error) {
 	if !s.QuoteScriptsAvailable() {
@@ -71,7 +73,9 @@ func (f Format) QuoteClaims(
 		}
 		host := ScriptCodeOwner()
 		if entry.Source != "script_call_entry" {
-			host = romwrite.Owner{Resource: entry.Source}
+			host = romwrite.Owner{
+				Resource: entry.Source,
+			}
 		}
 		claims = append(
 			claims,

@@ -60,7 +60,8 @@ func (g Config) Claims(data []byte, chapters *records.Table) []romwrite.Claim {
 			claims = append(
 				claims,
 				romwrite.Claim{
-					Start: start, End: start + length,
+					Start: start,
+					End:   start + length,
 					Owner: owner,
 				},
 			)
@@ -71,7 +72,8 @@ func (g Config) Claims(data []byte, chapters *records.Table) []romwrite.Claim {
 			claims = append(
 				claims,
 				romwrite.Claim{
-					Start: site, End: site + 4,
+					Start: site,
+					End:   site + 4,
 					Owner: owner,
 					Host:  host,
 					Site:  true,
@@ -133,7 +135,8 @@ func (g Config) Claims(data []byte, chapters *records.Table) []romwrite.Claim {
 			claims = append(claims, conditions.ScriptClaims()...)
 			for _, region := range conditions.ResourceRegions() {
 				add(region.Start, region.End-region.Start, romwrite.Owner{
-					Resource: "event.location_resource", ID: region.Start,
+					Resource: "event.location_resource",
+					ID:       region.Start,
 				})
 			}
 			for _, condition := range conditions.Events {

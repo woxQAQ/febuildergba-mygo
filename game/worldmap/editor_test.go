@@ -16,7 +16,10 @@ import (
 )
 
 func TestNativeNodeEditingAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapFixture(version)
 			s := testutil.Open(t, f)
@@ -27,11 +30,16 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 			}
 			node := d.Node()
 			for field, want := range map[worldmap.Field]int{
-				worldmap.X: -2, worldmap.Y: 0x1234, worldmap.BranchFlag: -1,
-				worldmap.EirikaNext: 2, worldmap.EphraimNext: 3,
-				worldmap.EirikaAlternate: 4, worldmap.EphraimAlternate: -1,
-				worldmap.ClearedIcon: 5, worldmap.UnclearedIcon: 15,
-				worldmap.ShipTravel: 0,
+				worldmap.X:                -2,
+				worldmap.Y:                0x1234,
+				worldmap.BranchFlag:       -1,
+				worldmap.EirikaNext:       2,
+				worldmap.EphraimNext:      3,
+				worldmap.EirikaAlternate:  4,
+				worldmap.EphraimAlternate: -1,
+				worldmap.ClearedIcon:      5,
+				worldmap.UnclearedIcon:    15,
+				worldmap.ShipTravel:       0,
 			} {
 				if node.Value(field) != want {
 					t.Fatalf(
@@ -43,13 +51,21 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 				}
 			}
 			for field, value := range map[worldmap.Field]int{
-				worldmap.Name: 0, worldmap.X: -32768, worldmap.Y: 32767,
-				worldmap.EirikaChapter: 1, worldmap.EphraimChapter: 0,
-				worldmap.BranchFlag: 0x89, worldmap.EirikaNext: -1,
-				worldmap.EphraimNext: 28, worldmap.EirikaAlternate: 0,
-				worldmap.EphraimAlternate: 1, worldmap.ClearedIcon: 16,
-				worldmap.UnclearedIcon: 6, worldmap.Placement: 1,
-				worldmap.Encounters: 3, worldmap.ShipTravel: 1,
+				worldmap.Name:             0,
+				worldmap.X:                -32768,
+				worldmap.Y:                32767,
+				worldmap.EirikaChapter:    1,
+				worldmap.EphraimChapter:   0,
+				worldmap.BranchFlag:       0x89,
+				worldmap.EirikaNext:       -1,
+				worldmap.EphraimNext:      28,
+				worldmap.EirikaAlternate:  0,
+				worldmap.EphraimAlternate: 1,
+				worldmap.ClearedIcon:      16,
+				worldmap.UnclearedIcon:    6,
+				worldmap.Placement:        1,
+				worldmap.Encounters:       3,
+				worldmap.ShipTravel:       1,
 			} {
 				if err := d.Set(field, value); err != nil {
 					t.Fatal(err)
@@ -75,11 +91,33 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 			at := f.GetPosition("worldmap_nodes")
 			copy(
 				want[at:at+12],
-				[]byte{1, 3, 16, 6, 1, 0, 0x89, 0, 0xFF, 28, 0, 1},
+				[]byte{
+					1,
+					3,
+					16,
+					6,
+					1,
+					0,
+					0x89,
+					0,
+					0xFF,
+					28,
+					0,
+					1,
+				},
 			)
 			copy(
 				want[at+24:at+32],
-				[]byte{0, 0x80, 0xFF, 0x7F, 0, 0, 0xA5, 0xD7},
+				[]byte{
+					0,
+					0x80,
+					0xFF,
+					0x7F,
+					0,
+					0,
+					0xA5,
+					0xD7,
+				},
 			)
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -129,7 +167,10 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 }
 
 func TestNodePositionEditingWithIndependentGraphics(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture(version)
 			// The node map must not depend on a readable route table.
@@ -174,7 +215,12 @@ func TestNodePositionEditingWithIndependentGraphics(t *testing.T) {
 			}
 			want := bytes.Clone(before.Data)
 			at := f.GetPosition("worldmap_nodes") + 24
-			copy(want[at:at+4], []byte{0xDF, 1, 0x3F, 1})
+			copy(want[at:at+4], []byte{
+				0xDF,
+				1,
+				0x3F,
+				1,
+			})
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal("position changed other node fields, shops or graphics")
 			}
@@ -228,7 +274,16 @@ func TestNodePositionEditingWithIndependentGraphics(t *testing.T) {
 }
 
 func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"chapter", "text", "revision", "layout", "document", "record-overlap", "inventory-overlap", "root-overlap"} {
+	for _, scenario := range []string{
+		"chapter",
+		"text",
+		"revision",
+		"layout",
+		"document",
+		"record-overlap",
+		"inventory-overlap",
+		"root-overlap",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapFixture("FE8U")
 			at := f.GetPosition("worldmap_nodes")
@@ -245,7 +300,11 @@ func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
 			if scenario == "record-overlap" {
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: at + 28, Stride: 52, Count: 1},
+					records.Layout{
+						Address: at + 28,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -279,7 +338,9 @@ func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
 			}
 			switch scenario {
 			case "revision":
-				err = s.Records.Set(records.Units, []int{1}, "level", 9)
+				err = s.Records.Set(records.Units, []int{
+					1,
+				}, "level", 9)
 			case "layout":
 				table := s.Records.Table(records.Chapters)
 				err = s.Records.UseLayout(
@@ -317,7 +378,10 @@ func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
 }
 
 func TestNodeAndShopDraftIsolation(t *testing.T) {
-	for _, shopFirst := range []bool{false, true} {
+	for _, shopFirst := range []bool{
+		false,
+		true,
+	} {
 		f := testutil.NewWorldMapFixture("FE8J")
 		s := testutil.Open(t, f)
 		d, err := s.WorldMap.NewDraft(0)
@@ -332,7 +396,11 @@ func TestNodeAndShopDraftIsolation(t *testing.T) {
 			t.Fatal(err)
 		}
 		stock, err := s.Shops.NewDraft(
-			shop.Key{Origin: shop.WorldMap, ID: 0, Slot: 0},
+			shop.Key{
+				Origin: shop.WorldMap,
+				ID:     0,
+				Slot:   0,
+			},
 		)
 		if err != nil {
 			t.Fatal(err)
@@ -446,7 +514,12 @@ func TestNodeBoundsAndUnreadableInputs(t *testing.T) {
 			if err := s.WorldMap.Apply(plan); err != nil {
 				t.Fatal(err)
 			}
-			for _, pointer := range []int{0, 0x80, len(f.Bytes()) - 4, f.GetPosition("worldmap_nodes") + 1} {
+			for _, pointer := range []int{
+				0,
+				0x80,
+				len(f.Bytes()) - 4,
+				f.GetPosition("worldmap_nodes") + 1,
+			} {
 				f.WritePointer(f.GetPosition("worldmap_nodes_pointer"), pointer)
 				broken := testutil.Open(t, f)
 				if _, err := broken.WorldMap.NewDraft(
@@ -459,7 +532,9 @@ func TestNodeBoundsAndUnreadableInputs(t *testing.T) {
 				}
 				if err := broken.Records.Set(
 					records.Units,
-					[]int{1},
+					[]int{
+						1,
+					},
 					"level",
 					9,
 				); err != nil {

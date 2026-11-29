@@ -21,7 +21,9 @@ func (p *Page) SetFileActions(
 	p.importFile, p.exportFile = importFile, exportFile
 }
 
-func (p *Page) Deactivate() { p.fileEpoch++ }
+func (p *Page) Deactivate() {
+	p.fileEpoch++
+}
 
 func (p *Page) chooseFile() {
 	if p.state.Busy || p.importFile == nil {
@@ -132,10 +134,11 @@ func fileRowStatus(row text.FileEntry) string {
 // The buffers are display copies of Before/After, never a source of truth
 // for the import, the document or history.
 type comparison struct {
-	source        *text.Import
-	id            uint16
-	before, after string
-	diff          *editor.DiffState
+	source *text.Import
+	id     uint16
+	before string
+	after  string
+	diff   *editor.DiffState
 }
 
 // comparisonSplitWidth is the available logical width in DIP at which the
@@ -221,7 +224,11 @@ func (p *Page) fileReview(c *ui.Context) {
 					Disabled(p.state.Busy || p.fileErr != nil || !p.filePlan.Current(p.state.Session.Texts)).
 					OnClick(func() {
 						p.fileErr = p.state.Edit(
-							func() error { return p.state.Session.Texts.ApplyImport(p.filePlan) },
+							func() error {
+								return p.state.Session.Texts.ApplyImport(
+									p.filePlan,
+								)
+							},
 						)
 						if p.fileErr != nil {
 							return
@@ -241,7 +248,9 @@ func (p *Page) fileReview(c *ui.Context) {
 					OnClick(p.chooseFile)
 				ui.Button(c, locales.TextFileReturn()).
 					Disabled(p.state.Busy).
-					OnClick(func() { p.closeFileReview(c) })
+					OnClick(func() {
+						p.closeFileReview(c)
+					})
 			})
 			if !current {
 				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
@@ -277,12 +286,29 @@ func (p *Page) fileReview(c *ui.Context) {
 					}
 				})
 			p.fileList.Selected = &p.fileSelection
-			p.fileList.Key = func(index int) any { return p.fileRows[index].ID }
+			p.fileList.Key = func(index int) any {
+				return p.fileRows[index].ID
+			}
 			ui.Table(c.Key("entries"), &p.fileList, []ui.TableColumn{
-				{ID: "id", Title: "ID", Width: 70},
-				{ID: "line", Title: locales.TextFileLine(), Width: 100},
-				{ID: "status", Title: locales.TextFileStatus(), Width: 100},
-				{ID: "text", Title: locales.TextContent()},
+				{
+					ID:    "id",
+					Title: "ID",
+					Width: 70,
+				},
+				{
+					ID:    "line",
+					Title: locales.TextFileLine(),
+					Width: 100,
+				},
+				{
+					ID:    "status",
+					Title: locales.TextFileStatus(),
+					Width: 100,
+				},
+				{
+					ID:    "text",
+					Title: locales.TextContent(),
+				},
 			}, len(p.fileRows), func(index, column int) {
 				row := p.fileRows[index]
 				switch column {

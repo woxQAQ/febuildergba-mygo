@@ -56,8 +56,12 @@ func TextReference(
 ) ui.Element {
 	var control ui.Element
 	entries, err := state.Session.Texts.Entries()
-	labels := []string{TextCaption(0, "")}
-	values := map[string]uint16{labels[0]: 0}
+	labels := []string{
+		TextCaption(0, ""),
+	}
+	values := map[string]uint16{
+		labels[0]: 0,
+	}
 	caption := fmt.Sprintf("%04X", id)
 	if id == 0 {
 		caption = labels[0]
@@ -99,7 +103,9 @@ func TextReference(
 					c,
 					locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
 					state.Busy || id == 0 || id > 65535,
-					func() { actions.Open(uint16(id)) },
+					func() {
+						actions.Open(uint16(id))
+					},
 				)
 				// #nosec G115 -- Enabled only for bounded IDs.
 			}
@@ -144,7 +150,9 @@ func TextReferences(
 				Label(locales.EventTextRefs()).Disabled(state.Busy)
 			id := ids[max(0, slices.Index(labels, *selected))]
 			ReferenceLink(c, locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
-				state.Busy || id == 0 || open == nil, func() { open(id) },
+				state.Busy || id == 0 || open == nil, func() {
+					open(id)
+				},
 			)
 		})
 		id := ids[max(0, slices.Index(labels, *selected))]
@@ -173,7 +181,9 @@ func TextUses(
 	ui.List(c.Key("uses"), nil, len(uses)).
 		Label(locales.TextKnownUses(len(uses))).
 		Height(min(140, c.Theme().Space(9)*float32(len(uses)))).
-		ItemKey(func(index int) any { return uses[index] }).
+		ItemKey(func(index int) any {
+			return uses[index]
+		}).
 		Rows(func(row ui.ListRow) {
 			use := uses[row.Index]
 			c := row.Context
@@ -222,7 +232,9 @@ func TextUses(
 				FillWidth().MinWidth(0).
 				Tooltip(tooltip).
 				Disabled(state.Busy).
-				OnClick(func() { open(use) })
+				OnClick(func() {
+					open(use)
+				})
 		})
 }
 

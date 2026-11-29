@@ -19,9 +19,12 @@ type Source struct {
 type Entry struct {
 	Reference
 
-	Address, Count           int
-	Null, UsesDefault, Empty bool
-	Err                      error
+	Address     int
+	Count       int
+	Null        bool
+	UsesDefault bool
+	Empty       bool
+	Err         error
 }
 
 type Editor struct {
@@ -35,7 +38,11 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 func (s *Editor) Refresh() {
@@ -62,7 +69,9 @@ func (s *Editor) Entries() ([]Entry, []error) {
 }
 
 func (s *Editor) readEntry(ref Reference) Entry {
-	entry := Entry{Reference: ref}
+	entry := Entry{
+		Reference: ref,
+	}
 	data := s.image.Data
 	if ref.Pointer < 0xC0 || ref.Pointer%4 != 0 ||
 		!gba.Within(data, ref.Pointer, 4) {
@@ -98,8 +107,13 @@ type EntryDraft struct {
 	inventory *Draft
 }
 
-func (d *EntryDraft) Entry() Entry      { return d.entry }
-func (d *EntryDraft) Inventory() *Draft { return d.inventory }
+func (d *EntryDraft) Entry() Entry {
+	return d.entry
+}
+
+func (d *EntryDraft) Inventory() *Draft {
+	return d.inventory
+}
 
 func (d *EntryDraft) Current(
 	s *Editor,
@@ -107,12 +121,16 @@ func (d *EntryDraft) Current(
 	return d != nil && d.binding.Current(s.context)
 }
 
-func (d *EntryDraft) Modified() bool { return d.inventory != nil && d.inventory.Modified() }
+func (d *EntryDraft) Modified() bool {
+	return d.inventory != nil && d.inventory.Modified()
+}
 
 // Clear also initializes a confirmed world-map slot whose pointer is null.
 // It always uses a zero first halfword, including when the old terminator's
 // second byte was nonzero.
-func (d *EntryDraft) Clear() { d.inventory = NewDraft() }
+func (d *EntryDraft) Clear() {
+	d.inventory = NewDraft()
+}
 
 func (s *Editor) NewDraft(key Key) (*EntryDraft, error) {
 	s.Refresh()
@@ -129,7 +147,10 @@ func (s *Editor) NewDraft(key Key) (*EntryDraft, error) {
 		if entry.Err != nil && (key.Origin != WorldMap || !entry.Null) {
 			return nil, entry.Err
 		}
-		draft := &EntryDraft{binding: s.binding, entry: entry}
+		draft := &EntryDraft{
+			binding: s.binding,
+			entry:   entry,
+		}
 		if entry.Err == nil {
 			inventory, err := Read(s.image.Data, entry.Address)
 			if err != nil {
@@ -145,17 +166,37 @@ func (s *Editor) NewDraft(key Key) (*EntryDraft, error) {
 // EntryPlan freezes both the appended inventory and its one selected pointer.
 // Known uses describe sharing before the change, not a complete ROM reference index.
 type EntryPlan struct {
-	commit               *edit.Commit
-	before, after, count int
-	uses, affected       []Reference
+	commit   *edit.Commit
+	before   int
+	after    int
+	count    int
+	uses     []Reference
+	affected []Reference
 }
 
-func (p *EntryPlan) Before() int           { return p.before }
-func (p *EntryPlan) After() int            { return p.after }
-func (p *EntryPlan) Count() int            { return p.count }
-func (p *EntryPlan) Size() int             { return p.commit.Size() }
-func (p *EntryPlan) Uses() []Reference     { return slices.Clone(p.uses) }
-func (p *EntryPlan) Affected() []Reference { return slices.Clone(p.affected) }
+func (p *EntryPlan) Before() int {
+	return p.before
+}
+
+func (p *EntryPlan) After() int {
+	return p.after
+}
+
+func (p *EntryPlan) Count() int {
+	return p.count
+}
+
+func (p *EntryPlan) Size() int {
+	return p.commit.Size()
+}
+
+func (p *EntryPlan) Uses() []Reference {
+	return slices.Clone(p.uses)
+}
+
+func (p *EntryPlan) Affected() []Reference {
+	return slices.Clone(p.affected)
+}
 
 func (p *EntryPlan) Current(
 	s *Editor,
@@ -182,10 +223,13 @@ func (s *Editor) Plan(d *EntryDraft) (*EntryPlan, error) {
 	}
 	builder := romwrite.NewBuilder(
 		s.image.Data,
-		romwrite.Protection{Pointer: s.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: s.source.ProtectPointer,
+		},
 	)
 	after, err := builder.Replace(d.inventory.Payload(), romwrite.PointerSite{
-		Owner: d.entry.Key.Owner(), Address: d.entry.Pointer,
+		Owner:        d.entry.Key.Owner(),
+		Address:      d.entry.Pointer,
 		ExpectedWord: gba.Uint32(s.image.Data, d.entry.Pointer),
 	})
 	if err != nil {

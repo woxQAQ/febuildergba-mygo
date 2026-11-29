@@ -25,7 +25,8 @@ type entryState struct {
 	view           shopview.View
 	preview        *shop.EntryPlan
 	chapterPreview *event.ConditionPlan
-	uses, affected []shop.Reference
+	uses           []shop.Reference
+	affected       []shop.Reference
 	err            error
 }
 
@@ -48,19 +49,20 @@ func (entry *entryState) changed() {
 }
 
 type Page struct {
-	state              *editor.State
-	openChapter        func(int, int)
-	openNode           func(int)
-	sidebar            components.Sidebar
-	query              string
-	category, selected int
-	sourceChoice       string
-	showInactive       bool
-	list               ui.ListState
-	rows               []shop.Entry
-	all                []shop.Entry
-	warnings           []error
-	drafts             map[shop.Key]*entryState
+	state        *editor.State
+	openChapter  func(int, int)
+	openNode     func(int)
+	sidebar      components.Sidebar
+	query        string
+	category     int
+	selected     int
+	sourceChoice string
+	showInactive bool
+	list         ui.ListState
+	rows         []shop.Entry
+	all          []shop.Entry
+	warnings     []error
+	drafts       map[shop.Key]*entryState
 }
 
 func New(state *editor.State, openChapter func(int, int)) *Page {
@@ -78,7 +80,9 @@ func (page *Page) Reset() {
 	page.sidebar, page.openNode = sidebar, node
 }
 
-func (page *Page) SetNodeOpener(open func(int)) { page.openNode = open }
+func (page *Page) SetNodeOpener(open func(int)) {
+	page.openNode = open
+}
 
 // Open reveals even an inactive entry without discarding pending inventory drafts.
 func (page *Page) Open(key shop.Key) {
@@ -167,8 +171,12 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		300,
-		func() { page.navigation(c) },
-		func() { page.detail(c) },
+		func() {
+			page.navigation(c)
+		},
+		func() {
+			page.detail(c)
+		},
 	)
 }
 
@@ -201,20 +209,33 @@ func (page *Page) navigation(c *ui.Context) {
 			ui.SearchField(c.Key("search"), &page.query).
 				Label(locales.ShopSearch()).
 				Placeholder(locales.ShopSearch()).Disabled(page.state.Busy).
-				OnChange(func() { page.list = ui.ListState{} }),
+				OnChange(func() {
+					page.list = ui.ListState{}
+				}),
 		)
 		if (page.category == 0 || page.category == int(shop.WorldMap)+1) &&
 			slices.ContainsFunc(
 				page.all,
-				func(entry shop.Entry) bool { return entry.Key.Origin == shop.WorldMap },
+				func(entry shop.Entry) bool {
+					return entry.Key.Origin == shop.WorldMap
+				},
 			) {
 			ui.Checkbox(c.Key("show-inactive"), &page.showInactive, locales.ShopShowInactive()).
 				Disabled(page.state.Busy).
-				OnChange(func() { page.list = ui.ListState{} })
+				OnChange(func() {
+					page.list = ui.ListState{}
+				})
 		}
 		page.list.Selected = &page.selected
-		page.list.Key = func(index int) any { return page.rows[index].Key }
-		ui.Table(c, &page.list, []ui.TableColumn{{ID: "shop", Title: locales.ShopEntries()}}, len(page.rows), func(row, _ int) {
+		page.list.Key = func(index int) any {
+			return page.rows[index].Key
+		}
+		ui.Table(c, &page.list, []ui.TableColumn{
+			{
+				ID:    "shop",
+				Title: locales.ShopEntries(),
+			},
+		}, len(page.rows), func(row, _ int) {
 			entry := page.rows[row]
 			caption := page.caption(entry)
 			ui.Text(c, caption).SingleLine().Tooltip(caption)
@@ -242,7 +263,9 @@ func (page *Page) draft(source shop.Entry) *entryState {
 		entry = nil
 	}
 	if entry == nil {
-		entry = &entryState{entry: source}
+		entry = &entryState{
+			entry: source,
+		}
 		if source.Key.Origin == shop.Chapter {
 			entry.chapter, entry.err = s.Events.NewConditions(
 				source.Key.ID,
@@ -308,12 +331,19 @@ func (page *Page) detail(c *ui.Context) {
 					page.openNode != nil {
 					ui.Button(c, locales.WorldmapOpenNode()).
 						Disabled(page.state.Busy).
-						OnClick(func() { page.openNode(entry.entry.Key.ID) })
+						OnClick(func() {
+							page.openNode(entry.entry.Key.ID)
+						})
 				}
 				if entry.entry.Key.Origin == shop.Chapter {
 					ui.Button(c, locales.ShopOpenChapter()).
 						Disabled(page.state.Busy).
-						OnClick(func() { page.openChapter(entry.entry.Key.ID, entry.entry.Key.Slot) })
+						OnClick(func() {
+							page.openChapter(
+								entry.entry.Key.ID,
+								entry.entry.Key.Slot,
+							)
+						})
 				} else if entry.native != nil {
 					label := locales.ShopClear()
 					if entry.inventory == nil {
@@ -387,7 +417,9 @@ func (page *Page) actions(c *ui.Context, entry *entryState) {
 			})
 		ui.Button(c, locales.DeployReload()).
 			Disabled(state.Busy).
-			OnClick(func() { delete(page.drafts, entry.entry.Key) })
+			OnClick(func() {
+				delete(page.drafts, entry.entry.Key)
+			})
 	})
 	if entry.preview == nil && entry.chapterPreview == nil {
 		return
@@ -435,13 +467,19 @@ func (page *Page) actions(c *ui.Context, entry *entryState) {
 				if entry.chapterPreview != nil {
 					state.SetErr(
 						state.Edit(
-							func() error { return s.Events.ApplyConditions(entry.chapterPreview) },
+							func() error {
+								return s.Events.ApplyConditions(
+									entry.chapterPreview,
+								)
+							},
 						),
 					)
 				} else {
 					state.SetErr(
 						state.Edit(
-							func() error { return s.Shops.Apply(entry.preview) },
+							func() error {
+								return s.Shops.Apply(entry.preview)
+							},
 						),
 					)
 				}

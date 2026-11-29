@@ -51,7 +51,11 @@ func exportedPalette(
 
 func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, section := range []maps.PaletteSection{maps.NormalPalette, maps.FogPalette, maps.AllPalettes} {
+		for _, section := range []maps.PaletteSection{
+			maps.NormalPalette,
+			maps.FogPalette,
+			maps.AllPalettes,
+		} {
 			t.Run(
 				fmt.Sprintf("%s/%d", version.Name, section),
 				func(t *testing.T) {
@@ -79,7 +83,10 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 					)
 					f.WriteU16(palette+2, 0x801F)
 					f.WriteU16(palette+162, 0xFC00)
-					f.WriteAt(palette+320, bytes.Repeat([]byte{0xA5, 0xD7}, 96))
+					f.WriteAt(palette+320, bytes.Repeat([]byte{
+						0xA5,
+						0xD7,
+					}, 96))
 					s := testutil.Open(t, f)
 					before := s.Document.Snapshot()
 					source, err := s.Maps.Palette(0)
@@ -101,9 +108,17 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 						bitmap.ColorIndexAt(8, 40) != 81 {
 						t.Fatal("full chart fog slot indices")
 					}
-					wantSlot := color.RGBA{R: 247, G: 8, A: 255}
+					wantSlot := color.RGBA{
+						R: 247,
+						G: 8,
+						A: 255,
+					}
 					if section == maps.FogPalette {
-						wantSlot = color.RGBA{R: 206, G: 49, A: 255}
+						wantSlot = color.RGBA{
+							R: 206,
+							G: 49,
+							A: 255,
+						}
 					}
 					if got := color.RGBAModel.Convert(bitmap.Palette[17]).(color.RGBA); got != wantSlot {
 						t.Fatal("fixed bank/color order", got, wantSlot)
@@ -114,14 +129,25 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 					want := bytes.Clone(before.Data[palette : palette+320])
 					if section == maps.NormalPalette ||
 						section == maps.AllPalettes {
-						bitmap.Palette[1] = color.RGBA{G: 255, A: 255}
+						bitmap.Palette[1] = color.RGBA{
+							G: 255,
+							A: 255,
+						}
 						want[2], want[3] = 0xE0, 0x83
 					} else {
-						bitmap.Palette[1] = color.RGBA{R: 255, G: 255, A: 255}
+						bitmap.Palette[1] = color.RGBA{
+							R: 255,
+							G: 255,
+							A: 255,
+						}
 						want[162], want[163] = 0xFF, 0x83
 					}
 					if section == maps.AllPalettes {
-						bitmap.Palette[81] = color.RGBA{R: 255, G: 255, A: 255}
+						bitmap.Palette[81] = color.RGBA{
+							R: 255,
+							G: 255,
+							A: 255,
+						}
 						want[162], want[163] = 0xFF, 0x83
 					}
 					draft, err := source.ImportPNG(
@@ -144,10 +170,17 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 						A: 255,
 					}
 					if section != maps.FogPalette {
-						wantNormal = color.RGBA{G: 255, A: 255}
+						wantNormal = color.RGBA{
+							G: 255,
+							A: 255,
+						}
 					}
 					if section != maps.NormalPalette {
-						wantFog = color.RGBA{R: 255, G: 255, A: 255}
+						wantFog = color.RGBA{
+							R: 255,
+							G: 255,
+							A: 255,
+						}
 					}
 					if preview.Map.Image.RGBAAt(0, 0) != wantNormal ||
 						fog.Map.Image.RGBAAt(0, 0) != wantFog {
@@ -230,7 +263,10 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 						).Map.Image.RGBAAt(
 							0,
 							0,
-						) != (color.RGBA{R: 255, A: 255}) {
+						) != (color.RGBA{
+							R: 255,
+							A: 255,
+						}) {
 						t.Fatal("independent alias changed", err)
 					}
 				},
@@ -240,7 +276,14 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 }
 
 func TestMapPaletteNativeBoundaryAndIndependentResources(t *testing.T) {
-	for _, scenario := range []string{"rom-end", "following-entry", "bad-map", "bad-graphics", "bad-shared-graphics", "unknown-bank"} {
+	for _, scenario := range []string{
+		"rom-end",
+		"following-entry",
+		"bad-map",
+		"bad-graphics",
+		"bad-shared-graphics",
+		"unknown-bank",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			switch scenario {
@@ -300,7 +343,10 @@ func TestMapPaletteNativeBoundaryAndIndependentResources(t *testing.T) {
 				}
 			}
 			bitmap := exportedPalette(t, source, maps.NormalPalette)
-			bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[1] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			draft, err := source.ImportPNG(
 				maps.NormalPalette,
 				palettePNG(t, bitmap),
@@ -320,7 +366,23 @@ func TestMapPaletteNativeBoundaryAndIndependentResources(t *testing.T) {
 }
 
 func TestMapPalettePNGAndCommitFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"pixel", "truecolor", "size", "alpha", "oversize", "negative-section", "wide-section", "no-op", "record-overlap", "payload-overlap", "other-resource-entry", "revision", "layout", "document", "capacity"} {
+	for _, scenario := range []string{
+		"pixel",
+		"truecolor",
+		"size",
+		"alpha",
+		"oversize",
+		"negative-section",
+		"wide-section",
+		"no-op",
+		"record-overlap",
+		"payload-overlap",
+		"other-resource-entry",
+		"revision",
+		"layout",
+		"document",
+		"capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			palette := f.GetPosition("map_palette")
@@ -345,7 +407,9 @@ func TestMapPalettePNGAndCommitFailuresAreAtomic(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -355,7 +419,10 @@ func TestMapPalettePNGAndCommitFailuresAreAtomic(t *testing.T) {
 				t.Fatal(err)
 			}
 			bitmap := exportedPalette(t, source, maps.NormalPalette)
-			bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[1] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			var content []byte
 			switch scenario {
 			case "pixel":
@@ -411,7 +478,9 @@ func TestMapPalettePNGAndCommitFailuresAreAtomic(t *testing.T) {
 					}
 					switch scenario {
 					case "revision":
-						err = s.Records.Set(records.Units, []int{1}, "level", 9)
+						err = s.Records.Set(records.Units, []int{
+							1,
+						}, "level", 9)
 					case "layout":
 						table := s.Records.Table(records.Chapters)
 						err = s.Records.UseLayout(

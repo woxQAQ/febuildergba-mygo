@@ -82,7 +82,9 @@ func (a *Page) Reset() {
 	a.panes = make([]pane, len(records.Kinds))
 	a.tab = 0
 	a.itemMode = 0
-	a.icons = itemIconState{generation: a.icons.generation + 1}
+	a.icons = itemIconState{
+		generation: a.icons.generation + 1,
+	}
 	a.form.Reset()
 	a.thumbnails = components.Thumbnails{}
 }
@@ -234,10 +236,20 @@ func (a *Page) records(c *ui.Context) {
 		}
 		pane.list.Selected = &pane.selected
 		pane.list.Selection = &pane.chosen
-		pane.list.Key = func(i int) any { return rows[i].ID }
+		pane.list.Key = func(i int) any {
+			return rows[i].ID
+		}
 		cols := []ui.TableColumn{
-			{ID: "id", Title: "ID", Width: 52, Fixed: true},
-			{ID: "name", Title: locales.Name()},
+			{
+				ID:    "id",
+				Title: "ID",
+				Width: 52,
+				Fixed: true,
+			},
+			{
+				ID:    "name",
+				Title: locales.Name(),
+			},
 		}
 		ui.Table(c, &pane.list, cols, len(rows), func(row, col int) {
 			if col == 0 {

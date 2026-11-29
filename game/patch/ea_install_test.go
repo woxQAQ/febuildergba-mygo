@@ -13,16 +13,19 @@ import (
 // eaDefinition builds an EA definition whose payload lives beside it.
 func eaDefinition(payload string) *patch.Definition {
 	return &patch.Definition{
-		Path:    "FE8U/test/PATCH_ea.json",
-		Dir:     "FE8U/test",
-		Type:    "EA",
-		Install: &patch.Install{Payload: payload},
+		Path: "FE8U/test/PATCH_ea.json",
+		Dir:  "FE8U/test",
+		Type: "EA",
+		Install: &patch.Install{
+			Payload: payload,
+		},
 	}
 }
 
 func TestEAInstallAppendsAndWritesInPlace(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
-		"FE8U/test/Installer.event": &fstest.MapFile{Data: []byte(`
+		"FE8U/test/Installer.event": &fstest.MapFile{
+			Data: []byte(`
 PUSH
 ORG 0x300000
 BYTE 0x0A 0x0B
@@ -31,7 +34,8 @@ jumpToHack(Routine)
 ALIGN 4
 Routine:
 BYTE 0x70 0x47
-`)},
+`),
+		},
 	}, nil)
 	before := document.Snapshot()
 	plan, err := editor.PlanEAInstall(eaDefinition("Installer.event"))
@@ -47,13 +51,21 @@ BYTE 0x70 0x47
 	}
 	fixed := moves[0]
 	if fixed.Appended || fixed.Address != 0x300000 ||
-		!bytes.Equal(fixed.After, []byte{0x0A, 0x0B}) {
+		!bytes.Equal(fixed.After, []byte{
+			0x0A,
+			0x0B,
+		}) {
 		t.Fatalf("in-place move: %+v", fixed)
 	}
 	start := (len(before.Data) + 3) &^ 3
 	hook := moves[1]
 	if !hook.Appended || hook.Address != start ||
-		!bytes.Equal(hook.After, []byte{0x00, 0x4B, 0x18, 0x47}) {
+		!bytes.Equal(hook.After, []byte{
+			0x00,
+			0x4B,
+			0x18,
+			0x47,
+		}) {
 		t.Fatalf("hook move: %+v", hook)
 	}
 	pointer := moves[2]
@@ -68,7 +80,10 @@ BYTE 0x70 0x47
 		t.Fatal(err)
 	}
 	after := document.Snapshot()
-	if !bytes.Equal(after.Data[0x300000:0x300002], []byte{0x0A, 0x0B}) {
+	if !bytes.Equal(after.Data[0x300000:0x300002], []byte{
+		0x0A,
+		0x0B,
+	}) {
 		t.Fatal("fixed bytes were not written")
 	}
 	if len(after.Data) != start+10 {
@@ -76,9 +91,17 @@ BYTE 0x70 0x47
 	}
 	if !bytes.Equal(
 		after.Data[start:start+4],
-		[]byte{0x00, 0x4B, 0x18, 0x47},
+		[]byte{
+			0x00,
+			0x4B,
+			0x18,
+			0x47,
+		},
 	) ||
-		!bytes.Equal(after.Data[start+8:], []byte{0x70, 0x47}) {
+		!bytes.Equal(after.Data[start+8:], []byte{
+			0x70,
+			0x47,
+		}) {
 		t.Fatalf("appended payload: %X", after.Data[start:])
 	}
 	if !document.Undo() || !bytes.Equal(before.Data, document.Snapshot().Data) {
@@ -99,10 +122,12 @@ func pointerBytes(value int) []byte {
 
 func TestEAInstallNeedsAuthorizationForConfirmedData(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
-		"FE8U/test/Installer.event": &fstest.MapFile{Data: []byte(`
+		"FE8U/test/Installer.event": &fstest.MapFile{
+			Data: []byte(`
 ORG 0x300000
 BYTE 0x11 0x22
-`)},
+`),
+		},
 	}, claimingProtection("units", 0x300000, 0x300004))
 	before := document.Snapshot()
 	plan, err := editor.PlanEAInstall(eaDefinition("Installer.event"))
@@ -128,7 +153,10 @@ BYTE 0x11 0x22
 	}
 	if !bytes.Equal(
 		document.Snapshot().Data[0x300000:0x300002],
-		[]byte{0x11, 0x22},
+		[]byte{
+			0x11,
+			0x22,
+		},
 	) {
 		t.Fatal("authorized apply did not write")
 	}
@@ -139,10 +167,12 @@ BYTE 0x11 0x22
 
 func TestEAInstallReportsAssemblyFailure(t *testing.T) {
 	_, editor := newBinSession(t, fstest.MapFS{
-		"FE8U/test/Installer.event": &fstest.MapFile{Data: []byte(`
+		"FE8U/test/Installer.event": &fstest.MapFile{
+			Data: []byte(`
 ORG 0x300000
 callHack_r3(Routine)
-`)},
+`),
+		},
 	}, nil)
 	_, err := editor.PlanEAInstall(eaDefinition("Installer.event"))
 	if fault.CodeOf(err) != ea.ErrUnsupported {

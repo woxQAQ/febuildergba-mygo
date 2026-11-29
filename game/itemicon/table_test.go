@@ -21,7 +21,10 @@ func TestItemIconTableWorkflow(t *testing.T) {
 				stride = 32
 			}
 			data := fixture.Bytes()
-			for _, id := range []uint8{2, 3} {
+			for _, id := range []uint8{
+				2,
+				3,
+			} {
 				fixture.WriteAt(
 					address+int(id)*stride,
 					data[address+stride:address+2*stride],
@@ -37,7 +40,10 @@ func TestItemIconTableWorkflow(t *testing.T) {
 				!table.Current(session.ItemIcons) {
 				t.Fatal("relocated native icon window", table)
 			}
-			for id, expected := range []color.RGBA{{255, 0, 0, 255}, {0, 255, 0, 255}} {
+			for id, expected := range []color.RGBA{
+				{255, 0, 0, 255},
+				{0, 255, 0, 255},
+			} {
 				preview, err := session.ItemIcons.Preview(id)
 				if err != nil || preview.Image == nil ||
 					preview.Image.RGBAAt(8, 8) != expected {
@@ -65,7 +71,10 @@ func TestItemIconTableWorkflow(t *testing.T) {
 			}
 			references := session.Records.ImageReferences(
 				before.Data,
-				graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+				graphics.Ref{
+					Kind: graphics.ItemIcon,
+					ID:   0,
+				},
 			)
 			if len(references.Uses) != 2 || references.Uses[0].ID != 1 ||
 				references.Uses[1].ID != 3 {
@@ -82,7 +91,9 @@ func TestItemIconTableWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{3},
+				[]int{
+					3,
+				},
 				"icon_id",
 				1,
 			); err != nil {
@@ -107,7 +118,9 @@ func TestItemIconTableWorkflow(t *testing.T) {
 			session.Refresh()
 			if err := session.Records.Set(
 				records.Items,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"icon_id",
 				1,
 			); err != nil {
@@ -150,8 +163,15 @@ func TestItemIconTableWorkflow(t *testing.T) {
 }
 
 func TestOriginalIconTableBounds(t *testing.T) {
-	for index, original := range []struct{ address, count int }{
-		{0x5926F4, 224}, {0x5BA470, 224}, {0xC5EA4, 173}, {0xC12F4, 173}, {0xF9D80, 160},
+	for index, original := range []struct {
+		address int
+		count   int
+	}{
+		{0x5926F4, 224},
+		{0x5BA470, 224},
+		{0xC5EA4, 173},
+		{0xC12F4, 173},
+		{0xF9D80, 160},
 	} {
 		t.Run(testutil.Games()[index].Name, func(t *testing.T) {
 			fixture := testutil.ImageFixture(t, index)
@@ -161,7 +181,9 @@ func TestOriginalIconTableBounds(t *testing.T) {
 			)
 			fixture.WriteAt(
 				original.address,
-				bytes.Repeat([]byte{0x11}, original.count*128),
+				bytes.Repeat([]byte{
+					0x11,
+				}, original.count*128),
 			)
 			session := testutil.Open(t, fixture)
 			table := session.ItemIcons.Table()

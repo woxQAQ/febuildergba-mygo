@@ -37,7 +37,9 @@ type Code struct {
 	Kind Kind
 }
 
-func (c Code) Error() string { return c.ID }
+func (c Code) Error() string {
+	return c.ID
+}
 
 // Context contains facts about an operation. Optional numeric groups preserve
 // zero addresses, IDs and revisions without treating zero as missing.
@@ -55,9 +57,19 @@ type Context struct {
 }
 
 type (
-	Range    struct{ Offset, Length, Size int }
-	Bounds   struct{ Min, Max int64 }
-	Revision struct{ Expected, Actual uint64 }
+	Range struct {
+		Offset int
+		Length int
+		Size   int
+	}
+	Bounds struct {
+		Min int64
+		Max int64
+	}
+	Revision struct {
+		Expected uint64
+		Actual   uint64
+	}
 )
 
 // Error adds one operation frame. Code describes the caller-facing failure;
@@ -71,7 +83,12 @@ type Error struct {
 
 // New translates a failure at a semantic boundary without losing its cause.
 func New(code Code, op string, ctx Context, cause error) *Error {
-	return &Error{Code: code, Op: op, Context: ctx, Cause: cause}
+	return &Error{
+		Code:    code,
+		Op:      op,
+		Context: ctx,
+		Cause:   cause,
+	}
 }
 
 // Wrap adds context without changing the meaning of a failure. Success stays
@@ -83,7 +100,9 @@ func Wrap(err error, op string, ctx Context) error {
 	return New(CodeOf(err), op, ctx, err)
 }
 
-func (e *Error) Unwrap() error { return e.Cause }
+func (e *Error) Unwrap() error {
+	return e.Cause
+}
 
 func (e *Error) Is(target error) bool {
 	code, ok := target.(Code)
@@ -244,8 +263,10 @@ func Frames(err error) iter.Seq[*Error] {
 func (c Context) attrs() []slog.Attr {
 	var attrs []slog.Attr
 	for _, attr := range []slog.Attr{
-		slog.String("path", c.Path), slog.String("table", c.Table),
-		slog.String("field", c.Field), slog.String("resource", c.Resource),
+		slog.String("path", c.Path),
+		slog.String("table", c.Table),
+		slog.String("field", c.Field),
+		slog.String("resource", c.Resource),
 	} {
 		if attr.Value.String() != "" {
 			attrs = append(attrs, attr)

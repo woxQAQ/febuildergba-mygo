@@ -15,24 +15,64 @@ func NewQuoteScriptFixture(version string) *FixtureBuilder {
 	battleOffset, deathStride, callOffset := 12, 12, 4
 	if version == versionFE8U || version == versionFE8J {
 		f.WriteAt(root, []byte{
-			0x20, 0x1B, 1, 0,
-			0x40, 0x0A, 0, 0, 0, 0, 0, 0,
-			0x20, 1, 0, 0,
+			0x20,
+			0x1B,
+			1,
+			0,
+			0x40,
+			0x0A,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0x20,
+			1,
+			0,
+			0,
 		})
-		f.WriteAt(child, []byte{0x20, 0x1B, 2, 0, 0x20, 1, 0, 0})
+		f.WriteAt(child, []byte{
+			0x20,
+			0x1B,
+			2,
+			0,
+			0x20,
+			1,
+			0,
+			0,
+		})
 	} else {
 		battleOffset, deathStride, callOffset = 8, 16, 20
 		call := uint32(0xCB)
 		if version == versionFE7J {
 			call = 0xCC
 		}
-		for i, word := range []uint32{0x0D, 1, 0x0F, 1, 2, call, PointerWord(child), 0x0A, 0} {
+		for i, word := range []uint32{
+			0x0D,
+			1,
+			0x0F,
+			1,
+			2,
+			call,
+			PointerWord(child),
+			0x0A,
+			0,
+		} {
 			f.WriteU32(root+i*4, word)
 		}
-		for i, word := range []uint32{0x0D, 2, 0x0A, 0} {
+		for i, word := range []uint32{
+			0x0D,
+			2,
+			0x0A,
+			0,
+		} {
 			f.WriteU32(child+i*4, word)
 		}
-		for _, name := range []string{"death_lyn", "death_other"} {
+		for _, name := range []string{
+			"death_lyn",
+			"death_other",
+		} {
 			at := f.GetPosition("quote_" + name)
 			f.WritePointer(at+4, root)
 			f.WritePointer(at+16, root)

@@ -35,7 +35,9 @@ func (m *application) openDiagnostic(owner *mygo.Window) *diagnosticWindow {
 			viewer.page.Open(address, length)
 		}
 	}
-	tool := &diagnosticWindow{page: page}
+	tool := &diagnosticWindow{
+		page: page,
+	}
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Width:     1000,
 		Height:    640,

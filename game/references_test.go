@@ -27,7 +27,10 @@ func TestReferenceReportNamesTheTableARootPointerReaches(t *testing.T) {
 	for _, node := range report.Covered {
 		owners[node.Owner] = true
 	}
-	if !owners[romwrite.Owner{Resource: string(records.Items), ID: 1}] {
+	if !owners[romwrite.Owner{
+		Resource: string(records.Items),
+		ID:       1,
+	}] {
 		t.Fatalf("item row is not covered: %+v", report.Covered)
 	}
 	found := false
@@ -43,7 +46,10 @@ func TestReferenceReportNamesTheTableARootPointerReaches(t *testing.T) {
 	// unknown bytes for an unused resource.
 	loose := s.ReferenceReport(
 		data,
-		romwrite.Range{Start: 0xF00000, End: 0xF00010},
+		romwrite.Range{
+			Start: 0xF00000,
+			End:   0xF00010,
+		},
 	)
 	if len(loose.Covered) != 0 || len(loose.Uses) != 0 {
 		t.Fatalf("unknown region: %+v", loose)

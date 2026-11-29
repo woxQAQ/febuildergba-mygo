@@ -20,8 +20,15 @@ func EncodeTiles4BPP(src image.Image, palette []byte) ([]byte, error) {
 	colors := make(map[color.NRGBA]byte)
 	for i := 15; i > 0; i-- {
 		v := binary.LittleEndian.Uint16(palette[i*2:])
-		expand := func(v uint16) uint8 { return uint8((v<<3 | v>>2) & 255) }
-		colors[color.NRGBA{R: expand(v & 31), G: expand(v >> 5 & 31), B: expand(v >> 10 & 31), A: 255}] = byte(
+		expand := func(v uint16) uint8 {
+			return uint8((v<<3 | v>>2) & 255)
+		}
+		colors[color.NRGBA{
+			R: expand(v & 31),
+			G: expand(v >> 5 & 31),
+			B: expand(v >> 10 & 31),
+			A: 255,
+		}] = byte(
 			i,
 		)
 	}
@@ -85,7 +92,9 @@ func Palette4BPP(src image.Image, background []byte) ([]byte, error) {
 }
 
 func bgr555(pixel color.NRGBA) uint16 {
-	quantise := func(v uint8) uint16 { return (uint16(v)*31 + 127) / 255 }
+	quantise := func(v uint8) uint16 {
+		return (uint16(v)*31 + 127) / 255
+	}
 	return quantise(pixel.R) | quantise(pixel.G)<<5 | quantise(pixel.B)<<10
 }
 
@@ -99,7 +108,9 @@ func Quantise4BPP(src image.Image) *image.NRGBA {
 			pixel := color.NRGBAModel.Convert(src.At(bounds.Min.X+x, bounds.Min.Y+y)).(color.NRGBA)
 			if pixel.A != 0 {
 				v := bgr555(pixel)
-				expand := func(v uint16) uint8 { return uint8((v<<3 | v>>2) & 255) }
+				expand := func(v uint16) uint8 {
+					return uint8((v<<3 | v>>2) & 255)
+				}
 				pixel.R, pixel.G, pixel.B = expand(
 					v&31,
 				), expand(
@@ -141,7 +152,11 @@ func CompressLZ77(data []byte) ([]byte, error) {
 				out = append(out, data[at])
 			}
 			for i := at; i < at+consumed && i+2 < len(data); i++ {
-				key := [3]byte{data[i], data[i+1], data[i+2]}
+				key := [3]byte{
+					data[i],
+					data[i+1],
+					data[i+2],
+				}
 				list := positions[key]
 				first := 0
 				for first < len(list) && i-list[first] > 4096 {
@@ -162,7 +177,11 @@ func lzMatch(data []byte, at int, positions map[[3]byte][]int) (int, int) {
 	if at+2 >= len(data) {
 		return 0, 0
 	}
-	list := positions[[3]byte{data[at], data[at+1], data[at+2]}]
+	list := positions[[3]byte{
+		data[at],
+		data[at+1],
+		data[at+2],
+	}]
 	best, distance := 0, 0
 	for i := len(list) - 1; i >= 0 && at-list[i] <= 4096; i-- {
 		start := list[i]

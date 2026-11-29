@@ -16,11 +16,12 @@ import (
 )
 
 type pathState struct {
-	selected, lastSelected int
-	list                   ui.ListState
-	focus                  ui.Handle
-	field                  string
-	cells                  components.NumberCells
+	selected     int
+	lastSelected int
+	list         ui.ListState
+	focus        ui.Handle
+	field        string
+	cells        components.NumberCells
 	// Stable row IDs keep cell drafts attached to segments through reordering.
 	rows    []uint64
 	nextRow uint64
@@ -32,7 +33,9 @@ func (entry *entryDraft) pathState() *pathState {
 	}
 	path := entry.paths[entry.selected]
 	if path == nil {
-		path = &pathState{lastSelected: -1}
+		path = &pathState{
+			lastSelected: -1,
+		}
 		entry.paths[entry.selected] = path
 	}
 	count := len(entry.data.Path(entry.selected))
@@ -140,9 +143,17 @@ func (v *Page) pathEditor(
 			path.field = fields[0].ID
 		}
 		path.list.Selected = &path.selected
-		path.list.Key = func(index int) any { return path.rows[index] }
+		path.list.Key = func(index int) any {
+			return path.rows[index]
+		}
 		columns := []ui.TableColumn{
-			{ID: "step", Title: "#", Width: 34, Fixed: true, Align: ui.End},
+			{
+				ID:    "step",
+				Title: "#",
+				Width: 34,
+				Fixed: true,
+				Align: ui.End,
+			},
 		}
 		for _, field := range fields {
 			title, width := locales.Label(field.ID), float32(100)
@@ -169,7 +180,11 @@ func (v *Page) pathEditor(
 		}
 		columns = append(
 			columns,
-			ui.TableColumn{ID: "place", Width: 36, Fixed: true},
+			ui.TableColumn{
+				ID:    "place",
+				Width: 36,
+				Fixed: true,
+			},
 		)
 		begin := func() {
 			if path.selected < 0 || path.selected >= len(path.rows) {
@@ -197,7 +212,9 @@ func (v *Page) pathEditor(
 				point, selected := v.mapView.Selection()
 				components.ActionButton(c, icons.Lucide.Crosshair(), fmt.Sprintf("%s %02X", locales.MovePlace(), node)).
 					Disabled(disabled || !selected).
-					OnClick(func() { state.SetErr(entry.placePathStep(node, point)) })
+					OnClick(func() {
+						state.SetErr(entry.placePathStep(node, point))
+					})
 				return
 			}
 			v.pathCell(c, state, entry, node, fields[column-1])
@@ -207,8 +224,12 @@ func (v *Page) pathEditor(
 			Label(locales.MoveSteps()).
 			OnSubmit(begin).
 			OnShortcut(0, ui.KeyF2, begin).
-			OnShortcut(0, ui.KeyLeft, func() { path.moveField(fields, -1) }).
-			OnShortcut(0, ui.KeyRight, func() { path.moveField(fields, 1) })
+			OnShortcut(0, ui.KeyLeft, func() {
+				path.moveField(fields, -1)
+			}).
+			OnShortcut(0, ui.KeyRight, func() {
+				path.moveField(fields, 1)
+			})
 	} else {
 		ui.Text(c, locales.MoveEmpty()).TextColor(c.Theme().TextMuted)
 	}
@@ -222,12 +243,18 @@ func (v *Page) pathEditor(
 			{icons.Lucide.Plus(), locales.MoveAdd(), len(steps) < deployment.MaxMovementSteps, entry.addPathStep},
 			{icons.Lucide.Copy(), locales.MoveDuplicate(), len(steps) > 0 && len(steps) < deployment.MaxMovementSteps, entry.duplicatePathStep},
 			{icons.Lucide.Trash(), locales.MoveRemove(), len(steps) > 0, entry.removePathStep},
-			{icons.Lucide.ArrowUp(), locales.MoveUp(), path.selected > 0, func() error { return entry.movePathStep(path.selected - 1) }},
-			{icons.Lucide.ArrowDown(), locales.MoveDown(), path.selected+1 < len(steps), func() error { return entry.movePathStep(path.selected + 1) }},
+			{icons.Lucide.ArrowUp(), locales.MoveUp(), path.selected > 0, func() error {
+				return entry.movePathStep(path.selected - 1)
+			}},
+			{icons.Lucide.ArrowDown(), locales.MoveDown(), path.selected+1 < len(steps), func() error {
+				return entry.movePathStep(path.selected + 1)
+			}},
 		} {
 			components.ActionButton(c, action.icon, action.label).
 				Disabled(disabled || !action.enabled).
-				OnClick(func() { state.SetErr(action.run()) })
+				OnClick(func() {
+					state.SetErr(action.run())
+				})
 		}
 	})
 	if len(steps) > deployment.MaxMovementSteps {
@@ -265,7 +292,9 @@ func (entry *entryDraft) pendingPathInput() bool {
 func (path *pathState) moveField(fields []deployment.Field, direction int) {
 	index := slices.IndexFunc(
 		fields,
-		func(field deployment.Field) bool { return field.ID == path.field },
+		func(field deployment.Field) bool {
+			return field.ID == path.field
+		},
 	)
 	path.field = fields[(index+direction+len(fields))%len(fields)].ID
 }
@@ -289,7 +318,9 @@ func (v *Page) pathCell(
 	case deployment.MoveConfig:
 		help = locales.MoveConfigHelp()
 	}
-	canEdit := func() bool { return !state.Busy && entry.data.Current(state.Session.Deployments) }
+	canEdit := func() bool {
+		return !state.Busy && entry.data.Current(state.Session.Deployments)
+	}
 	if canEdit() {
 		help = locales.MoveEditCellHelp() + "\n" + help
 	}
@@ -308,8 +339,12 @@ func (v *Page) pathCell(
 		Focus:    &path.focus,
 		Selected: path.selected == node && path.field == field.ID,
 		CanEdit:  canEdit,
-		Select:   func() { path.selected, path.field = node, field.ID },
-		Changed:  func() { entry.preview = nil },
+		Select: func() {
+			path.selected, path.field = node, field.ID
+		},
+		Changed: func() {
+			entry.preview = nil
+		},
 		Set: func(value int64) error {
 			index := slices.Index(path.rows, row)
 			err := entry.data.SetPathField(unit, index, field.ID, value)
@@ -395,7 +430,10 @@ func (entry *entryDraft) placePathStep(node int, point image.Point) error {
 	for _, field := range []struct {
 		id    string
 		value int
-	}{{deployment.MoveX, point.X}, {deployment.MoveY, point.Y}} {
+	}{
+		{deployment.MoveX, point.X},
+		{deployment.MoveY, point.Y},
+	} {
 		if err := entry.data.SetPathField(
 			entry.selected,
 			node,

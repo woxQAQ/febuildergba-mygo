@@ -64,8 +64,12 @@ func TestAddrInstallWorkflow(t *testing.T) {
 	}
 	moves := plan.Moves()
 	if len(moves) != 2 || moves[0].Address != 0x200 ||
-		!bytes.Equal(moves[0].Before, []byte{0}) ||
-		!bytes.Equal(moves[0].After, []byte{0x7F}) {
+		!bytes.Equal(moves[0].Before, []byte{
+			0,
+		}) ||
+		!bytes.Equal(moves[0].After, []byte{
+			0x7F,
+		}) {
 		t.Fatalf("moves: %+v", moves)
 	}
 	if err := editor.ApplyInstall(plan); err != nil {
@@ -186,10 +190,28 @@ func TestAddrInstallConflictsAndStale(t *testing.T) {
 
 	// Unsupported or non-ADDR definitions report instead of writing.
 	for _, def := range []*patch.Definition{
-		{Type: "ADDR", Install: &patch.Install{Address: "0x200", DataSize: 8}},
-		{Type: "BIN", Install: &patch.Install{Address: "0x200"}},
-		{Type: "ADDR"},
-		{Type: "ADDR", Install: &patch.Install{Address: "0x99999999"}},
+		{
+			Type: "ADDR",
+			Install: &patch.Install{
+				Address:  "0x200",
+				DataSize: 8,
+			},
+		},
+		{
+			Type: "BIN",
+			Install: &patch.Install{
+				Address: "0x200",
+			},
+		},
+		{
+			Type: "ADDR",
+		},
+		{
+			Type: "ADDR",
+			Install: &patch.Install{
+				Address: "0x99999999",
+			},
+		},
 	} {
 		if _, err := editor.NewAddrDraft(def); err == nil {
 			t.Fatalf("invalid definition drafted an install: %+v", def.Install)
@@ -208,7 +230,14 @@ func TestInstallPreviewBoundsLargePlans(t *testing.T) {
 		})
 	}
 	document, editor := newBinSession(t, fstest.MapFS{
-		"FE8U/test/payload.bin": &fstest.MapFile{Data: []byte{1, 2, 3, 4}},
+		"FE8U/test/payload.bin": &fstest.MapFile{
+			Data: []byte{
+				1,
+				2,
+				3,
+				4,
+			},
+		},
 	}, nil)
 	before := document.Snapshot()
 	plan, err := editor.PlanBinInstall(binDefinition(operations...))

@@ -18,7 +18,19 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 	// Both chapters can display tile zero; only the first has graphics for tile four.
 	f.WriteAt(
 		f.GetPosition("map_layout"),
-		[]byte{0x10, 6, 0, 0, 0, 2, 1, 0, 0, 0, 0},
+		[]byte{
+			0x10,
+			6,
+			0,
+			0,
+			0,
+			2,
+			1,
+			0,
+			0,
+			0,
+			0,
+		},
 	)
 	f.WriteU8(f.GetPosition("chapters")+148+8, 4)
 	f.WriteU8(f.GetPosition("chapters")+148+4, 5)
@@ -31,7 +43,9 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = draft.Stroke([]image.Point{{}}, 4); err != nil {
+	if err = draft.Stroke([]image.Point{
+		{},
+	}, 4); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = s.Maps.Plan(draft); !errors.Is(err, maps.ErrMap) {
@@ -55,7 +69,9 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 		}
 	}
 	if err = limited.Stroke(
-		[]image.Point{{}},
+		[]image.Point{
+			{},
+		},
 		4,
 	); !errors.Is(err, edit.ErrValue) ||
 		limited.Modified() {
@@ -64,7 +80,13 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 }
 
 func TestMapRelocatedAndManualChapters(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewMapFixture(version))
 			move, err := s.Records.PlanTableMove(records.Chapters, nil)
@@ -89,7 +111,9 @@ func TestMapRelocatedAndManualChapters(t *testing.T) {
 			if err != nil || draft.Width() != 1 || draft.Height() != 2 {
 				t.Fatal("manual chapter was ignored", err)
 			}
-			if err = draft.Stroke([]image.Point{{}}, 0); err != nil {
+			if err = draft.Stroke([]image.Point{
+				{},
+			}, 0); err != nil {
 				t.Fatal(err)
 			}
 			plan, err := s.Maps.Plan(draft)

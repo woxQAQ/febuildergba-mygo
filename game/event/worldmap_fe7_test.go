@@ -18,7 +18,10 @@ import (
 )
 
 func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
-	for _, version := range []string{"FE7U", "FE7J"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, version)
 			s := testutil.Open(t, f)
@@ -29,7 +32,9 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 			if directory[44].Entry.EventID != 44 ||
 				directory[45].Entry.WorldMap ||
 				directory[46].Entry.WorldMap ||
-				!slices.Equal(directory[7].Chapters, []int{0}) {
+				!slices.Equal(directory[7].Chapters, []int{
+					0,
+				}) {
 				t.Fatal("directory roles or chapter association", directory[7])
 			}
 			entries, err := s.Events.ScriptEntries(0)
@@ -69,7 +74,15 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 				row   int
 				field string
 				want  int64
-			}{{1, event.ScriptWMFaceSlot, 3}, {1, event.ScriptWMDelay, -1}, {1, event.ScriptWMFaceLayer, 1}, {3, event.ScriptWMX, -1}, {3, event.ScriptWMFaction, 3}, {4, event.ScriptWMDuration, 60}, {5, event.ScriptWMFaceSlide, 2}} {
+			}{
+				{1, event.ScriptWMFaceSlot, 3},
+				{1, event.ScriptWMDelay, -1},
+				{1, event.ScriptWMFaceLayer, 1},
+				{3, event.ScriptWMX, -1},
+				{3, event.ScriptWMFaction, 3},
+				{4, event.ScriptWMDuration, 60},
+				{5, event.ScriptWMFaceSlide, 2},
+			} {
 				got, e := d.Value(v.row, v.field)
 				if e != nil || got != v.want {
 					t.Fatal(v, got, e)
@@ -79,7 +92,22 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 				row   int
 				field string
 				value int64
-			}{{1, event.ScriptWMPortrait, 2}, {1, event.ScriptWMFaceX, 188}, {1, event.ScriptWMFaceSlide, 2}, {1, event.ScriptWMFaceFlip, 0}, {1, event.ScriptWMFaceLayer, 3}, {1, event.ScriptWMDelay, -2}, {2, event.ScriptTextID, 2}, {3, event.ScriptWMX, 150}, {3, event.ScriptWMUnit, 4}, {3, event.ScriptWMFaction, 1}, {4, event.ScriptWMX, -1}, {4, event.ScriptWMDuration, 90}, {4, event.ScriptWMDelay, -3}, {5, event.ScriptWMFaceSlide, 0}} {
+			}{
+				{1, event.ScriptWMPortrait, 2},
+				{1, event.ScriptWMFaceX, 188},
+				{1, event.ScriptWMFaceSlide, 2},
+				{1, event.ScriptWMFaceFlip, 0},
+				{1, event.ScriptWMFaceLayer, 3},
+				{1, event.ScriptWMDelay, -2},
+				{2, event.ScriptTextID, 2},
+				{3, event.ScriptWMX, 150},
+				{3, event.ScriptWMUnit, 4},
+				{3, event.ScriptWMFaction, 1},
+				{4, event.ScriptWMX, -1},
+				{4, event.ScriptWMDuration, 90},
+				{4, event.ScriptWMDelay, -3},
+				{5, event.ScriptWMFaceSlide, 0},
+			} {
 				if e := d.Set(v.row, v.field, v.value); e != nil {
 					t.Fatal(v, e)
 				}
@@ -101,8 +129,12 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 				t.Fatal(err)
 			}
 			want := bytes.Clone(before.Data)
-			put16 := func(at int, value uint16) { binary.LittleEndian.PutUint16(want[at:], value) }
-			put32 := func(at int, value uint32) { binary.LittleEndian.PutUint32(want[at:], value) }
+			put16 := func(at int, value uint16) {
+				binary.LittleEndian.PutUint16(want[at:], value)
+			}
+			put32 := func(at int, value uint32) {
+				binary.LittleEndian.PutUint32(want[at:], value)
+			}
 			face, unit, scroll := f.GetPosition(
 				"fe7_wm_face",
 			), f.GetPosition(
@@ -156,7 +188,10 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 }
 
 func TestFE7WorldMapRelocationAndEmptyEntry(t *testing.T) {
-	for _, version := range []string{"FE7U", "FE7J"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, version)
 			s := testutil.Open(t, f)
@@ -210,7 +245,15 @@ func TestFE7WorldMapRelocationAndEmptyEntry(t *testing.T) {
 			}
 			emptySite := f.GetPosition("fe7_wm_table") + 11*4
 			empty := worldMapScript(t, s, emptySite)
-			for i, op := range []event.ScriptOp{event.ScriptWMInitScene, event.ScriptWMShowPortrait, event.ScriptWMText, event.ScriptWMClearPortrait, event.ScriptWMFadeBlack, event.ScriptWMEndScene, event.ScriptEnd} {
+			for i, op := range []event.ScriptOp{
+				event.ScriptWMInitScene,
+				event.ScriptWMShowPortrait,
+				event.ScriptWMText,
+				event.ScriptWMClearPortrait,
+				event.ScriptWMFadeBlack,
+				event.ScriptWMEndScene,
+				event.ScriptEnd,
+			} {
 				if err = empty.Insert(i, op); err != nil {
 					t.Fatal(err)
 				}
@@ -230,7 +273,10 @@ func TestFE7WorldMapRelocationAndEmptyEntry(t *testing.T) {
 }
 
 func TestFE7WorldMapDirectoryClaims(t *testing.T) {
-	for _, scenario := range []string{"root-site", "damaged-prefix"} {
+	for _, scenario := range []string{
+		"root-site",
+		"damaged-prefix",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, "FE7U")
 			site := f.GetPosition("fe7_wm_root")
@@ -241,7 +287,20 @@ func TestFE7WorldMapDirectoryClaims(t *testing.T) {
 				f.WritePointer(site, at)
 				site = f.GetPosition("fe7_wm_ending")
 				f.WritePointer(site, at)
-				f.WriteAt(at, []byte{0xB3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0})
+				f.WriteAt(at, []byte{
+					0xB3,
+					0,
+					0,
+					0,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+				})
 			}
 			s := testutil.Open(t, f)
 			d := worldMapScript(t, s, site)
@@ -272,7 +331,20 @@ func TestFE7WorldMapDirectoryClaims(t *testing.T) {
 }
 
 func TestFE7WorldMapIndependentSourcesAndFailures(t *testing.T) {
-	for _, name := range []string{"bad-text", "card", "slot", "duration", "stale", "capacity", "overlap", "opaque", "callback", "broken-chapters", "relocated-root", "broken-root"} {
+	for _, name := range []string{
+		"bad-text",
+		"card",
+		"slot",
+		"duration",
+		"stale",
+		"capacity",
+		"overlap",
+		"opaque",
+		"callback",
+		"broken-chapters",
+		"relocated-root",
+		"broken-root",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, "FE7U")
 			site := f.GetPosition("fe7_wm_site")
@@ -352,7 +424,14 @@ func TestFE7WorldMapIndependentSourcesAndFailures(t *testing.T) {
 				if err := s.Document.Apply(
 					s.Document.Snapshot().Revision,
 					"other",
-					[]rom.Change{{Offset: 0x28D800, Data: []byte{1}}},
+					[]rom.Change{
+						{
+							Offset: 0x28D800,
+							Data: []byte{
+								1,
+							},
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -402,17 +481,25 @@ func TestFE7WorldMapIndependentSourcesAndFailures(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
-	for _, version := range []string{"FE7U", "FE7J"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)
 			site := f.GetPosition("fe7_wm_site")
 			d := worldMapScript(t, s, site)
 			wantOps := []event.ScriptOp{
-				event.ScriptWMHighlight, event.ScriptWMClearHighlight,
-				event.ScriptWMClearHighlights, event.ScriptWMFadeHighlights,
-				event.ScriptWMDot, event.ScriptWMClearDot,
-				event.ScriptWait, event.ScriptClearSkip, event.ScriptEnd,
+				event.ScriptWMHighlight,
+				event.ScriptWMClearHighlight,
+				event.ScriptWMClearHighlights,
+				event.ScriptWMFadeHighlights,
+				event.ScriptWMDot,
+				event.ScriptWMClearDot,
+				event.ScriptWait,
+				event.ScriptClearSkip,
+				event.ScriptEnd,
 			}
 			var ops []event.ScriptOp
 			for _, row := range d.Instructions() {
@@ -426,7 +513,15 @@ func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
 				row   int
 				field string
 				want  int64
-			}{{0, event.ScriptWMRegion, 8}, {0, event.ScriptWMDelay, -2}, {4, event.ScriptWMMarkerSlot, 4}, {4, event.ScriptWMX, -1}, {4, event.ScriptWMY, 32767}, {4, event.ScriptWMPaletteBank, 2}, {4, event.ScriptWMDelay, -1}} {
+			}{
+				{0, event.ScriptWMRegion, 8},
+				{0, event.ScriptWMDelay, -2},
+				{4, event.ScriptWMMarkerSlot, 4},
+				{4, event.ScriptWMX, -1},
+				{4, event.ScriptWMY, 32767},
+				{4, event.ScriptWMPaletteBank, 2},
+				{4, event.ScriptWMDelay, -1},
+			} {
 				if value, err := d.Value(
 					check.row,
 					check.field,
@@ -439,7 +534,19 @@ func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
 				row   int
 				field string
 				value int64
-			}{{0, event.ScriptWMMarkerSlot, 1}, {0, event.ScriptWMRegion, 6}, {0, event.ScriptWMDelay, -3}, {1, event.ScriptWMMarkerSlot, 3}, {1, event.ScriptWMDelay, 0}, {4, event.ScriptWMMarkerSlot, 0}, {4, event.ScriptWMX, 123}, {4, event.ScriptWMY, -1}, {4, event.ScriptWMPaletteBank, 15}, {4, event.ScriptWMDelay, 0x08001234}, {5, event.ScriptWMMarkerSlot, 4}}
+			}{
+				{0, event.ScriptWMMarkerSlot, 1},
+				{0, event.ScriptWMRegion, 6},
+				{0, event.ScriptWMDelay, -3},
+				{1, event.ScriptWMMarkerSlot, 3},
+				{1, event.ScriptWMDelay, 0},
+				{4, event.ScriptWMMarkerSlot, 0},
+				{4, event.ScriptWMX, 123},
+				{4, event.ScriptWMY, -1},
+				{4, event.ScriptWMPaletteBank, 15},
+				{4, event.ScriptWMDelay, 0x08001234},
+				{5, event.ScriptWMMarkerSlot, 4},
+			}
 			for _, change := range changes {
 				if err := d.Set(
 					change.row,
@@ -533,7 +640,10 @@ func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
-	for _, version := range []string{"FE7U", "FE7J"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)
@@ -574,7 +684,12 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 				fresh.Instructions()[2].Op != event.ScriptWMFadeHighlights ||
 				!bytes.Equal(
 					fresh.Instructions()[4].Raw[4:],
-					[]byte{0xDE, 0xC0, 0xAD, 0xDE},
+					[]byte{
+						0xDE,
+						0xC0,
+						0xAD,
+						0xDE,
+					},
 				) {
 				t.Fatal("relocated native fade size or retained operand")
 			}
@@ -585,7 +700,15 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 			}
 			emptySite := f.GetPosition("fe7_wm_table") + 11*4
 			empty := worldMapScript(t, s, emptySite)
-			for index, op := range []event.ScriptOp{event.ScriptWMHighlight, event.ScriptWMClearHighlight, event.ScriptWMClearHighlights, event.ScriptWMFadeHighlights, event.ScriptWMDot, event.ScriptWMClearDot, event.ScriptEnd} {
+			for index, op := range []event.ScriptOp{
+				event.ScriptWMHighlight,
+				event.ScriptWMClearHighlight,
+				event.ScriptWMClearHighlights,
+				event.ScriptWMFadeHighlights,
+				event.ScriptWMDot,
+				event.ScriptWMClearDot,
+				event.ScriptEnd,
+			} {
 				if err = empty.Insert(index, op); err != nil {
 					t.Fatal(err)
 				}
@@ -619,7 +742,14 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 				0,
 			}
 			if version == "FE7J" {
-				for _, index := range []int{0, 4, 7, 8, 10, 15} {
+				for _, index := range []int{
+					0,
+					4,
+					7,
+					8,
+					10,
+					15,
+				} {
 					words[index]++
 				}
 			}
@@ -654,7 +784,10 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersInvalidEditsAndConflicts(t *testing.T) {
-	for _, version := range []string{"FE7U", "FE7J"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)
@@ -664,7 +797,18 @@ func TestFE7WorldMapMarkersInvalidEditsAndConflicts(t *testing.T) {
 				row   int
 				field string
 				value int64
-			}{{0, event.ScriptWMMarkerSlot, 4}, {0, event.ScriptWMMarkerSlot, -1}, {0, event.ScriptWMRegion, 9}, {1, event.ScriptWMMarkerSlot, 4}, {4, event.ScriptWMMarkerSlot, 5}, {4, event.ScriptWMX, -2}, {4, event.ScriptWMY, 32768}, {4, event.ScriptWMPaletteBank, 16}, {4, event.ScriptWMDelay, 0x80000000}, {5, event.ScriptWMMarkerSlot, 5}} {
+			}{
+				{0, event.ScriptWMMarkerSlot, 4},
+				{0, event.ScriptWMMarkerSlot, -1},
+				{0, event.ScriptWMRegion, 9},
+				{1, event.ScriptWMMarkerSlot, 4},
+				{4, event.ScriptWMMarkerSlot, 5},
+				{4, event.ScriptWMX, -2},
+				{4, event.ScriptWMY, 32768},
+				{4, event.ScriptWMPaletteBank, 16},
+				{4, event.ScriptWMDelay, 0x80000000},
+				{5, event.ScriptWMMarkerSlot, 5},
+			} {
 				if err := d.Set(
 					invalid.row,
 					invalid.field,

@@ -12,7 +12,9 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-func (p *Page) SetScriptOpener(open func(int, int)) { p.openScript = open }
+func (p *Page) SetScriptOpener(open func(int, int)) {
+	p.openScript = open
+}
 
 func (p *Page) eventChapters(entry event.WorldMapEvent) string {
 	var names []string
@@ -107,7 +109,12 @@ func (p *Page) relatedEvents(
 									entry,
 								),
 								p.state.Busy || p.openScript == nil,
-								func() { p.openScript(event.WorldMapScripts, entry.Pointer) },
+								func() {
+									p.openScript(
+										event.WorldMapScripts,
+										entry.Pointer,
+									)
+								},
 							)
 						})
 				}

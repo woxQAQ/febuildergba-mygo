@@ -23,11 +23,12 @@ type hexEditorWindow struct {
 // The shared presentation snapshot bounds redraws when either window edits
 // the document or completes an operation. Focus and text drafts stay local.
 type hexWindowState struct {
-	session        *game.Session
-	document       rom.State
-	busy, external bool
-	historyEpoch   uint64
-	diagnostic     string
+	session      *game.Session
+	document     rom.State
+	busy         bool
+	external     bool
+	historyEpoch uint64
+	diagnostic   string
 }
 
 func (m *application) openHexEditor(owner *mygo.Window) *hexEditorWindow {
@@ -42,7 +43,9 @@ func (m *application) openHexEditor(owner *mygo.Window) *hexEditorWindow {
 	}
 	viewer := pages.NewHexEditor(a.Editor)
 	viewer.Reload = a.Actions.Reload
-	tool := &hexEditorWindow{page: viewer}
+	tool := &hexEditorWindow{
+		page: viewer,
+	}
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Width:     1000,
 		Height:    700,
@@ -97,9 +100,11 @@ func (m *application) refreshHexEditor(owner *mygo.Window) {
 	}
 	a := m.windows[owner]
 	state := hexWindowState{
-		session: a.Editor.Session, busy: a.Editor.Busy,
-		external: a.Editor.External, historyEpoch: a.Editor.HistoryEpoch,
-		document: a.Editor.Session.Document.State(),
+		session:      a.Editor.Session,
+		busy:         a.Editor.Busy,
+		external:     a.Editor.External,
+		historyEpoch: a.Editor.HistoryEpoch,
+		document:     a.Editor.Session.Document.State(),
 	}
 	if a.Editor.Err != nil {
 		state.diagnostic = a.Editor.Err.Error()

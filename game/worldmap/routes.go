@@ -37,19 +37,33 @@ var (
 
 // MovementPoint is an intermediate pixel position at a fraction of total travel
 // time. Progress 0 and 4096 belong to the route's nodes, not stored points.
-type MovementPoint struct{ Progress, X, Y int }
-
-type Route struct {
-	ID, Address    int
-	Nodes          [2]int
-	Road, Movement int
-	MovementErr    error
-	points         []MovementPoint
-	terminator     [8]byte
+type MovementPoint struct {
+	Progress int
+	X        int
+	Y        int
 }
 
-func (r Route) Owner() romwrite.Owner   { return romwrite.Owner{Resource: RouteResource, ID: r.ID} }
-func (r Route) Points() []MovementPoint { return slices.Clone(r.points) }
+type Route struct {
+	ID          int
+	Address     int
+	Nodes       [2]int
+	Road        int
+	Movement    int
+	MovementErr error
+	points      []MovementPoint
+	terminator  [8]byte
+}
+
+func (r Route) Owner() romwrite.Owner {
+	return romwrite.Owner{
+		Resource: RouteResource,
+		ID:       r.ID,
+	}
+}
+
+func (r Route) Points() []MovementPoint {
+	return slices.Clone(r.points)
+}
 
 func (f Format) Routes(data []byte) ([]Route, error) {
 	if f.RoutePointer == 0 {
@@ -140,8 +154,11 @@ func (f Format) routeClaims(data []byte) []romwrite.Claim {
 		{
 			Start: f.RoutePointer,
 			End:   f.RoutePointer + 4,
-			Owner: romwrite.Owner{Resource: RouteResource, ID: -1},
-			Site:  true,
+			Owner: romwrite.Owner{
+				Resource: RouteResource,
+				ID:       -1,
+			},
+			Site: true,
 		},
 	}
 	routes, _ := f.Routes(data)
@@ -155,13 +172,18 @@ func (f Format) routeClaims(data []byte) []romwrite.Claim {
 			},
 		)
 		for _, payload := range []struct {
-			site, at, length int
-			resource         string
+			site     int
+			at       int
+			length   int
+			resource string
 		}{
 			{r.Address, r.Road, 0, "worldmap.roads"},
 			{r.Address + 8, r.Movement, 0, "worldmap.movement"},
 		} {
-			owner := romwrite.Owner{Resource: payload.resource, ID: r.ID}
+			owner := romwrite.Owner{
+				Resource: payload.resource,
+				ID:       r.ID,
+			}
 			claims = append(
 				claims,
 				romwrite.Claim{
@@ -201,7 +223,10 @@ func (f Format) routeClaims(data []byte) []romwrite.Claim {
 	return claims
 }
 
-func (e *Editor) RoutesAvailable() bool { return e.format.RoutePointer != 0 }
+func (e *Editor) RoutesAvailable() bool {
+	return e.format.RoutePointer != 0
+}
+
 func (e *Editor) Routes() ([]Route, error) {
 	if !e.routeStamp.Current(e.context) {
 		image := e.context.Capture()
@@ -243,7 +268,8 @@ func (e *Editor) NewRouteDraft(id int) (*RouteDraft, error) {
 		original: r,
 		nodes:    r.Nodes,
 		points:   r.Points(),
-		road:     road, roadErr: roadErr,
+		road:     road,
+		roadErr:  roadErr,
 	}, nil
 }
 
@@ -253,7 +279,9 @@ func (d *RouteDraft) Current(
 	return d != nil && d.stamp.Current(e.context)
 }
 
-func (d *RouteDraft) Road() (*RoadDraft, error) { return d.road, d.roadErr }
+func (d *RouteDraft) Road() (*RoadDraft, error) {
+	return d.road, d.roadErr
+}
 
 func (d *RouteDraft) Modified() bool {
 	return d.nodes != d.original.Nodes ||
@@ -300,12 +328,13 @@ func (d *RouteDraft) SetPoints(points []MovementPoint) error {
 }
 
 type RoutePlan struct {
-	commit        *edit.Commit
-	before, after Route
-	appended      romwrite.Range
-	shared        []int
-	roadShared    []int
-	roadChanges   []RoadChange
+	commit      *edit.Commit
+	before      Route
+	after       Route
+	appended    romwrite.Range
+	shared      []int
+	roadShared  []int
+	roadChanges []RoadChange
 }
 
 func (p *RoutePlan) Current(
@@ -313,19 +342,38 @@ func (p *RoutePlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *RoutePlan) Before() Route            { return p.before }
-func (p *RoutePlan) After() Route             { return p.after }
-func (p *RoutePlan) Appended() romwrite.Range { return p.appended }
+
+func (p *RoutePlan) Before() Route {
+	return p.before
+}
+
+func (p *RoutePlan) After() Route {
+	return p.after
+}
+
+func (p *RoutePlan) Appended() romwrite.Range {
+	return p.appended
+}
 
 // Shared lists known route IDs still using the old movement pointer.
-func (p *RoutePlan) Shared() []int { return slices.Clone(p.shared) }
+func (p *RoutePlan) Shared() []int {
+	return slices.Clone(p.shared)
+}
 
-func (p *RoutePlan) RoadShared() []int { return slices.Clone(p.roadShared) }
+func (p *RoutePlan) RoadShared() []int {
+	return slices.Clone(p.roadShared)
+}
 
-func (p *RoutePlan) RoadChanges() []RoadChange { return slices.Clone(p.roadChanges) }
+func (p *RoutePlan) RoadChanges() []RoadChange {
+	return slices.Clone(p.roadChanges)
+}
 
 func (e *Editor) PlanRoute(d *RouteDraft) (plan *RoutePlan, err error) {
-	defer func() { err = fault.Wrap(err, "worldmap.plan_route", fault.Context{Resource: RouteResource}) }()
+	defer func() {
+		err = fault.Wrap(err, "worldmap.plan_route", fault.Context{
+			Resource: RouteResource,
+		})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -343,12 +391,18 @@ func (e *Editor) PlanRoute(d *RouteDraft) (plan *RoutePlan, err error) {
 	if err = e.source.ProtectRange(
 		image.Data,
 		r.Owner(),
-		romwrite.Range{Start: r.Address, End: r.Address + RouteSize},
+		romwrite.Range{
+			Start: r.Address,
+			End:   r.Address + RouteSize,
+		},
 	); err != nil {
 		return nil, fault.New(
 			ErrReference,
 			"worldmap.protect_route",
-			fault.Context{Resource: RouteResource, RecordID: new(r.ID)},
+			fault.Context{
+				Resource: RouteResource,
+				RecordID: new(r.ID),
+			},
 			err,
 		)
 	}
@@ -364,9 +418,13 @@ func (e *Editor) PlanRoute(d *RouteDraft) (plan *RoutePlan, err error) {
 			return nil, err
 		}
 	}
-	plan = &RoutePlan{before: r, after: d.Route()}
+	plan = &RoutePlan{
+		before: r,
+		after:  d.Route(),
+	}
 	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
-		Pointer: e.source.ProtectPointer, Range: e.source.ProtectRange,
+		Pointer: e.source.ProtectPointer,
+		Range:   e.source.ProtectRange,
 	})
 	if d.road != nil && d.road.Modified() {
 		plan.roadChanges = d.road.changes()
@@ -437,7 +495,16 @@ func (e *Editor) PlanRoute(d *RouteDraft) (plan *RoutePlan, err error) {
 			}
 			end := r.terminator
 			if r.Movement == 0 {
-				end = [8]byte{0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0}
+				end = [8]byte{
+					0xFF,
+					0xFF,
+					0xFF,
+					0xFF,
+					0,
+					0,
+					0,
+					0,
+				}
 			}
 			payload = append(payload, end[:]...)
 			plan.after.Movement, err = builder.Replace(payload, pointer)
@@ -478,7 +545,10 @@ func validateConnections(routes []Route, id int, nodes [2]int) error {
 	for _, r := range routes {
 		if r.ID == id {
 			r.Nodes = nodes
-		} else if r.Nodes == nodes || r.Nodes == [2]int{nodes[1], nodes[0]} {
+		} else if r.Nodes == nodes || r.Nodes == [2]int{
+			nodes[1],
+			nodes[0],
+		} {
 			return ErrConnections
 		}
 		for _, n := range r.Nodes {
@@ -507,6 +577,8 @@ func (e *Editor) ApplyRoute(plan *RoutePlan) error {
 	return fault.Wrap(
 		plan.commit.Apply(e.context),
 		"worldmap.apply_route",
-		fault.Context{Resource: RouteResource},
+		fault.Context{
+			Resource: RouteResource,
+		},
 	)
 }

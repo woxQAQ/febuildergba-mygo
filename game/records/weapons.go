@@ -10,13 +10,27 @@ import (
 // Character zero inherits the referenced class; a nonzero character value
 // replaces its class value, even when it is lower.
 type WeaponSkill struct {
-	Field, Weapon, Rank, EffectiveRank, ClassRank string
-	Value, Effective, ClassValue                  int64
-	Inherited                                     bool
-	ReferenceError                                error
+	Field          string
+	Weapon         string
+	Rank           string
+	EffectiveRank  string
+	ClassRank      string
+	Value          int64
+	Effective      int64
+	ClassValue     int64
+	Inherited      bool
+	ReferenceError error
 }
 
-var weaponRanks = []string{"none", "E", "D", "C", "B", "A", "S"}
+var weaponRanks = []string{
+	"none",
+	"E",
+	"D",
+	"C",
+	"B",
+	"A",
+	"S",
+}
 
 // weaponThresholds returns the generation's rank minima, requiring the
 // version file to have supplied the complete table.
@@ -44,12 +58,28 @@ func (s *Editor) weaponRank(value int64) (string, error) {
 
 // FE6WeaponThresholds are FE6's native weapon rank minima.
 func FE6WeaponThresholds() []int64 {
-	return []int64{0, 1, 51, 101, 151, 201, 251}
+	return []int64{
+		0,
+		1,
+		51,
+		101,
+		151,
+		201,
+		251,
+	}
 }
 
 // FE7WeaponThresholds are the rank minima shared by FE7 and FE8.
 func FE7WeaponThresholds() []int64 {
-	return []int64{0, 1, 31, 71, 121, 181, 251}
+	return []int64{
+		0,
+		1,
+		31,
+		71,
+		121,
+		181,
+		251,
+	}
 }
 
 func (s *Editor) WeaponSkills(kind Kind, id int) ([]WeaponSkill, error) {
@@ -119,7 +149,9 @@ func (s *Editor) SetWeaponRank(kind Kind, id int, field, rank string) error {
 	}
 	if !slices.ContainsFunc(
 		WeaponNames,
-		func(name string) bool { return field == "weapon."+name },
+		func(name string) bool {
+			return field == "weapon."+name
+		},
 	) {
 		return edit.ErrField
 	}
@@ -142,5 +174,7 @@ func (s *Editor) SetWeaponRank(kind Kind, id int, field, rank string) error {
 	if current == rank {
 		return nil
 	}
-	return s.Set(kind, []int{id}, field, thresholds[index])
+	return s.Set(kind, []int{
+		id,
+	}, field, thresholds[index])
 }

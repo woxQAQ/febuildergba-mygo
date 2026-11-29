@@ -32,7 +32,9 @@ var thumbKinds = map[string]graphics.Kind{
 // links resolves what a field's value names with the editors the session already has:
 // text IDs through the text table and record references through the record tables.
 // Icons come from the picture editors and are not resolved here.
-type links struct{ session *game.Session }
+type links struct {
+	session *game.Session
+}
 
 // Thumbnail renders the picture a field's value names, for the kinds this build can
 // draw. A kind without a picture, or a value that does not decode, has none.

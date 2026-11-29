@@ -16,7 +16,10 @@ func (g Format) Read(
 	id uint16,
 ) (result Value, err error) {
 	defer func() {
-		ctx := fault.Context{Resource: Resource, ResourceID: new(int(id))}
+		ctx := fault.Context{
+			Resource:   Resource,
+			ResourceID: new(int(id)),
+		}
 		err = fault.Wrap(err, "game.read_text", ctx)
 		result.ReadOnlyReason = fault.Wrap(
 			result.ReadOnlyReason,
@@ -88,7 +91,10 @@ func (f Format) readStream(data []byte, id uint16) (textStream, error) {
 		for i := 0; i < 4096 && gba.Within(data, at+i, 1); i++ {
 			b := data[at+i]
 			if b == 0 {
-				return textStream{words: out, plain: true}, nil
+				return textStream{
+					words: out,
+					plain: true,
+				}, nil
 			}
 			out = append(out, uint16(b))
 		}
@@ -132,7 +138,9 @@ func (f Format) readStream(data []byte, id uint16) (textStream, error) {
 		}
 		lo, hi := byte(word&0xFF), byte((word>>8)&0xFF)
 		if lo == 0 {
-			return textStream{words: out}, nil
+			return textStream{
+				words: out,
+			}, nil
 		}
 		out = append(out, uint16(word&0xFFFF))
 		size++
@@ -198,7 +206,8 @@ func shiftJISPair(data []byte) bool {
 
 // nameSymbols keeps display names and their game glyph sequences in one table.
 type Symbols struct {
-	display, storage *strings.Replacer
+	display *strings.Replacer
+	storage *strings.Replacer
 }
 
 func newNameSymbols(pairs ...string) *Symbols {

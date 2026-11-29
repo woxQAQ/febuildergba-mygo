@@ -183,7 +183,11 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		op   ScriptOp
 		code byte
 	}{
-		{ScriptWMRevealRoute, 0x90}, {ScriptWMOpenRoute, 0x91}, {ScriptWMCloseRoute, 0x92}, {ScriptWMRevealRouteNode, 0x96}, {ScriptWMRouteStoryNode, 0x98},
+		{ScriptWMRevealRoute, 0x90},
+		{ScriptWMOpenRoute, 0x91},
+		{ScriptWMCloseRoute, 0x92},
+		{ScriptWMRevealRouteNode, 0x96},
+		{ScriptWMRouteStoryNode, 0x98},
 	} {
 		add(
 			command.op,
@@ -197,7 +201,12 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		op   ScriptOp
 		code byte
 	}{
-		{ScriptWMEnableNode, 0x93}, {ScriptWMDisableNode, 0x94}, {ScriptWMRevealNode, 0x95}, {ScriptWMStoryNode, 0x9A}, {ScriptWMMarkStoryNode, 0x9B}, {ScriptWMClearStoryNode, 0x9D},
+		{ScriptWMEnableNode, 0x93},
+		{ScriptWMDisableNode, 0x94},
+		{ScriptWMRevealNode, 0x95},
+		{ScriptWMStoryNode, 0x9A},
+		{ScriptWMMarkStoryNode, 0x9B},
+		{ScriptWMClearStoryNode, 0x9D},
 	} {
 		add(
 			command.op,
@@ -211,7 +220,11 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		op   ScriptOp
 		code byte
 	}{
-		{ScriptWMNextStoryNode, 0x97}, {ScriptWMWaitNode, 0x99}, {ScriptWMNextStorySilent, 0x9C}, {ScriptWMWaitUnitFade, 0xA5}, {ScriptWMWaitCamera, 0x89},
+		{ScriptWMNextStoryNode, 0x97},
+		{ScriptWMWaitNode, 0x99},
+		{ScriptWMNextStorySilent, 0x9C},
+		{ScriptWMWaitUnitFade, 0xA5},
+		{ScriptWMWaitCamera, 0x89},
 	} {
 		add(command.op, command.code, 4, "script_wm_context_help")
 	}
@@ -220,7 +233,8 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		code byte
 		id   string
 	}{
-		{ScriptWMClassUnit, 0x9E, ScriptWMClass}, {ScriptWMCharacterUnit, 0x9F, ScriptWMCharacter},
+		{ScriptWMClassUnit, 0x9E, ScriptWMClass},
+		{ScriptWMCharacterUnit, 0x9F, ScriptWMCharacter},
 	} {
 		add(
 			command.op,
@@ -245,7 +259,10 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 	for _, command := range []struct {
 		op   ScriptOp
 		code byte
-	}{{ScriptWMFadeInUnit, 0xA3}, {ScriptWMFadeOutUnit, 0xA4}} {
+	}{
+		{ScriptWMFadeInUnit, 0xA3},
+		{ScriptWMFadeOutUnit, 0xA4},
+	} {
 		add(
 			command.op,
 			command.code,
@@ -269,7 +286,9 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		12,
 		"script_wm_position_help",
 		append(
-			[]ScriptField{unit(4, 2, false)},
+			[]ScriptField{
+				unit(4, 2, false),
+			},
 			coords(ScriptWMX, ScriptWMY, 8)...)...)
 	free := []ScriptField{
 		unit(4, 2, false),
@@ -432,7 +451,13 @@ func (s *Editor) validateWorldMapMovement(
 	}
 	from, to := int(values[ScriptWMFromNode]), int(values[ScriptWMToNode])
 	for _, route := range routes {
-		if route.Nodes == [2]int{from, to} || route.Nodes == [2]int{to, from} {
+		if route.Nodes == [2]int{
+			from,
+			to,
+		} || route.Nodes == [2]int{
+			to,
+			from,
+		} {
 			return route.MovementErr
 		}
 	}

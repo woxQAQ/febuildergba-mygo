@@ -31,5 +31,7 @@ func (p *Page) scriptLink(
 		Disabled(disabled || p.openScript == nil || err != nil || site == 0 ||
 			value < 0x080000C0 || value >= 0x0A000000 || value%4 != 0 ||
 			entry.draft.Modified() || entry.invalid() || !entry.draft.Current(p.state.Session.Quotes)).
-		OnClick(func() { p.openScript(entry.draft.Kind(), index, site) })
+		OnClick(func() {
+			p.openScript(entry.draft.Kind(), index, site)
+		})
 }

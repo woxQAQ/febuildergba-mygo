@@ -17,7 +17,13 @@ import (
 )
 
 func TestDeploymentEditingWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+		"FE7U",
+		"FE7J",
+		"FE6",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewDeploymentFixture(version)
 			s := testutil.Open(t, f)
@@ -206,14 +212,22 @@ func TestDeploymentEditingWorkflow(t *testing.T) {
 				after.Data[preview.Destination():preview.Destination()+group.Stride],
 			) ||
 				!bytes.Equal(
-					[]byte{0, 0xD1, 0xE2, 0xF3},
+					[]byte{
+						0,
+						0xD1,
+						0xE2,
+						0xF3,
+					},
 					after.Data[preview.Destination()+3*group.Stride:preview.Destination()+3*group.Stride+4],
 				) {
 				t.Fatal(
 					"fixed native record bytes or terminator did not survive the edit",
 				)
 			}
-			for _, chapter := range []int{0, 1} {
+			for _, chapter := range []int{
+				0,
+				1,
+			} {
 				result, err := s.Events.Deployments(chapter)
 				if err != nil ||
 					result.Groups[0].Address != preview.Destination() ||
@@ -370,7 +384,9 @@ func TestDeploymentRecoveryAndIsolation(t *testing.T) {
 	s.Records.UseAutomaticLayout(records.Classes)
 	if err := s.Records.Set(
 		records.Units,
-		[]int{1},
+		[]int{
+			1,
+		},
 		"base.hp",
 		20,
 	); err != nil {
@@ -409,7 +425,16 @@ func TestDeploymentRecoveryAndIsolation(t *testing.T) {
 	unit := groups.Groups[1].Address + 20
 	path := int(binary.LittleEndian.Uint32(data[unit+8:])) - 0x08000000
 	if !bytes.Equal(
-		[]byte{0xC6, 1, 0, 0, 0xFF, 0xFF, 0, 0},
+		[]byte{
+			0xC6,
+			1,
+			0,
+			0,
+			0xFF,
+			0xFF,
+			0,
+			0,
+		},
 		data[path:path+8],
 	) {
 		t.Fatal("new FE8 movement step has incorrect native defaults")
@@ -421,7 +446,9 @@ func TestDeploymentResourceBoundaries(t *testing.T) {
 		f := testutil.NewDeploymentFixture("FE7U")
 		f.WriteAt(
 			f.GetPosition("deploy_units"),
-			bytes.Repeat([]byte{0x11}, 257*16),
+			bytes.Repeat([]byte{
+				0x11,
+			}, 257*16),
 		)
 		s := testutil.Open(t, f)
 		result, err := s.Events.Deployments(0)
@@ -470,7 +497,9 @@ func TestDeploymentResourceBoundaries(t *testing.T) {
 		if err := s.Document.ApplyEdit(
 			image.Revision,
 			"fill",
-			rom.Edit{Size: rom.MaxSize},
+			rom.Edit{
+				Size: rom.MaxSize,
+			},
 		); err != nil {
 			t.Fatal(err)
 		}
@@ -502,7 +531,13 @@ func TestDeploymentResourceBoundaries(t *testing.T) {
 }
 
 func TestDeploymentChapterContext(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+		"FE7U",
+		"FE7J",
+		"FE6",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewDeploymentFixture(version)
 			const manual, otherHeader, otherUnits = 0x244000, 0x244400, 0x244800
@@ -523,7 +558,12 @@ func TestDeploymentChapterContext(t *testing.T) {
 			f.WriteU8(manual+eventOffset, 3)
 			f.WritePointer(f.GetPosition("deploy_list")+12, otherHeader)
 			f.WritePointer(otherHeader+firstOffset, otherUnits)
-			f.WriteAt(otherUnits, []byte{9, 0, 0, 8})
+			f.WriteAt(otherUnits, []byte{
+				9,
+				0,
+				0,
+				8,
+			})
 			s := testutil.Open(t, f)
 			original, err := s.Deployments.NewDraft(
 				0,
@@ -617,8 +657,15 @@ func TestDeploymentDeclaredSpaceProtection(t *testing.T) {
 	f := testutil.NewDeploymentFixture("FE8U")
 	s := testutil.Open(t, f)
 	before := s.Document.Snapshot()
-	for _, address := range []int{f.GetPosition("deploy_first"), f.GetPosition("deploy_units"), f.GetPosition("deploy_path")} {
-		candidate := romwrite.Range{Start: address, End: address + 0x400}
+	for _, address := range []int{
+		f.GetPosition("deploy_first"),
+		f.GetPosition("deploy_units"),
+		f.GetPosition("deploy_path"),
+	} {
+		candidate := romwrite.Range{
+			Start: address,
+			End:   address + 0x400,
+		}
 		_, err := s.Records.PlanTableMove(
 			records.Units,
 			[]romwrite.FreeRange{
@@ -651,7 +698,9 @@ func TestCreateDeploymentInEmptyEntry(t *testing.T) {
 	}
 	index := slices.IndexFunc(
 		result.Groups,
-		func(group deployment.Group) bool { return group.Address == 0 && group.Err == nil },
+		func(group deployment.Group) bool {
+			return group.Address == 0 && group.Err == nil
+		},
 	)
 	if index < 0 {
 		t.Fatal("fixture has no empty entry")

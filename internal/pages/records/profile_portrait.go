@@ -32,9 +32,11 @@ type portraitChoice struct {
 }
 
 type portraitChoicePreview struct {
-	main, mini    *ui.Bitmap
-	width, height float32
-	err           error
+	main   *ui.Bitmap
+	mini   *ui.Bitmap
+	width  float32
+	height float32
+	err    error
 }
 
 func (a *form) profilePortrait(
@@ -153,7 +155,9 @@ func (a *form) setProfilePortrait(
 	return a.state.Edit(func() error {
 		return a.state.Session.Records.Set(
 			kind,
-			[]int{id},
+			[]int{
+				id,
+			},
 			"portrait_id",
 			int64(value),
 		)
@@ -175,9 +179,14 @@ func (a *form) beginPortraitChoice(
 	}
 	entries, err := a.state.Session.Portraits.Entries()
 	choice := &portraitChoice{
-		open: true, kind: kind, record: id, source: source,
-		selected: -1, returnTo: returnTo,
-		previews: make(map[int]*portraitChoicePreview), err: err,
+		open:     true,
+		kind:     kind,
+		record:   id,
+		source:   source,
+		selected: -1,
+		returnTo: returnTo,
+		previews: make(map[int]*portraitChoicePreview),
+		err:      err,
 	}
 	for _, entry := range entries {
 		if entry.ID == 0 || entry.Empty {
@@ -234,13 +243,19 @@ func (a *form) choosePortrait(c *ui.Context) {
 								Label(locales.PortraitSearch()).
 								Placeholder(locales.PortraitSearch()).
 								Disabled(a.state.Busy).
-								OnChange(func() { choice.list = ui.ListState{} }).
-								OnSubmit(func() { a.commitPortraitChoice(choice) }),
+								OnChange(func() {
+									choice.list = ui.ListState{}
+								}).
+								OnSubmit(func() {
+									a.commitPortraitChoice(choice)
+								}),
 						)
 						choice.refresh()
 						rows := choice.rows
 						choice.list.Selected = &choice.selected
-						choice.list.Key = func(index int) any { return rows[index].ID }
+						choice.list.Key = func(index int) any {
+							return rows[index].ID
+						}
 						choice.list.Label = func(index int) string {
 							return fmt.Sprintf(
 								"%04X · %s",
@@ -249,9 +264,22 @@ func (a *form) choosePortrait(c *ui.Context) {
 							)
 						}
 						columns := []ui.TableColumn{
-							{ID: "preview", Title: "", Width: 34, Fixed: true},
-							{ID: "id", Title: "ID", Width: 48, Fixed: true},
-							{ID: "name", Title: locales.PortraitUses()},
+							{
+								ID:    "preview",
+								Title: "",
+								Width: 34,
+								Fixed: true,
+							},
+							{
+								ID:    "id",
+								Title: "ID",
+								Width: 48,
+								Fixed: true,
+							},
+							{
+								ID:    "name",
+								Title: locales.PortraitUses(),
+							},
 						}
 						ui.Table(c.Key("portrait-choices"), &choice.list, columns, len(rows), func(row, col int) {
 							candidate := rows[row]
@@ -276,7 +304,9 @@ func (a *form) choosePortrait(c *ui.Context) {
 							Height(min(float32(240), max(float32(96), height/3))).
 							Label(locales.PortraitTable()).
 							Disabled(a.state.Busy).
-							OnSubmit(func() { a.commitPortraitChoice(choice) })
+							OnSubmit(func() {
+								a.commitPortraitChoice(choice)
+							})
 						if len(rows) == 0 {
 							ui.Text(c, locales.NoResults()).
 								TextColor(c.Theme().TextMuted)
@@ -311,7 +341,9 @@ func (a *form) choosePortrait(c *ui.Context) {
 				ui.Row(c).Wrap().Gap(8).Children(func() {
 					ui.PrimaryButton(c, locales.PortraitChooseApply()).
 						Disabled(a.state.Busy || !choice.canApply(a)).
-						OnClick(func() { a.commitPortraitChoice(choice) })
+						OnClick(func() {
+							a.commitPortraitChoice(choice)
+						})
 					ui.Button(c, locales.Cancel()).
 						OnClick(a.closePortraitChoice)
 				})
@@ -361,9 +393,14 @@ func (choice *portraitChoice) preview(a *form, id int) *portraitChoicePreview {
 		return preview
 	}
 	resource, err := a.state.Session.Images.Preview(
-		graphics.Ref{Kind: graphics.Portrait, ID: id},
+		graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   id,
+		},
 	)
-	preview := &portraitChoicePreview{err: err}
+	preview := &portraitChoicePreview{
+		err: err,
+	}
 	if resource.Image != nil {
 		bounds := resource.Image.Bounds()
 		scale := min(float32(1), 96/float32(bounds.Dx()))

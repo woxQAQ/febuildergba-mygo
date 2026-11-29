@@ -19,7 +19,8 @@ type probe struct {
 	bitmap *ui.Bitmap
 	code   *editor.State
 	zoom   int
-	x, y   int
+	x      int
+	y      int
 	input  string
 }
 
@@ -27,9 +28,19 @@ func newProbe() *probe {
 	pixels := image.NewRGBA(image.Rect(0, 0, 32, 32))
 	for y := range 32 {
 		for x := range 32 {
-			c := color.RGBA{R: 48, G: 85, B: 112, A: 255}
+			c := color.RGBA{
+				R: 48,
+				G: 85,
+				B: 112,
+				A: 255,
+			}
 			if (x/8+y/8)%2 == 0 {
-				c = color.RGBA{R: 216, G: 226, B: 232, A: 255}
+				c = color.RGBA{
+					R: 216,
+					G: 226,
+					B: 232,
+					A: 255,
+				}
 			}
 			pixels.SetRGBA(x, y, c)
 		}
@@ -41,7 +52,13 @@ func newProbe() *probe {
 			strings.Repeat("// 章节脚本 / Chapter script\n", 10000),
 		),
 	}
-	return &probe{bitmap: bitmap, code: code, zoom: 3, x: -1, y: -1}
+	return &probe{
+		bitmap: bitmap,
+		code:   code,
+		zoom:   3,
+		x:      -1,
+		y:      -1,
+	}
 }
 
 func (p *probe) view(c *ui.Context) {

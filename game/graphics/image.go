@@ -20,8 +20,9 @@ type Ref struct {
 }
 
 type Region struct {
-	Label           string
-	Address, Length int
+	Label   string
+	Address int
+	Length  int
 }
 
 type Preview struct {
@@ -31,7 +32,9 @@ type Preview struct {
 }
 
 // Current checks the document and interpretation captured by Editor.Preview.
-func (p Preview) Current(e *Editor) bool { return p.binding.Current(e.context) }
+func (p Preview) Current(e *Editor) bool {
+	return p.binding.Current(e.context)
+}
 
 // Encoding includes the format's canonical pixels for prospective validation.
 // Palette quantization belongs to the native encoder that chooses the palette.

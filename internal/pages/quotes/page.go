@@ -223,7 +223,12 @@ func (p *Page) filter(entry *tableState) {
 		matches := query == "" ||
 			strings.Contains(strings.ToLower(p.caption(entry, i)), query) ||
 			idErr == nil && id == uint64(i)
-		for _, field := range []string{quote.Unit, quote.Opponent, quote.Text, quote.FinalText} {
+		for _, field := range []string{
+			quote.Unit,
+			quote.Opponent,
+			quote.Text,
+			quote.FinalText,
+		} {
 			value, err := entry.draft.Value(i, field)
 			matches = matches ||
 				idErr == nil && err == nil && uint64(value) == id
@@ -253,8 +258,12 @@ func (p *Page) View(c *ui.Context) {
 	p.sidebar.Render(
 		c,
 		340,
-		func() { p.navigation(c, entry) },
-		func() { p.detail(c, table, entry) },
+		func() {
+			p.navigation(c, entry)
+		},
+		func() {
+			p.detail(c, table, entry)
+		},
 	)
 	p.textChoiceView(c)
 }
@@ -292,8 +301,15 @@ func (p *Page) navigation(c *ui.Context, entry *tableState) {
 				Disabled(p.state.Busy),
 		)
 		entry.list.Selected = &entry.selected
-		entry.list.Key = func(index int) any { return entry.rows[entry.filtered[index]].ID }
-		list := ui.Table(c.Key(entry), &entry.list, []ui.TableColumn{{ID: "quote", Title: locales.QuoteRecords()}}, len(entry.filtered), func(row, _ int) {
+		entry.list.Key = func(index int) any {
+			return entry.rows[entry.filtered[index]].ID
+		}
+		list := ui.Table(c.Key(entry), &entry.list, []ui.TableColumn{
+			{
+				ID:    "quote",
+				Title: locales.QuoteRecords(),
+			},
+		}, len(entry.filtered), func(row, _ int) {
 			p.listRow(c, entry, entry.filtered[row])
 		}).
 			Label(locales.QuoteRecords()).
@@ -432,7 +448,10 @@ func (p *Page) structure(c *ui.Context, entry *tableState, disabled bool) {
 		if p.unit >= 0 && len(entry.filtered) < 2 {
 			return
 		}
-		for _, direction := range []int{-1, 1} {
+		for _, direction := range []int{
+			-1,
+			1,
+		} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, caption = icons.Lucide.ArrowDown(), locales.MoveDown()
@@ -624,7 +643,9 @@ func (p *Page) field(
 	}
 	labels, values := p.choices(field)
 	if current == nil {
-		current = &valueInput{text: fmt.Sprintf("0x%X", value)}
+		current = &valueInput{
+			text: fmt.Sprintf("0x%X", value),
+		}
 		for _, label := range labels {
 			if values[label] == value {
 				current.text = label
@@ -736,7 +757,9 @@ func (p *Page) field(
 					c,
 					locales.OpenReference(caption),
 					disabled,
-					func() { p.openRecord(records.Units, int(value)) },
+					func() {
+						p.openRecord(records.Units, int(value))
+					},
 				)
 			case quote.Chapter:
 				caption := fmt.Sprintf(
@@ -754,7 +777,9 @@ func (p *Page) field(
 					c,
 					locales.OpenReference(caption),
 					disabled,
-					func() { p.openRecord(records.Chapters, int(value)) },
+					func() {
+						p.openRecord(records.Chapters, int(value))
+					},
 				)
 			case quote.Script:
 				p.scriptLink(c, entry, index, p.state.Busy)
@@ -820,7 +845,9 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 											entry.draft.Kind(),
 											key.field,
 										),
-										[]string{key.field},
+										[]string{
+											key.field,
+										},
 										p.dialog.MenuHandle(),
 									)
 								}
@@ -890,7 +917,9 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 						next := entry.editText
 						p.state.SetErr(
 							p.state.Edit(
-								func() error { return p.state.Session.Quotes.Apply(plan) },
+								func() error {
+									return p.state.Session.Quotes.Apply(plan)
+								},
 							),
 						)
 						if p.state.Err == nil {

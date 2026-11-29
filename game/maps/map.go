@@ -22,7 +22,10 @@ const (
 	PaletteField  = "map_palette_id"
 )
 
-var ErrMap = fault.Code{ID: "game.invalid_map", Kind: fault.InvalidData}
+var ErrMap = fault.Code{
+	ID:   "game.invalid_map",
+	Kind: fault.InvalidData,
+}
 
 type Cell struct {
 	Tile    uint16
@@ -32,10 +35,11 @@ type Cell struct {
 // MapPreview is the static base map, before units, animations or event changes.
 // Tile stores the native map word; Terrain is its raw terrain ID.
 type Preview struct {
-	binding       edit.Stamp
-	Image         *image.RGBA
-	Width, Height int
-	Cells         []Cell
+	binding edit.Stamp
+	Image   *image.RGBA
+	Width   int
+	Height  int
+	Cells   []Cell
 }
 
 // Current checks the document and interpretation used by Editor.Read.
@@ -57,12 +61,17 @@ func (m Preview) Cell(x, y int) (Cell, bool) {
 // tables, and reads resources from the same snapshot as the chapter fields.
 func (s *Editor) Read(id int) (preview Preview, err error) {
 	s.Refresh()
-	defer func() { preview.binding = s.image.Stamp() }()
+	defer func() {
+		preview.binding = s.image.Stamp()
+	}()
 	defer func() {
 		err = fault.Wrap(
 			err,
 			"game.chapter_map",
-			fault.Context{Table: string(records.Chapters), RecordID: new(id)},
+			fault.Context{
+				Table:    string(records.Chapters),
+				RecordID: new(id),
+			},
 		)
 	}()
 	if s.context.Validate(s.image.Data) != nil {
@@ -76,8 +85,13 @@ func (s *Editor) Read(id int) (preview Preview, err error) {
 }
 
 type Format struct {
-	Graphics, Palette, Config, Layout int
-	Animation, Animation2, Changes    int
+	Graphics   int
+	Palette    int
+	Config     int
+	Layout     int
+	Animation  int
+	Animation2 int
+	Changes    int
 }
 
 // Resource kinds can have separate pointer lists after the legacy PLIST split.
@@ -153,9 +167,14 @@ func mapCompressed(
 }
 
 type mapResources struct {
-	graphics, palette, config, layout []byte
-	graphicsPresent                   [1024]bool
-	objectID, configID, layoutID      int
+	graphics        []byte
+	palette         []byte
+	config          []byte
+	layout          []byte
+	graphicsPresent [1024]bool
+	objectID        int
+	configID        int
+	layoutID        int
 }
 
 func (r mapResources) hasGraphic(index int) bool {
@@ -304,7 +323,10 @@ func (r mapResources) preview(layout []byte) (Preview, error) {
 				nil,
 			)
 		}
-		result.Cells[i] = Cell{Tile: tile, Terrain: r.config[terrain]}
+		result.Cells[i] = Cell{
+			Tile:    tile,
+			Terrain: r.config[terrain],
+		}
 		for part := range 4 {
 			x, y := (i%width)*2+part%2, (i/width)*2+part/2
 			word := gba.Uint16(r.config, at+part*2)
@@ -312,7 +334,9 @@ func (r mapResources) preview(layout []byte) (Preview, error) {
 				return Preview{}, fault.New(
 					ErrMap,
 					"game.map_palette",
-					fault.Context{Resource: PaletteField},
+					fault.Context{
+						Resource: PaletteField,
+					},
 					nil,
 				)
 			}

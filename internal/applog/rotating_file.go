@@ -13,7 +13,8 @@ type rotatingFile struct {
 	mu          sync.Mutex
 	path        string
 	file        *os.File
-	size, limit int64
+	size        int64
+	limit       int64
 	generations int
 	report      func(error)
 	closed      bool

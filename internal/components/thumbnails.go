@@ -13,9 +13,11 @@ import (
 // Thumbnails caches decoded images, never build-scoped UI elements. Resource
 // stamps invalidate both successful and failed reads after document/layout edits.
 type Thumbnails struct {
-	session                       *game.Session
-	portraits                     map[int]portraitThumbnail
-	standing, weapons, affinities map[int]spriteThumbnail
+	session    *game.Session
+	portraits  map[int]portraitThumbnail
+	standing   map[int]spriteThumbnail
+	weapons    map[int]spriteThumbnail
+	affinities map[int]spriteThumbnail
 }
 type portraitThumbnail struct {
 	selection records.PortraitSelection
@@ -26,13 +28,16 @@ type spriteThumbnail struct {
 	thumbnail Thumbnail
 }
 type Thumbnail struct {
-	bitmap        *ui.Bitmap
-	width, height float32
-	err           error
+	bitmap *ui.Bitmap
+	width  float32
+	height float32
+	err    error
 }
 
 func thumbnail(bitmap *image.RGBA, err error) Thumbnail {
-	result := Thumbnail{err: err}
+	result := Thumbnail{
+		err: err,
+	}
 	if bitmap != nil {
 		result.bitmap = ui.NewBitmap(bitmap)
 		result.bitmap.Pixelated()
@@ -174,4 +179,6 @@ func (t Thumbnail) Inline(c *ui.Context, height float32, label string) {
 		Label(label)
 }
 
-func (t Thumbnail) Available() bool { return t.bitmap != nil }
+func (t Thumbnail) Available() bool {
+	return t.bitmap != nil
+}

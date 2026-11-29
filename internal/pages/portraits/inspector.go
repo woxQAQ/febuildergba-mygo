@@ -54,7 +54,9 @@ func (page *Page) number(
 		if err := page.state.Edit(func() error {
 			return page.state.Session.Portraits.Set(
 				p,
-				map[string]int64{name: next},
+				map[string]int64{
+					name: next,
+				},
 			)
 		}); err != nil {
 			page.state.SetErr(err)
@@ -135,13 +137,19 @@ func (page *Page) positionInputs(
 ) {
 	ui.Column(c).Gap(8).Children(func() {
 		ui.Text(c, locales.Label("portrait_position")).Bold()
-		parts := []struct{ label, name string }{
+		parts := []struct {
+			label string
+			name  string
+		}{
 			{mouthPart, mouthPart},
 		}
 		if p.HasEyes {
 			parts = append(
 				parts,
-				struct{ label, name string }{
+				struct {
+					label string
+					name  string
+				}{
 					"portrait_eyes",
 					eyePart,
 				},
@@ -203,7 +211,9 @@ func (page *Page) blinkInput(
 				page.state.SetErr(page.state.Edit(func() error {
 					return page.state.Session.Portraits.Set(
 						p,
-						map[string]int64{blinkField: value},
+						map[string]int64{
+							blinkField: value,
+						},
 					)
 				}))
 			})

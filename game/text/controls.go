@@ -102,7 +102,10 @@ func (g Format) command(code uint16, extended bool) (textCommand, bool) {
 }
 
 // markersNotWritten names legacy markers that carry no bytes.
-var markersNotWritten = map[string]bool{"N": true, "X": true}
+var markersNotWritten = map[string]bool{
+	"N": true,
+	"X": true,
+}
 
 // markerAliases maps the pinned FEditorAdv spellings onto this language's
 // names. The legacy escape table lists both spellings for one code.
@@ -174,14 +177,26 @@ func (g Format) marker(
 		name = "Clear"
 	}
 	if name == "@" {
-		return []textUnit{{symbol: '@', pair: true}}, 0, end + 1, nil
+		return []textUnit{
+			{
+				symbol: '@',
+				pair:   true,
+			},
+		}, 0, end + 1, nil
 	}
 	for _, command := range textCommands {
 		if command.name == name && (!command.english || !g.ShiftJIS) {
 			if command.extended {
 				return []textUnit{
-					{symbol: 0x80, pair: true, control: true},
-					{symbol: command.code, control: true},
+					{
+						symbol:  0x80,
+						pair:    true,
+						control: true,
+					},
+					{
+						symbol:  command.code,
+						control: true,
+					},
 				}, 0, end + 1, nil
 			}
 			units, next, err := g.rawControl(command.code, 0, false)
@@ -207,23 +222,47 @@ func (g Format) rawControl(
 				return nil, 0, ErrTextControl
 			}
 		}
-		return []textUnit{{symbol: code, control: true}}, 0, nil
+		return []textUnit{
+			{
+				symbol:  code,
+				control: true,
+			},
+		}, 0, nil
 	}
 	if code == 0x10 || code == 0x80 {
-		return []textUnit{{symbol: code, pair: true, control: true}}, code, nil
+		return []textUnit{
+			{
+				symbol:  code,
+				pair:    true,
+				control: true,
+			},
+		}, code, nil
 	}
 	if code&0xFF == 0x80 && code > 0xFF {
 		if _, ok := g.command(code>>8, true); ok {
 			return []textUnit{
-				{symbol: 0x80, pair: true, control: true},
-				{symbol: code >> 8, control: true},
+				{
+					symbol:  0x80,
+					pair:    true,
+					control: true,
+				},
+				{
+					symbol:  code >> 8,
+					control: true,
+				},
 			}, 0, nil
 		}
 	}
 	if _, ok := g.command(code, false); !ok && !explicit {
 		return nil, 0, ErrTextControl
 	}
-	return []textUnit{{symbol: code, pair: true, control: code != 1}}, 0, nil
+	return []textUnit{
+		{
+			symbol:  code,
+			pair:    true,
+			control: code != 1,
+		},
+	}, 0, nil
 }
 
 func (g Format) readableControl(units []textUnit) (string, int) {

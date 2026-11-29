@@ -87,7 +87,11 @@ func editFE7WorldMapScene(t *testing.T, s *game.Session) {
 			row   int
 			field string
 			value int64
-		}{{textRow, event.ScriptTextID, int64(textID)}, {faceRow, event.ScriptWMPortrait, int64(faceID)}, {scrollRow, event.ScriptWMX, cameraX}} {
+		}{
+			{textRow, event.ScriptTextID, int64(textID)},
+			{faceRow, event.ScriptWMPortrait, int64(faceID)},
+			{scrollRow, event.ScriptWMX, cameraX},
+		} {
 			if err = d.Set(change.row, change.field, change.value); err != nil {
 				t.Fatal(err)
 			}
@@ -129,7 +133,11 @@ func editFE7WorldMapScene(t *testing.T, s *game.Session) {
 			row   int
 			field string
 			value int64
-		}{{textRow, event.ScriptTextID, int64(textID)}, {faceRow, event.ScriptWMPortrait, int64(faceID)}, {scrollRow, event.ScriptWMX, cameraX}} {
+		}{
+			{textRow, event.ScriptTextID, int64(textID)},
+			{faceRow, event.ScriptWMPortrait, int64(faceID)},
+			{scrollRow, event.ScriptWMX, cameraX},
+		} {
 			value, e := fresh.Value(change.row, change.field)
 			if e != nil || value != change.value {
 				t.Fatal("reopened operand", change, value, e)

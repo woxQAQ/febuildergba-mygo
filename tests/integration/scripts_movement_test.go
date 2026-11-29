@@ -42,7 +42,9 @@ func editScriptMovement(t *testing.T, s *game.Session) {
 					}
 					at := slices.IndexFunc(
 						steps,
-						func(step event.ScriptMovementStep) bool { return step.Command < 4 },
+						func(step event.ScriptMovementStep) bool {
+							return step.Command < 4
+						},
 					)
 					if at < 0 {
 						continue

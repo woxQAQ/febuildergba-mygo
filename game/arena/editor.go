@@ -35,7 +35,10 @@ type Editor struct {
 func New(context *edit.Context, format Format, source Source) *Editor {
 	return &Editor{context, format, source}
 }
-func (e *Editor) Groups() []Kind { return e.format.Groups() }
+
+func (e *Editor) Groups() []Kind {
+	return e.format.Groups()
+}
 
 // Draft keeps base weapons and their upgrade lookup together. Other groups can
 // be edited independently when an unrelated arena resource is unreadable.
@@ -49,7 +52,10 @@ func (e *Editor) NewDraft(group Kind) (draft *Draft, err error) {
 		err = fault.Wrap(
 			err,
 			"arena.read",
-			fault.Context{Resource: "arena", ResourceID: new(int(group))},
+			fault.Context{
+				Resource:   "arena",
+				ResourceID: new(int(group)),
+			},
 		)
 	}()
 	if !slices.Contains(e.Groups(), group) {
@@ -59,11 +65,15 @@ func (e *Editor) NewDraft(group Kind) (draft *Draft, err error) {
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
 	}
-	kinds := []Kind{group}
+	kinds := []Kind{
+		group,
+	}
 	if group == BaseWeapons {
 		kinds = append(kinds, Upgrades)
 	}
-	draft = &Draft{binding: image.Stamp()}
+	draft = &Draft{
+		binding: image.Stamp(),
+	}
 	for _, kind := range kinds {
 		t, readErr := e.format.read(image.Data, kind)
 		if readErr != nil {
@@ -123,9 +133,10 @@ func (d *Draft) Address(kind Kind) int {
 // Row.Key survives class insertion and reordering. Opaque weapon separators,
 // the FF marker and the unused staff slot remain read-only.
 type Row struct {
-	Key, Index int
-	Value      uint16
-	Editable   bool
+	Key      int
+	Index    int
+	Value    uint16
+	Editable bool
 	// WeaponType is the native type index for base weapon slots, or -1.
 	WeaponType int
 }
@@ -219,12 +230,15 @@ func (d *Draft) Move(kind Kind, from, to int) error {
 }
 
 type Change struct {
-	Kind                      Kind
-	Before, Destination       int
-	Pointers                  []int
-	Shared                    []Kind
-	BeforeBytes, AfterBytes   []byte
-	BeforeValues, AfterValues []uint16
+	Kind         Kind
+	Before       int
+	Destination  int
+	Pointers     []int
+	Shared       []Kind
+	BeforeBytes  []byte
+	AfterBytes   []byte
+	BeforeValues []uint16
+	AfterValues  []uint16
 }
 type Plan struct {
 	commit  *edit.Commit
@@ -249,10 +263,17 @@ func (p *Plan) Changes() []Change {
 	}
 	return result
 }
-func (p *Plan) Size() int { return p.commit.Size() }
+
+func (p *Plan) Size() int {
+	return p.commit.Size()
+}
 
 func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "arena.plan", fault.Context{Resource: "arena"}) }()
+	defer func() {
+		err = fault.Wrap(err, "arena.plan", fault.Context{
+			Resource: "arena",
+		})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -274,7 +295,9 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 	}
 	builder := romwrite.NewBuilder(
 		image.Data,
-		romwrite.Protection{Pointer: e.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: e.source.ProtectPointer,
+		},
 	)
 	plan = &Plan{}
 	for _, t := range d.tables {
@@ -337,12 +360,17 @@ func (e *Editor) Apply(plan *Plan) error {
 	return fault.Wrap(
 		plan.commit.Apply(e.context),
 		"arena.apply",
-		fault.Context{Resource: "arena"},
+		fault.Context{
+			Resource: "arena",
+		},
 	)
 }
 
 func tableValues(kind Kind, raw []byte) []uint16 {
-	t := table{kind: kind, raw: raw}
+	t := table{
+		kind: kind,
+		raw:  raw,
+	}
 	values := make([]uint16, t.count())
 	for i := range values {
 		if kind == LinkUnits {
@@ -365,7 +393,9 @@ func (e *Editor) validate(data []byte, d *Draft) error {
 		for _, id := range first.raw[:len(first.raw)-1] {
 			index := slices.IndexFunc(
 				classes,
-				func(c Class) bool { return c.ID == int(id) },
+				func(c Class) bool {
+					return c.ID == int(id)
+				},
 			)
 			if index < 0 {
 				return ErrClasses

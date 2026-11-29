@@ -19,12 +19,14 @@ const (
 
 // Layout is the native portrait record structure of one generation.
 type Layout struct {
-	Stride                  int
-	CardMarker, CardPointer int
+	Stride      int
+	CardMarker  int
+	CardPointer int
 	// Eyes reports the eye coordinate and blink record fields and the eye
 	// sheet frames; EyeField and BlinkField give their record offsets.
-	Eyes                 bool
-	EyeField, BlinkField int
+	Eyes       bool
+	EyeField   int
+	BlinkField int
 	// MiniLength is the mini-portrait payload bound: inline LZ77 data in FE6,
 	// a plain pointer elsewhere. MiniOptional reports whether a record may
 	// omit the mini.
@@ -110,7 +112,11 @@ func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
 	at := base + id*f.Stride
 	result := graphics.Preview{
 		Regions: []graphics.Region{
-			{Label: "portrait_record", Address: at, Length: f.Stride},
+			{
+				Label:   "portrait_record",
+				Address: at,
+				Length:  f.Stride,
+			},
 		},
 	}
 	if gba.Uint32(data, at) == 0 && gba.Uint32(data, at+f.CardPointer) == 0 {
@@ -122,7 +128,11 @@ func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
 	}
 	result.Regions = append(
 		result.Regions,
-		graphics.Region{Label: "image_palette", Address: palette, Length: 32},
+		graphics.Region{
+			Label:   "image_palette",
+			Address: palette,
+			Length:  32,
+		},
 	)
 	if gba.Uint32(data, at+f.CardMarker) == 0 {
 		return readClassCard(data, at+f.CardPointer, palette, result)
@@ -196,7 +206,14 @@ func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
 			blitPortrait(
 				face,
 				sheet,
-				[6]int{x, y, 16, 16, 224 + i*16, 16},
+				[6]int{
+					x,
+					y,
+					16,
+					16,
+					224 + i*16,
+					16,
+				},
 				draw.Over,
 			)
 		}

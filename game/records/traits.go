@@ -9,10 +9,11 @@ import (
 // RecordTrait describes one native attribute bit. Labels and help are locale
 // keys; unknown bits retain their encoding and have no structured write action.
 type RecordTrait struct {
-	Bit         int
-	Label, Help string
-	Group       string
-	Known       bool
+	Bit   int
+	Label string
+	Help  string
+	Group string
+	Known bool
 }
 
 const unknownTrait = "unknown"
@@ -90,9 +91,16 @@ func renameTraits(table []RecordTrait, names map[int]string) {
 func FE6Traits() []RecordTrait {
 	result := commonTraitTable()
 	renameTraits(result, map[int]string{
-		16: "roy_lock", 18: "dragon_lock", 19: "zephiel_lock",
-		25: unknownTrait, 26: unknownTrait, 27: unknownTrait, 28: unknownTrait,
-		29: unknownTrait, 30: unknownTrait, 31: unknownTrait,
+		16: "roy_lock",
+		18: "dragon_lock",
+		19: "zephiel_lock",
+		25: unknownTrait,
+		26: unknownTrait,
+		27: unknownTrait,
+		28: unknownTrait,
+		29: unknownTrait,
+		30: unknownTrait,
+		31: unknownTrait,
 	})
 	result[6].Help = "trait_critical_fe6_help"
 	return result
@@ -102,14 +110,19 @@ func FE6Traits() []RecordTrait {
 func FE7Traits() []RecordTrait {
 	result := commonTraitTable()
 	renameTraits(result, map[int]string{
-		18: "dragon_lock", 19: "morph", 27: "drop_item",
-		28: "eliwood_lock", 29: "hector_lock",
+		18: "dragon_lock",
+		19: "morph",
+		27: "drop_item",
+		28: "eliwood_lock",
+		29: "hector_lock",
 	})
 	return result
 }
 
 // FE8Traits is the shared FE8 flag-bit vocabulary.
-func FE8Traits() []RecordTrait { return commonTraitTable() }
+func FE8Traits() []RecordTrait {
+	return commonTraitTable()
+}
 
 // SetRecordTrait changes a confirmed bit and preserves the remaining 31 bits.
 func (s *Editor) SetRecordTrait(kind Kind, id, bit int, on bool) error {
@@ -128,5 +141,7 @@ func (s *Editor) SetRecordTrait(kind Kind, id, bit int, on bool) error {
 	} else {
 		flags &^= mask
 	}
-	return s.Set(kind, []int{id}, "flags", flags)
+	return s.Set(kind, []int{
+		id,
+	}, "flags", flags)
 }

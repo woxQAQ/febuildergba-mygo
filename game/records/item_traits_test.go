@@ -23,7 +23,16 @@ func TestItemTraitEditingWorkflow(t *testing.T) {
 			fixture.WriteU8(address+28, 31)
 			fixture.WriteAt(
 				address+12,
-				[]byte{0xDE, 0xAD, 0x11, 0x08, 0xFF, 0x12, 0x34, 0x08},
+				[]byte{
+					0xDE,
+					0xAD,
+					0x11,
+					0x08,
+					0xFF,
+					0x12,
+					0x34,
+					0x08,
+				},
 			)
 			session := testutil.Open(t, fixture)
 			before := session.Document.Snapshot()
@@ -125,7 +134,12 @@ func TestItemTraitEditingWorkflow(t *testing.T) {
 			if !bytes.Equal(expected, session.Document.Snapshot().Data) {
 				t.Fatal("classification flags were normalized")
 			}
-			for _, bit := range []int{-1, 22, 31, 32} {
+			for _, bit := range []int{
+				-1,
+				22,
+				31,
+				32,
+			} {
 				if err := session.Records.SetRecordTrait(
 					records.Items,
 					0,
@@ -215,7 +229,11 @@ func TestItemTraitsFollowManualLayout(t *testing.T) {
 	before := session.Document.Snapshot()
 	if err := session.Records.UseLayout(
 		records.Items,
-		records.Layout{Address: manual, Stride: 36, Count: 2},
+		records.Layout{
+			Address: manual,
+			Stride:  36,
+			Count:   2,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}

@@ -120,7 +120,9 @@ func TestTableMoves(t *testing.T) {
 				}
 				if err := reopened.Records.Set(
 					kind,
-					[]int{table.FirstID},
+					[]int{
+						table.FirstID,
+					},
 					field,
 					23,
 				); err != nil {
@@ -154,7 +156,9 @@ func TestTableMoveRejectsStaleOrForeignPreview(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Items,
-		[]int{0},
+		[]int{
+			0,
+		},
 		"combat.might",
 		12,
 	); err != nil {
@@ -196,9 +200,15 @@ func TestTableMoveRejectsStaleOrForeignPreview(t *testing.T) {
 
 func TestTableMoveUsesDeclaredSpace(t *testing.T) {
 	s := testutil.Open(t, testutil.NewMinimalFE8U())
-	available := romwrite.Range{Start: 0x400000, End: 0x401000}
+	available := romwrite.Range{
+		Start: 0x400000,
+		End:   0x401000,
+	}
 	free := []romwrite.FreeRange{
-		{Range: available, Source: "explicitly reserved test interval"},
+		{
+			Range:  available,
+			Source: "explicitly reserved test interval",
+		},
 	}
 	move, err := s.Records.PlanTableMove(records.Items, free)
 	if err != nil {
@@ -234,15 +244,21 @@ func TestTableMoveUsesDeclaredSpace(t *testing.T) {
 func TestTableMoveInterpretationLifecycle(t *testing.T) {
 	for _, version := range testutil.Games() {
 		t.Run(version.Name, func(t *testing.T) {
-			for _, reuse := range []bool{false, true} {
+			for _, reuse := range []bool{
+				false,
+				true,
+			} {
 				name := "append-other-layout"
 				var free []romwrite.FreeRange
 				if reuse {
 					name = "reuse-other-layout"
-					free = []romwrite.FreeRange{{
-						Start: 0x400000, End: 0x401000,
-						Source: "reserved fixture interval",
-					}}
+					free = []romwrite.FreeRange{
+						{
+							Start:  0x400000,
+							End:    0x401000,
+							Source: "reserved fixture interval",
+						},
+					}
 				}
 				t.Run(name, func(t *testing.T) {
 					s := testutil.Open(t, version.Build())
@@ -328,7 +344,9 @@ func TestTableMoveInterpretationLifecycle(t *testing.T) {
 				}
 				if err := s.Records.Set(
 					records.Items,
-					[]int{0},
+					[]int{
+						0,
+					},
 					"combat.might",
 					42,
 				); err != nil {
@@ -358,15 +376,21 @@ func TestTableMoveInterpretationLifecycle(t *testing.T) {
 
 func TestTableGrows(t *testing.T) {
 	for _, fixture := range testutil.Games() {
-		for _, kind := range []records.Kind{records.Items, records.Chapters} {
+		for _, kind := range []records.Kind{
+			records.Items,
+			records.Chapters,
+		} {
 			t.Run(fixture.Name+"/"+string(kind), func(t *testing.T) {
 				f := fixture.Build()
 				tableBase := f.GetPosition(string(kind) + "_base")
 				stride := 36
 				if kind == records.Chapters {
 					stride = map[string]int{
-						"FE8U": 148, "FE8J": 148,
-						"FE7U": 152, "FE7J": 148, "FE6": 68,
+						"FE8U": 148,
+						"FE8J": 148,
+						"FE7U": 152,
+						"FE7J": 148,
+						"FE6":  68,
 					}[fixture.Name]
 				}
 				if kind == records.Items && fixture.Name == "FE6" {
@@ -527,7 +551,9 @@ func TestTableGrows(t *testing.T) {
 				}
 				if err := reopened.Records.Set(
 					kind,
-					[]int{target - 1},
+					[]int{
+						target - 1,
+					},
 					field,
 					23,
 				); err != nil {
@@ -560,7 +586,9 @@ func TestTableGrowRejectsStaleOrForeignPreview(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Items,
-		[]int{0},
+		[]int{
+			0,
+		},
 		"combat.might",
 		12,
 	); err != nil {
@@ -612,7 +640,10 @@ func TestTableGrowLimits(t *testing.T) {
 			t.Fatalf("grow limit %s: %d, want %d", kind, got, want)
 		}
 	}
-	for _, kind := range []records.Kind{records.Units, records.Classes} {
+	for _, kind := range []records.Kind{
+		records.Units,
+		records.Classes,
+	} {
 		if _, err := s.Records.PlanTableGrow(kind, 10); !errors.Is(
 			err,
 			records.ErrGrowUnsupported,

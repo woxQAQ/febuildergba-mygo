@@ -10,19 +10,49 @@ func NewMapFixture(version string) *FixtureBuilder {
 	var roots [4]int
 	switch version {
 	case versionFE8U:
-		f, roots = NewMinimalFE8U(), [4]int{0x19968, 0x1999C, 0x19900, 0x34680}
+		f, roots = NewMinimalFE8U(), [4]int{
+			0x19968,
+			0x1999C,
+			0x19900,
+			0x34680,
+		}
 	case versionFE8J:
-		f, roots = NewMinimalFE8J(), [4]int{0x19640, 0x19674, 0x195D8, 0x34588}
+		f, roots = NewMinimalFE8J(), [4]int{
+			0x19640,
+			0x19674,
+			0x195D8,
+			0x34588,
+		}
 	case versionFE7U:
-		f, roots = NewMinimalFE7U(), [4]int{0x19230, 0x19264, 0x191C8, 0x3159C}
+		f, roots = NewMinimalFE7U(), [4]int{
+			0x19230,
+			0x19264,
+			0x191C8,
+			0x3159C,
+		}
 	case versionFE7J:
-		f, roots = NewMinimalFE7J(), [4]int{0x19618, 0x1964C, 0x195B0, 0x31ABC}
+		f, roots = NewMinimalFE7J(), [4]int{
+			0x19618,
+			0x1964C,
+			0x195B0,
+			0x31ABC,
+		}
 	case versionFE6:
-		f, roots = NewMinimalFE6(), [4]int{0x18AE4, 0x18B18, 0x18A7C, 0x2BB70}
+		f, roots = NewMinimalFE6(), [4]int{
+			0x18AE4,
+			0x18B18,
+			0x18A7C,
+			0x2BB70,
+		}
 	default:
 		panic("unknown map fixture version: " + version)
 	}
-	for i, name := range []string{"graphics", "palette", "config", "layout"} {
+	for i, name := range []string{
+		"graphics",
+		"palette",
+		"config",
+		"layout",
+	} {
 		base := 0x220000 + i*0x400
 		f.WritePointer(roots[i], base)
 		f.MarkPosition("map_"+name+"_pointer", roots[i])
@@ -44,7 +74,14 @@ func NewMapFixture(version string) *FixtureBuilder {
 	// Color zero is cyan and remains opaque. Other entries distinguish the
 	// source corners, the palette bank and the second graphics resource.
 	for bank := range 10 {
-		for index, value := range []uint16{0x7FE0, 0x001F, 0x03E0, 0x7C00, 0x7FFF, 0x7C1F} {
+		for index, value := range []uint16{
+			0x7FE0,
+			0x001F,
+			0x03E0,
+			0x7C00,
+			0x7FFF,
+			0x7C1F,
+		} {
 			f.WriteU16(0x231000+bank*32+index*2, value)
 		}
 		f.WriteU16(0x231000+bank*32+2, uint16(bank+1)*0x001F)
@@ -63,7 +100,16 @@ func NewMapFixture(version string) *FixtureBuilder {
 	f.MarkPosition("map_palette", 0x231000)
 
 	config := make([]byte, 0x2400)
-	for i, word := range []uint16{0x0000, 0x1400, 0x2800, 0x3C00, 1, 1, 1, 1} {
+	for i, word := range []uint16{
+		0x0000,
+		0x1400,
+		0x2800,
+		0x3C00,
+		1,
+		1,
+		1,
+		1,
+	} {
 		binary.LittleEndian.PutUint16(config[i*2:], word)
 	}
 	config[0x2000], config[0x2001] = 0x01, 0x21
@@ -71,8 +117,22 @@ func NewMapFixture(version string) *FixtureBuilder {
 	f.WritePointer(f.GetPosition("map_config_list")+3*4, 0x232000)
 	f.MarkPosition("map_config", 0x232000)
 
-	f.WriteAt(0x236000, literalLZ([]byte{2, 1, 0, 0, 4, 0}))
-	f.WriteAt(0x236010, literalLZ([]byte{1, 2, 4, 0, 0, 0}))
+	f.WriteAt(0x236000, literalLZ([]byte{
+		2,
+		1,
+		0,
+		0,
+		4,
+		0,
+	}))
+	f.WriteAt(0x236010, literalLZ([]byte{
+		1,
+		2,
+		4,
+		0,
+		0,
+		0,
+	}))
 	f.WritePointer(f.GetPosition("map_layout_list")+4*4, 0x236000)
 	f.WritePointer(f.GetPosition("map_layout_list")+6*4, 0x236010)
 	f.MarkPosition("map_layout", 0x236000)
@@ -85,7 +145,13 @@ func NewMapFixture(version string) *FixtureBuilder {
 		stride = 68
 	}
 	for i := range 2 {
-		f.WriteAt(base+i*stride+4, []byte{1, 0, 2, 3, 4})
+		f.WriteAt(base+i*stride+4, []byte{
+			1,
+			0,
+			2,
+			3,
+			4,
+		})
 	}
 	f.WriteU8(base+stride+8, 6)
 	return f

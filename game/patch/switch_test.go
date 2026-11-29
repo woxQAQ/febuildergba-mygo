@@ -38,12 +38,20 @@ func newSwitchSession(
 		t.Fatal(err)
 	}
 	if protect == nil {
-		protect = func([]byte, romwrite.Owner, romwrite.Range) error { return nil }
+		protect = func([]byte, romwrite.Owner, romwrite.Range) error {
+			return nil
+		}
 	}
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: patch.Bundled()},
-		patch.Source{ProtectRange: protect},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: patch.Bundled(),
+		},
+		patch.Source{
+			ProtectRange: protect,
+		},
 		testutil.TextVersions[0].Format(),
 	)
 	return document, editor
@@ -68,7 +76,10 @@ func claimingProtection(
 			"space.check_range_write",
 			fault.Context{
 				Resource: resource,
-				Range:    &fault.Range{Offset: start, Length: end - start},
+				Range: &fault.Range{
+					Offset: start,
+					Length: end - start,
+				},
 			},
 			nil,
 		)
@@ -102,7 +113,10 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 				"zh": "默认",
 			},
 			Writes: []patch.Preset{
-				{Address: "0x300000", Bytes: "0x00 0x0C"},
+				{
+					Address: "0x300000",
+					Bytes:   "0x00 0x0C",
+				},
 			},
 		},
 		patch.Option{
@@ -113,11 +127,17 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 				"zh": "固定 2 倍",
 			},
 			Writes: []patch.Preset{
-				{Address: "0x300000", Bytes: "0xC0 0x0B"},
+				{
+					Address: "0x300000",
+					Bytes:   "0xC0 0x0B",
+				},
 			},
 		},
 	)
-	document, editor := newSwitchSession(t, []byte{0xC0, 0x0B}, nil)
+	document, editor := newSwitchSession(t, []byte{
+		0xC0,
+		0x0B,
+	}, nil)
 	draft, err := editor.NewSwitchDraft(definition)
 	if err != nil {
 		t.Fatal(err)
@@ -146,8 +166,14 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 	}
 	moves := plan.Moves()
 	if len(moves) != 1 || moves[0].Address != switchTarget ||
-		!bytes.Equal(moves[0].Before, []byte{0xC0, 0x0B}) ||
-		!bytes.Equal(moves[0].After, []byte{0x00, 0x0C}) {
+		!bytes.Equal(moves[0].Before, []byte{
+			0xC0,
+			0x0B,
+		}) ||
+		!bytes.Equal(moves[0].After, []byte{
+			0x00,
+			0x0C,
+		}) {
 		t.Fatalf("moves: %+v", moves)
 	}
 	if err := editor.ApplyInstall(plan); err != nil {
@@ -156,7 +182,10 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 	after := document.Snapshot()
 	if !bytes.Equal(
 		after.Data[switchTarget:switchTarget+2],
-		[]byte{0x00, 0x0C},
+		[]byte{
+			0x00,
+			0x0C,
+		},
 	) {
 		t.Fatal("selected preset was not written")
 	}
@@ -174,20 +203,35 @@ func TestSwitchDeterminationDecidesSelection(t *testing.T) {
 			{
 				Keyword: "OFF",
 				Writes: []patch.Preset{
-					{Address: "0x300000", Bytes: "0x01 0x02"},
-					{Address: "0x300100", Bytes: second},
+					{
+						Address: "0x300000",
+						Bytes:   "0x01 0x02",
+					},
+					{
+						Address: "0x300100",
+						Bytes:   second,
+					},
 				},
 			},
 			{
 				Keyword: "FIX",
 				Writes: []patch.Preset{
-					{Address: "0x300000", Bytes: "0x01 0x02"},
-					{Address: "0x300100", Bytes: "0x04"},
+					{
+						Address: "0x300000",
+						Bytes:   "0x01 0x02",
+					},
+					{
+						Address: "0x300100",
+						Bytes:   "0x04",
+					},
 				},
 			},
 		}
 	}
-	seed := []byte{0x01, 0x02}
+	seed := []byte{
+		0x01,
+		0x02,
+	}
 	_, editor := newSwitchSession(t, seed, nil)
 	// The seeded ROM holds OFF's second write, so all of OFF's writes match and
 	// FIX does not.
@@ -215,11 +259,21 @@ func TestSwitchPlanRequiresAuthorization(t *testing.T) {
 		"0x300000",
 		patch.Option{
 			Keyword: "OFF",
-			Writes:  []patch.Preset{{Address: "0x300000", Bytes: "0x00 0x0C"}},
+			Writes: []patch.Preset{
+				{
+					Address: "0x300000",
+					Bytes:   "0x00 0x0C",
+				},
+			},
 		},
 		patch.Option{
 			Keyword: "FIX",
-			Writes:  []patch.Preset{{Address: "0x300000", Bytes: "0xC0 0x0B"}},
+			Writes: []patch.Preset{
+				{
+					Address: "0x300000",
+					Bytes:   "0xC0 0x0B",
+				},
+			},
 		},
 	)
 	document, editor := newSwitchSession(t, nil, claimingProtection(
@@ -258,7 +312,10 @@ func TestSwitchPlanRequiresAuthorization(t *testing.T) {
 	after := document.Snapshot()
 	if !bytes.Equal(
 		after.Data[switchTarget:switchTarget+2],
-		[]byte{0xC0, 0x0B},
+		[]byte{
+			0xC0,
+			0x0B,
+		},
 	) {
 		t.Fatal("authorized apply did not write the preset")
 	}
@@ -270,15 +327,25 @@ func TestSwitchPlanRequiresAuthorization(t *testing.T) {
 func TestSwitchPresetWithoutWritesCannotInstall(t *testing.T) {
 	definition := switchDefinition(
 		"",
-		patch.Option{Keyword: "OFFF"},
+		patch.Option{
+			Keyword: "OFFF",
+		},
 		patch.Option{
 			Keyword: "FIX",
-			Writes:  []patch.Preset{{Address: "0x300000", Bytes: "0x71 0x49"}},
+			Writes: []patch.Preset{
+				{
+					Address: "0x300000",
+					Bytes:   "0x71 0x49",
+				},
+			},
 		},
 	)
 	// The seeded ROM already holds FIX, so the empty preset becomes a selectable
 	// change that cannot be installed.
-	_, editor := newSwitchSession(t, []byte{0x71, 0x49}, nil)
+	_, editor := newSwitchSession(t, []byte{
+		0x71,
+		0x49,
+	}, nil)
 	draft, err := editor.NewSwitchDraft(definition)
 	if err != nil {
 		t.Fatal(err)
@@ -304,7 +371,12 @@ func TestSwitchDraftRejectsForeignTargets(t *testing.T) {
 		"",
 		patch.Option{
 			Keyword: "OFF",
-			Writes:  []patch.Preset{{Address: "0x1000000", Bytes: "0x00"}},
+			Writes: []patch.Preset{
+				{
+					Address: "0x1000000",
+					Bytes:   "0x00",
+				},
+			},
 		},
 	)
 	_, editor := newSwitchSession(t, nil, nil)

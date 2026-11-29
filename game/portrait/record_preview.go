@@ -13,7 +13,8 @@ import (
 type RecordPreview struct {
 	records.PortraitSelection
 
-	Main, Mini    graphics.Preview
+	Main          graphics.Preview
+	Mini          graphics.Preview
 	MiniResources []records.RecordResource
 	binding       edit.Stamp
 }
@@ -50,7 +51,9 @@ func (s *Editor) Mini(id int) (graphics.Preview, error) {
 		compressed: g.MiniOptional,
 		palette:    s.image.Data[palette : palette+32],
 	})
-	return graphics.Preview{Image: mini}, err
+	return graphics.Preview{
+		Image: mini,
+	}, err
 }
 
 // Preview decodes a record-owned reference selection from the same document
@@ -85,7 +88,11 @@ func (s *Editor) Preview(
 	return result, nil
 }
 
-type GenericFormat struct{ Pointer, Hook, Count int }
+type GenericFormat struct {
+	Pointer int
+	Hook    int
+	Count   int
+}
 
 func (s *Editor) genericPortrait(
 	id int,
@@ -124,5 +131,7 @@ func (s *Editor) genericPortrait(
 		32,
 		32,
 	)
-	return graphics.Preview{Image: bitmap}, resources, err
+	return graphics.Preview{
+		Image: bitmap,
+	}, resources, err
 }

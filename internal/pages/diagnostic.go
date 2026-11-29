@@ -17,7 +17,10 @@ type DiagnosticView struct {
 
 func NewDiagnosticView(source *editor.State) *DiagnosticView {
 	state := source.NewView()
-	return &DiagnosticView{Editor: state, page: diagnostic.New(state)}
+	return &DiagnosticView{
+		Editor: state,
+		page:   diagnostic.New(state),
+	}
 }
 
 func (view *DiagnosticView) Reload() {

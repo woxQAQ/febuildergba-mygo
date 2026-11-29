@@ -11,9 +11,13 @@ import (
 )
 
 type Rule struct {
-	Kind                                Kind
-	Pointers                            []int
-	Stride, FirstID, Count, Probe, Skip int
+	Kind     Kind
+	Pointers []int
+	Stride   int
+	FirstID  int
+	Count    int
+	Probe    int
+	Skip     int
 	// GrowMax is the confirmed record limit when adding records; zero means
 	// the table's addressing rules do not offer growth.
 	GrowMax       int
@@ -54,7 +58,10 @@ func (rule Rule) Read(
 			return t
 		}
 	} else {
-		t.Layout = Layout{Stride: rule.Stride, Count: rule.Count}
+		t.Layout = Layout{
+			Stride: rule.Stride,
+			Count:  rule.Count,
+		}
 		t.Pointer, t.Address = rule.locate(data)
 		if t.Pointer < 0 {
 			t.Err = fault.Wrap(
@@ -221,5 +228,8 @@ func (rule Rule) Extent(data []byte, table Table) (romwrite.Range, error) {
 	if !gba.Within(data, start, length) {
 		return romwrite.Range{}, edit.ErrLayout
 	}
-	return romwrite.Range{Start: start, End: start + length}, nil
+	return romwrite.Range{
+		Start: start,
+		End:   start + length,
+	}, nil
 }

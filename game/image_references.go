@@ -16,8 +16,13 @@ func (s *Session) imageReferences(
 	result := s.Records.ImageReferences(data, ref)
 	for _, claim := range s.claims(data) {
 		if ref.Kind == graphics.ItemIcon && claim.Site &&
-			claim.Owner == (romwrite.Owner{Resource: "itemicon"}) &&
-			claim.Range == (romwrite.Range{Start: g.icons.Pointer, End: g.icons.Pointer + 4}) {
+			claim.Owner == (romwrite.Owner{
+				Resource: "itemicon",
+			}) &&
+			claim.Range == (romwrite.Range{
+				Start: g.icons.Pointer,
+				End:   g.icons.Pointer + 4,
+			}) {
 			continue
 		}
 		result.Ranges = append(result.Ranges, claim.Range)

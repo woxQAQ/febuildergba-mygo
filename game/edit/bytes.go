@@ -17,11 +17,17 @@ type Region struct {
 	original []byte
 }
 
-func (r *Region) Address() int { return r.address }
+func (r *Region) Address() int {
+	return r.address
+}
 
-func (r *Region) Revision() uint64 { return r.binding.Revision() }
+func (r *Region) Revision() uint64 {
+	return r.binding.Revision()
+}
 
-func (r *Region) Bytes() []byte { return bytes.Clone(r.original) }
+func (r *Region) Bytes() []byte {
+	return bytes.Clone(r.original)
+}
 
 func (s *Bytes) Read(
 	address, length int,
@@ -64,7 +70,9 @@ func (s *Bytes) Apply(
 			Size:   len(region.original),
 		}
 	}
-	defer func() { err = fault.Wrap(err, "game.apply_region", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_region", ctx)
+	}()
 	if region == nil || !region.binding.sameDocument(s.context) {
 		return rom.ErrStale
 	}
@@ -74,7 +82,12 @@ func (s *Bytes) Apply(
 	if err := s.context.Document().Apply(
 		region.binding.Revision(),
 		"raw",
-		[]rom.Change{{Offset: region.address, Data: replacement}},
+		[]rom.Change{
+			{
+				Offset: region.address,
+				Data:   replacement,
+			},
+		},
 	); err != nil {
 		return err
 	}
@@ -88,9 +101,15 @@ type Bytes struct {
 	image   Input
 }
 
-func NewBytes(context *Context) *Bytes { return &Bytes{context: context} }
+func NewBytes(context *Context) *Bytes {
+	return &Bytes{
+		context: context,
+	}
+}
 
-func (s *Bytes) Refresh() { s.image = s.context.CaptureBytes() }
+func (s *Bytes) Refresh() {
+	s.image = s.context.CaptureBytes()
+}
 
 func (s *Bytes) Slice(address, length int) ([]byte, error) {
 	s.Refresh()

@@ -23,23 +23,34 @@ type eventKey struct {
 }
 
 type eventState struct {
-	data                   *event.ConditionDraft
-	preview                *event.ConditionPlan
-	selected, lastSelected int
-	list                   ui.ListState
-	inputs                 map[inputKey]*numberDraft
-	units                  map[*deployment.Draft]*entryDraft
-	generations            map[*deployment.Draft]uint64
-	content                components.DialogueContent
-	topology               uint64
-	editText               *dialogueTextNavigation
-	textReference          string
-	location               locationInteraction
-	positionFocus          ui.Handle
-	shops                  map[*shop.Draft]*shopview.View
+	data          *event.ConditionDraft
+	preview       *event.ConditionPlan
+	selected      int
+	lastSelected  int
+	list          ui.ListState
+	inputs        map[inputKey]*numberDraft
+	units         map[*deployment.Draft]*entryDraft
+	generations   map[*deployment.Draft]uint64
+	content       components.DialogueContent
+	topology      uint64
+	editText      *dialogueTextNavigation
+	textReference string
+	location      locationInteraction
+	positionFocus ui.Handle
+	shops         map[*shop.Draft]*shopview.View
 }
 
-type eventLabels struct{ title, add, remove, scope, preview, reload, apply, previewScope, help string }
+type eventLabels struct {
+	title        string
+	add          string
+	remove       string
+	scope        string
+	preview      string
+	reload       string
+	apply        string
+	previewScope string
+	help         string
+}
 
 func (v *Page) labelsFor(table event.Table) eventLabels {
 	if table == event.LocationEvents {
@@ -240,7 +251,9 @@ func (v *Page) talkEditor(
 				})
 			components.ActionButton(c, icons.Lucide.Trash(), labels.remove).
 				Disabled(state.Busy || stale || len(events) == 0).
-				OnClick(func() { state.SetErr(entry.removeSelected()) })
+				OnClick(func() {
+					state.SetErr(entry.removeSelected())
+				})
 		})
 		v.eventTable(c, entry, events, state.Session)
 		if len(events) > 0 {
@@ -261,11 +274,24 @@ func (v *Page) eventTable(
 		return
 	}
 	entry.list.Selected = &entry.selected
-	entry.list.Key = func(index int) any { return index }
+	entry.list.Key = func(index int) any {
+		return index
+	}
 	columns := []ui.TableColumn{
-		{ID: "index", Title: "#", Width: 30, Fixed: true},
-		{ID: "condition", Title: locales.TurnInterval()},
-		{ID: "phase", Title: locales.TurnPhase()},
+		{
+			ID:    "index",
+			Title: "#",
+			Width: 30,
+			Fixed: true,
+		},
+		{
+			ID:    "condition",
+			Title: locales.TurnInterval(),
+		},
+		{
+			ID:    "phase",
+			Title: locales.TurnPhase(),
+		},
 		{
 			ID:    "flag",
 			Title: locales.Label(event.EventFlag),
@@ -401,7 +427,9 @@ func (v *Page) eventActions(
 		ui.Button(c.Key("reload"), reload).
 			Tooltip(help).
 			Disabled(state.Busy).
-			OnClick(func() { delete(v.events, key) })
+			OnClick(func() {
+				delete(v.events, key)
+			})
 	})
 	if entry.preview == nil {
 		return

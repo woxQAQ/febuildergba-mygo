@@ -12,14 +12,15 @@ import (
 )
 
 type roadTilesetState struct {
-	request         *worldmap.RoadTileset
-	draft           *worldmap.RoadTilesetDraft
-	plan            *worldmap.RoadTilesetPlan
-	image           *image.RGBA
-	preview         bool
-	err             error
-	route           *worldmap.RouteDraft
-	road, roadInput *image.RGBA
+	request   *worldmap.RoadTileset
+	draft     *worldmap.RoadTilesetDraft
+	plan      *worldmap.RoadTilesetPlan
+	image     *image.RGBA
+	preview   bool
+	err       error
+	route     *worldmap.RouteDraft
+	road      *image.RGBA
+	roadInput *image.RGBA
 }
 
 func (p *Page) SetRoadTilesetActions(
@@ -119,7 +120,9 @@ func (p *Page) roadTilesetPreview(c *ui.Context) {
 				Disabled(p.state.Busy || stale || !s.plan.Current(e)).
 				OnClick(func() {
 					s.err = p.state.Edit(
-						func() error { return e.ApplyRoadTileset(s.plan) },
+						func() error {
+							return e.ApplyRoadTileset(s.plan)
+						},
 					)
 					if s.err == nil {
 						p.state.Session.Refresh()
@@ -130,7 +133,10 @@ func (p *Page) roadTilesetPreview(c *ui.Context) {
 				})
 			ui.Button(c.Key("cancel-road-tileset"), locales.Cancel()).
 				Disabled(p.state.Busy).
-				OnClick(func() { p.roadTileset = &roadTilesetState{}; p.imageFiles.Focus(c) })
+				OnClick(func() {
+					p.roadTileset = &roadTilesetState{}
+					p.imageFiles.Focus(c)
+				})
 			if s.plan != nil {
 				added := s.plan.Appended()
 				ui.Text(c, fmt.Sprintf("+%d B", added.End-added.Start)).

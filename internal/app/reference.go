@@ -32,7 +32,12 @@ func chooseReference(
 			Parent: win,
 			Title:  title,
 			Filters: []mygo.FileFilter{
-				{Name: "GBA", Extensions: []string{"gba"}},
+				{
+					Name: "GBA",
+					Extensions: []string{
+						"gba",
+					},
+				},
 			},
 		})
 		var (
@@ -46,7 +51,9 @@ func chooseReference(
 				err = fault.Wrap(
 					err,
 					"app.choose_reference",
-					fault.Context{Path: filepath.Base(name)},
+					fault.Context{
+						Path: filepath.Base(name),
+					},
 				)
 			}
 		}
@@ -80,7 +87,12 @@ func exportPatchData(
 			Title:       locales.PatchesExportRecords(),
 			DefaultPath: name,
 			Filters: []mygo.FileFilter{
-				{Name: "Text", Extensions: []string{"txt"}},
+				{
+					Name: "Text",
+					Extensions: []string{
+						"txt",
+					},
+				},
 			},
 		})
 		if err == nil && path != "" {
@@ -88,7 +100,9 @@ func exportPatchData(
 			err = fault.Wrap(
 				err,
 				"app.export_patch_data",
-				fault.Context{Path: filepath.Base(path)},
+				fault.Context{
+					Path: filepath.Base(path),
+				},
 			)
 		}
 		win.Update(func() {
@@ -113,7 +127,12 @@ func importPatchData(
 			Parent: win,
 			Title:  locales.PatchesImportRecords(),
 			Filters: []mygo.FileFilter{
-				{Name: "Text", Extensions: []string{"txt"}},
+				{
+					Name: "Text",
+					Extensions: []string{
+						"txt",
+					},
+				},
 			},
 		})
 		var content []byte
@@ -122,7 +141,9 @@ func importPatchData(
 			err = fault.Wrap(
 				err,
 				"app.import_patch_data",
-				fault.Context{Path: filepath.Base(paths[0])},
+				fault.Context{
+					Path: filepath.Base(paths[0]),
+				},
 			)
 		}
 		win.Update(func() {

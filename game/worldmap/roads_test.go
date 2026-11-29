@@ -18,7 +18,10 @@ import (
 )
 
 func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapRoadFixture(version)
 			s := testutil.Open(t, f)
@@ -35,9 +38,18 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				cell  worldmap.RoadCell
 			}{
 				{image.Pt(0, 1), worldmap.RoadCell{}},
-				{image.Pt(2, 1), worldmap.RoadCell{Present: true}},
-				{image.Pt(59, 2), worldmap.RoadCell{Tile: 1, Present: true}},
-				{image.Pt(0, 3), worldmap.RoadCell{Tile: 1, FlipX: true, Present: true}},
+				{image.Pt(2, 1), worldmap.RoadCell{
+					Present: true,
+				}},
+				{image.Pt(59, 2), worldmap.RoadCell{
+					Tile:    1,
+					Present: true,
+				}},
+				{image.Pt(0, 3), worldmap.RoadCell{
+					Tile:    1,
+					FlipX:   true,
+					Present: true,
+				}},
 			} {
 				if got, ok := road.Cell(
 					check.point.X,
@@ -54,13 +66,18 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				Present: true,
 			}
 			if err = road.Stroke(
-				[]image.Point{image.Pt(6, 1), image.Pt(8, 1)},
+				[]image.Point{
+					image.Pt(6, 1),
+					image.Pt(8, 1),
+				},
 				brush,
 			); err != nil {
 				t.Fatal(err)
 			}
 			if err = road.Stroke(
-				[]image.Point{image.Pt(3, 1)},
+				[]image.Point{
+					image.Pt(3, 1),
+				},
 				worldmap.RoadCell{},
 			); err != nil {
 				t.Fatal(err)
@@ -69,7 +86,13 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err = d.SetPoints(
-				[]worldmap.MovementPoint{{Progress: 2048, X: -1, Y: 55}},
+				[]worldmap.MovementPoint{
+					{
+						Progress: 2048,
+						X:        -1,
+						Y:        55,
+					},
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -79,7 +102,9 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(plan.RoadChanges()) != 4 || len(plan.RoadShared()) != 31 ||
-				!slices.Equal(plan.Shared(), []int{1}) {
+				!slices.Equal(plan.Shared(), []int{
+					1,
+				}) {
 				t.Fatal("plan changes/sharing")
 			}
 			if !bytes.Equal(before.Data, s.Document.Snapshot().Data) ||
@@ -107,14 +132,62 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 			)
 			want[at+5] = 5
 			want = append(want, []byte{
-				1, 1, 2, 1, 0, 0, 0, 0,
-				4, 1, 1, 1, 1, 12,
-				6, 1, 3, 1, 1, 12, 1, 12, 1, 12,
-				59, 2, 1, 1, 1, 0,
-				0, 3, 1, 1, 1, 4,
-				0xFF, 0, 0, 0,
-				0, 8, 0, 0, 0xFF, 0xFF, 55, 0,
-				0xFE, 0xFF, 0xFF, 0xFF, 0x91, 0xA2, 0xB3, 0xC4,
+				1,
+				1,
+				2,
+				1,
+				0,
+				0,
+				0,
+				0,
+				4,
+				1,
+				1,
+				1,
+				1,
+				12,
+				6,
+				1,
+				3,
+				1,
+				1,
+				12,
+				1,
+				12,
+				1,
+				12,
+				59,
+				2,
+				1,
+				1,
+				1,
+				0,
+				0,
+				3,
+				1,
+				1,
+				1,
+				4,
+				0xFF,
+				0,
+				0,
+				0,
+				0,
+				8,
+				0,
+				0,
+				0xFF,
+				0xFF,
+				55,
+				0,
+				0xFE,
+				0xFF,
+				0xFF,
+				0xFF,
+				0x91,
+				0xA2,
+				0xB3,
+				0xC4,
 			}...)
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -140,7 +213,10 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 			fresh, _ := s.WorldMap.NewRouteDraft(0)
 			saved, _ := fresh.Road()
 			if pixel := saved.Preview().
-				RGBAAt(6*8, 8); pixel != (color.RGBA{B: 255, A: 255}) {
+				RGBAAt(6*8, 8); pixel != (color.RGBA{
+				B: 255,
+				A: 255,
+			}) {
 				t.Fatal("flipped preview", pixel)
 			}
 			other, _ := s.WorldMap.NewRouteDraft(1)
@@ -160,20 +236,35 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 	initial := road.Preview()
-	brush := worldmap.RoadCell{Tile: 1, Present: true}
+	brush := worldmap.RoadCell{
+		Tile:    1,
+		Present: true,
+	}
 	if err = road.Stroke(
-		[]image.Point{image.Pt(5, 5), image.Pt(8, 8)},
+		[]image.Point{
+			image.Pt(5, 5),
+			image.Pt(8, 8),
+		},
 		brush,
 	); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []image.Point{image.Pt(5, 5), image.Pt(6, 6), image.Pt(7, 7), image.Pt(8, 8)} {
+	for _, p := range []image.Point{
+		image.Pt(5, 5),
+		image.Pt(6, 6),
+		image.Pt(7, 7),
+		image.Pt(8, 8),
+	} {
 		if cell, _ := road.Cell(p.X, p.Y); cell != brush {
 			t.Fatal("hole in stroke", p)
 		}
 	}
 	painted := road.Preview()
-	for _, invalid := range [][]image.Point{{image.Pt(1, 1), image.Pt(60, 1)}, {image.Pt(-1, 0)}, nil} {
+	for _, invalid := range [][]image.Point{
+		{image.Pt(1, 1), image.Pt(60, 1)},
+		{image.Pt(-1, 0)},
+		nil,
+	} {
 		if err = road.Stroke(
 			invalid,
 			brush,
@@ -183,8 +274,13 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		}
 	}
 	if err = road.Stroke(
-		[]image.Point{image.Pt(1, 1)},
-		worldmap.RoadCell{Tile: road.TileCount(), Present: true},
+		[]image.Point{
+			image.Pt(1, 1),
+		},
+		worldmap.RoadCell{
+			Tile:    road.TileCount(),
+			Present: true,
+		},
 	); !errors.Is(
 		err,
 		edit.ErrValue,
@@ -204,8 +300,12 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 	// Painting an explicit tile zero into a gap is a change, and erasing it
 	// removes the cell rather than replacing it with another transparent tile.
 	if err = road.Stroke(
-		[]image.Point{image.Pt(0, 0)},
-		worldmap.RoadCell{Present: true},
+		[]image.Point{
+			image.Pt(0, 0),
+		},
+		worldmap.RoadCell{
+			Present: true,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +316,9 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		t.Fatal("explicit tile zero omitted")
 	}
 	if err = road.Stroke(
-		[]image.Point{image.Pt(0, 0)},
+		[]image.Point{
+			image.Pt(0, 0),
+		},
 		worldmap.RoadCell{},
 	); err != nil ||
 		road.Modified() {
@@ -246,7 +348,12 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 	}
 	after := s.Document.Snapshot()
 	if len(after.Data) != len(before.Data)+4 ||
-		!bytes.Equal(after.Data[len(before.Data):], []byte{0xFF, 0, 0, 0}) ||
+		!bytes.Equal(after.Data[len(before.Data):], []byte{
+			0xFF,
+			0,
+			0,
+			0,
+		}) ||
 		plan.After().Road == 0 ||
 		plan.After().Movement != 0 {
 		t.Fatal(
@@ -274,8 +381,13 @@ func TestRoadEditingWithUnreadableBackground(t *testing.T) {
 		t.Fatal("background blocked roads", err)
 	}
 	if err = road.Stroke(
-		[]image.Point{image.Pt(5, 5)},
-		worldmap.RoadCell{Tile: 1, Present: true},
+		[]image.Point{
+			image.Pt(5, 5),
+		},
+		worldmap.RoadCell{
+			Tile:    1,
+			Present: true,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +410,18 @@ func TestRoadEditingWithUnreadableBackground(t *testing.T) {
 }
 
 func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "overlap", "capacity", "combined-capacity", "malformed", "unknown-tile", "unknown-bits", "broken-palette"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"overlap",
+		"capacity",
+		"combined-capacity",
+		"malformed",
+		"unknown-tile",
+		"unknown-bits",
+		"broken-palette",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapRoadFixture("FE8J")
 			at := f.GetPosition("worldmap_routes")
@@ -324,7 +447,11 @@ func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
 			if scenario == "overlap" {
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: at, Stride: 52, Count: 1},
+					records.Layout{
+						Address: at,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -362,14 +489,25 @@ func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
 				return
 			}
 			if err = road.Stroke(
-				[]image.Point{image.Pt(5, 5)},
-				worldmap.RoadCell{Tile: 1, Present: true},
+				[]image.Point{
+					image.Pt(5, 5),
+				},
+				worldmap.RoadCell{
+					Tile:    1,
+					Present: true,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
 			if scenario == "combined-capacity" {
 				if err = d.SetPoints(
-					[]worldmap.MovementPoint{{Progress: 2048, X: 10, Y: 10}},
+					[]worldmap.MovementPoint{
+						{
+							Progress: 2048,
+							X:        10,
+							Y:        10,
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -388,7 +526,9 @@ func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(

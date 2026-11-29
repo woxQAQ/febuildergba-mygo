@@ -20,6 +20,8 @@ github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/ulikunitz/xz v0.5.15 h1:9DNdB5s+SgV3bQ2ApL10xRc35ck0DuIX/isZvIk+ubY=
 github.com/ulikunitz/xz v0.5.15/go.mod h1:nbz6k7qbPmH4IRqmfOplQw/tblSgqTqBwxkY0oWt/14=
+github.com/woxQAQ/go-tools v0.0.0-20261128074417-16b8c06a85f6 h1:c1wlXJ+yprqFo5kY5O5Q73gXhC8K6CQ3xWyvof6s3CA=
+github.com/woxQAQ/go-tools v0.0.0-20261128074417-16b8c06a85f6/go.mod h1:QAidx0AG4hcpHMLQqm0baX9I/btIZXdZpjVeD9XG2QY=
 github.com/woxQAQ/long-funcparam-detectorgo v0.0.0-20261113054107-a657b05b7afa h1:Tlwte/3jzEsxQhYwT22OzGzaAsVk+nqIn4mYlR7xXjw=
 github.com/woxQAQ/long-funcparam-detectorgo v0.0.0-20261113054107-a657b05b7afa/go.mod h1:iV5ZwsBuScGVH6qcVq4nlcMR5VFLlJTT8UuIBF/xTog=
 go.digitalxero.dev/rpm v0.3.4 h1:iq+rx7zB6wQeNhLQ1mcvW92v9ZqNaxCvuu0+nPVit4w=

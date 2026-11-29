@@ -15,10 +15,11 @@ import (
 )
 
 type triggerState struct {
-	table           event.Table
-	index, selected int
-	list            ui.ListState
-	newType         string
+	table    event.Table
+	index    int
+	selected int
+	list     ui.ListState
+	newType  string
 }
 
 type triggerRow struct {
@@ -69,7 +70,10 @@ func (v *Page) triggerEditor(
 	}
 	entries := make(map[event.Table]*eventState, 2)
 	var rows []triggerRow
-	for _, table := range []event.Table{event.TurnEvents, event.AlwaysEvents} {
+	for _, table := range []event.Table{
+		event.TurnEvents,
+		event.AlwaysEvents,
+	} {
 		entry, err := v.eventDraft(state, eventKey{row.ID, table})
 		if err != nil {
 			ui.Text(c, v.labelsFor(table).title+": "+components.ErrorText(err)).
@@ -123,7 +127,10 @@ func (v *Page) triggerEditor(
 						Width: 110,
 						Fixed: true,
 					},
-					{ID: "condition", Title: locales.ChapterTriggerCondition()},
+					{
+						ID:    "condition",
+						Title: locales.ChapterTriggerCondition(),
+					},
 					{
 						ID:    "flag",
 						Title: locales.Label(event.EventFlag),
@@ -159,7 +166,10 @@ func (v *Page) triggerEditor(
 						v.eventDetails(c, state, row, entry)
 					})
 			}
-			for _, table := range []event.Table{event.TurnEvents, event.AlwaysEvents} {
+			for _, table := range []event.Table{
+				event.TurnEvents,
+				event.AlwaysEvents,
+			} {
 				entry := entries[table]
 				if entry == nil ||
 					!entry.data.Modified() && !entry.invalid() &&
@@ -183,10 +193,11 @@ func (v *Page) triggerActions(
 	hasSelection bool,
 ) {
 	templates := []struct {
-		label, help string
-		table       event.Table
-		objective   bool
-		template    event.ObjectiveTemplate
+		label     string
+		help      string
+		table     event.Table
+		objective bool
+		template  event.ObjectiveTemplate
 	}{
 		{locales.TurnAdd(), locales.TurnNewHelp(), event.TurnEvents, false, 0},
 		{locales.AreaAdd(), locales.AreaScope(), event.AlwaysEvents, false, 0},

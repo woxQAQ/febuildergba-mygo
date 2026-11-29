@@ -50,18 +50,30 @@ const (
 // Location is a decoded tile trigger. Command IDs are version-specific; Kind
 // describes confirmed combinations of condition type and tile command.
 type Location struct {
-	Kind                               LocationKind
-	Position                           image.Point
-	Command, Item, Money               int
-	GoldItem, GoldMinimum, ItemMaximum int
-	ShopKind                           ShopKind
+	Kind        LocationKind
+	Position    image.Point
+	Command     int
+	Item        int
+	Money       int
+	GoldItem    int
+	GoldMinimum int
+	ItemMaximum int
+	ShopKind    ShopKind
 }
 
 type locationLayout struct {
-	visit, seize, chest, door, center, shop          byte
-	goldItem, goldMinimum, itemMaximum, commandWidth int
-	indirectChest                                    LocationKind
-	indirectTarget                                   ConditionTarget
+	visit          byte
+	seize          byte
+	chest          byte
+	door           byte
+	center         byte
+	shop           byte
+	goldItem       int
+	goldMinimum    int
+	itemMaximum    int
+	commandWidth   int
+	indirectChest  LocationKind
+	indirectTarget ConditionTarget
 }
 
 func wordLocations(goldItem int) locationLayout {
@@ -82,10 +94,12 @@ func wordLocations(goldItem int) locationLayout {
 
 func (f Format) location(raw []byte) (Location, ConditionTarget) {
 	location := Location{
-		Position: image.Pt(int(raw[8]), int(raw[9])),
-		Command:  int(raw[10]),
-		Item:     int(gba.Uint16(raw, 4)), Money: int(gba.Uint16(raw, 6)),
-		GoldItem: f.locations.goldItem, GoldMinimum: f.locations.goldMinimum,
+		Position:    image.Pt(int(raw[8]), int(raw[9])),
+		Command:     int(raw[10]),
+		Item:        int(gba.Uint16(raw, 4)),
+		Money:       int(gba.Uint16(raw, 6)),
+		GoldItem:    f.locations.goldItem,
+		GoldMinimum: f.locations.goldMinimum,
 		ItemMaximum: f.locations.itemMaximum,
 	}
 	kind := gba.Uint16(raw, 0)
@@ -149,14 +163,36 @@ func (d *ConditionDraft) locationFields(index int) []records.Field {
 		return nil
 	}
 	fields := []records.Field{
-		{ID: LocationX, Offset: 8, Width: 1},
-		{ID: LocationY, Offset: 9, Width: 1},
-		{ID: EventFlag, Offset: 2, Width: 2, Hex: true},
+		{
+			ID:     LocationX,
+			Offset: 8,
+			Width:  1,
+		},
+		{
+			ID:     LocationY,
+			Offset: 9,
+			Width:  1,
+		},
+		{
+			ID:     EventFlag,
+			Offset: 2,
+			Width:  2,
+			Hex:    true,
+		},
 	}
 	if location.Kind == Chest {
 		fields = append(fields,
-			records.Field{ID: ChestItem, Offset: 4, Width: 2, Hex: true},
-			records.Field{ID: ChestMoney, Offset: 6, Width: 2})
+			records.Field{
+				ID:     ChestItem,
+				Offset: 4,
+				Width:  2,
+				Hex:    true,
+			},
+			records.Field{
+				ID:     ChestMoney,
+				Offset: 6,
+				Width:  2,
+			})
 	}
 	return fields
 }
@@ -176,7 +212,9 @@ func (d *ConditionDraft) AddLocation(s *Editor, kind LocationKind) error {
 	f := d.original.format
 	raw := make([]byte, 12)
 	raw[0], raw[10] = 5, f.locations.visit
-	record := eventRecord{raw: raw}
+	record := eventRecord{
+		raw: raw,
+	}
 	switch kind {
 	case House, Village:
 		if kind == Village {
@@ -337,7 +375,12 @@ func locationResources(data []byte, condition *Condition) []romwrite.Range {
 				gba.Within(data, at, shop.PayloadSize) {
 				end = max(end, at+shop.PayloadSize)
 			}
-			return []romwrite.Range{{Start: at, End: end}}
+			return []romwrite.Range{
+				{
+					Start: at,
+					End:   end,
+				},
+			}
 		}
 	}
 	condition.Warnings = append(condition.Warnings, ErrEventConditions)

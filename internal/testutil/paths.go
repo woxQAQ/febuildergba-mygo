@@ -9,9 +9,30 @@ func NewPathFixture(version string) *FixtureBuilder {
 	}
 	units, path := f.GetPosition("deploy_units"), f.GetPosition("deploy_path")
 	f.WriteAt(path, []byte{
-		0xC2, 0x50, 0xAC, 4, 1, 0, 12, 0,
-		0x44, 0xA1, 0xD6, 0, 0xFF, 0xFF, 0, 0x80,
-		0xC6, 0x01, 0xBD, 1, 0, 0, 60, 0,
+		0xC2,
+		0x50,
+		0xAC,
+		4,
+		1,
+		0,
+		12,
+		0,
+		0x44,
+		0xA1,
+		0xD6,
+		0,
+		0xFF,
+		0xFF,
+		0,
+		0x80,
+		0xC6,
+		0x01,
+		0xBD,
+		1,
+		0,
+		0,
+		60,
+		0,
 	})
 	f.WriteU8(units+7, 3)
 	f.WriteU8(units+20+7, 3)

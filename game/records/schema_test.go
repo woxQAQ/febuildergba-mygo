@@ -14,14 +14,46 @@ func TestSessionLayoutValidation(t *testing.T) {
 	s := testutil.Open(t, testutil.NewMinimalFE8U())
 	original := s.Document.Snapshot()
 	for _, layout := range []records.Layout{
-		{Address: -4, Stride: 52, Count: 2},
-		{Address: 0x200001, Stride: 52, Count: 2},
-		{Address: 0x200000, Stride: 4, Count: 2},
-		{Address: 0x200000, Stride: 53, Count: 2},
-		{Address: 0x200000, Stride: 52, Count: 0},
-		{Address: 0x200000, Stride: 52, Count: 256},
-		{Address: len(original.Data) - 4, Stride: 52, Count: 2},
-		{Address: 0x200000, Stride: int(^uint(0) >> 1), Count: 2},
+		{
+			Address: -4,
+			Stride:  52,
+			Count:   2,
+		},
+		{
+			Address: 0x200001,
+			Stride:  52,
+			Count:   2,
+		},
+		{
+			Address: 0x200000,
+			Stride:  4,
+			Count:   2,
+		},
+		{
+			Address: 0x200000,
+			Stride:  53,
+			Count:   2,
+		},
+		{
+			Address: 0x200000,
+			Stride:  52,
+			Count:   0,
+		},
+		{
+			Address: 0x200000,
+			Stride:  52,
+			Count:   256,
+		},
+		{
+			Address: len(original.Data) - 4,
+			Stride:  52,
+			Count:   2,
+		},
+		{
+			Address: 0x200000,
+			Stride:  int(^uint(0) >> 1),
+			Count:   2,
+		},
 	} {
 		if err := s.Records.UseLayout(
 			records.Units,
@@ -35,7 +67,11 @@ func TestSessionLayoutValidation(t *testing.T) {
 	}
 	if err := s.Records.UseLayout(
 		records.Units,
-		records.Layout{Address: 0x200000, Stride: 52, Count: 2},
+		records.Layout{
+			Address: 0x200000,
+			Stride:  52,
+			Count:   2,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}

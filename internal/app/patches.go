@@ -31,6 +31,8 @@ func (m *application) loadPatches(
 			}
 			index = catalog.DetectionIndex(data)
 		}
-		win.Update(func() { done(catalog, evals, index, err) })
+		win.Update(func() {
+			done(catalog, evals, index, err)
+		})
 	}()
 }

@@ -45,9 +45,11 @@ var (
 )
 
 type Field struct {
-	ID            string
-	Offset, Width int
-	Min, Max      uint32
+	ID     string
+	Offset int
+	Width  int
+	Min    uint32
+	Max    uint32
 }
 
 func (f Field) Value(raw []byte) uint32 {
@@ -79,15 +81,20 @@ func field(id string, offset, width int, minimum, maximum uint32) Field {
 // Rule describes one native table's structure. Pointers are its confirmed
 // consumers, listed by the version file.
 type Rule struct {
-	Kind                        Kind
-	Pointers                    []int
-	Stride, EndOffset, EndWidth int
-	EndValue                    uint32
-	Fields                      []Field
+	Kind      Kind
+	Pointers  []int
+	Stride    int
+	EndOffset int
+	EndWidth  int
+	EndValue  uint32
+	Fields    []Field
 }
 
 func (r Rule) ended(raw []byte) bool {
-	return (Field{Offset: r.EndOffset, Width: r.EndWidth}).Value(
+	return (Field{
+		Offset: r.EndOffset,
+		Width:  r.EndWidth,
+	}).Value(
 		raw,
 	) == r.EndValue
 }
@@ -192,13 +199,14 @@ func FE8DeathFields() []Field {
 // Table retains a complete native terminator. Divergent known consumers are
 // reported instead of guessing which entry should drive checks and execution.
 type Table struct {
-	Kind            Kind
-	Address, Stride int
-	Pointers        []int
-	Entries         []Entry
-	Err             error
-	terminator      []byte
-	rule            Rule
+	Kind       Kind
+	Address    int
+	Stride     int
+	Pointers   []int
+	Entries    []Entry
+	Err        error
+	terminator []byte
+	rule       Rule
 }
 type Entry struct {
 	ID      uint64
@@ -251,7 +259,11 @@ func readTable(data []byte, r Rule, site int) (result Table) {
 			"quote.read_table",
 			fault.Context{
 				Table: string(r.Kind),
-				Range: &fault.Range{Offset: site, Length: 4, Size: len(data)},
+				Range: &fault.Range{
+					Offset: site,
+					Length: 4,
+					Size:   len(data),
+				},
 			},
 		)
 	}()
@@ -276,7 +288,11 @@ func readTable(data []byte, r Rule, site int) (result Table) {
 		}
 		result.Entries = append(
 			result.Entries,
-			Entry{ID: uint64(i + 1), Address: address, Raw: slices.Clone(raw)},
+			Entry{
+				ID:      uint64(i + 1),
+				Address: address,
+				Raw:     slices.Clone(raw),
+			},
 		)
 	}
 	result.Err = ErrTable
@@ -289,12 +305,15 @@ func readTable(data []byte, r Rule, site int) (result Table) {
 func (f Format) Claims(data []byte) []romwrite.Claim {
 	var result []romwrite.Claim
 	for _, r := range f.Rules {
-		owner := romwrite.Owner{Resource: string(r.Kind)}
+		owner := romwrite.Owner{
+			Resource: string(r.Kind),
+		}
 		for _, site := range r.Pointers {
 			result = append(
 				result,
 				romwrite.Claim{
-					Start: site, End: site + 4,
+					Start: site,
+					End:   site + 4,
 					Owner: owner,
 					Site:  true,
 				},

@@ -129,7 +129,8 @@ func fileBody(raw string) string {
 type FileEntry struct {
 	ID             uint16
 	Line           int
-	Before, After  string
+	Before         string
+	After          string
 	Changed        bool
 	Err            error
 	Uses           []Use
@@ -155,11 +156,16 @@ func (d *Import) Current(
 ) bool {
 	return d != nil && d.source.Current(s)
 }
-func (d *Import) Entries() []FileEntry { return cloneFileEntries(d.entries) }
+
+func (d *Import) Entries() []FileEntry {
+	return cloneFileEntries(d.entries)
+}
 
 func fileError(code fault.Code, line int, id uint16, cause error) error {
 	return fault.New(code, "game.text_file", fault.Context{
-		Resource: Resource, ResourceID: new(int(id)), RecordID: new(line),
+		Resource:   Resource,
+		ResourceID: new(int(id)),
+		RecordID:   new(line),
 	}, cause)
 }
 
@@ -169,7 +175,11 @@ func (f *File) Import(content []byte) (*Import, error) {
 	if len(content) == 0 || len(content) > MaxFileSize {
 		return nil, ErrFileSize
 	}
-	content = bytes.TrimPrefix(content, []byte{0xEF, 0xBB, 0xBF})
+	content = bytes.TrimPrefix(content, []byte{
+		0xEF,
+		0xBB,
+		0xBF,
+	})
 	if !utf8.Valid(content) {
 		return nil, ErrFileSyntax
 	}
@@ -177,7 +187,9 @@ func (f *File) Import(content []byte) (*Import, error) {
 		strings.ReplaceAll(string(content), "\r\n", "\n"),
 		"\n",
 	)
-	result := &Import{source: f}
+	result := &Import{
+		source: f,
+	}
 	seen := make(map[uint16]bool)
 	var body []string
 	var id uint16
@@ -249,7 +261,11 @@ func (f *File) Import(content []byte) (*Import, error) {
 			continue
 		}
 		line := raw
-		for _, marker := range []string{"{J}", "{U}", "//"} {
+		for _, marker := range []string{
+			"{J}",
+			"{U}",
+			"//",
+		} {
 			at := strings.Index(line, marker)
 			if at == 0 {
 				line = ""
@@ -434,7 +450,9 @@ func (f Format) fileValue(content string) (Value, error) {
 	if pending != 0 || len(words) > 4096 {
 		return Value{}, ErrTextArgument
 	}
-	value := f.descriptionValue(textStream{words: words})
+	value := f.descriptionValue(textStream{
+		words: words,
+	})
 	return value, nil
 }
 
@@ -450,8 +468,13 @@ func (p *ImportPlan) Current(
 	return p != nil && p.commit.Current(s.context)
 }
 
-func (p *ImportPlan) Entries() []FileEntry { return cloneFileEntries(p.entries) }
-func (p *ImportPlan) AddedBytes() int      { return p.addedBytes }
+func (p *ImportPlan) Entries() []FileEntry {
+	return cloneFileEntries(p.entries)
+}
+
+func (p *ImportPlan) AddedBytes() int {
+	return p.addedBytes
+}
 
 func (s *Editor) PlanImport(draft *Import) (*ImportPlan, error) {
 	if draft == nil || !draft.Current(s) {
@@ -470,7 +493,9 @@ func (s *Editor) PlanImport(draft *Import) (*ImportPlan, error) {
 		return nil, fault.New(
 			ErrFileEntries,
 			"game.plan_text_import",
-			fault.Context{Resource: Resource},
+			fault.Context{
+				Resource: Resource,
+			},
 			errors.Join(invalid...),
 		)
 	}
@@ -494,7 +519,9 @@ func (s *Editor) PlanImport(draft *Import) (*ImportPlan, error) {
 		return nil, fault.Wrap(
 			err,
 			"game.plan_text_import",
-			fault.Context{Resource: Resource},
+			fault.Context{
+				Resource: Resource,
+			},
 		)
 	}
 	return &ImportPlan{
@@ -515,6 +542,8 @@ func (s *Editor) ApplyImport(plan *ImportPlan) error {
 	return fault.Wrap(
 		plan.commit.Apply(s.context),
 		"game.apply_text_import",
-		fault.Context{Resource: Resource},
+		fault.Context{
+			Resource: Resource,
+		},
 	)
 }

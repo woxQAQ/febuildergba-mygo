@@ -22,18 +22,22 @@ var ErrInventory = fault.Code{
 
 // Item retains the second byte without assuming a durability or skill patch.
 type Item struct {
-	ID, Extra byte
+	ID    byte
+	Extra byte
 }
 
 // Draft owns inventory bytes only. The referring editor binds it to a document
 // and commits its payload together with the selected references.
 type Draft struct {
-	address         int
-	original, items []Item
-	terminator      byte
+	address    int
+	original   []Item
+	items      []Item
+	terminator byte
 }
 
-func NewDraft() *Draft { return &Draft{} }
+func NewDraft() *Draft {
+	return &Draft{}
+}
 
 func Read(data []byte, address int) (result *Draft, err error) {
 	defer func() {
@@ -50,7 +54,9 @@ func Read(data []byte, address int) (result *Draft, err error) {
 		!gba.Within(data, address, PayloadSize) {
 		return nil, ErrInventory
 	}
-	d := &Draft{address: address}
+	d := &Draft{
+		address: address,
+	}
 	for i := 0; i <= MaxItems; i++ {
 		at := address + i*2
 		if data[at] == 0 {
@@ -61,20 +67,35 @@ func Read(data []byte, address int) (result *Draft, err error) {
 		if i == MaxItems {
 			break
 		}
-		d.items = append(d.items, Item{ID: data[at], Extra: data[at+1]})
+		d.items = append(d.items, Item{
+			ID:    data[at],
+			Extra: data[at+1],
+		})
 	}
 	return nil, ErrInventory
 }
 
-func (d *Draft) Address() int  { return d.address }
-func (d *Draft) Items() []Item { return slices.Clone(d.items) }
-func (d *Draft) Count() int    { return len(d.items) }
+func (d *Draft) Address() int {
+	return d.address
+}
+
+func (d *Draft) Items() []Item {
+	return slices.Clone(d.items)
+}
+
+func (d *Draft) Count() int {
+	return len(d.items)
+}
 
 // WorldMapHidden reports whether the first halfword hides the native node menu
 // entry. An empty item list with a nonzero terminator byte remains visible.
-func (d *Draft) WorldMapHidden() bool { return len(d.items) == 0 && d.terminator == 0 }
+func (d *Draft) WorldMapHidden() bool {
+	return len(d.items) == 0 && d.terminator == 0
+}
 
-func (d *Draft) Modified() bool { return d.address == 0 || !slices.Equal(d.original, d.items) }
+func (d *Draft) Modified() bool {
+	return d.address == 0 || !slices.Equal(d.original, d.items)
+}
 
 func (d *Draft) Clone() *Draft {
 	result := *d
@@ -92,7 +113,9 @@ func (d *Draft) Add(id int) error {
 	}
 	d.items = append(
 		d.items,
-		Item{ID: byte(id)},
+		Item{
+			ID: byte(id),
+		},
 	)
 	return nil
 }

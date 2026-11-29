@@ -43,15 +43,23 @@ func (p *Page) dialogueBody(
 		actions.EditLabel = locales.QuoteApplyThenEdit()
 	}
 	if textErr == nil {
-		actions.Choose = func() { p.beginTextChoice(entry, row.ID) }
+		actions.Choose = func() {
+			p.beginTextChoice(entry, row.ID)
+		}
 		if !entry.invalid() && p.openText != nil {
-			actions.Edit = func() { p.editDialogueText(entry, textID) }
+			actions.Edit = func() {
+				p.editDialogueText(entry, textID)
+			}
 		}
 	}
 	if defeatTable(entry.draft.Kind()) {
-		actions.Menu = func(menu *ui.Menu) { p.defeatMenu(menu, entry, index, disabled) }
+		actions.Menu = func(menu *ui.Menu) {
+			p.defeatMenu(menu, entry, index, disabled)
+		}
 	} else if scriptErr == nil || textID != 0 {
-		actions.Menu = func(menu *ui.Menu) { p.battleContentMenu(menu, entry, index, disabled) }
+		actions.Menu = func(menu *ui.Menu) {
+			p.battleContentMenu(menu, entry, index, disabled)
+		}
 	}
 	p.dialog.Render(c, p.state, textID, disabled, empty, actions)
 	if defeatTable(entry.draft.Kind()) {
@@ -137,7 +145,10 @@ func (p *Page) beginTextChoice(entry *tableState, row uint64) {
 	if p.state.Busy {
 		return
 	}
-	choice := &dialogueTextChoice{entry: entry, row: row}
+	choice := &dialogueTextChoice{
+		entry: entry,
+		row:   row,
+	}
 	index, err := p.textChoiceIndex(choice)
 	if err != nil {
 		p.state.SetErr(err)

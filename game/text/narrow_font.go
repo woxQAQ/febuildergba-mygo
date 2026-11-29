@@ -11,7 +11,10 @@ import (
 // NarrowFont MenuLowercase and MenuUppercase installers. No font assets or
 // legacy runtime are required. Each alias is enabled only for a matching glyph
 // reached through the ROM's menu font table, including relocated glyphs.
-var narrowMenuGlyphs = map[byte]struct{ text, digest string }{
+var narrowMenuGlyphs = map[byte]struct {
+	text   string
+	digest string
+}{
 	0x81: {
 		"a",
 		"ed72a31c427040948a903a96669eff9136e8abc2717e8e229862b98fdce792d2",

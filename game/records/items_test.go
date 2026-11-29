@@ -22,7 +22,16 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 			fixture.WriteU32(address+8, 0x80801001)
 			fixture.WriteAt(
 				address+12,
-				[]byte{0xDE, 0xAD, 0x11, 0x08, 0xFF, 0x12, 0x34, 0x08},
+				[]byte{
+					0xDE,
+					0xAD,
+					0x11,
+					0x08,
+					0xFF,
+					0x12,
+					0x34,
+					0x08,
+				},
 			)
 			session := testutil.Open(t, fixture)
 			before := session.Document.Snapshot()
@@ -31,9 +40,10 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 				rank = 51
 			}
 			for _, change := range []struct {
-				field, name string
-				offset      int
-				want        byte
+				field  string
+				name   string
+				offset int
+				want   byte
 			}{
 				{"weapon_type", "bow", 7, 3},
 				{"weapon_type", "item_type_item", 7, 9},
@@ -48,7 +58,9 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 				}
 				index := slices.IndexFunc(
 					options,
-					func(option records.ItemChoice) bool { return option.Name == change.name },
+					func(option records.ItemChoice) bool {
+						return option.Name == change.name
+					},
 				)
 				if index < 0 || options[index].Value != int64(change.want) {
 					t.Fatalf(
@@ -63,7 +75,9 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 				}
 				if err := session.Records.Set(
 					records.Items,
-					[]int{0},
+					[]int{
+						0,
+					},
 					change.field,
 					options[index].Value,
 				); err != nil {
@@ -95,7 +109,9 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"combat.range",
 				0x12,
 			); err != nil {
@@ -120,7 +136,11 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 			for _, custom := range []struct {
 				field string
 				want  int64
-			}{{"weapon_type", 0xA5}, {"weapon_rank", 50}, {"flags", 0x80801001}} {
+			}{
+				{"weapon_type", 0xA5},
+				{"weapon_rank", 50},
+				{"flags", 0x80801001},
+			} {
 				if value, err := reopened.Records.Value(
 					records.Items,
 					0,

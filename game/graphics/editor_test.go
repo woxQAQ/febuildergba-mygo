@@ -19,7 +19,20 @@ import (
 
 func TestAssetReplacementWorkflows(t *testing.T) {
 	for index, fixture := range testutil.Games() {
-		for _, ref := range []graphics.Ref{{Kind: graphics.ItemIcon, ID: 0}, {Kind: graphics.Portrait, ID: 1}, {Kind: graphics.Portrait, ID: 3}} {
+		for _, ref := range []graphics.Ref{
+			{
+				Kind: graphics.ItemIcon,
+				ID:   0,
+			},
+			{
+				Kind: graphics.Portrait,
+				ID:   1,
+			},
+			{
+				Kind: graphics.Portrait,
+				ID:   3,
+			},
+		} {
 			t.Run(
 				fmt.Sprintf("%s/%s/%d", fixture.Name, ref.Kind, ref.ID),
 				func(t *testing.T) {
@@ -29,16 +42,24 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					aliasRef := graphics.Ref{Kind: graphics.Portrait, ID: 2}
+					aliasRef := graphics.Ref{
+						Kind: graphics.Portrait,
+						ID:   2,
+					}
 					if ref.Kind == graphics.ItemIcon {
-						aliasRef = graphics.Ref{Kind: graphics.ItemIcon, ID: 1}
+						aliasRef = graphics.Ref{
+							Kind: graphics.ItemIcon,
+							ID:   1,
+						}
 					}
 					alias, err := s.Images.PNG(aliasRef)
 					if err != nil {
 						t.Fatal(err)
 					}
 					bounds := image.Rect(0, 0, 16, 16)
-					points := []image.Point{{0, 0}}
+					points := []image.Point{
+						{0, 0},
+					}
 					ink, wantInk := color.RGBA{
 						0,
 						255,
@@ -128,10 +149,16 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 						t.Fatal("applied image review retained its old binding")
 					}
 					preserved := bytes.Clone(after.Data[:len(before.Data)])
-					allowed := []int{format.IconPointer}
+					allowed := []int{
+						format.IconPointer,
+					}
 					if ref.Kind == graphics.Portrait {
 						at := testutil.ImageTable + ref.ID*format.PortraitStride
-						allowed = []int{at, at + 4, at + 8}
+						allowed = []int{
+							at,
+							at + 4,
+							at + 8,
+						}
 						if index != 4 {
 							allowed = append(allowed, at+12)
 						}
@@ -212,7 +239,10 @@ func TestAssetImportRejections(t *testing.T) {
 	for i := range uint8(16) {
 		manyColors.SetRGBA(16+int(i), 0, color.RGBA{i * 16, 0, 0, 255})
 	}
-	unchanged, err := s.Images.PNG(graphics.Ref{Kind: graphics.ItemIcon, ID: 0})
+	unchanged, err := s.Images.PNG(graphics.Ref{
+		Kind: graphics.ItemIcon,
+		ID:   0,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,17 +252,50 @@ func TestAssetImportRejections(t *testing.T) {
 		png  []byte
 		want error
 	}{
-		{"size", graphics.Ref{Kind: graphics.ItemIcon, ID: 0}, testutil.ImagePNG(t, wrongSize), graphics.ErrSize},
-		{"shared palette", graphics.Ref{Kind: graphics.ItemIcon, ID: 0}, testutil.ImagePNG(t, unknownColor), graphics.ErrColors},
-		{"alpha", graphics.Ref{Kind: graphics.Portrait, ID: 1}, testutil.ImagePNG(t, partialAlpha), graphics.ErrColors},
-		{"16-bit alpha", graphics.Ref{Kind: graphics.Portrait, ID: 1}, testutil.ImagePNG(t, partialAlpha16), graphics.ErrColors},
-		{"unused pixels", graphics.Ref{Kind: graphics.Portrait, ID: 1}, testutil.ImagePNG(t, unmapped), graphics.ErrPixels},
-		{"colors", graphics.Ref{Kind: graphics.Portrait, ID: 1}, testutil.ImagePNG(t, manyColors), graphics.ErrColors},
-		{"unchanged", graphics.Ref{Kind: graphics.ItemIcon, ID: 0}, unchanged, edit.ErrValue},
-		{"reserved icon", graphics.Ref{Kind: graphics.ItemIcon, ID: 255}, valid, graphics.ErrImage},
-		{"reserved portrait", graphics.Ref{Kind: graphics.Portrait, ID: 0}, valid, graphics.ErrImage},
-		{"truncated PNG", graphics.Ref{Kind: graphics.ItemIcon, ID: 0}, valid[:24], graphics.ErrImage},
-		{"file limit", graphics.Ref{Kind: graphics.ItemIcon, ID: 0}, make([]byte, graphics.MaxPNG+1), graphics.ErrSize},
+		{"size", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		}, testutil.ImagePNG(t, wrongSize), graphics.ErrSize},
+		{"shared palette", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		}, testutil.ImagePNG(t, unknownColor), graphics.ErrColors},
+		{"alpha", graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   1,
+		}, testutil.ImagePNG(t, partialAlpha), graphics.ErrColors},
+		{"16-bit alpha", graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   1,
+		}, testutil.ImagePNG(t, partialAlpha16), graphics.ErrColors},
+		{"unused pixels", graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   1,
+		}, testutil.ImagePNG(t, unmapped), graphics.ErrPixels},
+		{"colors", graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   1,
+		}, testutil.ImagePNG(t, manyColors), graphics.ErrColors},
+		{"unchanged", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		}, unchanged, edit.ErrValue},
+		{"reserved icon", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   255,
+		}, valid, graphics.ErrImage},
+		{"reserved portrait", graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   0,
+		}, valid, graphics.ErrImage},
+		{"truncated PNG", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		}, valid[:24], graphics.ErrImage},
+		{"file limit", graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		}, make([]byte, graphics.MaxPNG+1), graphics.ErrSize},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			if _, err := s.Images.Plan(
@@ -251,14 +314,20 @@ func TestAssetImportRejections(t *testing.T) {
 		})
 	}
 	plan, err := s.Images.Plan(
-		graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+		graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		},
 		valid,
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
 	source, err := s.Images.Preview(
-		graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+		graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -287,7 +356,10 @@ func TestAssetImportRejections(t *testing.T) {
 	full.WriteAt(0, before.Data)
 	fullSession := testutil.Open(t, full)
 	if _, err := fullSession.Images.Plan(
-		graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+		graphics.Ref{
+			Kind: graphics.ItemIcon,
+			ID:   0,
+		},
 		valid,
 	); !errors.Is(
 		err,
@@ -307,7 +379,10 @@ func TestAssetImportRejections(t *testing.T) {
 	portrait := image.NewRGBA(image.Rect(0, 0, 128, 112))
 	portrait.SetRGBA(16, 0, color.RGBA{0, 255, 0, 255})
 	if _, err := bad.Images.Plan(
-		graphics.Ref{Kind: graphics.Portrait, ID: 1},
+		graphics.Ref{
+			Kind: graphics.Portrait,
+			ID:   1,
+		},
 		testutil.ImagePNG(t, portrait),
 	); !errors.Is(
 		err,
@@ -318,7 +393,10 @@ func TestAssetImportRejections(t *testing.T) {
 }
 
 func TestItemIconReplacementKeepsForeignClaims(t *testing.T) {
-	for _, foreign := range []bool{false, true} {
+	for _, foreign := range []bool{
+		false,
+		true,
+	} {
 		name := "normal-root-only"
 		if foreign {
 			name = "foreign-plist-site"
@@ -337,7 +415,10 @@ func TestItemIconReplacementKeepsForeignClaims(t *testing.T) {
 			icon := image.NewRGBA(image.Rect(0, 0, 16, 16))
 			icon.SetRGBA(0, 0, color.RGBA{0, 255, 0, 255})
 			plan, err := s.Images.Plan(
-				graphics.Ref{Kind: graphics.ItemIcon, ID: 0},
+				graphics.Ref{
+					Kind: graphics.ItemIcon,
+					ID:   0,
+				},
 				testutil.ImagePNG(t, icon),
 			)
 			if foreign {

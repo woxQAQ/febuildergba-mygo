@@ -28,19 +28,21 @@ type profileTab struct {
 
 type (
 	choiceDraft struct {
-		text, label string
+		text        string
+		label       string
 		value       int64
 		initialized bool
 	}
 	profileState struct {
-		section          int
-		estimate, source bool
-		portrait         ui.Handle
-		targetInput      ui.Handle
-		target           string
-		choices          map[string]*choiceDraft
-		terrain          terrainState
-		support          supportState
+		section     int
+		estimate    bool
+		source      bool
+		portrait    ui.Handle
+		targetInput ui.Handle
+		target      string
+		choices     map[string]*choiceDraft
+		terrain     terrainState
+		support     supportState
 	}
 )
 
@@ -48,7 +50,10 @@ func (a *form) profileFor(kind records.Kind, id int) *profileState {
 	if a.profiles == nil {
 		a.profiles = make(map[fieldKey]*profileState)
 	}
-	key := fieldKey{Kind: kind, Record: id}
+	key := fieldKey{
+		Kind:   kind,
+		Record: id,
+	}
 	entry := a.profiles[key]
 	if entry == nil {
 		target := "20"
@@ -124,7 +129,9 @@ func (a *form) profile(
 }
 
 func profileTabs(table *records.Table) []profileTab {
-	tabs := []profileTab{{profileAbilitiesTab, locales.RecordAbilities()}}
+	tabs := []profileTab{
+		{profileAbilitiesTab, locales.RecordAbilities()},
+	}
 	if table.Kind == records.Classes {
 		tabs = append(
 			tabs,
@@ -312,7 +319,10 @@ func (a *form) profileDetails(
 	table := a.state.Session.Records.Table(kind)
 	if kind == records.Classes {
 		a.profileEnum(c, kind, row, "movement_speed",
-			[]string{"record_walk_standard", "record_walk_slow"}).
+			[]string{
+				"record_walk_standard",
+				"record_walk_slow",
+			}).
 			Width(160).MinWidth(0).MaxWidthPercent(100)
 	}
 	for _, field := range table.Fields {

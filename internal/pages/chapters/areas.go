@@ -75,10 +75,14 @@ func (v *Page) areaControls(
 	ui.Row(c).Wrap().Gap(8).Children(func() {
 		ui.Button(c, locales.AreaPlaceFirst()).
 			Disabled(disabled).
-			OnClick(func() { v.placeArea(state, entry, point, false) })
+			OnClick(func() {
+				v.placeArea(state, entry, point, false)
+			})
 		ui.Button(c, locales.AreaPlaceLast()).
 			Disabled(disabled).
-			OnClick(func() { v.placeArea(state, entry, point, true) })
+			OnClick(func() {
+				v.placeArea(state, entry, point, true)
+			})
 	})
 	if event.Area().Empty() {
 		ui.Text(c, locales.AreaEmpty()).TextColor(c.Theme().TextMuted)
@@ -100,7 +104,10 @@ func (v *Page) placeArea(
 	if last {
 		x, y = event.AreaX2, event.AreaY2
 	}
-	for field, value := range map[string]int64{x: int64(point.X), y: int64(point.Y)} {
+	for field, value := range map[string]int64{
+		x: int64(point.X),
+		y: int64(point.Y),
+	} {
 		if state.SetErr(entry.data.Set(
 			entry.selected,
 			field,

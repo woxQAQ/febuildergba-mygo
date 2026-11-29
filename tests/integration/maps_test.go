@@ -38,7 +38,12 @@ func editMap(t *testing.T, s *game.Session) {
 		}
 		before := s.Document.Snapshot()
 		if err = draft.Stroke(
-			[]image.Point{{}, {X: min(2, draft.Width()-1)}},
+			[]image.Point{
+				{},
+				{
+					X: min(2, draft.Width()-1),
+				},
+			},
 			replacement.Tile,
 		); err != nil {
 			t.Fatal(err)
@@ -92,7 +97,9 @@ func editMap(t *testing.T, s *game.Session) {
 			t.Fatal("map changed after reopen")
 		}
 		if err = continued.Stroke(
-			[]image.Point{{}},
+			[]image.Point{
+				{},
+			},
 			original.Tile,
 		); err != nil {
 			t.Fatal(err)

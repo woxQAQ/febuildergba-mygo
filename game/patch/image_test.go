@@ -31,8 +31,18 @@ const (
 // The fixture picture's two colors; both survive the five-bit channels BGR555
 // stores, so a decoded preview compares exactly.
 var (
-	red  = color.NRGBA{R: 255, G: 0, B: 0, A: 255}
-	blue = color.NRGBA{R: 0, G: 0, B: 255, A: 255}
+	red = color.NRGBA{
+		R: 255,
+		G: 0,
+		B: 0,
+		A: 255,
+	}
+	blue = color.NRGBA{
+		R: 0,
+		G: 0,
+		B: 255,
+		A: 255,
+	}
 )
 
 // fixturePicture draws the picture the fixture stores: red above blue, so a
@@ -103,12 +113,20 @@ func imageSession(
 		t.Fatal(err)
 	}
 	if protect == nil {
-		protect = func([]byte, romwrite.Owner, romwrite.Range) error { return nil }
+		protect = func([]byte, romwrite.Owner, romwrite.Range) error {
+			return nil
+		}
 	}
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: fstest.MapFS{}},
-		patch.Source{ProtectRange: protect},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fstest.MapFS{},
+		},
+		patch.Source{
+			ProtectRange: protect,
+		},
 		testutil.TextVersions[0].Format(),
 	)
 	return document, editor
@@ -120,15 +138,19 @@ func imageDefinition() *patch.Definition {
 		Path: "FE8U/test/PATCH_image.json",
 		Dir:  "FE8U/test",
 		Type: "IMAGE",
-		Install: &patch.Install{Image: &patch.ImageInstall{
-			Width:    16,
-			Height:   16,
-			Palettes: 1,
-			Image: patch.ImageSlot{
-				Pointer: "0x400000",
+		Install: &patch.Install{
+			Image: &patch.ImageInstall{
+				Width:    16,
+				Height:   16,
+				Palettes: 1,
+				Image: patch.ImageSlot{
+					Pointer: "0x400000",
+				},
+				Palette: patch.ImageSlot{
+					Pointer: "0x400004",
+				},
 			},
-			Palette: patch.ImageSlot{Pointer: "0x400004"},
-		}},
+		},
 	}
 }
 
@@ -232,7 +254,10 @@ func TestImageInstallKeepsPaletteAndRefusesOtherColors(t *testing.T) {
 	// A color the retained palette does not hold cannot be stored.
 	if _, err := editor.PlanImageInstall(
 		definition,
-		pngBytes(t, blocks(color.NRGBA{G: 255, A: 255}, red)),
+		pngBytes(t, blocks(color.NRGBA{
+			G: 255,
+			A: 255,
+		}, red)),
 	); fault.CodeOf(err) != patch.ErrImage {
 		t.Fatalf("unmatched color: %v", err)
 	}
@@ -244,7 +269,9 @@ func TestImageInstallWritesFixedPaletteInPlace(t *testing.T) {
 		claimingProtection("classes", paletteAt, paletteAt+32),
 	)
 	definition := imageDefinition()
-	definition.Install.Image.Palette = patch.ImageSlot{Address: "0x402000"}
+	definition.Install.Image.Palette = patch.ImageSlot{
+		Address: "0x402000",
+	}
 	plan, err := editor.PlanImageInstall(
 		definition,
 		pngBytes(t, blocks(red, blue)),
@@ -291,7 +318,10 @@ func TestImageInstallRefusesPartsItCannotWrite(t *testing.T) {
 		// A header map covers two columns fewer than the picture, so a picture
 		// narrower than three tiles cannot be stored that way.
 		{"header tsa", func(spec *patch.ImageInstall) {
-			spec.TSA = patch.ImageSlot{Pointer: "0x400008", Header: true}
+			spec.TSA = patch.ImageSlot{
+				Pointer: "0x400008",
+				Header:  true,
+			}
 		}},
 		// Palette banks are only reachable through a tile map.
 		{"palettes", func(spec *patch.ImageInstall) {
@@ -332,7 +362,10 @@ func TestImageInstallRefusesWrongGeometry(t *testing.T) {
 // tile map: the import writes the map its own tile order needs, so the picture
 // reads back unchanged.
 func TestImageInstallWritesItsTileMap(t *testing.T) {
-	for _, compressed := range []bool{false, true} {
+	for _, compressed := range []bool{
+		false,
+		true,
+	} {
 		name := "plain"
 		if compressed {
 			name = "compressed"
@@ -379,7 +412,16 @@ func TestImageInstallWritesItsTileMap(t *testing.T) {
 				)
 			}
 			if !compressed {
-				want := []byte{0, 0, 1, 0, 2, 0, 3, 0}
+				want := []byte{
+					0,
+					0,
+					1,
+					0,
+					2,
+					0,
+					3,
+					0,
+				}
 				if !bytes.Equal(after.Data[mapAt:mapAt+len(want)], want) {
 					t.Fatalf(
 						"tile map: %X want %X",
@@ -410,10 +452,17 @@ func TestCurrentImageNeedsAPointerSlot(t *testing.T) {
 	if err := document.Apply(
 		document.State().Revision,
 		"test",
-		[]rom.Change{{
-			Offset: imageSlot,
-			Data:   []byte{0x12, 0x34, 0x56, 0x78},
-		}},
+		[]rom.Change{
+			{
+				Offset: imageSlot,
+				Data: []byte{
+					0x12,
+					0x34,
+					0x56,
+					0x78,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -427,11 +476,28 @@ func TestCurrentImageNeedsAPointerSlot(t *testing.T) {
 // each tile holds one color, so a palette-bank import has to spread them.
 func widePicture(width, height int) image.Image {
 	colors := []color.NRGBA{
-		{R: 255, A: 255},
-		{G: 255, A: 255},
-		{B: 255, A: 255},
-		{R: 255, G: 255, A: 255},
-		{B: 255, G: 255, A: 255},
+		{
+			R: 255,
+			A: 255,
+		},
+		{
+			G: 255,
+			A: 255,
+		},
+		{
+			B: 255,
+			A: 255,
+		},
+		{
+			R: 255,
+			G: 255,
+			A: 255,
+		},
+		{
+			B: 255,
+			G: 255,
+			A: 255,
+		},
 	}
 	canvas := image.NewRGBA(image.Rect(0, 0, width, height))
 	for y := range height {
@@ -470,10 +536,16 @@ func sizedImageSession(
 		t.Fatal(err)
 	}
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: fstest.MapFS{}},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fstest.MapFS{},
+		},
 		patch.Source{
-			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error {
+				return nil
+			},
 		},
 		testutil.TextVersions[0].Format(),
 	)
@@ -490,14 +562,23 @@ func TestImageInstallWritesHeaderTileMap(t *testing.T) {
 		Path: "FE8J/test/PATCH_image.json",
 		Dir:  "FE8J/test",
 		Type: "IMAGE",
-		Install: &patch.Install{Image: &patch.ImageInstall{
-			Width:    256,
-			Height:   160,
-			Palettes: 1,
-			Image:    patch.ImageSlot{Pointer: "0x400000"},
-			Palette:  patch.ImageSlot{Pointer: "0x400004"},
-			TSA:      patch.ImageSlot{Pointer: "0x400008", Header: true},
-		}},
+		Install: &patch.Install{
+			Image: &patch.ImageInstall{
+				Width:    256,
+				Height:   160,
+				Palettes: 1,
+				Image: patch.ImageSlot{
+					Pointer: "0x400000",
+				},
+				Palette: patch.ImageSlot{
+					Pointer: "0x400004",
+				},
+				TSA: patch.ImageSlot{
+					Pointer: "0x400008",
+					Header:  true,
+				},
+			},
+		},
 	}
 	plan, err := editor.PlanImageInstall(definition, pngBytes(t, source))
 	if err != nil {
@@ -570,8 +651,14 @@ func TestImageInstallSpreadsPaletteBanks(t *testing.T) {
 			slot := (x / 8) * 8
 			value := uint8(8 * (1 + (y % 8)))
 			color := []color.NRGBA{
-				{R: value, A: 255},
-				{G: value, A: 255},
+				{
+					R: value,
+					A: 255,
+				},
+				{
+					G: value,
+					A: 255,
+				},
 			}[x/8%2]
 			color.R = color.R + uint8(slot)
 			source.Set(x, y, color)
@@ -582,14 +669,24 @@ func TestImageInstallSpreadsPaletteBanks(t *testing.T) {
 		Path: "FE8U/test/PATCH_image.json",
 		Dir:  "FE8U/test",
 		Type: "IMAGE",
-		Install: &patch.Install{Image: &patch.ImageInstall{
-			Width:    32,
-			Height:   16,
-			Palettes: 16,
-			Image:    patch.ImageSlot{Pointer: "0x400000", Compressed: true},
-			Palette:  patch.ImageSlot{Pointer: "0x400004"},
-			TSA:      patch.ImageSlot{Pointer: "0x400008", Compressed: true},
-		}},
+		Install: &patch.Install{
+			Image: &patch.ImageInstall{
+				Width:    32,
+				Height:   16,
+				Palettes: 16,
+				Image: patch.ImageSlot{
+					Pointer:    "0x400000",
+					Compressed: true,
+				},
+				Palette: patch.ImageSlot{
+					Pointer: "0x400004",
+				},
+				TSA: patch.ImageSlot{
+					Pointer:    "0x400008",
+					Compressed: true,
+				},
+			},
+		},
 	}
 	plan, err := editor.PlanImageInstall(definition, pngBytes(t, source))
 	if err != nil {
@@ -654,7 +751,9 @@ func TestImageInstallSpreadsPaletteBanks(t *testing.T) {
 func TestImageInstallLeavesTheSecondFrameAlone(t *testing.T) {
 	document, editor := imageSession(t, nil)
 	definition := imageDefinition()
-	definition.Install.Image.Second = patch.ImageSlot{Pointer: "0x40000C"}
+	definition.Install.Image.Second = patch.ImageSlot{
+		Pointer: "0x40000C",
+	}
 	before := document.Snapshot()
 	plan, err := editor.PlanImageInstall(
 		definition,

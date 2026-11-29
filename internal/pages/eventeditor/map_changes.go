@@ -44,7 +44,9 @@ func (page *Page) mapChanges(
 		for index, link := range links {
 			ui.Button(c.Key(index), fmt.Sprintf("%s · %02X", locales.MapChangesEditor(), link.ID)).
 				Disabled(page.state.Busy || draft.data.Modified() || draft.invalid() || !draft.data.Current(page.state.Session.Events) || page.openMapChange == nil).
-				OnClick(func() { page.openMapChange(link.Chapter, link.ID) })
+				OnClick(func() {
+					page.openMapChange(link.Chapter, link.ID)
+				})
 		}
 	})
 }
@@ -83,7 +85,9 @@ func (page *Page) mapChangeChoice(
 	value, _ := draft.data.Value(draft.selected, field.ID)
 	reference := draft.references[key]
 	if reference == nil {
-		reference = &referenceDraft{value: -4}
+		reference = &referenceDraft{
+			value: -4,
+		}
 		draft.references[key] = reference
 	}
 	if reference.value != value ||

@@ -8,7 +8,9 @@ func ActionButton(c *ui.Context, icon *ui.SVG, label string) ui.Element {
 	return ui.Button(c, "").
 		Size(28, 26).Padding(0).Shrink(0).
 		Label(label).Tooltip(label).
-		Children(func() { ui.Icon(c, icon).Size(16, 16) })
+		Children(func() {
+			ui.Icon(c, icon).Size(16, 16)
+		})
 }
 
 // ActionToggle keeps a toolbar preference visible as a pressed icon button.
@@ -21,7 +23,9 @@ func ActionToggle(
 	return ui.Toggle(c, on, "").
 		Size(28, 26).Padding(0).Shrink(0).
 		Label(label).Tooltip(label).
-		Children(func() { ui.Icon(c, icon).Size(16, 16) })
+		Children(func() {
+			ui.Icon(c, icon).Size(16, 16)
+		})
 }
 
 // IconOption names one choice in an icon-only segmented control.
@@ -56,7 +60,9 @@ func IconSegments(
 					segment.Background(t.SurfaceHover)
 				}
 				segment.Children(
-					func() { ui.Icon(c, option.Icon).Size(16, 16) },
+					func() {
+						ui.Icon(c, option.Icon).Size(16, 16)
+					},
 				)
 			}
 		})

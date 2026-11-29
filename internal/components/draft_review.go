@@ -10,7 +10,8 @@ import (
 // DraftReview shares preview, continue-editing and discard controls. The owner
 // retains the draft and immutable plan, validates its source and commits changes.
 type DraftReview struct {
-	preview, edit ui.Handle
+	preview ui.Handle
+	edit    ui.Handle
 }
 
 type DraftReviewActions struct {

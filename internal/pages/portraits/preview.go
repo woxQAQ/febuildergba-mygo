@@ -18,7 +18,8 @@ type positionDrag struct {
 	portrait *portrait.Portrait
 	part     int
 	start    image.Point
-	dx, dy   float32
+	dx       float32
+	dy       float32
 	rejected bool
 }
 
@@ -104,7 +105,9 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 					if index == 0 {
 						color := c.Theme().TextMuted
 						box.Tooltip(locales.Label("portrait_transparent")).
-							DrawOver(func(p *ui.Painter, r ui.Rect) { p.Line(r.X, r.Y+r.H, r.X+r.W, r.Y, 1, color) })
+							DrawOver(func(p *ui.Painter, r ui.Rect) {
+								p.Line(r.X, r.Y+r.H, r.X+r.W, r.Y, 1, color)
+							})
 					}
 				}
 			})
@@ -123,7 +126,9 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 				ui.Button(c.Key(use), page.useLabel(use)).
 					Tooltip(locales.Label(use.Field)).
 					Disabled(page.state.Busy).
-					OnClick(func() { page.openRecord(records.Kind(use.Kind), use.ID) })
+					OnClick(func() {
+						page.openRecord(records.Kind(use.Kind), use.ID)
+					})
 			}
 		})
 	})
@@ -211,7 +216,9 @@ func (page *Page) expressionControls(
 			})
 		}
 		if p.MouthFrames() > 0 {
-			labels := []string{locales.Label("portrait_original")}
+			labels := []string{
+				locales.Label("portrait_original"),
+			}
 			for frame := 1; frame <= p.MouthFrames(); frame++ {
 				labels = append(labels, fmt.Sprint(frame))
 			}

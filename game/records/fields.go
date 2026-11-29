@@ -31,7 +31,12 @@ const (
 )
 
 func NumericField(id, group string, offset, width int) Field {
-	return Field{ID: id, Group: group, Offset: offset, Width: width}
+	return Field{
+		ID:     id,
+		Group:  group,
+		Offset: offset,
+		Width:  width,
+	}
 }
 
 func signedField(id, group string, offset int) Field {
@@ -75,7 +80,10 @@ func common() []Field {
 	name.Text = text.Name
 	description := NumericField("description_id", GroupGeneral, 2, 2)
 	description.Text = text.Description
-	return []Field{name, description}
+	return []Field{
+		name,
+		description,
+	}
 }
 
 var WeaponNames = []string{
@@ -266,7 +274,14 @@ func itemBaseFields() []Field {
 		stats(
 			GroupCombat,
 			20,
-			[]string{"uses", "might", "hit", "weight", "critical", "range"},
+			[]string{
+				"uses",
+				"might",
+				"hit",
+				"weight",
+				"critical",
+				"range",
+			},
 			false,
 		)...)
 	f = append(

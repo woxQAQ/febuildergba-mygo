@@ -27,7 +27,10 @@ func TestTextFileEditingAndHistory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			output, err := file.Export([]uint16{4, 3})
+			output, err := file.Export([]uint16{
+				4,
+				3,
+			})
 			const expected = "[0004]\r\nA@0001@0080@0021@0010@0141B@001F\r\n[0003]\r\nB\r\n"
 			if err != nil || string(output) != expected {
 				t.Fatalf("legacy fixed file bytes: %q, %v", output, err)
@@ -83,11 +86,26 @@ func TestTextFileEditingAndHistory(t *testing.T) {
 			second, _ := gba.Pointer(after.Data, testutil.NameTable+12)
 			if !bytes.Equal(
 				after.Data[first:first+8],
-				[]byte{0x6C, 0x1E, 0x28, 0x0A, 0, 0, 0, 0},
+				[]byte{
+					0x6C,
+					0x1E,
+					0x28,
+					0x0A,
+					0,
+					0,
+					0,
+					0,
+				},
 			) ||
 				!bytes.Equal(
 					after.Data[second:second+5],
-					[]byte{0x08, 0, 0, 0, 0},
+					[]byte{
+						0x08,
+						0,
+						0,
+						0,
+						0,
+					},
 				) {
 				t.Fatal(
 					"fixed Huffman streams",
@@ -96,7 +114,10 @@ func TestTextFileEditingAndHistory(t *testing.T) {
 				)
 			}
 			preserved := bytes.Clone(after.Data[:len(before.Data)])
-			for _, site := range []int{testutil.NameTable + 16, testutil.NameTable + 12} {
+			for _, site := range []int{
+				testutil.NameTable + 16,
+				testutil.NameTable + 12,
+			} {
 				copy(preserved[site:site+4], before.Data[site:site+4])
 			}
 			if !bytes.Equal(preserved, before.Data) {
@@ -165,7 +186,10 @@ func TestTextFileLiteralAndLanguageHandling(t *testing.T) {
 				t.Fatal(err)
 			}
 			file, _ = s.Texts.File()
-			content, err := file.Export([]uint16{4, 3})
+			content, err := file.Export([]uint16{
+				4,
+				3,
+			})
 			prefix := "A"
 			if version.Japanese {
 				prefix = "B"
@@ -181,7 +205,27 @@ func TestTextFileLiteralAndLanguageHandling(t *testing.T) {
 }
 
 func TestTextFileFailuresDoNotPartiallyApply(t *testing.T) {
-	for _, scenario := range []string{"duplicate", "zero", "new-id", "wide-id", "missing-header", "signed-id", "signed-marker", "invalid-utf8", "oversize", "unknown-command", "missing-argument", "unsupported-character", "embedded-end", "readonly", "protected-entry", "partial-capacity", "revision", "layout", "document"} {
+	for _, scenario := range []string{
+		"duplicate",
+		"zero",
+		"new-id",
+		"wide-id",
+		"missing-header",
+		"signed-id",
+		"signed-marker",
+		"invalid-utf8",
+		"oversize",
+		"unknown-command",
+		"missing-argument",
+		"unsupported-character",
+		"embedded-end",
+		"readonly",
+		"protected-entry",
+		"partial-capacity",
+		"revision",
+		"layout",
+		"document",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.TextFixtureFor(testutil.TextVersions[0])
 			if scenario == "readonly" {
@@ -204,7 +248,9 @@ func TestTextFileFailuresDoNotPartiallyApply(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize - 8},
+					rom.Edit{
+						Size: rom.MaxSize - 8,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -254,7 +300,9 @@ func TestTextFileFailuresDoNotPartiallyApply(t *testing.T) {
 					}
 					switch scenario {
 					case "revision":
-						err = s.Records.Set(records.Units, []int{1}, "level", 9)
+						err = s.Records.Set(records.Units, []int{
+							1,
+						}, "level", 9)
 					case "layout":
 						table := s.Records.Table(records.Units)
 						err = s.Records.UseLayout(
@@ -313,7 +361,9 @@ func TestTextFileExportKeepsEscapedNativeText(t *testing.T) {
 	f.WriteU32(testutil.NameTable+12, uint32(0x88000000+testutil.NameRaw+64))
 	s := testutil.Open(t, f)
 	file, _ := s.Texts.File()
-	output, err := file.Export([]uint16{3})
+	output, err := file.Export([]uint16{
+		3,
+	})
 	want := "[0003]\r\n@005BAB@005D @00400041 @002F@002F @007BJ} @005C@0001@0001\r\n"
 	if err != nil || string(output) != want {
 		t.Fatal("escaped fixed export", string(output), err)
@@ -340,14 +390,19 @@ func TestTextFileExportKeepsEscapedNativeText(t *testing.T) {
 
 func TestTextFileRetainsUnchangedReadOnlyEntries(t *testing.T) {
 	f := testutil.TextFixtureFor(testutil.TextVersions[0])
-	f.WriteAt(testutil.NameRaw+64, []byte{0x1E, 0})
+	f.WriteAt(testutil.NameRaw+64, []byte{
+		0x1E,
+		0,
+	})
 	f.WriteU32(testutil.NameTable+12, uint32(0x88000000+testutil.NameRaw+64))
 	s := testutil.Open(t, f)
 	file, err := s.Texts.File()
 	if err != nil {
 		t.Fatal(err)
 	}
-	output, err := file.Export([]uint16{3})
+	output, err := file.Export([]uint16{
+		3,
+	})
 	if err != nil || string(output) != "[0003]\r\n@001E\r\n" {
 		t.Fatal("read-only native export", string(output), err)
 	}

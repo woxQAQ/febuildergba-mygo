@@ -14,14 +14,17 @@ import (
 )
 
 type textDraft struct {
-	text, original string
-	textID         uint16
-	epoch          uint64
-	preview        *text.Plan
-	err            error
+	text     string
+	original string
+	textID   uint16
+	epoch    uint64
+	preview  *text.Plan
+	err      error
 }
 
-func (draft *textDraft) modified() bool { return draft.text != draft.original }
+func (draft *textDraft) modified() bool {
+	return draft.text != draft.original
+}
 
 func (draft *textDraft) matches(value text.Value) bool {
 	return draft.textID == value.ID && draft.original == value.Content
@@ -42,7 +45,8 @@ func (a *form) textSource(key fieldKey) (text.Value, error) {
 		return text.Value{}, err
 	}
 	return text.Value{
-		ID: row.NameID, Content: row.Name,
+		ID:       row.NameID,
+		Content:  row.Name,
 		Editable: row.NameID != 0 && row.TextError == nil,
 	}, row.TextError
 }
@@ -178,7 +182,9 @@ func (a *form) textReferenceField(
 			help += "\n" + locales.ChapterObjectiveHelp()
 		}
 		ui.Text(c, label).Tooltip(help).
-			OnClick(func() { a.focusField(key) })
+			OnClick(func() {
+				a.focusField(key)
+			})
 		if err != nil {
 			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
 			return
@@ -199,7 +205,9 @@ func (a *form) textReferenceField(
 					a.state.SetErr(a.state.Edit(func() error {
 						return a.state.Session.Records.Set(
 							kind,
-							[]int{row.ID},
+							[]int{
+								row.ID,
+							},
 							field.ID,
 							int64(id),
 						)
@@ -242,7 +250,11 @@ func (a *form) descriptionEditor(
 	field records.Field,
 	height float32,
 ) ui.Element {
-	key := fieldKey{Kind: kind, Record: row.ID, Field: field.ID}
+	key := fieldKey{
+		Kind:   kind,
+		Record: row.ID,
+		Field:  field.ID,
+	}
 	value, err := a.textSource(key)
 	draft := a.textDraftFor(key, value, err)
 	stale := err == nil && !draft.matches(value)
@@ -258,7 +270,9 @@ func (a *form) descriptionEditor(
 				} else {
 					ui.Button(c, locales.ChooseTextId()).
 						Disabled(a.state.Busy).
-						OnClick(func() { a.openTextReference(key) })
+						OnClick(func() {
+							a.openTextReference(key)
+						})
 				}
 			})
 			return
@@ -279,20 +293,26 @@ func (a *form) descriptionEditor(
 				Tooltip(locales.DescriptionEditScope()).
 				ReadOnly(err != nil || !value.Editable).
 				Disabled(a.state.Busy).
-				OnChange(func() { draft.preview, draft.err = nil, nil }),
+				OnChange(func() {
+					draft.preview, draft.err = nil, nil
+				}),
 		)
 		if pending {
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Button(c, locales.PreviewText()).
 					Disabled(a.state.Busy || unavailable).
-					OnClick(func() { a.previewText(key, draft) })
+					OnClick(func() {
+						a.previewText(key, draft)
+					})
 				cancel := locales.Cancel()
 				if stale || err != nil {
 					cancel = locales.ReloadText()
 				}
 				ui.Button(c, cancel).
 					Disabled(a.state.Busy).
-					OnClick(func() { delete(a.texts, key) })
+					OnClick(func() {
+						delete(a.texts, key)
+					})
 			})
 		}
 		if stale {
@@ -321,7 +341,11 @@ func (a *form) nameEditor(
 	kind records.Kind,
 	row records.Row,
 ) ui.Element {
-	key := fieldKey{Kind: kind, Record: row.ID, Field: "name_id"}
+	key := fieldKey{
+		Kind:   kind,
+		Record: row.ID,
+		Field:  "name_id",
+	}
 	value, err := a.textSource(key)
 	draft := a.textDraftFor(key, value, err)
 	stale := err == nil && !draft.matches(value)
@@ -344,26 +368,34 @@ func (a *form) nameEditor(
 					Grow(1).
 					ReadOnly(err != nil || !value.Editable).
 					Disabled(a.state.Busy).
-					OnChange(func() { draft.preview, draft.err = nil, nil }),
+					OnChange(func() {
+						draft.preview, draft.err = nil, nil
+					}),
 			)
 			if kind == records.Items {
 				a.itemTextAction(c, key, locales.Name(), value.ID)
 			} else if value.ID == 0 {
 				ui.Button(c, locales.ChooseTextId()).
 					Disabled(a.state.Busy).
-					OnClick(func() { a.openTextReference(key) })
+					OnClick(func() {
+						a.openTextReference(key)
+					})
 			}
 			if pending {
 				ui.Button(c, locales.PreviewName()).
 					Disabled(a.state.Busy || unavailable).
-					OnClick(func() { a.previewText(key, draft) })
+					OnClick(func() {
+						a.previewText(key, draft)
+					})
 				cancel := locales.Cancel()
 				if stale || err != nil {
 					cancel = locales.ReloadText()
 				}
 				ui.Button(c, cancel).
 					Disabled(a.state.Busy).
-					OnClick(func() { delete(a.texts, key) })
+					OnClick(func() {
+						delete(a.texts, key)
+					})
 			}
 		})
 		if stale {

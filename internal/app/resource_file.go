@@ -19,14 +19,20 @@ func readResourceFile(
 	limit int,
 	tooLarge fault.Code,
 ) (result []byte, err error) {
-	defer func() { err = fault.Wrap(err, "app.read_resource", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "app.read_resource", fault.Context{
+			Path: path,
+		})
+	}()
 	file, err := os.Open(
 		path,
 	) // #nosec G304 -- path is selected in the native import dialog.
 	if err != nil {
 		return nil, err
 	}
-	defer func() { err = errors.Join(err, file.Close()) }()
+	defer func() {
+		err = errors.Join(err, file.Close())
+	}()
 	content, err := io.ReadAll(io.LimitReader(file, int64(limit)+1))
 	if err != nil {
 		return nil, err
@@ -38,8 +44,11 @@ func readResourceFile(
 }
 
 type resourceExport struct {
-	title, suffix, extension string
-	pathError, romError      fault.Code
+	title     string
+	suffix    string
+	extension string
+	pathError fault.Code
+	romError  fault.Code
 }
 
 // Export captures paths on the UI thread. The worker encodes an immutable
@@ -80,8 +89,10 @@ func (m *application) exportResourceContent(
 			DefaultPath: defaultPath,
 			Filters: []mygo.FileFilter{
 				{
-					Name:       strings.ToUpper(file.extension),
-					Extensions: []string{file.extension},
+					Name: strings.ToUpper(file.extension),
+					Extensions: []string{
+						file.extension,
+					},
 				},
 			},
 		})
@@ -100,11 +111,14 @@ func (m *application) exportResourceContent(
 				}
 			}
 			answer, dialogErr := mygo.Dialog.Message(mygo.MessageOptions{
-				Parent:       win,
-				Type:         mygo.MessageQuestion,
-				Message:      question,
-				Detail:       path,
-				Buttons:      []string{replace, cancel},
+				Parent:  win,
+				Type:    mygo.MessageQuestion,
+				Message: question,
+				Detail:  path,
+				Buttons: []string{
+					replace,
+					cancel,
+				},
 				CancelButton: 1,
 			})
 			if dialogErr != nil || answer.Button != 0 {
@@ -116,7 +130,9 @@ func (m *application) exportResourceContent(
 		return fault.Wrap(
 			os.WriteFile(path, content, 0o600),
 			"app.write_resource",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 		)
 	}, nil)
 }

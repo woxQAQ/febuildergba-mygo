@@ -84,8 +84,13 @@ func FE7Layout(globals ...GlobalSite) Format {
 	}
 }
 
-func (f Format) Count() int        { return f.count }
-func (f Format) Columns() []Column { return slices.Clone(f.columns) }
+func (f Format) Count() int {
+	return f.count
+}
+
+func (f Format) Columns() []Column {
+	return slices.Clone(f.columns)
+}
 
 // Globals returns the offered shared tables in declaration order.
 func (f Format) Globals() []GlobalSite {
@@ -96,15 +101,18 @@ func (f Format) Globals() []GlobalSite {
 // locations. Host names the containing record, so the session can tell an
 // owner's own pointer from damage.
 type Class struct {
-	ID, Address, Length int
-	Name                string
-	Host                romwrite.Owner
+	ID      int
+	Address int
+	Length  int
+	Name    string
+	Host    romwrite.Owner
 }
 
 type Reference struct {
-	Class            Class
-	Kind             Kind
-	Pointer, Address int
+	Class   Class
+	Kind    Kind
+	Pointer int
+	Address int
 }
 
 type Table struct {
@@ -197,16 +205,20 @@ func (f Format) Claims(data []byte, classes []Class) []romwrite.Claim {
 
 // GlobalTable is one version-wide terrain table read from its pointer site.
 type GlobalTable struct {
-	Kind             Kind
-	Pointer, Address int
-	Values           []int
-	Empty            bool
-	Err              error
+	Kind    Kind
+	Pointer int
+	Address int
+	Values  []int
+	Empty   bool
+	Err     error
 }
 
 // ReadGlobal decodes one shared table by its declared site.
 func (f Format) ReadGlobal(data []byte, site GlobalSite) GlobalTable {
-	table := GlobalTable{Kind: site.Kind, Pointer: site.Site}
+	table := GlobalTable{
+		Kind:    site.Kind,
+		Pointer: site.Site,
+	}
 	switch {
 	case site.Site < 0xC0 || site.Site%4 != 0 || !gba.Within(data, site.Site, 4):
 		table.Err = ErrTable
@@ -241,7 +253,11 @@ func (f Format) GlobalClaims(data []byte) []romwrite.Claim {
 	var result []romwrite.Claim
 	for slot, site := range f.globals {
 		table := f.ReadGlobal(data, site)
-		owner := romwrite.Owner{Resource: "terrain", ID: -1, Slot: slot}
+		owner := romwrite.Owner{
+			Resource: "terrain",
+			ID:       -1,
+			Slot:     slot,
+		}
 		if table.Pointer >= 0xC0 && gba.Within(data, table.Pointer, 4) {
 			result = append(
 				result,

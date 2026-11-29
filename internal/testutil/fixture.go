@@ -82,7 +82,10 @@ func (f *FixtureBuilder) TablePointers(name string) []int {
 	return slices.Clone(f.tablePointers[name])
 }
 
-func (f *FixtureBuilder) Bytes() []byte { return bytes.Clone(f.data) }
+func (f *FixtureBuilder) Bytes() []byte {
+	return bytes.Clone(f.data)
+}
+
 func (f *FixtureBuilder) Save(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
@@ -150,7 +153,10 @@ func NewMinimalFE7U() *FixtureBuilder {
 		16<<20,
 		gameLayout{52, 84, 36, 152, 0},
 		[][]int{
-			{0x9A274}, {0x178F0}, {0x174D4}, {0x31580},
+			{0x9A274},
+			{0x178F0},
+			{0x174D4},
+			{0x31580},
 		},
 	)
 }
@@ -161,21 +167,31 @@ func NewMinimalFE7J() *FixtureBuilder {
 		16<<20,
 		gameLayout{52, 84, 36, 148, 0},
 		[][]int{
-			{0x9AC50}, {0x17CE0}, {0x164DC}, {0x31A6C},
+			{0x9AC50},
+			{0x17CE0},
+			{0x164DC},
+			{0x31A6C},
 		},
 	)
 }
 
 func NewMinimalFE6() *FixtureBuilder {
 	return gameFixture("AFEJ01", 8<<20, gameLayout{48, 72, 32, 68, 48}, [][]int{
-		{0x17680}, {0x176E0}, {0x16410}, {0x2BB20},
+		{0x17680},
+		{0x176E0},
+		{0x16410},
+		{0x2BB20},
 	})
 }
 
 // gameLayout names the table strides and unit-table offset that differ or
 // stay fixed across the pinned GBA Fire Emblem layouts.
 type gameLayout struct {
-	unitStride, classStride, itemStride, chapterStride, skip int
+	unitStride    int
+	classStride   int
+	itemStride    int
+	chapterStride int
+	skip          int
 }
 
 func gameFixture(
@@ -189,19 +205,37 @@ func gameFixture(
 	skip := layout.skip
 	f := NewFixture(id, size)
 	const unitBase, classBase, itemBase, chapterBase = 0x200000, 0x204000, 0x208000, 0x20C000
-	for i, name := range []string{"units", "classes", "items", "chapters"} {
+	for i, name := range []string{
+		"units",
+		"classes",
+		"items",
+		"chapters",
+	} {
 		f.tablePointers[name] = slices.Clone(pointers[i])
 	}
-	for i, base := range []int{unitBase, classBase, itemBase, chapterBase} {
+	for i, base := range []int{
+		unitBase,
+		classBase,
+		itemBase,
+		chapterBase,
+	} {
 		for _, address := range pointers[i] {
 			f.WritePointer(address, base)
 		}
 	}
 	for name, offset := range map[string]int{
-		"units_base": unitBase, "classes_base": classBase, "items_base": itemBase,
-		"units": unitBase + skip, "classes": classBase, "items": itemBase,
-		"units_pointer": pointers[0][0], "classes_pointer": pointers[1][0], "items_pointer": pointers[2][0],
-		"chapters": chapterBase, "chapters_base": chapterBase, "chapters_pointer": pointers[3][0],
+		"units_base":       unitBase,
+		"classes_base":     classBase,
+		"items_base":       itemBase,
+		"units":            unitBase + skip,
+		"classes":          classBase,
+		"items":            itemBase,
+		"units_pointer":    pointers[0][0],
+		"classes_pointer":  pointers[1][0],
+		"items_pointer":    pointers[2][0],
+		"chapters":         chapterBase,
+		"chapters_base":    chapterBase,
+		"chapters_pointer": pointers[3][0],
 	} {
 		f.MarkPosition(name, offset)
 	}

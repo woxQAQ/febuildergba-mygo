@@ -52,7 +52,9 @@ func payloadPath(dir, name string) (string, bool) {
 // skipped.
 func Scan(fsys fs.FS, dir string) (result Catalog, err error) {
 	defer func() {
-		err = fault.Wrap(err, "game.scan_patches", fault.Context{Path: dir})
+		err = fault.Wrap(err, "game.scan_patches", fault.Context{
+			Path: dir,
+		})
 	}()
 	result.FS, result.Dir = fsys, dir
 	if _, err := fs.Stat(fsys, dir); err != nil {
@@ -92,7 +94,9 @@ func Scan(fsys fs.FS, dir string) (result Catalog, err error) {
 			result.Errors = append(result.Errors, fault.Wrap(
 				err,
 				"game.scan_patch_file",
-				fault.Context{Path: name},
+				fault.Context{
+					Path: name,
+				},
 			))
 		}
 	}

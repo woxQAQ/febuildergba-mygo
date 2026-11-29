@@ -117,7 +117,9 @@ func rowHolds(row, used []color.NRGBA) bool {
 
 // packBGR555 spells one color the way a palette entry stores it.
 func packBGR555(pixel color.NRGBA) uint16 {
-	quantise := func(v uint8) uint16 { return (uint16(v)*31 + 127) / 255 }
+	quantise := func(v uint8) uint16 {
+		return (uint16(v)*31 + 127) / 255
+	}
 	return quantise(pixel.R) | quantise(pixel.G)<<5 | quantise(pixel.B)<<10
 }
 

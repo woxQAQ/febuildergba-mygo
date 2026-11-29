@@ -15,19 +15,57 @@ func TestDeploymentEventDiscoveryWorkflow(t *testing.T) {
 	units := f.GetPosition("deploy_units")
 	// An unused pointer-valued SVAL is not a deployment. A native LOAD helper
 	// consumes the independently stored slot 2/3 pointer operands that follow.
-	f.WriteAt(script, []byte{0x40, 5, 1, 0})
+	f.WriteAt(script, []byte{
+		0x40,
+		5,
+		1,
+		0,
+	})
 	f.WritePointer(script+4, units)
-	f.WriteAt(script+8, []byte{0x40, 5, 2, 0})
+	f.WriteAt(script+8, []byte{
+		0x40,
+		5,
+		2,
+		0,
+	})
 	f.WritePointer(script+12, units)
-	f.WriteAt(script+16, []byte{0x40, 5, 3, 0})
+	f.WriteAt(script+16, []byte{
+		0x40,
+		5,
+		3,
+		0,
+	})
 	f.WritePointer(script+20, units)
-	f.WriteAt(script+24, []byte{0x40, 0x0A, 0, 0})
+	f.WriteAt(script+24, []byte{
+		0x40,
+		0x0A,
+		0,
+		0,
+	})
 	f.WritePointer(script+28, 0x9EE248)
 	// Loads after switching to another map are omitted until this chapter is
 	// selected again. The values are chapter IDs, not resource IDs.
-	f.WriteAt(script+32, []byte{0x20, 0x25, 1, 0, 0x40, 0x2C, 1, 0})
+	f.WriteAt(script+32, []byte{
+		0x20,
+		0x25,
+		1,
+		0,
+		0x40,
+		0x2C,
+		1,
+		0,
+	})
 	f.WritePointer(script+40, units)
-	f.WriteAt(script+44, []byte{0x20, 0x25, 0, 0, 0x40, 0x2C, 1, 0})
+	f.WriteAt(script+44, []byte{
+		0x20,
+		0x25,
+		0,
+		0,
+		0x40,
+		0x2C,
+		1,
+		0,
+	})
 	f.WritePointer(script+52, units)
 	// An early return has a forward conditional target. Continue decoding to
 	// its label without treating dead bytes as a new event resource.
@@ -57,7 +95,12 @@ func TestDeploymentEventDiscoveryWorkflow(t *testing.T) {
 		},
 	)
 	f.WritePointer(script+76, units)
-	f.WriteAt(script+80, []byte{0x20, 1, 0, 0})
+	f.WriteAt(script+80, []byte{
+		0x20,
+		1,
+		0,
+		0,
+	})
 	s := testutil.Open(t, f)
 	result, err := s.Events.Deployments(0)
 	if err != nil || len(result.Warnings) != 0 {
@@ -71,7 +114,12 @@ func TestDeploymentEventDiscoveryWorkflow(t *testing.T) {
 	}
 	if !slices.Equal(
 		sites,
-		[]int{script + 12, script + 20, script + 52, script + 76},
+		[]int{
+			script + 12,
+			script + 20,
+			script + 52,
+			script + 76,
+		},
 	) {
 		t.Fatalf("incorrect typed/static event references: %X", sites)
 	}
@@ -113,17 +161,36 @@ func TestDeploymentEventDiscoveryWorkflow(t *testing.T) {
 }
 
 func TestDeploymentEventFailureIsolation(t *testing.T) {
-	for _, failure := range []string{"unknown opcode", "recursive call", "dynamic load"} {
+	for _, failure := range []string{
+		"unknown opcode",
+		"recursive call",
+		"dynamic load",
+	} {
 		t.Run(failure, func(t *testing.T) {
 			f := testutil.NewDeploymentFixture("FE8U")
 			script := f.GetPosition("deploy_script")
 			switch failure {
 			case "unknown opcode":
-				f.WriteAt(script+8, []byte{0xFF, 0xFF, 0xFF, 0xFF})
+				f.WriteAt(script+8, []byte{
+					0xFF,
+					0xFF,
+					0xFF,
+					0xFF,
+				})
 			case "recursive call":
-				f.WriteAt(script+8, []byte{0x40, 0x0A, 0, 0})
+				f.WriteAt(script+8, []byte{
+					0x40,
+					0x0A,
+					0,
+					0,
+				})
 				f.WritePointer(script+12, script)
-				f.WriteAt(script+16, []byte{0x20, 1, 0, 0})
+				f.WriteAt(script+16, []byte{
+					0x20,
+					1,
+					0,
+					0,
+				})
 			case "dynamic load":
 				f.WriteAt(
 					script+8,

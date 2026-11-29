@@ -16,14 +16,27 @@ import (
 
 func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 	data, protection, record, palette, movement := resourceEditFixture()
-	copy(data[32:40], []byte{0x24, 0, 0, 8, 0xB1, 0xB2, 0xB3, 0xB4})
+	copy(data[32:40], []byte{
+		0x24,
+		0,
+		0,
+		8,
+		0xB1,
+		0xB2,
+		0xB3,
+		0xB4,
+	})
 	doc := openResourceDocument(t, data)
 	builder := romwrite.NewBuilder(data, protection)
 	if at, err := builder.AppendEncoded(func(at int) ([]byte, error) {
 		if at != 132 {
 			t.Fatalf("first allocation: %d", at)
 		}
-		return []byte{0x11, 0x12, 0x13}, nil
+		return []byte{
+			0x11,
+			0x12,
+			0x13,
+		}, nil
 	}); err != nil || at != 132 {
 		t.Fatalf("first payload: %d, %v", at, err)
 	}
@@ -33,33 +46,50 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 		if at != 136 {
 			t.Fatalf("replacement destination: %d", at)
 		}
-		return []byte{0xFF}, encodingFailure
+		return []byte{
+			0xFF,
+		}, encodingFailure
 	}, movement); !errors.Is(err, encodingFailure) || !reflect.DeepEqual(builder.Plan(), before) {
 		t.Fatalf("encoding failure changed the plan: %v", err)
 	}
 	if _, err := builder.AppendEncoded(func(int) ([]byte, error) {
-		_, err := builder.Append([]byte{0xFF})
+		_, err := builder.Append([]byte{
+			0xFF,
+		})
 		return nil, err
 	}); !errors.Is(err, romwrite.ErrRange) || !reflect.DeepEqual(builder.Plan(), before) {
 		t.Fatalf("reentrant encoding changed the plan: %v", err)
 	}
 	move := romwrite.Move{
-		Owner:  palette.Owner,
-		Source: romwrite.Range{Start: 32, End: 40},
+		Owner: palette.Owner,
+		Source: romwrite.Range{
+			Start: 32,
+			End:   40,
+		},
 		References: []romwrite.Reference{
-			{Owner: palette.Owner, Address: 8},
-			{Address: 32, Offset: 4},
+			{
+				Owner:   palette.Owner,
+				Address: 8,
+			},
+			{
+				Address: 32,
+				Offset:  4,
+			},
 		},
 		Available: []romwrite.FreeRange{
 			{
-				Start: 64, End: 80,
+				Start:  64,
+				End:    80,
 				Source: "declared allocation",
 			},
 		},
 	}
 	wrongOwner := move
 	wrongOwner.References = []romwrite.Reference{
-		{Owner: movement.Owner, Address: 8},
+		{
+			Owner:   movement.Owner,
+			Address: 8,
+		},
 	}
 	if _, err := builder.Relocate(
 		wrongOwner,
@@ -70,7 +100,8 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 	conflict := move
 	conflict.Available = []romwrite.FreeRange{
 		{
-			Start: 48, End: 64,
+			Start:  48,
+			End:    64,
 			Source: "conflicting allocation",
 		},
 	}
@@ -80,7 +111,14 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 		!reflect.DeepEqual(builder.Plan(), before) {
 		t.Fatalf("relocation skipped existing-range protection: %v", err)
 	}
-	for _, missing := range []romwrite.Protection{{Pointer: protection.Pointer}, {Range: protection.Range}} {
+	for _, missing := range []romwrite.Protection{
+		{
+			Pointer: protection.Pointer,
+		},
+		{
+			Range: protection.Range,
+		},
+	} {
 		unguarded := romwrite.NewBuilder(data, missing)
 		if _, err := unguarded.Relocate(
 			move,
@@ -92,22 +130,36 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 	if destination, err := builder.Relocate(
 		move,
 	); err != nil ||
-		destination != (romwrite.Range{Start: 64, End: 72}) {
+		destination != (romwrite.Range{
+			Start: 64,
+			End:   72,
+		}) {
 		t.Fatalf("relocation: %+v, %v", destination, err)
 	}
 	before = builder.Plan()
 	if err := builder.Patch(
 		palette.Owner,
 		32,
-		[]byte{0},
+		[]byte{
+			0,
+		},
 	); !errors.Is(err, romwrite.ErrRange) ||
 		!reflect.DeepEqual(builder.Plan(), before) {
 		t.Fatalf("later write changed the retained source: %v", err)
 	}
 	another := romwrite.Move{
-		Owner: movement.Owner, Source: romwrite.Range{Start: 48, End: 56},
-		References: []romwrite.Reference{{Owner: movement.Owner, Address: 12}},
-		Available:  move.Available,
+		Owner: movement.Owner,
+		Source: romwrite.Range{
+			Start: 48,
+			End:   56,
+		},
+		References: []romwrite.Reference{
+			{
+				Owner:   movement.Owner,
+				Address: 12,
+			},
+		},
+		Available: move.Available,
 	}
 	if _, err := builder.Relocate(
 		another,
@@ -130,11 +182,17 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 	}, movement); err != nil || destination != 136 {
 		t.Fatalf("encoded replacement: %d, %v", destination, err)
 	}
-	if err := builder.Patch(record, 16, []byte{0x31, 0x32}); err != nil {
+	if err := builder.Patch(record, 16, []byte{
+		0x31,
+		0x32,
+	}); err != nil {
 		t.Fatal(err)
 	}
 	plan := builder.Plan()
-	if plan.Destination != (romwrite.Range{Start: 64, End: 144}) {
+	if plan.Destination != (romwrite.Range{
+		Start: 64,
+		End:   144,
+	}) {
 		t.Fatalf("allocation envelope: %+v", plan.Destination)
 	}
 	if err := doc.ApplyEdit(0, "composed relocation", plan.Edit); err != nil {
@@ -158,8 +216,28 @@ func TestEncodedReplacementAndRelocationCompose(t *testing.T) {
 		0xA3,
 		0xA4,
 	)
-	copy(want[8:18], []byte{0x40, 0, 0, 8, 0x88, 0, 0, 8, 0x31, 0x32})
-	copy(want[64:72], []byte{0x44, 0, 0, 8, 0xB1, 0xB2, 0xB3, 0xB4})
+	copy(want[8:18], []byte{
+		0x40,
+		0,
+		0,
+		8,
+		0x88,
+		0,
+		0,
+		8,
+		0x31,
+		0x32,
+	})
+	copy(want[64:72], []byte{
+		0x44,
+		0,
+		0,
+		8,
+		0xB1,
+		0xB2,
+		0xB3,
+		0xB4,
+	})
 	if !bytes.Equal(doc.Snapshot().Data, want) {
 		t.Fatal(
 			"combined writes, internal fixup, retained source or independent reference differ",
@@ -189,7 +267,12 @@ func TestPointerRetargetAndClearHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	atStart := doc.Snapshot()
-	if !bytes.Equal(atStart.Data[8:12], []byte{0, 0, 0, 8}) {
+	if !bytes.Equal(atStart.Data[8:12], []byte{
+		0,
+		0,
+		0,
+		8,
+	}) {
 		t.Fatal("file offset zero became a null pointer")
 	}
 	pointer.ExpectedWord = 0x08000000
@@ -204,7 +287,12 @@ func TestPointerRetargetAndClearHistory(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(doc.Snapshot().Data[8:12], []byte{0, 0, 0, 0}) {
+	if !bytes.Equal(doc.Snapshot().Data[8:12], []byte{
+		0,
+		0,
+		0,
+		0,
+	}) {
 		t.Fatal("clearing did not write a null pointer")
 	}
 	if !doc.Undo() || !bytes.Equal(doc.Snapshot().Data, atStart.Data) ||
@@ -219,14 +307,24 @@ func TestComposedResourceEditHistory(t *testing.T) {
 	doc := openResourceDocument(t, data)
 	image := doc.Snapshot()
 	builder := romwrite.NewBuilder(image.Data, protection)
-	path := []byte{0x91, 0x92, 0x93}
+	path := []byte{
+		0x91,
+		0x92,
+		0x93,
+	}
 	if destination, err := builder.Append(
 		path,
 	); err != nil ||
 		destination != 132 {
 		t.Fatalf("path allocation: %d, %v", destination, err)
 	}
-	pixels := []byte{0xA1, 0xA2, 0xA3, 0xA4, 0xA5}
+	pixels := []byte{
+		0xA1,
+		0xA2,
+		0xA3,
+		0xA4,
+		0xA5,
+	}
 	if destination, err := builder.Replace(
 		pixels,
 		palette,
@@ -238,7 +336,10 @@ func TestComposedResourceEditHistory(t *testing.T) {
 	if err := builder.Repoint(movement, 132); err != nil {
 		t.Fatal(err)
 	}
-	if err := builder.Patch(record, 16, []byte{0x31, 0x32}); err != nil {
+	if err := builder.Patch(record, 16, []byte{
+		0x31,
+		0x32,
+	}); err != nil {
 		t.Fatal(err)
 	}
 	if len(preview.Edit.Changes) != 3 {
@@ -251,7 +352,10 @@ func TestComposedResourceEditHistory(t *testing.T) {
 	}
 	preview.Edit.Size = 1
 	plan := builder.Plan()
-	if plan.Destination != (romwrite.Range{Start: 132, End: 141}) ||
+	if plan.Destination != (romwrite.Range{
+		Start: 132,
+		End:   141,
+	}) ||
 		plan.Edit.Size != 141 {
 		t.Fatalf("combined allocation: %+v", plan)
 	}
@@ -282,7 +386,18 @@ func TestComposedResourceEditHistory(t *testing.T) {
 		0xA4,
 		0xA5,
 	)
-	copy(want[8:18], []byte{0x88, 0, 0, 8, 0x84, 0, 0, 8, 0x31, 0x32})
+	copy(want[8:18], []byte{
+		0x88,
+		0,
+		0,
+		8,
+		0x84,
+		0,
+		0,
+		8,
+		0x31,
+		0x32,
+	})
 	if !bytes.Equal(doc.Snapshot().Data, want) {
 		t.Fatal(
 			"replacement, independent reference, old resource or unknown bytes differ",
@@ -317,42 +432,62 @@ func TestResourcePlanFailureAndRecovery(t *testing.T) {
 		{"second reference mismatch", func(b *romwrite.Builder) error {
 			wrong := movement
 			wrong.ExpectedWord = 0x08000034
-			_, err := b.Replace([]byte{1, 2}, palette, wrong)
+			_, err := b.Replace([]byte{
+				1,
+				2,
+			}, palette, wrong)
 			return err
 		}, romwrite.ErrReference},
 		{"duplicate selected reference", func(b *romwrite.Builder) error {
-			_, err := b.Replace([]byte{1, 2}, palette, palette)
+			_, err := b.Replace([]byte{
+				1,
+				2,
+			}, palette, palette)
 			return err
 		}, romwrite.ErrRange},
 		{"foreign pointer owner", func(b *romwrite.Builder) error {
 			wrong := movement
 			wrong.Owner = palette.Owner
-			_, err := b.Replace([]byte{1, 2}, palette, wrong)
+			_, err := b.Replace([]byte{
+				1,
+				2,
+			}, palette, wrong)
 			return err
 		}, romwrite.ErrClaim},
 		{"unaligned pointer", func(b *romwrite.Builder) error {
 			wrong := palette
 			wrong.Address++
-			_, err := b.Replace([]byte{1}, wrong)
+			_, err := b.Replace([]byte{
+				1,
+			}, wrong)
 			return err
 		}, romwrite.ErrRange},
 		{"pointer arithmetic overflow", func(b *romwrite.Builder) error {
 			wrong := palette
 			wrong.Address = int(^uint(0)>>1) - 3
-			_, err := b.Replace([]byte{1}, wrong)
+			_, err := b.Replace([]byte{
+				1,
+			}, wrong)
 			return err
 		}, romwrite.ErrRange},
 		{"overlapping patch", func(b *romwrite.Builder) error {
-			return b.Patch(record, 17, []byte{1, 2})
+			return b.Patch(record, 17, []byte{
+				1,
+				2,
+			})
 		}, romwrite.ErrRange},
 		{"pointer ownership does not grant host ownership", func(b *romwrite.Builder) error {
 			return b.Patch(palette.Owner, 8, make([]byte, 16))
 		}, romwrite.ErrClaim},
 		{"patch outside source", func(b *romwrite.Builder) error {
-			return b.Patch(record, len(data), []byte{1})
+			return b.Patch(record, len(data), []byte{
+				1,
+			})
 		}, romwrite.ErrRange},
 		{"missing replacement references", func(b *romwrite.Builder) error {
-			_, err := b.Replace([]byte{1})
+			_, err := b.Replace([]byte{
+				1,
+			})
 			return err
 		}, romwrite.ErrReference},
 		{"empty payload", func(b *romwrite.Builder) error {
@@ -369,13 +504,20 @@ func TestResourcePlanFailureAndRecovery(t *testing.T) {
 		t.Run(scenario.name, func(t *testing.T) {
 			doc := openResourceDocument(t, data)
 			builder := romwrite.NewBuilder(data, protection)
-			if _, err := builder.Append([]byte{0x91, 0x92, 0x93}); err != nil {
+			if _, err := builder.Append([]byte{
+				0x91,
+				0x92,
+				0x93,
+			}); err != nil {
 				t.Fatal(err)
 			}
 			if err := builder.Patch(
 				record,
 				16,
-				[]byte{0x31, 0x32},
+				[]byte{
+					0x31,
+					0x32,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -391,7 +533,9 @@ func TestResourcePlanFailureAndRecovery(t *testing.T) {
 				)
 			}
 			if destination, err := builder.Replace(
-				[]byte{0xA1},
+				[]byte{
+					0xA1,
+				},
 				palette,
 			); err != nil ||
 				destination != 136 {
@@ -422,7 +566,18 @@ func TestResourcePlanFailureAndRecovery(t *testing.T) {
 				0xFF,
 				0xA1,
 			)
-			copy(want[8:18], []byte{0x88, 0, 0, 8, 0, 0, 0, 0, 0x31, 0x32})
+			copy(want[8:18], []byte{
+				0x88,
+				0,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				0x31,
+				0x32,
+			})
 			if !bytes.Equal(doc.Snapshot().Data, want) || !doc.Undo() ||
 				!bytes.Equal(doc.Snapshot().Data, data) ||
 				doc.State().CanUndo {
@@ -435,12 +590,16 @@ func TestResourcePlanFailureAndRecovery(t *testing.T) {
 func TestResourcePlanningRequiresProtectionAndCapacity(t *testing.T) {
 	data, protection, record, palette, _ := resourceEditFixture()
 	builder := romwrite.NewBuilder(data, romwrite.Protection{})
-	if _, err := builder.Append([]byte{1}); err != nil {
+	if _, err := builder.Append([]byte{
+		1,
+	}); err != nil {
 		t.Fatal(err)
 	}
 	before := builder.Plan()
 	if _, err := builder.Replace(
-		[]byte{2},
+		[]byte{
+			2,
+		},
 		palette,
 	); !errors.Is(
 		err,
@@ -451,7 +610,9 @@ func TestResourcePlanningRequiresProtectionAndCapacity(t *testing.T) {
 	if err := builder.Patch(
 		record,
 		16,
-		[]byte{3},
+		[]byte{
+			3,
+		},
 	); !errors.Is(
 		err,
 		romwrite.ErrClaim,
@@ -469,10 +630,16 @@ func TestResourcePlanningRequiresProtectionAndCapacity(t *testing.T) {
 	if !reflect.DeepEqual(builder.Plan(), before) {
 		t.Fatal("missing protection changed the plan")
 	}
-	full := bytes.Repeat([]byte{0xFF}, rom.MaxSize-8)
+	full := bytes.Repeat([]byte{
+		0xFF,
+	}, rom.MaxSize-8)
 	copy(full, data)
 	builder = romwrite.NewBuilder(full, protection)
-	if _, err := builder.Append([]byte{1, 2, 3}); err != nil {
+	if _, err := builder.Append([]byte{
+		1,
+		2,
+		3,
+	}); err != nil {
 		t.Fatal(err)
 	}
 	before = builder.Plan()
@@ -484,7 +651,12 @@ func TestResourcePlanningRequiresProtectionAndCapacity(t *testing.T) {
 		t.Fatalf("capacity failure changed the plan: %v", err)
 	}
 	if destination, err := builder.Replace(
-		[]byte{4, 5, 6, 7},
+		[]byte{
+			4,
+			5,
+			6,
+			7,
+		},
 		palette,
 	); err != nil || destination != rom.MaxSize-4 ||
 		builder.Plan().Edit.Size != rom.MaxSize {
@@ -493,29 +665,78 @@ func TestResourcePlanningRequiresProtectionAndCapacity(t *testing.T) {
 }
 
 func resourceEditFixture() ([]byte, romwrite.Protection, romwrite.Owner, romwrite.PointerSite, romwrite.PointerSite) {
-	data := bytes.Repeat([]byte{0xCC}, 129)
-	copy(data[8:16], []byte{0x20, 0, 0, 8, 0x30, 0, 0, 8})
+	data := bytes.Repeat([]byte{
+		0xCC,
+	}, 129)
+	copy(data[8:16], []byte{
+		0x20,
+		0,
+		0,
+		8,
+		0x30,
+		0,
+		0,
+		8,
+	})
 	copy(
 		data[24:28],
-		[]byte{0x20, 0, 0, 8},
+		[]byte{
+			0x20,
+			0,
+			0,
+			8,
+		},
 	) // Independent reference to the old palette.
-	record := romwrite.Owner{Resource: "record", ID: 1}
+	record := romwrite.Owner{
+		Resource: "record",
+		ID:       1,
+	}
 	palette := romwrite.PointerSite{
-		Owner:        romwrite.Owner{Resource: "palette", ID: 1},
+		Owner: romwrite.Owner{
+			Resource: "palette",
+			ID:       1,
+		},
 		Address:      8,
 		ExpectedWord: 0x08000020,
 	}
 	movement := romwrite.PointerSite{
-		Owner:        romwrite.Owner{Resource: "movement", ID: 1},
+		Owner: romwrite.Owner{
+			Resource: "movement",
+			ID:       1,
+		},
 		Address:      12,
 		ExpectedWord: 0x08000030,
 	}
 	claims := []romwrite.Claim{
-		{Start: 8, End: 24, Owner: record},
-		{Start: 8, End: 12, Owner: palette.Owner, Host: record, Site: true},
-		{Start: 12, End: 16, Owner: movement.Owner, Host: record, Site: true},
-		{Start: 32, End: 40, Owner: palette.Owner},
-		{Start: 48, End: 56, Owner: movement.Owner},
+		{
+			Start: 8,
+			End:   24,
+			Owner: record,
+		},
+		{
+			Start: 8,
+			End:   12,
+			Owner: palette.Owner,
+			Host:  record,
+			Site:  true,
+		},
+		{
+			Start: 12,
+			End:   16,
+			Owner: movement.Owner,
+			Host:  record,
+			Site:  true,
+		},
+		{
+			Start: 32,
+			End:   40,
+			Owner: palette.Owner,
+		},
+		{
+			Start: 48,
+			End:   56,
+			Owner: movement.Owner,
+		},
 	}
 	return data, romwrite.Protection{
 		Pointer: func(_ []byte, owner romwrite.Owner, site int) error {
@@ -545,12 +766,23 @@ func openResourceDocument(t *testing.T, data []byte) *rom.Document {
 // outside parts, while declarations still reject layers over confirmed data.
 func TestOverwritingBuilderLayersWrites(t *testing.T) {
 	data, protection, record, _, _ := resourceEditFixture()
-	owner := romwrite.Owner{Resource: "install"}
+	owner := romwrite.Owner{
+		Resource: "install",
+	}
 	layered := func(builder *romwrite.Builder) error {
-		if err := builder.Patch(owner, 40, []byte{1, 2, 3, 4, 5}); err != nil {
+		if err := builder.Patch(owner, 40, []byte{
+			1,
+			2,
+			3,
+			4,
+			5,
+		}); err != nil {
 			return err
 		}
-		return builder.Patch(owner, 42, []byte{7, 8})
+		return builder.Patch(owner, 42, []byte{
+			7,
+			8,
+		})
 	}
 	strict := romwrite.NewBuilder(data, protection)
 	if err := layered(strict); !errors.Is(err, romwrite.ErrRange) {
@@ -563,9 +795,26 @@ func TestOverwritingBuilderLayersWrites(t *testing.T) {
 	plan := builder.Plan()
 	changes := plan.Edit.Changes
 	want := []rom.Change{
-		{Offset: 40, Data: []byte{1, 2}},
-		{Offset: 42, Data: []byte{7, 8}},
-		{Offset: 44, Data: []byte{5}},
+		{
+			Offset: 40,
+			Data: []byte{
+				1,
+				2,
+			},
+		},
+		{
+			Offset: 42,
+			Data: []byte{
+				7,
+				8,
+			},
+		},
+		{
+			Offset: 44,
+			Data: []byte{
+				5,
+			},
+		},
 	}
 	if !reflect.DeepEqual(changes, want) {
 		t.Fatalf("layered writes: %+v", changes)
@@ -573,7 +822,9 @@ func TestOverwritingBuilderLayersWrites(t *testing.T) {
 	if err := builder.Patch(
 		record,
 		48,
-		[]byte{0},
+		[]byte{
+			0,
+		},
 	); !errors.Is(
 		err,
 		romwrite.ErrClaim,

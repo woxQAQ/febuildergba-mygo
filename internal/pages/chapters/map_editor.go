@@ -17,36 +17,45 @@ import (
 )
 
 type mapPainter struct {
-	image, tileset              maps.Preview
-	bitmap, brush               *ui.Bitmap
-	view                        mapview.View
-	scroll                      ui.ScrollState
-	tool                        int
-	tile                        maps.Cell
-	restoreFocus, historyActive bool
+	image         maps.Preview
+	tileset       maps.Preview
+	bitmap        *ui.Bitmap
+	brush         *ui.Bitmap
+	view          mapview.View
+	scroll        ui.ScrollState
+	tool          int
+	tile          maps.Cell
+	restoreFocus  bool
+	historyActive bool
 }
 
 type mapRenderKey struct {
-	definitions                            *maps.TilesetDraft
-	layoutGeneration, definitionGeneration uint64
+	definitions          *maps.TilesetDraft
+	layoutGeneration     uint64
+	definitionGeneration uint64
 }
 
 type mapState struct {
 	mapPainter
 
-	data                                    *maps.Draft
-	preview                                 *maps.Plan
-	revision                                uint64
-	address                                 int
-	generation                              uint64
-	renderKey                               mapRenderKey
-	err                                     error
-	resizing, details                       bool
-	editFocus, reviewFocus, historyFocus    ui.Handle
-	resizeWidth, resizeHeight, anchorChoice string
-	anchor                                  maps.Anchor
-	impactList                              ui.ListState
-	impactSelected                          int
+	data           *maps.Draft
+	preview        *maps.Plan
+	revision       uint64
+	address        int
+	generation     uint64
+	renderKey      mapRenderKey
+	err            error
+	resizing       bool
+	details        bool
+	editFocus      ui.Handle
+	reviewFocus    ui.Handle
+	historyFocus   ui.Handle
+	resizeWidth    string
+	resizeHeight   string
+	anchorChoice   string
+	anchor         maps.Anchor
+	impactList     ui.ListState
+	impactSelected int
 }
 
 func (v *Page) mapDraft(state *editor.State, row records.Row) *mapState {
@@ -239,39 +248,41 @@ func (entry *mapState) drawing(
 		c.Key("drawing"),
 		entry.image,
 		entry.err,
-		mapview.Overlay{Drawing: &mapview.Drawing{
-			Tool:    mapview.Tool(entry.tool),
-			Enabled: !disabled,
-			Brush:   entry.brush,
-			Pick: func(point image.Point) {
-				entry.choose(entry.image, point)
-				entry.tool = int(mapview.Brush)
+		mapview.Overlay{
+			Drawing: &mapview.Drawing{
+				Tool:    mapview.Tool(entry.tool),
+				Enabled: !disabled,
+				Brush:   entry.brush,
+				Pick: func(point image.Point) {
+					entry.choose(entry.image, point)
+					entry.tool = int(mapview.Brush)
+				},
+				Commit: func(points []image.Point) {
+					if state.Busy || !entry.data.Current(state.Session.Maps) {
+						return
+					}
+					var err error
+					if mapview.Tool(entry.tool) == mapview.Rectangle {
+						a, b := points[0], points[len(points)-1]
+						err = entry.data.Fill(
+							image.Rect(
+								min(a.X, b.X),
+								min(a.Y, b.Y),
+								max(a.X, b.X)+1,
+								max(a.Y, b.Y)+1,
+							),
+							entry.tile.Tile,
+						)
+					} else {
+						err = entry.data.Stroke(points, entry.tile.Tile)
+					}
+					state.SetErr(err)
+					if err == nil {
+						entry.refresh()
+					}
+				},
 			},
-			Commit: func(points []image.Point) {
-				if state.Busy || !entry.data.Current(state.Session.Maps) {
-					return
-				}
-				var err error
-				if mapview.Tool(entry.tool) == mapview.Rectangle {
-					a, b := points[0], points[len(points)-1]
-					err = entry.data.Fill(
-						image.Rect(
-							min(a.X, b.X),
-							min(a.Y, b.Y),
-							max(a.X, b.X)+1,
-							max(a.Y, b.Y)+1,
-						),
-						entry.tile.Tile,
-					)
-				} else {
-					err = entry.data.Stroke(points, entry.tile.Tile)
-				}
-				state.SetErr(err)
-				if err == nil {
-					entry.refresh()
-				}
-			},
-		}},
+		},
 	)
 }
 
@@ -376,7 +387,9 @@ func (v *Page) mapActions(
 			Disabled(disabled || entry.resizePending())
 		ui.Button(c, locales.MapReload()).
 			Disabled(state.Busy).
-			OnClick(func() { delete(v.mapDrafts, row.ID) })
+			OnClick(func() {
+				delete(v.mapDrafts, row.ID)
+			})
 		if entry.data.Modified() {
 			ui.Text(c, locales.MapDraft()).
 				FontSize(components.FontCaption).
@@ -461,7 +474,10 @@ func mapUses(
 	scope string,
 	jump func(records.Kind, int),
 ) {
-	for _, updated := range []bool{true, false} {
+	for _, updated := range []bool{
+		true,
+		false,
+	} {
 		label := locales.MapUsesChanged()
 		if !updated {
 			label = locales.MapUsesRetained()
@@ -484,7 +500,9 @@ func mapUses(
 					}
 					ui.Button(c, fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
 						Disabled(state.Busy || jump == nil).
-						OnClick(func() { jump(records.Chapters, use.Chapter) })
+						OnClick(func() {
+							jump(records.Chapters, use.Chapter)
+						})
 				}
 			})
 		})

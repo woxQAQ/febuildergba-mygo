@@ -82,7 +82,10 @@ func (s *Editor) deploymentUses(data []byte, site int) []deployment.Use {
 				if group.Pointer == site {
 					uses = append(
 						uses,
-						deployment.Use{Chapter: row.ID, Label: group.Label},
+						deployment.Use{
+							Chapter: row.ID,
+							Label:   group.Label,
+						},
 					)
 				}
 			}

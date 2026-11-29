@@ -49,12 +49,20 @@ func AddSpriteResources(f *FixtureBuilder, version string) {
 	for i, value := range colors {
 		f.WriteU16(palette+i*2, value)
 	}
-	for i, size := range []int{128, 256, 512} {
+	for i, size := range []int{
+		128,
+		256,
+		512,
+	} {
 		f.WriteU16(0x3C0000+i*8+2, uint16(i))
 		at := 0x3C1000 + i*0x1000
 		f.WritePointer(0x3C0000+i*8+4, at)
-		tiles := bytes.Repeat([]byte{0x44}, size*3)
-		copy(tiles, bytes.Repeat([]byte{byte(i+1) * 0x11}, size))
+		tiles := bytes.Repeat([]byte{
+			0x44,
+		}, size*3)
+		copy(tiles, bytes.Repeat([]byte{
+			byte(i+1) * 0x11,
+		}, size))
 		tiles[0] &= 0xF0
 		compressed, err := gba.CompressLZ77(tiles)
 		if err != nil {
@@ -71,7 +79,9 @@ func AddSpriteResources(f *FixtureBuilder, version string) {
 		for row := range 2 {
 			for col := range 2 {
 				at := ((y/8+row)*32 + (x+id)*2 + col) * 32
-				copy(tiles[at:], bytes.Repeat([]byte{byte(id+1) * 0x11}, 32))
+				copy(tiles[at:], bytes.Repeat([]byte{
+					byte(id+1) * 0x11,
+				}, 32))
 			}
 		}
 	}
@@ -84,7 +94,9 @@ func AddSpriteResources(f *FixtureBuilder, version string) {
 	f.WritePointer(iconPalette, 0x3DF000)
 	f.MarkPosition("affinity_pointer", icons)
 	for id := 1; id <= 7; id++ {
-		tiles := bytes.Repeat([]byte{byte(id) * 0x11}, 128)
+		tiles := bytes.Repeat([]byte{
+			byte(id) * 0x11,
+		}, 128)
 		tiles[0] &= 0xF0
 		f.WriteAt(0x3D0000+(0x79+id)*128, tiles)
 		f.WriteU16(0x3DF000+id*2, 0x7FFF)

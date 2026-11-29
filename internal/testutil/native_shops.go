@@ -30,15 +30,40 @@ func NewNativeShopFixture(version string) *FixtureBuilder {
 	f.MarkPosition("worldmap_nodes", nodes)
 	for i := range 29 {
 		at := nodes + i*32
-		f.WriteAt(at, []byte{3, 2, 0xA3, 0xB4, 1, 2, 0xCC, 0xDD, 3, 4, 5, 6})
+		f.WriteAt(at, []byte{
+			3,
+			2,
+			0xA3,
+			0xB4,
+			1,
+			2,
+			0xCC,
+			0xDD,
+			3,
+			4,
+			5,
+			6,
+		})
 		for slot := range 3 {
 			f.WritePointer(at+12+slot*4, empty)
 		}
-		f.WriteAt(at+24, []byte{0x11, 0x22, 0x33, 0x44, 1, 0, 0xEE, 0xFF})
+		f.WriteAt(at+24, []byte{
+			0x11,
+			0x22,
+			0x33,
+			0x44,
+			1,
+			0,
+			0xEE,
+			0xFF,
+		})
 	}
 	f.WritePointer(nodes+12, inventory)
 	f.WriteU32(nodes+20, 0)
 	f.WritePointer(nodes+32+20, unusual)
-	f.WriteAt(unusual, []byte{0, 0xC3})
+	f.WriteAt(unusual, []byte{
+		0,
+		0xC3,
+	})
 	return f
 }

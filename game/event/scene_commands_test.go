@@ -98,7 +98,9 @@ func sceneInstruction(
 	t.Helper()
 	index := slices.IndexFunc(
 		d.Instructions(),
-		func(row event.ScriptInstruction) bool { return row.Op == op },
+		func(row event.ScriptInstruction) bool {
+			return row.Op == op
+		},
 	)
 	if index < 0 {
 		t.Fatalf("scene has no %s", op)
@@ -244,15 +246,59 @@ func TestScriptSceneWorkflow(t *testing.T) {
 			}
 			// The fixed native bytes below cover each faction encoding, separately
 			// from the parameter edits above and from the decoder used after saving.
-			npc := []byte{0x23, 0x34, 3, 0}
+			npc := []byte{
+				0x23,
+				0x34,
+				3,
+				0,
+			}
 			const endLength = 4
 			switch fixture.Name {
 			case "FE6":
-				npc = []byte{0x2B, 0, 0, 0, 3, 0, 0, 0, 0x40, 0, 0, 0}
+				npc = []byte{
+					0x2B,
+					0,
+					0,
+					0,
+					3,
+					0,
+					0,
+					0,
+					0x40,
+					0,
+					0,
+					0,
+				}
 			case "FE7J":
-				npc = []byte{0x63, 0, 0, 0, 3, 0, 0, 0, 0x40, 0, 0, 0}
+				npc = []byte{
+					0x63,
+					0,
+					0,
+					0,
+					3,
+					0,
+					0,
+					0,
+					0x40,
+					0,
+					0,
+					0,
+				}
 			case "FE7U":
-				npc = []byte{0x65, 0, 0, 0, 3, 0, 0, 0, 0x40, 0, 0, 0}
+				npc = []byte{
+					0x65,
+					0,
+					0,
+					0,
+					3,
+					0,
+					0,
+					0,
+					0x40,
+					0,
+					0,
+					0,
+				}
 			}
 			packed := bytes.Clone(changed[:len(changed)-endLength])
 			packed = append(packed, npc...)
@@ -342,7 +388,10 @@ func TestScriptSceneGuards(t *testing.T) {
 			}
 			index := sceneInstruction(t, d, event.ScriptMoveUnit)
 			rows := d.Instructions()
-			for _, value := range []int64{-0x8001, 0x8000} {
+			for _, value := range []int64{
+				-0x8001,
+				0x8000,
+			} {
 				if err := d.Set(
 					index,
 					event.ScriptX,
@@ -358,7 +407,11 @@ func TestScriptSceneGuards(t *testing.T) {
 				}
 			}
 			fade := sceneInstruction(t, d, event.ScriptFadeToBlack)
-			for _, speed := range []int64{0, 0x8000, 0xFFFF} {
+			for _, speed := range []int64{
+				0,
+				0x8000,
+				0xFFFF,
+			} {
 				if err := d.Set(
 					fade,
 					event.ScriptSpeed,
@@ -383,8 +436,15 @@ func TestScriptSceneGuards(t *testing.T) {
 				before.Revision,
 				"external edit",
 				rom.Edit{
-					Size:    len(before.Data),
-					Changes: []rom.Change{{Offset: 0x100, Data: []byte{0x51}}},
+					Size: len(before.Data),
+					Changes: []rom.Change{
+						{
+							Offset: 0x100,
+							Data: []byte{
+								0x51,
+							},
+						},
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -459,7 +519,10 @@ func TestScriptCameraConditionsAndStructure(t *testing.T) {
 				t.Fatal(err)
 			}
 			camera := sceneInstruction(t, d, event.ScriptCameraPosition)
-			for _, value := range []int64{-0x8001, 0x10000} {
+			for _, value := range []int64{
+				-0x8001,
+				0x10000,
+			} {
 				if err := d.Set(
 					camera,
 					event.ScriptX,
@@ -496,15 +559,39 @@ func TestScriptCameraConditionsAndStructure(t *testing.T) {
 			}
 			branchOp := event.ScriptBranchNoAliveAlly
 			conditionLength := 12
-			cameraRaw := []byte{0x0C, 0, 0, 0, 4, 0, 0, 0}
+			cameraRaw := []byte{
+				0x0C,
+				0,
+				0,
+				0,
+				4,
+				0,
+				0,
+				0,
+			}
 			switch fixture.Name {
 			case "FE8J", "FE8U":
 				branchOp, conditionLength = event.ScriptCheckUnitExists, 4
-				cameraRaw = []byte{0x21, 0x26, 4, 0}
+				cameraRaw = []byte{
+					0x21,
+					0x26,
+					4,
+					0,
+				}
 			case "FE7J":
-				cameraRaw = []byte{0x1E, 0, 4, 0}
+				cameraRaw = []byte{
+					0x1E,
+					0,
+					4,
+					0,
+				}
 			case "FE7U":
-				cameraRaw = []byte{0x20, 0, 4, 0}
+				cameraRaw = []byte{
+					0x20,
+					0,
+					4,
+					0,
+				}
 			}
 			if err := d.Insert(0, branchOp); err != nil {
 				t.Fatal(err)
@@ -580,10 +667,28 @@ func TestScriptUnitConditionFindsLaterDeployment(t *testing.T) {
 		t.Run(fixture.Name, func(t *testing.T) {
 			f, original, _ := sceneFixture(t, fixture.Name)
 			endLength := 8
-			load := []byte{0x12, 0, 0, 0, 0, 0, 0, 0}
+			load := []byte{
+				0x12,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+			}
 			switch fixture.Name {
 			case "FE8J", "FE8U":
-				endLength, load = 4, []byte{0x40, 0x2C, 1, 0, 0, 0, 0, 0}
+				endLength, load = 4, []byte{
+					0x40,
+					0x2C,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+				}
 			case "FE7J":
 				load[0] = 0x30
 			case "FE7U":
@@ -618,15 +723,35 @@ func TestScriptCameraWithOpaqueInstruction(t *testing.T) {
 			f, original, _ := sceneFixture(t, fixture.Name)
 			// Nonzero reserved operands do not become editable simply because
 			// the same opcode has a confirmed zero-operand form.
-			opaque := []byte{0x22, 0x3B, 0xA5, 0x5A}
+			opaque := []byte{
+				0x22,
+				0x3B,
+				0xA5,
+				0x5A,
+			}
 			offset := 2
 			switch fixture.Name {
 			case "FE6":
-				opaque, offset = []byte{0x2F, 0, 0xA5, 0x5A}, 4
+				opaque, offset = []byte{
+					0x2F,
+					0,
+					0xA5,
+					0x5A,
+				}, 4
 			case "FE7J":
-				opaque = []byte{0x67, 0, 0xA5, 0x5A}
+				opaque = []byte{
+					0x67,
+					0,
+					0xA5,
+					0x5A,
+				}
 			case "FE7U":
-				opaque = []byte{0x69, 0, 0xA5, 0x5A}
+				opaque = []byte{
+					0x69,
+					0,
+					0xA5,
+					0x5A,
+				}
 			}
 			f.WriteAt(f.GetPosition("script_root"), append(opaque, original...))
 			s := testutil.Open(t, f)

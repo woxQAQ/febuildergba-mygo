@@ -32,12 +32,19 @@ type eventCode struct {
 
 // value is a carried value that is not a pointer.
 func value(offset, size int) codeParam {
-	return codeParam{offset: offset, size: size}
+	return codeParam{
+		offset: offset,
+		size:   size,
+	}
 }
 
 // pointer is a carried value written as a ROM pointer.
 func pointer(offset, size int) codeParam {
-	return codeParam{offset: offset, size: size, pointer: true}
+	return codeParam{
+		offset:  offset,
+		size:    size,
+		pointer: true,
+	}
 }
 
 // eventCodes holds the codes the vendored tree writes, with the layouts the
@@ -46,64 +53,127 @@ func pointer(offset, size int) codeParam {
 var eventCodes = map[Language]map[string]eventCode{
 	LanguageFE6: {
 		"ASMC": {
-			id:     0x17,
-			size:   8,
-			params: []codeParam{pointer(4, 4)},
+			id:   0x17,
+			size: 8,
+			params: []codeParam{
+				pointer(4, 4),
+			},
 			repeat: true,
 		},
-		"ENDA": {id: 0x06, size: 8},
-		"SOUN": {id: 0x3C, size: 8, params: []codeParam{value(4, 4)}},
+		"ENDA": {
+			id:   0x06,
+			size: 8,
+		},
+		"SOUN": {
+			id:   0x3C,
+			size: 8,
+			params: []codeParam{
+				value(4, 4),
+			},
+		},
 		"STAL": {
-			id:     0x02,
-			size:   8,
-			params: []codeParam{value(4, 4)},
+			id:   0x02,
+			size: 8,
+			params: []codeParam{
+				value(4, 4),
+			},
 			repeat: true,
 		},
-		"EVBIT_MODIFY": {id: 0x1020, size: 4, params: []codeParam{value(2, 2)}},
+		"EVBIT_MODIFY": {
+			id:   0x1020,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
+		},
 	},
 	LanguageFE7: {
 		"ASMC": {
-			id:     0x3E,
-			size:   8,
-			params: []codeParam{pointer(4, 4)},
+			id:   0x3E,
+			size: 8,
+			params: []codeParam{
+				pointer(4, 4),
+			},
 			repeat: true,
 		},
-		"ENDA": {id: 0x0A, size: 8},
-		"SOUN": {id: 0x7F, size: 4, params: []codeParam{value(2, 2)}},
+		"ENDA": {
+			id:   0x0A,
+			size: 8,
+		},
+		"SOUN": {
+			id:   0x7F,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
+		},
 		"STAL": {
-			id:     0x02,
-			size:   4,
-			params: []codeParam{value(2, 2)},
+			id:   0x02,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
 			repeat: true,
 		},
-		"EVBIT_MODIFY": {id: 0x1020, size: 4, params: []codeParam{value(2, 2)}},
+		"EVBIT_MODIFY": {
+			id:   0x1020,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
+		},
 	},
 	LanguageFE8: {
 		"ASMC": {
-			id:     0xD40,
-			size:   8,
-			params: []codeParam{pointer(4, 4)},
+			id:   0xD40,
+			size: 8,
+			params: []codeParam{
+				pointer(4, 4),
+			},
 			repeat: true,
 		},
-		"ENDA": {id: 0x120, size: 4},
+		"ENDA": {
+			id:   0x120,
+			size: 4,
+		},
 		"SVAL": {
-			id:     0x540,
-			size:   8,
-			params: []codeParam{value(2, 2), value(4, 4)},
+			id:   0x540,
+			size: 8,
+			params: []codeParam{
+				value(2, 2),
+				value(4, 4),
+			},
 		},
 		"SETVAL": {
-			id:     0x540,
-			size:   8,
-			params: []codeParam{value(2, 2), value(4, 4)},
+			id:   0x540,
+			size: 8,
+			params: []codeParam{
+				value(2, 2),
+				value(4, 4),
+			},
 		},
-		"SOUN": {id: 0x1620, size: 4, params: []codeParam{value(2, 2)}},
+		"SOUN": {
+			id:   0x1620,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
+		},
 		"STAL": {
-			id:     0xE20,
-			size:   4,
-			params: []codeParam{value(2, 2)},
+			id:   0xE20,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
 			repeat: true,
 		},
-		"EVBIT_MODIFY": {id: 0x1020, size: 4, params: []codeParam{value(2, 2)}},
+		"EVBIT_MODIFY": {
+			id:   0x1020,
+			size: 4,
+			params: []codeParam{
+				value(2, 2),
+			},
+		},
 	},
 }
 

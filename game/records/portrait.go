@@ -8,11 +8,13 @@ import (
 // PortraitSelection resolves a record's stored portrait, class fallback and
 // independent generic miniature. Decoding these resources belongs to portrait.
 type PortraitSelection struct {
-	Ref                  graphics.Ref
-	Inherited            bool
-	ClassID, GenericMini int
-	MainErr, MiniErr     error
-	binding              edit.Stamp
+	Ref         graphics.Ref
+	Inherited   bool
+	ClassID     int
+	GenericMini int
+	MainErr     error
+	MiniErr     error
+	binding     edit.Stamp
 }
 
 func (p PortraitSelection) Current(
@@ -23,7 +25,9 @@ func (p PortraitSelection) Current(
 
 func (s *Editor) Portrait(kind Kind, id int) (PortraitSelection, error) {
 	s.Refresh()
-	result := PortraitSelection{binding: s.image.Stamp()}
+	result := PortraitSelection{
+		binding: s.image.Stamp(),
+	}
 	if kind != Units && kind != Classes {
 		return result, edit.ErrField
 	}
@@ -44,7 +48,10 @@ func (s *Editor) Portrait(kind Kind, id int) (PortraitSelection, error) {
 		}
 		result.Inherited = true
 	}
-	result.Ref = graphics.Ref{Kind: graphics.Portrait, ID: int(value)}
+	result.Ref = graphics.Ref{
+		Kind: graphics.Portrait,
+		ID:   int(value),
+	}
 	if kind == Units {
 		mini, miniErr := s.Value(kind, id, "mini_portrait")
 		result.GenericMini, result.MiniErr = int(mini), miniErr

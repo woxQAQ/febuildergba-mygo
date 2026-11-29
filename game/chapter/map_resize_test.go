@@ -12,9 +12,23 @@ import (
 )
 
 func TestMapResizeNativeChangeTables(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
-			for _, mode := range []string{"80 terminator", "FE terminator", "FF terminator", "short terminator", "null entry", "entry zero", "entry zero conflict"} {
+			for _, mode := range []string{
+				"80 terminator",
+				"FE terminator",
+				"FF terminator",
+				"short terminator",
+				"null entry",
+				"entry zero",
+				"entry zero conflict",
+			} {
 				t.Run(mode, func(t *testing.T) {
 					f := testutil.NewMapResizeFixture(version)
 					base, stride := f.GetPosition("chapters"), 148
@@ -37,13 +51,24 @@ func TestMapResizeNativeChangeTables(t *testing.T) {
 						f.WriteU8(f.GetPosition("resize_changes")+12, marker)
 						f.WriteAt(
 							f.GetPosition("resize_changes")+24,
-							[]byte{3, 7, 12, 4, 4},
+							[]byte{
+								3,
+								7,
+								12,
+								4,
+								4,
+							},
 						)
 						want = 1
 					case "short terminator":
 						at := len(f.Bytes()) - 4
 						f.WritePointer(0x221000+9*4, at)
-						f.WriteAt(at, []byte{0x80, 5, 8, 1})
+						f.WriteAt(at, []byte{
+							0x80,
+							5,
+							8,
+							1,
+						})
 						want = 0
 					case "null entry":
 						f.WriteU32(0x221000+9*4, 0)
@@ -121,9 +146,21 @@ func TestMapResizeNativeChangeTables(t *testing.T) {
 }
 
 func TestMapResizeScriptContext(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
-			for _, mode := range []string{"call", "branch", "ASM", "unknown", "other map"} {
+			for _, mode := range []string{
+				"call",
+				"branch",
+				"ASM",
+				"unknown",
+				"other map",
+			} {
 				t.Run(mode, func(t *testing.T) {
 					f := testutil.NewMapResizeFixture(version)
 					script := f.GetPosition("deploy_script")
@@ -131,19 +168,66 @@ func TestMapResizeScriptContext(t *testing.T) {
 					at := script + 20
 					if version == "FE8J" || version == "FE8U" {
 						at = script + 16
-						move = []byte{0x40, 0x2F, 0, 0, 1, 0, 5, 9}
-						end = []byte{0x20, 1, 0, 0}
+						move = []byte{
+							0x40,
+							0x2F,
+							0,
+							0,
+							1,
+							0,
+							5,
+							9,
+						}
+						end = []byte{
+							0x20,
+							1,
+							0,
+							0,
+						}
 						switch mode {
 						case "call":
-							barrier = []byte{0x40, 0x0A, 0, 0, 0, 0x58, 0x24, 8}
+							barrier = []byte{
+								0x40,
+								0x0A,
+								0,
+								0,
+								0,
+								0x58,
+								0x24,
+								8,
+							}
 						case "branch":
-							barrier = []byte{0x20, 9, 1, 0}
+							barrier = []byte{
+								0x20,
+								9,
+								1,
+								0,
+							}
 						case "ASM":
-							barrier = []byte{0x40, 0x0D, 0, 0, 0, 0x58, 0x24, 8}
+							barrier = []byte{
+								0x40,
+								0x0D,
+								0,
+								0,
+								0,
+								0x58,
+								0x24,
+								8,
+							}
 						case "unknown":
-							barrier = []byte{0x20, 0xFE, 0, 0}
+							barrier = []byte{
+								0x20,
+								0xFE,
+								0,
+								0,
+							}
 						case "other map":
-							barrier = []byte{0x20, 0x25, 1, 0}
+							barrier = []byte{
+								0x20,
+								0x25,
+								1,
+								0,
+							}
 						}
 					} else {
 						code, call, branch, asm, mapCode := byte(
@@ -163,19 +247,73 @@ func TestMapResizeScriptContext(t *testing.T) {
 						case "FE7U":
 							code, call, branch, asm, mapCode = 0x26, 0xCB, 0x45, 0x3E, 0x1D
 						}
-						move = []byte{code, 0, 0, 0, 1, 0, 0, 0, 5, 0, 9, 0}
+						move = []byte{
+							code,
+							0,
+							0,
+							0,
+							1,
+							0,
+							0,
+							0,
+							5,
+							0,
+							9,
+							0,
+						}
 						end = make([]byte, 4)
 						switch mode {
 						case "call":
-							barrier = []byte{call, 0, 0, 0, 0, 0x58, 0x24, 8}
+							barrier = []byte{
+								call,
+								0,
+								0,
+								0,
+								0,
+								0x58,
+								0x24,
+								8,
+							}
 						case "branch":
-							barrier = []byte{branch, 0, 0, 0, 1, 0, 0, 0}
+							barrier = []byte{
+								branch,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+							}
 						case "ASM":
-							barrier = []byte{asm, 0, 0, 0, 0, 0x58, 0x24, 8}
+							barrier = []byte{
+								asm,
+								0,
+								0,
+								0,
+								0,
+								0x58,
+								0x24,
+								8,
+							}
 						case "unknown":
-							barrier = []byte{0xFE, 0xFF, 0, 0}
+							barrier = []byte{
+								0xFE,
+								0xFF,
+								0,
+								0,
+							}
 						case "other map":
-							barrier = []byte{mapCode, 0, 0, 0, 1, 0, 0, 0}
+							barrier = []byte{
+								mapCode,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+							}
 						}
 					}
 					f.WriteAt(at, barrier)
@@ -259,7 +397,17 @@ func TestMapResizeLocationImpacts(t *testing.T) {
 				}
 				seen[impact.Index] = true
 			}
-			for _, index := range []int{0, 1, 2, 3, 4, 5, 6, 7, 9} {
+			for _, index := range []int{
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				9,
+			} {
 				if !seen[index] {
 					t.Fatalf("location %d missing from crop preview", index)
 				}

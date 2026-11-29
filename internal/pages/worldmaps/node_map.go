@@ -32,7 +32,10 @@ func (s *nodeState) setPosition(point image.Point) {
 	for _, coordinate := range []struct {
 		field worldmap.Field
 		value int
-	}{{worldmap.X, point.X}, {worldmap.Y, point.Y}} {
+	}{
+		{worldmap.X, point.X},
+		{worldmap.Y, point.Y},
+	} {
 		if err := s.draft.Set(coordinate.field, coordinate.value); err != nil {
 			s.err = err
 			return
@@ -85,7 +88,11 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 				if v.zoom == "" {
 					v.zoom = "100%"
 				}
-				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
+				ui.Select(c.Key("zoom"), &v.zoom, []string{
+					"50%",
+					"100%",
+					"200%",
+				}).
 					Label(locales.MapZoom()).
 					Width(115)
 				ui.Tabs(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
@@ -134,7 +141,9 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 					c,
 					0,
 					ui.KeyEscape,
-					func() { v.placing = false },
+					func() {
+						v.placing = false
+					},
 				)
 				if canvas.Clicked() && !p.state.Busy {
 					x, y, over := canvas.PointerPosition()
@@ -171,7 +180,10 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 				canvas.DrawOver(func(painter *ui.Painter, bounds ui.Rect) {
 					painter.Clip(bounds, 0, func() {
 						// Paint the selection last so overlapping nodes remain visible.
-						for _, active := range []bool{false, true} {
+						for _, active := range []bool{
+							false,
+							true,
+						} {
 							for _, node := range nodes {
 								if (node.ID == selected) != active {
 									continue
@@ -182,7 +194,12 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 								y := bounds.Y + float32(
 									node.Value(worldmap.Y),
 								)*scale
-								box := ui.Rect{X: x - 7, Y: y - 7, W: 14, H: 14}
+								box := ui.Rect{
+									X: x - 7,
+									Y: y - 7,
+									W: 14,
+									H: 14,
+								}
 								fill := ui.RGB(40, 40, 40)
 								if active {
 									fill = accent
@@ -201,7 +218,12 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 								painter.Fill(box, fill, 7)
 								painter.Stroke(box, ui.RGB(255, 255, 255), 7, 1)
 								painter.Fill(
-									ui.Rect{X: x + 7, Y: y - 8, W: 22, H: 16},
+									ui.Rect{
+										X: x + 7,
+										Y: y - 8,
+										W: 22,
+										H: 16,
+									},
 									fill,
 									2,
 								)

@@ -21,17 +21,24 @@ import (
 type mapChangesState struct {
 	mapPainter
 
-	data                                 *maps.ChangesDraft
-	preview                              *maps.ChangesPlan
-	selected, lastSelected               int
-	list, referenceList                  ui.ListState
-	referenceSelected                    int
-	fields                               [5]string
-	showBase, showReferences, details    bool
-	references                           maps.ChangeReferences
-	editFocus, reviewFocus, historyFocus ui.Handle
-	err, imageErr                        error
-	revision                             uint64
+	data              *maps.ChangesDraft
+	preview           *maps.ChangesPlan
+	selected          int
+	lastSelected      int
+	list              ui.ListState
+	referenceList     ui.ListState
+	referenceSelected int
+	fields            [5]string
+	showBase          bool
+	showReferences    bool
+	details           bool
+	references        maps.ChangeReferences
+	editFocus         ui.Handle
+	reviewFocus       ui.Handle
+	historyFocus      ui.Handle
+	err               error
+	imageErr          error
+	revision          uint64
 }
 
 func (v *Page) changeDraft(
@@ -251,7 +258,9 @@ func (v *Page) mapChangesEditor(
 					})
 				ui.Button(c, locales.MapChangesReload()).
 					Disabled(state.Busy).
-					OnClick(func() { delete(v.changeDrafts, row.ID) })
+					OnClick(func() {
+						delete(v.changeDrafts, row.ID)
+					})
 				if entry.data.Modified() {
 					ui.Text(c, locales.MapChangesDraft()).
 						FontSize(components.FontCaption).
@@ -287,7 +296,10 @@ func (v *Page) mapChangesEditor(
 					FontFeatures("tnum")
 				ui.Button(c, locales.MapChangeKeepCell()).
 					Disabled(disabled).
-					OnClick(func() { entry.tile = maps.Cell{}; entry.brush = nil })
+					OnClick(func() {
+						entry.tile = maps.Cell{}
+						entry.brush = nil
+					})
 				ui.Checkbox(c, &entry.showBase, locales.MapChangeShowBase()).
 					Bind(&entry.editFocus).
 					Disabled(disabled || entry.pending()).
@@ -335,10 +347,20 @@ func (v *Page) changeRows(
 		ui.Text(c, locales.MapChangesEmpty()).TextColor(c.Theme().TextMuted)
 	} else {
 		entry.list.Selected = &entry.selected
-		entry.list.Key = func(index int) any { return index }
+		entry.list.Key = func(index int) any {
+			return index
+		}
 		columns := []ui.TableColumn{
-			{ID: "id", Title: locales.MapChangeId(), Width: 48, Fixed: true},
-			{ID: "bounds", Title: locales.MapImpactBounds()},
+			{
+				ID:    "id",
+				Title: locales.MapChangeId(),
+				Width: 48,
+				Fixed: true,
+			},
+			{
+				ID:    "bounds",
+				Title: locales.MapImpactBounds(),
+			},
 		}
 		ui.Table(c.Key("changes"), &entry.list, columns, len(rows), func(index, column int) {
 			change := rows[index]
@@ -424,7 +446,10 @@ func (entry *mapChangesState) properties(
 						Width(64).
 						Label(locales.MapChangesEditor()+" / "+label).
 						Disabled(disabled).
-						OnChange(func() { entry.preview = nil; entry.showReferences = false }),
+						OnChange(func() {
+							entry.preview = nil
+							entry.showReferences = false
+						}),
 				)
 			})
 		}

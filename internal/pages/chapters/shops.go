@@ -28,7 +28,10 @@ func (v *Page) OpenShop(state *editor.State, chapter, location int) {
 		v.load(state, row)
 		entry, err := v.eventDraft(
 			state,
-			eventKey{chapter: chapter, table: event.LocationEvents},
+			eventKey{
+				chapter: chapter,
+				table:   event.LocationEvents,
+			},
 		)
 		if err != nil {
 			state.SetErr(err)
@@ -61,7 +64,11 @@ func (v *Page) shopKind(
 		value = &numberDraft{}
 		entry.inputs[key] = value
 	}
-	kinds := []event.ShopKind{event.Armory, event.Vendor, event.SecretShop}
+	kinds := []event.ShopKind{
+		event.Armory,
+		event.Vendor,
+		event.SecretShop,
+	}
 	labels := []string{
 		locales.ShopArmory(),
 		locales.ShopVendor(),
@@ -110,6 +117,8 @@ func (v *Page) shopInventory(
 		state,
 		inventory,
 		state.Busy || !entry.data.Current(state.Session.Events),
-		func() { entry.preview = nil },
+		func() {
+			entry.preview = nil
+		},
 	)
 }

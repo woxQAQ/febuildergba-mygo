@@ -13,9 +13,19 @@ import (
 )
 
 func TestMapChangesNativeTables(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
-			for _, terminal := range []byte{0x80, 0xFE, 0xFF} {
+			for _, terminal := range []byte{
+				0x80,
+				0xFE,
+				0xFF,
+			} {
 				f := testutil.NewMapChangesFixture(version)
 				f.WriteU8(0x238418, terminal)
 				s := testutil.Open(t, f)
@@ -28,7 +38,12 @@ func TestMapChangesNativeTables(t *testing.T) {
 				}
 				if err = d.Stroke(
 					0,
-					[]image.Point{{X: 1, Y: 2}},
+					[]image.Point{
+						{
+							X: 1,
+							Y: 2,
+						},
+					},
 					4,
 				); err != nil {
 					t.Fatal(err)
@@ -91,7 +106,12 @@ func TestMapChangesNativeTables(t *testing.T) {
 		f := testutil.NewMapChangesFixture("FE8U")
 		end := len(f.Bytes()) - 4
 		f.WritePointer(0x221000+9*4, end)
-		f.WriteAt(end, []byte{0x80, 0x5A, 0xA5, 0xEF})
+		f.WriteAt(end, []byte{
+			0x80,
+			0x5A,
+			0xA5,
+			0xEF,
+		})
 		s := testutil.Open(t, f)
 		d, err := s.Maps.NewChangesDraft(0)
 		if err != nil {
@@ -109,7 +129,12 @@ func TestMapChangesNativeTables(t *testing.T) {
 		}
 		if got := s.Document.Snapshot().Data[plan.Destination()+12 : plan.Destination()+16]; !bytes.Equal(
 			got,
-			[]byte{0x80, 0x5A, 0xA5, 0xEF},
+			[]byte{
+				0x80,
+				0x5A,
+				0xA5,
+				0xEF,
+			},
 		) {
 			t.Fatal("short terminal changed")
 		}
@@ -123,7 +148,12 @@ func TestMapChangesNativeTables(t *testing.T) {
 		if err != nil || len(d.Entries()) != 2 {
 			t.Fatal(err)
 		}
-		if err = d.Stroke(0, []image.Point{{X: 1, Y: 2}}, 4); err != nil {
+		if err = d.Stroke(0, []image.Point{
+			{
+				X: 1,
+				Y: 2,
+			},
+		}, 4); err != nil {
 			t.Fatal(err)
 		}
 		plan, err := s.Maps.PlanChanges(d)
@@ -157,7 +187,11 @@ func TestMapChangesNativeTables(t *testing.T) {
 }
 
 func TestMapChangesRuntimeContexts(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -236,13 +270,28 @@ func TestMapChangesRuntimeContexts(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, restore := range []bool{false, true} {
+	for _, restore := range []bool{
+		false,
+		true,
+	} {
 		t.Run(
-			map[bool]string{false: "call barrier", true: "explicit map load"}[restore],
+			map[bool]string{
+				false: "call barrier",
+				true:  "explicit map load",
+			}[restore],
 			func(t *testing.T) {
 				f := testutil.NewMapChangesFixture("FE8U")
 				at := f.GetPosition("deploy_script")
-				raw := []byte{0x40, 0x0A, 0, 0, 0, 0, 0, 0}
+				raw := []byte{
+					0x40,
+					0x0A,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+				}
 				position := 1
 				if restore {
 					raw = append(raw, 0x20, 0x25, 1, 0)
@@ -251,7 +300,12 @@ func TestMapChangesRuntimeContexts(t *testing.T) {
 				raw = append(raw, 0x20, 0x27, 3, 0, 0x20, 1, 0, 0)
 				f.WriteAt(at, raw)
 				f.WritePointer(at+4, at+0x100)
-				f.WriteAt(at+0x100, []byte{0x20, 1, 0, 0})
+				f.WriteAt(at+0x100, []byte{
+					0x20,
+					1,
+					0,
+					0,
+				})
 				s := testutil.Open(t, f)
 				d := mapChangesScript(t, s, at)
 				links, err := s.Events.MapChanges(d, position)
@@ -291,7 +345,13 @@ func mapChangesScript(
 }
 
 func TestMapChangeScriptWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -334,14 +394,38 @@ func TestMapChangeScriptWorkflow(t *testing.T) {
 			if err = s.Events.ApplyScriptEdit(plan); err != nil {
 				t.Fatal(err)
 			}
-			want := []byte{0x20, 0x27, 7, 0}
+			want := []byte{
+				0x20,
+				0x27,
+				7,
+				0,
+			}
 			switch version {
 			case "FE6":
-				want = []byte{0x29, 0, 0, 0, 7, 0, 0, 0}
+				want = []byte{
+					0x29,
+					0,
+					0,
+					0,
+					7,
+					0,
+					0,
+					0,
+				}
 			case "FE7J":
-				want = []byte{0x5D, 0, 7, 0}
+				want = []byte{
+					0x5D,
+					0,
+					7,
+					0,
+				}
 			case "FE7U":
-				want = []byte{0x5F, 0, 7, 0}
+				want = []byte{
+					0x5F,
+					0,
+					7,
+					0,
+				}
 			}
 			after := s.Document.Snapshot()
 			at := f.GetPosition("deploy_script")
@@ -390,7 +474,13 @@ func TestMapChangeScriptContexts(t *testing.T) {
 	t.Run("shared chapter target", func(t *testing.T) {
 		f := testutil.NewMapChangesFixture("FE8U")
 		f.WritePointer(0x221000+10*4, 0x238600)
-		f.WriteAt(0x238600, []byte{3, 0, 0, 1, 1})
+		f.WriteAt(0x238600, []byte{
+			3,
+			0,
+			0,
+			1,
+			1,
+		})
 		f.WritePointer(0x238608, 0x238800)
 		f.WriteU8(0x23860C, 0xFF)
 		s := testutil.Open(t, f)
@@ -490,7 +580,10 @@ func TestMapChangeScriptContexts(t *testing.T) {
 			t.Fatal("queue target not validated", err)
 		}
 	})
-	for _, version := range []string{"FE7J", "FE7U"} {
+	for _, version := range []string{
+		"FE7J",
+		"FE7U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			at := f.GetPosition("deploy_script")
@@ -566,7 +659,12 @@ func TestMapChangeScriptContexts(t *testing.T) {
 			}
 			if got := s.Document.Snapshot().Data[at : at+4]; !bytes.Equal(
 				got,
-				[]byte{first, 0, 3, 0x80},
+				[]byte{
+					first,
+					0,
+					3,
+					0x80,
+				},
 			) {
 				t.Fatal("neighbor flag lost", got)
 			}

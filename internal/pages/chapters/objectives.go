@@ -67,7 +67,10 @@ func (v *Page) objectiveSummary(
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, locales.ObjectiveDisplay()).
 			Tooltip(locales.ObjectiveDisplayHelp())
-		for _, field := range []string{"objective_text_id", "objective_detail_text_id"} {
+		for _, field := range []string{
+			"objective_text_id",
+			"objective_detail_text_id",
+		} {
 			value, err := state.Session.Records.Value(
 				records.Chapters,
 				row.ID,
@@ -79,7 +82,9 @@ func (v *Page) objectiveSummary(
 			id := uint16(value)
 			ui.Button(c.Key(field), fmt.Sprintf("%s · %04X", locales.Label(field), value)).
 				Disabled(state.Busy).
-				OnClick(func() { v.nav.OpenText(id) })
+				OnClick(func() {
+					v.nav.OpenText(id)
+				})
 
 		}
 		for _, ref := range entry.data.Scripts() {
@@ -99,7 +104,9 @@ func (v *Page) objectiveSummary(
 			}
 			ui.Button(c, scriptCaption(ref)).Tooltip(locales.ObjectiveScope()).
 				Disabled(state.Busy || pointer == 0 || v.nav.OpenScript == nil).
-				OnClick(func() { v.nav.OpenScript(row.ID, pointer) })
+				OnClick(func() {
+					v.nav.OpenScript(row.ID, pointer)
+				})
 		}
 	})
 }
@@ -126,7 +133,9 @@ func (v *Page) objectiveDetails(
 		if condition.Script >= 0xC0 {
 			ui.Button(c, locales.ObjectiveOpenScript()).
 				Disabled(state.Busy || entry.data.Modified() || entry.invalid() || condition.Address == 0 || v.nav.OpenScript == nil).
-				OnClick(func() { v.nav.OpenScript(v.chapter, condition.Address+4) })
+				OnClick(func() {
+					v.nav.OpenScript(v.chapter, condition.Address+4)
+				})
 		}
 		if condition.Script == 1 {
 			ui.Text(c, locales.ObjectiveFlagOnly()).

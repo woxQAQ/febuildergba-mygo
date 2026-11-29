@@ -60,7 +60,9 @@ func (session *developmentSession) restore() ([]string, error) {
 		return nil, fault.Wrap(
 			err,
 			"app.restore_dev_session",
-			fault.Context{Path: session.path},
+			fault.Context{
+				Path: session.path,
+			},
 		)
 	}
 	var state struct {
@@ -70,7 +72,9 @@ func (session *developmentSession) restore() ([]string, error) {
 		return nil, fault.Wrap(
 			err,
 			"app.restore_dev_session",
-			fault.Context{Path: session.path},
+			fault.Context{
+				Path: session.path,
+			},
 		)
 	}
 	return state.ROMs, nil
@@ -102,7 +106,11 @@ func (session *developmentSession) close() {
 }
 
 func (session *developmentSession) write(paths []string) (err error) {
-	defer func() { err = fault.Wrap(err, "app.remember_dev_session", fault.Context{Path: session.path}) }()
+	defer func() {
+		err = fault.Wrap(err, "app.remember_dev_session", fault.Context{
+			Path: session.path,
+		})
+	}()
 	state := struct {
 		ROMs []string `json:"roms"`
 	}{paths}
@@ -120,7 +128,9 @@ func (session *developmentSession) write(paths []string) (err error) {
 		return err
 	}
 	temporary := file.Name()
-	defer func() { _ = os.Remove(temporary) }()
+	defer func() {
+		_ = os.Remove(temporary)
+	}()
 	_, err = file.Write(append(content, '\n'))
 	if err != nil {
 		_ = file.Close()

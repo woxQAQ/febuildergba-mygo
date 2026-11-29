@@ -23,12 +23,31 @@ func TestDeploymentPointerConflictsWithSupportClaims(t *testing.T) {
 	// A valid talk table whose payload covers the group pointer site. Its
 	// bytes at the site keep the group pointer itself readable.
 	table := site - 8
-	row := []byte{1, 0, 2, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0}
+	row := []byte{
+		1,
+		0,
+		2,
+		0,
+		1,
+		0,
+		1,
+		0,
+		0,
+		0,
+		0,
+		0,
+		1,
+		0,
+		0,
+		0,
+	}
 	f.WritePointer(0x84784, table)
 	f.WritePointer(0x847FC, table)
 	f.WriteAt(table, row)
 	f.WritePointer(site, units)
-	end := bytes.Repeat([]byte{0xC8}, 16)
+	end := bytes.Repeat([]byte{
+		0xC8,
+	}, 16)
 	end[0], end[1] = 0xFF, 0xFF
 	f.WriteAt(table+16, end)
 	s := testutil.Open(t, f)
@@ -82,7 +101,8 @@ func TestTableMoveRespectsManualLayoutClaims(t *testing.T) {
 	}
 	free := []romwrite.FreeRange{
 		{
-			Start: payload, End: payload + 0x100,
+			Start:  payload,
+			End:    payload + 0x100,
 			Source: "declared interval overlapping a manual support payload",
 		},
 	}
@@ -148,7 +168,20 @@ func TestScriptParametersRespectSessionClaims(t *testing.T) {
 		{"chapter_inventory", 0, func(f *testutil.FixtureBuilder, at int) {
 			const locations = 0x254000
 			f.WritePointer(f.GetPosition("deploy_header")+8, locations)
-			f.WriteAt(locations, []byte{10, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0x16, 0})
+			f.WriteAt(locations, []byte{
+				10,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				1,
+				1,
+				0x16,
+				0,
+			})
 			f.WritePointer(locations+4, at)
 		}},
 	} {
@@ -159,7 +192,16 @@ func TestScriptParametersRespectSessionClaims(t *testing.T) {
 				at = f.GetPosition("script_root")
 			}
 			f.WriteAt(at, make([]byte, 32))
-			f.WriteAt(at, []byte{0x20, 0x0E, 5, 0, 0x20, 1, 0, 0})
+			f.WriteAt(at, []byte{
+				0x20,
+				0x0E,
+				5,
+				0,
+				0x20,
+				1,
+				0,
+				0,
+			})
 			f.WritePointer(f.GetPosition("script_site"), at)
 			if tc.protect != nil {
 				tc.protect(f, at)
@@ -199,13 +241,25 @@ func TestScriptCodeClaimsProtectOpeningAndAllowAdjacentPayload(t *testing.T) {
 	f := testutil.NewDeploymentFixture("FE8U")
 	at := f.GetPosition("deploy_script")
 	// This opening has no deployment pointer and no condition-table alias.
-	f.WriteAt(at, []byte{0x20, 0x0E, 5, 0, 0x20, 1, 0, 0})
+	f.WriteAt(at, []byte{
+		0x20,
+		0x0E,
+		5,
+		0,
+		0x20,
+		1,
+		0,
+		0,
+	})
 	s := testutil.Open(t, f)
 	before, state := s.Document.Snapshot(), s.Document.State()
-	if _, err := s.Records.PlanTableMove(records.Items, []romwrite.FreeRange{{
-		Start: at, End: at + 0x100,
-		Source: "declared interval overlapping an opening script",
-	}}); !errors.Is(err, romwrite.ErrRange) {
+	if _, err := s.Records.PlanTableMove(records.Items, []romwrite.FreeRange{
+		{
+			Start:  at,
+			End:    at + 0x100,
+			Source: "declared interval overlapping an opening script",
+		},
+	}); !errors.Is(err, romwrite.ErrRange) {
 		t.Fatalf("table move could overwrite opening instructions: %v", err)
 	}
 	if state != s.Document.State() ||

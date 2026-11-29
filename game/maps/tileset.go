@@ -33,8 +33,10 @@ var (
 // TilePart describes one 8x8 background tile in a 16x16 map definition.
 // The native halfword uses ten tile bits, two flips and four palette bits.
 type TilePart struct {
-	Tile, Palette int
-	FlipX, FlipY  bool
+	Tile    int
+	Palette int
+	FlipX   bool
+	FlipY   bool
 }
 
 func readTilePart(word uint16) TilePart {
@@ -67,11 +69,13 @@ type TileDefinition struct {
 // TilesetDraft edits the existing configuration without editing map layouts,
 // graphics or palettes. A damaged base map only affects its optional preview.
 type TilesetDraft struct {
-	binding                   edit.Stamp
-	chapter, pointer, address int
-	resources                 mapResources
-	content                   []byte
-	layoutErr                 error
+	binding   edit.Stamp
+	chapter   int
+	pointer   int
+	address   int
+	resources mapResources
+	content   []byte
+	layoutErr error
 }
 
 func (s *Editor) NewTilesetDraft(chapter int) (*TilesetDraft, error) {
@@ -125,12 +129,16 @@ type TilesetConfig struct {
 	source TilesetDraft
 }
 
-func (d *TilesetDraft) ConfigSize() int { return len(d.content) }
+func (d *TilesetDraft) ConfigSize() int {
+	return len(d.content)
+}
 
 func (d *TilesetDraft) Config() *TilesetConfig {
 	source := *d
 	source.content = bytes.Clone(d.content)
-	return &TilesetConfig{source: source}
+	return &TilesetConfig{
+		source: source,
+	}
 }
 
 func (f *TilesetConfig) Current(
@@ -139,11 +147,15 @@ func (f *TilesetConfig) Current(
 	return f != nil && f.source.Current(s)
 }
 
-func (f *TilesetConfig) Size() int { return len(f.source.content) }
+func (f *TilesetConfig) Size() int {
+	return len(f.source.content)
+}
 
 // Bytes exports the complete uncompressed stream, including unchanged words
 // whose terrain entries are absent from a short native configuration.
-func (f *TilesetConfig) Bytes() []byte { return bytes.Clone(f.source.content) }
+func (f *TilesetConfig) Bytes() []byte {
+	return bytes.Clone(f.source.content)
+}
 
 // Import replaces existing definitions in a detached draft. The native count
 // stays fixed, and bytes outside the known definitions must match the ROM.
@@ -151,13 +163,20 @@ func (f *TilesetConfig) Bytes() []byte { return bytes.Clone(f.source.content) }
 func (f *TilesetConfig) Import(
 	content []byte,
 ) (result *TilesetDraft, err error) {
-	defer func() { err = fault.Wrap(err, "game.import_map_tileset_config", fault.Context{Resource: ConfigField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.import_map_tileset_config", fault.Context{
+			Resource: ConfigField,
+		})
+	}()
 	if len(content) != f.Size() {
 		return nil, fault.New(
 			ErrTilesetConfigSize,
 			"game.map_tileset_config_size",
 			fault.Context{
-				Range: &fault.Range{Length: len(content), Size: f.Size()},
+				Range: &fault.Range{
+					Length: len(content),
+					Size:   f.Size(),
+				},
 			},
 			nil,
 		)
@@ -212,14 +231,22 @@ func (d *TilesetDraft) Current(
 	return d != nil && d.binding.Current(s.context)
 }
 
-func (d *TilesetDraft) Modified() bool { return !bytes.Equal(d.content, d.resources.config) }
+func (d *TilesetDraft) Modified() bool {
+	return !bytes.Equal(d.content, d.resources.config)
+}
 
-func (d *TilesetDraft) Count() int { return min(1024, len(d.content)-tilesetTerrainOffset) }
+func (d *TilesetDraft) Count() int {
+	return min(1024, len(d.content)-tilesetTerrainOffset)
+}
 
-func (d *TilesetDraft) GraphicsCount() int { return len(d.resources.graphics) / 32 }
+func (d *TilesetDraft) GraphicsCount() int {
+	return len(d.resources.graphics) / 32
+}
 
 // The native display adds five banks when drawing fogged cells.
-func (d *TilesetDraft) PaletteCount() int { return 5 }
+func (d *TilesetDraft) PaletteCount() int {
+	return 5
+}
 
 func tileDefinition(config []byte, index int) TileDefinition {
 	definition := TileDefinition{
@@ -286,16 +313,18 @@ func (d *TilesetDraft) Preview() (Preview, error) {
 
 // TilesetChange and the plan's use list are immutable preview values.
 type TilesetChange struct {
-	Index         int
-	Before, After TileDefinition
+	Index  int
+	Before TileDefinition
+	After  TileDefinition
 }
 
 type TilesetPlan struct {
-	commit          *edit.Commit
-	plan            romwrite.WritePlan
-	source, pointer int
-	changes         []TilesetChange
-	uses            []Use
+	commit  *edit.Commit
+	plan    romwrite.WritePlan
+	source  int
+	pointer int
+	changes []TilesetChange
+	uses    []Use
 }
 
 func (p *TilesetPlan) Current(
@@ -303,20 +332,39 @@ func (p *TilesetPlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(s.context)
 }
-func (p *TilesetPlan) Source() int  { return p.source }
-func (p *TilesetPlan) Pointer() int { return p.pointer }
 
-func (p *TilesetPlan) Destination() int { return p.plan.Destination.Start }
+func (p *TilesetPlan) Source() int {
+	return p.source
+}
 
-func (p *TilesetPlan) Length() int { return p.plan.Destination.End - p.plan.Destination.Start }
+func (p *TilesetPlan) Pointer() int {
+	return p.pointer
+}
 
-func (p *TilesetPlan) Changes() []TilesetChange { return slices.Clone(p.changes) }
-func (p *TilesetPlan) Uses() []Use              { return slices.Clone(p.uses) }
+func (p *TilesetPlan) Destination() int {
+	return p.plan.Destination.Start
+}
+
+func (p *TilesetPlan) Length() int {
+	return p.plan.Destination.End - p.plan.Destination.Start
+}
+
+func (p *TilesetPlan) Changes() []TilesetChange {
+	return slices.Clone(p.changes)
+}
+
+func (p *TilesetPlan) Uses() []Use {
+	return slices.Clone(p.uses)
+}
 
 func (s *Editor) PlanTileset(
 	draft *TilesetDraft,
 ) (result *TilesetPlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_map_tileset", fault.Context{Resource: ConfigField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_map_tileset", fault.Context{
+			Resource: ConfigField,
+		})
+	}()
 	s.Refresh()
 	if draft == nil {
 		return nil, rom.ErrStale
@@ -339,7 +387,11 @@ func (s *Editor) PlanTileset(
 		if before != after {
 			changes = append(
 				changes,
-				TilesetChange{Index: index, Before: before, After: after},
+				TilesetChange{
+					Index:  index,
+					Before: before,
+					After:  after,
+				},
 			)
 		}
 	}
@@ -397,7 +449,9 @@ func (s *Editor) PlanTileset(
 		return nil, err
 	}
 	builder := romwrite.NewBuilder(s.image.Data, romwrite.Protection{
-		Pointer: func(_ []byte, _ romwrite.Owner, site int) error { return s.mapWriteSite(s.format, site, ConfigField) },
+		Pointer: func(_ []byte, _ romwrite.Owner, site int) error {
+			return s.mapWriteSite(s.format, site, ConfigField)
+		},
 	})
 	if _, err := builder.Replace(
 		compressed,
@@ -425,7 +479,11 @@ func (s *Editor) PlanTileset(
 }
 
 func (s *Editor) ApplyTileset(plan *TilesetPlan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_map_tileset", fault.Context{Resource: ConfigField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_map_tileset", fault.Context{
+			Resource: ConfigField,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}

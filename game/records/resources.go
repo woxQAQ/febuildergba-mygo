@@ -9,15 +9,18 @@ import (
 // record. Empty and damaged resources stay distinct, and only readable targets
 // expose a byte-view navigation range.
 type RecordResource struct {
-	Label                    string
-	Pointer, Address, Length int
-	Empty                    bool
-	Err                      error
+	Label   string
+	Pointer int
+	Address int
+	Length  int
+	Empty   bool
+	Err     error
 }
 
 type recordResourceSpec struct {
-	label          string
-	offset, length int
+	label  string
+	offset int
+	length int
 }
 
 func (s *Editor) RecordResources(kind Kind, id int) ([]RecordResource, error) {
@@ -29,7 +32,9 @@ func (s *Editor) RecordResources(kind Kind, id int) ([]RecordResource, error) {
 	if err != nil {
 		return nil, err
 	}
-	specs := []recordResourceSpec{{"record_support", 44, 4}}
+	specs := []recordResourceSpec{
+		{"record_support", 44, 4},
+	}
 	if kind == Classes {
 		specs = []recordResourceSpec{
 			{"record_battle_animation", s.definition.ClassAnimationOffset, 4},

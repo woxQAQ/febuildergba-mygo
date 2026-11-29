@@ -18,19 +18,24 @@ var ErrMapImpactLimit = fault.Code{
 }
 
 type mapImpactKey struct {
-	chapter, address, step int
-	kind                   maps.ImpactKind
+	chapter int
+	address int
+	step    int
+	kind    maps.ImpactKind
 }
 
 type mapImpactReport struct {
-	before, after image.Rectangle
-	items         []maps.Impact
-	warnings      []maps.ImpactWarning
-	seen          map[mapImpactKey]bool
-	remaining     int
+	before    image.Rectangle
+	after     image.Rectangle
+	items     []maps.Impact
+	warnings  []maps.ImpactWarning
+	seen      map[mapImpactKey]bool
+	remaining int
 }
 
-func (r *mapImpactReport) full() bool { return len(r.items) >= maxMapImpacts || r.remaining <= 0 }
+func (r *mapImpactReport) full() bool {
+	return len(r.items) >= maxMapImpacts || r.remaining <= 0
+}
 
 func (r *mapImpactReport) warn(
 	chapter, address int,
@@ -95,7 +100,9 @@ func (s *Editor) mapResizeImpacts(
 		before: image.Rectangle{
 			Max: request.Before,
 		},
-		after:     image.Rectangle{Max: request.After},
+		after: image.Rectangle{
+			Max: request.After,
+		},
 		seen:      make(map[mapImpactKey]bool),
 		remaining: 65536,
 	}
@@ -225,7 +232,8 @@ func (r *mapImpactReport) deploymentGroups(
 				Address:   address,
 				Index:     index,
 				Bounds: image.Rectangle{
-					Min: unit.Start, Max: unit.Start.Add(image.Pt(1, 1)),
+					Min: unit.Start,
+					Max: unit.Start.Add(image.Pt(1, 1)),
 				},
 			})
 			if group.Stride != 20 {
@@ -236,7 +244,8 @@ func (r *mapImpactReport) deploymentGroups(
 					Address:   address,
 					Index:     index,
 					Bounds: image.Rectangle{
-						Min: unit.End, Max: unit.End.Add(image.Pt(1, 1)),
+						Min: unit.End,
+						Max: unit.End.Add(image.Pt(1, 1)),
 					},
 				})
 				continue

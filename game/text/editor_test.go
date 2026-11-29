@@ -46,7 +46,16 @@ func TestTextIDWorkflow(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			// Independent four-bit paths for leaves 3,6,7,8,1,4,5,end.
-			want := []byte{0x6C, 0x1E, 0x28, 0x0A, 0, 0, 0, 0}
+			want := []byte{
+				0x6C,
+				0x1E,
+				0x28,
+				0x0A,
+				0,
+				0,
+				0,
+				0,
+			}
 			if !bytes.Equal(after.Data[edit.Destination():], want) {
 				t.Fatalf(
 					"control edit differs from the fixed bitstream: % X",
@@ -69,7 +78,13 @@ func TestTextIDWorkflow(t *testing.T) {
 				value.Raw != "AB[0x0080][0x0021][0x0010][0x0041]\n[0x001F]" ||
 				!slices.Equal(
 					value.ControlCodes(),
-					[]uint16{0x80, 0x21, 0x10, 0x41, 0x1F},
+					[]uint16{
+						0x80,
+						0x21,
+						0x10,
+						0x41,
+						0x1F,
+					},
 				) {
 				t.Fatalf(
 					"readable commands, raw units or parameters changed: %+v, %v",
@@ -115,7 +130,10 @@ func TestTextIDWorkflow(t *testing.T) {
 			}
 			value, err = reopened.Texts.Read(4)
 			if err != nil || value.Content != "AB[Wink]" ||
-				!slices.Equal(value.ControlCodes(), []uint16{0x80, 0x1F}) {
+				!slices.Equal(value.ControlCodes(), []uint16{
+					0x80,
+					0x1F,
+				}) {
 				t.Fatalf(
 					"could not add and remove instructions after reopening: %v",
 					err,
@@ -128,7 +146,12 @@ func TestTextIDWorkflow(t *testing.T) {
 func TestTextIDRejectsInvalidOperations(t *testing.T) {
 	s := testutil.Open(t, testutil.TextFixtureFor(testutil.TextVersions[0]))
 	before := s.Document.Snapshot()
-	for _, id := range []uint16{0, 7, 0x7FFF, 0xFFFF} {
+	for _, id := range []uint16{
+		0,
+		7,
+		0x7FFF,
+		0xFFFF,
+	} {
 		if _, err := s.Texts.Read(id); !errors.Is(err, text.ErrText) {
 			t.Fatalf("read outside the existing text table: %04X, %v", id, err)
 		}
@@ -177,7 +200,10 @@ func TestTextIDRejectsInvalidOperations(t *testing.T) {
 			)
 		}
 	}
-	for _, content := range []string{testutil.OriginalDescription, "A[NL][0x2180][LoadFace][0x0141]B[.]"} {
+	for _, content := range []string{
+		testutil.OriginalDescription,
+		"A[NL][0x2180][LoadFace][0x0141]B[.]",
+	} {
 		if _, err := s.Texts.PlanID(
 			4,
 			content,
@@ -208,7 +234,9 @@ func TestTextIDRejectsInvalidOperations(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Units,
-		[]int{1},
+		[]int{
+			1,
+		},
 		"base.hp",
 		25,
 	); err != nil {
@@ -260,14 +288,19 @@ func TestTextRecoveryIsReadOnly(t *testing.T) {
 }
 
 func TestTextIndexRetainsUnreadableEntries(t *testing.T) {
-	for _, ram := range []bool{false, true} {
+	for _, ram := range []bool{
+		false,
+		true,
+	} {
 		f := testutil.TextFixtureFor(testutil.TextVersions[0])
 		if ram {
 			f.WriteU32(testutil.NameTable+12, 0x02000001)
 		} else {
 			f.WriteAt(
 				testutil.NameRaw,
-				bytes.Repeat([]byte{0x1F}, 4096),
+				bytes.Repeat([]byte{
+					0x1F,
+				}, 4096),
 			) // Unterminated anti-Huffman text.
 		}
 		s := testutil.Open(t, f)

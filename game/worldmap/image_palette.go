@@ -12,7 +12,9 @@ func nativePalette(data []byte, transparent bool) color.Palette {
 	colors := make(color.Palette, len(data)/2)
 	for i := range colors {
 		v := binary.LittleEndian.Uint16(data[i*2:])
-		expand := func(v uint16) uint8 { return uint8((v<<3 | v>>2) & 255) }
+		expand := func(v uint16) uint8 {
+			return uint8((v<<3 | v>>2) & 255)
+		}
 		alpha := uint8(255)
 		if transparent && i == 0 {
 			alpha = 0
@@ -41,7 +43,9 @@ func putPalette(data []byte, colors color.Palette, transparent bool) error {
 		if pixel.A != 255 {
 			return gba.ErrGraphics
 		}
-		quantize := func(v uint8) uint16 { return (uint16(v)*31 + 127) / 255 }
+		quantize := func(v uint8) uint16 {
+			return (uint16(v)*31 + 127) / 255
+		}
 		value := quantize(
 			pixel.R,
 		) | quantize(

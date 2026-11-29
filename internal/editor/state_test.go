@@ -23,7 +23,9 @@ func TestDocumentViewsShareEditsAndKeepHistoryTargets(t *testing.T) {
 	replacement := region.Bytes()
 	replacement[0] ^= 0xFF
 	if err := tool.Edit(
-		func() error { return tool.Session.Bytes.Apply(region, replacement) },
+		func() error {
+			return tool.Session.Bytes.Apply(region, replacement)
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +36,9 @@ func TestDocumentViewsShareEditsAndKeepHistoryTargets(t *testing.T) {
 	workspace.ResolveHistoryFocus(true)
 	draftUndone := false
 	workspace.DraftHistory = &editor.History{
-		Undo: func() { draftUndone = true },
+		Undo: func() {
+			draftUndone = true
+		},
 	}
 	tool.ResolveHistoryFocus(false)
 	epoch := workspace.HistoryEpoch
@@ -59,7 +63,9 @@ func TestDocumentViewsShareEditsAndKeepHistoryTargets(t *testing.T) {
 	}
 
 	notified := false
-	workspace.Changed = func() { notified = true }
+	workspace.Changed = func() {
+		notified = true
+	}
 	workspace.SetBusy(true)
 	if !notified || !tool.Busy || tool.History().Undo != nil ||
 		tool.History().Redo != nil {

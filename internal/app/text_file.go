@@ -39,7 +39,12 @@ func importTextFile(
 			Parent: win,
 			Title:  title,
 			Filters: []mygo.FileFilter{
-				{Name: "TXT", Extensions: []string{"txt"}},
+				{
+					Name: "TXT",
+					Extensions: []string{
+						"txt",
+					},
+				},
 			},
 		})
 		var draft *text.Import
@@ -73,7 +78,12 @@ func (m *application) exportTextFile(
 ) {
 	selected := slices.Clone(ids)
 	m.exportResourceContent(win, workspace, resourceExport{
-		title: locales.TextFileExport(), suffix: "text", extension: "txt",
-		pathError: errTextExportPath, romError: errTextExportRom,
-	}, func() ([]byte, error) { return source.Export(selected) })
+		title:     locales.TextFileExport(),
+		suffix:    "text",
+		extension: "txt",
+		pathError: errTextExportPath,
+		romError:  errTextExportRom,
+	}, func() ([]byte, error) {
+		return source.Export(selected)
+	})
 }

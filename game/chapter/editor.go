@@ -50,7 +50,11 @@ func New(
 	config Config,
 	records *records.Editor,
 ) *Editor {
-	s := &Editor{context: context, format: config, records: records}
+	s := &Editor{
+		context: context,
+		format:  config,
+		records: records,
+	}
 	s.Deployments = deployment.New(context, records, s.deploymentSource())
 	s.Maps = maps.New(context, config.Maps, records, s.mapSource())
 	s.Events = event.New(

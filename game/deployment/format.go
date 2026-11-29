@@ -20,21 +20,27 @@ const maxDeploymentUnits = 256
 // DeploymentGroup identifies a pointer site, rather than a resource address.
 // Two modes may share their current bytes while remaining separate edit targets.
 type Group struct {
-	Label                    string
-	Pointer, Address, Stride int
-	Units                    []Unit
-	Err                      error
-	records                  []deploymentRecord
-	terminator               []byte
-	faction                  int
+	Label      string
+	Pointer    int
+	Address    int
+	Stride     int
+	Units      []Unit
+	Err        error
+	records    []deploymentRecord
+	terminator []byte
+	faction    int
 }
 
 // DeploymentUnit contains the values used by chapter navigation and map marks.
 // End is the last encoded movement coordinate, not an event simulation result.
 type Unit struct {
-	Character, Class, Level, Faction int
-	Start, End                       image.Point
-	MovementCount                    int
+	Character     int
+	Class         int
+	Level         int
+	Faction       int
+	Start         image.Point
+	End           image.Point
+	MovementCount int
 }
 
 func (f Format) group(
@@ -53,7 +59,11 @@ func (f Format) group(
 	}
 	ctx := fault.Context{
 		Resource: label,
-		Range:    &fault.Range{Offset: site, Length: 4, Size: len(data)},
+		Range: &fault.Range{
+			Offset: site,
+			Length: 4,
+			Size:   len(data),
+		},
 	}
 	fail := func() Group {
 		group.Err = fault.New(
@@ -81,7 +91,9 @@ func (f Format) group(
 		group.Err = fault.Wrap(cached.Err, "game.deployment_entry", ctx)
 		return group
 	}
-	defer func() { parsed[group.Address] = group }()
+	defer func() {
+		parsed[group.Address] = group
+	}()
 	for index := 0; index <= maxDeploymentUnits; index++ {
 		if !gba.Within(data, at, 1) {
 			return fail()
@@ -93,7 +105,9 @@ func (f Format) group(
 		if index == maxDeploymentUnits || !gba.Within(data, at, f.Stride) {
 			return fail()
 		}
-		record := deploymentRecord{data: bytes.Clone(data[at : at+f.Stride])}
+		record := deploymentRecord{
+			data: bytes.Clone(data[at : at+f.Stride]),
+		}
 		if f.Stride == 20 && record.data[7] != 0 {
 			count := int(record.data[7])
 			path, valid := gba.Pointer(data, at+8)
@@ -122,7 +136,9 @@ func cloneDeploymentRecords(records []deploymentRecord) []deploymentRecord {
 }
 
 // unitFormat describes the native unit record independently of event headers.
-type Format struct{ Stride int }
+type Format struct {
+	Stride int
+}
 
 // deploymentReader shares parsed aliases only within one immutable input.
 type Reader struct {
@@ -132,7 +148,11 @@ type Reader struct {
 }
 
 func NewReader(data []byte, format Format) *Reader {
-	return &Reader{format: format, data: data, parsed: make(map[int]Group)}
+	return &Reader{
+		format: format,
+		data:   data,
+		parsed: make(map[int]Group),
+	}
 }
 
 func (r *Reader) Group(site int, label string, faction int) Group {
@@ -153,7 +173,10 @@ func (g Group) Regions() []romwrite.Range {
 			start := int(gba.Uint32(record.data, 8) & 0x01FFFFFF)
 			result = append(
 				result,
-				romwrite.Range{Start: start, End: start + len(record.movement)},
+				romwrite.Range{
+					Start: start,
+					End:   start + len(record.movement),
+				},
 			)
 		}
 	}

@@ -306,7 +306,11 @@ func parseUninstallOperation(
 	if target == "" || err != nil {
 		return binOperation{}, installDefinitionError(d, key, ErrInstall, err)
 	}
-	return binOperation{kind: operationRestore, target: target, size: size}, nil
+	return binOperation{
+		kind:   operationRestore,
+		target: target,
+		size:   size,
+	}, nil
 }
 
 // parseSlideOperation reads `SLIDE:<address>:<source length>:<target
@@ -419,11 +423,17 @@ func parseTextOperation(
 func parseJumpSpec(text string) (jumpSpec, error) {
 	switch text {
 	case "$NONE":
-		return jumpSpec{mode: jumpNone}, nil
+		return jumpSpec{
+			mode: jumpNone,
+		}, nil
 	case "$B":
-		return jumpSpec{mode: jumpBranch}, nil
+		return jumpSpec{
+			mode: jumpBranch,
+		}, nil
 	case "$BL":
-		return jumpSpec{mode: jumpBranchLink}, nil
+		return jumpSpec{
+			mode: jumpBranchLink,
+		}, nil
 	}
 	if len(text) == 3 && strings.HasPrefix(text, "$r") &&
 		text[2] >= '0' && text[2] <= '7' {
@@ -473,7 +483,10 @@ func installDefinitionError(
 	return fault.New(
 		code,
 		"game.parse_patch_install",
-		fault.Context{Path: d.Path, Field: key},
+		fault.Context{
+			Path:  d.Path,
+			Field: key,
+		},
 		cause,
 	)
 }
@@ -490,7 +503,9 @@ func (c Catalog) readPayload(d *Definition, name string) ([]byte, error) {
 		return nil, fault.New(
 			ErrInstall,
 			"game.read_patch_payload",
-			fault.Context{Path: joined},
+			fault.Context{
+				Path: joined,
+			},
 			err,
 		)
 	}
@@ -498,7 +513,9 @@ func (c Catalog) readPayload(d *Definition, name string) ([]byte, error) {
 		return nil, fault.New(
 			ErrInstall,
 			"game.read_patch_payload",
-			fault.Context{Path: joined},
+			fault.Context{
+				Path: joined,
+			},
 			nil,
 		)
 	}
@@ -533,7 +550,9 @@ func (e *Editor) PlanBinInstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	operations, err := parseBinOperations(d)
@@ -544,7 +563,9 @@ func (e *Editor) PlanBinInstall(
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
 	}
-	conflicts := &conflictRecorder{check: e.source.ProtectRange}
+	conflicts := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if conflicts.check != nil {
 		protection.Range = conflicts.protection
@@ -553,15 +574,20 @@ func (e *Editor) PlanBinInstall(
 		editor: e,
 		// The legacy installer mutates the ROM in order, so a later operation
 		// replaces the bytes an earlier one planned.
-		builder:    romwrite.NewOverwritingBuilder(image.Data, protection),
-		conflicts:  conflicts,
-		owner:      romwrite.Owner{Resource: "patch", ID: -1},
+		builder:   romwrite.NewOverwritingBuilder(image.Data, protection),
+		conflicts: conflicts,
+		owner: romwrite.Owner{
+			Resource: "patch",
+			ID:       -1,
+		},
 		definition: d,
 		texts:      e.texts,
 		working:    bytes.Clone(image.Data),
 		written:    make(map[string]int),
 	}
-	plan := &InstallPlan{definition: d.Path}
+	plan := &InstallPlan{
+		definition: d.Path,
+	}
 	for index, operation := range operations {
 		state.conflicts.operation = index
 		var moves []InstallMove
@@ -639,13 +665,15 @@ func (s *binPlan) write(
 	if _, seen := s.written[operation.payload]; !seen {
 		s.written[operation.payload] = address
 	}
-	return []InstallMove{{
-		Address:  address,
-		Before:   before,
-		After:    content,
-		Size:     len(content),
-		Appended: appended,
-	}}, nil
+	return []InstallMove{
+		{
+			Address:  address,
+			Before:   before,
+			After:    content,
+			Size:     len(content),
+			Appended: appended,
+		},
+	}, nil
 }
 
 func (s *binPlan) writePayload(
@@ -747,12 +775,14 @@ func (s *binPlan) clear(operation binOperation) ([]InstallMove, error) {
 		return nil, err
 	}
 	copy(s.working[address:], zeros)
-	return []InstallMove{{
-		Address: address,
-		Before:  before,
-		After:   zeros,
-		Size:    len(zeros),
-	}}, nil
+	return []InstallMove{
+		{
+			Address: address,
+			Before:  before,
+			After:   zeros,
+			Size:    len(zeros),
+		},
+	}, nil
 }
 
 // copy reads the declared source bytes and writes them at the target, padding
@@ -812,12 +842,14 @@ func (s *binPlan) copy(operation binOperation) ([]InstallMove, error) {
 		return nil, err
 	}
 	copy(s.working[target:], payload)
-	return []InstallMove{{
-		Address: target,
-		Before:  before,
-		After:   payload,
-		Size:    len(payload),
-	}}, nil
+	return []InstallMove{
+		{
+			Address: target,
+			Before:  before,
+			After:   payload,
+			Size:    len(payload),
+		},
+	}, nil
 }
 
 // slide rotates the region between the source and the target so the source block
@@ -873,12 +905,14 @@ func (s *binPlan) slide(operation binOperation) ([]InstallMove, error) {
 		return nil, err
 	}
 	copy(s.working[source:], shifted)
-	return []InstallMove{{
-		Address: source,
-		Before:  before,
-		After:   shifted,
-		Size:    len(shifted),
-	}}, nil
+	return []InstallMove{
+		{
+			Address: source,
+			Before:  before,
+			After:   shifted,
+			Size:    len(shifted),
+		},
+	}, nil
 }
 
 // restore copies the bytes the unmodified image holds at an address, which is how
@@ -916,12 +950,14 @@ func (s *binPlan) restore(operation binOperation) ([]InstallMove, error) {
 		return nil, err
 	}
 	copy(s.working[target:], content)
-	return []InstallMove{{
-		Address: target,
-		Before:  before,
-		After:   content,
-		Size:    len(content),
-	}}, nil
+	return []InstallMove{
+		{
+			Address: target,
+			Before:  before,
+			After:   content,
+			Size:    len(content),
+		},
+	}, nil
 }
 
 func (s *binPlan) jump(operation binOperation) ([]InstallMove, error) {
@@ -962,7 +998,10 @@ func (s *binPlan) jump(operation binOperation) ([]InstallMove, error) {
 		return nil, fault.New(
 			ErrInstall,
 			"game.patch_jump_target",
-			fault.Context{Path: s.definition.Path, Field: operation.payload},
+			fault.Context{
+				Path:  s.definition.Path,
+				Field: operation.payload,
+			},
 			err,
 		)
 	}
@@ -1007,12 +1046,14 @@ func (s *binPlan) jump(operation binOperation) ([]InstallMove, error) {
 		return nil, err
 	}
 	copy(s.working[injection:], hook)
-	return []InstallMove{{
-		Address: injection,
-		Before:  before,
-		After:   hook,
-		Size:    len(hook),
-	}}, nil
+	return []InstallMove{
+		{
+			Address: injection,
+			Before:  before,
+			After:   hook,
+			Size:    len(hook),
+		},
+	}, nil
 }
 
 func (e *Editor) targetError(
@@ -1027,7 +1068,10 @@ func (e *Editor) targetError(
 	return fault.New(
 		code,
 		"game.patch_bin_target",
-		fault.Context{Path: d.Path, Field: field},
+		fault.Context{
+			Path:  d.Path,
+			Field: field,
+		},
 		err,
 	)
 }
@@ -1060,7 +1104,9 @@ func grow(data []byte, size int) []byte {
 		return data
 	}
 	return append(data, bytes.Repeat(
-		[]byte{0xFF},
+		[]byte{
+			0xFF,
+		},
 		size-len(data),
 	)...)
 }

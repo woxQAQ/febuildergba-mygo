@@ -25,22 +25,23 @@ type dialogueState struct {
 }
 
 type Page struct {
-	section       int
-	sections      ui.Handle
-	bonuses       *bonusState
-	state         *editor.State
-	openSupport   func(int)
-	openText      func(uint16)
-	sidebar       components.Sidebar
-	query         string
-	unit, partner int
-	selected      int
-	list          ui.ListState
-	rows          []support.Talk
-	entry         *dialogueState
-	rank          int
-	content       components.DialogueContent
-	choice        *dialogueTextChoice
+	section     int
+	sections    ui.Handle
+	bonuses     *bonusState
+	state       *editor.State
+	openSupport func(int)
+	openText    func(uint16)
+	sidebar     components.Sidebar
+	query       string
+	unit        int
+	partner     int
+	selected    int
+	list        ui.ListState
+	rows        []support.Talk
+	entry       *dialogueState
+	rank        int
+	content     components.DialogueContent
+	choice      *dialogueTextChoice
 }
 
 func New(
@@ -77,7 +78,11 @@ func (p *Page) OpenTalk(index int, field string) {
 	p.OpenPair(0, 0)
 	p.rank = max(
 		0,
-		slices.Index([]string{"support_c", "support_b", "support_a"}, field),
+		slices.Index([]string{
+			"support_c",
+			"support_b",
+			"support_a",
+		}, field),
 	)
 	p.query = fmt.Sprintf("#%03X", index)
 }
@@ -149,7 +154,9 @@ func (p *Page) dialogView(c *ui.Context) {
 				TextColor(c.Theme().Danger)
 			ui.Button(c, locales.QuoteReload()).
 				Disabled(p.state.Busy).
-				OnClick(func() { p.entry = nil })
+				OnClick(func() {
+					p.entry = nil
+				})
 		})
 		return
 	}
@@ -209,11 +216,20 @@ func (p *Page) dialogView(c *ui.Context) {
 				}
 				ui.Text(c, caption).FontSize(components.FontCaption)
 				ui.Button(c, locales.SupportAllDialogues()).
-					OnClick(func() { p.OpenPair(0, 0) })
+					OnClick(func() {
+						p.OpenPair(0, 0)
+					})
 			}
 			p.list.Selected = &p.selected
-			p.list.Key = func(i int) any { return p.rows[i].Index }
-			ui.Table(c, &p.list, []ui.TableColumn{{ID: "pair", Title: locales.SupportDialogues()}}, len(p.rows), func(row, _ int) {
+			p.list.Key = func(i int) any {
+				return p.rows[i].Index
+			}
+			ui.Table(c, &p.list, []ui.TableColumn{
+				{
+					ID:    "pair",
+					Title: locales.SupportDialogues(),
+				},
+			}, len(p.rows), func(row, _ int) {
 				r := p.rows[row]
 				caption := p.talkCaption(r)
 				if r.Texts != entry.original[r.Index].Texts {
@@ -255,11 +271,16 @@ func (p *Page) detail(
 ) {
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Textf(c, "%03X", row.Index).TextColor(c.Theme().TextMuted)
-		for _, id := range []uint16{row.Unit, row.Partner} {
+		for _, id := range []uint16{
+			row.Unit,
+			row.Partner,
+		} {
 			ui.Button(c, fmt.Sprintf("%02X %s", id, p.name(int(id)))).
 				Tooltip(locales.SupportOpenUnit()).
 				Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
-				OnClick(func() { p.openSupport(int(id)) })
+				OnClick(func() {
+					p.openSupport(int(id))
+				})
 		}
 	})
 	ui.Text(c, locales.SupportDialogueHelp()).
@@ -267,12 +288,20 @@ func (p *Page) detail(
 		TextColor(c.Theme().TextMuted)
 	ui.Tabs(c.Key("rank"), &p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
 		Disabled(p.state.Busy)
-	target := dialogueTextTarget{entry: entry, index: row.Index, rank: p.rank}
+	target := dialogueTextTarget{
+		entry: entry,
+		index: row.Index,
+		rank:  p.rank,
+	}
 	actions := components.DialogueActions{
-		Choose: func() { p.chooseDialogueText(target) },
+		Choose: func() {
+			p.chooseDialogueText(target)
+		},
 	}
 	if p.openText != nil {
-		actions.Edit = func() { p.editDialogueText(target) }
+		actions.Edit = func() {
+			p.editDialogueText(target)
+		}
 	}
 	if entry.draft.Modified() {
 		actions.EditLabel = locales.QuoteApplyThenEdit()
@@ -308,7 +337,9 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 		}
 		ui.Button(c, label).
 			Disabled(p.state.Busy).
-			OnClick(func() { p.entry = nil })
+			OnClick(func() {
+				p.entry = nil
+			})
 	})
 	if entry.plan == nil {
 		return
@@ -327,7 +358,11 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 				for rank, id := range row.Texts {
 					before := entry.original[row.Index].Texts[rank]
 					if before != id {
-						ui.Textf(c, "%s: %04X → %04X", []string{locales.SupportC(), locales.SupportB(), locales.SupportA()}[rank], before, id).
+						ui.Textf(c, "%s: %04X → %04X", []string{
+							locales.SupportC(),
+							locales.SupportB(),
+							locales.SupportA(),
+						}[rank], before, id).
 							FontSize(components.FontCaption)
 					}
 				}
@@ -344,7 +379,9 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 				OnClick(func() {
 					next := entry.editText
 					entry.err = p.state.Edit(
-						func() error { return p.state.Session.Supports.Apply(entry.plan) },
+						func() error {
+							return p.state.Session.Supports.Apply(entry.plan)
+						},
 					)
 					if entry.err == nil {
 						p.entry = nil

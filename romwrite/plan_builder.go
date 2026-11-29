@@ -45,7 +45,11 @@ func NewBuilder(data []byte, protection Protection) *Builder {
 	return &Builder{
 		data:       data,
 		protection: protection,
-		plan:       WritePlan{Edit: rom.Edit{Size: len(data)}},
+		plan: WritePlan{
+			Edit: rom.Edit{
+				Size: len(data),
+			},
+		},
 	}
 }
 
@@ -89,7 +93,9 @@ func (b *Builder) encode(encode func(int) ([]byte, error)) ([]byte, error) {
 		return nil, ErrRange
 	}
 	b.encoding = true
-	defer func() { b.encoding = false }()
+	defer func() {
+		b.encoding = false
+	}()
 	return encode((b.plan.Edit.Size + 3) &^ 3)
 }
 
@@ -161,10 +167,15 @@ func (b *Builder) repointWord(pointer PointerSite, value uint32) error {
 	if err := b.checkPointer(pointer); err != nil {
 		return err
 	}
-	return b.add(rom.Edit{Size: b.plan.Edit.Size, Changes: []rom.Change{{
-		Offset: pointer.Address,
-		Data:   binary.LittleEndian.AppendUint32(nil, value),
-	}}})
+	return b.add(rom.Edit{
+		Size: b.plan.Edit.Size,
+		Changes: []rom.Change{
+			{
+				Offset: pointer.Address,
+				Data:   binary.LittleEndian.AppendUint32(nil, value),
+			},
+		},
+	})
 }
 
 // Patch replaces existing bytes without shifting any subsequent content. The
@@ -191,8 +202,13 @@ func (b *Builder) Patch(owner Owner, offset int, content []byte) error {
 	}
 	return b.add(
 		rom.Edit{
-			Size:    b.plan.Edit.Size,
-			Changes: []rom.Change{{Offset: offset, Data: bytes.Clone(content)}},
+			Size: b.plan.Edit.Size,
+			Changes: []rom.Change{
+				{
+					Offset: offset,
+					Data:   bytes.Clone(content),
+				},
+			},
 		},
 	)
 }
@@ -240,7 +256,11 @@ func (b *Builder) checkPointer(pointer PointerSite) error {
 	}
 	if binary.LittleEndian.Uint32(b.data[site:]) != pointer.ExpectedWord {
 		return fault.Wrap(ErrReference, "space.verify_reference", fault.Context{
-			Range: &fault.Range{Offset: site, Length: 4, Size: len(b.data)},
+			Range: &fault.Range{
+				Offset: site,
+				Length: 4,
+				Size:   len(b.data),
+			},
 		})
 	}
 	if b.protection.Pointer == nil {
@@ -293,7 +313,10 @@ func (b *Builder) add(edit rom.Edit) error {
 			}
 		}
 	}
-	b.plan.Edit = rom.Edit{Size: edit.Size, Changes: ordered}
+	b.plan.Edit = rom.Edit{
+		Size:    edit.Size,
+		Changes: ordered,
+	}
 	return nil
 }
 

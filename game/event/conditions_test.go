@@ -39,7 +39,12 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for field, value := range map[string]int64{event.AreaX1: 7, event.AreaY1: 8, event.AreaX2: 2, event.AreaY2: 3} {
+			for field, value := range map[string]int64{
+				event.AreaX1: 7,
+				event.AreaY1: 8,
+				event.AreaX2: 2,
+				event.AreaY2: 3,
+			} {
 				if err := d.Set(1, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -52,7 +57,13 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 			} else if !reversed.Empty() {
 				t.Fatal("reversed FE6/7 range must not trigger")
 			}
-			for field, value := range map[string]int64{event.AreaX1: -3, event.AreaY1: 4, event.AreaX2: 6, event.AreaY2: 8, event.EventFlag: 0x29} {
+			for field, value := range map[string]int64{
+				event.AreaX1:    -3,
+				event.AreaY1:    4,
+				event.AreaX2:    6,
+				event.AreaY2:    8,
+				event.EventFlag: 0x29,
+			} {
 				if err := d.Set(1, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -64,13 +75,27 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 			if err := d.Set(added, event.EventFlag, 0x2B); err != nil {
 				t.Fatal(err)
 			}
-			for field, value := range map[string]int64{event.AreaX1: 1, event.AreaY1: 2, event.AreaX2: 3, event.AreaY2: 4} {
+			for field, value := range map[string]int64{
+				event.AreaX1: 1,
+				event.AreaY1: 2,
+				event.AreaX2: 3,
+				event.AreaY2: 4,
+			} {
 				if err := d.Set(added, field, value); err != nil {
 					t.Fatal(err)
 				}
 			}
 			units := d.Deployment(added)
-			for field, value := range map[string]int64{"deploy_character": 2, "deploy_class": 3, "deploy_level": 9, "deploy_start_x": 4, "deploy_start_y": 5, "deploy_end_x": 6, "deploy_end_y": 7, "deploy_item_1": 0x12} {
+			for field, value := range map[string]int64{
+				"deploy_character": 2,
+				"deploy_class":     3,
+				"deploy_level":     9,
+				"deploy_start_x":   4,
+				"deploy_start_y":   5,
+				"deploy_end_x":     6,
+				"deploy_end_y":     7,
+				"deploy_item_1":    0x12,
+			} {
 				if err := units.Set(0, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -109,7 +134,10 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 				result.Events[1].Area() != image.Rect(-3, 4, 7, 9) {
 				t.Fatal("signed bounds or immutable preview")
 			}
-			for _, i := range []int{0, 2} {
+			for _, i := range []int{
+				0,
+				2,
+			} {
 				if !bytes.Equal(native.Events[i].Raw, result.Events[i].Raw) {
 					t.Fatal("non-area condition changed")
 				}
@@ -219,7 +247,14 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 }
 
 func TestAreaDraftIsolation(t *testing.T) {
-	for _, name := range []string{"foreign document", "revision", "layout", "opaque", "signed bounds", "unknown table"} {
+	for _, name := range []string{
+		"foreign document",
+		"revision",
+		"layout",
+		"opaque",
+		"signed bounds",
+		"unknown table",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewAreaFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -240,7 +275,9 @@ func TestAreaDraftIsolation(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{1},
+					[]int{
+						1,
+					},
 					"base.hp",
 					9,
 				); err != nil {
@@ -352,7 +389,11 @@ func TestAreaChapterContext(t *testing.T) {
 			}
 			if err := s.Records.UseLayout(
 				records.Chapters,
-				records.Layout{Address: manual, Stride: table.Stride, Count: 1},
+				records.Layout{
+					Address: manual,
+					Stride:  table.Stride,
+					Count:   1,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -380,7 +421,17 @@ func TestAreaChapterContext(t *testing.T) {
 }
 
 func TestAreaResourceRecovery(t *testing.T) {
-	for _, name := range []string{"empty pointer", "malformed terminator", "unterminated", "unresolved script", "table ownership", "script ownership", "units ownership", "path ownership", "last word terminator"} {
+	for _, name := range []string{
+		"empty pointer",
+		"malformed terminator",
+		"unterminated",
+		"unresolved script",
+		"table ownership",
+		"script ownership",
+		"units ownership",
+		"path ownership",
+		"last word terminator",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewAreaFixture("FE8U")
 			site := f.GetPosition("deploy_header") + 12
@@ -394,7 +445,20 @@ func TestAreaResourceRecovery(t *testing.T) {
 				for i := range 257 {
 					f.WriteAt(
 						at+i*12,
-						[]byte{11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4},
+						[]byte{
+							11,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							3,
+							4,
+						},
 					)
 				}
 			case "unresolved script":
@@ -468,7 +532,10 @@ func TestAreaResourceRecovery(t *testing.T) {
 }
 
 func TestReinforcementPathPlan(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewAreaFixture(version))
 			d, err := s.Events.NewConditions(0, event.TurnEvents)
@@ -485,7 +552,12 @@ func TestReinforcementPathPlan(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			for field, value := range map[string]int64{deployment.MoveX: 4, deployment.MoveY: 5, deployment.MoveSyncUnit: 2, deployment.MoveDelay: 30} {
+			for field, value := range map[string]int64{
+				deployment.MoveX:        4,
+				deployment.MoveY:        5,
+				deployment.MoveSyncUnit: 2,
+				deployment.MoveDelay:    30,
+			} {
 				if err := units.SetPathField(0, 1, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -561,7 +633,12 @@ func TestTurnReinforcementWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for field, value := range map[string]int64{event.TurnStart: 7, event.TurnEnd: 0, event.TurnPhase: 0x40, event.EventFlag: 0x4321} {
+			for field, value := range map[string]int64{
+				event.TurnStart: 7,
+				event.TurnEnd:   0,
+				event.TurnPhase: 0x40,
+				event.EventFlag: 0x4321,
+			} {
 				if err := d.Set(index, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -574,7 +651,17 @@ func TestTurnReinforcementWorkflow(t *testing.T) {
 			if units == nil || units.Count() != 1 {
 				t.Fatal("new row must own an editable deployment")
 			}
-			for field, value := range map[string]int64{"deploy_character": 2, "deploy_class": 3, "deploy_level": 9, "deploy_start_x": 4, "deploy_start_y": 5, "deploy_end_x": 6, "deploy_end_y": 7, "deploy_item_1": 0x12, "deploy_ai_4": 0xCC} {
+			for field, value := range map[string]int64{
+				"deploy_character": 2,
+				"deploy_class":     3,
+				"deploy_level":     9,
+				"deploy_start_x":   4,
+				"deploy_start_y":   5,
+				"deploy_end_x":     6,
+				"deploy_end_y":     7,
+				"deploy_item_1":    0x12,
+				"deploy_ai_4":      0xCC,
+			} {
 				if err := units.Set(0, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -833,7 +920,14 @@ func TestTurnReinforcementWorkflow(t *testing.T) {
 }
 
 func TestTurnDraftIsolation(t *testing.T) {
-	for _, name := range []string{"foreign document", "revision", "layout", "capacity", "bad value", "opaque record"} {
+	for _, name := range []string{
+		"foreign document",
+		"revision",
+		"layout",
+		"capacity",
+		"bad value",
+		"opaque record",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewTurnFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -855,7 +949,9 @@ func TestTurnDraftIsolation(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{1},
+					[]int{
+						1,
+					},
 					"base.hp",
 					9,
 				); err != nil {
@@ -874,7 +970,9 @@ func TestTurnDraftIsolation(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					snapshot.Revision,
 					"capacity",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -992,7 +1090,11 @@ func TestTurnChapterContext(t *testing.T) {
 			}
 			if err := s.Records.UseLayout(
 				records.Chapters,
-				records.Layout{Address: manual, Stride: table.Stride, Count: 1},
+				records.Layout{
+					Address: manual,
+					Stride:  table.Stride,
+					Count:   1,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -1025,7 +1127,15 @@ func TestTurnChapterContext(t *testing.T) {
 }
 
 func TestTurnResourceRecovery(t *testing.T) {
-	for _, name := range []string{"empty pointer", "malformed terminator", "unterminated", "unresolved script", "declared table space", "declared script space", "declared units space"} {
+	for _, name := range []string{
+		"empty pointer",
+		"malformed terminator",
+		"unterminated",
+		"unresolved script",
+		"declared table space",
+		"declared script space",
+		"declared units space",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewTurnFixture("FE8U")
 			header := f.GetPosition("deploy_header")
@@ -1038,7 +1148,20 @@ func TestTurnResourceRecovery(t *testing.T) {
 				for i := range 257 {
 					f.WriteAt(
 						f.GetPosition("deploy_turns")+i*12,
-						[]byte{2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0x80, 0},
+						[]byte{
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							3,
+							0,
+							0x80,
+							0,
+						},
 					)
 				}
 			case "unresolved script":
@@ -1076,11 +1199,17 @@ func TestTurnResourceRecovery(t *testing.T) {
 				if name == "declared units space" {
 					at = f.GetPosition("deploy_units")
 				}
-				region := romwrite.Range{Start: at, End: at + 0x100}
+				region := romwrite.Range{
+					Start: at,
+					End:   at + 0x100,
+				}
 				_, err := s.Records.PlanTableMove(
 					records.Items,
 					[]romwrite.FreeRange{
-						{Range: region, Source: "fixture ownership conflict"},
+						{
+							Range:  region,
+							Source: "fixture ownership conflict",
+						},
 					},
 				)
 				if !errors.Is(err, romwrite.ErrRange) ||
@@ -1109,7 +1238,12 @@ func TestTurnResourceRecovery(t *testing.T) {
 				)
 			}
 			if name == "unresolved script" &&
-				(!bytes.Equal(result.Events[0].Raw[4:8], []byte{0xEF, 0xBE, 0xAD, 0xDE}) || result.Events[0].Start != 7) {
+				(!bytes.Equal(result.Events[0].Raw[4:8], []byte{
+					0xEF,
+					0xBE,
+					0xAD,
+					0xDE,
+				}) || result.Events[0].Start != 7) {
 				t.Fatal(
 					"unresolved script was rewritten or hid editable conditions",
 				)

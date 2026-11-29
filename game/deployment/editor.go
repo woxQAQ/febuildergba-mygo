@@ -20,7 +20,10 @@ type Source struct {
 // Owner names the claim identity of one deployment group pointer site.
 // Chapters aliasing one group declare identical claims instead of conflicting.
 func Owner(site int) romwrite.Owner {
-	return romwrite.Owner{Resource: "deployment", ID: site}
+	return romwrite.Owner{
+		Resource: "deployment",
+		ID:       site,
+	}
 }
 
 type Editor struct {
@@ -36,7 +39,11 @@ func New(
 	records *records.Editor,
 	source Source,
 ) *Editor {
-	return &Editor{context: context, records: records, source: source}
+	return &Editor{
+		context: context,
+		records: records,
+		source:  source,
+	}
 }
 
 func (s *Editor) Refresh() {

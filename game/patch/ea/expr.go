@@ -39,7 +39,9 @@ func (s scope) lookupDepth(name string, depth int) (int64, bool, error) {
 		return 0, false, fault.New(
 			ErrSyntax,
 			"ea.macro_depth",
-			fault.Context{Field: name},
+			fault.Context{
+				Field: name,
+			},
 			nil,
 		)
 	}
@@ -52,13 +54,20 @@ func (s scope) lookupDepth(name string, depth int) (int64, bool, error) {
 
 // expand evaluates a macro replacement text in the same scope.
 func (s scope) expand(text string, depth int) (int64, error) {
-	evaluator := &evaluator{input: text, scope: s, depth: depth}
+	evaluator := &evaluator{
+		input: text,
+		scope: s,
+		depth: depth,
+	}
 	return evaluator.whole()
 }
 
 // eval evaluates one expression, ignoring surrounding space.
 func eval(text string, s scope) (int64, error) {
-	evaluator := &evaluator{input: text, scope: s}
+	evaluator := &evaluator{
+		input: text,
+		scope: s,
+	}
 	return evaluator.whole()
 }
 
@@ -90,7 +99,10 @@ func (e *evaluator) terms() ([]term, error) {
 		}
 		terms = append(
 			terms,
-			term{text: strings.TrimSpace(e.input[start:e.pos]), value: value},
+			term{
+				text:  strings.TrimSpace(e.input[start:e.pos]),
+				value: value,
+			},
 		)
 	}
 }
@@ -194,7 +206,9 @@ func apply(operator string, left, right int64) (int64, error) {
 
 type exprError string
 
-func (e exprError) Error() string { return string(e) }
+func (e exprError) Error() string {
+	return string(e)
+}
 
 const (
 	errShift        = exprError("shift out of range")
@@ -392,7 +406,9 @@ func (e *evaluator) syntaxError(detail string) error {
 	return fault.New(
 		ErrSyntax,
 		"ea.expression",
-		fault.Context{Field: e.input},
+		fault.Context{
+			Field: e.input,
+		},
 		exprError(detail),
 	)
 }

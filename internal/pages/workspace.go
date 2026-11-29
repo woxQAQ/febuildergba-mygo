@@ -92,14 +92,21 @@ type Workspace struct {
 	patches   *patches.Page
 	zoomLevel int
 	menuState struct {
-		text, draft, undo, redo bool
-		busy, session           bool
-		zoom                    int
+		text    bool
+		draft   bool
+		undo    bool
+		redo    bool
+		busy    bool
+		session bool
+		zoom    int
 	}
 }
 
 func New() *Workspace {
-	w := &Workspace{Editor: editor.New(), zoomLevel: 1}
+	w := &Workspace{
+		Editor:    editor.New(),
+		zoomLevel: 1,
+	}
 	w.texts = texteditor.New(
 		w.Editor,
 		func(use text.Use) {
@@ -160,7 +167,9 @@ func New() *Workspace {
 		w.Editor,
 		w.openHex,
 		w.openText,
-		func(kind records.Kind) { w.tab = slices.Index(records.Kinds, kind) },
+		func(kind records.Kind) {
+			w.tab = slices.Index(records.Kinds, kind)
+		},
 		assets,
 	)
 	w.records.SetMapTilesetActions(
@@ -248,7 +257,9 @@ func New() *Workspace {
 	)
 	w.defeats = make(map[int]*quotes.Page)
 	w.records.SetDefeatView(
-		func(c *ui.Context, id int, available float32) { w.defeat(id).ViewDefeat(c, available) },
+		func(c *ui.Context, id int, available float32) {
+			w.defeat(id).ViewDefeat(c, available)
+		},
 	)
 	w.supports = supports.New(
 		w.Editor,
@@ -256,7 +267,10 @@ func New() *Workspace {
 		w.openText,
 	)
 	w.records.SetSupportTalkOpener(
-		func(unit, partner int) { w.tab = len(records.Kinds) + supportsTab; w.supports.OpenPair(unit, partner) },
+		func(unit, partner int) {
+			w.tab = len(records.Kinds) + supportsTab
+			w.supports.OpenPair(unit, partner)
+		},
 	)
 	w.scripts = eventeditor.New(
 		w.Editor,
@@ -347,7 +361,9 @@ func (w *Workspace) OpenQuote(kind quote.Kind, index int) {
 			if readErr == nil && units != nil && units.Err == nil &&
 				slices.ContainsFunc(
 					units.Rows,
-					func(row records.Row) bool { return row.ID == id },
+					func(row records.Row) bool {
+						return row.ID == id
+					},
 				) {
 				w.records.OpenDefeat(id)
 				w.defeat(id).Open(kind, index)
@@ -440,7 +456,9 @@ func (w *Workspace) View(c *ui.Context) {
 	state.DraftHistory = nil
 	components.ApplyTheme(c)
 	ui.Column(c).Fill().Children(func() {
-		components.Header(c, state, func() { w.zoomControl(c) })
+		components.Header(c, state, func() {
+			w.zoomControl(c)
+		})
 		components.ErrorBanner(c, state)
 		if state.Session == nil {
 			w.empty(c)
@@ -517,14 +535,21 @@ func (w *Workspace) View(c *ui.Context) {
 	state.ResolveHistoryFocus(c.FocusTakesText())
 	history := state.History()
 	context := struct {
-		text, draft, undo, redo bool
-		busy, session           bool
-		zoom                    int
+		text    bool
+		draft   bool
+		undo    bool
+		redo    bool
+		busy    bool
+		session bool
+		zoom    int
 	}{
-		text: w.UsesTextHistory(), draft: state.DraftHistory != nil,
-		undo: history.Undo != nil, redo: history.Redo != nil,
-		busy: state.Busy, session: state.Session != nil,
-		zoom: w.ZoomPercent(),
+		text:    w.UsesTextHistory(),
+		draft:   state.DraftHistory != nil,
+		undo:    history.Undo != nil,
+		redo:    history.Redo != nil,
+		busy:    state.Busy,
+		session: state.Session != nil,
+		zoom:    w.ZoomPercent(),
 	}
 	if context != w.menuState {
 		w.menuState = context

@@ -17,7 +17,9 @@ import (
 func scriptTextUses(uses []text.Use) []text.Use {
 	return slices.DeleteFunc(
 		uses,
-		func(use text.Use) bool { return use.Kind != event.TextUse },
+		func(use text.Use) bool {
+			return use.Kind != event.TextUse
+		},
 	)
 }
 
@@ -36,7 +38,10 @@ func TestScriptTextUsageWorkflow(t *testing.T) {
 				for _, entry := range []struct {
 					site   int
 					source string
-				}{{f.GetPosition("text_entry"), "script_ending"}, {f.GetPosition("text_alias"), "deploy_objective_event"}} {
+				}{
+					{f.GetPosition("text_entry"), "script_ending"},
+					{f.GetPosition("text_alias"), "deploy_objective_event"},
+				} {
 					want = append(
 						want,
 						text.Use{
@@ -72,7 +77,9 @@ func TestScriptTextUsageWorkflow(t *testing.T) {
 				if err != nil ||
 					!slices.ContainsFunc(
 						program.Instructions,
-						func(row event.ScriptInstruction) bool { return row.Address == use.Address },
+						func(row event.ScriptInstruction) bool {
+							return row.Address == use.Address
+						},
 					) {
 					t.Fatal(
 						"usage does not navigate to its instruction",
@@ -170,7 +177,9 @@ func TestScriptTextUsageWorkflow(t *testing.T) {
 			remaining, _ := s.Texts.Uses(1)
 			wantRemaining := slices.DeleteFunc(
 				slices.Clone(want),
-				func(use text.Use) bool { return use.Address == f.GetPosition("text_first") },
+				func(use text.Use) bool {
+					return use.Address == f.GetPosition("text_first")
+				},
 			)
 			if !slices.Equal(scriptTextUses(remaining), wantRemaining) ||
 				plan.Current(s.Texts) {
@@ -243,7 +252,11 @@ func TestScriptTextUsageLayoutAndDocumentIsolation(t *testing.T) {
 			before := s.Document.Snapshot()
 			if err := s.Records.UseLayout(
 				records.Chapters,
-				records.Layout{Address: manual, Stride: table.Stride, Count: 1},
+				records.Layout{
+					Address: manual,
+					Stride:  table.Stride,
+					Count:   1,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -268,7 +281,15 @@ func TestScriptTextUsageLayoutAndDocumentIsolation(t *testing.T) {
 }
 
 func TestScriptTextUsagePartialDiscovery(t *testing.T) {
-	for _, scenario := range []string{"dynamic text", "unknown boundary", "opaque ASM", "dynamic call", "damaged conditions", "cycle", "instruction limit"} {
+	for _, scenario := range []string{
+		"dynamic text",
+		"unknown boundary",
+		"opaque ASM",
+		"dynamic call",
+		"damaged conditions",
+		"cycle",
+		"instruction limit",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewScriptTextFixture("FE8U")
 			root := f.GetPosition("script_root")
@@ -278,12 +299,26 @@ func TestScriptTextUsagePartialDiscovery(t *testing.T) {
 			case "unknown boundary":
 				f.WriteAt(
 					f.GetPosition("text_call"),
-					[]byte{0xFF, 0xFF, 0xFF, 0xFF},
+					[]byte{
+						0xFF,
+						0xFF,
+						0xFF,
+						0xFF,
+					},
 				)
 			case "opaque ASM":
 				f.WriteAt(
 					f.GetPosition("text_call"),
-					[]byte{0x40, 0x0D, 0, 0, 0, 0, 0, 2},
+					[]byte{
+						0x40,
+						0x0D,
+						0,
+						0,
+						0,
+						0,
+						0,
+						2,
+					},
 				)
 			case "dynamic call":
 				f.WriteU32(f.GetPosition("text_call")+4, 0xFFFFFFFF)
@@ -297,7 +332,12 @@ func TestScriptTextUsagePartialDiscovery(t *testing.T) {
 			case "cycle":
 				f.WritePointer(f.GetPosition("text_call")+4, root)
 			case "instruction limit":
-				f.WriteAt(root, bytes.Repeat([]byte{0x20, 0x1B, 1, 0}, 8192))
+				f.WriteAt(root, bytes.Repeat([]byte{
+					0x20,
+					0x1B,
+					1,
+					0,
+				}, 8192))
 			}
 			s := testutil.Open(t, f)
 			before := s.Document.Snapshot()
@@ -312,7 +352,9 @@ func TestScriptTextUsagePartialDiscovery(t *testing.T) {
 			if scenario == "dynamic text" &&
 				slices.ContainsFunc(
 					uses,
-					func(use text.Use) bool { return use.Address == root },
+					func(use text.Use) bool {
+						return use.Address == root
+					},
 				) {
 				t.Fatal("dynamic text was mistaken for a literal")
 			}
@@ -398,7 +440,10 @@ func TestWorldMapScriptTextUsage(t *testing.T) {
 				first := found[0]
 				if !slices.ContainsFunc(
 					found,
-					func(use text.Use) bool { return use.Pointer == first.Pointer && use.Source != first.Source },
+					func(use text.Use) bool {
+						return use.Pointer == first.Pointer &&
+							use.Source != first.Source
+					},
 				) {
 					t.Fatal(
 						"shared physical directory lost its distinct roles",

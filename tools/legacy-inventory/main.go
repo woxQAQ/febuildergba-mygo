@@ -30,8 +30,12 @@ type project struct {
 }
 
 type entry struct {
-	id, kind, path, title, callers string
-	line                           int
+	id      string
+	kind    string
+	path    string
+	title   string
+	callers string
+	line    int
 }
 
 func main() {
@@ -57,9 +61,15 @@ func run(directory, out string) (err error) {
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, root.Close()) }()
+	defer func() {
+		err = errors.Join(err, root.Close())
+	}()
 	var entries []entry
-	for _, collect := range []func(*os.Root) ([]entry, error){sourceEntries, commandEntries, configEntries} {
+	for _, collect := range []func(*os.Root) ([]entry, error){
+		sourceEntries,
+		commandEntries,
+		configEntries,
+	} {
 		items, collectErr := collect(root)
 		if collectErr != nil {
 			return collectErr
@@ -220,12 +230,16 @@ func writeInventory(path string, entries []entry) (err error) {
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, root.Close()) }()
+	defer func() {
+		err = errors.Join(err, root.Close())
+	}()
 	f, err := root.Create(filepath.Base(path))
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, f.Close()) }()
+	defer func() {
+		err = errors.Join(err, f.Close())
+	}()
 	w := csv.NewWriter(f)
 	if err = w.Write(
 		[]string{

@@ -24,7 +24,9 @@ func Background4BPP(
 	var colors [256]color.RGBA
 	for i := range len(palette) / 2 {
 		v := binary.LittleEndian.Uint16(palette[i*2:])
-		expand := func(v uint16) uint8 { return uint8((v<<3 | v>>2) & 0xFF) }
+		expand := func(v uint16) uint8 {
+			return uint8((v<<3 | v>>2) & 0xFF)
+		}
 		colors[i] = color.RGBA{
 			R: expand(v & 31),
 			G: expand((v >> 5) & 31),

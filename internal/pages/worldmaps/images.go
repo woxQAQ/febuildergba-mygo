@@ -25,7 +25,9 @@ func (p *Page) imageControls(c *ui.Context) {
 					Bind(&p.imageFiles).
 					Selected(p.imagesOpen).
 					Disabled(p.state.Busy).
-					OnClick(func() { p.imagesOpen = !p.imagesOpen })
+					OnClick(func() {
+						p.imagesOpen = !p.imagesOpen
+					})
 			})
 		if p.imagesOpen {
 			ui.Column(c.Key("image-file-actions")).Gap(8).Children(func() {

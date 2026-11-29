@@ -67,7 +67,9 @@ func (p *Page) battleFilter(c *ui.Context, entry *tableState) {
 func (p *Page) addRecord(entry *tableState) error {
 	if p.state.Session.Quotes.BattleConditions() &&
 		entry.draft.Kind() == quote.Battle {
-		condition := quote.BattleCondition{Participants: quote.Pair}
+		condition := quote.BattleCondition{
+			Participants: quote.Pair,
+		}
 		if p.battleScope == 2 || p.battleScope == 3 {
 			condition.Participants = quote.Attacker
 		}

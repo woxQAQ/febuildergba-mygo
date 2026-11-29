@@ -46,7 +46,10 @@ func TestOperandUsesEnumeratesWhatScriptsName(t *testing.T) {
 	// The same instruction is reached through several entries, so values repeat;
 	// the instructions they sit in do not.
 	slices.Sort(texts)
-	if want := []int64{1, 2}; !slices.Equal(slices.Compact(texts), want) {
+	if want := []int64{
+		1,
+		2,
+	}; !slices.Equal(slices.Compact(texts), want) {
 		t.Fatalf("text operands: %v, want %v", texts, want)
 	}
 	if len(textSites) < 2 {

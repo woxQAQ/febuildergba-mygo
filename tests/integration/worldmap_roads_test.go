@@ -29,7 +29,9 @@ func editWorldMapRoad(t *testing.T, s *game.Session) {
 		if err != nil {
 			continue
 		}
-		point, brush := image.Point{}, worldmap.RoadCell{Present: true}
+		point, brush := image.Point{}, worldmap.RoadCell{
+			Present: true,
+		}
 		found := false
 		for y := 0; y < worldmap.RoadRows && !found; y++ {
 			for x := 0; x < worldmap.RoadColumns; x++ {
@@ -40,7 +42,9 @@ func editWorldMapRoad(t *testing.T, s *game.Session) {
 				}
 			}
 		}
-		if err = road.Stroke([]image.Point{point}, brush); err != nil {
+		if err = road.Stroke([]image.Point{
+			point,
+		}, brush); err != nil {
 			t.Fatal(err)
 		}
 		before := s.Document.Snapshot()

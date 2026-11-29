@@ -62,7 +62,8 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		op   ScriptOp
 		code uint32
 	}{
-		{ScriptLoadUnitsFiltered, 0x32}, {ScriptLoadPartyFiltered, 0x35},
+		{ScriptLoadUnitsFiltered, 0x32},
+		{ScriptLoadPartyFiltered, 0x35},
 	} {
 		fields := []ScriptField{
 			scriptOperand(ScriptRoute, 4, 1, 3),
@@ -85,10 +86,16 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		op   ScriptOp
 		code uint32
 	}{
-		{ScriptLoadUnitsByRoute, 0x33}, {ScriptLoadPartyByRoute, 0x36},
+		{ScriptLoadUnitsByRoute, 0x33},
+		{ScriptLoadPartyByRoute, 0x36},
 	} {
 		var fields []ScriptField
-		for index, id := range []string{ScriptUnitsPrimaryNormal, ScriptUnitsPrimaryHard, ScriptUnitsHectorNormal, ScriptUnitsHectorHard} {
+		for index, id := range []string{
+			ScriptUnitsPrimaryNormal,
+			ScriptUnitsPrimaryHard,
+			ScriptUnitsHectorNormal,
+			ScriptUnitsHectorHard,
+		} {
 			field := scriptOperand(ScriptUnitPointer, 4+index*4, 4, 0xFFFFFFFF)
 			field.ID = id
 			field.Optional = entry.op == ScriptLoadUnitsByRoute
@@ -108,7 +115,8 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		op   ScriptOp
 		code uint32
 	}{
-		{ScriptTextByRoute, 0x0F}, {ScriptMoreTextByRoute, 0x12},
+		{ScriptTextByRoute, 0x0F},
+		{ScriptMoreTextByRoute, 0x12},
 	} {
 		primary, hector := scriptOperand(
 			ScriptTextID,
@@ -125,20 +133,25 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:     entry.op,
-				raw:    scriptWords(entry.code, 1, 1),
-				fields: []ScriptField{primary, hector},
-				help:   "script_text_route_help",
+				op:  entry.op,
+				raw: scriptWords(entry.code, 1, 1),
+				fields: []ScriptField{
+					primary,
+					hector,
+				},
+				help: "script_text_route_help",
 			},
 		)
 	}
 	return append(
 		result,
 		scriptDefinition{
-			op:     ScriptTextOpaque,
-			raw:    scriptWords(0x0E, 1),
-			fields: []ScriptField{scriptOperand(ScriptTextID, 4, 2, 0xFFFF)},
-			help:   "script_text_opaque_help",
+			op:  ScriptTextOpaque,
+			raw: scriptWords(0x0E, 1),
+			fields: []ScriptField{
+				scriptOperand(ScriptTextID, 4, 2, 0xFFFF),
+			},
+			help: "script_text_opaque_help",
 		},
 	)
 }

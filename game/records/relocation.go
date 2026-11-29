@@ -27,17 +27,29 @@ type MovePlan struct {
 	refs   int
 }
 
-func (m *MovePlan) Source() int { return m.source.Start }
+func (m *MovePlan) Source() int {
+	return m.source.Start
+}
 
-func (m *MovePlan) Destination() int { return m.plan.Destination.Start }
+func (m *MovePlan) Destination() int {
+	return m.plan.Destination.Start
+}
 
-func (m *MovePlan) Length() int { return m.source.End - m.source.Start }
+func (m *MovePlan) Length() int {
+	return m.source.End - m.source.Start
+}
 
-func (m *MovePlan) Size() int { return m.plan.Edit.Size }
+func (m *MovePlan) Size() int {
+	return m.plan.Edit.Size
+}
 
-func (m *MovePlan) ReferenceCount() int { return m.refs }
+func (m *MovePlan) ReferenceCount() int {
+	return m.refs
+}
 
-func (m *MovePlan) Revision() uint64 { return m.commit.Revision() }
+func (m *MovePlan) Revision() uint64 {
+	return m.commit.Revision()
+}
 
 // PlanTableMove appends by default. Reusing existing bytes requires declared
 // free ranges.
@@ -45,7 +57,11 @@ func (s *Editor) PlanTableMove(
 	kind Kind,
 	available []romwrite.FreeRange,
 ) (result *MovePlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_table_move", fault.Context{Table: string(kind)}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_table_move", fault.Context{
+			Table: string(kind),
+		})
+	}()
 	s.Refresh()
 	table := s.Table(kind)
 	if table == nil || table.Err != nil || table.Manual {
@@ -78,7 +94,9 @@ func (s *Editor) PlanTableMove(
 	plan := builder.Plan()
 	// Re-run automatic interpretation against the prospective bytes before
 	// offering the move.
-	data := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
+	data := bytes.Repeat([]byte{
+		0xFF,
+	}, plan.Edit.Size)
 	copy(data, input.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(data[change.Offset:], change.Data)
@@ -113,7 +131,9 @@ func (s *Editor) ApplyTableMove(move *MovePlan) (err error) {
 	if move != nil {
 		ctx.Table = string(move.kind)
 	}
-	defer func() { err = fault.Wrap(err, "game.apply_table_move", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_table_move", ctx)
+	}()
 	if move == nil {
 		return rom.ErrStale
 	}
@@ -139,23 +159,35 @@ type GrowPlan struct {
 	count  int
 }
 
-func (g *GrowPlan) Source() int { return g.source.Start }
+func (g *GrowPlan) Source() int {
+	return g.source.Start
+}
 
-func (g *GrowPlan) Destination() int { return g.plan.Destination.Start }
+func (g *GrowPlan) Destination() int {
+	return g.plan.Destination.Start
+}
 
 // Length is the grown image's byte length, including the stopping record.
 func (g *GrowPlan) Length() int {
 	return g.plan.Destination.End - g.plan.Destination.Start
 }
 
-func (g *GrowPlan) Size() int { return g.plan.Edit.Size }
+func (g *GrowPlan) Size() int {
+	return g.plan.Edit.Size
+}
 
-func (g *GrowPlan) ReferenceCount() int { return g.refs }
+func (g *GrowPlan) ReferenceCount() int {
+	return g.refs
+}
 
 // Count is the target record count, excluding the stopping record.
-func (g *GrowPlan) Count() int { return g.count }
+func (g *GrowPlan) Count() int {
+	return g.count
+}
 
-func (g *GrowPlan) Revision() uint64 { return g.commit.Revision() }
+func (g *GrowPlan) Revision() uint64 {
+	return g.commit.Revision()
+}
 
 // GrowLimit reports the confirmed record limit for adding records, or zero
 // when the table's addressing rules do not offer growth.
@@ -180,7 +212,9 @@ func (s *Editor) PlanTableGrow(
 		err = fault.Wrap(
 			err,
 			"game.plan_table_grow",
-			fault.Context{Table: string(kind)},
+			fault.Context{
+				Table: string(kind),
+			},
 		)
 	}()
 	s.Refresh()
@@ -206,7 +240,9 @@ func (s *Editor) PlanTableGrow(
 	plan := builder.Plan()
 	// Re-run automatic interpretation against the prospective bytes before
 	// offering the growth.
-	data := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
+	data := bytes.Repeat([]byte{
+		0xFF,
+	}, plan.Edit.Size)
 	copy(data, input.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(data[change.Offset:], change.Data)
@@ -242,7 +278,9 @@ func (s *Editor) ApplyTableGrow(grow *GrowPlan) (err error) {
 	if grow != nil {
 		ctx.Table = string(grow.kind)
 	}
-	defer func() { err = fault.Wrap(err, "game.apply_table_grow", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_table_grow", ctx)
+	}()
 	if grow == nil {
 		return rom.ErrStale
 	}
@@ -275,7 +313,8 @@ type TableGrowth struct {
 // TableFixup is a confirmed pointer inside the table extent whose target also
 // lies inside the extent; the grown image remaps it to the moved location.
 type TableFixup struct {
-	Site, Target int
+	Site   int
+	Target int
 }
 
 func (g Format) TableGrow(
@@ -291,7 +330,9 @@ func (g Format) TableGrow(
 			return TableGrowth{}, fault.New(
 				ErrGrowUnsupported,
 				"game.table_grow_capacity",
-				fault.Context{Table: string(table.Kind)},
+				fault.Context{
+					Table: string(table.Kind),
+				},
 				nil,
 			)
 		}
@@ -387,7 +428,10 @@ func (growth *TableGrowth) fixup(
 	}
 	growth.Fixups = append(
 		growth.Fixups,
-		TableFixup{Site: site, Target: target},
+		TableFixup{
+			Site:   site,
+			Target: target,
+		},
 	)
 }
 
@@ -430,7 +474,10 @@ func (growth TableGrowth) Encode(data []byte, destination int) []byte {
 
 func (g Format) TableMove(data []byte, table Table) (romwrite.Move, error) {
 	move := romwrite.Move{
-		Owner: romwrite.Owner{Resource: string(table.Kind), ID: -1},
+		Owner: romwrite.Owner{
+			Resource: string(table.Kind),
+			ID:       -1,
+		},
 	}
 	for _, rule := range g.Rules {
 		if rule.Kind != table.Kind {
@@ -449,7 +496,10 @@ func (g Format) TableMove(data []byte, table Table) (romwrite.Move, error) {
 				target == source.Start {
 				move.References = append(
 					move.References,
-					romwrite.Reference{Owner: move.Owner, Address: address},
+					romwrite.Reference{
+						Owner:   move.Owner,
+						Address: address,
+					},
 				)
 			}
 		}
@@ -480,19 +530,27 @@ func (g Format) TableMove(data []byte, table Table) (romwrite.Move, error) {
 	if len(move.References) == 0 {
 		return romwrite.Move{}, romwrite.ErrReference
 	}
-	move.Reserved = append(move.Reserved, romwrite.Range{Start: 0, End: 0xC0})
+	move.Reserved = append(move.Reserved, romwrite.Range{
+		Start: 0,
+		End:   0xC0,
+	})
 	for _, rule := range g.Rules {
 		for _, address := range rule.Pointers {
 			move.Reserved = append(
 				move.Reserved,
-				romwrite.Range{Start: address, End: address + 4},
+				romwrite.Range{
+					Start: address,
+					End:   address + 4,
+				},
 			)
 		}
 		other := rule.Read(
 			data,
 			Layout{},
 			false,
-			func(uint16) (string, error) { return "", nil },
+			func(uint16) (string, error) {
+				return "", nil
+			},
 		)
 		if other.Err != nil {
 			continue

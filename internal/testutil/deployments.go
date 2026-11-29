@@ -85,7 +85,20 @@ func NewDeploymentFixture(version string) *FixtureBuilder {
 		)
 		f.WriteAt(
 			units+stride,
-			[]byte{2, 0, 1, 8, 0, 0, 0xB9, 0, 0x78, 0x56, 0x34, 0x12},
+			[]byte{
+				2,
+				0,
+				1,
+				8,
+				0,
+				0,
+				0xB9,
+				0,
+				0x78,
+				0x56,
+				0x34,
+				0x12,
+			},
 		)
 	} else {
 		f.WriteAt(
@@ -109,14 +122,38 @@ func NewDeploymentFixture(version string) *FixtureBuilder {
 				0x88,
 			},
 		)
-		f.WriteAt(units+stride, []byte{2, 0, 1, 8, 0, 0, 0, 0})
+		f.WriteAt(units+stride, []byte{
+			2,
+			0,
+			1,
+			8,
+			0,
+			0,
+			0,
+			0,
+		})
 	}
-	f.WriteAt(units+2*stride, []byte{0, 0xD1, 0xE2, 0xF3})
+	f.WriteAt(units+2*stride, []byte{
+		0,
+		0xD1,
+		0xE2,
+		0xF3,
+	})
 	switch {
 	case stride == 20:
-		f.WriteAt(script, []byte{0x40, 0x2C, 1, 0})
+		f.WriteAt(script, []byte{
+			0x40,
+			0x2C,
+			1,
+			0,
+		})
 		f.WritePointer(script+4, units)
-		f.WriteAt(script+8, []byte{0x20, 1, 0, 0})
+		f.WriteAt(script+8, []byte{
+			0x20,
+			1,
+			0,
+			0,
+		})
 	case opening >= 0:
 		op := uint32(0x30)
 		if eventOffset == 120 {
@@ -132,16 +169,27 @@ func NewDeploymentFixture(version string) *FixtureBuilder {
 		f.WritePointer(header, turns)
 		f.WriteU32(turns, 2)
 		f.WritePointer(turns+4, script)
-		f.WriteAt(turns+8, []byte{1, 1, 0, 0})
+		f.WriteAt(turns+8, []byte{
+			1,
+			1,
+			0,
+			0,
+		})
 	}
 	if opening >= 0 {
 		f.WritePointer(header+opening, script)
 	}
 	for name, offset := range map[string]int{
-		"deploy_root": root, "deploy_list": list, "deploy_header": header,
-		"deploy_first": header + first, "deploy_second": header + second,
-		"deploy_units": units, "deploy_path": path, "deploy_script": script,
-		"deploy_script_site": script + 4, "deploy_turns": turns,
+		"deploy_root":        root,
+		"deploy_list":        list,
+		"deploy_header":      header,
+		"deploy_first":       header + first,
+		"deploy_second":      header + second,
+		"deploy_units":       units,
+		"deploy_path":        path,
+		"deploy_script":      script,
+		"deploy_script_site": script + 4,
+		"deploy_turns":       turns,
 	} {
 		f.MarkPosition(name, offset)
 	}

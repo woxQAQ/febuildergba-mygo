@@ -51,7 +51,10 @@ func (c Catalog) EvaluateConditions(
 ) []ConditionResult {
 	results := make([]ConditionResult, len(d.Conditions))
 	for i, condition := range d.Conditions {
-		result := ConditionResult{Condition: condition, Err: condition.Err}
+		result := ConditionResult{
+			Condition: condition,
+			Err:       condition.Err,
+		}
 		if result.Err != nil {
 			results[i] = result
 			continue
@@ -108,7 +111,9 @@ func (c Catalog) DetectionIndex(data []byte) map[DetectionKey][]int {
 // conflicts, then prerequisites; detection-absent definitions stay unknown.
 func (c Catalog) Evaluate(data []byte, d *Definition) Evaluation {
 	if len(d.Conditions) == 0 {
-		return Evaluation{Status: StatusUnknown}
+		return Evaluation{
+			Status: StatusUnknown,
+		}
 	}
 	detect := false
 	for _, condition := range d.Conditions {
@@ -151,15 +156,24 @@ func (c Catalog) Evaluate(data []byte, d *Definition) Evaluation {
 		switch condition.Kind {
 		case ConditionIf, ConditionPatchedIfNot:
 			if !match {
-				return Evaluation{Status: StatusMissing, Detail: condition.Key}
+				return Evaluation{
+					Status: StatusMissing,
+					Detail: condition.Key,
+				}
 			}
 		case ConditionIfNot:
 			if match {
-				return Evaluation{Status: StatusMissing, Detail: condition.Key}
+				return Evaluation{
+					Status: StatusMissing,
+					Detail: condition.Key,
+				}
 			}
 		case ConditionConflict:
 			if match {
-				return Evaluation{Status: StatusConflict, Detail: condition.Key}
+				return Evaluation{
+					Status: StatusConflict,
+					Detail: condition.Key,
+				}
 			}
 		case ConditionPatched:
 			if match {
@@ -171,9 +185,13 @@ func (c Catalog) Evaluate(data []byte, d *Definition) Evaluation {
 		}
 	}
 	if !detect {
-		return Evaluation{Status: StatusUnknown}
+		return Evaluation{
+			Status: StatusUnknown,
+		}
 	}
-	return Evaluation{Status: StatusReady}
+	return Evaluation{
+		Status: StatusReady,
+	}
 }
 
 // The legacy condition set reads ROM bytes below 0x200 only through search
@@ -205,7 +223,9 @@ func (c Catalog) resolveFrom(
 		err = fault.Wrap(
 			err,
 			"game.resolve_patch_address",
-			fault.Context{Field: expr},
+			fault.Context{
+				Field: expr,
+			},
 		)
 	}()
 	expr = strings.TrimSpace(expr)
@@ -270,7 +290,9 @@ func plainAddress(expr string) (int, error) {
 		return 0, fault.New(
 			ErrAddress,
 			"game.parse_patch_address",
-			fault.Context{Field: expr},
+			fault.Context{
+				Field: expr,
+			},
 			nil,
 		)
 	}
@@ -279,7 +301,9 @@ func plainAddress(expr string) (int, error) {
 		return 0, fault.New(
 			ErrAddress,
 			"game.parse_patch_address",
-			fault.Context{Field: expr},
+			fault.Context{
+				Field: expr,
+			},
 			err,
 		)
 	}
@@ -401,7 +425,9 @@ func (c Catalog) readGrepFile(d *Definition, name string) ([]byte, error) {
 		return nil, fault.Wrap(
 			ErrNotFound,
 			"game.read_patch_grep",
-			fault.Context{Path: joined},
+			fault.Context{
+				Path: joined,
+			},
 		)
 	}
 	if len(data) == 0 {
@@ -490,7 +516,9 @@ func parseByte(field string) (byte, error) {
 		return 0, fault.New(
 			ErrDefinition,
 			"game.parse_patch_byte",
-			fault.Context{Field: field},
+			fault.Context{
+				Field: field,
+			},
 			err,
 		)
 	}

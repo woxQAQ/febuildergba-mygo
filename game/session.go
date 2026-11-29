@@ -67,13 +67,17 @@ type Session struct {
 // the UI thread and passes the bytes in.
 func (s *Session) SetReference(data []byte, path string) (err error) {
 	defer func() {
-		err = fault.Wrap(err, "game.read_reference", fault.Context{Path: path})
+		err = fault.Wrap(err, "game.read_reference", fault.Context{
+			Path: path,
+		})
 	}()
 	if !s.format.Match(data) {
 		return fault.New(
 			ErrReference,
 			"game.read_reference",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 			nil,
 		)
 	}
@@ -105,7 +109,9 @@ func (s *Session) rememberInstall(record patch.InstallRecord) (err error) {
 }
 
 // InstallHistoryPath names the install record beside the ROM.
-func (s *Session) InstallHistoryPath() string { return s.historyPath }
+func (s *Session) InstallHistoryPath() string {
+	return s.historyPath
+}
 
 // ErrReference marks a reference image that is not the session's game version.
 var ErrReference = fault.Code{
@@ -114,18 +120,32 @@ var ErrReference = fault.Code{
 }
 
 func Open(path string) (session *Session, err error) {
-	defer func() { err = fault.Wrap(err, "game.open", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.open", fault.Context{
+			Path: path,
+		})
+	}()
 	doc, err := rom.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	image := doc.Snapshot()
-	for _, format := range []format{fe8uFormat(), fe8jFormat(), fe7uFormat(), fe7jFormat(), fe6Format()} {
+	for _, format := range []format{
+		fe8uFormat(),
+		fe8jFormat(),
+		fe7uFormat(),
+		fe7jFormat(),
+		fe6Format(),
+	} {
 		if !format.Match(image.Data) {
 			continue
 		}
 		context := edit.New(doc, format.Match)
-		s := &Session{Document: doc, format: format, context: context}
+		s := &Session{
+			Document: doc,
+			format:   format,
+			context:  context,
+		}
 		s.historyPath = path + historySuffix
 		s.history, err = patch.LoadHistory(s.historyPath)
 		if err != nil {
@@ -208,7 +228,9 @@ func Open(path string) (session *Session, err error) {
 		)
 		s.PatchInstall = patch.NewEditor(
 			context,
-			patch.Catalog{FS: patch.Bundled()},
+			patch.Catalog{
+				FS: patch.Bundled(),
+			},
 			patch.Source{
 				ProtectRange: s.protectRange,
 				Original:     s.Reference,
@@ -237,6 +259,10 @@ func Open(path string) (session *Session, err error) {
 	return nil, edit.ErrVersion
 }
 
-func (s *Session) Version() string { return s.format.id }
+func (s *Session) Version() string {
+	return s.format.id
+}
 
-func (s *Session) Refresh() { s.Records.Refresh() }
+func (s *Session) Refresh() {
+	s.Records.Refresh()
+}

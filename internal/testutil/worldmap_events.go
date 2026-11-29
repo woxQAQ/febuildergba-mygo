@@ -7,16 +7,29 @@ func NewWorldMapEventFixture(version string) *FixtureBuilder {
 	if version != "FE8U" && version != "FE8J" {
 		return f
 	}
-	roots := []int{0xBA3D0, 0xBA41C, 0x9EC0, 0x9ED8}
+	roots := []int{
+		0xBA3D0,
+		0xBA41C,
+		0x9EC0,
+		0x9ED8,
+	}
 	if version == "FE8J" {
-		roots = []int{0xBF264, 0xBF2B0, 0x9E20, 0x9E38}
+		roots = []int{
+			0xBF264,
+			0xBF2B0,
+			0x9E20,
+			0x9E38,
+		}
 	}
 	const beginning, intro, script, child, opaque, alias = 0x289000, 0x289100, 0x28A000, 0x28B000, 0x28C000, 0x28D000
 	f.WritePointer(roots[0], beginning)
 	f.WritePointer(roots[1], intro)
 	f.WritePointer(roots[2], script)
 	f.WritePointer(roots[3], opaque)
-	for _, base := range []int{beginning, intro} {
+	for _, base := range []int{
+		beginning,
+		intro,
+	} {
 		f.WriteAt(base, make([]byte, 59*4))
 	}
 	f.WritePointer(beginning+4, child)
@@ -129,7 +142,20 @@ func NewWorldMapEventFixture(version string) *FixtureBuilder {
 		0,
 	})
 	f.WritePointer(script+92, child)
-	f.WriteAt(child, []byte{0x40, 0x93, 0xCD, 0xAB, 5, 0, 0, 0, 0x20, 1, 0, 0})
+	f.WriteAt(child, []byte{
+		0x40,
+		0x93,
+		0xCD,
+		0xAB,
+		5,
+		0,
+		0,
+		0,
+		0x20,
+		1,
+		0,
+		0,
+	})
 	f.WriteAt(
 		opaque,
 		[]byte{
@@ -151,7 +177,20 @@ func NewWorldMapEventFixture(version string) *FixtureBuilder {
 			0,
 		},
 	)
-	for name, at := range map[string]int{"wm_beginning": beginning, "wm_intro": intro, "wm_script": script, "wm_child": child, "wm_opaque": opaque, "wm_alias": alias, "wm_site": beginning + 7*4, "wm_alias_site": beginning + 9*4, "wm_beginning_root": roots[0], "wm_intro_root": roots[1], "wm_ending": roots[2], "wm_ending_other": roots[3]} {
+	for name, at := range map[string]int{
+		"wm_beginning":      beginning,
+		"wm_intro":          intro,
+		"wm_script":         script,
+		"wm_child":          child,
+		"wm_opaque":         opaque,
+		"wm_alias":          alias,
+		"wm_site":           beginning + 7*4,
+		"wm_alias_site":     beginning + 9*4,
+		"wm_beginning_root": roots[0],
+		"wm_intro_root":     roots[1],
+		"wm_ending":         roots[2],
+		"wm_ending_other":   roots[3],
+	} {
 		f.MarkPosition(name, at)
 	}
 	return f

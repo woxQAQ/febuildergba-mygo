@@ -32,8 +32,9 @@ type WorldMapEventsFormat struct {
 }
 
 type WorldMapEventTable struct {
-	Pointer, Count int
-	Source         string
+	Pointer int
+	Count   int
+	Source  string
 }
 
 type WorldMapEventEnding struct {
@@ -164,7 +165,9 @@ func (s *Editor) WorldMapEvents() ([]WorldMapEvent, error) {
 	var result []WorldMapEvent
 	table := s.records.Table(records.Chapters)
 	for _, entry := range entries {
-		item := WorldMapEvent{Entry: entry}
+		item := WorldMapEvent{
+			Entry: entry,
+		}
 		if entry.WorldMap && entry.EventID >= 0 && table != nil &&
 			table.Err == nil {
 			for _, field := range table.Fields {
@@ -209,7 +212,10 @@ func (f Format) WorldMapClaims(
 	for _, table := range f.WorldMapEvents.Tables {
 		site := table.Pointer
 		if site >= 0xC0 && gba.Within(data, site, 4) {
-			owner := romwrite.Owner{Resource: "event.worldmap_root", ID: site}
+			owner := romwrite.Owner{
+				Resource: "event.worldmap_root",
+				ID:       site,
+			}
 			claims = append(
 				claims,
 				romwrite.Claim{
@@ -304,7 +310,9 @@ func (s *Editor) WorldMapUses(
 	var result []WorldMapEvent
 	complete := !index.partial
 	for _, entry := range entries {
-		pending := []int{entry.Entry.Address}
+		pending := []int{
+			entry.Entry.Address,
+		}
 		seen := map[int]bool{}
 		matched := false
 		if entry.Entry.Err != nil {

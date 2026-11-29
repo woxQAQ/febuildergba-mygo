@@ -11,8 +11,10 @@ import (
 )
 
 type Format struct {
-	Pointer, Palette  int
-	Original, Maximum int
+	Pointer  int
+	Palette  int
+	Original int
+	Maximum  int
 }
 
 func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
@@ -37,15 +39,30 @@ func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
 			graphics.ErrImage,
 			"game.render_icon",
 			fault.Context{
-				Range: &fault.Range{Offset: at, Length: 128, Size: len(data)},
+				Range: &fault.Range{
+					Offset: at,
+					Length: 128,
+					Size:   len(data),
+				},
 			},
 			err,
 		)
 	}
-	return graphics.Preview{Image: bitmap, Regions: []graphics.Region{
-		{Label: "image_tiles", Address: at, Length: 128},
-		{Label: "image_palette", Address: palette, Length: 32},
-	}}, nil
+	return graphics.Preview{
+		Image: bitmap,
+		Regions: []graphics.Region{
+			{
+				Label:   "image_tiles",
+				Address: at,
+				Length:  128,
+			},
+			{
+				Label:   "image_palette",
+				Address: palette,
+				Length:  32,
+			},
+		},
+	}, nil
 }
 
 func (f Format) encodeParts(
@@ -79,7 +96,12 @@ func (f Format) encodeParts(
 	}
 	body := bytes.Clone(data[base : base+capacity])
 	copy(body[id*128:], tiles)
-	return []graphics.Replacement{{Pointer: f.Pointer, Data: body}}, nil
+	return []graphics.Replacement{
+		{
+			Pointer: f.Pointer,
+			Data:    body,
+		},
+	}, nil
 }
 
 func (f Format) Image(data []byte, id int) (*image.RGBA, error) {
@@ -93,5 +115,8 @@ func (f Format) Encode(
 	bitmap image.Image,
 ) (graphics.Encoding, error) {
 	parts, err := f.encodeParts(data, id, bitmap)
-	return graphics.Encoding{Parts: parts, Expected: bitmap}, err
+	return graphics.Encoding{
+		Parts:    parts,
+		Expected: bitmap,
+	}, err
 }

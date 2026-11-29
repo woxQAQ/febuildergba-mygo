@@ -32,8 +32,9 @@ type (
 		field       string
 	}
 	scriptKey struct {
-		chapter, site int
-		source        string
+		chapter int
+		site    int
+		source  string
 	}
 	draftState struct {
 		key        scriptKey
@@ -104,7 +105,8 @@ type Page struct {
 	selected       int
 	sidebar        components.Sidebar
 	list           ui.ListState
-	entries, rows  []event.ScriptEntry
+	entries        []event.ScriptEntry
+	rows           []event.ScriptEntry
 	err            error
 	drafts         map[scriptKey]*draftState
 }
@@ -136,7 +138,9 @@ func (page *Page) SetWorldMapOpener(
 	page.openWorldMap = open
 }
 
-func (page *Page) SetPortraitOpener(open func(int)) { page.openPortrait = open }
+func (page *Page) SetPortraitOpener(open func(int)) {
+	page.openPortrait = open
+}
 
 func (page *Page) SetQuoteOpener(
 	open func(string, int, int),
@@ -241,8 +245,12 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		330,
-		func() { page.navigation(c) },
-		func() { page.editor(c) },
+		func() {
+			page.navigation(c)
+		},
+		func() {
+			page.editor(c)
+		},
 	)
 }
 
@@ -305,7 +313,9 @@ func (page *Page) navigation(c *ui.Context) {
 					Label(locales.ScriptSearch()).
 					Placeholder(locales.ScriptSearch()).
 					Disabled(state.Busy).
-					OnChange(func() { page.list = ui.ListState{} }),
+					OnChange(func() {
+						page.list = ui.ListState{}
+					}),
 			)
 			if page.err != nil {
 				ui.Text(c, components.ErrorText(page.err)).
@@ -321,7 +331,10 @@ func (page *Page) navigation(c *ui.Context) {
 				}{entry.Pointer, entry.Source}
 			}
 			columns := []ui.TableColumn{
-				{ID: "source", Title: locales.ScriptSource()},
+				{
+					ID:    "source",
+					Title: locales.ScriptSource(),
+				},
 			}
 			if page.sidebar.Width() >= 270 {
 				columns = append(columns, ui.TableColumn{
@@ -436,7 +449,13 @@ func (page *Page) editor(c *ui.Context) {
 			if entry.Record >= 0 && page.openQuote != nil {
 				ui.Button(c, locales.ScriptOpenQuote()).
 					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
-					OnClick(func() { page.openQuote(entry.Source, entry.Record, entry.Pointer) })
+					OnClick(func() {
+						page.openQuote(
+							entry.Source,
+							entry.Record,
+							entry.Pointer,
+						)
+					})
 			}
 			if !draft.data.Complete() {
 				ui.Text(c, locales.ScriptPartial()).TextColor(c.Theme().Warning)

@@ -15,10 +15,11 @@ import (
 )
 
 type draft struct {
-	text, original string
-	revision       uint64
-	preview        *text.Plan
-	err            error
+	text     string
+	original string
+	revision uint64
+	preview  *text.Plan
+	err      error
 }
 
 type Page struct {
@@ -136,8 +137,12 @@ func (p *Page) View(c *ui.Context) {
 				p.sidebar.Render(
 					c.Key("text-browser"),
 					330,
-					func() { p.navigation(c) },
-					func() { p.editor(c) },
+					func() {
+						p.navigation(c)
+					},
+					func() {
+						p.editor(c)
+					},
 				)
 			}
 		})
@@ -155,14 +160,26 @@ func (p *Page) navigation(c *ui.Context) {
 				TextColor(c.Theme().Danger)
 			ui.Scroll(c.Key("file-actions")).
 				Grow(1).
-				Children(func() { p.fileActions(c) })
+				Children(func() {
+					p.fileActions(c)
+				})
 			return
 		}
 		p.list.Selected = &p.selected
-		p.list.Key = func(i int) any { return p.rows[i].ID }
+		p.list.Key = func(i int) any {
+			return p.rows[i].ID
+		}
 		columns := []ui.TableColumn{
-			{ID: "id", Title: "ID", Width: 60, Fixed: true},
-			{ID: "text", Title: locales.TextContent()},
+			{
+				ID:    "id",
+				Title: "ID",
+				Width: 60,
+				Fixed: true,
+			},
+			{
+				ID:    "text",
+				Title: locales.TextContent(),
+			},
 		}
 		ui.Table(c, &p.list, columns, len(p.rows), func(row, col int) {
 			entry := p.rows[row]
@@ -183,7 +200,9 @@ func (p *Page) navigation(c *ui.Context) {
 		ui.Scroll(c.Key("file-actions")).
 			MaxHeight(220).
 			Shrink(0).
-			Children(func() { p.fileActions(c) })
+			Children(func() {
+				p.fileActions(c)
+			})
 	})
 }
 
@@ -246,7 +265,9 @@ func (p *Page) editor(c *ui.Context) {
 			Tooltip(locales.DescriptionEditScope()).
 			ReadOnly(!value.Editable).
 			Disabled(p.state.Busy).
-			OnChange(func() { d.preview, d.err = nil, nil })
+			OnChange(func() {
+				d.preview, d.err = nil, nil
+			})
 		if stale {
 			ui.Text(c, locales.TextDraftStale()).TextColor(c.Theme().Danger)
 		} else if !value.Editable {
@@ -266,7 +287,9 @@ func (p *Page) editor(c *ui.Context) {
 					})
 				ui.Button(c, locales.ReloadText()).
 					Disabled(p.state.Busy).
-					OnClick(func() { delete(p.drafts, id) })
+					OnClick(func() {
+						delete(p.drafts, id)
+					})
 			})
 		}
 		if d.err != nil {
@@ -306,7 +329,9 @@ func (p *Page) preview(c *ui.Context, id uint16, d *draft, unavailable bool) {
 	)
 	ui.Button(c, locales.ApplyText()).Disabled(unavailable).OnClick(func() {
 		if err := p.state.Edit(
-			func() error { return p.state.Session.Texts.Apply(edit) },
+			func() error {
+				return p.state.Session.Texts.Apply(edit)
+			},
 		); err != nil {
 			d.err, d.preview = err, nil
 			return

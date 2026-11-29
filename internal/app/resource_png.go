@@ -26,7 +26,12 @@ func importResourcePNG[T any](
 				Parent: win,
 				Title:  title,
 				Filters: []mygo.FileFilter{
-					{Name: "PNG", Extensions: []string{"png"}},
+					{
+						Name: "PNG",
+						Extensions: []string{
+							"png",
+						},
+					},
 				},
 			},
 		)

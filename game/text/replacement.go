@@ -26,7 +26,9 @@ func (g Format) plan(
 		return romwrite.WritePlan{}, err
 	}
 	item.encoded, item.expected = encoded, expected
-	return g.planReplacements(data, []replacement{item})
+	return g.planReplacements(data, []replacement{
+		item,
+	})
 }
 
 type replacement struct {
@@ -67,8 +69,12 @@ func (g Format) planReplacements(
 	})
 	for _, item := range replacements {
 		if _, err := builder.Replace(item.encoded, romwrite.PointerSite{
-			Owner:   romwrite.Owner{Resource: Resource, ID: int(item.id)},
-			Address: item.entry, ExpectedWord: gba.Uint32(data, item.entry),
+			Owner: romwrite.Owner{
+				Resource: Resource,
+				ID:       int(item.id),
+			},
+			Address:      item.entry,
+			ExpectedWord: gba.Uint32(data, item.entry),
 		}); err != nil {
 			return romwrite.WritePlan{}, fault.Wrap(
 				err,
@@ -81,7 +87,9 @@ func (g Format) planReplacements(
 		}
 	}
 	plan := builder.Plan()
-	prospective := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
+	prospective := bytes.Repeat([]byte{
+		0xFF,
+	}, plan.Edit.Size)
 	copy(prospective, data)
 	for _, change := range plan.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)
@@ -128,21 +136,37 @@ type Plan struct {
 	destination    romwrite.Range
 }
 
-func (e *Plan) TextID() uint16 { return e.textID }
+func (e *Plan) TextID() uint16 {
+	return e.textID
+}
 
-func (e *Plan) Content() string { return e.content }
+func (e *Plan) Content() string {
+	return e.content
+}
 
-func (e *Plan) Revision() uint64 { return e.commit.Revision() }
+func (e *Plan) Revision() uint64 {
+	return e.commit.Revision()
+}
 
-func (e *Plan) Destination() int { return e.destination.Start }
+func (e *Plan) Destination() int {
+	return e.destination.Start
+}
 
-func (e *Plan) Length() int { return e.destination.End - e.destination.Start }
+func (e *Plan) Length() int {
+	return e.destination.End - e.destination.Start
+}
 
-func (e *Plan) Size() int { return e.commit.Size() }
+func (e *Plan) Size() int {
+	return e.commit.Size()
+}
 
-func (e *Plan) Uses() []Use { return slices.Clone(e.uses) }
+func (e *Plan) Uses() []Use {
+	return slices.Clone(e.uses)
+}
 
-func (e *Plan) UsesComplete() bool { return !e.usesIncomplete }
+func (e *Plan) UsesComplete() bool {
+	return !e.usesIncomplete
+}
 
 func (e *Plan) Current(
 	s *Editor,
@@ -201,12 +225,16 @@ func (s *Editor) Plan(
 }
 
 func (s *Editor) Apply(plan *Plan) (err error) {
-	ctx := fault.Context{Resource: Resource}
+	ctx := fault.Context{
+		Resource: Resource,
+	}
 	if plan != nil {
 		ctx.ResourceID = new(int(plan.textID))
 		ctx.Field = plan.fieldID
 	}
-	defer func() { err = fault.Wrap(err, "game.apply_text", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_text", ctx)
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}
@@ -236,7 +264,11 @@ func (f Format) entry(
 			return 0, edit.ErrLayout
 		}
 	}
-	protected := []int{f.Pointer, f.TreePointer, f.RootPointer}
+	protected := []int{
+		f.Pointer,
+		f.TreePointer,
+		f.RootPointer,
+	}
 	protected = append(protected, references.Sites...)
 	for _, at := range protected {
 		if entry < at+4 && at < entry+4 {
@@ -254,7 +286,10 @@ func (s *Editor) PlanID(
 		err = fault.Wrap(
 			err,
 			"game.plan_text_id",
-			fault.Context{Resource: Resource, ResourceID: new(int(id))},
+			fault.Context{
+				Resource:   Resource,
+				ResourceID: new(int(id)),
+			},
 		)
 	}()
 	value, err := s.Read(id)

@@ -39,7 +39,10 @@ func exportedRoadTiles(
 }
 
 func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapTilesetFixture(version)
 			s := testutil.Open(t, f)
@@ -69,7 +72,12 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 				t.Fatal("no-op import", err)
 			}
 			bitmap.SetColorIndex(0, 0, 4)
-			bitmap.Palette[4] = color.RGBA{R: 250, G: 130, B: 1, A: 255}
+			bitmap.Palette[4] = color.RGBA{
+				R: 250,
+				G: 130,
+				B: 1,
+				A: 255,
+			}
 			content := backgroundPNG(t, bitmap)
 			draft, err := source.ImportPNG(content)
 			if err != nil {
@@ -78,7 +86,11 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 			clear(content)
 			if draft.Image().
 				RGBAAt(0, 0) !=
-				(color.RGBA{R: 247, G: 132, A: 255}) {
+				(color.RGBA{
+					R: 247,
+					G: 132,
+					A: 255,
+				}) {
 				t.Fatal("GBA preview")
 			}
 			clear(draft.Image().Pix)
@@ -91,8 +103,14 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err = road.Stroke(
-				[]image.Point{image.Pt(5, 5)},
-				worldmap.RoadCell{Tile: 0, Present: true, FlipX: true},
+				[]image.Point{
+					image.Pt(5, 5),
+				},
+				worldmap.RoadCell{
+					Tile:    0,
+					Present: true,
+					FlipX:   true,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -100,7 +118,11 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if preview.RGBAAt(47, 40) != (color.RGBA{R: 247, G: 132, A: 255}) ||
+			if preview.RGBAAt(47, 40) != (color.RGBA{
+				R: 247,
+				G: 132,
+				A: 255,
+			}) ||
 				!road.CanUndo() {
 				t.Fatal("pending route edits or flip lost in preview")
 			}
@@ -116,7 +138,11 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			want := bytes.Clone(before.Data)
-			for _, name := range []string{"road_tiles", "road_tiles_reload", "road_palette"} {
+			for _, name := range []string{
+				"road_tiles",
+				"road_tiles_reload",
+				"road_palette",
+			} {
 				site := f.GetPosition(name + "_pointer")
 				copy(want[site:site+4], after.Data[site:site+4])
 			}
@@ -187,7 +213,11 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 				scene.Road.RGBAAt(
 					8,
 					8,
-				) != (color.RGBA{R: 247, G: 132, A: 255}) ||
+				) != (color.RGBA{
+					R: 247,
+					G: 132,
+					A: 255,
+				}) ||
 				scene.Road.RGBAAt(47, 40).A != 0 {
 				t.Fatal("saved road or uncommitted painting", scene.RoadErr)
 			}
@@ -201,7 +231,17 @@ func TestWorldMapRoadTilesetImportFailures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, scenario := range []string{"padding", "high-index", "opaque-zero", "transparent-color", "half-alpha", "size", "true-color", "file-size", "damaged"} {
+	for _, scenario := range []string{
+		"padding",
+		"high-index",
+		"opaque-zero",
+		"transparent-color",
+		"half-alpha",
+		"size",
+		"true-color",
+		"file-size",
+		"damaged",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			bitmap := exportedRoadTiles(t, source)
 			var content []byte
@@ -218,7 +258,10 @@ func TestWorldMapRoadTilesetImportFailures(t *testing.T) {
 			case "transparent-color":
 				bitmap.Palette[1] = color.Transparent
 			case "half-alpha":
-				bitmap.Palette[1] = color.NRGBA{R: 255, A: 128}
+				bitmap.Palette[1] = color.NRGBA{
+					R: 255,
+					A: 128,
+				}
 			case "size":
 				bitmap.Rect.Max.X = 120
 				want = worldmap.ErrRoadTilesetSize
@@ -248,7 +291,15 @@ func TestWorldMapRoadTilesetImportFailures(t *testing.T) {
 }
 
 func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "reload-overlap", "palette-overlap", "capacity", "bad-source"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"reload-overlap",
+		"palette-overlap",
+		"capacity",
+		"bad-source",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapTilesetFixture("FE8J")
 			if scenario == "capacity" {
@@ -267,7 +318,11 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 				}
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: at, Stride: 52, Count: 1},
+					records.Layout{
+						Address: at,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -284,7 +339,10 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 			}
 			bitmap := exportedRoadTiles(t, source)
 			bitmap.SetColorIndex(0, 0, 4)
-			bitmap.Palette[4] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[4] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			draft, err := source.ImportPNG(backgroundPNG(t, bitmap))
 			if err != nil {
 				t.Fatal(err)
@@ -303,7 +361,9 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -339,9 +399,15 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 }
 
 func TestWorldMapRoadTilesetIndependentSources(t *testing.T) {
-	for _, paletteOnly := range []bool{false, true} {
+	for _, paletteOnly := range []bool{
+		false,
+		true,
+	} {
 		t.Run(
-			map[bool]string{false: "tiles", true: "palette"}[paletteOnly],
+			map[bool]string{
+				false: "tiles",
+				true:  "palette",
+			}[paletteOnly],
 			func(t *testing.T) {
 				f := testutil.NewWorldMapTilesetFixture("FE8U")
 				f.WritePointer(0xC2238, 0x277000)
@@ -354,7 +420,10 @@ func TestWorldMapRoadTilesetIndependentSources(t *testing.T) {
 				bitmap := exportedRoadTiles(t, source)
 				changed := "road_tiles"
 				if paletteOnly {
-					bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+					bitmap.Palette[1] = color.RGBA{
+						B: 255,
+						A: 255,
+					}
 					changed = "road_palette"
 				} else {
 					bitmap.SetColorIndex(0, 0, 4)

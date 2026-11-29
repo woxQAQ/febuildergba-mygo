@@ -25,7 +25,9 @@ func (m *application) openLogViewer() {
 		Content:   ui.View(viewer.View),
 	})
 	m.logWindow = win
-	win.OnFocus(func() { m.setMenu() })
+	win.OnFocus(func() {
+		m.setMenu()
+	})
 	win.OnClosed(func() {
 		if m.logWindow == win {
 			m.logWindow = nil

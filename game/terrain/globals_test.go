@@ -57,7 +57,13 @@ func globalPositions(
 }
 
 func TestSharedTerrainTableWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+		"FE7U",
+		"FE7J",
+		"FE6",
+	} {
 		for _, kind := range globalKinds(version) {
 			t.Run(version+"/"+string(kind), func(t *testing.T) {
 				f := testutil.NewTerrainGlobalsFixture(version)
@@ -101,7 +107,9 @@ func TestSharedTerrainTableWorkflow(t *testing.T) {
 				if move.Destination != len(before.Data) ||
 					len(move.Changes) != 1 ||
 					move.Changes[0] != (terrain.Change{
-						Terrain: 2, Before: -2, After: 50,
+						Terrain: 2,
+						Before:  -2,
+						After:   50,
 					}) {
 					t.Fatalf("unexpected move: %+v", move)
 				}
@@ -208,7 +216,10 @@ func TestSharedTerrainTableRejectsUnavailableAndStale(t *testing.T) {
 }
 
 func TestSharedTerrainTableEmptyAndDamaged(t *testing.T) {
-	for _, scenario := range []string{"empty", "damaged"} {
+	for _, scenario := range []string{
+		"empty",
+		"damaged",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewTerrainGlobalsFixture("FE8U")
 			site := f.GetPosition("terrain_recovery_site")
@@ -245,11 +256,13 @@ func TestSharedTerrainTableClaimsProtectNeighbors(t *testing.T) {
 	at := f.GetPosition("terrain_recovery")
 	s := testutil.Open(t, f)
 	before, state := s.Document.Snapshot(), s.Document.State()
-	if _, err := s.Records.PlanTableMove(records.Items, []romwrite.FreeRange{{
-		Start:  at + 4,
-		End:    at + 0x80,
-		Source: "declared interval overlapping a shared terrain table",
-	}}); !errors.Is(err, romwrite.ErrRange) {
+	if _, err := s.Records.PlanTableMove(records.Items, []romwrite.FreeRange{
+		{
+			Start:  at + 4,
+			End:    at + 0x80,
+			Source: "declared interval overlapping a shared terrain table",
+		},
+	}); !errors.Is(err, romwrite.ErrRange) {
 		t.Fatalf("table move could overwrite a shared terrain table: %v", err)
 	}
 	if state != s.Document.State() ||

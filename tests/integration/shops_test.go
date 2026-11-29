@@ -20,7 +20,9 @@ func editNativeShops(t *testing.T, s *game.Session) {
 		name   string
 		origin shop.Origin
 	}{
-		{"default", shop.Default}, {"preparation", shop.Preparation}, {"world-map", shop.WorldMap},
+		{"default", shop.Default},
+		{"preparation", shop.Preparation},
+		{"world-map", shop.WorldMap},
 	} {
 		t.Run(family.name, func(t *testing.T) {
 			current := openCopy(t, initial.Data)
@@ -48,7 +50,9 @@ func editNativeShops(t *testing.T, s *game.Session) {
 					if err := inventory.Add(int(id)); err != nil {
 						t.Fatal(err)
 					}
-					want = append(want, shop.Item{ID: id})
+					want = append(want, shop.Item{
+						ID: id,
+					})
 				}
 				before := current.Document.Snapshot()
 				plan, err := current.Shops.Plan(draft)
@@ -135,7 +139,9 @@ func editShops(t *testing.T, s *game.Session) {
 				if err := inventory.Add(int(expected[0].ID)); err != nil {
 					t.Fatal(err)
 				}
-				expected = append(expected, shop.Item{ID: expected[0].ID})
+				expected = append(expected, shop.Item{
+					ID: expected[0].ID,
+				})
 			} else {
 				if err := inventory.Remove(len(expected) - 1); err != nil {
 					t.Fatal(err)

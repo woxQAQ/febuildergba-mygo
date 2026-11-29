@@ -15,7 +15,10 @@ import (
 )
 
 func TestWorldMapSceneParametersAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -54,7 +57,20 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 				field string
 				want  int64
 			}{
-				{1, event.ScriptWMFadeFrames, -2}, {3, event.ScriptWMTextBoxCurve, -1}, {5, event.ScriptWMRevealStyle, 2}, {8, event.ScriptWMFaceSlot, 0}, {8, event.ScriptWMPortrait, 1}, {8, event.ScriptWMFaceX, 52}, {8, event.ScriptWMFaceSlide, 1}, {8, event.ScriptWMFaceFlip, 1}, {8, event.ScriptWMFaceLayer, 1}, {8, event.ScriptWMFaceDelay, -2}, {9, event.ScriptTextID, 3}, {11, event.ScriptWMFaceSlot, 1}, {11, event.ScriptWMFaceSlide, 1}, {11, event.ScriptWMFaceDelay, 65535},
+				{1, event.ScriptWMFadeFrames, -2},
+				{3, event.ScriptWMTextBoxCurve, -1},
+				{5, event.ScriptWMRevealStyle, 2},
+				{8, event.ScriptWMFaceSlot, 0},
+				{8, event.ScriptWMPortrait, 1},
+				{8, event.ScriptWMFaceX, 52},
+				{8, event.ScriptWMFaceSlide, 1},
+				{8, event.ScriptWMFaceFlip, 1},
+				{8, event.ScriptWMFaceLayer, 1},
+				{8, event.ScriptWMFaceDelay, -2},
+				{9, event.ScriptTextID, 3},
+				{11, event.ScriptWMFaceSlot, 1},
+				{11, event.ScriptWMFaceSlide, 1},
+				{11, event.ScriptWMFaceDelay, 65535},
 			} {
 				got, err := d.Value(value.row, value.field)
 				if err != nil || got != value.want {
@@ -74,7 +90,20 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 				field string
 				value int64
 			}{
-				{1, event.ScriptWMFadeFrames, 5}, {3, event.ScriptWMTextBoxFrames, 90}, {3, event.ScriptWMTextBoxCurve, 2}, {5, event.ScriptWMRevealStyle, 0}, {8, event.ScriptWMPortrait, 2}, {8, event.ScriptWMFaceX, 188}, {8, event.ScriptWMFaceSlide, 2}, {8, event.ScriptWMFaceFlip, 0}, {8, event.ScriptWMFaceLayer, 3}, {8, event.ScriptWMFaceDelay, 3}, {9, event.ScriptTextID, 2}, {11, event.ScriptWMFaceSlot, 0}, {11, event.ScriptWMFaceSlide, 2}, {11, event.ScriptWMFaceDelay, 1},
+				{1, event.ScriptWMFadeFrames, 5},
+				{3, event.ScriptWMTextBoxFrames, 90},
+				{3, event.ScriptWMTextBoxCurve, 2},
+				{5, event.ScriptWMRevealStyle, 0},
+				{8, event.ScriptWMPortrait, 2},
+				{8, event.ScriptWMFaceX, 188},
+				{8, event.ScriptWMFaceSlide, 2},
+				{8, event.ScriptWMFaceFlip, 0},
+				{8, event.ScriptWMFaceLayer, 3},
+				{8, event.ScriptWMFaceDelay, 3},
+				{9, event.ScriptTextID, 2},
+				{11, event.ScriptWMFaceSlot, 0},
+				{11, event.ScriptWMFaceSlide, 2},
+				{11, event.ScriptWMFaceDelay, 1},
 			} {
 				if err := d.Set(
 					change.row,
@@ -102,25 +131,110 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 			}
 			want := bytes.Clone(before.Data)
 			copy(want[f.GetPosition("wm_scene"):], []byte{
-				0x20, 0xC0, 0x11, 0x22,
-				0x40, 0xAD, 0x33, 0x44, 5, 0, 0, 0,
-				0x20, 0xAE, 0x55, 0x66,
-				0x40, 0xAF, 0x77, 0x88, 90, 0, 2, 0,
-				0x20, 0xB1, 0x99, 0xAA,
-				0x40, 0xB2, 0xBB, 0xCC, 0, 0xAA, 0xBB, 0xCC,
-				0x20, 0xB3, 0xDD, 0xEE,
-				0x20, 0xC7, 0x12, 0x34,
-				0x60, 0xC4, 0x56, 0x78, 0, 0, 2, 0, 188, 0xE2, 3, 0,
-				0x40, 0xC6, 0x9A, 0xBC, 0, 0, 2, 0,
-				0x20, 0x1D, 0, 0,
-				0x40, 0xC5, 0, 0, 0x5B, 0xD2, 1, 0,
-				0x20, 0xC9, 0xDE, 0xF0,
-				0x20, 0xC1, 0x11, 0x22,
-				0x20, 0xC2, 0x33, 0x44,
-				0x20, 0x81, 0x55, 0x66,
-				0x20, 0x82, 0x77, 0x88,
-				0x20, 0x0E, 1, 0,
-				0x20, 1, 0, 0,
+				0x20,
+				0xC0,
+				0x11,
+				0x22,
+				0x40,
+				0xAD,
+				0x33,
+				0x44,
+				5,
+				0,
+				0,
+				0,
+				0x20,
+				0xAE,
+				0x55,
+				0x66,
+				0x40,
+				0xAF,
+				0x77,
+				0x88,
+				90,
+				0,
+				2,
+				0,
+				0x20,
+				0xB1,
+				0x99,
+				0xAA,
+				0x40,
+				0xB2,
+				0xBB,
+				0xCC,
+				0,
+				0xAA,
+				0xBB,
+				0xCC,
+				0x20,
+				0xB3,
+				0xDD,
+				0xEE,
+				0x20,
+				0xC7,
+				0x12,
+				0x34,
+				0x60,
+				0xC4,
+				0x56,
+				0x78,
+				0,
+				0,
+				2,
+				0,
+				188,
+				0xE2,
+				3,
+				0,
+				0x40,
+				0xC6,
+				0x9A,
+				0xBC,
+				0,
+				0,
+				2,
+				0,
+				0x20,
+				0x1D,
+				0,
+				0,
+				0x40,
+				0xC5,
+				0,
+				0,
+				0x5B,
+				0xD2,
+				1,
+				0,
+				0x20,
+				0xC9,
+				0xDE,
+				0xF0,
+				0x20,
+				0xC1,
+				0x11,
+				0x22,
+				0x20,
+				0xC2,
+				0x33,
+				0x44,
+				0x20,
+				0x81,
+				0x55,
+				0x66,
+				0x20,
+				0x82,
+				0x77,
+				0x88,
+				0x20,
+				0x0E,
+				1,
+				0,
+				0x20,
+				1,
+				0,
+				0,
 			})
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -152,7 +266,10 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 }
 
 func TestWorldMapSceneRelocationKeepsAliases(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -247,7 +364,18 @@ func TestWorldMapSceneCreation(t *testing.T) {
 	s := testutil.Open(t, f)
 	site := f.GetPosition("wm_intro") + 9*4
 	d := worldMapScript(t, s, site)
-	for index, op := range []event.ScriptOp{event.ScriptWMInitScene, event.ScriptWMTextTop, event.ScriptWMShowPortrait, event.ScriptWMText, event.ScriptTextWait, event.ScriptWMClearPortrait, event.ScriptWMTextHide, event.ScriptWMFadeBlack, event.ScriptWMEndScene, event.ScriptEnd} {
+	for index, op := range []event.ScriptOp{
+		event.ScriptWMInitScene,
+		event.ScriptWMTextTop,
+		event.ScriptWMShowPortrait,
+		event.ScriptWMText,
+		event.ScriptTextWait,
+		event.ScriptWMClearPortrait,
+		event.ScriptWMTextHide,
+		event.ScriptWMFadeBlack,
+		event.ScriptWMEndScene,
+		event.ScriptEnd,
+	} {
 		if err := d.Insert(index, op); err != nil {
 			t.Fatal(op, err)
 		}
@@ -263,16 +391,62 @@ func TestWorldMapSceneCreation(t *testing.T) {
 	want := bytes.Clone(before.Data)
 	binary.LittleEndian.PutUint32(want[site:], testutil.PointerWord(len(want)))
 	want = append(want, []byte{
-		0x20, 0xC0, 0, 0,
-		0x20, 0xC8, 0, 0,
-		0x60, 0xC4, 0, 0, 0, 0, 1, 0, 52, 5, 0, 0,
-		0x40, 0xC6, 0, 0, 1, 0, 0, 0,
-		0x20, 0x1D, 0, 0,
-		0x40, 0xC5, 0, 0, 0, 1, 0, 0,
-		0x20, 0xC9, 0, 0,
-		0x20, 0x81, 0, 0,
-		0x20, 0x82, 0, 0,
-		0x20, 1, 0, 0,
+		0x20,
+		0xC0,
+		0,
+		0,
+		0x20,
+		0xC8,
+		0,
+		0,
+		0x60,
+		0xC4,
+		0,
+		0,
+		0,
+		0,
+		1,
+		0,
+		52,
+		5,
+		0,
+		0,
+		0x40,
+		0xC6,
+		0,
+		0,
+		1,
+		0,
+		0,
+		0,
+		0x20,
+		0x1D,
+		0,
+		0,
+		0x40,
+		0xC5,
+		0,
+		0,
+		0,
+		1,
+		0,
+		0,
+		0x20,
+		0xC9,
+		0,
+		0,
+		0x20,
+		0x81,
+		0,
+		0,
+		0x20,
+		0x82,
+		0,
+		0,
+		0x20,
+		1,
+		0,
+		0,
 	}...)
 	if !bytes.Equal(want, s.Document.Snapshot().Data) {
 		t.Fatal("new scene defaults or unrelated data")
@@ -284,7 +458,16 @@ func TestWorldMapSceneCreation(t *testing.T) {
 }
 
 func TestWorldMapSceneReferencesAndOpaqueBytes(t *testing.T) {
-	for _, scenario := range []string{"missing-portrait", "class-card", "damaged-portrait", "missing-text", "high-direct-text", "unreadable-unchanged-portrait", "opaque-instruction", "split-duplicate-bits"} {
+	for _, scenario := range []string{
+		"missing-portrait",
+		"class-card",
+		"damaged-portrait",
+		"missing-text",
+		"high-direct-text",
+		"unreadable-unchanged-portrait",
+		"opaque-instruction",
+		"split-duplicate-bits",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapSceneFixture(t, "FE8U")
 			at := f.GetPosition("wm_scene")
@@ -294,9 +477,19 @@ func TestWorldMapSceneReferencesAndOpaqueBytes(t *testing.T) {
 			case "unreadable-unchanged-portrait":
 				f.WriteU32(f.GetPosition("wm_portrait_root"), 0)
 			case "opaque-instruction":
-				f.WriteAt(at+24, []byte{0x20, 0xD0, 0x99, 0xAA})
+				f.WriteAt(at+24, []byte{
+					0x20,
+					0xD0,
+					0x99,
+					0xAA,
+				})
 			case "split-duplicate-bits":
-				f.WriteAt(at+60, []byte{3, 0, 3, 0})
+				f.WriteAt(at+60, []byte{
+					3,
+					0,
+					3,
+					0,
+				})
 			}
 			s := testutil.Open(t, f)
 			d := worldMapScript(t, s, f.GetPosition("wm_site"))
@@ -383,7 +576,17 @@ func TestWorldMapSceneReferencesAndOpaqueBytes(t *testing.T) {
 		field string
 		value int64
 	}{
-		{8, event.ScriptWMFaceSlot, 2}, {11, event.ScriptWMFaceSlot, 2}, {8, event.ScriptWMFaceX, 256}, {8, event.ScriptWMFaceSlide, 4}, {8, event.ScriptWMFaceFlip, 2}, {8, event.ScriptWMFaceLayer, 4}, {8, event.ScriptWMFaceDelay, 32768}, {11, event.ScriptWMFaceDelay, -1}, {3, event.ScriptWMTextBoxFrames, 65536}, {3, event.ScriptWMTextBoxCurve, 32768}, {5, event.ScriptWMRevealStyle, 256},
+		{8, event.ScriptWMFaceSlot, 2},
+		{11, event.ScriptWMFaceSlot, 2},
+		{8, event.ScriptWMFaceX, 256},
+		{8, event.ScriptWMFaceSlide, 4},
+		{8, event.ScriptWMFaceFlip, 2},
+		{8, event.ScriptWMFaceLayer, 4},
+		{8, event.ScriptWMFaceDelay, 32768},
+		{11, event.ScriptWMFaceDelay, -1},
+		{3, event.ScriptWMTextBoxFrames, 65536},
+		{3, event.ScriptWMTextBoxCurve, 32768},
+		{5, event.ScriptWMRevealStyle, 256},
 	} {
 		if err := d.Set(
 			value.row,

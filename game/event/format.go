@@ -8,30 +8,42 @@ import (
 const HeaderField = "chapter_events_id"
 
 type deploymentSlot struct {
-	label           string
-	offset, faction int
+	label   string
+	offset  int
+	faction int
 }
 
 // Layout is the native event structure of one generation: unit record shape,
 // header offsets and deployment slots. Addresses stay in the version files.
 type Layout struct {
-	units           deployment.Format
-	opening, ending int
-	conditions      conditionLayout
-	locations       locationLayout
-	scripts         *scriptSet
-	slots           []deploymentSlot
+	units      deployment.Format
+	opening    int
+	ending     int
+	conditions conditionLayout
+	locations  locationLayout
+	scripts    *scriptSet
+	slots      []deploymentSlot
 }
 
 func FE8Layout() Layout {
 	return Layout{
-		units:   deployment.Format{Stride: 20},
+		units: deployment.Format{
+			Stride: 20,
+		},
 		opening: 72,
 		ending:  76,
 		conditions: conditionLayout{
-			talkKind: 3, talkStride: 16, turnStride: 12, talkModeWidth: 2,
-			triggerWidth: 4, routKind: 1, routFlag: 6, reversedArea: true,
-			talkRequired: []int{9},
+			talkKind:      3,
+			talkStride:    16,
+			turnStride:    12,
+			talkModeWidth: 2,
+			triggerWidth:  4,
+			routKind:      1,
+			routFlag:      6,
+			reversedArea:  true,
+			talkRequired: []int{
+				9,
+			},
 		},
 		locations: locationLayout{
 			visit:          0x10,
@@ -63,12 +75,21 @@ func FE8Layout() Layout {
 
 func fe7Layout(scripts *scriptSet) Layout {
 	return Layout{
-		units:   deployment.Format{Stride: 16},
+		units: deployment.Format{
+			Stride: 16,
+		},
 		opening: 56,
 		ending:  60,
 		conditions: conditionLayout{
-			talkKind: 3, talkStride: 16, turnStride: 16, talkModeWidth: 1,
-			triggerWidth: 2, routKind: 14, talkRequired: []int{9},
+			talkKind:      3,
+			talkStride:    16,
+			turnStride:    16,
+			talkModeWidth: 1,
+			triggerWidth:  2,
+			routKind:      14,
+			talkRequired: []int{
+				9,
+			},
 		},
 		locations: wordLocations(0x76),
 		scripts:   scripts,
@@ -85,23 +106,37 @@ func fe7Layout(scripts *scriptSet) Layout {
 	}
 }
 
-func FE7JLayout() Layout { return fe7Layout(fe7Scripts(0, 0xCC, 0xAD, fe7jInstructionWords)) }
+func FE7JLayout() Layout {
+	return fe7Layout(fe7Scripts(0, 0xCC, 0xAD, fe7jInstructionWords))
+}
 
-func FE7ULayout() Layout { return fe7Layout(fe7Scripts(2, 0xCB, 0xAC, fe7uInstructionWords)) }
+func FE7ULayout() Layout {
+	return fe7Layout(fe7Scripts(2, 0xCB, 0xAC, fe7uInstructionWords))
+}
 
 func FE6Layout() Layout {
 	return Layout{
-		units:   deployment.Format{Stride: 16},
+		units: deployment.Format{
+			Stride: 16,
+		},
 		opening: -1,
 		ending:  24,
 		conditions: conditionLayout{
-			talkKind: 4, talkStride: 12, turnStride: 12,
-			triggerWidth: 2, routKind: 13, talkRequired: []int{8, 9},
+			talkKind:     4,
+			talkStride:   12,
+			turnStride:   12,
+			triggerWidth: 2,
+			routKind:     13,
+			talkRequired: []int{
+				8,
+				9,
+			},
 		},
 		locations: wordLocations(0x6F),
 		scripts:   fe6Scripts(),
 		slots: []deploymentSlot{
-			{"deploy_enemy", 16, 2}, {"deploy_player", 20, 0},
+			{"deploy_enemy", 16, 2},
+			{"deploy_player", 20, 0},
 		},
 	}
 }
@@ -114,16 +149,21 @@ type Format struct {
 
 	Root           int
 	LoadHelper     int
-	Defeat, Rout   int
+	Defeat         int
+	Rout           int
 	WorldMapEvents WorldMapEventsFormat
 }
 
 // Opening is the header offset of the opening script pointer, or -1 where the
 // version has none.
-func (f Format) Opening() int { return f.opening }
+func (f Format) Opening() int {
+	return f.opening
+}
 
 // EndingOffset is the header offset of the ending script pointer.
-func (f Format) EndingOffset() int { return f.ending }
+func (f Format) EndingOffset() int {
+	return f.ending
+}
 
 // The owner identities below are shared with the chapter coordinator, which
 // declares the matching claims; writers pass them to the write guard. Chapter
@@ -131,13 +171,21 @@ func (f Format) EndingOffset() int { return f.ending }
 // one event list declare identical claims instead of conflicting.
 
 // RootOwner owns the chapter event list root pointer.
-func RootOwner() romwrite.Owner { return romwrite.Owner{Resource: "events", ID: -1} }
+func RootOwner() romwrite.Owner {
+	return romwrite.Owner{
+		Resource: "events",
+		ID:       -1,
+	}
+}
 
 // HeaderOwner owns one event header. The identity is a native position: the
 // header address for the header itself, or the entry position for the event
 // list entry when the header is unreadable.
 func HeaderOwner(header int) romwrite.Owner {
-	return romwrite.Owner{Resource: "events", ID: header}
+	return romwrite.Owner{
+		Resource: "events",
+		ID:       header,
+	}
 }
 
 // ConditionsOwner owns one condition table pointer and payload.
@@ -152,12 +200,17 @@ func ConditionsOwner(site int, table Table) romwrite.Owner {
 // ScriptCodeOwner owns decoded instruction bytes across shared and interior
 // entries. Entry pointers retain independent owners for relocation.
 func ScriptCodeOwner() romwrite.Owner {
-	return romwrite.Owner{Resource: "event.script_code"}
+	return romwrite.Owner{
+		Resource: "event.script_code",
+	}
 }
 
 // ScriptOwner owns one script pointer site.
 func ScriptOwner(site int) romwrite.Owner {
-	return romwrite.Owner{Resource: "event.script", ID: site}
+	return romwrite.Owner{
+		Resource: "event.script",
+		ID:       site,
+	}
 }
 
 func (f Format) HeaderSize() int {

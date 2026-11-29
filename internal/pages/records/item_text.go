@@ -35,7 +35,9 @@ func (a *form) itemTextAction(
 	if id == 0 {
 		ui.Button(c, locales.TextChoiceTitle(label)+"…").Bind(action).
 			Disabled(a.state.Busy).
-			OnClick(func() { a.beginItemTextChoice(key) })
+			OnClick(func() {
+				a.beginItemTextChoice(key)
+			})
 		return
 	}
 	components.ActionButton(c, icons.Lucide.Ellipsis(), locales.ItemTextActions(label)).
@@ -78,13 +80,17 @@ func (a *form) beginItemTextChoice(key fieldKey) {
 		return
 	}
 	choice := &itemTextChoice{
-		key: key, session: a.state.Session,
+		key:      key,
+		session:  a.state.Session,
 		revision: a.state.Session.Document.State().Revision,
-		layout:   table.Layout, original: uint16(value),
+		layout:   table.Layout,
+		original: uint16(value),
 	}
 	choice.view.Open(
 		uint32(value),
-		func() { a.textReferenceDraft(key).input.Focus() },
+		func() {
+			a.textReferenceDraft(key).input.Focus()
+		},
 	)
 	a.textChoice = choice
 }
@@ -137,7 +143,9 @@ func (a *form) chooseItemText(c *ui.Context) {
 			if err := a.state.Edit(func() error {
 				return a.state.Session.Records.Set(
 					choice.key.Kind,
-					[]int{choice.key.Record},
+					[]int{
+						choice.key.Record,
+					},
 					choice.key.Field,
 					int64(id),
 				)

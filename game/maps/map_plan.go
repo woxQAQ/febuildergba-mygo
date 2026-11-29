@@ -15,36 +15,58 @@ import (
 // MapUse distinguishes a shared pointer entry from an independent entry which
 // still points to the original compressed map.
 type Use struct {
-	Chapter, ResourceID, Pointer int
-	Updated                      bool
+	Chapter    int
+	ResourceID int
+	Pointer    int
+	Updated    bool
 }
 
 // Plan owns an immutable compressed layout and one pointer update. All
 // chapters using that pointer entry change together; independent entries stay.
 type Plan struct {
-	commit                                *edit.Commit
-	source, destination, pointer, changed int
-	uses                                  []Use
-	plan                                  romwrite.WritePlan
-	beforeSize, afterSize                 image.Point
-	impacts                               []Impact
-	warnings                              []ImpactWarning
+	commit      *edit.Commit
+	source      int
+	destination int
+	pointer     int
+	changed     int
+	uses        []Use
+	plan        romwrite.WritePlan
+	beforeSize  image.Point
+	afterSize   image.Point
+	impacts     []Impact
+	warnings    []ImpactWarning
 }
 
-func (e *Plan) Source() int { return e.source }
+func (e *Plan) Source() int {
+	return e.source
+}
 
-func (e *Plan) Destination() int { return e.destination }
+func (e *Plan) Destination() int {
+	return e.destination
+}
 
-func (e *Plan) Pointer() int { return e.pointer }
+func (e *Plan) Pointer() int {
+	return e.pointer
+}
 
-func (e *Plan) ChangedCells() int { return e.changed }
+func (e *Plan) ChangedCells() int {
+	return e.changed
+}
 
-func (e *Plan) Length() int { return e.plan.Destination.End - e.plan.Destination.Start }
+func (e *Plan) Length() int {
+	return e.plan.Destination.End - e.plan.Destination.Start
+}
 
-func (e *Plan) Uses() []Use { return slices.Clone(e.uses) }
+func (e *Plan) Uses() []Use {
+	return slices.Clone(e.uses)
+}
 
 func (s *Editor) Plan(draft *Draft) (result *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_map", fault.Context{Resource: LayoutField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_map", fault.Context{
+			Resource: LayoutField,
+		})
+	}()
 	s.Refresh()
 	if draft == nil {
 		return nil, rom.ErrStale
@@ -108,7 +130,11 @@ func (s *Editor) Plan(draft *Draft) (result *Plan, err error) {
 }
 
 func (s *Editor) Apply(plan *Plan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_map", fault.Context{Resource: LayoutField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_map", fault.Context{
+			Resource: LayoutField,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}
@@ -120,9 +146,11 @@ func (s *Editor) Apply(plan *Plan) (err error) {
 }
 
 type Binding struct {
-	Field                         string
-	Root, CompressedLimit, Length int
-	Optional                      bool
+	Field           string
+	Root            int
+	CompressedLimit int
+	Length          int
+	Optional        bool
 }
 
 // These are the chapter's concrete PLIST consumers, including the separate
@@ -141,12 +169,35 @@ func (f Format) bindings(extra []Binding) []Binding {
 		)
 	}
 	bindings = append(bindings, []Binding{
-		{Field: PaletteField, Root: f.Palette, Length: PaletteSize},
-		{Field: "map_tileset_id", Root: f.Config, CompressedLimit: 0x2400},
-		{Field: LayoutField, Root: f.Layout, CompressedLimit: maxMapBytes},
-		{Field: "tile_animation_1_id", Root: f.Animation, Optional: true},
-		{Field: "tile_animation_2_id", Root: f.Animation2, Optional: true},
-		{Field: "map_changes_id", Root: f.Changes},
+		{
+			Field:  PaletteField,
+			Root:   f.Palette,
+			Length: PaletteSize,
+		},
+		{
+			Field:           "map_tileset_id",
+			Root:            f.Config,
+			CompressedLimit: 0x2400,
+		},
+		{
+			Field:           LayoutField,
+			Root:            f.Layout,
+			CompressedLimit: maxMapBytes,
+		},
+		{
+			Field:    "tile_animation_1_id",
+			Root:     f.Animation,
+			Optional: true,
+		},
+		{
+			Field:    "tile_animation_2_id",
+			Root:     f.Animation2,
+			Optional: true,
+		},
+		{
+			Field: "map_changes_id",
+			Root:  f.Changes,
+		},
 	}...)
 	return append(bindings, extra...)
 }
@@ -163,7 +214,9 @@ func (s *Editor) mapWriteSite(
 	); err != nil {
 		return err
 	}
-	overlap := func(at, length int) bool { return at >= 0xC0 && length > 0 && site < at+length && at < site+4 }
+	overlap := func(at, length int) bool {
+		return at >= 0xC0 && length > 0 && site < at+length && at < site+4
+	}
 	chapters := s.records.Table(records.Chapters)
 	if chapters == nil || chapters.Err != nil {
 		return edit.ErrLayout
@@ -207,7 +260,10 @@ func (s *Editor) mapWriteSite(
 				mapChangesOverlap(s.image.Data, binding.Root, id, overlap) {
 				return edit.ErrLayout
 			}
-			key := [2]int{address, binding.CompressedLimit}
+			key := [2]int{
+				address,
+				binding.CompressedLimit,
+			}
 			length := binding.Length
 			if binding.CompressedLimit > 0 {
 				if seen[key] {
@@ -325,27 +381,44 @@ const (
 // LostCells counts previously in-bounds cells that this resize excludes, even
 // when a region was already partly outside the original map.
 type Impact struct {
-	Kind                                     ImpactKind
-	Chapter, Reference, Address, Index, Step int
-	Bounds                                   image.Rectangle
-	BeforeOutside, AfterOutside              bool
-	LostCells, GainedCells                   int
+	Kind          ImpactKind
+	Chapter       int
+	Reference     int
+	Address       int
+	Index         int
+	Step          int
+	Bounds        image.Rectangle
+	BeforeOutside bool
+	AfterOutside  bool
+	LostCells     int
+	GainedCells   int
 }
 
 // MapImpactWarning records a part of discovery that could not be completed.
 // Err retains the stable domain error and its cause chain.
 type ImpactWarning struct {
-	Chapter, Address int
-	Kind             ImpactKind
-	Err              error
+	Chapter int
+	Address int
+	Kind    ImpactKind
+	Err     error
 }
 
-func (e *Plan) BeforeSize() image.Point { return e.beforeSize }
+func (e *Plan) BeforeSize() image.Point {
+	return e.beforeSize
+}
 
-func (e *Plan) AfterSize() image.Point { return e.afterSize }
+func (e *Plan) AfterSize() image.Point {
+	return e.afterSize
+}
 
-func (e *Plan) Resized() bool { return e.beforeSize != e.afterSize }
+func (e *Plan) Resized() bool {
+	return e.beforeSize != e.afterSize
+}
 
-func (e *Plan) Impacts() []Impact { return slices.Clone(e.impacts) }
+func (e *Plan) Impacts() []Impact {
+	return slices.Clone(e.impacts)
+}
 
-func (e *Plan) ImpactWarnings() []ImpactWarning { return slices.Clone(e.warnings) }
+func (e *Plan) ImpactWarnings() []ImpactWarning {
+	return slices.Clone(e.warnings)
+}

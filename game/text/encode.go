@@ -37,7 +37,10 @@ func (g Format) encodeText(
 			return nil, "", fault.Wrap(
 				original.ReadOnlyReason,
 				"game.encode_text",
-				fault.Context{Resource: Resource, ResourceID: new(int(id))},
+				fault.Context{
+					Resource:   Resource,
+					ResourceID: new(int(id)),
+				},
 			)
 		}
 		value, err := g.parseDescription(content, false)
@@ -45,7 +48,10 @@ func (g Format) encodeText(
 			return nil, "", fault.Wrap(
 				err,
 				"game.parse_text",
-				fault.Context{Resource: Resource, ResourceID: new(int(id))},
+				fault.Context{
+					Resource:   Resource,
+					ResourceID: new(int(id)),
+				},
 			)
 		}
 		if original.Content == value.Content {
@@ -183,7 +189,10 @@ func (f Format) characterUnits(content string) ([]textUnit, error) {
 			character |= uint16(data[i+1]) << 8
 			i++
 		}
-		units = append(units, textUnit{symbol: character, pair: true})
+		units = append(units, textUnit{
+			symbol: character,
+			pair:   true,
+		})
 	}
 	return units, nil
 }

@@ -24,8 +24,17 @@ func fe8UnitConditionDefinitions() []scriptDefinition {
 		{ScriptCheckUnitFaction, 0x25, "script_check_unit_faction_help"},
 	} {
 		result = append(result, scriptDefinition{
-			op: entry.op, raw: []byte{entry.code, 0x33, 1, 0},
-			fields: []ScriptField{scriptFE8Character(2)}, help: entry.help,
+			op: entry.op,
+			raw: []byte{
+				entry.code,
+				0x33,
+				1,
+				0,
+			},
+			fields: []ScriptField{
+				scriptFE8Character(2),
+			},
+			help: entry.help,
 		})
 	}
 	return result
@@ -96,8 +105,15 @@ func fe8UnitStateDefinitions() []scriptDefinition {
 		{ScriptRemoveUnitAfterFade, 14, "script_remove_unit_after_fade_help"},
 		{ScriptRemoveUnit, 15, "script_remove_unit_help"},
 	} {
-		raw := []byte{0x20 + entry.sub, 0x34, 1, 0}
-		fields := []ScriptField{scriptFE8Character(2)}
+		raw := []byte{
+			0x20 + entry.sub,
+			0x34,
+			1,
+			0,
+		}
+		fields := []ScriptField{
+			scriptFE8Character(2),
+		}
 		if entry.sub >= 10 && entry.sub <= 12 {
 			raw[2] = 0
 			fields = nil
@@ -131,10 +147,17 @@ func fe8UnitStateDefinitions() []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:     entry.op,
-				raw:    []byte{0x20 + entry.sub, 0x33, 1, 0},
-				fields: []ScriptField{character},
-				help:   entry.help,
+				op: entry.op,
+				raw: []byte{
+					0x20 + entry.sub,
+					0x33,
+					1,
+					0,
+				},
+				fields: []ScriptField{
+					character,
+				},
+				help: entry.help,
 			},
 		)
 	}

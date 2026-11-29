@@ -65,9 +65,15 @@ func (s *Editor) refresh(image edit.Input) {
 	}
 }
 
-func (s *Editor) Tables() []Table { s.Refresh(); return slices.Clone(s.tables) }
+func (s *Editor) Tables() []Table {
+	s.Refresh()
+	return slices.Clone(s.tables)
+}
 
-func (s *Editor) Patches() []string { s.Refresh(); return slices.Clone(s.patches) }
+func (s *Editor) Patches() []string {
+	s.Refresh()
+	return slices.Clone(s.patches)
+}
 
 // Inspect interprets a supplied snapshot with this editor's effective layouts.
 // Coordinated operations use it to protect manual regions in the same input.
@@ -141,8 +147,14 @@ func (s *Editor) Set(
 	fieldID string,
 	value int64,
 ) (err error) {
-	ctx := fault.Context{Table: string(kind), Field: fieldID, Value: new(value)}
-	defer func() { err = fault.Wrap(err, "game.set", ctx) }()
+	ctx := fault.Context{
+		Table: string(kind),
+		Field: fieldID,
+		Value: new(value),
+	}
+	defer func() {
+		err = fault.Wrap(err, "game.set", ctx)
+	}()
 	if err := s.binding.Check(s.context); err != nil {
 		return err
 	}
@@ -155,7 +167,10 @@ func (s *Editor) Set(
 		}
 		low, high := field.Bounds()
 		if value < low || value > high {
-			ctx.Bounds = &fault.Bounds{Min: low, Max: high}
+			ctx.Bounds = &fault.Bounds{
+				Min: low,
+				Max: high,
+			}
 			return edit.ErrValue
 		}
 		data := make([]byte, field.Width)
@@ -164,12 +179,18 @@ func (s *Editor) Set(
 		}
 		offset := row.Address + field.Offset
 		if !bytes.Equal(s.image.Data[offset:offset+field.Width], data) {
-			region := romwrite.Range{Start: offset, End: offset + field.Width}
+			region := romwrite.Range{
+				Start: offset,
+				End:   offset + field.Width,
+			}
 			var protectionErr error = romwrite.ErrClaim
 			if s.protection.Range != nil {
 				protectionErr = s.protection.Range(
 					s.image.Data,
-					romwrite.Owner{Resource: string(kind), ID: row.ID},
+					romwrite.Owner{
+						Resource: string(kind),
+						ID:       row.ID,
+					},
 					region,
 				)
 			}
@@ -190,7 +211,10 @@ func (s *Editor) Set(
 		}
 		changes = append(
 			changes,
-			rom.Change{Offset: offset, Data: data},
+			rom.Change{
+				Offset: offset,
+				Data:   data,
+			},
 		)
 	}
 	ctx.RecordID = nil

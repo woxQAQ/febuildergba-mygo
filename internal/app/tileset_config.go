@@ -37,8 +37,10 @@ func importTilesetConfig(
 			Title:  title,
 			Filters: []mygo.FileFilter{
 				{
-					Name:       "mapchip_config",
-					Extensions: []string{"mapchip_config"},
+					Name: "mapchip_config",
+					Extensions: []string{
+						"mapchip_config",
+					},
 				},
 			},
 		})
@@ -74,5 +76,7 @@ func (m *application) exportTilesetConfig(
 		extension: "mapchip_config",
 		pathError: errTilesetExportPath,
 		romError:  errTilesetExportRom,
-	}, func() ([]byte, error) { return source.Bytes(), nil })
+	}, func() ([]byte, error) {
+		return source.Bytes(), nil
+	})
 }

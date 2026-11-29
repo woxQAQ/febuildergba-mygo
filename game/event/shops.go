@@ -58,8 +58,11 @@ func (d *ConditionDraft) SetShopKind(index int, kind ShopKind) error {
 
 // InventoryChange describes one independently allocated shop in the frozen plan.
 type InventoryChange struct {
-	Location, Before, After, Count int
-	Uses                           []shop.Reference
+	Location int
+	Before   int
+	After    int
+	Count    int
+	Uses     []shop.Reference
 }
 
 func (e *ConditionPlan) Inventories() []InventoryChange {

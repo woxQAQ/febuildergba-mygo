@@ -14,7 +14,10 @@ func (v *View) regions(
 	accent ui.Color,
 	regions []Region,
 ) {
-	for _, selected := range []bool{false, true} {
+	for _, selected := range []bool{
+		false,
+		true,
+	} {
 		for _, region := range regions {
 			if region.Selected != selected {
 				continue
@@ -41,7 +44,12 @@ func (v *View) regions(
 			p.Stroke(box, ui.RGBA(255, 255, 255, 0.8), 0, width+2)
 			p.Stroke(box, color, 0, width)
 			if cell >= 16 {
-				label := ui.Rect{X: box.X, Y: box.Y, W: 19, H: 15}
+				label := ui.Rect{
+					X: box.X,
+					Y: box.Y,
+					W: 19,
+					H: 15,
+				}
 				p.Fill(label, color, 0)
 				p.Text(
 					label.X+1,

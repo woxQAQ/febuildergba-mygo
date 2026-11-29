@@ -12,7 +12,8 @@ import (
 // History contains the commands available for one editing target. A nil command
 // is unavailable; an empty draft history never falls through to ROM history.
 type History struct {
-	Undo, Redo func()
+	Undo func()
+	Redo func()
 }
 
 // HistoryClaim declares which history owns undo and redo while the declaring
@@ -36,10 +37,11 @@ const (
 // documentState is shared by the workspace and its tool windows. All writes
 // remain on the UI thread; each State keeps its own focus and draft routing.
 type documentState struct {
-	Session        *game.Session
-	Busy, External bool
-	Err            error
-	HistoryEpoch   uint64
+	Session      *game.Session
+	Busy         bool
+	External     bool
+	Err          error
+	HistoryEpoch uint64
 	// Changed invalidates windows displaying this document on the UI thread.
 	Changed    func()
 	loggedCode fault.Code
@@ -57,12 +59,16 @@ type State struct {
 }
 
 func New() *State {
-	return &State{documentState: &documentState{}}
+	return &State{
+		documentState: &documentState{},
+	}
 }
 
 // NewView shares the document and operation state with a separate window.
 func (s *State) NewView() *State {
-	return &State{documentState: s.documentState}
+	return &State{
+		documentState: s.documentState,
+	}
 }
 
 func (s *State) notify() {

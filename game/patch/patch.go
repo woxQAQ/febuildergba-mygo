@@ -35,7 +35,9 @@ var versions = func() fs.FS {
 
 // Bundled returns the repository's patch tree, rooted at the game-version
 // directories (FE6, FE7J, FE7U, FE8J, FE8U).
-func Bundled() fs.FS { return versions }
+func Bundled() fs.FS {
+	return versions
+}
 
 // ErrDefinition marks an unusable patch definition file.
 var ErrDefinition = fault.Code{
@@ -191,7 +193,9 @@ type ImageSlot struct {
 }
 
 // Present reports whether the definition names this part at all.
-func (s ImageSlot) Present() bool { return s.Pointer != "" || s.Address != "" }
+func (s ImageSlot) Present() bool {
+	return s.Pointer != "" || s.Address != ""
+}
 
 // Operation is one verbatim BIN keyword line.
 type Operation struct {
@@ -275,7 +279,9 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 		return nil, fault.New(
 			ErrDefinition,
 			"game.parse_patch",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 			err,
 		)
 	}
@@ -307,7 +313,10 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 			parsed.Err = fault.Wrap(
 				err,
 				"game.parse_patch_condition",
-				fault.Context{Path: path, Field: parsed.Key},
+				fault.Context{
+					Path:  path,
+					Field: parsed.Key,
+				},
 			)
 		}
 		parsed.Bytes = bytes
@@ -317,7 +326,9 @@ func Parse(dir, path string, data []byte) (*Definition, error) {
 		return nil, fault.New(
 			ErrDefinition,
 			"game.parse_patch",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 			nil,
 		)
 	}
@@ -332,7 +343,9 @@ func parseBytes(value string) ([]byte, error) {
 		return nil, fault.New(
 			ErrDefinition,
 			"game.parse_patch_bytes",
-			fault.Context{Field: value},
+			fault.Context{
+				Field: value,
+			},
 			nil,
 		)
 	}
@@ -343,7 +356,9 @@ func parseBytes(value string) ([]byte, error) {
 			return nil, fault.Wrap(
 				err,
 				"game.parse_patch_bytes",
-				fault.Context{Field: value},
+				fault.Context{
+					Field: value,
+				},
 			)
 		}
 		result[i] = v

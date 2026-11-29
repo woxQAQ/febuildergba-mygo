@@ -17,7 +17,9 @@ import (
 )
 
 type (
-	pointInput struct{ values [3]valueInput }
+	pointInput struct {
+		values [3]valueInput
+	}
 	routeState struct {
 		draft      *worldmap.RouteDraft
 		plan       *worldmap.RoutePlan
@@ -52,9 +54,15 @@ func (s *routeState) invalid() bool {
 func newPointInput(point worldmap.MovementPoint) *pointInput {
 	return &pointInput{
 		values: [3]valueInput{
-			{text: strconv.Itoa(point.Progress)},
-			{text: strconv.Itoa(point.X)},
-			{text: strconv.Itoa(point.Y)},
+			{
+				text: strconv.Itoa(point.Progress),
+			},
+			{
+				text: strconv.Itoa(point.X),
+			},
+			{
+				text: strconv.Itoa(point.Y),
+			},
 		},
 	}
 }
@@ -87,13 +95,14 @@ func (s *routeState) syncPoints() {
 }
 
 type routePage struct {
-	query                string
-	selected, nodeFilter int
-	rows                 []worldmap.Route
-	list                 ui.ListState
-	drafts               map[int]*routeState
-	canvas               routeCanvas
-	active               *routeState
+	query      string
+	selected   int
+	nodeFilter int
+	rows       []worldmap.Route
+	list       ui.ListState
+	drafts     map[int]*routeState
+	canvas     routeCanvas
+	active     *routeState
 }
 
 func (p *Page) OpenRoute(id int) {
@@ -147,7 +156,9 @@ func (p *Page) routeDraft(id int) *routeState {
 		s = nil
 	}
 	if s == nil {
-		s = &routeState{selected: -1}
+		s = &routeState{
+			selected: -1,
+		}
 		s.draft, s.err = p.state.Session.WorldMap.NewRouteDraft(id)
 		if s.draft != nil {
 			r := s.draft.Route()
@@ -206,17 +217,29 @@ func (p *Page) viewRoutes(c *ui.Context) {
 					Label(locales.WorldmapSearch()).
 					Placeholder(locales.WorldmapSearch()).
 					Disabled(p.state.Busy).
-					OnChange(func() { r.list = ui.ListState{} }),
+					OnChange(func() {
+						r.list = ui.ListState{}
+					}),
 			)
 			if r.nodeFilter >= 0 {
 				ui.Text(c, p.nodeCaption(r.nodeFilter))
 				ui.Button(c, locales.WorldmapAllRoutes()).
 					Disabled(p.state.Busy).
-					OnClick(func() { r.nodeFilter = -1; r.list = ui.ListState{} })
+					OnClick(func() {
+						r.nodeFilter = -1
+						r.list = ui.ListState{}
+					})
 			}
 			r.list.Selected = &r.selected
-			r.list.Key = func(index int) any { return r.rows[index].ID }
-			ui.Table(c.Key("routes"), &r.list, []ui.TableColumn{{ID: "route", Title: locales.WorldmapRoutes()}}, len(r.rows), func(row, _ int) {
+			r.list.Key = func(index int) any {
+				return r.rows[index].ID
+			}
+			ui.Table(c.Key("routes"), &r.list, []ui.TableColumn{
+				{
+					ID:    "route",
+					Title: locales.WorldmapRoutes(),
+				},
+			}, len(r.rows), func(row, _ int) {
 				route := r.rows[row]
 				caption := p.routeCaption(route)
 				if entry := r.drafts[route.ID]; entry != nil &&
@@ -234,7 +257,9 @@ func (p *Page) viewRoutes(c *ui.Context) {
 					TextColor(c.Theme().Danger)
 			}
 		})
-	}, func() { p.routeDetail(c) })
+	}, func() {
+		p.routeDetail(c)
+	})
 }
 
 func (p *Page) routeDetail(c *ui.Context) {
@@ -339,7 +364,10 @@ func (p *Page) routeDetail(c *ui.Context) {
 
 func (p *Page) routeEndpoints(c *ui.Context, s *routeState, disabled bool) {
 	ui.Row(c.Key("endpoints")).Wrap().Gap(12).Children(func() {
-		for i, label := range []string{locales.WorldmapRouteStart(), locales.WorldmapRouteEnd()} {
+		for i, label := range []string{
+			locales.WorldmapRouteStart(),
+			locales.WorldmapRouteEnd(),
+		} {
 			ui.Column(c.Key(i)).
 				Width(230).
 				MaxWidthPercent(100).
@@ -386,7 +414,9 @@ func (p *Page) routeEndpoints(c *ui.Context, s *routeState, disabled bool) {
 								),
 								p.state.Busy || s.nodes[i].invalid || id < 0 ||
 									id >= worldmap.NodeCount,
-								func() { p.Open(id) },
+								func() {
+									p.Open(id)
+								},
 							)
 						})
 				})
@@ -492,7 +522,11 @@ func (p *Page) movementPoints(c *ui.Context, s *routeState, disabled bool) {
 								GapX(6).
 								Children(func() {
 									ui.Box(c)
-									for _, label := range []string{locales.WorldmapProgress(), locales.WorldmapX(), locales.WorldmapY()} {
+									for _, label := range []string{
+										locales.WorldmapProgress(),
+										locales.WorldmapX(),
+										locales.WorldmapY(),
+									} {
 										ui.Text(c, label).
 											FontSize(components.FontCaption).
 											TextAlign(ui.End).
@@ -509,8 +543,14 @@ func (p *Page) movementPoints(c *ui.Context, s *routeState, disabled bool) {
 											FontFeatures("tnum").
 											Selected(s.selected == index).
 											Disabled(p.state.Busy).
-											OnClick(func() { s.selected = index })
-										for field, label := range []string{locales.WorldmapProgress(), locales.WorldmapX(), locales.WorldmapY()} {
+											OnClick(func() {
+												s.selected = index
+											})
+										for field, label := range []string{
+											locales.WorldmapProgress(),
+											locales.WorldmapX(),
+											locales.WorldmapY(),
+										} {
 											control := ui.TextInput(c.Key(field), &point.values[field].text).
 												Label(fmt.Sprintf("%s %d", label, index+1)).
 												TextAlign(ui.End).
@@ -619,7 +659,9 @@ func (p *Page) routePreview(c *ui.Context, s *routeState, reload func()) {
 						return
 					}
 					s.err = p.state.Edit(
-						func() error { return p.state.Session.WorldMap.ApplyRoute(plan) },
+						func() error {
+							return p.state.Session.WorldMap.ApplyRoute(plan)
+						},
 					)
 					if s.err == nil {
 						s.plan = nil

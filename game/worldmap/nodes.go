@@ -21,18 +21,25 @@ var ErrNodes = fault.Code{
 }
 
 type Format struct {
-	Pointer, RoutePointer int
-	Scene                 SceneFormat
+	Pointer      int
+	RoutePointer int
+	Scene        SceneFormat
 }
 
 type Node struct {
-	ID, Address int
-	Name        uint16
-	Shops       [3]int
-	raw         [NodeSize]byte
+	ID      int
+	Address int
+	Name    uint16
+	Shops   [3]int
+	raw     [NodeSize]byte
 }
 
-func (n Node) Owner() romwrite.Owner { return romwrite.Owner{Resource: Resource, ID: n.ID} }
+func (n Node) Owner() romwrite.Owner {
+	return romwrite.Owner{
+		Resource: Resource,
+		ID:       n.ID,
+	}
+}
 
 func (f Format) Nodes(data []byte) ([]Node, error) {
 	if f.Pointer == 0 {
@@ -60,8 +67,12 @@ func (f Format) Nodes(data []byte) ([]Node, error) {
 			ID:      i,
 			Address: address,
 			Name:    gba.Uint16(data, address+28),
-			Shops:   [3]int{address + 12, address + 16, address + 20},
-			raw:     [NodeSize]byte(data[address : address+NodeSize]),
+			Shops: [3]int{
+				address + 12,
+				address + 16,
+				address + 20,
+			},
+			raw: [NodeSize]byte(data[address : address+NodeSize]),
 		}
 	}
 	return nodes, nil
@@ -75,8 +86,13 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 		return result
 	}
 	result = append(result, romwrite.Claim{
-		Start: f.Pointer, End: f.Pointer + 4,
-		Owner: romwrite.Owner{Resource: Resource, ID: -1}, Site: true,
+		Start: f.Pointer,
+		End:   f.Pointer + 4,
+		Owner: romwrite.Owner{
+			Resource: Resource,
+			ID:       -1,
+		},
+		Site: true,
 	})
 	nodes, err := f.Nodes(data)
 	if err != nil {
@@ -95,13 +111,17 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				Slot:   slot,
 			}.Owner()
 			result = append(result, romwrite.Claim{
-				Start: site, End: site + 4,
-				Owner: owner, Host: node.Owner(), Site: true,
+				Start: site,
+				End:   site + 4,
+				Owner: owner,
+				Host:  node.Owner(),
+				Site:  true,
 			})
 			if at, valid := gba.Pointer(data, site); valid && at >= 0xC0 &&
 				at%2 == 0 && gba.Within(data, at, shop.PayloadSize) {
 				result = append(result, romwrite.Claim{
-					Start: at, End: at + shop.PayloadSize,
+					Start: at,
+					End:   at + shop.PayloadSize,
 					Owner: owner,
 				})
 			}
@@ -122,7 +142,11 @@ func (f Format) TextUses(data []byte, id uint16) []text.Use {
 		if node.Name == id {
 			result = append(
 				result,
-				text.Use{Kind: Resource, ID: node.ID, Field: "name"},
+				text.Use{
+					Kind:  Resource,
+					ID:    node.ID,
+					Field: "name",
+				},
 			)
 		}
 	}

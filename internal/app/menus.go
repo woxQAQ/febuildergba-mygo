@@ -42,16 +42,26 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 	undo := action(
 		locales.Undo(),
 		"CmdOrCtrl+Z",
-		func(w *mygo.Window) { m.windowEditor(w).Undo() },
+		func(w *mygo.Window) {
+			m.windowEditor(w).Undo()
+		},
 	)
 	redo := action(
 		locales.Redo(),
 		"CmdOrCtrl+Shift+Z",
-		func(w *mygo.Window) { m.windowEditor(w).Redo() },
+		func(w *mygo.Window) {
+			m.windowEditor(w).Redo()
+		},
 	)
 	if state == nil || state.TextFocused || state.Busy {
-		undo = &mygo.MenuItem{Label: locales.Undo(), Role: mygo.RoleUndo}
-		redo = &mygo.MenuItem{Label: locales.Redo(), Role: mygo.RoleRedo}
+		undo = &mygo.MenuItem{
+			Label: locales.Undo(),
+			Role:  mygo.RoleUndo,
+		}
+		redo = &mygo.MenuItem{
+			Label: locales.Redo(),
+			Role:  mygo.RoleRedo,
+		}
 	} else {
 		history := state.History()
 		undo.Disabled, redo.Disabled = history.Undo == nil, history.Redo == nil
@@ -98,12 +108,16 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 	save := action(
 		locales.Save(),
 		"CmdOrCtrl+S",
-		func(w *mygo.Window) { m.workspace(w).Actions.Save(false) },
+		func(w *mygo.Window) {
+			m.workspace(w).Actions.Save(false)
+		},
 	)
 	saveAs := action(
 		locales.SaveAs(),
 		"CmdOrCtrl+Shift+S",
-		func(w *mygo.Window) { m.workspace(w).Actions.Save(true) },
+		func(w *mygo.Window) {
+			m.workspace(w).Actions.Save(true)
+		},
 	)
 	save.Disabled = a == nil || a.Editor.Busy || a.Editor.Session == nil
 	saveAs.Disabled = save.Disabled
@@ -121,22 +135,40 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 	)
 	hex.Disabled = save.Disabled
 	return mygo.NewMenu([]*mygo.MenuItem{
-		{Role: mygo.RoleAppMenu},
-		{Label: locales.File(), Submenu: []*mygo.MenuItem{
-			open,
-			save,
-			saveAs,
-			{Role: mygo.RoleClose},
-		}},
-		{Label: locales.Edit(), Submenu: []*mygo.MenuItem{
-			undo,
-			redo,
-			mygo.Separator(),
-			{Role: mygo.RoleCut},
-			{Role: mygo.RoleCopy},
-			{Role: mygo.RolePaste},
-			{Role: mygo.RoleSelectAll},
-		}},
+		{
+			Role: mygo.RoleAppMenu,
+		},
+		{
+			Label: locales.File(),
+			Submenu: []*mygo.MenuItem{
+				open,
+				save,
+				saveAs,
+				{
+					Role: mygo.RoleClose,
+				},
+			},
+		},
+		{
+			Label: locales.Edit(),
+			Submenu: []*mygo.MenuItem{
+				undo,
+				redo,
+				mygo.Separator(),
+				{
+					Role: mygo.RoleCut,
+				},
+				{
+					Role: mygo.RoleCopy,
+				},
+				{
+					Role: mygo.RolePaste,
+				},
+				{
+					Role: mygo.RoleSelectAll,
+				},
+			},
+		},
 		{
 			Label: locales.ViewMenu(),
 			Submenu: []*mygo.MenuItem{
@@ -156,10 +188,14 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 				{
 					Label:       locales.LogViewer(),
 					Accelerator: "CmdOrCtrl+Shift+L",
-					Click:       func(*mygo.MenuItem, *mygo.Window) { m.openLogViewer() },
+					Click: func(*mygo.MenuItem, *mygo.Window) {
+						m.openLogViewer()
+					},
 				},
 			},
 		},
-		{Role: mygo.RoleWindowMenu},
+		{
+			Role: mygo.RoleWindowMenu,
+		},
 	})
 }

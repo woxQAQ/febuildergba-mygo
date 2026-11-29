@@ -28,7 +28,9 @@ func (d *Draft) BattleCondition(index int) (BattleCondition, error) {
 	}
 	opponent, _ := d.Value(index, Opponent)
 	chapter, _ := d.Value(index, Chapter)
-	condition := BattleCondition{Triangle: chapter == 0xFE}
+	condition := BattleCondition{
+		Triangle: chapter == 0xFE,
+	}
 	switch {
 	case unit == 0 && opponent == 0:
 		condition.Participants = Neither

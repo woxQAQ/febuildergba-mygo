@@ -72,5 +72,7 @@ func (page *Page) worldMapLink(
 	}
 	ui.Button(c.Key(field.ID), locales.Label(label)+" · "+locales.Label(field.ID)).
 		Disabled(page.state.Busy || !valid || !draft.data.Current(page.state.Session.Events) || page.openWorldMap == nil).
-		OnClick(func() { page.openWorldMap(field.Target, int(value)) })
+		OnClick(func() {
+			page.openWorldMap(field.Target, int(value))
+		})
 }

@@ -110,11 +110,18 @@ func romImage() []byte {
 	}
 	data[0x200], data[0x201] = 0x01, 0x02
 	data[0x204], data[0x205] = 0xAA, 0xBB
-	copy(data[0x300:], []byte{0xDE, 0xAD, 0xBE, 0xEF})
+	copy(data[0x300:], []byte{
+		0xDE,
+		0xAD,
+		0xBE,
+		0xEF,
+	})
 	return data
 }
 
-var emptyCatalog = patch.Catalog{FS: fstest.MapFS{}}
+var emptyCatalog = patch.Catalog{
+	FS: fstest.MapFS{},
+}
 
 func evaluate(
 	t *testing.T,
@@ -166,22 +173,59 @@ func TestEvaluateConditions(t *testing.T) {
 		conditions []string
 		want       patch.Status
 	}{
-		{"installed", []string{installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
-		{"installed-gba-address", []string{installed("0x08000204", "0xAA 0xBB")}, patch.StatusInstalled},
-		{"ready", []string{installed("0x200", "0x01 0x03")}, patch.StatusReady},
-		{"prerequisite-ok", []string{ifKind("0x200", "0x01 0x02"), installed("0x200", "0x00")}, patch.StatusReady},
-		{"prerequisite-missing", []string{ifKind("0x200", "0x02"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
-		{"ifnot-violated", []string{ifNot("0x200", "0x01 0x02")}, patch.StatusMissing},
-		{"ifnot-ok", []string{ifNot("0x200", "0x00"), installed("0x200", "0x02")}, patch.StatusReady},
-		{"installed-ifnot-requires-match", []string{installedNot("0x200", "0x01 0x03"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
-		{"installed-ifnot-match", []string{installedNot("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
-		{"conflict", []string{conflict("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusConflict},
-		{"no-detection", []string{ifKind("0x200", "0x01 0x02")}, patch.StatusUnknown},
+		{"installed", []string{
+			installed("0x200", "0x01 0x02"),
+		}, patch.StatusInstalled},
+		{"installed-gba-address", []string{
+			installed("0x08000204", "0xAA 0xBB"),
+		}, patch.StatusInstalled},
+		{"ready", []string{
+			installed("0x200", "0x01 0x03"),
+		}, patch.StatusReady},
+		{"prerequisite-ok", []string{
+			ifKind("0x200", "0x01 0x02"),
+			installed("0x200", "0x00"),
+		}, patch.StatusReady},
+		{"prerequisite-missing", []string{
+			ifKind("0x200", "0x02"),
+			installed("0x200", "0x01 0x02"),
+		}, patch.StatusMissing},
+		{"ifnot-violated", []string{
+			ifNot("0x200", "0x01 0x02"),
+		}, patch.StatusMissing},
+		{"ifnot-ok", []string{
+			ifNot("0x200", "0x00"),
+			installed("0x200", "0x02"),
+		}, patch.StatusReady},
+		{"installed-ifnot-requires-match", []string{
+			installedNot("0x200", "0x01 0x03"),
+			installed("0x200", "0x01 0x02"),
+		}, patch.StatusMissing},
+		{"installed-ifnot-match", []string{
+			installedNot("0x200", "0x01 0x02"),
+			installed("0x200", "0x01 0x02"),
+		}, patch.StatusInstalled},
+		{"conflict", []string{
+			conflict("0x200", "0x01 0x02"),
+			installed("0x200", "0x01 0x02"),
+		}, patch.StatusConflict},
+		{"no-detection", []string{
+			ifKind("0x200", "0x01 0x02"),
+		}, patch.StatusUnknown},
 		{"no-conditions", nil, patch.StatusUnknown},
-		{"unsupported-address", []string{ifKind("$FREEAREA", "0x01")}, patch.StatusMissing},
-		{"unsupported-detection", []string{installed("$FREEAREA", "0x01")}, patch.StatusUnknown},
-		{"bad-patched-address", []string{installed("0x99999999", "0x01")}, patch.StatusReady},
-		{"bad-if-address", []string{installed("0x200", "0x00"), ifKind("0x99999999", "0x01")}, patch.StatusMissing},
+		{"unsupported-address", []string{
+			ifKind("$FREEAREA", "0x01"),
+		}, patch.StatusMissing},
+		{"unsupported-detection", []string{
+			installed("$FREEAREA", "0x01"),
+		}, patch.StatusUnknown},
+		{"bad-patched-address", []string{
+			installed("0x99999999", "0x01"),
+		}, patch.StatusReady},
+		{"bad-if-address", []string{
+			installed("0x200", "0x00"),
+			ifKind("0x99999999", "0x01"),
+		}, patch.StatusMissing},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := evaluate(t, data, tc.conditions...)
@@ -240,10 +284,17 @@ func TestEvaluateSearchExpressions(t *testing.T) {
 func TestEvaluateGrepFile(t *testing.T) {
 	files := fstest.MapFS{
 		"FE8U/dir/pattern.dmp": &fstest.MapFile{
-			Data: []byte{0xDE, 0xAD, 0xBE, 0xEF},
+			Data: []byte{
+				0xDE,
+				0xAD,
+				0xBE,
+				0xEF,
+			},
 		},
 	}
-	catalog := patch.Catalog{FS: files}
+	catalog := patch.Catalog{
+		FS: files,
+	}
 	def, err := patch.Parse(
 		"FE8U/dir",
 		"FE8U/dir/PATCH_x.json",
@@ -314,26 +365,34 @@ func TestScanCatalog(t *testing.T) {
 func TestDetectionIndexNamesPrerequisiteCandidates(t *testing.T) {
 	data := romImage()
 	files := fstest.MapFS{
-		"FE8U/base/PATCH_editor.json": &fstest.MapFile{Data: []byte(`{
+		"FE8U/base/PATCH_editor.json": &fstest.MapFile{
+			Data: []byte(`{
 		  "type": "BIN",
 		  "name": {"en": "editor"},
 		  "conditions": [{"kind":"if","address":"0x200","bytes":"0x01 0x02"}]
-		}`)},
-		"FE8U/base/PATCH_installer.json": &fstest.MapFile{Data: []byte(`{
+		}`),
+		},
+		"FE8U/base/PATCH_installer.json": &fstest.MapFile{
+			Data: []byte(`{
 		  "type": "BIN",
 		  "name": {"en": "installer"},
 		  "conditions": [{"kind":"installedIf","address":"0x200","bytes":"0x01 0x02"}]
-		}`)},
-		"FE8U/other/PATCH_other.json": &fstest.MapFile{Data: []byte(`{
+		}`),
+		},
+		"FE8U/other/PATCH_other.json": &fstest.MapFile{
+			Data: []byte(`{
 		  "type": "BIN",
 		  "name": {"en": "other"},
 		  "conditions": [{"kind":"installedIf","address":"0x200","bytes":"0x09"}]
-		}`)},
-		"FE8U/other/PATCH_same_target.json": &fstest.MapFile{Data: []byte(`{
+		}`),
+		},
+		"FE8U/other/PATCH_same_target.json": &fstest.MapFile{
+			Data: []byte(`{
 		  "type": "BIN",
 		  "name": {"en": "same target"},
 		  "conditions": [{"kind":"installedIf","address":"0x08000200","bytes":"0x01 0x02"}]
-		}`)},
+		}`),
+		},
 	}
 	catalog, err := patch.Scan(files, "FE8U")
 	if err != nil {
@@ -343,7 +402,10 @@ func TestDetectionIndexNamesPrerequisiteCandidates(t *testing.T) {
 	if len(index) != 2 {
 		t.Fatal("detection targets grouped", index)
 	}
-	candidates := index[patch.DetectionKey{Address: 0x200, Bytes: "\x01\x02"}]
+	candidates := index[patch.DetectionKey{
+		Address: 0x200,
+		Bytes:   "\x01\x02",
+	}]
 	if len(candidates) != 2 {
 		t.Fatal("candidates for the prerequisite", candidates)
 	}

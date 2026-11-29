@@ -2,8 +2,9 @@ package records
 
 func useEffect(value int64, name string) ItemChoice {
 	return ItemChoice{
-		Value: value, Name: "item_use_effect_" + name,
-		Help: "item_use_effect_scope",
+		Value: value,
+		Name:  "item_use_effect_" + name,
+		Help:  "item_use_effect_scope",
 	}
 }
 
@@ -141,7 +142,10 @@ func FE8ItemUseEffects() []ItemChoice {
 
 func weaponEffect(value int64, name string) ItemChoice {
 	if value == 0 {
-		return ItemChoice{Value: value, Name: "item_weapon_effect_none"}
+		return ItemChoice{
+			Value: value,
+			Name:  "item_weapon_effect_none",
+		}
 	}
 	return ItemChoice{
 		Value: value,

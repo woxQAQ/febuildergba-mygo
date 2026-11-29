@@ -17,32 +17,35 @@ import (
 )
 
 type graphicsRenderKey struct {
-	source     *maps.Graphics
-	draft      *maps.GraphicsDraft
-	bank, tone int
+	source *maps.Graphics
+	draft  *maps.GraphicsDraft
+	bank   int
+	tone   int
 }
 
 type graphicsEntry struct {
 	mapPainter
 
-	source             *maps.Graphics
-	draft              *maps.GraphicsDraft
-	plan               *maps.GraphicsPlan
-	err                error
-	revision           uint64
-	address            int
-	bank, importBank   string
-	withPalette        bool
-	tone               int
-	preview, unchanged bool
-	filesFocus         ui.Handle
-	key                graphicsRenderKey
-	loaded             bool
-	sheet              *ui.Bitmap
-	sheetHeight        int
-	sheetErr           error
-	render             maps.GraphicsPreview
-	colorChanges       ui.ListState
+	source       *maps.Graphics
+	draft        *maps.GraphicsDraft
+	plan         *maps.GraphicsPlan
+	err          error
+	revision     uint64
+	address      int
+	bank         string
+	importBank   string
+	withPalette  bool
+	tone         int
+	preview      bool
+	unchanged    bool
+	filesFocus   ui.Handle
+	key          graphicsRenderKey
+	loaded       bool
+	sheet        *ui.Bitmap
+	sheetHeight  int
+	sheetErr     error
+	render       maps.GraphicsPreview
+	colorChanges ui.ListState
 }
 
 type graphicsState struct {
@@ -136,7 +139,9 @@ func (v *Page) graphicsEditor(
 		ui.Tabs(c.Key("slot"), &group.slot, locales.MapGraphicsFirst(), locales.MapGraphicsSecond()).
 			Label(locales.MapGraphicsSource()).
 			Disabled(state.Busy).
-			OnChange(func() { v.resourceEpoch++ })
+			OnChange(func() {
+				v.resourceEpoch++
+			})
 		if group.entries[group.slot] != entry {
 			return
 		}
@@ -153,7 +158,9 @@ func (v *Page) graphicsEditor(
 				ui.Button(c, locales.MapGraphicsReload()).
 					Bind(&entry.filesFocus).
 					Disabled(state.Busy).
-					OnClick(func() { v.reloadGraphics(c, state, row, group, entry) })
+					OnClick(func() {
+						v.reloadGraphics(c, state, row, group, entry)
+					})
 				return
 			}
 			e := state.Session.Maps
@@ -168,7 +175,9 @@ func (v *Page) graphicsEditor(
 				Children(func() {
 					ui.Checkbox(c.Key("with-palette"), &entry.withPalette, locales.MapGraphicsWithPalette()).
 						Disabled(state.Busy || stale || entry.source.PaletteCount() == 0 && !entry.withPalette).
-						OnChange(func() { v.resourceEpoch++ })
+						OnChange(func() {
+							v.resourceEpoch++
+						})
 					if entry.withPalette {
 						choices := make([]string, entry.source.PaletteCount())
 						for index := range choices {
@@ -179,7 +188,9 @@ func (v *Page) graphicsEditor(
 							Label(locales.MapGraphicsImportBank()).
 							Width(100).
 							Disabled(state.Busy || stale || entry.source.PaletteCount() == 0).
-							OnChange(func() { v.resourceEpoch++ })
+							OnChange(func() {
+								v.resourceEpoch++
+							})
 					}
 				})
 			ui.Row(c.Key("files")).Wrap().Gap(8).Children(func() {
@@ -236,7 +247,9 @@ func (v *Page) graphicsEditor(
 					})
 				ui.Button(c.Key("reload"), locales.MapGraphicsReload()).
 					Disabled(state.Busy).
-					OnClick(func() { v.reloadGraphics(c, state, row, group, entry) })
+					OnClick(func() {
+						v.reloadGraphics(c, state, row, group, entry)
+					})
 			})
 			ui.Textf(
 				c,
@@ -352,7 +365,11 @@ func (v *Page) graphicsReview(
 					Disabled(state.Busy || !entry.plan.Current(state.Session.Maps)).
 					OnClick(func() {
 						entry.err = state.Edit(
-							func() error { return state.Session.Maps.ApplyGraphics(entry.plan) },
+							func() error {
+								return state.Session.Maps.ApplyGraphics(
+									entry.plan,
+								)
+							},
 						)
 						if entry.err == nil {
 							state.HistoryEpoch++
@@ -361,7 +378,9 @@ func (v *Page) graphicsReview(
 					})
 				ui.Button(c.Key("cancel"), locales.Cancel()).
 					Disabled(state.Busy).
-					OnClick(func() { v.reloadGraphics(c, state, row, group, entry) })
+					OnClick(func() {
+						v.reloadGraphics(c, state, row, group, entry)
+					})
 			})
 		if entry.plan == nil {
 			return
@@ -378,7 +397,10 @@ func (v *Page) graphicsReview(
 		if len(uses) > 0 {
 			ui.Text(c, locales.MapGraphicsSource()).Bold()
 		}
-		for _, updated := range []bool{true, false} {
+		for _, updated := range []bool{
+			true,
+			false,
+		} {
 			var selected []maps.GraphicsUse
 			for _, use := range uses {
 				if use.Updated == updated {
@@ -402,7 +424,9 @@ func (v *Page) graphicsReview(
 						}
 						ui.Button(c.Key(use), fmt.Sprintf("%02X %s · %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter), slot)).
 							Disabled(state.Busy || v.nav.Jump == nil).
-							OnClick(func() { v.nav.Jump(records.Chapters, use.Chapter) })
+							OnClick(func() {
+								v.nav.Jump(records.Chapters, use.Chapter)
+							})
 					}
 				})
 			})

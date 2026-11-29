@@ -76,29 +76,39 @@ func (f Format) Encode(
 // Portrait is a revision-bound view of one shared resource. Expressions are
 // composed from decoded parts; changing a preview frame never edits the record.
 type Portrait struct {
-	Entry                      Entry
-	Mouth, Eyes                image.Point
-	Blink                      int
-	HasEyes                    bool
-	Fields                     []records.Field
-	Resources                  []records.RecordResource
-	Palette                    []color.RGBA
-	Main, Mini, Sheet          *image.RGBA
-	MainErr, MiniErr, SheetErr error
-	binding                    edit.Stamp
-	id, address                int
-	writable                   bool
-	eyes                       [2]*image.RGBA
-	mouths                     []*image.RGBA
+	Entry     Entry
+	Mouth     image.Point
+	Eyes      image.Point
+	Blink     int
+	HasEyes   bool
+	Fields    []records.Field
+	Resources []records.RecordResource
+	Palette   []color.RGBA
+	Main      *image.RGBA
+	Mini      *image.RGBA
+	Sheet     *image.RGBA
+	MainErr   error
+	MiniErr   error
+	SheetErr  error
+	binding   edit.Stamp
+	id        int
+	address   int
+	writable  bool
+	eyes      [2]*image.RGBA
+	mouths    []*image.RGBA
 }
 
-func (p *Portrait) Revision() uint64 { return p.binding.Revision() }
+func (p *Portrait) Revision() uint64 {
+	return p.binding.Revision()
+}
 
 func (p *Portrait) Current(s *Editor) bool {
 	return p != nil && p.binding.Current(s.context)
 }
 
-func (p *Portrait) MouthFrames() int { return len(p.mouths) }
+func (p *Portrait) MouthFrames() int {
+	return len(p.mouths)
+}
 
 // Frame uses eye -1 for the saved blink configuration, 0 for the base image,
 // and 1/2 for half/closed eyes. Mouth zero selects the base image.
@@ -185,7 +195,11 @@ func portraitResource(
 	label string,
 	at, size int,
 ) records.RecordResource {
-	r := records.RecordResource{Label: label, Pointer: at, Length: size}
+	r := records.RecordResource{
+		Label:   label,
+		Pointer: at,
+		Length:  size,
+	}
 	if !gba.Within(data, at, 4) {
 		r.Err = graphics.ErrImage
 		return r
@@ -272,7 +286,12 @@ func (s *Editor) Read(id int) (*Portrait, error) {
 		r, g, b := byte(value&31), byte(value>>5&31), byte(value>>10&31)
 		p.Palette = append(
 			p.Palette,
-			color.RGBA{R: r<<3 | r>>2, G: g<<3 | g>>2, B: b<<3 | b>>2, A: 255},
+			color.RGBA{
+				R: r<<3 | r>>2,
+				G: g<<3 | g>>2,
+				B: b<<3 | b>>2,
+				A: 255,
+			},
 		)
 	}
 	if entry.ClassCard || !standard {
@@ -349,10 +368,28 @@ func (p *Portrait) loadFace(
 
 func (p *Portrait) loadFE6Frames(tiles *image.RGBA, count int) {
 	p.mouths = make([]*image.RGBA, count)
-	for index, point := range []image.Point{{X: 192}, {X: 224}, {X: 192, Y: 16}, {X: 224, Y: 16}} {
+	for index, point := range []image.Point{
+		{
+			X: 192,
+		},
+		{
+			X: 224,
+		},
+		{
+			X: 192,
+			Y: 16,
+		},
+		{
+			X: 224,
+			Y: 16,
+		},
+	} {
 		p.mouths[index] = portraitCrop(
 			tiles,
-			image.Rectangle{Min: point, Max: point.Add(image.Pt(32, 16))},
+			image.Rectangle{
+				Min: point,
+				Max: point.Add(image.Pt(32, 16)),
+			},
 		)
 	}
 	last := image.NewRGBA(image.Rect(0, 0, 32, 16))
@@ -425,7 +462,9 @@ func (s *Editor) Set(p *Portrait, values map[string]int64) error {
 	for name, value := range values {
 		index := slices.IndexFunc(
 			fields,
-			func(f records.Field) bool { return f.ID == name },
+			func(f records.Field) bool {
+				return f.ID == name
+			},
 		)
 		if index < 0 {
 			return edit.ErrField
@@ -452,7 +491,12 @@ func (s *Editor) Set(p *Portrait, values map[string]int64) error {
 		}
 		changes = append(
 			changes,
-			rom.Change{Offset: address, Data: []byte{byte(value)}},
+			rom.Change{
+				Offset: address,
+				Data: []byte{
+					byte(value),
+				},
+			},
 		)
 	}
 	if len(changes) == 0 {

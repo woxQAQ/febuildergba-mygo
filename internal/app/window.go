@@ -19,7 +19,10 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages"
 )
 
-var errRunSaved = fault.Code{ID: "app.run_saved", Kind: fault.Conflict}
+var errRunSaved = fault.Code{
+	ID:   "app.run_saved",
+	Kind: fault.Conflict,
+}
 
 func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a := pages.New()
@@ -67,25 +70,45 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			}
 		})
 	}
-	a.Actions.Open = func() { m.openDialog(win, a) }
+	a.Actions.Open = func() {
+		m.openDialog(win, a)
+	}
 	a.Actions.OpenHex = func(address, length int) {
 		if tool := m.openHexEditor(win); tool != nil {
 			tool.page.Open(address, length)
 			tool.window.Invalidate()
 		}
 	}
-	a.Actions.Save = func(as bool) { m.saveDocument(win, a, as) }
-	a.Actions.Reload = func() { reloadDocument(win, a) }
-	a.Actions.ImportTextFile = func(source *text.File, done func(*text.Import, string, error)) { importTextFile(win, a, source, done) }
+	a.Actions.Save = func(as bool) {
+		m.saveDocument(win, a, as)
+	}
+	a.Actions.Reload = func() {
+		reloadDocument(win, a)
+	}
+	a.Actions.ImportTextFile = func(source *text.File, done func(*text.Import, string, error)) {
+		importTextFile(win, a, source, done)
+	}
 	a.Actions.LoadPatches = func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
 		m.loadPatches(win, a, done)
 	}
-	a.Actions.ExportTextFile = func(source *text.File, ids []uint16) { m.exportTextFile(win, a, source, ids) }
-	a.Actions.ImportPNG = func(done func([]byte, error)) { importPNG(win, a, done) }
-	a.Actions.ChooseReference = func(done func(error)) { chooseReference(win, a, done) }
-	a.Actions.ExportPatchData = func(name string, content []byte) { exportPatchData(win, a, name, content) }
-	a.Actions.ImportPatchData = func(done func([]byte, error)) { importPatchData(win, a, done) }
-	a.Actions.ExportPNG = func(ref graphics.Ref) { m.exportPNG(win, a, ref) }
+	a.Actions.ExportTextFile = func(source *text.File, ids []uint16) {
+		m.exportTextFile(win, a, source, ids)
+	}
+	a.Actions.ImportPNG = func(done func([]byte, error)) {
+		importPNG(win, a, done)
+	}
+	a.Actions.ChooseReference = func(done func(error)) {
+		chooseReference(win, a, done)
+	}
+	a.Actions.ExportPatchData = func(name string, content []byte) {
+		exportPatchData(win, a, name, content)
+	}
+	a.Actions.ImportPatchData = func(done func([]byte, error)) {
+		importPatchData(win, a, done)
+	}
+	a.Actions.ExportPNG = func(ref graphics.Ref) {
+		m.exportPNG(win, a, ref)
+	}
 	a.Actions.ImportWorldMapBackground = func(source *worldmap.Background, done func(*worldmap.BackgroundDraft, error)) {
 		title := locales.WorldmapImportBackground()
 		if source.Tone() == worldmap.Darkened {
@@ -129,7 +152,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			win,
 			a,
 			locales.MapPaletteImport(),
-			func(content []byte) (*maps.PaletteDraft, error) { return source.ImportPNG(section, content) },
+			func(content []byte) (*maps.PaletteDraft, error) {
+				return source.ImportPNG(section, content)
+			},
 			done,
 		)
 	}
@@ -145,7 +170,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			win,
 			a,
 			suffix,
-			func() ([]byte, error) { return source.PNG(section) },
+			func() ([]byte, error) {
+				return source.PNG(section)
+			},
 		)
 	}
 	a.Actions.ImportMapGraphics = func(source *maps.Graphics, options maps.GraphicsImport, done func(*maps.GraphicsDraft, error)) {
@@ -153,7 +180,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			win,
 			a,
 			locales.MapGraphicsImport(),
-			func(content []byte) (*maps.GraphicsDraft, error) { return source.ImportPNG(content, options) },
+			func(content []byte) (*maps.GraphicsDraft, error) {
+				return source.ImportPNG(content, options)
+			},
 			done,
 		)
 	}
@@ -166,7 +195,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			win,
 			a,
 			suffix,
-			func() ([]byte, error) { return source.PNG(bank) },
+			func() ([]byte, error) {
+				return source.PNG(bank)
+			},
 		)
 	}
 	a.Actions.Run = func() {
@@ -207,10 +238,14 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 		go func() {
 			res, err := mygo.Dialog.Message(
 				mygo.MessageOptions{
-					Parent:       win,
-					Type:         mygo.MessageQuestion,
-					Message:      question,
-					Buttons:      []string{save, discard, cancel},
+					Parent:  win,
+					Type:    mygo.MessageQuestion,
+					Message: question,
+					Buttons: []string{
+						save,
+						discard,
+						cancel,
+					},
 					CancelButton: 2,
 				},
 			)
@@ -230,7 +265,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			err = fault.Wrap(
 				err,
 				"app.close_window",
-				fault.Context{Path: doc.State().Path},
+				fault.Context{
+					Path: doc.State().Path,
+				},
 			)
 			win.Update(func() {
 				a.Editor.SetBusy(false)
@@ -309,7 +346,9 @@ func background(
 		err := fault.Wrap(
 			work(),
 			operation,
-			fault.Context{Path: doc.State().Path},
+			fault.Context{
+				Path: doc.State().Path,
+			},
 		)
 		changed, checkErr := doc.ExternalChanged()
 		win.Update(

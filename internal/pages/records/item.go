@@ -15,7 +15,11 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 	width, _ := c.Size()
 	available := max(float32(0), width-a.sidebar-32)
 	preview := a.previewFor(records.Items, row.ID)
-	options := []string{"weapon_type", "weapon_rank", "combat.range"}
+	options := []string{
+		"weapon_type",
+		"weapon_rank",
+		"combat.range",
+	}
 	combat := []string{
 		"combat.uses",
 		"combat.might",
@@ -54,7 +58,9 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 									Label(locales.OpenReference(locales.ItemIconTable())).
 									Tooltip(locales.ItemIconOpenHelp()).
 									Disabled(a.state.Busy || a.openItemIcon == nil).
-									OnClick(func() { a.openItemIcon(preview.ref.ID, row.ID) }).
+									OnClick(func() {
+										a.openItemIcon(preview.ref.ID, row.ID)
+									}).
 									Children(func() {
 										if preview.bitmap != nil {
 											ui.Image(c, preview.bitmap).
@@ -129,7 +135,10 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 						Gap(16).
 						AlignItems(ui.Start).
 						Children(func() {
-							for _, id := range []string{"use_effect", "weapon_effect"} {
+							for _, id := range []string{
+								"use_effect",
+								"weapon_effect",
+							} {
 								if field, exists := profileField(
 									table,
 									id,

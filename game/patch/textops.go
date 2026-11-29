@@ -12,7 +12,9 @@ import (
 // textOwner names the text table resource. Rewriting table entries and moving
 // the primary pointer stays inside the declarations the text domain owns;
 // appended streams are new bytes.
-var textOwner = romwrite.Owner{Resource: "text"}
+var textOwner = romwrite.Owner{
+	Resource: "text",
+}
 
 // extendTable grows the text table so the declared highest ID exists. The
 // legacy key names a data count without the zero ID, so the table gains one
@@ -95,7 +97,9 @@ func (s *binPlan) writeText(
 func (s *binPlan) appendedMove(region romwrite.Range) InstallMove {
 	if region.Start < 0 || region.End > len(s.working) ||
 		region.End <= region.Start {
-		return InstallMove{Appended: true}
+		return InstallMove{
+			Appended: true,
+		}
 	}
 	return InstallMove{
 		Address:  region.Start,

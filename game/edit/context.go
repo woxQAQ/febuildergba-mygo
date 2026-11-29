@@ -18,7 +18,10 @@ type Context struct {
 }
 
 func New(document *rom.Document, match func([]byte) bool) *Context {
-	return &Context{document: document, match: match}
+	return &Context{
+		document: document,
+		match:    match,
+	}
 }
 
 func (c *Context) Validate(data []byte) error {
@@ -28,11 +31,15 @@ func (c *Context) Validate(data []byte) error {
 	return nil
 }
 
-func (c *Context) Document() *rom.Document { return c.document }
+func (c *Context) Document() *rom.Document {
+	return c.document
+}
 
 // Interpret records the effective parsing settings, not UI selection or a ROM
 // revision. Equal settings restore the same interpretation identity.
-func (c *Context) Interpret(settings string) { c.interpretation = settings }
+func (c *Context) Interpret(settings string) {
+	c.interpretation = settings
+}
 
 // Stamp identifies the exact input used to construct an operation. Its fields
 // are private so a caller cannot retarget an existing plan to another document.
@@ -51,16 +58,23 @@ type Input struct {
 	stamp Stamp
 }
 
-func (i Input) Stamp() Stamp { return i.stamp }
+func (i Input) Stamp() Stamp {
+	return i.stamp
+}
 
 // Capture reads bytes and binds their revision to the current interpretation.
 // Capturing and changing interpretation follow the editing session's thread.
 func (c *Context) Capture() Input {
 	image := c.document.Snapshot()
-	return Input{Data: image.Data, stamp: Stamp{
-		document: c.document, revision: image.Revision,
-		interpretation: c.interpretation, interpreted: true,
-	}}
+	return Input{
+		Data: image.Data,
+		stamp: Stamp{
+			document:       c.document,
+			revision:       image.Revision,
+			interpretation: c.interpretation,
+			interpreted:    true,
+		},
+	}
 }
 
 // CaptureBytes reads an input whose meaning does not depend on game layouts.
@@ -71,7 +85,9 @@ func (c *Context) CaptureBytes() Input {
 	return input
 }
 
-func (s Stamp) Revision() uint64 { return s.revision }
+func (s Stamp) Revision() uint64 {
+	return s.revision
+}
 
 func (s Stamp) sameDocument(c *Context) bool {
 	return c != nil && s.document != nil && s.document == c.document
@@ -92,7 +108,10 @@ func (s Stamp) Check(c *Context) error {
 	actual := c.document.State().Revision
 	if actual != s.revision {
 		return fault.Wrap(rom.ErrStale, "game.check_edit", fault.Context{
-			Revision: &fault.Revision{Expected: s.revision, Actual: actual},
+			Revision: &fault.Revision{
+				Expected: s.revision,
+				Actual:   actual,
+			},
 		})
 	}
 	return nil
@@ -130,11 +149,20 @@ func NewCommit(stamp Stamp, label string, change rom.Edit) *Commit {
 			Data:   bytes.Clone(part.Data),
 		}
 	}
-	return &Commit{stamp: stamp, label: label, change: frozen}
+	return &Commit{
+		stamp:  stamp,
+		label:  label,
+		change: frozen,
+	}
 }
 
-func (commit *Commit) Revision() uint64 { return commit.stamp.Revision() }
-func (commit *Commit) Size() int        { return commit.change.Size }
+func (commit *Commit) Revision() uint64 {
+	return commit.stamp.Revision()
+}
+
+func (commit *Commit) Size() int {
+	return commit.change.Size
+}
 
 func (commit *Commit) Current(
 	c *Context,

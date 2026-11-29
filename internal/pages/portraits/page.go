@@ -33,31 +33,39 @@ type numberDraft struct {
 	invalid bool
 }
 type viewState struct {
-	section, eye, mouth, part, zoom int
-	markers                         bool
-	drafts                          map[string]*numberDraft
-	blink, blinkLabel               string
-	blinkValue                      int
+	section    int
+	eye        int
+	mouth      int
+	part       int
+	zoom       int
+	markers    bool
+	drafts     map[string]*numberDraft
+	blink      string
+	blinkLabel string
+	blinkValue int
 }
 type Page struct {
-	state                    *editor.State
-	actions                  components.AssetActions
-	openRecord               func(records.Kind, int)
-	sidebar                  components.Sidebar
-	query                    string
-	selected                 int
-	list                     ui.ListState
-	rows                     []portrait.Entry
-	err                      error
-	portrait                 *portrait.Portrait
-	views                    map[int]*viewState
-	thumbnails               map[int]*ui.Bitmap
-	thumbRevision            uint64
-	main, mini, sheet, check *ui.Bitmap
-	frameKey                 string
-	frameErr                 error
-	editor                   components.AssetEditor
-	drag                     *positionDrag
+	state         *editor.State
+	actions       components.AssetActions
+	openRecord    func(records.Kind, int)
+	sidebar       components.Sidebar
+	query         string
+	selected      int
+	list          ui.ListState
+	rows          []portrait.Entry
+	err           error
+	portrait      *portrait.Portrait
+	views         map[int]*viewState
+	thumbnails    map[int]*ui.Bitmap
+	thumbRevision uint64
+	main          *ui.Bitmap
+	mini          *ui.Bitmap
+	sheet         *ui.Bitmap
+	check         *ui.Bitmap
+	frameKey      string
+	frameErr      error
+	editor        components.AssetEditor
+	drag          *positionDrag
 }
 
 func New(
@@ -81,7 +89,9 @@ func (page *Page) Reset() {
 	page.sidebar = sidebar
 }
 
-func (page *Page) Deactivate() { page.editor.Deactivate() }
+func (page *Page) Deactivate() {
+	page.editor.Deactivate()
+}
 
 func (page *Page) refresh() {
 	selectedID := -1
@@ -148,8 +158,12 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		244,
-		func() { page.navigation(c) },
-		func() { page.detail(c) },
+		func() {
+			page.navigation(c)
+		},
+		func() {
+			page.detail(c)
+		},
 	)
 }
 
@@ -161,7 +175,9 @@ func (page *Page) navigation(c *ui.Context) {
 				Placeholder(locales.PortraitSearch()).
 				Label(locales.PortraitSearch()).
 				Disabled(page.state.Busy).
-				OnChange(func() { page.list = ui.ListState{} }),
+				OnChange(func() {
+					page.list = ui.ListState{}
+				}),
 		)
 		if page.err != nil {
 			ui.Text(c, components.ErrorText(page.err)).
@@ -169,11 +185,26 @@ func (page *Page) navigation(c *ui.Context) {
 			return
 		}
 		page.list.Selected = &page.selected
-		page.list.Key = func(index int) any { return page.rows[index].ID }
+		page.list.Key = func(index int) any {
+			return page.rows[index].ID
+		}
 		columns := []ui.TableColumn{
-			{ID: "preview", Title: "", Width: 38, Fixed: true},
-			{ID: "id", Title: "ID", Width: 48, Fixed: true},
-			{ID: "name", Title: locales.PortraitUses()},
+			{
+				ID:    "preview",
+				Title: "",
+				Width: 38,
+				Fixed: true,
+			},
+			{
+				ID:    "id",
+				Title: "ID",
+				Width: 48,
+				Fixed: true,
+			},
+			{
+				ID:    "name",
+				Title: locales.PortraitUses(),
+			},
 		}
 		ui.Table(c, &page.list, columns, len(page.rows), func(row, col int) {
 			entry := page.rows[row]
@@ -271,7 +302,10 @@ func (page *Page) detail(c *ui.Context) {
 		return
 	}
 	entry := page.rows[page.selected]
-	ref := graphics.Ref{Kind: graphics.Portrait, ID: entry.ID}
+	ref := graphics.Ref{
+		Kind: graphics.Portrait,
+		ID:   entry.ID,
+	}
 	page.editor.SetTarget(page.state, ref)
 	page.load(entry.ID)
 	if page.err != nil || page.portrait == nil {
@@ -303,7 +337,10 @@ func (page *Page) detail(c *ui.Context) {
 					page.editor.RenderButtons(
 						c,
 						page.state,
-						graphics.Ref{Kind: graphics.Portrait, ID: entry.ID},
+						graphics.Ref{
+							Kind: graphics.Portrait,
+							ID:   entry.ID,
+						},
 						page.actions,
 					)
 				}
@@ -314,21 +351,28 @@ func (page *Page) detail(c *ui.Context) {
 					Grow(1).
 					Padding(0, 16, 16, 16).
 					Gap(16).
-					Children(func() { page.workspace(c, p, v) })
+					Children(func() {
+						page.workspace(c, p, v)
+					})
 				ui.Scroll(c.Key("inspector")).
 					Width(300).
 					Padding(16).
 					Gap(20).
 					BorderWidth(0, 0, 0, 1).
 					BorderColor(c.Theme().Border).
-					Children(func() { page.inspector(c, p, v) })
+					Children(func() {
+						page.inspector(c, p, v)
+					})
 			})
 		} else {
 			ui.Scroll(c.Key("narrow")).
 				Grow(1).
 				Padding(0, 16, 16, 16).
 				Gap(20).
-				Children(func() { page.workspace(c, p, v); page.inspector(c, p, v) })
+				Children(func() {
+					page.workspace(c, p, v)
+					page.inspector(c, p, v)
+				})
 		}
 	})
 }

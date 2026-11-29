@@ -5,10 +5,12 @@ import (
 )
 
 type Format struct {
-	Pointer, Recovery        int
-	TreePointer, RootPointer int
-	ShiftJIS                 bool
-	Names                    *Symbols
+	Pointer     int
+	Recovery    int
+	TreePointer int
+	RootPointer int
+	ShiftJIS    bool
+	Names       *Symbols
 	// UnhuffmanSignatures identifies confirmed patched decode routines that
 	// accept uncompressed entries. Version files own the patterns.
 	UnhuffmanSignatures []Signature
@@ -25,8 +27,9 @@ const (
 // TextTable describes the existing contiguous pointer table. Recovery is only
 // a browsing fallback; writes still require the game's primary table pointer.
 type Table struct {
-	Address, Count int
-	Recovered      bool
+	Address   int
+	Count     int
+	Recovered bool
 }
 
 // TextEntry is a searchable snapshot of an existing text ID. A broken stream
@@ -57,7 +60,10 @@ func textPointer(value uint32, size int) bool {
 
 func (g Format) Table(data []byte) (Table, error) {
 	address, ok := gba.Pointer(data, g.Pointer)
-	table := Table{Address: address, Recovered: !ok}
+	table := Table{
+		Address:   address,
+		Recovered: !ok,
+	}
 	if !ok {
 		table.Address = g.Recovery
 	}

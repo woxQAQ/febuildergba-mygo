@@ -52,7 +52,9 @@ func TestObjectiveWorkflow(t *testing.T) {
 				field string
 				value int64
 			}{
-				{0, event.EventTrigger, 0x34}, {0, event.EventFlag, 0x35}, {1, event.AreaX1, -2},
+				{0, event.EventTrigger, 0x34},
+				{0, event.EventFlag, 0x35},
+				{1, event.AreaX1, -2},
 			} {
 				if err := d.Set(
 					change.index,
@@ -69,11 +71,17 @@ func TestObjectiveWorkflow(t *testing.T) {
 			); err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(d.Events()[0].Texts, []uint16{2}) ||
+			if !slices.Equal(d.Events()[0].Texts, []uint16{
+				2,
+			}) ||
 				len(d.Events()[0].Groups) != 0 {
 				t.Fatal("draft script navigation remained stale")
 			}
-			for _, template := range []event.ObjectiveTemplate{event.BossVictory, event.RoutVictory, event.FlagFailure} {
+			for _, template := range []event.ObjectiveTemplate{
+				event.BossVictory,
+				event.RoutVictory,
+				event.FlagFailure,
+			} {
 				if err := d.AddObjective(s.Events, template); err != nil {
 					t.Fatal(err)
 				}
@@ -85,7 +93,10 @@ func TestObjectiveWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{0, 1}) || plan.Before() != 7 ||
+			if !slices.Equal(plan.Uses(), []int{
+				0,
+				1,
+			}) || plan.Before() != 7 ||
 				plan.After() != 10 ||
 				plan.Length() != 124 {
 				t.Fatal("shared complete-list plan")
@@ -116,7 +127,13 @@ func TestObjectiveWorkflow(t *testing.T) {
 					result.Events[0].Raw,
 				)
 			}
-			for _, index := range []int{2, 3, 4, 5, 6} {
+			for _, index := range []int{
+				2,
+				3,
+				4,
+				5,
+				6,
+			} {
 				if !bytes.Equal(
 					native.Events[index].Raw,
 					result.Events[index].Raw,
@@ -127,8 +144,16 @@ func TestObjectiveWorkflow(t *testing.T) {
 			if result.Events[1].X1 != -2 {
 				t.Fatal("shared area edit omitted")
 			}
-			args := []uint32{2, 6, 0x65}
-			kinds := []byte{1, 1, 1}
+			args := []uint32{
+				2,
+				6,
+				0x65,
+			}
+			kinds := []byte{
+				1,
+				1,
+				1,
+			}
 			if width == 2 {
 				kinds[1], args[1] = 14, 0x08079FE9
 				if fixture.Name == "FE7J" {
@@ -140,7 +165,20 @@ func TestObjectiveWorkflow(t *testing.T) {
 			}
 			for i := range 3 {
 				e := result.Events[7+i]
-				want := []byte{kinds[i], 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+				want := []byte{
+					kinds[i],
+					0,
+					3,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+				}
 				script := f.GetPosition("objective_ending")
 				if i == 2 {
 					want[2], script = 0, f.GetPosition("objective_defeat")
@@ -213,7 +251,16 @@ func TestObjectiveWorkflow(t *testing.T) {
 }
 
 func TestObjectiveDraftGuards(t *testing.T) {
-	for _, name := range []string{"missing ending", "missing failure", "foreign document", "stale draft", "unknown script", "unknown callback", "invalid trigger", "wrong table"} {
+	for _, name := range []string{
+		"missing ending",
+		"missing failure",
+		"foreign document",
+		"stale draft",
+		"unknown script",
+		"unknown callback",
+		"invalid trigger",
+		"wrong table",
+	} {
 		t.Run(name, func(t *testing.T) {
 			f := testutil.NewObjectiveFixture("FE8U")
 			if name == "missing ending" {
@@ -239,7 +286,14 @@ func TestObjectiveDraftGuards(t *testing.T) {
 				if err := s.Document.Apply(
 					s.Document.State().Revision,
 					"external edit",
-					[]rom.Change{{Offset: 0x180, Data: []byte{3}}},
+					[]rom.Change{
+						{
+							Offset: 0x180,
+							Data: []byte{
+								3,
+							},
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -313,7 +367,9 @@ func TestObjectiveChapterContexts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{0}) {
+			if !slices.Equal(plan.Uses(), []int{
+				0,
+			}) {
 				t.Fatal("independent pointer alias reported as shared")
 			}
 			if err := s.Events.ApplyConditions(plan); err != nil {
@@ -338,7 +394,11 @@ func TestObjectiveChapterContexts(t *testing.T) {
 			}
 			if err := s.Records.UseLayout(
 				records.Chapters,
-				records.Layout{Address: manual, Stride: table.Stride, Count: 1},
+				records.Layout{
+					Address: manual,
+					Stride:  table.Stride,
+					Count:   1,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -367,7 +427,13 @@ func TestObjectiveChapterContexts(t *testing.T) {
 func TestObjectiveResourceOwnership(t *testing.T) {
 	for _, fixture := range testutil.Games() {
 		t.Run(fixture.Name, func(t *testing.T) {
-			for _, resource := range []string{"objective_table", "objective_ending", "objective_units", "objective_path", "objective_ending_site"} {
+			for _, resource := range []string{
+				"objective_table",
+				"objective_ending",
+				"objective_units",
+				"objective_path",
+				"objective_ending_site",
+			} {
 				t.Run(resource, func(t *testing.T) {
 					if resource == "objective_path" && fixture.Name != "FE8U" &&
 						fixture.Name != "FE8J" {

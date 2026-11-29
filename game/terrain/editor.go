@@ -21,15 +21,22 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
-func (e *Editor) Format() Format { return e.format }
+func (e *Editor) Format() Format {
+	return e.format
+}
 
 type Draft struct {
-	binding          edit.Stamp
-	class            Class
-	tables, original []Table
+	binding  edit.Stamp
+	class    Class
+	tables   []Table
+	original []Table
 }
 
 func cloneTables(tables []Table) []Table {
@@ -41,7 +48,12 @@ func cloneTables(tables []Table) []Table {
 }
 
 func (e *Editor) NewDraft(id int) (result *Draft, err error) {
-	defer func() { err = fault.Wrap(err, "terrain.draft", fault.Context{Resource: "terrain", RecordID: &id}) }()
+	defer func() {
+		err = fault.Wrap(err, "terrain.draft", fault.Context{
+			Resource: "terrain",
+			RecordID: &id,
+		})
+	}()
 	image := e.context.Capture()
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
@@ -73,8 +85,15 @@ func (d *Draft) Current(
 ) bool {
 	return d != nil && d.binding.Current(e.context)
 }
-func (d *Draft) Class() Class    { return d.class }
-func (d *Draft) Tables() []Table { return cloneTables(d.tables) }
+
+func (d *Draft) Class() Class {
+	return d.class
+}
+
+func (d *Draft) Tables() []Table {
+	return cloneTables(d.tables)
+}
+
 func (d *Draft) Modified() bool {
 	for i, table := range d.tables {
 		if !slices.Equal(table.Values, d.original[i].Values) {
@@ -108,7 +127,11 @@ func (d *Draft) Set(kind Kind, id, value int) error {
 	return edit.ErrField
 }
 
-type Change struct{ Terrain, Before, After int }
+type Change struct {
+	Terrain int
+	Before  int
+	After   int
+}
 
 type Move struct {
 	Reference
@@ -129,7 +152,11 @@ func (p *Plan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *Plan) Size() int { return p.commit.Size() }
+
+func (p *Plan) Size() int {
+	return p.commit.Size()
+}
+
 func (p *Plan) Moves() []Move {
 	result := slices.Clone(p.moves)
 	for i := range result {
@@ -140,7 +167,11 @@ func (p *Plan) Moves() []Move {
 }
 
 func (e *Editor) Plan(d *Draft) (result *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "terrain.plan", fault.Context{Resource: "terrain"}) }()
+	defer func() {
+		err = fault.Wrap(err, "terrain.plan", fault.Context{
+			Resource: "terrain",
+		})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -171,13 +202,17 @@ func (e *Editor) Plan(d *Draft) (result *Plan, err error) {
 	result = &Plan{}
 	builder := romwrite.NewBuilder(
 		image.Data,
-		romwrite.Protection{Pointer: e.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: e.source.ProtectPointer,
+		},
 	)
 	for i, table := range d.tables {
 		if !pending[table.Pointer] {
 			continue
 		}
-		move := Move{Reference: table.Reference}
+		move := Move{
+			Reference: table.Reference,
+		}
 		for _, other := range tables {
 			if other.Err == nil && !other.Empty && !pending[other.Pointer] &&
 				other.Address < table.Address+e.format.count && table.Address < other.Address+e.format.count {

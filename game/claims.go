@@ -13,7 +13,10 @@ import (
 // recordOwner names a record table row in resource claims; ID -1 marks the
 // table's declared root pointers.
 func recordOwner(kind records.Kind, id int) romwrite.Owner {
-	return romwrite.Owner{Resource: string(kind), ID: id}
+	return romwrite.Owner{
+		Resource: string(kind),
+		ID:       id,
+	}
 }
 
 // claims caches declarations only when the supplied read-only bytes match a
@@ -94,7 +97,8 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 			claims = append(
 				claims,
 				romwrite.Claim{
-					Start: start, End: start + length,
+					Start: start,
+					End:   start + length,
 					Owner: owner,
 				},
 			)
@@ -105,7 +109,8 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 			claims = append(
 				claims,
 				romwrite.Claim{
-					Start: site, End: site + 4,
+					Start: site,
+					End:   site + 4,
 					Owner: owner,
 					Site:  true,
 				},
@@ -137,13 +142,21 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 	}
 
 	// Text and native image roots.
-	textOwner := romwrite.Owner{Resource: "text"}
+	textOwner := romwrite.Owner{
+		Resource: "text",
+	}
 	addSite(g.text.Pointer, textOwner)
 	addSite(g.text.TreePointer, textOwner)
 	addSite(g.text.RootPointer, textOwner)
-	addSite(g.icons.Pointer, romwrite.Owner{Resource: "itemicon"})
-	addSite(g.icons.Palette, romwrite.Owner{Resource: "itemicon"})
-	addSite(g.portraits.Pointer, romwrite.Owner{Resource: "portrait"})
+	addSite(g.icons.Pointer, romwrite.Owner{
+		Resource: "itemicon",
+	})
+	addSite(g.icons.Palette, romwrite.Owner{
+		Resource: "itemicon",
+	})
+	addSite(g.portraits.Pointer, romwrite.Owner{
+		Resource: "portrait",
+	})
 	if table, err := g.text.Table(data); err == nil {
 		add(table.Address, table.Count*4, textOwner)
 	}

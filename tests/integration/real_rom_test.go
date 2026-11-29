@@ -64,19 +64,27 @@ func TestROMWorkflows(t *testing.T) {
 				{"deployments", editDeployment},
 				{
 					"turns",
-					func(t *testing.T, s *game.Session) { editEvents(t, s, event.TurnEvents) },
+					func(t *testing.T, s *game.Session) {
+						editEvents(t, s, event.TurnEvents)
+					},
 				},
 				{
 					"always",
-					func(t *testing.T, s *game.Session) { editEvents(t, s, event.AlwaysEvents) },
+					func(t *testing.T, s *game.Session) {
+						editEvents(t, s, event.AlwaysEvents)
+					},
 				},
 				{
 					"talks",
-					func(t *testing.T, s *game.Session) { editEvents(t, s, event.TalkEvents) },
+					func(t *testing.T, s *game.Session) {
+						editEvents(t, s, event.TalkEvents)
+					},
 				},
 				{
 					"locations",
-					func(t *testing.T, s *game.Session) { editEvents(t, s, event.LocationEvents) },
+					func(t *testing.T, s *game.Session) {
+						editEvents(t, s, event.LocationEvents)
+					},
 				},
 				{"shops", editShops},
 				{"native-shops", editNativeShops},

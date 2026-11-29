@@ -33,7 +33,12 @@ func fe8uFormat() format {
 			Language: ea.LanguageFE8,
 			Guard:    "_FE8_",
 			Pointers: []patchPointer{
-				{Name: "TextTable", Slots: []int{0xA2A0}},
+				{
+					Name: "TextTable",
+					Slots: []int{
+						0xA2A0,
+					},
+				},
 				{
 					Name: "ItemTable",
 					Slots: []int{
@@ -47,10 +52,30 @@ func fe8uFormat() format {
 						0x16BB4,
 					},
 				},
-				{Name: "ItemImage", Slots: []int{0x36B4}},
-				{Name: "ItemPalette", Slots: []int{0x35D0}},
-				{Name: "PortraitTable", Slots: []int{0x5524}},
-				{Name: "SummonUnitTable", Slots: []int{0x2442C}},
+				{
+					Name: "ItemImage",
+					Slots: []int{
+						0x36B4,
+					},
+				},
+				{
+					Name: "ItemPalette",
+					Slots: []int{
+						0x35D0,
+					},
+				},
+				{
+					Name: "PortraitTable",
+					Slots: []int{
+						0x5524,
+					},
+				},
+				{
+					Name: "SummonUnitTable",
+					Slots: []int{
+						0x2442C,
+					},
+				},
 			},
 		},
 		tables: []records.Rule{
@@ -71,12 +96,17 @@ func fe8uFormat() format {
 				Fields:  records.FE8UnitFields(),
 			},
 			{
-				Kind:     records.Classes,
-				Pointers: []int{0x17AB8, 0x17DBC, 0x18DAC, 0x19458},
-				Stride:   84,
-				Count:    256,
-				Probe:    0x88,
-				Fields:   records.FE7ClassFields(),
+				Kind: records.Classes,
+				Pointers: []int{
+					0x17AB8,
+					0x17DBC,
+					0x18DAC,
+					0x19458,
+				},
+				Stride: 84,
+				Count:  256,
+				Probe:  0x88,
+				Fields: records.FE7ClassFields(),
 			},
 			{
 				Kind: records.Items,
@@ -90,12 +120,14 @@ func fe8uFormat() format {
 					0x16B18,
 					0x16BB4,
 				},
-				Stride:        36,
-				Count:         256,
-				Probe:         -1,
-				GrowMax:       256,
-				PointerFields: []int{12},
-				Fields:        records.FE7ItemFields(),
+				Stride:  36,
+				Count:   256,
+				Probe:   -1,
+				GrowMax: 256,
+				PointerFields: []int{
+					12,
+				},
+				Fields: records.FE7ItemFields(),
 			},
 		},
 		sprites: sprite.Format{
@@ -120,21 +152,43 @@ func fe8uFormat() format {
 		weaponThresholds:     records.FE7WeaponThresholds(),
 		classAnimationOffset: 52,
 		terrain: terrain.FE7Layout(
-			terrain.GlobalSite{Kind: terrain.Recovery, Site: 0x1A264},
-			terrain.GlobalSite{Kind: terrain.StatusRecovery, Site: 0x1A274},
-			terrain.GlobalSite{Kind: terrain.InfoDisplay, Site: 0x8CA5C},
-			terrain.GlobalSite{Kind: terrain.Ballista, Site: 0x18D60},
+			terrain.GlobalSite{
+				Kind: terrain.Recovery,
+				Site: 0x1A264,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.StatusRecovery,
+				Site: 0x1A274,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.InfoDisplay,
+				Site: 0x8CA5C,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.Ballista,
+				Site: 0x18D60,
+			},
 		),
 		arena: arena.Format{
-			Classes:     [3]int{0x3194C, 0x31958, 0x319A8},
-			BaseWeapons: []int{0x31BB8, 0x31FB4},
-			Upgrades:    0x31BD8,
-			LinkUnits:   0x97E8C,
+			Classes: [3]int{
+				0x3194C,
+				0x31958,
+				0x319A8,
+			},
+			BaseWeapons: []int{
+				0x31BB8,
+				0x31FB4,
+			},
+			Upgrades:  0x31BD8,
+			LinkUnits: 0x97E8C,
 		},
 		supports: support.Format{
 			BonusPointer: 0x28534,
 			Layout:       support.FE8Layout(),
-			TalkPointers: []int{0x84784, 0x847FC},
+			TalkPointers: []int{
+				0x84784,
+				0x847FC,
+			},
 		},
 		quotes: quote.Format{
 			AnyChapter:       0xFF,
@@ -142,16 +196,20 @@ func fe8uFormat() format {
 			SilentDeath:      true,
 			Rules: []quote.Rule{
 				{
-					Kind:     quote.Battle,
-					Pointers: []int{0x846AC},
+					Kind: quote.Battle,
+					Pointers: []int{
+						0x846AC,
+					},
 					Stride:   16,
 					EndWidth: 2,
 					EndValue: 0xFFFF,
 					Fields:   quote.FE8BattleFields(),
 				},
 				{
-					Kind:     quote.Death,
-					Pointers: []int{0x8472C},
+					Kind: quote.Death,
+					Pointers: []int{
+						0x8472C,
+					},
 					Stride:   12,
 					EndWidth: 2,
 					EndValue: 0xFFFF,
@@ -162,7 +220,12 @@ func fe8uFormat() format {
 		chapters: chapter.Format{
 			Layout: chapter.FE8Layout(),
 			Pointers: []int{
-				0xB5F98, 0xB61C0, 0xB6328, 0xB6500, 0x3462C, 0xB5E68,
+				0xB5F98,
+				0xB61C0,
+				0xB6328,
+				0xB6500,
+				0x3462C,
+				0xB5E68,
 			},
 		},
 		events: event.Format{
@@ -180,8 +243,14 @@ func fe8uFormat() format {
 					},
 				},
 				Endings: []event.WorldMapEventEnding{
-					{Pointer: 0x9EC0, Source: "script_worldmap_ending_eirika"},
-					{Pointer: 0x9ED8, Source: "script_worldmap_ending_ephraim"},
+					{
+						Pointer: 0x9EC0,
+						Source:  "script_worldmap_ending_eirika",
+					},
+					{
+						Pointer: 0x9ED8,
+						Source:  "script_worldmap_ending_ephraim",
+					},
 				},
 			},
 			Layout:     event.FE8Layout(),
@@ -194,7 +263,8 @@ func fe8uFormat() format {
 			PreparationPointer: 0x99E64,
 		},
 		worldmap: worldmap.Format{
-			Pointer: 0xBE84, RoutePointer: 0xC2C0,
+			Pointer:      0xBE84,
+			RoutePointer: 0xC2C0,
 			Scene: worldmap.SceneFormat{
 				Image:           0xBA7FC,
 				Palette:         0xBA808,
@@ -222,8 +292,24 @@ func fe8uFormat() format {
 			TreePointer: 0x6E0,
 			RootPointer: 0x6DC,
 			UnhuffmanSignatures: []text.Signature{
-				{Address: 0x2BA4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
-				{Address: 0x2BA4, Bytes: []byte{0x78, 0x47, 0xC0, 0x46}},
+				{
+					Address: 0x2BA4,
+					Bytes: []byte{
+						0x00,
+						0xB5,
+						0xC2,
+						0x0F,
+					},
+				},
+				{
+					Address: 0x2BA4,
+					Bytes: []byte{
+						0x78,
+						0x47,
+						0xC0,
+						0x46,
+					},
+				},
 			},
 		},
 		portraits: portrait.Format{
@@ -252,16 +338,33 @@ func fe8uFeatures(data []byte) (map[byte]string, []string) {
 	if aliases[0x9A] == "z" {
 		patches = append(patches, "NarrowFont")
 	}
-	if bytes.Equal(data[0x2ACF8:0x2ACFA], []byte{0x70, 0x47}) {
+	if bytes.Equal(data[0x2ACF8:0x2ACFA], []byte{
+		0x70,
+		0x47,
+	}) {
 		patches = append(patches, "SkillSystem")
 	}
 	if bytes.Equal(
 		data[0x2BB44:0x2BB4A],
-		[]byte{1, 0x4B, 0xA5, 0xF0, 0xC1, 0xFE},
+		[]byte{
+			1,
+			0x4B,
+			0xA5,
+			0xF0,
+			0xC1,
+			0xFE,
+		},
 	) ||
 		bytes.Equal(
 			data[0x17E5C:0x17E62],
-			[]byte{1, 0x4B, 0xB9, 0xF0, 0x35, 0xFD},
+			[]byte{
+				1,
+				0x4B,
+				0xB9,
+				0xF0,
+				0x35,
+				0xFD,
+			},
 		) {
 		patches = append(patches, "Str/Mag split")
 	}
@@ -280,7 +383,14 @@ func fe8uPortraitMode(data []byte) portrait.Mode {
 	if gba.Within(data, 0x55D2, 6) &&
 		bytes.Equal(
 			data[0x55D2:0x55D8],
-			[]byte{0xC0, 0x46, 0x01, 0xB0, 0x03, 0x4B},
+			[]byte{
+				0xC0,
+				0x46,
+				0x01,
+				0xB0,
+				0x03,
+				0x4B,
+			},
 		) {
 		return portrait.Exceed
 	}

@@ -63,7 +63,10 @@ func (s *Editor) Preview(ref Ref) (result Preview, err error) {
 		err = fault.Wrap(
 			err,
 			"game.preview_asset",
-			fault.Context{Resource: string(ref.Kind), ResourceID: new(ref.ID)},
+			fault.Context{
+				Resource:   string(ref.Kind),
+				ResourceID: new(ref.ID),
+			},
 		)
 	}()
 	backend, err := s.backend(ref)
@@ -80,7 +83,10 @@ func (s *Editor) PNG(ref Ref) (content []byte, err error) {
 		err = fault.Wrap(
 			err,
 			"game.export_asset",
-			fault.Context{Resource: string(ref.Kind), ResourceID: new(ref.ID)},
+			fault.Context{
+				Resource:   string(ref.Kind),
+				ResourceID: new(ref.ID),
+			},
 		)
 	}()
 	backend, err := s.backend(ref)

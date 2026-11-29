@@ -7,20 +7,44 @@ func NewWorldMapBackgroundFixture(version string) *FixtureBuilder {
 	if version != "FE8U" && version != "FE8J" {
 		return f
 	}
-	roots := []int{0xBA7FC, 0xBA808, 0xBA800}
-	if version == "FE8J" {
-		roots = []int{0xBF698, 0xBF6A4, 0xBF69C}
+	roots := []int{
+		0xBA7FC,
+		0xBA808,
+		0xBA800,
 	}
-	for i, name := range []string{"worldmap_image", "worldmap_palette", "worldmap_palette_map"} {
+	if version == "FE8J" {
+		roots = []int{
+			0xBF698,
+			0xBF6A4,
+			0xBF69C,
+		}
+	}
+	for i, name := range []string{
+		"worldmap_image",
+		"worldmap_palette",
+		"worldmap_palette_map",
+	} {
 		f.MarkPosition(name+"_pointer", roots[i])
 		f.WritePointer(0x258010+i*4, f.GetPosition(name))
 	}
 	palette := f.GetPosition("worldmap_palette")
-	additional := []int{0xBABEC, 0xBF7AC, 0xBF7B0}
-	if version == "FE8J" {
-		additional = []int{0xBFA3C, 0xC4590, 0xC4594}
+	additional := []int{
+		0xBABEC,
+		0xBF7AC,
+		0xBF7B0,
 	}
-	for i, name := range []string{"worldmap_palette_reload", "worldmap_palette_fade", "worldmap_palette_dark"} {
+	if version == "FE8J" {
+		additional = []int{
+			0xBFA3C,
+			0xC4590,
+			0xC4594,
+		}
+	}
+	for i, name := range []string{
+		"worldmap_palette_reload",
+		"worldmap_palette_fade",
+		"worldmap_palette_dark",
+	} {
 		f.MarkPosition(name+"_pointer", additional[i])
 		f.WritePointer(additional[i], palette)
 	}

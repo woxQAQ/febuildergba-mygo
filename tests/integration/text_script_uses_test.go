@@ -39,7 +39,9 @@ func editScriptTextWithUses(t *testing.T, s *game.Session) {
 			if err != nil ||
 				!slices.ContainsFunc(
 					program.Instructions,
-					func(row event.ScriptInstruction) bool { return row.Address == use.Address },
+					func(row event.ScriptInstruction) bool {
+						return row.Address == use.Address
+					},
 				) {
 				t.Fatal(
 					"text use does not navigate to its declared instruction",
@@ -54,7 +56,9 @@ func editScriptTextWithUses(t *testing.T, s *game.Session) {
 		checkPlan(t, s, before, err)
 		known := slices.DeleteFunc(
 			plan.Uses(),
-			func(use text.Use) bool { return use.Kind != event.TextUse },
+			func(use text.Use) bool {
+				return use.Kind != event.TextUse
+			},
 		)
 		if !slices.Equal(known, uses) || plan.UsesComplete() != complete {
 			t.Fatal("text preview changed the script usage scope")

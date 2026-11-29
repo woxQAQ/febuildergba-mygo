@@ -29,15 +29,46 @@ func fe8jFormat() format {
 			Language: ea.LanguageFE8,
 			Guard:    "_FE8_",
 			Pointers: []patchPointer{
-				{Name: "TextTable", Slots: []int{0xA000}},
 				{
-					Name:  "ItemTable",
-					Slots: []int{0x17568, 0x17554, 0x1753C, 0x17510, 0x172BC},
+					Name: "TextTable",
+					Slots: []int{
+						0xA000,
+					},
 				},
-				{Name: "ItemImage", Slots: []int{0x36D4}},
-				{Name: "ItemPalette", Slots: []int{0x351C}},
-				{Name: "PortraitTable", Slots: []int{0x542C}},
-				{Name: "SummonUnitTable", Slots: []int{0x243E0}},
+				{
+					Name: "ItemTable",
+					Slots: []int{
+						0x17568,
+						0x17554,
+						0x1753C,
+						0x17510,
+						0x172BC,
+					},
+				},
+				{
+					Name: "ItemImage",
+					Slots: []int{
+						0x36D4,
+					},
+				},
+				{
+					Name: "ItemPalette",
+					Slots: []int{
+						0x351C,
+					},
+				},
+				{
+					Name: "PortraitTable",
+					Slots: []int{
+						0x542C,
+					},
+				},
+				{
+					Name: "SummonUnitTable",
+					Slots: []int{
+						0x243E0,
+					},
+				},
 			},
 		},
 		tables: []records.Rule{
@@ -67,12 +98,17 @@ func fe8jFormat() format {
 				Fields:  records.FE8UnitFields(),
 			},
 			{
-				Kind:     records.Classes,
-				Pointers: []int{0x17860, 0x17ADC, 0x18AC0, 0x19130},
-				Stride:   84,
-				Count:    256,
-				Probe:    0x88,
-				Fields:   records.FE7ClassFields(),
+				Kind: records.Classes,
+				Pointers: []int{
+					0x17860,
+					0x17ADC,
+					0x18AC0,
+					0x19130,
+				},
+				Stride: 84,
+				Count:  256,
+				Probe:  0x88,
+				Fields: records.FE7ClassFields(),
 			},
 			{
 				Kind: records.Items,
@@ -83,21 +119,33 @@ func fe8jFormat() format {
 					0x17510,
 					0x172BC,
 				},
-				Stride:        36,
-				Count:         256,
-				Probe:         -1,
-				GrowMax:       256,
-				PointerFields: []int{12, 16},
-				Fields:        records.FE7ItemFields(),
+				Stride:  36,
+				Count:   256,
+				Probe:   -1,
+				GrowMax: 256,
+				PointerFields: []int{
+					12,
+					16,
+				},
+				Fields: records.FE7ItemFields(),
 			},
 		},
 		sprites: sprite.Format{
 			Standing: []int{
-				0x266D4, 0x26754, 0x267DC, 0x26C2C,
-				0x27274, 0x27B44, 0x27C30, 0x27FF8,
+				0x266D4,
+				0x26754,
+				0x267DC,
+				0x26C2C,
+				0x27274,
+				0x27B44,
+				0x27C30,
+				0x27FF8,
 			},
-			Palette: 0x5C7340,
-			Weapons: 0x9FEFC, WeaponPalette: 0x93450, WeaponX: 3, WeaponY: 0,
+			Palette:       0x5C7340,
+			Weapons:       0x9FEFC,
+			WeaponPalette: 0x93450,
+			WeaponX:       3,
+			WeaponY:       0,
 		},
 		traits:               records.FE8Traits(),
 		itemTraits:           records.FE8ItemTraits(),
@@ -106,21 +154,43 @@ func fe8jFormat() format {
 		weaponThresholds:     records.FE7WeaponThresholds(),
 		classAnimationOffset: 52,
 		terrain: terrain.FE7Layout(
-			terrain.GlobalSite{Kind: terrain.Recovery, Site: 0x19F34},
-			terrain.GlobalSite{Kind: terrain.StatusRecovery, Site: 0x19F44},
-			terrain.GlobalSite{Kind: terrain.InfoDisplay, Site: 0x8ED58},
-			terrain.GlobalSite{Kind: terrain.Ballista, Site: 0x18A74},
+			terrain.GlobalSite{
+				Kind: terrain.Recovery,
+				Site: 0x19F34,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.StatusRecovery,
+				Site: 0x19F44,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.InfoDisplay,
+				Site: 0x8ED58,
+			},
+			terrain.GlobalSite{
+				Kind: terrain.Ballista,
+				Site: 0x18A74,
+			},
 		),
 		arena: arena.Format{
-			Classes:     [3]int{0x31898, 0x318A4, 0x318F4},
-			BaseWeapons: []int{0x31B04, 0x31F00},
-			Upgrades:    0x31B24,
-			LinkUnits:   0x9A164,
+			Classes: [3]int{
+				0x31898,
+				0x318A4,
+				0x318F4,
+			},
+			BaseWeapons: []int{
+				0x31B04,
+				0x31F00,
+			},
+			Upgrades:  0x31B24,
+			LinkUnits: 0x9A164,
 		},
 		supports: support.Format{
 			BonusPointer: 0x284C8,
 			Layout:       support.FE8Layout(),
-			TalkPointers: []int{0x86A50, 0x86AC8},
+			TalkPointers: []int{
+				0x86A50,
+				0x86AC8,
+			},
 		},
 		quotes: quote.Format{
 			AnyChapter:       0xFF,
@@ -128,16 +198,20 @@ func fe8jFormat() format {
 			SilentDeath:      true,
 			Rules: []quote.Rule{
 				{
-					Kind:     quote.Battle,
-					Pointers: []int{0x86978},
+					Kind: quote.Battle,
+					Pointers: []int{
+						0x86978,
+					},
 					Stride:   16,
 					EndWidth: 2,
 					EndValue: 0xFFFF,
 					Fields:   quote.FE8BattleFields(),
 				},
 				{
-					Kind:     quote.Death,
-					Pointers: []int{0x869F8},
+					Kind: quote.Death,
+					Pointers: []int{
+						0x869F8,
+					},
 					Stride:   12,
 					EndWidth: 2,
 					EndValue: 0xFFFF,
@@ -146,8 +220,14 @@ func fe8jFormat() format {
 			},
 		},
 		chapters: chapter.Format{
-			Layout:   chapter.FE8Layout(),
-			Pointers: []int{0xBAB1C, 0x34534, 0xBA9EC, 0xBAD44, 0xBAEAC},
+			Layout: chapter.FE8Layout(),
+			Pointers: []int{
+				0xBAB1C,
+				0x34534,
+				0xBA9EC,
+				0xBAD44,
+				0xBAEAC,
+			},
 		},
 		events: event.Format{
 			WorldMapEvents: event.WorldMapEventsFormat{
@@ -164,8 +244,14 @@ func fe8jFormat() format {
 					},
 				},
 				Endings: []event.WorldMapEventEnding{
-					{Pointer: 0x9E20, Source: "script_worldmap_ending_eirika"},
-					{Pointer: 0x9E38, Source: "script_worldmap_ending_ephraim"},
+					{
+						Pointer: 0x9E20,
+						Source:  "script_worldmap_ending_eirika",
+					},
+					{
+						Pointer: 0x9E38,
+						Source:  "script_worldmap_ending_ephraim",
+					},
 				},
 			},
 			Layout:     event.FE8Layout(),
@@ -178,7 +264,8 @@ func fe8jFormat() format {
 			PreparationPointer: 0x9C144,
 		},
 		worldmap: worldmap.Format{
-			Pointer: 0xC8DC0, RoutePointer: 0xC598,
+			Pointer:      0xC8DC0,
+			RoutePointer: 0xC598,
 			Scene: worldmap.SceneFormat{
 				Image:           0xBF698,
 				Palette:         0xBF6A4,
@@ -208,7 +295,15 @@ func fe8jFormat() format {
 			ShiftJIS:    true,
 			Names:       text.FE8JNames,
 			UnhuffmanSignatures: []text.Signature{
-				{Address: 0x2AF4, Bytes: []byte{0x00, 0xB5, 0xC2, 0x0F}},
+				{
+					Address: 0x2AF4,
+					Bytes: []byte{
+						0x00,
+						0xB5,
+						0xC2,
+						0x0F,
+					},
+				},
 			},
 		},
 		portraits: portrait.Format{

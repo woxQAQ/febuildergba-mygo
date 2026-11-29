@@ -89,7 +89,9 @@ func (e *Editor) NewAddrDraft(d *Definition) (result *AddrDraft, err error) {
 		err = fault.Wrap(
 			err,
 			"game.patch_addr_draft",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	image := e.context.Capture()
@@ -128,7 +130,9 @@ func (e *Editor) NewAddrDraft(d *Definition) (result *AddrDraft, err error) {
 			return nil, fault.Wrap(
 				ErrAddress,
 				"game.patch_addr_target",
-				fault.Context{Field: part},
+				fault.Context{
+					Field: part,
+				},
 			)
 		}
 		draft.addresses = append(draft.addresses, address)
@@ -146,16 +150,34 @@ func (d *AddrDraft) Current(e *Editor) bool {
 	return d != nil && d.binding.Current(e.context)
 }
 
-func (d *AddrDraft) Hex() bool         { return d.hex }
-func (d *AddrDraft) ValueType() string { return d.valueType }
-func (d *AddrDraft) Size() int         { return d.size }
-func (d *AddrDraft) Value() int64      { return d.value }
+func (d *AddrDraft) Hex() bool {
+	return d.hex
+}
 
-func (d *AddrDraft) Addresses() []int { return append([]int(nil), d.addresses...) }
-func (d *AddrDraft) Modified() bool   { return d.value != d.original[0] }
+func (d *AddrDraft) ValueType() string {
+	return d.valueType
+}
+
+func (d *AddrDraft) Size() int {
+	return d.size
+}
+
+func (d *AddrDraft) Value() int64 {
+	return d.value
+}
+
+func (d *AddrDraft) Addresses() []int {
+	return append([]int(nil), d.addresses...)
+}
+
+func (d *AddrDraft) Modified() bool {
+	return d.value != d.original[0]
+}
 
 // Max is the largest accepted value for the draft's size.
-func (d *AddrDraft) Max() int64 { return 1<<(8*d.size) - 1 }
+func (d *AddrDraft) Max() int64 {
+	return 1<<(8*d.size) - 1
+}
 
 func (d *AddrDraft) Set(value int64) error {
 	if value < 0 || value > d.Max() {
@@ -250,7 +272,9 @@ func (p *InstallPlan) Moves() []InstallMove {
 }
 
 // MoveCount returns the number of writes the plan commits.
-func (p *InstallPlan) MoveCount() int { return len(p.moves) }
+func (p *InstallPlan) MoveCount() int {
+	return len(p.moves)
+}
 
 // PlanAddrInstall freezes the draft's value writes with range protection;
 // targets overlapping confirmed resources stop the plan with their claim
@@ -262,7 +286,9 @@ func (e *Editor) PlanAddrInstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: d.definition.Path},
+			fault.Context{
+				Path: d.definition.Path,
+			},
 		)
 	}()
 	if d == nil {
@@ -284,16 +310,23 @@ func (e *Editor) PlanAddrInstall(
 			d.value >> (i * 8),
 		)
 	}
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
 	// A value draft may target bytes another resource declares; the overlap is
 	// reported for review instead of stopping the plan.
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewBuilder(image.Data, protection)
-	plan := &InstallPlan{definition: d.definition.Path}
+	plan := &InstallPlan{
+		definition: d.definition.Path,
+	}
 	for index, address := range d.addresses {
 		recorder.operation = index
 		before := make([]byte, d.size)

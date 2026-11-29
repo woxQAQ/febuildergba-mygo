@@ -14,7 +14,9 @@ func (a *form) chapterFields(
 	table *records.Table,
 ) {
 	sections := make(map[string][]records.Field)
-	groups := []string{records.GroupGeneral}
+	groups := []string{
+		records.GroupGeneral,
+	}
 	for _, field := range table.Fields {
 		group := field.Group
 		if group == records.GroupBase {

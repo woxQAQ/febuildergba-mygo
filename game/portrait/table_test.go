@@ -42,7 +42,9 @@ func TestPortraitTableWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{1},
+				[]int{
+					1,
+				},
 				"portrait_id",
 				3,
 			); err != nil {
@@ -74,8 +76,14 @@ func TestPortraitTableWorkflow(t *testing.T) {
 				image.Revision,
 				"relocated portrait fixture",
 				[]rom.Change{
-					{Offset: relocated, Data: table},
-					{Offset: format.PortraitPointer, Data: pointerBytes},
+					{
+						Offset: relocated,
+						Data:   table,
+					},
+					{
+						Offset: format.PortraitPointer,
+						Data:   pointerBytes,
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -85,7 +93,10 @@ func TestPortraitTableWorkflow(t *testing.T) {
 				t.Fatal("index ignored live table pointer")
 			}
 			originalPNG, err := s.Images.PNG(
-				graphics.Ref{Kind: graphics.Portrait, ID: 1},
+				graphics.Ref{
+					Kind: graphics.Portrait,
+					ID:   1,
+				},
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -107,7 +118,9 @@ func TestPortraitTableWorkflow(t *testing.T) {
 			}
 			if err := reopened.Records.Set(
 				records.Classes,
-				[]int{1},
+				[]int{
+					1,
+				},
 				"portrait_id",
 				3,
 			); err != nil {

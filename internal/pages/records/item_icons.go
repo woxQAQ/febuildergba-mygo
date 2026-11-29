@@ -147,7 +147,9 @@ func (state *itemIconState) preview(a *Page, id int) *itemIconPreview {
 		return preview
 	}
 	resource, err := a.state.Session.ItemIcons.Preview(id)
-	preview := &itemIconPreview{err: err}
+	preview := &itemIconPreview{
+		err: err,
+	}
 	if resource.Image != nil {
 		preview.bitmap = ui.NewBitmap(resource.Image)
 		preview.bitmap.Pixelated()
@@ -184,7 +186,9 @@ func (a *Page) iconRecords(c *ui.Context) {
 				Label(locales.ItemIconSearch()).
 				Placeholder(locales.ItemIconSearch()).
 				Disabled(a.state.Busy).
-				OnChange(func() { state.list = ui.ListState{} }),
+				OnChange(func() {
+					state.list = ui.ListState{}
+				}),
 		)
 		if state.source.Err != nil {
 			ui.Text(c, components.ErrorText(state.source.Err)).
@@ -194,11 +198,26 @@ func (a *Page) iconRecords(c *ui.Context) {
 		state.refresh()
 		rows := state.visible
 		state.list.Selected = &state.selected
-		state.list.Key = func(index int) any { return rows[index] }
+		state.list.Key = func(index int) any {
+			return rows[index]
+		}
 		columns := []ui.TableColumn{
-			{ID: "id", Title: "ID", Width: 44, Fixed: true},
-			{ID: "image", Title: "", Width: 28, Fixed: true},
-			{ID: "uses", Title: locales.ItemIconUses()},
+			{
+				ID:    "id",
+				Title: "ID",
+				Width: 44,
+				Fixed: true,
+			},
+			{
+				ID:    "image",
+				Title: "",
+				Width: 28,
+				Fixed: true,
+			},
+			{
+				ID:    "uses",
+				Title: locales.ItemIconUses(),
+			},
 		}
 		ui.Table(c.Key("icons"), &state.list, columns, len(rows), func(row, col int) {
 			id := rows[row]
@@ -254,7 +273,10 @@ func (a *Page) iconDetails(c *ui.Context) {
 			}
 			state.imageEditor.SetTarget(
 				a.state,
-				graphics.Ref{Kind: graphics.ItemIcon, ID: id},
+				graphics.Ref{
+					Kind: graphics.ItemIcon,
+					ID:   id,
+				},
 			)
 			ui.Textf(c, "%s %02X", locales.ItemIconTable(), id).
 				FontSize(components.FontPanelTitle).
@@ -277,7 +299,9 @@ func (a *Page) iconDetails(c *ui.Context) {
 				} else {
 					artwork.Basis(160).Grow(1)
 				}
-				artwork.Children(func() { a.iconArtwork(c, id, preview) })
+				artwork.Children(func() {
+					a.iconArtwork(c, id, preview)
+				})
 				uses := ui.Column(c.Key("icon-users")).
 					Gap(8).
 					MinWidth(0).
@@ -286,7 +310,9 @@ func (a *Page) iconDetails(c *ui.Context) {
 				if !wide {
 					uses.Basis(200).Grow(2)
 				}
-				uses.Children(func() { a.iconUses(c, id) })
+				uses.Children(func() {
+					a.iconUses(c, id)
+				})
 			})
 		})
 }
@@ -308,7 +334,10 @@ func (a *Page) iconArtwork(c *ui.Context, id int, preview *itemIconPreview) {
 				state.imageEditor.RenderButtons(
 					c,
 					a.state,
-					graphics.Ref{Kind: graphics.ItemIcon, ID: id},
+					graphics.Ref{
+						Kind: graphics.ItemIcon,
+						ID:   id,
+					},
 					a.iconAssetActions(),
 				)
 			}
@@ -341,7 +370,9 @@ func (a *Page) iconTargetActions(
 				if err := a.state.Edit(func() error {
 					return a.state.Session.Records.Set(
 						records.Items,
-						[]int{target.item},
+						[]int{
+							target.item,
+						},
 						"icon_id",
 						int64(id),
 					)
@@ -378,8 +409,12 @@ func (a *Page) iconUses(c *ui.Context, id int) {
 		return
 	}
 	state.usesList.Selected = &state.useSelected
-	state.usesList.Key = func(index int) any { return uses[index].ID }
-	state.usesList.Label = func(index int) string { return fmt.Sprintf("%02X · %s", uses[index].ID, uses[index].Name) }
+	state.usesList.Key = func(index int) any {
+		return uses[index].ID
+	}
+	state.usesList.Label = func(index int) string {
+		return fmt.Sprintf("%02X · %s", uses[index].ID, uses[index].Name)
+	}
 	ui.List(c.Key("uses"), &state.usesList, len(uses), func(index int) {
 		row := uses[index]
 		ui.Row(c).
@@ -387,7 +422,9 @@ func (a *Page) iconUses(c *ui.Context, id int) {
 			Gap(10).
 			Padding(4, 6).
 			Cursor(ui.CursorPointer).
-			OnClick(func() { a.Open(records.Items, row.ID) }).
+			OnClick(func() {
+				a.Open(records.Items, row.ID)
+			}).
 			Children(func() {
 				ui.Textf(c, "%02X", row.ID).Width(36).FontFeatures("tnum")
 				ui.Text(c, row.Name).SingleLine().Grow(1).MinWidth(0)
@@ -412,7 +449,9 @@ func (a *Page) cancelIconEdit() {
 func (a *Page) iconAssetActions() components.AssetActions {
 	state := &a.icons
 	session, icon, source := a.state.Session, state.assetIcon, state.source
-	actions := components.AssetActions{Export: a.assets.Export}
+	actions := components.AssetActions{
+		Export: a.assets.Export,
+	}
 	if a.assets.Import != nil {
 		actions.Import = func(done func([]byte, error)) {
 			state.generation++

@@ -48,7 +48,10 @@ func exportedBackground(
 }
 
 func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture(version)
 			s := testutil.Open(t, f)
@@ -67,7 +70,10 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 			}
 			if got := color.RGBAModel.Convert(
 				bitmap.Palette[1],
-			); got != (color.RGBA{R: 8, A: 255}) {
+			); got != (color.RGBA{
+				R: 8,
+				A: 255,
+			}) {
 				t.Fatal("fixed native color", got)
 			}
 			if _, err = source.ImportPNG(
@@ -83,7 +89,12 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 					bitmap.SetColorIndex(x, y, 51)
 				}
 			}
-			bitmap.Palette[51] = color.RGBA{R: 250, G: 130, B: 1, A: 255}
+			bitmap.Palette[51] = color.RGBA{
+				R: 250,
+				G: 130,
+				B: 1,
+				A: 255,
+			}
 			content := backgroundPNG(t, bitmap)
 			draft, err := source.ImportPNG(content)
 			if err != nil {
@@ -91,7 +102,11 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 			}
 			clear(content)
 			preview := draft.Image()
-			if preview.RGBAAt(0, 0) != (color.RGBA{R: 247, G: 132, A: 255}) {
+			if preview.RGBAAt(0, 0) != (color.RGBA{
+				R: 247,
+				G: 132,
+				A: 255,
+			}) {
 				t.Fatal("preview did not use GBA colors", preview.RGBAAt(0, 0))
 			}
 			clear(preview.Pix)
@@ -110,7 +125,13 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			want := bytes.Clone(before.Data)
-			for _, name := range []string{"worldmap_image", "worldmap_palette", "worldmap_palette_map", "worldmap_palette_reload", "worldmap_palette_fade"} {
+			for _, name := range []string{
+				"worldmap_image",
+				"worldmap_palette",
+				"worldmap_palette_map",
+				"worldmap_palette_reload",
+				"worldmap_palette_fade",
+			} {
 				site := f.GetPosition(name + "_pointer")
 				copy(want[site:site+4], after.Data[site:site+4])
 				at, ok := gba.Pointer(after.Data, site)
@@ -127,8 +148,12 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 				after.Data,
 				f.GetPosition("worldmap_image_pointer"),
 			)
-			wantPixels := bytes.Repeat([]byte{0x11}, 480*320/2)
-			copy(wantPixels, bytes.Repeat([]byte{0x33}, 32))
+			wantPixels := bytes.Repeat([]byte{
+				0x11,
+			}, 480*320/2)
+			copy(wantPixels, bytes.Repeat([]byte{
+				0x33,
+			}, 32))
 			if !bytes.Equal(
 				wantPixels,
 				after.Data[pixels:pixels+len(wantPixels)],
@@ -139,7 +164,10 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 				after.Data,
 				f.GetPosition("worldmap_palette_pointer"),
 			)
-			for _, name := range []string{"worldmap_palette_reload", "worldmap_palette_fade"} {
+			for _, name := range []string{
+				"worldmap_palette_reload",
+				"worldmap_palette_fade",
+			} {
 				at, _ := gba.Pointer(after.Data, f.GetPosition(name+"_pointer"))
 				if at != palette {
 					t.Fatal("confirmed palette consumer lost", name)
@@ -147,7 +175,10 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 			}
 			oldPalette := f.GetPosition("worldmap_palette")
 			wantPalette := bytes.Clone(before.Data[oldPalette : oldPalette+128])
-			copy(wantPalette[102:], []byte{0x1E, 0x82})
+			copy(wantPalette[102:], []byte{
+				0x1E,
+				0x82,
+			})
 			if !bytes.Equal(wantPalette, after.Data[palette:palette+128]) {
 				t.Fatal("incorrect color or unused high bits")
 			}
@@ -197,7 +228,11 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 				scene.Background.RGBAAt(
 					0,
 					0,
-				) != (color.RGBA{R: 247, G: 132, A: 255}) ||
+				) != (color.RGBA{
+					R: 247,
+					G: 132,
+					A: 255,
+				}) ||
 				scene.RoadErr != nil {
 				t.Fatal("saved scene", scene.BackgroundErr, scene.RoadErr)
 			}
@@ -213,7 +248,11 @@ func TestWorldMapBackgroundReplacementAndHistory(t *testing.T) {
 }
 
 func TestWorldMapBackgroundPartialReplacement(t *testing.T) {
-	for _, changed := range []string{"worldmap_image", "worldmap_palette", "worldmap_palette_map"} {
+	for _, changed := range []string{
+		"worldmap_image",
+		"worldmap_palette",
+		"worldmap_palette_map",
+	} {
 		t.Run(changed, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture("FE8U")
 			// Unreadable roads do not block an independent background edit.
@@ -228,7 +267,10 @@ func TestWorldMapBackgroundPartialReplacement(t *testing.T) {
 			case "worldmap_image":
 				bitmap.SetColorIndex(0, 0, 0)
 			case "worldmap_palette":
-				bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+				bitmap.Palette[1] = color.RGBA{
+					B: 255,
+					A: 255,
+				}
 			case "worldmap_palette_map":
 				for y := range 8 {
 					for x := range 8 {
@@ -250,7 +292,9 @@ func TestWorldMapBackgroundPartialReplacement(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			want := bytes.Clone(before.Data)
-			names := []string{changed}
+			names := []string{
+				changed,
+			}
 			if changed == "worldmap_palette" {
 				names = append(
 					names,
@@ -274,7 +318,10 @@ func TestWorldMapBackgroundPartialReplacement(t *testing.T) {
 }
 
 func TestWorldMapBackgroundIndependentPaletteConsumers(t *testing.T) {
-	for _, independent := range []string{"worldmap_palette_reload", "worldmap_palette_fade"} {
+	for _, independent := range []string{
+		"worldmap_palette_reload",
+		"worldmap_palette_fade",
+	} {
 		t.Run(independent, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture("FE8U")
 			f.WritePointer(f.GetPosition(independent+"_pointer"), 0x279000)
@@ -284,7 +331,10 @@ func TestWorldMapBackgroundIndependentPaletteConsumers(t *testing.T) {
 				t.Fatal(err)
 			}
 			bitmap := exportedBackground(t, source)
-			bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[1] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			draft, err := source.ImportPNG(backgroundPNG(t, bitmap))
 			if err != nil {
 				t.Fatal(err)
@@ -299,7 +349,11 @@ func TestWorldMapBackgroundIndependentPaletteConsumers(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			want := bytes.Clone(before.Data)
-			for _, name := range []string{"worldmap_palette", "worldmap_palette_reload", "worldmap_palette_fade"} {
+			for _, name := range []string{
+				"worldmap_palette",
+				"worldmap_palette_reload",
+				"worldmap_palette_fade",
+			} {
 				if name == independent {
 					continue
 				}
@@ -336,7 +390,9 @@ func TestWorldMapBackgroundImportDuringDocumentEdit(t *testing.T) {
 		draft, err := source.ImportPNG(content)
 		finished <- result{draft, err}
 	}()
-	if err = s.Records.Set(records.Units, []int{1}, "level", 9); err != nil {
+	if err = s.Records.Set(records.Units, []int{
+		1,
+	}, "level", 9); err != nil {
 		t.Fatal(err)
 	}
 	imported := <-finished
@@ -364,7 +420,10 @@ func TestWorldMapBackgroundImportDuringDocumentEdit(t *testing.T) {
 func TestWorldMapBackgroundRejectedImports(t *testing.T) {
 	s := testutil.Open(t, testutil.NewWorldMapBackgroundFixture("FE8J"))
 	before, state := s.Document.Snapshot(), s.Document.State()
-	for _, tone := range []worldmap.BackgroundTone{-1, 256} {
+	for _, tone := range []worldmap.BackgroundTone{
+		-1,
+		256,
+	} {
 		if _, err := s.WorldMap.Background(
 			tone,
 		); !errors.Is(
@@ -382,7 +441,16 @@ func TestWorldMapBackgroundRejectedImports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, scenario := range []string{"mixed-banks", "high-index", "transparent", "semi-transparent", "size", "true-color", "truncated", "file-size"} {
+	for _, scenario := range []string{
+		"mixed-banks",
+		"high-index",
+		"transparent",
+		"semi-transparent",
+		"size",
+		"true-color",
+		"truncated",
+		"file-size",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			bitmap := exportedBackground(t, source)
 			var content []byte
@@ -396,7 +464,10 @@ func TestWorldMapBackgroundRejectedImports(t *testing.T) {
 			case "transparent":
 				bitmap.Palette[0] = color.Transparent
 			case "semi-transparent":
-				bitmap.Palette[0] = color.NRGBA{R: 255, A: 128}
+				bitmap.Palette[0] = color.NRGBA{
+					R: 255,
+					A: 128,
+				}
 			case "size":
 				bitmap.Rect.Max.X--
 				want = worldmap.ErrBackgroundSize
@@ -429,7 +500,17 @@ func TestWorldMapBackgroundRejectedImports(t *testing.T) {
 }
 
 func TestWorldMapBackgroundPlanFailures(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "overlap", "palette-consumer-overlap", "capacity", "combined-capacity", "malformed", "source-overlap"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"overlap",
+		"palette-consumer-overlap",
+		"capacity",
+		"combined-capacity",
+		"malformed",
+		"source-overlap",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture("FE8J")
 			if scenario == "capacity" || scenario == "combined-capacity" {
@@ -456,7 +537,11 @@ func TestWorldMapBackgroundPlanFailures(t *testing.T) {
 				}
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: at, Stride: 52, Count: 1},
+					records.Layout{
+						Address: at,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -475,7 +560,10 @@ func TestWorldMapBackgroundPlanFailures(t *testing.T) {
 			bitmap.SetColorIndex(0, 0, (bitmap.ColorIndexAt(0, 0)&0x30)|2)
 			if scenario == "combined-capacity" ||
 				scenario == "palette-consumer-overlap" {
-				bitmap.Palette[2] = color.RGBA{B: 255, A: 255}
+				bitmap.Palette[2] = color.RGBA{
+					B: 255,
+					A: 255,
+				}
 			}
 			draft, err := source.ImportPNG(backgroundPNG(t, bitmap))
 			if err != nil {
@@ -495,7 +583,9 @@ func TestWorldMapBackgroundPlanFailures(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -541,7 +631,10 @@ func TestWorldMapBackgroundPlanFailures(t *testing.T) {
 }
 
 func TestDarkWorldMapPaletteAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture(version)
 			s := testutil.Open(t, f)
@@ -551,12 +644,18 @@ func TestDarkWorldMapPaletteAndHistory(t *testing.T) {
 				t.Fatal(err)
 			}
 			bitmap := exportedBackground(t, source)
-			bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[1] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			draft, err := source.ImportPNG(backgroundPNG(t, bitmap))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if draft.Image().RGBAAt(0, 0) != (color.RGBA{B: 255, A: 255}) {
+			if draft.Image().RGBAAt(0, 0) != (color.RGBA{
+				B: 255,
+				A: 255,
+			}) {
 				t.Fatal("dark preview")
 			}
 			plan, err := s.WorldMap.PlanBackground(draft)
@@ -594,8 +693,14 @@ func TestDarkWorldMapPaletteAndHistory(t *testing.T) {
 				scene.DarkBackground.RGBAAt(
 					0,
 					0,
-				) != (color.RGBA{B: 255, A: 255}) ||
-				scene.Background.RGBAAt(0, 0) != (color.RGBA{R: 8, A: 255}) {
+				) != (color.RGBA{
+					B: 255,
+					A: 255,
+				}) ||
+				scene.Background.RGBAAt(0, 0) != (color.RGBA{
+					R: 8,
+					A: 255,
+				}) {
 				t.Fatal("palette isolation", scene)
 			}
 			if !s.Document.Undo() || s.Document.State().CanUndo ||
@@ -621,7 +726,10 @@ func TestDarkWorldMapPaletteAndHistory(t *testing.T) {
 			).DarkBackground.RGBAAt(
 				0,
 				0,
-			) != (color.RGBA{B: 255, A: 255}) {
+			) != (color.RGBA{
+				B: 255,
+				A: 255,
+			}) {
 				t.Fatal("saved dark palette")
 			}
 		})
@@ -629,7 +737,14 @@ func TestDarkWorldMapPaletteAndHistory(t *testing.T) {
 }
 
 func TestDarkWorldMapPaletteFailures(t *testing.T) {
-	for _, scenario := range []string{"pixel-index", "bank", "overlap", "capacity", "bad-dark", "bad-day"} {
+	for _, scenario := range []string{
+		"pixel-index",
+		"bank",
+		"overlap",
+		"capacity",
+		"bad-dark",
+		"bad-day",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture("FE8J")
 			if scenario == "bad-dark" {
@@ -647,7 +762,11 @@ func TestDarkWorldMapPaletteFailures(t *testing.T) {
 			if scenario == "overlap" {
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: 0xC4594, Stride: 52, Count: 1},
+					records.Layout{
+						Address: 0xC4594,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -669,7 +788,10 @@ func TestDarkWorldMapPaletteFailures(t *testing.T) {
 				t.Fatal(err)
 			}
 			bitmap := exportedBackground(t, source)
-			bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+			bitmap.Palette[1] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			if scenario == "pixel-index" {
 				bitmap.SetColorIndex(0, 0, 2)
 			}

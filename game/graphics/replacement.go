@@ -19,7 +19,10 @@ func (s *Editor) Plan(ref Ref, content []byte) (result *Plan, err error) {
 		err = fault.Wrap(
 			err,
 			"game.plan_asset",
-			fault.Context{Resource: string(ref.Kind), ResourceID: new(ref.ID)},
+			fault.Context{
+				Resource:   string(ref.Kind),
+				ResourceID: new(ref.ID),
+			},
 		)
 	}()
 	backend, err := s.backend(ref)
@@ -74,7 +77,11 @@ func (s *Editor) Plan(ref Ref, content []byte) (result *Plan, err error) {
 	}
 	builder := romwrite.NewBuilder(s.image.Data, romwrite.Protection{
 		Pointer: func(data []byte, _ romwrite.Owner, site int) error {
-			if !validTargets(data, []Replacement{{Pointer: site}}, references) {
+			if !validTargets(data, []Replacement{
+				{
+					Pointer: site,
+				},
+			}, references) {
 				return edit.ErrLayout
 			}
 			return nil
@@ -93,7 +100,9 @@ func (s *Editor) Plan(ref Ref, content []byte) (result *Plan, err error) {
 		}
 	}
 	plan := builder.Plan()
-	prospective := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
+	prospective := bytes.Repeat([]byte{
+		0xFF,
+	}, plan.Edit.Size)
 	copy(prospective, s.image.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)
@@ -131,7 +140,9 @@ func (s *Editor) Apply(plan *Plan) (err error) {
 		ctx.Resource = string(plan.ref.Kind)
 		ctx.ResourceID = new(plan.ref.ID)
 	}
-	defer func() { err = fault.Wrap(err, "game.apply_asset", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_asset", ctx)
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}
@@ -202,17 +213,25 @@ type Plan struct {
 	image  *image.RGBA
 }
 
-func (e *Plan) Ref() Ref { return e.ref }
+func (e *Plan) Ref() Ref {
+	return e.ref
+}
 
 func (e *Plan) Current(editor *Editor) bool {
 	return e != nil && e.commit.Current(editor.context)
 }
 
-func (e *Plan) Revision() uint64 { return e.commit.Revision() }
+func (e *Plan) Revision() uint64 {
+	return e.commit.Revision()
+}
 
-func (e *Plan) Uses() []Use { return slices.Clone(e.uses) }
+func (e *Plan) Uses() []Use {
+	return slices.Clone(e.uses)
+}
 
-func (e *Plan) Bounds() image.Rectangle { return e.image.Bounds() }
+func (e *Plan) Bounds() image.Rectangle {
+	return e.image.Bounds()
+}
 
 func (e *Plan) Image() *image.RGBA {
 	out := image.NewRGBA(e.image.Bounds())

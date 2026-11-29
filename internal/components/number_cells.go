@@ -14,15 +14,18 @@ import (
 // NumberCell describes one numeric table cell. Key must be comparable and stay
 // with its record through reordering. Domain validation and writes stay in Set.
 type NumberCell struct {
-	Key             any
-	Value, Min, Max int64
-	Label, Help     string
-	Selected        bool
-	Focus           *ui.Handle
-	CanEdit         func() bool
-	Select          func()
-	Changed         func()
-	Set             func(int64) error
+	Key      any
+	Value    int64
+	Min      int64
+	Max      int64
+	Label    string
+	Help     string
+	Selected bool
+	Focus    *ui.Handle
+	CanEdit  func() bool
+	Select   func()
+	Changed  func()
+	Set      func(int64) error
 }
 
 func (cell NumberCell) editable() bool {
@@ -56,7 +59,9 @@ type NumberCells struct {
 }
 
 // Pending reports an open editor, including valid text not yet confirmed.
-func (cells *NumberCells) Pending() bool { return cells.active != nil }
+func (cells *NumberCells) Pending() bool {
+	return cells.active != nil
+}
 
 func (cells *NumberCells) Invalid() bool {
 	for _, draft := range cells.drafts {
@@ -127,7 +132,10 @@ func (cells *NumberCells) Begin(key any) {
 		draft.cell.Select()
 	}
 	cells.click.at = time.Time{}
-	cells.active = &numberCellEdit{key: key, fresh: true}
+	cells.active = &numberCellEdit{
+		key:   key,
+		fresh: true,
+	}
 }
 
 func (draft *numberCellDraft) problem() string {
@@ -265,7 +273,12 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 		color := c.Theme().AccentText
 		box.DrawOver(func(p *ui.Painter, r ui.Rect) {
 			p.Stroke(
-				ui.Rect{X: r.X + 1, Y: r.Y + 1, W: r.W - 2, H: r.H - 2},
+				ui.Rect{
+					X: r.X + 1,
+					Y: r.Y + 1,
+					W: r.W - 2,
+					H: r.H - 2,
+				},
 				color,
 				2,
 				1,

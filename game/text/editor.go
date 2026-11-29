@@ -14,12 +14,13 @@ const Resource = "text"
 // Use identifies a confirmed text operand. Script uses retain their entry
 // pointer, instruction address and source role for precise navigation.
 type Use struct {
-	Kind             string
-	ID               int
-	Field            string
-	Pointer, Address int
-	Source           string
-	Record           int // Physical quote-table index for independent script roots.
+	Kind    string
+	ID      int
+	Field   string
+	Pointer int
+	Address int
+	Source  string
+	Record  int // Physical quote-table index for independent script roots.
 }
 
 // References contains confirmed protection and usage facts supplied by the
@@ -49,7 +50,11 @@ func New(
 	format Format,
 	references func([]byte, uint16) References,
 ) *Editor {
-	return &Editor{context: context, format: format, references: references}
+	return &Editor{
+		context:    context,
+		format:     format,
+		references: references,
+	}
 }
 
 func (s *Editor) refresh() error {
@@ -61,7 +66,9 @@ func (s *Editor) refresh() error {
 	return s.context.Validate(s.image.Data)
 }
 
-func (s *Editor) Commands() []string { return s.format.Commands() }
+func (s *Editor) Commands() []string {
+	return s.format.Commands()
+}
 
 // Uses returns confirmed operands and whether every declared script entry was
 // understood. A complete search still excludes undeclared custom consumers.
@@ -82,7 +89,11 @@ func (s *Editor) Value(id uint16) (Value, error) {
 }
 
 func (s *Editor) Entries() (entries []Entry, err error) {
-	defer func() { err = fault.Wrap(err, "game.list_text", fault.Context{Resource: Resource}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.list_text", fault.Context{
+			Resource: Resource,
+		})
+	}()
 	if err = s.refresh(); err != nil {
 		return nil, err
 	}
@@ -116,7 +127,10 @@ func (s *Editor) Read(id uint16) (result Value, err error) {
 		err = fault.Wrap(
 			err,
 			"game.text_by_id",
-			fault.Context{Resource: Resource, ResourceID: new(int(id))},
+			fault.Context{
+				Resource:   Resource,
+				ResourceID: new(int(id)),
+			},
 		)
 	}()
 	if err = s.refresh(); err != nil {
@@ -134,7 +148,10 @@ func (s *Editor) Read(id uint16) (result Value, err error) {
 		value.Editable, value.ReadOnlyReason = false, fault.Wrap(
 			ErrText,
 			"game.recovered_text_table",
-			fault.Context{Resource: Resource, ResourceID: new(int(id))},
+			fault.Context{
+				Resource:   Resource,
+				ResourceID: new(int(id)),
+			},
 		)
 	}
 	return value, err

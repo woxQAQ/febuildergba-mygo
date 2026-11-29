@@ -22,10 +22,14 @@ var portraitFacePieces = [][6]int{
 }
 
 type assetPart struct {
-	pointer, width, length int
-	data, header, palette  []byte
-	compressed             bool
-	pieces                 [][6]int
+	pointer    int
+	width      int
+	length     int
+	data       []byte
+	header     []byte
+	palette    []byte
+	compressed bool
+	pieces     [][6]int
 }
 
 type assetSheet struct {
@@ -101,14 +105,20 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 			return sheet, fault.New(
 				graphics.ErrImage,
 				"game.read_class_card",
-				fault.Context{ResourceID: new(id)},
+				fault.Context{
+					ResourceID: new(id),
+				},
 				err,
 			)
 		}
 		height := len(part.data) / 40
-		part.pieces = [][6]int{{0, 0, 80, height, 0, 0}}
+		part.pieces = [][6]int{
+			{0, 0, 80, height, 0, 0},
+		}
 		sheet.image = image.NewRGBA(image.Rect(0, 0, 80, height))
-		sheet.parts = []assetPart{part}
+		sheet.parts = []assetPart{
+			part,
+		}
 		return sheet, sheet.render()
 	}
 	if f.Mode != nil && f.Mode(data) != Standard {
@@ -123,13 +133,18 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 		width:      32,
 		length:     512,
 		compressed: f.MiniOptional,
-		pieces:     [][6]int{{96, 16, 32, 32, 0, 0}},
+		pieces: [][6]int{
+			{96, 16, 32, 32, 0, 0},
+		},
 	})
 	if err != nil {
 		return sheet, err
 	}
 	sheet.image = image.NewRGBA(image.Rect(0, 0, 128, 112))
-	sheet.parts = []assetPart{main, mini}
+	sheet.parts = []assetPart{
+		main,
+		mini,
+	}
 	if f.MouthTilesOffset >= 0 {
 		mouthPieces := make([][6]int, 6)
 		for i := range mouthPieces {
@@ -293,7 +308,10 @@ func (s assetSheet) encode(src image.Image) ([]graphics.Replacement, error) {
 		// validated.
 		resources = append(
 			resources,
-			graphics.Replacement{Pointer: part.pointer, Data: content},
+			graphics.Replacement{
+				Pointer: part.pointer,
+				Data:    content,
+			},
 		)
 	}
 	resources = append(

@@ -12,10 +12,11 @@ type AbilityValue struct {
 }
 
 type AbilityReference struct {
-	ClassID           int
-	ClassName         string
-	GrowthSteps       int
-	Values, ClassBase []AbilityValue
+	ClassID     int
+	ClassName   string
+	GrowthSteps int
+	Values      []AbilityValue
+	ClassBase   []AbilityValue
 }
 
 var abilityOrder = []string{
@@ -58,7 +59,9 @@ func (s *Editor) ReferenceAbilities(
 	if table == nil || table.Err != nil {
 		return AbilityReference{}, edit.ErrLayout
 	}
-	result := AbilityReference{ClassID: classID}
+	result := AbilityReference{
+		ClassID: classID,
+	}
 	found := false
 	for _, row := range table.Rows {
 		if row.ID == classID {

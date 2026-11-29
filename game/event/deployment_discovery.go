@@ -36,11 +36,16 @@ func (s *Editor) Deployments(
 		err = fault.Wrap(
 			err,
 			"game.chapter_deployments",
-			fault.Context{Table: string(records.Chapters), RecordID: new(id)},
+			fault.Context{
+				Table:    string(records.Chapters),
+				RecordID: new(id),
+			},
 		)
 	}()
 	s.Refresh()
-	defer func() { result.binding = s.image.Stamp() }()
+	defer func() {
+		result.binding = s.image.Stamp()
+	}()
 	if s.context.Validate(s.image.Data) != nil {
 		return result, edit.ErrVersion
 	}
@@ -68,7 +73,9 @@ func (f Format) ReadDeployments(
 		Resource:   HeaderField,
 		ResourceID: new(int(eventID)),
 	}
-	defer func() { err = fault.Wrap(err, "game.read_deployment_entries", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.read_deployment_entries", ctx)
+	}()
 	base, err := f.eventHeader(data, eventID)
 	if err != nil {
 		return result, err
@@ -96,18 +103,22 @@ func (f Format) ReadDeployments(
 
 // ScriptClaims reports decoded instructions and their call sites, separately
 // from deployment payloads returned by each group's Regions method.
-func (d Deployments) ScriptClaims() []romwrite.Claim { return slices.Clone(d.scripts) }
+func (d Deployments) ScriptClaims() []romwrite.Claim {
+	return slices.Clone(d.scripts)
+}
 
 // Discovery follows typed operands with bounded recursion. It does not execute
 // branches, ASM, or dynamic calls, and reports incomplete discovery explicitly.
 type deploymentScanner struct {
-	format             Format
-	data               []byte
-	result             *Deployments
-	seen, active       map[int]bool
-	parsed             *deployment.Reader
-	remaining, chapter int
-	texts              *[]uint16
+	format    Format
+	data      []byte
+	result    *Deployments
+	seen      map[int]bool
+	active    map[int]bool
+	parsed    *deployment.Reader
+	remaining int
+	chapter   int
+	texts     *[]uint16
 }
 
 func (s *deploymentScanner) warn(at int) {
@@ -194,12 +205,15 @@ func (s *deploymentScanner) conditions(base int, table Table) {
 }
 
 type deploymentInstruction struct {
-	length               int
-	end                  bool
-	call                 int
-	loads                []int
-	label, branch, mapID int
-	chapterEnd, jump     bool
+	length     int
+	end        bool
+	call       int
+	loads      []int
+	label      int
+	branch     int
+	mapID      int
+	chapterEnd bool
+	jump       bool
 }
 
 func (s *deploymentScanner) instruction(
@@ -233,7 +247,9 @@ func (s *deploymentScanner) sizedInstruction(
 	case op == 0x0A && header == 0x40 && command.length == 8:
 		command.call = at + 4
 	case op == 0x2C && command.length == 8 && header >= 0x40 && header <= 0x42:
-		command.loads = []int{at + 4}
+		command.loads = []int{
+			at + 4,
+		}
 	case op == 0x25 && command.length == 4:
 		value := gba.Uint16(s.data, at+2)
 		if value == 0xFFFF {
@@ -301,7 +317,8 @@ func (s *deploymentScanner) walk(
 			return mapID
 		}
 		s.result.scripts = append(s.result.scripts, romwrite.Claim{
-			Start: at, End: at + command.length,
+			Start: at,
+			End:   at + command.length,
 			Owner: ScriptCodeOwner(),
 		})
 		// A call operand is a pointer site only when its word resolves; discovery
@@ -310,7 +327,8 @@ func (s *deploymentScanner) walk(
 		if command.call >= 0 {
 			if _, valid := gba.Pointer(s.data, command.call); valid {
 				s.result.scripts = append(s.result.scripts, romwrite.Claim{
-					Start: command.call, End: command.call + 4,
+					Start: command.call,
+					End:   command.call + 4,
 					Owner: ScriptOwner(command.call),
 					Host:  ScriptCodeOwner(),
 					Site:  true,
@@ -406,7 +424,10 @@ func (s *deploymentScanner) loadHelper(
 	// These native LOAD helpers receive pointers in slots 2 and 3. The value
 	// 1 means to reuse an existing group and is not a pointer site to rewrite.
 	if mapID == s.chapter {
-		for _, slot := range []int{2, 3} {
+		for _, slot := range []int{
+			2,
+			3,
+		} {
 			if site := slots.slots[slot]; site != 0 {
 				if _, valid := gba.Pointer(s.data, site); valid {
 					s.add(site, source)

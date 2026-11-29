@@ -19,12 +19,18 @@ var ErrScene = fault.Code{
 // SceneFormat names the native daytime background and road graphics roots.
 // Road words are relative to the engine's character and palette base.
 type SceneFormat struct {
-	Image, Palette, PaletteMap int
+	Image      int
+	Palette    int
+	PaletteMap int
 	// Reload and fade are confirmed consumers of the daytime palette. The
 	// dark palette is replaced independently and never follows daytime writes.
-	PaletteReload, PaletteFade, DarkPalette int
+	PaletteReload int
+	PaletteFade   int
+	DarkPalette   int
 	// The second image consumer reloads roads when returning to the map.
-	RoadTiles, RoadTilesReload, RoadPalette int
+	RoadTiles       int
+	RoadTilesReload int
+	RoadPalette     int
 }
 
 type roadTile struct {
@@ -95,7 +101,11 @@ func compressedAsset(data []byte, site, limit int) ([]byte, int, int, error) {
 			ErrScene,
 			"worldmap.decompress_scene",
 			fault.Context{
-				Range: &fault.Range{Offset: at, Length: 4, Size: len(data)},
+				Range: &fault.Range{
+					Offset: at,
+					Length: 4,
+					Size:   len(data),
+				},
 			},
 			err,
 		)
@@ -105,7 +115,11 @@ func compressedAsset(data []byte, site, limit int) ([]byte, int, int, error) {
 
 func (f SceneFormat) claims(data []byte) []romwrite.Claim {
 	var claims []romwrite.Claim
-	for _, asset := range []struct{ site, length, limit int }{
+	for _, asset := range []struct {
+		site   int
+		length int
+		limit  int
+	}{
 		{f.Image, MapWidth * MapHeight / 2, 0},
 		{f.Palette, 128, 0},
 		{f.PaletteReload, 128, 0},
@@ -119,7 +133,10 @@ func (f SceneFormat) claims(data []byte) []romwrite.Claim {
 		if asset.site < 0xC0 || !gba.Within(data, asset.site, 4) {
 			continue
 		}
-		owner := romwrite.Owner{Resource: "worldmap.scene", ID: asset.site}
+		owner := romwrite.Owner{
+			Resource: "worldmap.scene",
+			ID:       asset.site,
+		}
 		claims = append(
 			claims,
 			romwrite.Claim{
@@ -140,7 +157,11 @@ func (f SceneFormat) claims(data []byte) []romwrite.Claim {
 		if err == nil {
 			claims = append(
 				claims,
-				romwrite.Claim{Start: at, End: at + length, Owner: owner},
+				romwrite.Claim{
+					Start: at,
+					End:   at + length,
+					Owner: owner,
+				},
 			)
 		}
 	}
@@ -169,15 +190,21 @@ func (f SceneFormat) road(data []byte, route Route) (*image.RGBA, error) {
 // Scene contains independent background and selected-road results. A damaged
 // graphic does not prevent endpoint editing or hide node/control coordinates.
 type Scene struct {
-	Background, DarkBackground, Road          *image.RGBA
-	BackgroundErr, DarkBackgroundErr, RoadErr error
+	Background        *image.RGBA
+	DarkBackground    *image.RGBA
+	Road              *image.RGBA
+	BackgroundErr     error
+	DarkBackgroundErr error
+	RoadErr           error
 }
 
 type sceneCache struct {
-	stamp            edit.Stamp
-	background, dark *image.RGBA
-	err, darkErr     error
-	routes           map[int]Scene
+	stamp      edit.Stamp
+	background *image.RGBA
+	dark       *image.RGBA
+	err        error
+	darkErr    error
+	routes     map[int]Scene
 }
 
 // BackgroundImage returns a cached background independently of the route table.

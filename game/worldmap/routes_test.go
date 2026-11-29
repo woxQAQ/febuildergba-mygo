@@ -18,7 +18,10 @@ import (
 )
 
 func TestNativeRoutesEditAndHistory(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapRouteFixture(version)
 			s := testutil.Open(t, f)
@@ -27,8 +30,16 @@ func TestNativeRoutesEditAndHistory(t *testing.T) {
 				t.Fatal(routes, err)
 			}
 			original := []worldmap.MovementPoint{
-				{Progress: 1024, X: -2, Y: 24},
-				{Progress: 3072, X: 48, Y: 40},
+				{
+					Progress: 1024,
+					X:        -2,
+					Y:        24,
+				},
+				{
+					Progress: 3072,
+					X:        48,
+					Y:        40,
+				},
 			}
 			if !slices.Equal(routes[0].Points(), original) ||
 				routes[2].Movement != 0 {
@@ -42,9 +53,21 @@ func TestNativeRoutesEditAndHistory(t *testing.T) {
 				t.Fatal(err)
 			}
 			points := []worldmap.MovementPoint{
-				{Progress: 512, X: -32768, Y: 32767},
-				{Progress: 2048, X: 41, Y: 52},
-				{Progress: 3584, X: 80, Y: -4},
+				{
+					Progress: 512,
+					X:        -32768,
+					Y:        32767,
+				},
+				{
+					Progress: 2048,
+					X:        41,
+					Y:        52,
+				},
+				{
+					Progress: 3584,
+					X:        80,
+					Y:        -4,
+				},
 			}
 			if err = d.SetPoints(points); err != nil {
 				t.Fatal(err)
@@ -58,7 +81,9 @@ func TestNativeRoutesEditAndHistory(t *testing.T) {
 				state != s.Document.State() {
 				t.Fatal("preview changed document")
 			}
-			if !slices.Equal(plan.Shared(), []int{1}) {
+			if !slices.Equal(plan.Shared(), []int{
+				1,
+			}) {
 				t.Fatal("shared users", plan.Shared())
 			}
 			// Changes to the draft and returned slices cannot mutate a frozen plan.
@@ -80,10 +105,38 @@ func TestNativeRoutesEditAndHistory(t *testing.T) {
 				testutil.PointerWord(len(before.Data)),
 			)
 			want = append(want, []byte{
-				0, 2, 0, 0, 0, 0x80, 0xFF, 0x7F,
-				0, 8, 0, 0, 41, 0, 52, 0,
-				0, 14, 0, 0, 80, 0, 0xFC, 0xFF,
-				0xFE, 0xFF, 0xFF, 0xFF, 0x91, 0xA2, 0xB3, 0xC4,
+				0,
+				2,
+				0,
+				0,
+				0,
+				0x80,
+				0xFF,
+				0x7F,
+				0,
+				8,
+				0,
+				0,
+				41,
+				0,
+				52,
+				0,
+				0,
+				14,
+				0,
+				0,
+				80,
+				0,
+				0xFC,
+				0xFF,
+				0xFE,
+				0xFF,
+				0xFF,
+				0xFF,
+				0x91,
+				0xA2,
+				0xB3,
+				0xC4,
 			}...)
 			if !bytes.Equal(after.Data, want) {
 				t.Fatal(
@@ -119,15 +172,41 @@ func TestRoutePointCreationAndRemoval(t *testing.T) {
 	s := testutil.Open(t, testutil.NewWorldMapRouteFixture("FE8U"))
 	d, _ := s.WorldMap.NewRouteDraft(2)
 	points := []worldmap.MovementPoint{
-		{Progress: 300, X: 1, Y: 2},
-		{Progress: 800, X: 2, Y: 3},
-		{Progress: 1300, X: 3, Y: 4},
-		{Progress: 1800, X: 4, Y: 5},
-		{Progress: 2300, X: 5, Y: 6},
-		{Progress: 2800, X: 6, Y: 7},
+		{
+			Progress: 300,
+			X:        1,
+			Y:        2,
+		},
+		{
+			Progress: 800,
+			X:        2,
+			Y:        3,
+		},
+		{
+			Progress: 1300,
+			X:        3,
+			Y:        4,
+		},
+		{
+			Progress: 1800,
+			X:        4,
+			Y:        5,
+		},
+		{
+			Progress: 2300,
+			X:        5,
+			Y:        6,
+		},
+		{
+			Progress: 2800,
+			X:        6,
+			Y:        7,
+		},
 	}
 	if err := d.SetPoints(
-		append(slices.Clone(points), worldmap.MovementPoint{Progress: 3300}),
+		append(slices.Clone(points), worldmap.MovementPoint{
+			Progress: 3300,
+		}),
 	); !errors.Is(
 		err,
 		edit.ErrValue,
@@ -151,14 +230,26 @@ func TestRoutePointCreationAndRemoval(t *testing.T) {
 	data := s.Document.Snapshot().Data
 	if !bytes.Equal(
 		data[len(data)-8:],
-		[]byte{255, 255, 255, 255, 0, 0, 0, 0},
+		[]byte{
+			255,
+			255,
+			255,
+			255,
+			0,
+			0,
+			0,
+			0,
+		},
 	) {
 		t.Fatal("new terminator")
 	}
 	if len(data) != len(before.Data)+56 {
 		t.Fatal("payload size")
 	}
-	for _, count := range []int{3, 0} {
+	for _, count := range []int{
+		3,
+		0,
+	} {
 		d, _ = s.WorldMap.NewRouteDraft(2)
 		if err = d.SetPoints(points[:count]); err != nil {
 			t.Fatal(err)
@@ -184,7 +275,23 @@ func TestRoutePointCreationAndRemoval(t *testing.T) {
 }
 
 func TestRouteFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "duplicate", "self", "capacity", "progress", "record", "movement-overlap", "road-overlap", "halfword-road-overlap", "node-overlap", "scene-overlap", "root-overlap", "unreadable-movement"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"duplicate",
+		"self",
+		"capacity",
+		"progress",
+		"record",
+		"movement-overlap",
+		"road-overlap",
+		"halfword-road-overlap",
+		"node-overlap",
+		"scene-overlap",
+		"root-overlap",
+		"unreadable-movement",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapRouteFixture("FE8J")
 			at := f.GetPosition("worldmap_routes")
@@ -208,14 +315,21 @@ func TestRouteFailuresAreAtomic(t *testing.T) {
 				f.WritePointer(at+8, 0x7FFFFC)
 			case "capacity":
 				for i := 4; i < 11; i++ {
-					f.WriteAt(at+i*12+4, []byte{5, byte(i + 5)})
+					f.WriteAt(at+i*12+4, []byte{
+						5,
+						byte(i + 5),
+					})
 				}
 			}
 			s := testutil.Open(t, f)
 			if scenario == "record" {
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: at, Stride: 52, Count: 1},
+					records.Layout{
+						Address: at,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -240,15 +354,23 @@ func TestRouteFailuresAreAtomic(t *testing.T) {
 			case "progress":
 				_ = d.SetPoints(
 					[]worldmap.MovementPoint{
-						{Progress: 3000},
-						{Progress: 1000},
+						{
+							Progress: 3000,
+						},
+						{
+							Progress: 1000,
+						},
 					},
 				)
 				want = worldmap.ErrMovement
 			case "unreadable-movement":
 				before := s.Document.State()
 				if err = d.SetPoints(
-					[]worldmap.MovementPoint{{Progress: 1024}},
+					[]worldmap.MovementPoint{
+						{
+							Progress: 1024,
+						},
+					},
 				); !errors.Is(err, worldmap.ErrMovement) ||
 					before != s.Document.State() {
 					t.Fatal(err)
@@ -265,7 +387,9 @@ func TestRouteFailuresAreAtomic(t *testing.T) {
 				want = rom.ErrStale
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -301,7 +425,13 @@ func TestRouteFailuresAreAtomic(t *testing.T) {
 }
 
 func TestRouteBoundariesAndCapacity(t *testing.T) {
-	for _, scenario := range []string{"absent-table", "unaligned-table", "truncated-table", "unterminated-movement", "rom-capacity"} {
+	for _, scenario := range []string{
+		"absent-table",
+		"unaligned-table",
+		"truncated-table",
+		"unterminated-movement",
+		"rom-capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapRouteFixture("FE8U")
 			root, at := f.GetPosition(
@@ -337,7 +467,11 @@ func TestRouteBoundariesAndCapacity(t *testing.T) {
 					t.Fatal(err)
 				}
 				if err = d.SetPoints(
-					[]worldmap.MovementPoint{{Progress: 2048}},
+					[]worldmap.MovementPoint{
+						{
+							Progress: 2048,
+						},
+					},
 				); !errors.Is(
 					err,
 					worldmap.ErrMovement,
@@ -349,7 +483,11 @@ func TestRouteBoundariesAndCapacity(t *testing.T) {
 					t.Fatal(err)
 				}
 				if err = d.SetPoints(
-					[]worldmap.MovementPoint{{Progress: 2048}},
+					[]worldmap.MovementPoint{
+						{
+							Progress: 2048,
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -374,7 +512,10 @@ func TestRouteBoundariesAndCapacity(t *testing.T) {
 }
 
 func TestRouteSceneAndIndependentEditing(t *testing.T) {
-	for _, version := range []string{"FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapRouteFixture(version)
 			s := testutil.Open(t, f)
@@ -404,9 +545,15 @@ func TestRouteSceneAndIndependentEditing(t *testing.T) {
 				255,
 			}
 			for _, check := range []struct {
-				x, y  int
+				x     int
+				y     int
 				color color.RGBA
-			}{{0, 0, red}, {8, 0, green}, {0, 8, blue}, {0, 312, white}} {
+			}{
+				{0, 0, red},
+				{8, 0, green},
+				{0, 8, blue},
+				{0, 312, white},
+			} {
 				if got := scene.Background.RGBAAt(
 					check.x,
 					check.y,
@@ -415,9 +562,20 @@ func TestRouteSceneAndIndependentEditing(t *testing.T) {
 				}
 			}
 			for _, check := range []struct {
-				x, y  int
+				x     int
+				y     int
 				color color.RGBA
-			}{{8, 8, red}, {23, 8, green}, {16, 15, blue}, {24, 15, green}, {31, 8, blue}, {39, 15, green}, {32, 8, blue}, {9, 8, color.RGBA{}}, {8, 16, color.RGBA{}}} {
+			}{
+				{8, 8, red},
+				{23, 8, green},
+				{16, 15, blue},
+				{24, 15, green},
+				{31, 8, blue},
+				{39, 15, green},
+				{32, 8, blue},
+				{9, 8, color.RGBA{}},
+				{8, 16, color.RGBA{}},
+			} {
 				if got := scene.Road.RGBAAt(
 					check.x,
 					check.y,

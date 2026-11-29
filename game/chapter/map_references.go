@@ -26,7 +26,11 @@ func (s *Editor) mapChangeReferences(
 		}
 		report.Warnings = append(
 			report.Warnings,
-			maps.ChangeWarning{Chapter: chapter, Address: address, Err: err},
+			maps.ChangeWarning{
+				Chapter: chapter,
+				Address: address,
+				Err:     err,
+			},
 		)
 	}
 	remaining := 65536

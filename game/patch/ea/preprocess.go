@@ -25,10 +25,12 @@ func Assemble(
 ) (*Program, error) {
 	prelude := lowerNames(options.prelude())
 	p := &preprocessor{
-		fsys:    fsys,
-		macros:  make(map[string]macro),
-		values:  prelude,
-		history: []map[string]string{prelude},
+		fsys:   fsys,
+		macros: make(map[string]macro),
+		values: prelude,
+		history: []map[string]string{
+			prelude,
+		},
 	}
 	if err := p.readText("ea prelude", preludeSource, 0); err != nil {
 		return nil, err
@@ -45,11 +47,15 @@ func (p *preprocessor) readFile(name string, depth int) error {
 		return fault.New(
 			ErrSyntax,
 			"ea.include_depth",
-			fault.Context{Path: name},
+			fault.Context{
+				Path: name,
+			},
 			nil,
 		)
 	}
-	text, err := p.readSource(Pos{File: name})
+	text, err := p.readSource(Pos{
+		File: name,
+	})
 	if err != nil {
 		return err
 	}
@@ -62,17 +68,25 @@ func (p *preprocessor) readText(name, text string, depth int) error {
 		return fault.New(
 			ErrSyntax,
 			"ea.include_depth",
-			fault.Context{Path: name},
+			fault.Context{
+				Path: name,
+			},
 			nil,
 		)
 	}
 	p.stack = append(p.stack, name)
-	defer func() { p.stack = p.stack[:len(p.stack)-1] }()
-	if err := p.lines(text, Pos{File: name}); err != nil {
+	defer func() {
+		p.stack = p.stack[:len(p.stack)-1]
+	}()
+	if err := p.lines(text, Pos{
+		File: name,
+	}); err != nil {
 		return fault.Wrap(
 			err,
 			"ea.read_file",
-			fault.Context{Path: name},
+			fault.Context{
+				Path: name,
+			},
 		)
 	}
 	return nil
@@ -151,7 +165,10 @@ func (p *preprocessor) statements(text string, pos Pos, depth int) error {
 		return fault.New(
 			ErrSyntax,
 			"ea.macro_depth",
-			fault.Context{Path: pos.File, Field: text},
+			fault.Context{
+				Path:  pos.File,
+				Field: text,
+			},
 			nil,
 		)
 	}
@@ -166,7 +183,10 @@ func (p *preprocessor) statements(text string, pos Pos, depth int) error {
 			if name == "" {
 				break
 			}
-			p.out = append(p.out, p.instr(instr{name: name, pos: pos}))
+			p.out = append(p.out, p.instr(instr{
+				name: name,
+				pos:  pos,
+			}))
 			piece = strings.TrimSpace(rest)
 			if piece == "" {
 				break

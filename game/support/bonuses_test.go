@@ -32,10 +32,24 @@ func TestAffinityBonusWorkflow(t *testing.T) {
 				rows[1].Affinity != 1 ||
 				rows[2].Effective ||
 				rows[3].Affinity != 8 ||
-				rows[0].Values != [6]uint8{1, 2, 3, 4, 5, 6} {
+				rows[0].Values != [6]uint8{
+					1,
+					2,
+					3,
+					4,
+					5,
+					6,
+				} {
 				t.Fatal("native row identity or first-match lookup", rows)
 			}
-			for kind, value := range []int{0, 255, 17, 18, 19, 20} {
+			for kind, value := range []int{
+				0,
+				255,
+				17,
+				18,
+				19,
+				20,
+			} {
 				if err = draft.Set(
 					0,
 					support.BonusKind(kind),
@@ -59,7 +73,10 @@ func TestAffinityBonusWorkflow(t *testing.T) {
 			for _, unit := range changes[0].Units {
 				ids = append(ids, unit.ID)
 			}
-			if len(changes) != 3 || !slices.Equal(ids, []int{1, 3}) ||
+			if len(changes) != 3 || !slices.Equal(ids, []int{
+				1,
+				3,
+			}) ||
 				len(changes[1].Units) != 0 ||
 				changes[1].Effective ||
 				len(changes[2].Units) != 1 ||
@@ -88,11 +105,46 @@ func TestAffinityBonusWorkflow(t *testing.T) {
 				t.Fatal("consumer not relocated")
 			}
 			expected := []byte{
-				5, 0, 255, 17, 18, 19, 20, 0xA1,
-				1, 6, 5, 4, 3, 2, 1, 0xA2,
-				5, 99, 8, 9, 10, 11, 12, 0xA3,
-				8, 2, 4, 6, 8, 10, 254, 0xA4,
-				0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7,
+				5,
+				0,
+				255,
+				17,
+				18,
+				19,
+				20,
+				0xA1,
+				1,
+				6,
+				5,
+				4,
+				3,
+				2,
+				1,
+				0xA2,
+				5,
+				99,
+				8,
+				9,
+				10,
+				11,
+				12,
+				0xA3,
+				8,
+				2,
+				4,
+				6,
+				8,
+				10,
+				254,
+				0xA4,
+				0,
+				0xB1,
+				0xB2,
+				0xB3,
+				0xB4,
+				0xB5,
+				0xB6,
+				0xB7,
 			}
 			if !bytes.Equal(after.Data[at:at+len(expected)], expected) {
 				t.Fatal("values, padding, terminator or frozen plan")
@@ -127,7 +179,13 @@ func TestAffinityBonusWorkflow(t *testing.T) {
 }
 
 func TestAffinityBonusFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "overlap", "capacity"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"overlap",
+		"capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewSupportBonusFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -145,7 +203,9 @@ func TestAffinityBonusFailuresAreAtomic(t *testing.T) {
 			want := error(rom.ErrStale)
 			switch scenario {
 			case "revision":
-				err = s.Records.Set(records.Units, []int{1}, "level", 9)
+				err = s.Records.Set(records.Units, []int{
+					1,
+				}, "level", 9)
 			case "layout":
 				table := s.Records.Table(records.Units)
 				err = s.Records.UseLayout(
@@ -172,7 +232,9 @@ func TestAffinityBonusFailuresAreAtomic(t *testing.T) {
 				err = s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"fill",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				)
 				want = romwrite.ErrCapacity
 			}
@@ -210,7 +272,16 @@ func TestAffinityBonusFailuresAreAtomic(t *testing.T) {
 }
 
 func TestAffinityBonusBoundsAndIndependentInputs(t *testing.T) {
-	for _, scenario := range []string{"null", "unaligned", "truncated", "unterminated", "empty", "characters", "relationships", "dialog"} {
+	for _, scenario := range []string{
+		"null",
+		"unaligned",
+		"truncated",
+		"unterminated",
+		"empty",
+		"characters",
+		"relationships",
+		"dialog",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewSupportBonusFixture("FE8U")
 			site, at := f.TablePointers("support_bonuses")[0], f.GetPosition(
@@ -224,7 +295,9 @@ func TestAffinityBonusBoundsAndIndependentInputs(t *testing.T) {
 			case "truncated":
 				f.WritePointer(site, len(f.Bytes())-4)
 			case "unterminated":
-				f.WriteAt(at, bytes.Repeat([]byte{1}, 257*8))
+				f.WriteAt(at, bytes.Repeat([]byte{
+					1,
+				}, 257*8))
 			case "empty":
 				f.WriteU8(at, 0)
 			case "characters":
@@ -258,7 +331,13 @@ func TestAffinityBonusBoundsAndIndependentInputs(t *testing.T) {
 				index int
 				kind  support.BonusKind
 				value int
-			}{{-1, support.AttackBonus, 1}, {4, support.AttackBonus, 1}, {0, 6, 1}, {0, support.AttackBonus, -1}, {0, support.AttackBonus, 256}} {
+			}{
+				{-1, support.AttackBonus, 1},
+				{4, support.AttackBonus, 1},
+				{0, 6, 1},
+				{0, support.AttackBonus, -1},
+				{0, support.AttackBonus, 256},
+			} {
 				if err = draft.Set(
 					input.index,
 					input.kind,
@@ -311,7 +390,11 @@ func TestAffinityBonusClaimsProtectAgainstOtherWriters(t *testing.T) {
 	s := testutil.Open(t, f)
 	if err := s.Records.UseLayout(
 		records.Units,
-		records.Layout{Address: at - 40, Stride: 52, Count: 1},
+		records.Layout{
+			Address: at - 40,
+			Stride:  52,
+			Count:   1,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}

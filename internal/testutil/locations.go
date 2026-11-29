@@ -30,8 +30,22 @@ func NewLocationFixture(version string) *FixtureBuilder {
 	raw := f.Bytes()
 	original := f.GetPosition("talk_script")
 	f.WriteAt(script, raw[original:original+32])
-	f.WriteAt(inventory, []byte{1, 0xA1, 2, 0xB2, 0, 0xC3})
-	f.WriteAt(random, []byte{1, 40, 2, 60, 0, 0xD4})
+	f.WriteAt(inventory, []byte{
+		1,
+		0xA1,
+		2,
+		0xB2,
+		0,
+		0xC3,
+	})
+	f.WriteAt(random, []byte{
+		1,
+		40,
+		2,
+		60,
+		0,
+		0xD4,
+	})
 	rows := [][]byte{
 		{5, 0, 0x21, 0, 0, 0, 0, 0, 1, 0, visit, ignored},
 		{6, 0, 0x22, 0, 0, 0, 0, 0, 1, 0, visit, ignored},
@@ -48,7 +62,14 @@ func NewLocationFixture(version string) *FixtureBuilder {
 	for i, row := range rows {
 		f.WriteAt(table+i*12, row)
 	}
-	for _, i := range []int{0, 1, 7, 8, 9, 10} {
+	for _, i := range []int{
+		0,
+		1,
+		7,
+		8,
+		9,
+		10,
+	} {
 		f.WritePointer(table+i*12+4, script)
 	}
 	f.WritePointer(table+5*12+4, f.GetPosition("objective_ending"))
@@ -59,8 +80,10 @@ func NewLocationFixture(version string) *FixtureBuilder {
 	f.WriteU32(table+len(rows)*12, 0)
 	f.WritePointer(f.GetPosition("deploy_header")+8, table)
 	for name, at := range map[string]int{
-		"location_table": table, "location_script": script,
-		"location_inventory": inventory, "location_random": random,
+		"location_table":      table,
+		"location_script":     script,
+		"location_inventory":  inventory,
+		"location_random":     random,
 		"location_terminator": table + len(rows)*12,
 	} {
 		f.MarkPosition(name, at)

@@ -25,21 +25,23 @@ const (
 )
 
 type roadPainter struct {
-	tool                        int
-	grid                        bool
-	brush                       worldmap.RoadCell
-	brushBitmap                 *ui.Bitmap
-	shownBrush                  worldmap.RoadCell
-	palette                     []*ui.Bitmap
-	atlas                       *image.RGBA
-	stroke                      []image.Point
-	strokeTool                  roadTool
-	strokeBrush                 worldmap.RoadCell
-	selection                   image.Point
-	selected                    bool
-	canceled                    bool
-	history, canvas             ui.Handle
-	historyActive, restoreFocus bool
+	tool          int
+	grid          bool
+	brush         worldmap.RoadCell
+	brushBitmap   *ui.Bitmap
+	shownBrush    worldmap.RoadCell
+	palette       []*ui.Bitmap
+	atlas         *image.RGBA
+	stroke        []image.Point
+	strokeTool    roadTool
+	strokeBrush   worldmap.RoadCell
+	selection     image.Point
+	selected      bool
+	canceled      bool
+	history       ui.Handle
+	canvas        ui.Handle
+	historyActive bool
+	restoreFocus  bool
 }
 
 func (p *Page) activateRoute(s *routeState) {
@@ -111,7 +113,9 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 		return
 	}
 	if !r.brush.Present {
-		r.brush = worldmap.RoadCell{Present: true}
+		r.brush = worldmap.RoadCell{
+			Present: true,
+		}
 	}
 	atlas := road.Tileset()
 	if p.previewRoadTileset() != nil {
@@ -160,7 +164,10 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 			).
 				Label(locales.WorldmapRoadTools()).
 				Disabled(disabled).
-				OnChange(func() { s.clearRoadGesture(); s.placing = false })
+				OnChange(func() {
+					s.clearRoadGesture()
+					s.placing = false
+				})
 			components.ActionToggle(c, &r.grid, icons.Lucide.Grid2x2(), locales.MapGrid()).
 				Disabled(disabled)
 		})
@@ -206,8 +213,14 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 							Disabled(disabled).
 							BorderWidth(1).
 							BorderColor(c.Theme().Border).
-							OnClick(func() { r.brush.Tile = i; r.tool = int(roadPaint); s.clearRoadGesture() }).
-							Children(func() { ui.Image(c, bitmap).Size(24, 24) })
+							OnClick(func() {
+								r.brush.Tile = i
+								r.tool = int(roadPaint)
+								s.clearRoadGesture()
+							}).
+							Children(func() {
+								ui.Image(c, bitmap).Size(24, 24)
+							})
 					}
 				})
 			})
@@ -247,7 +260,10 @@ func (p *Page) roadInput(
 	canvas.OnShortcut(
 		0,
 		ui.KeyEscape,
-		func() { r.stroke = nil; r.canceled = true },
+		func() {
+			r.stroke = nil
+			r.canceled = true
+		},
 	)
 	if disabled {
 		s.clearRoadGesture()
@@ -265,7 +281,12 @@ func (p *Page) roadInput(
 	for _, move := range []struct {
 		key    ui.Key
 		offset image.Point
-	}{{ui.KeyLeft, image.Pt(-1, 0)}, {ui.KeyRight, image.Pt(1, 0)}, {ui.KeyUp, image.Pt(0, -1)}, {ui.KeyDown, image.Pt(0, 1)}} {
+	}{
+		{ui.KeyLeft, image.Pt(-1, 0)},
+		{ui.KeyRight, image.Pt(1, 0)},
+		{ui.KeyUp, image.Pt(0, -1)},
+		{ui.KeyDown, image.Pt(0, 1)},
+	} {
 		canvas.OnShortcut(0, move.key, func() {
 			point := r.selection.Add(move.offset)
 			if _, ok := road.Cell(point.X, point.Y); ok {
@@ -287,7 +308,9 @@ func (p *Page) roadInput(
 		if roadTool(r.tool) == roadErase {
 			cell = worldmap.RoadCell{}
 		}
-		s.err = road.Stroke([]image.Point{r.selection}, cell)
+		s.err = road.Stroke([]image.Point{
+			r.selection,
+		}, cell)
 		s.plan = nil
 	})
 	x, y, over := canvas.PointerPosition()

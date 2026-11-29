@@ -17,7 +17,13 @@ import (
 )
 
 func TestChapterMapWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+		"FE7U",
+		"FE7J",
+		"FE6",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapFixture(version)
 			s := testutil.Open(t, f)
@@ -28,7 +34,8 @@ func TestChapterMapWorkflow(t *testing.T) {
 				t.Fatalf("map dimensions: %+v, %v", m, err)
 			}
 			for _, sample := range []struct {
-				x, y int
+				x    int
+				y    int
 				want color.RGBA
 			}{
 				{0, 0, color.RGBA{255, 0, 0, 255}},
@@ -62,10 +69,26 @@ func TestChapterMapWorkflow(t *testing.T) {
 				1,
 				0,
 			); !ok ||
-				cell != (maps.Cell{Tile: 4, Terrain: 0x21}) {
+				cell != (maps.Cell{
+					Tile:    4,
+					Terrain: 0x21,
+				}) {
 				t.Fatalf("native tile and terrain: %+v, %v", cell, ok)
 			}
-			for _, point := range []image.Point{{X: -1}, {Y: -1}, {X: 2}, {Y: 1}} {
+			for _, point := range []image.Point{
+				{
+					X: -1,
+				},
+				{
+					Y: -1,
+				},
+				{
+					X: 2,
+				},
+				{
+					Y: 1,
+				},
+			} {
 				if _, ok := m.Cell(point.X, point.Y); ok {
 					t.Fatal("out-of-map selection was accepted")
 				}
@@ -76,7 +99,9 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"map_palette_id",
 				7,
 			); err != nil {
@@ -100,7 +125,9 @@ func TestChapterMapWorkflow(t *testing.T) {
 			s.Refresh()
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"map_id",
 				6,
 			); err != nil {
@@ -117,7 +144,10 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{0, 1},
+				[]int{
+					0,
+					1,
+				},
 				"map_object_id",
 				5,
 			); err != nil {
@@ -128,7 +158,10 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{0, 1},
+				[]int{
+					0,
+					1,
+				},
 				"map_object_alt_id",
 				8,
 			); err != nil {
@@ -145,7 +178,9 @@ func TestChapterMapWorkflow(t *testing.T) {
 				if err := definitions.SetPart(
 					1,
 					part,
-					maps.TilePart{Tile: 512},
+					maps.TilePart{
+						Tile: 512,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -217,20 +252,43 @@ func TestChapterMapWorkflow(t *testing.T) {
 
 func TestChapterMapRejectsDamagedResources(t *testing.T) {
 	for _, sample := range []struct {
-		name, resource string
-		damage         func(*testutil.FixtureBuilder)
+		name     string
+		resource string
+		damage   func(*testutil.FixtureBuilder)
 	}{
-		{"graphics root", "map_object_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_graphics_pointer"), 0x02000000) }},
-		{"graphics entry", "map_object_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_graphics_list")+4, 0xFFFFFFFF) }},
-		{"graphics stream", "map_object_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_graphics"), 0xFFFFF010) }},
-		{"partial tile", "map_object_id", func(f *testutil.FixtureBuilder) { f.WriteU8(f.GetPosition("map_graphics")+1, 63) }},
-		{"palette range", "map_palette_id", func(f *testutil.FixtureBuilder) { f.WritePointer(f.GetPosition("map_palette_list")+2*4, (16<<20)-128) }},
-		{"config stream", "map_tileset_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_config"), 0x00240110) }},
-		{"missing terrain", "map_tileset_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_config"), 0x001FFF10) }},
-		{"map dimensions", "map_id", func(f *testutil.FixtureBuilder) { f.WriteU8(f.GetPosition("map_layout")+5, 0) }},
-		{"truncated layout", "map_id", func(f *testutil.FixtureBuilder) { f.WriteU8(f.GetPosition("map_layout")+1, 5) }},
-		{"oversized map", "map_id", func(f *testutil.FixtureBuilder) { f.WriteU32(f.GetPosition("map_layout"), 0x000C0310) }},
-		{"invalid metatile", "map_tileset_id", func(f *testutil.FixtureBuilder) { f.WriteU16(f.GetPosition("map_layout")+7, 0xFFFF) }},
+		{"graphics root", "map_object_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_graphics_pointer"), 0x02000000)
+		}},
+		{"graphics entry", "map_object_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_graphics_list")+4, 0xFFFFFFFF)
+		}},
+		{"graphics stream", "map_object_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_graphics"), 0xFFFFF010)
+		}},
+		{"partial tile", "map_object_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU8(f.GetPosition("map_graphics")+1, 63)
+		}},
+		{"palette range", "map_palette_id", func(f *testutil.FixtureBuilder) {
+			f.WritePointer(f.GetPosition("map_palette_list")+2*4, (16<<20)-128)
+		}},
+		{"config stream", "map_tileset_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_config"), 0x00240110)
+		}},
+		{"missing terrain", "map_tileset_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_config"), 0x001FFF10)
+		}},
+		{"map dimensions", "map_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU8(f.GetPosition("map_layout")+5, 0)
+		}},
+		{"truncated layout", "map_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU8(f.GetPosition("map_layout")+1, 5)
+		}},
+		{"oversized map", "map_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU32(f.GetPosition("map_layout"), 0x000C0310)
+		}},
+		{"invalid metatile", "map_tileset_id", func(f *testutil.FixtureBuilder) {
+			f.WriteU16(f.GetPosition("map_layout")+7, 0xFFFF)
+		}},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
@@ -259,7 +317,9 @@ func TestChapterMapRejectsDamagedResources(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"weather",
 				2,
 			); err != nil {

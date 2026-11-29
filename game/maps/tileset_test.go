@@ -51,7 +51,16 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 			// An unused invalid definition and unknown terrain ID are retained.
 			copy(
 				original[0x1FF8:],
-				[]byte{0xFF, 0xFF, 0xEF, 0xBE, 0xAA, 0x55, 0x23, 0x81},
+				[]byte{
+					0xFF,
+					0xFF,
+					0xEF,
+					0xBE,
+					0xAA,
+					0x55,
+					0x23,
+					0x81,
+				},
 			)
 			original[0x23FF] = 0xE7
 			compressed, err := gba.CompressLZ77(original)
@@ -74,14 +83,45 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 			}
 			definition, err := draft.Definition(0)
 			if err != nil || draft.Count() != 1024 ||
-				definition != (maps.TileDefinition{Parts: [4]maps.TilePart{{}, {Palette: 1, FlipX: true}, {Palette: 2, FlipY: true}, {Palette: 3, FlipX: true, FlipY: true}}, Terrain: 1}) {
+				definition != (maps.TileDefinition{
+					Parts: [4]maps.TilePart{
+						{},
+						{
+							Palette: 1,
+							FlipX:   true,
+						},
+						{
+							Palette: 2,
+							FlipY:   true,
+						},
+						{
+							Palette: 3,
+							FlipX:   true,
+							FlipY:   true,
+						},
+					},
+					Terrain: 1,
+				}) {
 				t.Fatal("native definition", definition, err)
 			}
 			parts := [4]maps.TilePart{
-				{Tile: 1},
-				{Palette: 1, FlipY: true},
-				{Palette: 2, FlipX: true},
-				{Tile: 1, Palette: 4, FlipX: true, FlipY: true},
+				{
+					Tile: 1,
+				},
+				{
+					Palette: 1,
+					FlipY:   true,
+				},
+				{
+					Palette: 2,
+					FlipX:   true,
+				},
+				{
+					Tile:    1,
+					Palette: 4,
+					FlipX:   true,
+					FlipY:   true,
+				},
 			}
 			for index, part := range parts {
 				if err := draft.SetPart(0, index, part); err != nil {
@@ -96,7 +136,8 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 				t.Fatal("map preview", err)
 			}
 			for _, check := range []struct {
-				x, y  int
+				x     int
+				y     int
 				color color.RGBA
 			}{
 				{0, 0, color.RGBA{255, 0, 255, 255}},
@@ -117,7 +158,12 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 				}
 			}
 			if err := layout.Stroke(
-				[]image.Point{{X: 1, Y: 0}},
+				[]image.Point{
+					{
+						X: 1,
+						Y: 0,
+					},
+				},
 				0,
 			); err != nil {
 				t.Fatal(err)
@@ -213,7 +259,16 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 			}
 			decoded, err := gba.DecompressLZ77(after.Data[at:], 0x2400)
 			want := bytes.Clone(original)
-			copy(want[:8], []byte{1, 0, 0, 0x18, 0, 0x24, 1, 0x4C})
+			copy(want[:8], []byte{
+				1,
+				0,
+				0,
+				0x18,
+				0,
+				0x24,
+				1,
+				0x4C,
+			})
 			want[0x2000] = 0x7F
 			if err != nil || !bytes.Equal(want, decoded) {
 				t.Fatal(
@@ -231,7 +286,11 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 					"old payload, graphics, palette, layouts or independent entries changed",
 				)
 			}
-			for _, chapter := range []int{0, 1, 2} {
+			for _, chapter := range []int{
+				0,
+				1,
+				2,
+			} {
 				next, err := s.Maps.NewTilesetDraft(chapter)
 				if err != nil {
 					t.Fatal(err)
@@ -267,7 +326,10 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			got, _ := saved.Definition(0)
-			if got != (maps.TileDefinition{Parts: parts, Terrain: 0x7F}) {
+			if got != (maps.TileDefinition{
+				Parts:   parts,
+				Terrain: 0x7F,
+			}) {
 				t.Fatal("reopened definition", got)
 			}
 		})
@@ -275,7 +337,16 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 }
 
 func TestTilesetSharedGraphicsAndWriteFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"shared-graphics", "record-overlap", "palette-overlap", "other-resource-entry", "revision", "layout", "document", "capacity"} {
+	for _, scenario := range []string{
+		"shared-graphics",
+		"record-overlap",
+		"palette-overlap",
+		"other-resource-entry",
+		"revision",
+		"layout",
+		"document",
+		"capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			source := f.GetPosition("map_config")
@@ -306,7 +377,9 @@ func TestTilesetSharedGraphicsAndWriteFailuresAreAtomic(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -315,7 +388,9 @@ func TestTilesetSharedGraphicsAndWriteFailuresAreAtomic(t *testing.T) {
 			if err != nil {
 				t.Fatal("readable draft", err)
 			}
-			if err := draft.SetPart(0, 0, maps.TilePart{Tile: 1}); err != nil {
+			if err := draft.SetPart(0, 0, maps.TilePart{
+				Tile: 1,
+			}); err != nil {
 				t.Fatal(err)
 			}
 			sourceFile := draft.Config()
@@ -332,7 +407,9 @@ func TestTilesetSharedGraphicsAndWriteFailuresAreAtomic(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -407,21 +484,29 @@ func TestPartialTilesetConfigurationPreservesSource(t *testing.T) {
 	if err := draft.SetPart(
 		2,
 		0,
-		maps.TilePart{Tile: 1, Palette: 15},
+		maps.TilePart{
+			Tile:    1,
+			Palette: 15,
+		},
 	); err != nil {
 		t.Fatal("unchanged custom palette", err)
 	}
 	if err := draft.SetPart(
 		2,
 		0,
-		maps.TilePart{Tile: 1, Palette: 14},
+		maps.TilePart{
+			Tile:    1,
+			Palette: 14,
+		},
 	); !errors.Is(
 		err,
 		edit.ErrValue,
 	) {
 		t.Fatal("new non-native palette accepted", err)
 	}
-	if err := draft.SetPart(2, 0, maps.TilePart{Palette: 15}); err != nil {
+	if err := draft.SetPart(2, 0, maps.TilePart{
+		Palette: 15,
+	}); err != nil {
 		t.Fatal("restore original part", err)
 	}
 	if draft.Modified() {
@@ -465,13 +550,31 @@ func TestTilesetBoundsAndIndependentLayoutPreview(t *testing.T) {
 	}
 	before, _ := draft.Definition(0)
 	for _, operation := range []func() error{
-		func() error { return draft.SetPart(-1, 0, maps.TilePart{}) },
-		func() error { return draft.SetPart(1024, 0, maps.TilePart{}) },
-		func() error { return draft.SetPart(0, 4, maps.TilePart{}) },
-		func() error { return draft.SetPart(0, 0, maps.TilePart{Tile: 2}) },
-		func() error { return draft.SetPart(0, 0, maps.TilePart{Palette: 5}) },
-		func() error { return draft.SetTerrain(0, -1) },
-		func() error { return draft.SetTerrain(0, 256) },
+		func() error {
+			return draft.SetPart(-1, 0, maps.TilePart{})
+		},
+		func() error {
+			return draft.SetPart(1024, 0, maps.TilePart{})
+		},
+		func() error {
+			return draft.SetPart(0, 4, maps.TilePart{})
+		},
+		func() error {
+			return draft.SetPart(0, 0, maps.TilePart{
+				Tile: 2,
+			})
+		},
+		func() error {
+			return draft.SetPart(0, 0, maps.TilePart{
+				Palette: 5,
+			})
+		},
+		func() error {
+			return draft.SetTerrain(0, -1)
+		},
+		func() error {
+			return draft.SetTerrain(0, 256)
+		},
 	} {
 		if err := operation(); !errors.Is(err, edit.ErrValue) {
 			t.Fatal("invalid input accepted", err)
@@ -504,12 +607,38 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 			original := make([]byte, 0x2400)
 			copy(
 				original,
-				[]byte{0, 0, 0, 0x14, 0, 0x28, 0, 0x3C, 1, 0, 1, 0, 1, 0, 1, 0},
+				[]byte{
+					0,
+					0,
+					0,
+					0x14,
+					0,
+					0x28,
+					0,
+					0x3C,
+					1,
+					0,
+					1,
+					0,
+					1,
+					0,
+					1,
+					0,
+				},
 			)
 			original[0x2000], original[0x2001] = 1, 0x21
 			copy(
 				original[0x1FF8:],
-				[]byte{0xFF, 0xFF, 0xEF, 0xBE, 0xAA, 0x55, 0x23, 0x81},
+				[]byte{
+					0xFF,
+					0xFF,
+					0xEF,
+					0xBE,
+					0xAA,
+					0x55,
+					0x23,
+					0x81,
+				},
 			)
 			original[0x23FF] = 0xE7
 			compressed, err := gba.CompressLZ77(original)
@@ -561,7 +690,16 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 				t.Fatal("file snapshot aliases exported bytes or live draft")
 			}
 			content := bytes.Clone(original)
-			copy(content[:8], []byte{1, 0, 0, 0x18, 0, 0x24, 1, 0x4C})
+			copy(content[:8], []byte{
+				1,
+				0,
+				0,
+				0x18,
+				0,
+				0x24,
+				1,
+				0x4C,
+			})
 			content[0x2000] = 0x7F
 			path := filepath.Join(t.TempDir(), "tiles.mapchip_config")
 			if err := os.WriteFile(path, content, 0o600); err != nil {
@@ -649,7 +787,11 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, id := range []int{0, 1, 2} {
+			for _, id := range []int{
+				0,
+				1,
+				2,
+			} {
 				next, err := reopened.Maps.NewTilesetDraft(id)
 				if err != nil {
 					t.Fatal(err)
@@ -675,7 +817,24 @@ func TestTilesetConfigImportRejectsInvalidFilesWithoutChangingDrafts(
 	config := make([]byte, 0x2003)
 	copy(
 		config,
-		[]byte{0, 0, 0, 0x14, 0, 0x28, 0, 0x3C, 1, 0, 1, 0, 1, 0, 1, 0},
+		[]byte{
+			0,
+			0,
+			0,
+			0x14,
+			0,
+			0x28,
+			0,
+			0x3C,
+			1,
+			0,
+			1,
+			0,
+			1,
+			0,
+			1,
+			0,
+		},
 	)
 	config[0x2000], config[0x2001] = 1, 0x21
 	config[17] = 0xF0
@@ -704,15 +863,38 @@ func TestTilesetConfigImportRejectsInvalidFilesWithoutChangingDrafts(
 		change func([]byte) []byte
 		code   error
 	}{
-		{"empty", func(b []byte) []byte { return nil }, maps.ErrTilesetConfigSize},
-		{"truncated", func(b []byte) []byte { return b[:len(b)-1] }, maps.ErrTilesetConfigSize},
-		{"extra-tail", func(b []byte) []byte { return append(b, 0) }, maps.ErrTilesetConfigSize},
-		{"full-config-expansion", func(b []byte) []byte { return append(b, make([]byte, 0x2400-len(b))...) }, maps.ErrTilesetConfigSize},
-		{"unknown-word", func(b []byte) []byte { b[100] ^= 1; return b }, maps.ErrTilesetConfigData},
-		{"missing-tile", func(b []byte) []byte { b[0] = 2; return b }, maps.ErrTilesetConfigData},
-		{"graphics-gap", func(b []byte) []byte { b[0], b[1] = 0, 1; return b }, maps.ErrTilesetConfigData},
-		{"new-palette", func(b []byte) []byte { b[1] = 0x50; return b }, maps.ErrTilesetConfigData},
-		{"changed-custom-palette", func(b []byte) []byte { b[17] = 0xE0; return b }, maps.ErrTilesetConfigData},
+		{"empty", func(b []byte) []byte {
+			return nil
+		}, maps.ErrTilesetConfigSize},
+		{"truncated", func(b []byte) []byte {
+			return b[:len(b)-1]
+		}, maps.ErrTilesetConfigSize},
+		{"extra-tail", func(b []byte) []byte {
+			return append(b, 0)
+		}, maps.ErrTilesetConfigSize},
+		{"full-config-expansion", func(b []byte) []byte {
+			return append(b, make([]byte, 0x2400-len(b))...)
+		}, maps.ErrTilesetConfigSize},
+		{"unknown-word", func(b []byte) []byte {
+			b[100] ^= 1
+			return b
+		}, maps.ErrTilesetConfigData},
+		{"missing-tile", func(b []byte) []byte {
+			b[0] = 2
+			return b
+		}, maps.ErrTilesetConfigData},
+		{"graphics-gap", func(b []byte) []byte {
+			b[0], b[1] = 0, 1
+			return b
+		}, maps.ErrTilesetConfigData},
+		{"new-palette", func(b []byte) []byte {
+			b[1] = 0x50
+			return b
+		}, maps.ErrTilesetConfigData},
+		{"changed-custom-palette", func(b []byte) []byte {
+			b[17] = 0xE0
+			return b
+		}, maps.ErrTilesetConfigData},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			got, err := source.Import(scenario.change(bytes.Clone(config)))

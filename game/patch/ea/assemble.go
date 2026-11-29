@@ -127,7 +127,10 @@ func (a *assembler) step(item instr) error {
 	case "ORG":
 		return a.setOrigin(item)
 	case "PUSH":
-		a.stack = append(a.stack, origin{offset: a.org, known: a.known})
+		a.stack = append(a.stack, origin{
+			offset: a.org,
+			known:  a.known,
+		})
 		return nil
 	case "POP":
 		if len(a.stack) == 0 {
@@ -343,7 +346,10 @@ func (a *assembler) protect(item instr) error {
 		return posError(ErrSyntax, "ea.protect", item.pos,
 			"protected region ends before it starts")
 	}
-	a.protected = append(a.protected, Range{Start: begin, End: end})
+	a.protected = append(a.protected, Range{
+		Start: begin,
+		End:   end,
+	})
 	return nil
 }
 
@@ -395,7 +401,9 @@ func (a *assembler) incbin(item instr) error {
 		return fault.New(
 			ErrMissing,
 			"ea.incbin",
-			fault.Context{Path: item.args[0]},
+			fault.Context{
+				Path: item.args[0],
+			},
 			err,
 		)
 	}
@@ -522,7 +530,9 @@ func putHalfword(data []byte, at, value int) {
 
 type exprText string
 
-func (e exprText) Error() string { return string(e) }
+func (e exprText) Error() string {
+	return string(e)
+}
 
 const errBranchRange = exprText("branch target out of range")
 
@@ -577,12 +587,15 @@ func (a *assembler) encode(item pending) ([]byte, error) {
 // terms counts the values one directive argument carries, resolving names
 // leniently because labels may still be ahead.
 func (a *assembler) terms(text string, pos Pos, offset int) ([]term, error) {
-	evaluator := &evaluator{input: text, scope: scope{
-		labels:  a.labels,
-		values:  a.currentValues(),
-		offset:  offset,
-		lenient: true,
-	}}
+	evaluator := &evaluator{
+		input: text,
+		scope: scope{
+			labels:  a.labels,
+			values:  a.currentValues(),
+			offset:  offset,
+			lenient: true,
+		},
+	}
 	terms, err := evaluator.terms()
 	if err != nil {
 		return nil, fault.Wrap(err, "ea.terms", fault.Context{
@@ -622,7 +635,9 @@ func posError(code fault.Code, op string, pos Pos, detail string) error {
 	return fault.New(
 		code,
 		op,
-		fault.Context{Path: pos.File},
+		fault.Context{
+			Path: pos.File,
+		},
 		fmt.Errorf("%d: %s", pos.Line, detail),
 	)
 }

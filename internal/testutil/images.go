@@ -13,9 +13,13 @@ import (
 // Inputs follow ROMFE* and the portrait/item-icon forms in the pinned baseline;
 // they are independent of the production format configuration.
 type ImageLayout struct {
-	PortraitPointer, PortraitStride, CardOffset int
-	IconPointer, IconPalette                    int
-	GenericPointer, GenericCount                int
+	PortraitPointer int
+	PortraitStride  int
+	CardOffset      int
+	IconPointer     int
+	IconPalette     int
+	GenericPointer  int
+	GenericCount    int
 }
 
 // ImageLayouts follows the FE8U, FE8J, FE7U, FE7J, FE6 fixture order.
@@ -36,14 +40,29 @@ func ImageFixture(t *testing.T, index int) *FixtureBuilder {
 	f.WritePointer(format.PortraitPointer, ImageTable)
 	f.WritePointer(format.IconPointer, ImageIcons)
 	f.WritePointer(format.IconPalette, ImagePalette)
-	f.WriteAt(ImagePalette, []byte{0, 0, 0x1F, 0, 0xE0, 3, 0, 0x7C})
-	f.WriteAt(ImageIcons, bytes.Repeat([]byte{0x11}, 128))
-	f.WriteAt(ImageIcons+128, bytes.Repeat([]byte{0x22}, 128))
+	f.WriteAt(ImagePalette, []byte{
+		0,
+		0,
+		0x1F,
+		0,
+		0xE0,
+		3,
+		0,
+		0x7C,
+	})
+	f.WriteAt(ImageIcons, bytes.Repeat([]byte{
+		0x11,
+	}, 128))
+	f.WriteAt(ImageIcons+128, bytes.Repeat([]byte{
+		0x22,
+	}, 128))
 	length := 4096
 	if format.PortraitStride == 16 {
 		length = 4352
 	}
-	raw := bytes.Repeat([]byte{0x11}, length)
+	raw := bytes.Repeat([]byte{
+		0x11,
+	}, length)
 	if index == 2 || index == 4 {
 		compressed, err := gba.CompressLZ77(raw)
 		if err != nil {
@@ -51,14 +70,27 @@ func ImageFixture(t *testing.T, index int) *FixtureBuilder {
 		}
 		// A two-literal prefix and distance-two run are valid for BIOS VRAM
 		// decoding.
-		if !bytes.Equal(compressed[4:9], []byte{0x3F, 0x11, 0x11, 0xF0, 1}) {
+		if !bytes.Equal(compressed[4:9], []byte{
+			0x3F,
+			0x11,
+			0x11,
+			0xF0,
+			1,
+		}) {
 			t.Fatalf("noncanonical VRAM packet prefix: % X", compressed[4:9])
 		}
 		f.WriteAt(ImageFace, compressed)
 	} else {
-		f.WriteAt(ImageFace, append([]byte{0, 4, 0x10, 0}, raw...))
+		f.WriteAt(ImageFace, append([]byte{
+			0,
+			4,
+			0x10,
+			0,
+		}, raw...))
 	}
-	mini := bytes.Repeat([]byte{0x22}, 512)
+	mini := bytes.Repeat([]byte{
+		0x22,
+	}, 512)
 	if index != 4 {
 		var err error
 		mini, err = gba.CompressLZ77(mini)
@@ -67,13 +99,20 @@ func ImageFixture(t *testing.T, index int) *FixtureBuilder {
 		}
 	}
 	f.WriteAt(ImageMini, mini)
-	f.WriteAt(ImageMouth, bytes.Repeat([]byte{0x33}, 1536))
-	card, err := gba.CompressLZ77(bytes.Repeat([]byte{0x22}, 3200))
+	f.WriteAt(ImageMouth, bytes.Repeat([]byte{
+		0x33,
+	}, 1536))
+	card, err := gba.CompressLZ77(bytes.Repeat([]byte{
+		0x22,
+	}, 3200))
 	if err != nil {
 		t.Fatal(err)
 	}
 	f.WriteAt(ImageCard, card)
-	for _, id := range []int{1, 2} {
+	for _, id := range []int{
+		1,
+		2,
+	} {
 		at := ImageTable + id*format.PortraitStride
 		f.WritePointer(at, ImageFace)
 		f.WritePointer(at+4, ImageMini)

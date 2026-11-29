@@ -33,9 +33,12 @@ const (
 )
 
 type nodeField struct {
-	offset, width, minimum, maximum int
-	mask                            byte
-	signed                          bool
+	offset  int
+	width   int
+	minimum int
+	maximum int
+	mask    byte
+	signed  bool
 }
 
 var nodeFields = [...]nodeField{
@@ -117,12 +120,18 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 // Available reports a declared native node layout, not whether the current
 // game flow uses overworld travel. Readability is checked when loading records.
-func (e *Editor) Available() bool { return e.format.Pointer != 0 }
+func (e *Editor) Available() bool {
+	return e.format.Pointer != 0
+}
 
 func (e *Editor) Nodes() ([]Node, error) {
 	if !e.stamp.Current(e.context) {
@@ -139,8 +148,9 @@ func (e *Editor) Nodes() ([]Node, error) {
 // Draft owns one fixed node; separate nodes and shop inventories keep independent
 // drafts. Values outside the native ranges are retained until explicitly replaced.
 type Draft struct {
-	stamp          edit.Stamp
-	original, node Node
+	stamp    edit.Stamp
+	original Node
+	node     Node
 }
 
 func (e *Editor) NewDraft(id int) (*Draft, error) {
@@ -151,7 +161,11 @@ func (e *Editor) NewDraft(id int) (*Draft, error) {
 	if id < 0 || id >= len(nodes) {
 		return nil, edit.ErrValue
 	}
-	return &Draft{stamp: e.stamp, original: nodes[id], node: nodes[id]}, nil
+	return &Draft{
+		stamp:    e.stamp,
+		original: nodes[id],
+		node:     nodes[id],
+	}, nil
 }
 
 func (d *Draft) Current(
@@ -159,8 +173,14 @@ func (d *Draft) Current(
 ) bool {
 	return d != nil && d.stamp.Current(e.context)
 }
-func (d *Draft) Modified() bool { return d.node.raw != d.original.raw }
-func (d *Draft) Node() Node     { return d.node }
+
+func (d *Draft) Modified() bool {
+	return d.node.raw != d.original.raw
+}
+
+func (d *Draft) Node() Node {
+	return d.node
+}
 
 func (d *Draft) Set(field Field, value int) error {
 	if int(field) >= len(nodeFields) {
@@ -189,8 +209,9 @@ func (d *Draft) Set(field Field, value int) error {
 }
 
 type Change struct {
-	Field         Field
-	Before, After int
+	Field  Field
+	Before int
+	After  int
 }
 
 type Plan struct {
@@ -204,11 +225,21 @@ func (p *Plan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *Plan) Node() Node        { return p.node }
-func (p *Plan) Changes() []Change { return slices.Clone(p.changes) }
+
+func (p *Plan) Node() Node {
+	return p.node
+}
+
+func (p *Plan) Changes() []Change {
+	return slices.Clone(p.changes)
+}
 
 func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "worldmap.plan_node", fault.Context{Resource: Resource}) }()
+	defer func() {
+		err = fault.Wrap(err, "worldmap.plan_node", fault.Context{
+			Resource: Resource,
+		})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -224,17 +255,25 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 	}
 	node := d.node
 	if err = e.source.ProtectRange(image.Data, node.Owner(), romwrite.Range{
-		Start: node.Address, End: node.Address + NodeSize,
+		Start: node.Address,
+		End:   node.Address + NodeSize,
 	}); err != nil {
 		return nil, fault.New(
 			ErrReference,
 			"worldmap.protect_node",
-			fault.Context{Resource: Resource, RecordID: new(node.ID)},
+			fault.Context{
+				Resource: Resource,
+				RecordID: new(node.ID),
+			},
 			err,
 		)
 	}
-	plan = &Plan{node: node}
-	change := rom.Edit{Size: len(image.Data)}
+	plan = &Plan{
+		node: node,
+	}
+	change := rom.Edit{
+		Size: len(image.Data),
+	}
 	for index, f := range nodeFields {
 		field := Field(index)
 		before, after := d.original.Value(field), node.Value(field)
@@ -269,7 +308,11 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 		}
 		plan.changes = append(
 			plan.changes,
-			Change{Field: field, Before: before, After: after},
+			Change{
+				Field:  field,
+				Before: before,
+				After:  after,
+			},
 		)
 		change.Changes = append(change.Changes, rom.Change{
 			Offset: node.Address + f.offset,
@@ -287,6 +330,8 @@ func (e *Editor) Apply(plan *Plan) error {
 	return fault.Wrap(
 		plan.commit.Apply(e.context),
 		"worldmap.apply_node",
-		fault.Context{Resource: Resource},
+		fault.Context{
+			Resource: Resource,
+		},
 	)
 }

@@ -15,13 +15,14 @@ import (
 )
 
 type entryDraft struct {
-	data                   *deployment.Draft
-	preview                *deployment.Plan
-	selected, lastSelected int
-	list                   ui.ListState
-	inputs                 map[inputKey]*numberDraft
-	pathMode               int
-	paths                  map[int]*pathState
+	data         *deployment.Draft
+	preview      *deployment.Plan
+	selected     int
+	lastSelected int
+	list         ui.ListState
+	inputs       map[inputKey]*numberDraft
+	pathMode     int
+	paths        map[int]*pathState
 }
 
 type chapterSelection struct {
@@ -39,7 +40,9 @@ func (v *Page) OpenDeployment(state *editor.State, chapter, site int) {
 		if row.ID == chapter {
 			v.load(state, row)
 			v.selectMode(deploymentMode)
-			v.selections[chapter] = &chapterSelection{pointer: site}
+			v.selections[chapter] = &chapterSelection{
+				pointer: site,
+			}
 			return
 		}
 	}
@@ -66,7 +69,10 @@ func (v *Page) draft(
 			state.SetErr(err)
 			return nil
 		}
-		entry = &entryDraft{data: data, lastSelected: -1}
+		entry = &entryDraft{
+			data:         data,
+			lastSelected: -1,
+		}
 		v.entries[group.Pointer] = entry
 	}
 	return entry
@@ -104,7 +110,9 @@ func (v *Page) group(
 	}
 	selection := v.selections[v.chapter]
 	if selection == nil {
-		selection = &chapterSelection{pointer: v.resource.Groups[0].Pointer}
+		selection = &chapterSelection{
+			pointer: v.resource.Groups[0].Pointer,
+		}
 		for _, group := range v.resource.Groups {
 			if group.Err == nil && len(group.Units) > 0 {
 				selection.pointer = group.Pointer
@@ -191,7 +199,9 @@ func (v *Page) actions(
 				})
 			ui.Button(c, locales.DeployReload()).
 				Disabled(state.Busy).
-				OnClick(func() { delete(v.entries, group.Pointer) })
+				OnClick(func() {
+					delete(v.entries, group.Pointer)
+				})
 			if entry.data.Modified() {
 				ui.Text(c, locales.DeployDraft()).
 					FontSize(components.FontCaption).
@@ -224,7 +234,9 @@ func (v *Page) preview(
 			for _, use := range preview.Uses() {
 				ui.Button(c, fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
 					Disabled(state.Busy).
-					OnClick(func() { v.nav.Jump(records.Chapters, use.Chapter) })
+					OnClick(func() {
+						v.nav.Jump(records.Chapters, use.Chapter)
+					})
 			}
 		})
 		ui.Button(c, locales.DeployApply()).

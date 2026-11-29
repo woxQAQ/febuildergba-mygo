@@ -20,7 +20,13 @@ import (
 func TestArenaNativeWorkflows(t *testing.T) {
 	for _, version := range testutil.Games() {
 		t.Run(version.Name, func(t *testing.T) {
-			for _, group := range []arena.Kind{arena.Melee, arena.Ranged, arena.Magic, arena.BaseWeapons, arena.LinkUnits} {
+			for _, group := range []arena.Kind{
+				arena.Melee,
+				arena.Ranged,
+				arena.Magic,
+				arena.BaseWeapons,
+				arena.LinkUnits,
+			} {
 				t.Run(string(rune('0'+group)), func(t *testing.T) {
 					f := testutil.NewArenaFixture(version.Name)
 					s := testutil.Open(t, f)
@@ -48,9 +54,18 @@ func TestArenaNativeWorkflows(t *testing.T) {
 					expected := make(map[arena.Kind][]byte)
 					switch {
 					case group.ClassList():
-						original := []byte{1, 2, 1, 0}
+						original := []byte{
+							1,
+							2,
+							1,
+							0,
+						}
 						if group == arena.Magic {
-							original = []byte{2, 1, 0}
+							original = []byte{
+								2,
+								1,
+								0,
+							}
 						}
 						if !bytes.Equal(d.Raw(group), original) {
 							t.Fatal(
@@ -73,9 +88,19 @@ func TestArenaNativeWorkflows(t *testing.T) {
 							if err = d.Insert(group, 2, 2); err != nil {
 								t.Fatal(err)
 							}
-							expected[group] = []byte{3, 1, 2, 0}
+							expected[group] = []byte{
+								3,
+								1,
+								2,
+								0,
+							}
 						} else {
-							expected[group] = []byte{3, 2, 1, 0}
+							expected[group] = []byte{
+								3,
+								2,
+								1,
+								0,
+							}
 						}
 						if d.Rows(group)[1].Key != keys[1].Key {
 							t.Fatal("row identity changed")
@@ -245,7 +270,19 @@ func TestArenaNativeWorkflows(t *testing.T) {
 }
 
 func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
-	for _, scenario := range []string{"tier", "empty", "missing-class", "weapon-lookup", "weapon-marker", "invalid-item", "revision", "layout", "document", "overlap", "capacity"} {
+	for _, scenario := range []string{
+		"tier",
+		"empty",
+		"missing-class",
+		"weapon-lookup",
+		"weapon-marker",
+		"invalid-item",
+		"revision",
+		"layout",
+		"document",
+		"overlap",
+		"capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewArenaFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -278,7 +315,12 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 				want = edit.ErrValue
 			case "weapon-marker":
 				original := d.Raw(arena.Upgrades)
-				for _, pair := range [][2]int{{3, 1}, {25, 1}, {1, 255}, {1, 0}} {
+				for _, pair := range [][2]int{
+					{3, 1},
+					{25, 1},
+					{1, 255},
+					{1, 0},
+				} {
 					if err = d.Set(
 						arena.Upgrades,
 						pair[0],
@@ -312,7 +354,9 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 			}
 			switch scenario {
 			case "revision":
-				err = s.Records.Set(records.Units, []int{1}, "level", 9)
+				err = s.Records.Set(records.Units, []int{
+					1,
+				}, "level", 9)
 			case "layout":
 				table := s.Records.Table(records.Classes)
 				err = s.Records.UseLayout(
@@ -345,7 +389,9 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 				err = s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"fill",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				)
 				want = romwrite.ErrCapacity
 				if err == nil {
@@ -376,7 +422,13 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 }
 
 func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
-	for _, scenario := range []string{"split", "unterminated", "truncated", "upgrade-end", "claims"} {
+	for _, scenario := range []string{
+		"split",
+		"unterminated",
+		"truncated",
+		"upgrade-end",
+		"claims",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewArenaFixture("FE8U")
 			switch scenario {
@@ -385,7 +437,9 @@ func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
 			case "unterminated":
 				f.WriteAt(
 					f.GetPosition("arena_melee"),
-					bytes.Repeat([]byte{1}, 257),
+					bytes.Repeat([]byte{
+						1,
+					}, 257),
 				)
 			case "truncated":
 				f.WritePointer(
@@ -400,7 +454,24 @@ func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
 				f.WritePointer(0x28534, 0x290400)
 				f.WriteAt(
 					0x290400,
-					[]byte{1, 1, 2, 3, 4, 5, 6, 0xA9, 0, 1, 2, 3, 4, 5, 6, 7},
+					[]byte{
+						1,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						0xA9,
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+					},
 				)
 				f.WritePointer(f.TablePointers("arena_melee")[0], 0x28534)
 			}

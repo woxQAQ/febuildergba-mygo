@@ -26,7 +26,9 @@ func editMapChanges(t *testing.T, s *game.Session) {
 		}
 		for index, entry := range draft.Entries() {
 			if entry.Bounds.Empty() ||
-				!entry.Bounds.In(image.Rectangle{Max: draft.Size()}) {
+				!entry.Bounds.In(image.Rectangle{
+					Max: draft.Size(),
+				}) {
 				continue
 			}
 			if _, err = draft.Preview(index, true); err != nil {
@@ -49,7 +51,9 @@ func editMapChanges(t *testing.T, s *game.Session) {
 			before := s.Document.Snapshot()
 			if err = draft.Stroke(
 				index,
-				[]image.Point{point},
+				[]image.Point{
+					point,
+				},
 				replacement,
 			); err != nil {
 				t.Fatal(err)
@@ -142,7 +146,9 @@ func editMapChanges(t *testing.T, s *game.Session) {
 			}
 			if err = continued.Stroke(
 				index,
-				[]image.Point{point},
+				[]image.Point{
+					point,
+				},
 				original,
 			); err != nil {
 				t.Fatal(err)

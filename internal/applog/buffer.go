@@ -24,10 +24,11 @@ type Entry struct {
 // RingBuffer retains a fixed number of recent entries in receipt order.
 // All writes and snapshots are safe across workers and the UI thread.
 type RingBuffer struct {
-	mu          sync.RWMutex
-	entries     []Entry
-	next, count int
-	sequence    uint64
+	mu       sync.RWMutex
+	entries  []Entry
+	next     int
+	count    int
+	sequence uint64
 }
 
 // Sequence returns the last received sequence without copying entries.
@@ -70,7 +71,10 @@ func (h *bufferHandler) Enabled(_ context.Context, level slog.Level) bool {
 func (h *bufferHandler) Handle(_ context.Context, record slog.Record) error {
 	attrs := make([]slog.Attr, 0, record.NumAttrs())
 	record.Attrs(
-		func(attr slog.Attr) bool { attrs = append(attrs, attr); return true },
+		func(attr slog.Attr) bool {
+			attrs = append(attrs, attr)
+			return true
+		},
 	)
 	attrs = appendScoped(slices.Clone(h.attrs), h.groups, cloneAttrs(attrs))
 	entry := Entry{
@@ -143,7 +147,10 @@ func appendScoped(
 	children := appendScoped(nil, groups[1:], attrs)
 	return append(
 		current,
-		slog.Attr{Key: groups[0], Value: slog.GroupValue(children...)},
+		slog.Attr{
+			Key:   groups[0],
+			Value: slog.GroupValue(children...),
+		},
 	)
 }
 

@@ -31,7 +31,10 @@ func worldMapScript(
 }
 
 func TestWorldMapEventNavigationAndAtomicParameters(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture(version)
 			s := testutil.Open(t, f)
@@ -42,7 +45,13 @@ func TestWorldMapEventNavigationAndAtomicParameters(t *testing.T) {
 			if len(directory) != 120 {
 				t.Fatal("native directory size", len(directory))
 			}
-			for _, chapter := range []struct{ id, site int }{{0, f.GetPosition("wm_site")}, {1, f.GetPosition("wm_alias_site")}} {
+			for _, chapter := range []struct {
+				id   int
+				site int
+			}{
+				{0, f.GetPosition("wm_site")},
+				{1, f.GetPosition("wm_alias_site")},
+			} {
 				entries, err := s.Events.ScriptEntries(chapter.id)
 				if err != nil {
 					t.Fatal(err)
@@ -80,7 +89,14 @@ func TestWorldMapEventNavigationAndAtomicParameters(t *testing.T) {
 				row   int
 				field string
 				want  int64
-			}{{3, event.ScriptWMDuration, -4}, {4, event.ScriptWMUnit, -1}, {5, event.ScriptWMX, -2}, {6, event.ScriptWMStartX, -1}, {3, event.ScriptWMFlags, 5}, {6, event.ScriptWMAcceleration, 0}} {
+			}{
+				{3, event.ScriptWMDuration, -4},
+				{4, event.ScriptWMUnit, -1},
+				{5, event.ScriptWMX, -2},
+				{6, event.ScriptWMStartX, -1},
+				{3, event.ScriptWMFlags, 5},
+				{6, event.ScriptWMAcceleration, 0},
+			} {
 				got, err := d.Value(value.row, value.field)
 				if err != nil || got != value.want {
 					t.Fatal("native operand", value, got, err)
@@ -90,7 +106,12 @@ func TestWorldMapEventNavigationAndAtomicParameters(t *testing.T) {
 				row   int
 				field string
 				value int64
-			}{{1, event.ScriptWMRoute, 4}, {3, event.ScriptWMFlags, 2}, {4, event.ScriptWMUnit, 6}, {5, event.ScriptWMX, -3}} {
+			}{
+				{1, event.ScriptWMRoute, 4},
+				{3, event.ScriptWMFlags, 2},
+				{4, event.ScriptWMUnit, 6},
+				{5, event.ScriptWMX, -3},
+			} {
 				if err = d.Set(
 					change.row,
 					change.field,
@@ -212,7 +233,19 @@ func TestWorldMapEventRelocationAndCreation(t *testing.T) {
 }
 
 func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
-	for _, scenario := range []string{"record-overlap", "pointer-overlap", "capacity", "revision", "layout", "document", "missing-route", "zero-duration", "unknown-class", "opaque", "incomplete"} {
+	for _, scenario := range []string{
+		"record-overlap",
+		"pointer-overlap",
+		"capacity",
+		"revision",
+		"layout",
+		"document",
+		"missing-route",
+		"zero-duration",
+		"unknown-class",
+		"opaque",
+		"incomplete",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture("FE8J")
 			site := f.GetPosition("wm_site")
@@ -225,7 +258,12 @@ func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
 				site = f.GetPosition("wm_ending_other")
 			}
 			if scenario == "incomplete" {
-				f.WriteAt(f.GetPosition("wm_script")+96, []byte{0, 0, 0, 0})
+				f.WriteAt(f.GetPosition("wm_script")+96, []byte{
+					0,
+					0,
+					0,
+					0,
+				})
 			}
 			s := testutil.Open(t, f)
 			if scenario == "record-overlap" || scenario == "pointer-overlap" {
@@ -235,7 +273,11 @@ func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
 				}
 				if err := s.Records.UseLayout(
 					records.Units,
-					records.Layout{Address: address, Stride: 52, Count: 1},
+					records.Layout{
+						Address: address,
+						Stride:  52,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -283,7 +325,9 @@ func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{1}, "level", 9)
+					err = s.Records.Set(records.Units, []int{
+						1,
+					}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -318,7 +362,16 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 	t.Run("battle-map-context", func(t *testing.T) {
 		f := testutil.NewWorldMapEventFixture("FE8U")
 		at := f.GetPosition("wm_script")
-		f.WriteAt(at, []byte{0x20, 0x27, 0, 0, 0x20, 1, 0, 0})
+		f.WriteAt(at, []byte{
+			0x20,
+			0x27,
+			0,
+			0,
+			0x20,
+			1,
+			0,
+			0,
+		})
 		s := testutil.Open(t, f)
 		d, err := s.Events.NewScriptDraft(0, f.GetPosition("wm_site"))
 		if err != nil {
@@ -381,7 +434,13 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, position := range []string{"wm_site", "wm_script", "wm_child", "wm_beginning_root", "wm_ending"} {
+	for _, position := range []string{
+		"wm_site",
+		"wm_script",
+		"wm_child",
+		"wm_beginning_root",
+		"wm_ending",
+	} {
 		t.Run(position, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture("FE8U")
 			f.WritePointer(
@@ -418,7 +477,9 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 		}
 		if !slices.ContainsFunc(
 			entries,
-			func(e event.ScriptEntry) bool { return e.Pointer == relocated+7*4 && e.WorldMap },
+			func(e event.ScriptEntry) bool {
+				return e.Pointer == relocated+7*4 && e.WorldMap
+			},
 		) {
 			t.Fatal("directory root was treated as a fixed table")
 		}
@@ -463,7 +524,10 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, broken := range []string{"directory", "script"} {
+	for _, broken := range []string{
+		"directory",
+		"script",
+	} {
 		t.Run("damaged-"+broken, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture("FE8U")
 			at := len(f.Bytes()) - 104
@@ -471,7 +535,12 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 				f.WritePointer(f.GetPosition("wm_intro_root"), at)
 			} else {
 				at = f.GetPosition("wm_script")
-				f.WriteAt(at, []byte{0, 0, 0, 0})
+				f.WriteAt(at, []byte{
+					0,
+					0,
+					0,
+					0,
+				})
 			}
 			f.WritePointer(f.GetPosition("worldmap_nodes_pointer"), at-28*32)
 			s := testutil.Open(t, f)
@@ -499,7 +568,12 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 			index int
 			field string
 			value int64
-		}{{1, event.ScriptWMRoute, 32}, {2, event.ScriptWMUnit, 7}, {2, event.ScriptWMNode, 29}, {6, event.ScriptWMDuration, -1}} {
+		}{
+			{1, event.ScriptWMRoute, 32},
+			{2, event.ScriptWMUnit, 7},
+			{2, event.ScriptWMNode, 29},
+			{6, event.ScriptWMDuration, -1},
+		} {
 			if err := d.Set(
 				bad.index,
 				bad.field,
@@ -520,7 +594,9 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 		}
 		if !slices.ContainsFunc(
 			entries,
-			func(e event.ScriptEntry) bool { return e.Source == "script_call_entry" && e.WorldMap },
+			func(e event.ScriptEntry) bool {
+				return e.Source == "script_call_entry" && e.WorldMap
+			},
 		) {
 			t.Fatal("missing call navigation")
 		}

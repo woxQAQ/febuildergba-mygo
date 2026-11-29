@@ -50,7 +50,10 @@ func scriptTextOperands(row scriptRow) ([]TextOperand, bool) {
 			// #nosec G115 -- Direct text operands were bounded above.
 			result = append(
 				result,
-				TextOperand{Field: field.ID, ID: uint16(value)},
+				TextOperand{
+					Field: field.ID,
+					ID:    uint16(value),
+				},
 			)
 		}
 	}

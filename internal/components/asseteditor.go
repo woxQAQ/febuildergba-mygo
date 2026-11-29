@@ -24,7 +24,9 @@ type AssetActions struct {
 }
 
 // assetImport identifies one request by its original document and layout.
-type assetImport struct{ source graphics.Preview }
+type assetImport struct {
+	source graphics.Preview
+}
 
 // AssetEditor retains a completed review across revisions. Changing its target
 // clears the old review; leaving the page only invalidates in-flight imports.
@@ -45,7 +47,9 @@ func (view *AssetEditor) SetTarget(state *editor.State, ref graphics.Ref) {
 	}
 }
 
-func (view *AssetEditor) Deactivate() { view.request = nil }
+func (view *AssetEditor) Deactivate() {
+	view.request = nil
+}
 
 func (view *AssetEditor) Render(
 	c *ui.Context,
@@ -67,10 +71,14 @@ func (view *AssetEditor) RenderButtons(
 	ui.Row(c).Wrap().Gap(8).Children(func() {
 		ui.Button(c, locales.ExportPng()).
 			Disabled(state.Busy || actions.Export == nil).
-			OnClick(func() { actions.Export(ref) })
+			OnClick(func() {
+				actions.Export(ref)
+			})
 		ui.Button(c, locales.ReplacePng()).Bind(&view.file).
 			Disabled(state.Busy || actions.Import == nil).
-			OnClick(func() { view.importPNG(state, actions) })
+			OnClick(func() {
+				view.importPNG(state, actions)
+			})
 	})
 }
 
@@ -112,7 +120,9 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 								return
 							}
 							if err := state.Edit(
-								func() error { return state.Session.Images.Apply(plan) },
+								func() error {
+									return state.Session.Images.Apply(plan)
+								},
 							); err != nil {
 								state.SetErr(err)
 								return
@@ -142,7 +152,9 @@ func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
 		state.SetErr(err)
 		return
 	}
-	request := &assetImport{source: source}
+	request := &assetImport{
+		source: source,
+	}
 	view.request = request
 	actions.Import(func(content []byte, err error) {
 		if view.request != request || state.Session != session ||

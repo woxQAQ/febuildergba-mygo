@@ -32,7 +32,9 @@ func (e *Editor) CurrentImage(d *Definition) (result *image.RGBA, err error) {
 		err = fault.Wrap(
 			err,
 			"game.read_patch_image",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	if d == nil || d.Install == nil || d.Install.Image == nil {
@@ -75,8 +77,11 @@ func (e *Editor) renderPicture(
 ) (*image.RGBA, error) {
 	fail := func(err error) (*image.RGBA, error) {
 		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
-			Path:  d.Path,
-			Range: &fault.Range{Length: len(tiles), Size: len(data)},
+			Path: d.Path,
+			Range: &fault.Range{
+				Length: len(tiles),
+				Size:   len(data),
+			},
 		}, err)
 	}
 	if spec.TSA.Present() {
@@ -165,7 +170,9 @@ func (e *Editor) PlanImageInstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	if d == nil || d.Install == nil || d.Install.Image == nil {
@@ -203,7 +210,9 @@ func (e *Editor) PlanImageInstall(
 	if err != nil {
 		return nil, err
 	}
-	conflicts := &conflictRecorder{check: e.source.ProtectRange}
+	conflicts := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if conflicts.check != nil {
 		protection.Range = conflicts.protection
@@ -213,7 +222,10 @@ func (e *Editor) PlanImageInstall(
 		definition: d,
 		snapshot:   snapshot.Data,
 		builder:    romwrite.NewOverwritingBuilder(snapshot.Data, protection),
-		owner:      romwrite.Owner{Resource: "patch", ID: -1},
+		owner: romwrite.Owner{
+			Resource: "patch",
+			ID:       -1,
+		},
 	}
 	if moves, err := plan.appendPart(tiles, spec.Image); err != nil {
 		return nil, err
@@ -296,12 +308,14 @@ func (s *imagePlan) appendPart(
 	if err != nil {
 		return nil, err
 	}
-	moves := []InstallMove{{
-		Address:  address,
-		After:    slices.Clone(data),
-		Size:     len(data),
-		Appended: true,
-	}}
+	moves := []InstallMove{
+		{
+			Address:  address,
+			After:    slices.Clone(data),
+			Size:     len(data),
+			Appended: true,
+		},
+	}
 	site, err := s.slotAddress(slot)
 	if err != nil {
 		return nil, err
@@ -339,7 +353,9 @@ func (s *imagePlan) writePalette(
 		if err := s.write(site, palette); err != nil {
 			return nil, err
 		}
-		return []InstallMove{move}, nil
+		return []InstallMove{
+			move,
+		}, nil
 	}
 	return s.appendPart(palette, spec.Palette)
 }
@@ -381,7 +397,10 @@ func (e *Editor) encodePicture(
 		return fault.New(
 			ErrImage,
 			"game.encode_patch_image",
-			fault.Context{Path: d.Path, Field: field},
+			fault.Context{
+				Path:  d.Path,
+				Field: field,
+			},
 			cause,
 		)
 	}
@@ -454,7 +473,11 @@ func (e *Editor) slotTarget(
 		return 0, fault.New(ErrImage, "game.read_patch_image", fault.Context{
 			Path:  d.Path,
 			Field: slot.Pointer,
-			Range: &fault.Range{Offset: site, Length: 4, Size: len(data)},
+			Range: &fault.Range{
+				Offset: site,
+				Length: 4,
+				Size:   len(data),
+			},
 		}, nil)
 	}
 	return target, nil
@@ -503,8 +526,12 @@ func partBytes(
 	// geometry than the stream holds, which the pinned editor renders cropped.
 	if !gba.Within(data, offset, 4) {
 		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
-			Path:  d.Path,
-			Range: &fault.Range{Offset: offset, Length: 4, Size: len(data)},
+			Path: d.Path,
+			Range: &fault.Range{
+				Offset: offset,
+				Length: 4,
+				Size:   len(data),
+			},
 		}, nil)
 	}
 	size := int(
@@ -516,8 +543,12 @@ func partBytes(
 	)<<16
 	if size < 1 {
 		return nil, fault.New(ErrImage, "game.read_patch_image", fault.Context{
-			Path:  d.Path,
-			Range: &fault.Range{Offset: offset, Length: 4, Size: len(data)},
+			Path: d.Path,
+			Range: &fault.Range{
+				Offset: offset,
+				Length: 4,
+				Size:   len(data),
+			},
 		}, nil)
 	}
 	decoded, err := gba.DecompressLZ77(data[offset:], size)
@@ -572,7 +603,10 @@ func unsupportedPart(d *Definition, field string) error {
 	return fault.New(
 		ErrUnsupportedInstall,
 		"game.plan_patch_install",
-		fault.Context{Path: d.Path, Field: field},
+		fault.Context{
+			Path:  d.Path,
+			Field: field,
+		},
 		nil,
 	)
 }

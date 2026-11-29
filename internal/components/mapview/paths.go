@@ -42,7 +42,12 @@ func (v *View) path(
 			}
 			x, y := center(point)
 			size := min(cell-3, float32(17))
-			box := ui.Rect{X: x - size/2, Y: y - size/2, W: size, H: size}
+			box := ui.Rect{
+				X: x - size/2,
+				Y: y - size/2,
+				W: size,
+				H: size,
+			}
 			fill, text := ui.RGB(255, 255, 255), ui.RGB(30, 30, 30)
 			border := float32(1)
 			if index == path.Selected {

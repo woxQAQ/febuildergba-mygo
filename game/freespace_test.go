@@ -20,7 +20,10 @@ func hole(fixture *testutil.FixtureBuilder, start, length int) romwrite.Range {
 	}
 	fixture.WriteAt(start, pattern)
 	fixture.WriteAt(start+0x100, make([]byte, length))
-	return romwrite.Range{Start: start + 0x100, End: start + 0x100 + length}
+	return romwrite.Range{
+		Start: start + 0x100,
+		End:   start + 0x100 + length,
+	}
 }
 
 // findFree reports whether ranges holds region.
@@ -61,11 +64,16 @@ func TestFreeRangesRefuseThreeKindsOfDoubt(t *testing.T) {
 	fixture := testutil.NameFixture()
 	pointed := hole(fixture, 0x0F00000, 0x2000)
 	fixture.WritePointer(0x0F02200, pointed.Start)
-	mixed := romwrite.Range{Start: 0x0F04000, End: 0x0F04040}
+	mixed := romwrite.Range{
+		Start: 0x0F04000,
+		End:   0x0F04040,
+	}
 	for i := range 0x40 {
 		fixture.WriteAt(
 			0x0F04000+i,
-			[]byte{byte(i % 2)},
+			[]byte{
+				byte(i % 2),
+			},
 		) // #nosec G115 -- 0 or 1
 	}
 	session := testutil.Open(t, fixture)
@@ -79,7 +87,12 @@ func TestFreeRangesRefuseThreeKindsOfDoubt(t *testing.T) {
 	if err := session.Document.Apply(
 		session.Document.State().Revision,
 		"test",
-		[]rom.Change{{Offset: claimed.Start, Data: make([]byte, 0x10)}},
+		[]rom.Change{
+			{
+				Offset: claimed.Start,
+				Data:   make([]byte, 0x10),
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +142,9 @@ func TestProvenFreeRangeIsAReuseTarget(t *testing.T) {
 	table := session.Records.Table(records.Items)
 	move, err := session.Records.PlanTableMove(
 		records.Items,
-		[]romwrite.FreeRange{free},
+		[]romwrite.FreeRange{
+			free,
+		},
 	)
 	if err != nil {
 		t.Fatal(err)

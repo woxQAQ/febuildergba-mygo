@@ -23,12 +23,16 @@ func mapWorkspace(
 						Width(mapWidth).
 						Shrink(0).
 						Gap(8).
-						Children(func() { mapView(c) })
+						Children(func() {
+							mapView(c)
+						})
 					ui.Column(c.Key("controls")).
 						Width(controlsWidth).
 						Shrink(0).
 						Gap(10).
-						Children(func() { controls(c) })
+						Children(func() {
+							controls(c)
+						})
 				})
 		})
 }

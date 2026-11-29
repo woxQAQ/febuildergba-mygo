@@ -34,11 +34,33 @@ func NewMapResizeFixture(version string) *FixtureBuilder {
 	f.WriteU8(base+2*stride+8, 6)
 	f.WritePointer(changes, 0x221000)
 	f.WritePointer(0x221000+9*4, 0x238400)
-	f.WriteAt(0x238400, []byte{1, 2, 3, 3, 4, 0xCD, 0xAB, 0xEF})
+	f.WriteAt(0x238400, []byte{
+		1,
+		2,
+		3,
+		3,
+		4,
+		0xCD,
+		0xAB,
+		0xEF,
+	})
 	f.WritePointer(0x238408, 0x238800)
-	f.WriteAt(0x23840C, []byte{2, 5, 9, 4, 4, 0xFE, 0xDC, 0xBA})
+	f.WriteAt(0x23840C, []byte{
+		2,
+		5,
+		9,
+		4,
+		4,
+		0xFE,
+		0xDC,
+		0xBA,
+	})
 	f.WritePointer(0x238414, 0x238840)
-	f.WriteAt(0x238418, []byte{0xFF, 0x5A, 0xA5})
+	f.WriteAt(0x238418, []byte{
+		0xFF,
+		0x5A,
+		0xA5,
+	})
 	f.MarkPosition("resize_changes", 0x238400)
 	f.MarkPosition("resize_changes_root", changes)
 	units, script := f.GetPosition(
@@ -71,7 +93,12 @@ func NewMapResizeFixture(version string) *FixtureBuilder {
 		)
 		return f
 	}
-	f.WriteAt(units+16+4, []byte{7, 12, 7, 12})
+	f.WriteAt(units+16+4, []byte{
+		7,
+		12,
+		7,
+		12,
+	})
 	move, path := uint32(0x24), uint32(0x23)
 	switch version {
 	case versionFE6:
@@ -87,6 +114,10 @@ func NewMapResizeFixture(version string) *FixtureBuilder {
 	f.WritePointer(script+28, 0x243800)
 	f.WriteU32(script+32, 0)
 	f.WriteU32(script+36, 0)
-	f.WriteAt(0x243800, []byte{1, 2, 4})
+	f.WriteAt(0x243800, []byte{
+		1,
+		2,
+		4,
+	})
 	return f
 }

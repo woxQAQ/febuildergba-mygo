@@ -11,7 +11,10 @@ func resourceOwner(field string, site int) romwrite.Owner {
 	if field == GraphicsAltField {
 		field = GraphicsField
 	}
-	return romwrite.Owner{Resource: "maps." + field, ID: site}
+	return romwrite.Owner{
+		Resource: "maps." + field,
+		ID:       site,
+	}
 }
 
 // Claims protects concrete map PLIST consumers and their bounded payloads.
@@ -39,7 +42,10 @@ func (f Format) Claims(data []byte, chapters *records.Table) []romwrite.Claim {
 		add(
 			binding.Root,
 			4,
-			romwrite.Owner{Resource: "maps.root", ID: binding.Root},
+			romwrite.Owner{
+				Resource: "maps.root",
+				ID:       binding.Root,
+			},
 			true,
 		)
 		if chapters == nil || chapters.Err != nil {

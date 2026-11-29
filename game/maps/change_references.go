@@ -10,17 +10,25 @@ import (
 // MapChangeReference compares the record selected before and after a table edit.
 // Before/After are record indexes (-1 means absent), never event IDs.
 type ChangeReference struct {
-	Chapter, ScriptChapter, Pointer, Address, Instruction int
-	ID, AfterID                                           int
-	Position                                              image.Point
-	ByPosition, Retargeted                                bool
-	Before, After                                         int
+	Chapter       int
+	ScriptChapter int
+	Pointer       int
+	Address       int
+	Instruction   int
+	ID            int
+	AfterID       int
+	Position      image.Point
+	ByPosition    bool
+	Retargeted    bool
+	Before        int
+	After         int
 }
 
 type (
 	ChangeWarning struct {
-		Chapter, Address int
-		Err              error
+		Chapter int
+		Address int
+		Err     error
 	}
 	ChangeReferences struct {
 		References []ChangeReference
@@ -85,7 +93,11 @@ func (d *ChangesDraft) CompareTarget(
 }
 
 // MapChangeLink is a confirmed event target in its current chapter context.
-type Link struct{ Chapter, ID, Address int }
+type Link struct {
+	Chapter int
+	ID      int
+	Address int
+}
 
 // MapGeometry retains readable native rectangles even when later records are
 // damaged. Address and Err describe the point where discovery stopped.

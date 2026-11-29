@@ -15,11 +15,12 @@ import (
 )
 
 type routeCanvas struct {
-	loaded           bool
-	background, road *image.RGBA
-	bitmap           *ui.Bitmap
-	zoom             string
-	scroll           ui.ScrollState
+	loaded     bool
+	background *image.RGBA
+	road       *image.RGBA
+	bitmap     *ui.Bitmap
+	zoom       string
+	scroll     ui.ScrollState
 }
 
 func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
@@ -84,7 +85,11 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 			Gap(8).
 			AlignItems(ui.Center).
 			Children(func() {
-				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
+				ui.Select(c.Key("zoom"), &v.zoom, []string{
+					"50%",
+					"100%",
+					"200%",
+				}).
 					Label(locales.MapZoom()).
 					Width(115)
 				ui.Text(c, locales.WorldmapControlLines()).
@@ -170,7 +175,13 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 				canvas.DrawOver(func(painter *ui.Painter, bounds ui.Rect) {
 					painter.Clip(bounds, 0, func() {
 						s.roadOverlay(painter, bounds, scale, accent)
-						position := func(x, y int) (float32, float32) { return bounds.X + float32(x)*scale, bounds.Y + float32(y)*scale }
+						position := func(x, y int) (float32, float32) {
+							return bounds.X + float32(
+									x,
+								)*scale, bounds.Y + float32(
+									y,
+								)*scale
+						}
 						var line *ui.Path
 						add := func(x, y int) {
 							px, py := position(x, y)
@@ -204,7 +215,12 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 								node.Value(worldmap.X),
 								node.Value(worldmap.Y),
 							)
-							box := ui.Rect{X: x - 7, Y: y - 7, W: 14, H: 14}
+							box := ui.Rect{
+								X: x - 7,
+								Y: y - 7,
+								W: 14,
+								H: 14,
+							}
 							fill := ui.RGB(40, 40, 40)
 							if node.ID == route.Nodes[0] ||
 								node.ID == route.Nodes[1] {
@@ -222,7 +238,12 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 						}
 						for i, point := range points {
 							x, y := position(point.X, point.Y)
-							box := ui.Rect{X: x - 8, Y: y - 8, W: 16, H: 16}
+							box := ui.Rect{
+								X: x - 8,
+								Y: y - 8,
+								W: 16,
+								H: 16,
+							}
 							fill, ink := ui.RGB(
 								255,
 								255,

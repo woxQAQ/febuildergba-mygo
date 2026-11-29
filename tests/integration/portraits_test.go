@@ -42,7 +42,9 @@ func editPortrait(t *testing.T, s *game.Session) {
 	value := field.Value(before.Data, portrait.Entry.Address)
 	if err := s.Portraits.Set(
 		portrait,
-		map[string]int64{field.ID: value ^ 1},
+		map[string]int64{
+			field.ID: value ^ 1,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +66,10 @@ func editPortrait(t *testing.T, s *game.Session) {
 
 func replacePNG(t *testing.T, s *game.Session) {
 	portrait := editablePortrait(t, s)
-	ref := graphics.Ref{Kind: graphics.Portrait, ID: portrait.Entry.ID}
+	ref := graphics.Ref{
+		Kind: graphics.Portrait,
+		ID:   portrait.Entry.ID,
+	}
 	bitmap := portrait.Sheet
 	colors := sheetColors(bitmap)
 	expected := image.NewRGBA(bitmap.Bounds())

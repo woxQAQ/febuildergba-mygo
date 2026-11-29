@@ -19,7 +19,9 @@ type Prelude struct {
 
 // freeAreaBase is where a payload that extends the image starts: the end of the
 // file rounded up to the alignment the assembler asserts.
-func freeAreaBase(size int) int { return (size + 3) &^ 3 }
+func freeAreaBase(size int) int {
+	return (size + 3) &^ 3
+}
 
 // PlanEAInstall assembles the definition's payload and freezes the result as one
 // plan. Bytes past the current end become an appended region; writes inside the
@@ -31,7 +33,9 @@ func (e *Editor) PlanEAInstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	if d == nil || d.Install == nil || d.Install.Payload == "" {
@@ -65,18 +69,28 @@ func (e *Editor) PlanEAInstall(
 		return nil, fault.New(
 			ErrInstall,
 			"game.plan_patch_install",
-			fault.Context{Path: d.Path, Field: d.Install.Payload},
+			fault.Context{
+				Path:  d.Path,
+				Field: d.Install.Payload,
+			},
 			nil,
 		)
 	}
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
-	plan := &InstallPlan{definition: d.Path}
+	plan := &InstallPlan{
+		definition: d.Path,
+	}
 	if program.Extent > len(image.Data) {
 		// The payload owns the space it extends into; the appended run is the
 		// zeros those bytes start as.

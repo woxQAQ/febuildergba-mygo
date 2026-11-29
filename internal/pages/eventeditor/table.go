@@ -18,7 +18,9 @@ func (page *Page) instructionTable(
 	_, height := c.Size()
 	rowHeight := c.Theme().Space(9)
 	viewportHeight := min(330, max(rowHeight*4, height/3))
-	draft.list.Key = func(index int) any { return rows[index].ID }
+	draft.list.Key = func(index int) any {
+		return rows[index].ID
+	}
 	columns := []ui.TableColumn{
 		{
 			ID:    "address",
@@ -26,8 +28,14 @@ func (page *Page) instructionTable(
 			Width: 100,
 			Fixed: true,
 		},
-		{ID: "command", Title: locales.ScriptCommand()},
-		{ID: "operands", Title: locales.ScriptOperands()},
+		{
+			ID:    "command",
+			Title: locales.ScriptCommand(),
+		},
+		{
+			ID:    "operands",
+			Title: locales.ScriptOperands(),
+		},
 	}
 	ui.Table(c.Key("script-instructions"), &draft.list, columns, len(rows), func(index, column int) {
 		row := rows[index]

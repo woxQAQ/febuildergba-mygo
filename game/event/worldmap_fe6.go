@@ -38,7 +38,9 @@ func fe6WorldMapDefinitions() []scriptDefinition {
 		field.Help = "script_fe6_wm_coordinate_help"
 		return field
 	}
-	slot := func(id string, offset, width int, max int64) ScriptField { return operand(id, offset, width, 0, max) }
+	slot := func(id string, offset, width int, max int64) ScriptField {
+		return operand(id, offset, width, 0, max)
+	}
 	portrait := operand(ScriptWMPortrait, 12, 2, 1, 0x7FFF)
 	portrait.Target, portrait.Hex = ScriptPortraitTarget, true
 	text := operand(ScriptTextID, 4, 4, 1, 0xFFFF)

@@ -46,7 +46,11 @@ func (a *form) profileSupports(
 ) {
 	v := &entry.support
 	editor := a.state.Session.Supports
-	reload := func() { *v = supportState{generation: v.generation + 1} }
+	reload := func() {
+		*v = supportState{
+			generation: v.generation + 1,
+		}
+	}
 	if v.draft != nil && !v.draft.Current(editor) && !v.draft.Modified() &&
 		!v.invalid() {
 		reload()
@@ -88,7 +92,9 @@ func (a *form) profileSupports(
 				if a.openSupportTalk != nil {
 					ui.Button(c, locales.SupportViewDialogues()).
 						Disabled(a.state.Busy).
-						OnClick(func() { a.openSupportTalk(row.ID, 0) })
+						OnClick(func() {
+							a.openSupportTalk(row.ID, 0)
+						})
 				}
 			})
 			ui.Text(c, locales.SupportRelationshipHelp()).
@@ -101,12 +107,17 @@ func (a *form) profileSupports(
 			a.supportRelations(c, v, disabled)
 			ui.Checkbox(c, &v.synchronize, locales.SupportSynchronize()).
 				Disabled(disabled).
-				OnChange(func() { v.plan = nil }).
+				OnChange(func() {
+					v.plan = nil
+				}).
 				Tooltip(locales.SupportSynchronizeHelp())
 			ui.Row(c).Wrap().Gap(8).Children(func() {
 				ui.Button(c, locales.SupportPreview()).
 					Disabled(disabled || v.invalid() || !v.draft.Modified()).
-					OnClick(func() { v.plan, v.err = editor.Plan(v.draft, v.synchronize); a.state.Report("editor.operation", v.err) })
+					OnClick(func() {
+						v.plan, v.err = editor.Plan(v.draft, v.synchronize)
+						a.state.Report("editor.operation", v.err)
+					})
 				label := locales.QuoteReload()
 				if v.draft.Modified() || v.invalid() {
 					label = locales.DeployReload()
@@ -169,7 +180,12 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 				GapY(6).
 				AlignItems(ui.Center).
 				Children(func() {
-					for _, label := range []string{locales.SupportPartner(), locales.SupportInitial(), locales.SupportGrowth(), ""} {
+					for _, label := range []string{
+						locales.SupportPartner(),
+						locales.SupportInitial(),
+						locales.SupportGrowth(),
+						"",
+					} {
 						ui.Text(c, label).FontSize(components.FontCaption)
 					}
 					for i, relation := range v.draft.Relationships() {
@@ -184,7 +200,9 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 							func(value uint8) error {
 								return v.setRelation(
 									i,
-									func(r *support.Relationship) { r.Unit = value },
+									func(r *support.Relationship) {
+										r.Unit = value
+									},
 								)
 							},
 						)
@@ -199,7 +217,9 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 							func(value uint8) error {
 								return v.setRelation(
 									i,
-									func(r *support.Relationship) { r.Initial = value },
+									func(r *support.Relationship) {
+										r.Initial = value
+									},
 								)
 							},
 						)
@@ -214,7 +234,9 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 							func(value uint8) error {
 								return v.setRelation(
 									i,
-									func(r *support.Relationship) { r.Growth = value },
+									func(r *support.Relationship) {
+										r.Growth = value
+									},
 								)
 							},
 						)
@@ -224,7 +246,12 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 								ui.Button(c, locales.SupportTalkLink()).
 									Height(26).
 									Disabled(a.state.Busy || a.openSupportTalk == nil || v.invalid()).
-									OnClick(func() { a.openSupportTalk(v.draft.Unit().ID, int(relation.Unit)) })
+									OnClick(func() {
+										a.openSupportTalk(
+											v.draft.Unit().ID,
+											int(relation.Unit),
+										)
+									})
 								components.ActionButton(c, icons.Lucide.Trash(), locales.SupportRemove()).
 									Label(fmt.Sprintf("%s / %02X", locales.SupportRemove(), relation.Unit)).
 									Height(26).
@@ -256,7 +283,9 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 		AlignSelf(ui.Start).
 		Disabled(disabled || v.invalid() || len(v.draft.Relationships()) >= v.draft.Capacity() || next == 0).
 		OnClick(func() {
-			v.err = v.draft.Add(support.Relationship{Unit: next})
+			v.err = v.draft.Add(support.Relationship{
+				Unit: next,
+			})
 			v.plan = nil
 		})
 }
@@ -286,7 +315,9 @@ func (a *form) supportField(
 	key := fmt.Sprintf("%d/%s", index, column.field)
 	current := v.inputs[key]
 	if current == nil {
-		current = &supportInput{text: fmt.Sprint(value)}
+		current = &supportInput{
+			text: fmt.Sprint(value),
+		}
 		for _, choice := range choices {
 			if choice.id == value {
 				current.text = choice.label
@@ -376,7 +407,9 @@ func (a *form) supportPreview(
 			for _, r := range v.original {
 				if !slices.ContainsFunc(
 					current,
-					func(next support.Relationship) bool { return next.Unit == r.Unit },
+					func(next support.Relationship) bool {
+						return next.Unit == r.Unit
+					},
 				) {
 					ui.Textf(
 						c,
@@ -408,7 +441,9 @@ func (a *form) supportPreview(
 				Disabled(disabled || v.invalid() || !v.plan.Current(a.state.Session.Supports)).
 				OnClick(func() {
 					v.err = a.state.Edit(
-						func() error { return a.state.Session.Supports.Apply(v.plan) },
+						func() error {
+							return a.state.Session.Supports.Apply(v.plan)
+						},
 					)
 					if v.err == nil {
 						a.state.Session.Refresh()

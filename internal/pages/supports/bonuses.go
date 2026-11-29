@@ -75,7 +75,9 @@ func (p *Page) bonusDraft() *bonusState {
 		entry = nil
 	}
 	if entry == nil {
-		entry = &bonusState{inputs: make(map[string]*bonusInput)}
+		entry = &bonusState{
+			inputs: make(map[string]*bonusInput),
+		}
 		entry.draft, entry.err = e.NewBonusDraft()
 		p.bonuses = entry
 	}
@@ -237,7 +239,9 @@ func (p *Page) bonusField(
 	key := fmt.Sprintf("%d/%d", row.Index, kind)
 	field := entry.inputs[key]
 	if field == nil {
-		field = &bonusInput{text: strconv.Itoa(int(value))}
+		field = &bonusInput{
+			text: strconv.Itoa(int(value)),
+		}
 		entry.inputs[key] = field
 	}
 	help := locales.SupportBonusScope()
@@ -305,7 +309,9 @@ func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
 								ui.Button(c.Key(unit.ID), fmt.Sprintf("%02X %s", unit.ID, unit.Name)).
 									AlignSelf(ui.Start).
 									Disabled(p.state.Busy || p.openSupport == nil).
-									OnClick(func() { p.openSupport(unit.ID) })
+									OnClick(func() {
+										p.openSupport(unit.ID)
+									})
 							}
 						})
 					}

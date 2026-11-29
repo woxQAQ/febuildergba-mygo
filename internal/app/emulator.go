@@ -8,10 +8,17 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 )
 
-var errNoEmulator = fault.Code{ID: "app.no_emulator", Kind: fault.NotFound}
+var errNoEmulator = fault.Code{
+	ID:   "app.no_emulator",
+	Kind: fault.NotFound,
+}
 
 func launchEmulator(path string) (err error) {
-	defer func() { err = fault.Wrap(err, "app.emulator", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "app.emulator", fault.Context{
+			Path: path,
+		})
+	}()
 	if command := os.Getenv("FEBUILDER_EMULATOR"); command != "" {
 		return startProcess(command, path)
 	}
@@ -37,9 +44,13 @@ func startProcess(executable string, args ...string) error {
 		return fault.Wrap(
 			err,
 			"app.start_process",
-			fault.Context{Path: executable},
+			fault.Context{
+				Path: executable,
+			},
 		)
 	}
-	go func() { _ = command.Wait() }()
+	go func() {
+		_ = command.Wait()
+	}()
 	return nil
 }

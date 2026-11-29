@@ -15,7 +15,10 @@ type Reader struct {
 }
 
 func New(context *edit.Context, format Format) *Reader {
-	return &Reader{context: context, format: format}
+	return &Reader{
+		context: context,
+		format:  format,
+	}
 }
 
 // Table describes the declared icon window, including blank slots. FF is
@@ -35,7 +38,9 @@ func (reader *Reader) Table() Table {
 		return reader.table
 	}
 	reader.image = reader.context.Capture()
-	reader.table = Table{binding: reader.image.Stamp()}
+	reader.table = Table{
+		binding: reader.image.Stamp(),
+	}
 	if err := reader.context.Validate(reader.image.Data); err != nil {
 		reader.table.Err = err
 		return reader.table

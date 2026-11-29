@@ -82,13 +82,26 @@ func fe8SceneDefinitions() []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+			},
 		)
 	}
 	character := scriptFE8Character
 	add(
 		ScriptMoveUnit,
-		[]byte{0x40, 0x2F, 0, 0, 1, 0, 0, 0},
+		[]byte{
+			0x40,
+			0x2F,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+		},
 		sceneOperand(ScriptSpeed, 2, 2, -0x8000, 0x7FFF),
 		character(4),
 		sceneOperand(
@@ -101,12 +114,31 @@ func fe8SceneDefinitions() []scriptDefinition {
 		sceneOperand(ScriptY, 7, 1, -0x80, 0x7F),
 	)
 	result[len(result)-1].help = "script_fe8_move_help"
-	for index, op := range []ScriptOp{ScriptJoinPlayer, ScriptJoinNPC, ScriptJoinEnemy} {
-		add(op, []byte{0x22 + byte(index), 0x34, 1, 0}, character(2))
+	for index, op := range []ScriptOp{
+		ScriptJoinPlayer,
+		ScriptJoinNPC,
+		ScriptJoinEnemy,
+	} {
+		add(op, []byte{
+			0x22 + byte(index),
+			0x34,
+			1,
+			0,
+		}, character(2))
 	}
-	add(ScriptGiveItemSlot, []byte{0x20, 0x37, 0xFF, 0xFF}, character(2))
+	add(ScriptGiveItemSlot, []byte{
+		0x20,
+		0x37,
+		0xFF,
+		0xFF,
+	}, character(2))
 	result[len(result)-1].help = "script_item_slot_help"
-	add(ScriptGiveGoldSlot, []byte{0x21, 0x37, 0xFF, 0xFF}, character(2))
+	add(ScriptGiveGoldSlot, []byte{
+		0x21,
+		0x37,
+		0xFF,
+		0xFF,
+	}, character(2))
 	result[len(result)-1].help = "script_gold_slot_help"
 	for _, entry := range []struct {
 		op    ScriptOp
@@ -119,34 +151,83 @@ func fe8SceneDefinitions() []scriptDefinition {
 	} {
 		field := sceneOperand(entry.field, 2, 2, -0x8000, 0x7FFF)
 		field.Help = scriptSlot2Help
-		add(entry.op, []byte{0x20, entry.code, 0, 0}, field)
+		add(entry.op, []byte{
+			0x20,
+			entry.code,
+			0,
+			0,
+		}, field)
 	}
 	add(
 		ScriptMusicRestore,
-		[]byte{0x21, 0x14, 6, 0},
+		[]byte{
+			0x21,
+			0x14,
+			6,
+			0,
+		},
 		sceneOperand(ScriptSpeed, 2, 2, 0, 0x7FFF),
 	)
-	for sub, op := range []ScriptOp{ScriptFadeFromBlack, ScriptFadeToBlack, ScriptFadeFromWhite, ScriptFadeToWhite} {
+	for sub, op := range []ScriptOp{
+		ScriptFadeFromBlack,
+		ScriptFadeToBlack,
+		ScriptFadeFromWhite,
+		ScriptFadeToWhite,
+	} {
 		add(
 			op,
-			[]byte{0x20 + byte(sub), 0x17, 0x10, 0},
+			[]byte{
+				0x20 + byte(sub),
+				0x17,
+				0x10,
+				0,
+			},
 			sceneOperand(ScriptSpeed, 2, 2, 1, 0x7FFF),
 		)
 	}
 	background := sceneOperand(ScriptBackgroundID, 2, 2, -0x8000, 0x7FFF)
 	background.Help = scriptSlot2Help
-	add(ScriptBackground, []byte{0x40, 0x21, 0, 0, 0, 0, 0, 0}, background)
-	add(ScriptHideMap, []byte{0x20, 0x23, 0, 0})
-	add(ScriptShowMap, []byte{0x20, 0x24, 0, 0})
+	add(ScriptBackground, []byte{
+		0x40,
+		0x21,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+	}, background)
+	add(ScriptHideMap, []byte{
+		0x20,
+		0x23,
+		0,
+		0,
+	})
+	add(ScriptShowMap, []byte{
+		0x20,
+		0x24,
+		0,
+		0,
+	})
 	add(
 		ScriptEventBitOn,
-		[]byte{0x28, 2, 7, 0},
+		[]byte{
+			0x28,
+			2,
+			7,
+			0,
+		},
 		sceneOperand(ScriptEventBit, 2, 2, 0, 15),
 	)
 	result[len(result)-1].help = "script_event_bit_help"
 	add(
 		ScriptEventBitOff,
-		[]byte{0x20, 2, 9, 0},
+		[]byte{
+			0x20,
+			2,
+			9,
+			0,
+		},
 		sceneOperand(ScriptEventBit, 2, 2, 0, 15),
 	)
 	result[len(result)-1].help = "script_event_bit_help"
@@ -154,10 +235,21 @@ func fe8SceneDefinitions() []scriptDefinition {
 }
 
 type wordSceneCodes struct {
-	move, moveSpeed, faction, item, activeItem          uint32
-	music, override, fadeMusic, sound, fade, hide, show uint32
-	immediateOffset                                     int
-	restore, background                                 scriptDefinition
+	move            uint32
+	moveSpeed       uint32
+	faction         uint32
+	item            uint32
+	activeItem      uint32
+	music           uint32
+	override        uint32
+	fadeMusic       uint32
+	sound           uint32
+	fade            uint32
+	hide            uint32
+	show            uint32
+	immediateOffset int
+	restore         scriptDefinition
+	background      scriptDefinition
 }
 
 func wordImmediate(code uint32, offset int, value uint16) []byte {
@@ -211,9 +303,11 @@ func fe7SceneDefinitions(shift uint32) []scriptDefinition {
 		show:            0x91 + shift,
 		immediateOffset: 2,
 		restore: scriptDefinition{
-			op:     ScriptMusicRestore,
-			raw:    scriptWords((0x78 + shift) | 6<<16),
-			fields: []ScriptField{sceneOperand(ScriptSpeed, 2, 2, 0, 0xFFFF)},
+			op:  ScriptMusicRestore,
+			raw: scriptWords((0x78 + shift) | 6<<16),
+			fields: []ScriptField{
+				sceneOperand(ScriptSpeed, 2, 2, 0, 0xFFFF),
+			},
 		},
 		background: scriptDefinition{
 			op:  ScriptBackground,
@@ -230,7 +324,11 @@ func wordSceneDefinitions(codes wordSceneCodes) []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+			},
 		)
 	}
 
@@ -260,7 +358,11 @@ func wordSceneDefinitions(codes wordSceneCodes) []scriptDefinition {
 			sceneOperand(ScriptSpeed, 12, 2, 0, 0xFFFF),
 		)
 	}
-	for index, op := range []ScriptOp{ScriptJoinPlayer, ScriptJoinNPC, ScriptJoinEnemy} {
+	for index, op := range []ScriptOp{
+		ScriptJoinPlayer,
+		ScriptJoinNPC,
+		ScriptJoinEnemy,
+	} {
 		add(op, scriptWords(codes.faction, 1, uint32(index)*0x40), character)
 	}
 	add(
@@ -294,7 +396,12 @@ func wordSceneDefinitions(codes wordSceneCodes) []scriptDefinition {
 		add(entry.op, raw, sceneOperand(entry.field, offset, 2, 0, 0xFFFF))
 	}
 	result = append(result, codes.restore, codes.background)
-	for index, op := range []ScriptOp{ScriptFadeToBlack, ScriptFadeFromBlack, ScriptFadeToWhite, ScriptFadeFromWhite} {
+	for index, op := range []ScriptOp{
+		ScriptFadeToBlack,
+		ScriptFadeFromBlack,
+		ScriptFadeToWhite,
+		ScriptFadeFromWhite,
+	} {
 		raw, offset := wordImmediate(
 			codes.fade+uint32(index),
 			codes.immediateOffset,
@@ -324,9 +431,10 @@ const (
 func fe8PresentationDefinitions() []scriptDefinition {
 	var result []scriptDefinition
 	for _, entry := range []struct {
-		op        ScriptOp
-		code, sub byte
-		help      string
+		op   ScriptOp
+		code byte
+		sub  byte
+		help string
 	}{
 		{ScriptMusicQuieter, 0x15, 0, "script_music_volume_help"},
 		{ScriptMusicNormalVolume, 0x15, 1, "script_music_volume_help"},
@@ -342,8 +450,13 @@ func fe8PresentationDefinitions() []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:   entry.op,
-				raw:  []byte{0x20 + entry.sub, entry.code, 0, 0},
+				op: entry.op,
+				raw: []byte{
+					0x20 + entry.sub,
+					entry.code,
+					0,
+					0,
+				},
 				help: entry.help,
 			},
 		)
@@ -353,10 +466,18 @@ func fe8PresentationDefinitions() []scriptDefinition {
 	song := sceneOperand(ScriptSong, 2, 2, -0x8000, 0x7FFF)
 	song.Help = scriptSlot2Help
 	return append(result, scriptDefinition{
-		op:     ScriptMusicFade,
-		raw:    []byte{0x24, 0x13, 0xFF, 0x7F},
-		fields: []ScriptField{speed, song},
-		help:   "script_music_fade_help",
+		op: ScriptMusicFade,
+		raw: []byte{
+			0x24,
+			0x13,
+			0xFF,
+			0x7F,
+		},
+		fields: []ScriptField{
+			speed,
+			song,
+		},
+		help: "script_music_fade_help",
 	})
 }
 
@@ -387,7 +508,12 @@ func fe8CameraDefinitions() []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields, help: help},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+				help:   help,
+			},
 		)
 	}
 	x := sceneOperand(ScriptX, 2, 1, -0x80, 0x7F)
@@ -395,57 +521,102 @@ func fe8CameraDefinitions() []scriptDefinition {
 	x.Help, y.Help = "script_slot_b_coordinates_help", "script_slot_b_coordinates_help"
 	add(
 		ScriptCameraPosition,
-		[]byte{0x20, 0x26, 0, 0},
+		[]byte{
+			0x20,
+			0x26,
+			0,
+			0,
+		},
 		"script_camera_visible_help",
 		x,
 		y,
 	)
 	add(
 		ScriptCameraCenterPosition,
-		[]byte{0x28, 0x26, 0, 0},
+		[]byte{
+			0x28,
+			0x26,
+			0,
+			0,
+		},
 		"script_camera_center_help",
 		x,
 		y,
 	)
 	add(
 		ScriptCameraUnit,
-		[]byte{0x21, 0x26, 1, 0},
+		[]byte{
+			0x21,
+			0x26,
+			1,
+			0,
+		},
 		"script_camera_visible_help",
 		scriptFE8Character(2),
 	)
 	add(
 		ScriptCameraCenterUnit,
-		[]byte{0x29, 0x26, 1, 0},
+		[]byte{
+			0x29,
+			0x26,
+			1,
+			0,
+		},
 		"script_camera_center_help",
 		scriptFE8Character(2),
 	)
 	add(
 		ScriptCursorPosition,
-		[]byte{0x20, 0x3B, 0, 0},
+		[]byte{
+			0x20,
+			0x3B,
+			0,
+			0,
+		},
 		"script_cursor_persistent_help",
 		x,
 		y,
 	)
 	add(
 		ScriptCursorUnit,
-		[]byte{0x21, 0x3B, 1, 0},
+		[]byte{
+			0x21,
+			0x3B,
+			1,
+			0,
+		},
 		"script_cursor_persistent_help",
 		scriptFE8Character(2),
 	)
 	add(
 		ScriptCursorGlowPosition,
-		[]byte{0x24, 0x3B, 0, 0},
+		[]byte{
+			0x24,
+			0x3B,
+			0,
+			0,
+		},
 		"script_cursor_persistent_help",
 		x,
 		y,
 	)
 	add(
 		ScriptCursorGlowUnit,
-		[]byte{0x25, 0x3B, 1, 0},
+		[]byte{
+			0x25,
+			0x3B,
+			1,
+			0,
+		},
 		"script_cursor_persistent_help",
 		scriptFE8Character(2),
 	)
-	add(ScriptCursorClear, []byte{0x22, 0x3B, 0, 0}, "")
+	add(ScriptCursorClear, []byte{
+		0x22,
+		0x3B,
+		0,
+		0,
+	}, "")
 	return result
 }
 
@@ -454,7 +625,12 @@ func fe6CameraDefinitions() []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields, help: help},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+				help:   help,
+			},
 		)
 	}
 
@@ -483,7 +659,12 @@ func fe7CameraDefinitions(camera, flash uint32) []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields, help: help},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+				help:   help,
+			},
 		)
 	}
 	cameraX := sceneOperand(ScriptX, 2, 1, 0, 0xFF)
@@ -516,7 +697,12 @@ func wordCursorDefinitions(flash uint32) []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, fields: fields, help: help},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				fields: fields,
+				help:   help,
+			},
 		)
 	}
 

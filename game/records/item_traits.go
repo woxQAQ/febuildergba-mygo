@@ -9,7 +9,9 @@ const (
 
 func itemTrait(bit int, name, group string) RecordTrait {
 	return RecordTrait{
-		Bit: bit, Group: group, Known: true,
+		Bit:   bit,
+		Group: group,
+		Known: true,
 		Label: "item_trait_" + name,
 		Help:  "item_trait_" + name + "_help",
 	}
@@ -19,7 +21,9 @@ func commonItemTraits() []RecordTrait {
 	traits := make([]RecordTrait, 32)
 	for bit := range traits {
 		traits[bit] = RecordTrait{
-			Bit: bit, Label: "trait_unknown", Help: "trait_unknown_help",
+			Bit:   bit,
+			Label: "trait_unknown",
+			Help:  "trait_unknown_help",
 		}
 	}
 	for _, trait := range []RecordTrait{

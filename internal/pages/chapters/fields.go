@@ -37,7 +37,12 @@ func (v *Page) fields(
 		Gap(16).
 		AlignItems(ui.Start).
 		Children(func() {
-			for _, group := range []string{records.GroupGeneral, "deploy_position", "items", "deploy_ai"} {
+			for _, group := range []string{
+				records.GroupGeneral,
+				"deploy_position",
+				"items",
+				"deploy_ai",
+			} {
 				var fields []deployment.Field
 				for _, field := range entry.data.Fields() {
 					if field.Group == group ||
@@ -139,7 +144,11 @@ func (v *Page) positionFields(
 	entry *entryDraft,
 	fields []deployment.Field,
 ) {
-	for _, pair := range []struct{ label, x, y string }{
+	for _, pair := range []struct {
+		label string
+		x     string
+		y     string
+	}{
 		{locales.DeployStart(), "deploy_start_x", "deploy_start_y"},
 		{locales.DeployEnd(), "deploy_end_x", "deploy_end_y"},
 	} {
@@ -244,7 +253,9 @@ func (v *Page) unitReference(
 		c,
 		locales.OpenReference(fmt.Sprintf("%02X · %s", value, target.Name)),
 		state.Busy || value == 0 || err != nil || v.nav.Jump == nil,
-		func() { v.nav.Jump(kind, int(value)) },
+		func() {
+			v.nav.Jump(kind, int(value))
+		},
 	)
 }
 
@@ -258,8 +269,10 @@ func (v *Page) unitFaction(
 		entry.inputs = make(map[inputKey]*numberDraft)
 	}
 	choices := []string{
-		locales.DeployFactionPlayer(), locales.DeployFactionAlly(),
-		locales.DeployFactionEnemy(), locales.DeployFactionReserved(),
+		locales.DeployFactionPlayer(),
+		locales.DeployFactionAlly(),
+		locales.DeployFactionEnemy(),
+		locales.DeployFactionReserved(),
 	}
 	unit := entry.selected
 	value, _ := entry.data.Value(unit, field.ID)
@@ -307,7 +320,10 @@ func (v *Page) deploymentNumber(
 	}
 	draft := entry.inputs[key]
 	if draft == nil {
-		draft = &numberDraft{text: strconv.FormatInt(value, 10), value: value}
+		draft = &numberDraft{
+			text:  strconv.FormatInt(value, 10),
+			value: value,
+		}
 		entry.inputs[key] = draft
 	}
 	if draft.value != value {
@@ -375,7 +391,10 @@ func (v *Page) eventNumber(
 		if field.Hex {
 			text = fmt.Sprintf("0x%X", value)
 		}
-		draft = &numberDraft{text: text, value: value}
+		draft = &numberDraft{
+			text:  text,
+			value: value,
+		}
 		entry.inputs[key] = draft
 	}
 	low, high := field.Bounds()
@@ -432,17 +451,32 @@ func (v *Page) eventChoice(
 	if entry.inputs == nil {
 		entry.inputs = make(map[inputKey]*numberDraft)
 	}
-	values := []int64{0, 0x40, 0x80}
+	values := []int64{
+		0,
+		0x40,
+		0x80,
+	}
 	labels := []string{
 		locales.TurnPhasePlayer(),
 		locales.TurnPhaseAlly(),
 		locales.TurnPhaseEnemy(),
 	}
 	if field.ID == event.TalkMode {
-		values = []int64{0, 3}
-		labels = []string{locales.TalkModeNone(), locales.TalkModeFlag()}
+		values = []int64{
+			0,
+			3,
+		}
+		labels = []string{
+			locales.TalkModeNone(),
+			locales.TalkModeFlag(),
+		}
 		if field.Width == 1 {
-			values = []int64{0, 1, 2, 3}
+			values = []int64{
+				0,
+				1,
+				2,
+				3,
+			}
 			labels = []string{
 				locales.TalkModeNone(),
 				locales.TurnRouteEliwood(),
@@ -452,7 +486,14 @@ func (v *Page) eventChoice(
 		}
 	}
 	if field.ID == event.TurnRoute {
-		values = []int64{0, 1, 2, 3, 4, 5}
+		values = []int64{
+			0,
+			1,
+			2,
+			3,
+			4,
+			5,
+		}
 		labels = []string{
 			locales.TurnRouteAny(),
 			locales.TurnRouteEliwood(),

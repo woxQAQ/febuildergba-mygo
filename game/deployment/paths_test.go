@@ -17,7 +17,10 @@ import (
 )
 
 func TestMovementPathWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewPathFixture(version)
 			s := testutil.Open(t, f)
@@ -41,7 +44,13 @@ func TestMovementPathWorkflow(t *testing.T) {
 			if d.Path(0)[0].Raw[0] != 0xC2 {
 				t.Fatal("path snapshot aliases draft")
 			}
-			for field, value := range map[string]int64{deployment.MoveX: 9, deployment.MoveConfig: 18, deployment.MoveSyncUnit: 2, deployment.MoveSyncStep: 0xFFFF, deployment.MoveDelay: 15} {
+			for field, value := range map[string]int64{
+				deployment.MoveX:        9,
+				deployment.MoveConfig:   18,
+				deployment.MoveSyncUnit: 2,
+				deployment.MoveSyncStep: 0xFFFF,
+				deployment.MoveDelay:    15,
+			} {
 				if err := d.SetPathField(0, 0, field, value); err != nil {
 					t.Fatal(err)
 				}
@@ -62,10 +71,38 @@ func TestMovementPathWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			expected := []byte{
-				0xC6, 0x01, 0xBD, 1, 0, 0, 60, 0,
-				0xC9, 0x20, 0xAD, 2, 0xFF, 0xFF, 15, 0,
-				0x44, 0xA1, 0xD6, 0, 0xFF, 0xFF, 0, 0x80,
-				0x44, 0x02, 0, 0, 0xFF, 0xFF, 0, 0,
+				0xC6,
+				0x01,
+				0xBD,
+				1,
+				0,
+				0,
+				60,
+				0,
+				0xC9,
+				0x20,
+				0xAD,
+				2,
+				0xFF,
+				0xFF,
+				15,
+				0,
+				0x44,
+				0xA1,
+				0xD6,
+				0,
+				0xFF,
+				0xFF,
+				0,
+				0x80,
+				0x44,
+				0x02,
+				0,
+				0,
+				0xFF,
+				0xFF,
+				0,
+				0,
 			}
 			var raw []byte
 			for _, step := range d.Path(0) {
@@ -192,13 +229,25 @@ func TestMovementPathWorkflow(t *testing.T) {
 }
 
 func TestMovementNativeLimits(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewPathFixture(version)
 			path := f.GetPosition("deploy_path")
 			f.WriteAt(
 				path,
-				bytes.Repeat([]byte{1, 0, 0xA8, 0, 0xFF, 0xFF, 0, 0}, 17),
+				bytes.Repeat([]byte{
+					1,
+					0,
+					0xA8,
+					0,
+					0xFF,
+					0xFF,
+					0,
+					0,
+				}, 17),
 			)
 			f.WriteU8(f.GetPosition("deploy_units")+7, 17)
 			s := testutil.Open(t, f)
@@ -270,7 +319,11 @@ func TestMovementNativeLimits(t *testing.T) {
 			if _, err := s.Records.PlanTableMove(
 				records.Items,
 				[]romwrite.FreeRange{
-					{Start: path, End: path + 0x100, Source: "live REDA"},
+					{
+						Start:  path,
+						End:    path + 0x100,
+						Source: "live REDA",
+					},
 				},
 			); !errors.Is(
 				err,
@@ -280,7 +333,11 @@ func TestMovementNativeLimits(t *testing.T) {
 			}
 		})
 	}
-	for _, version := range []string{"FE7U", "FE7J", "FE6"} {
+	for _, version := range []string{
+		"FE7U",
+		"FE7J",
+		"FE6",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewDeploymentFixture(version)
 			s := testutil.Open(t, f)

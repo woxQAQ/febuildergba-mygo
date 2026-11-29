@@ -24,13 +24,22 @@ import (
 func TestDocument_RevisionMonotonic(t *testing.T) {
 	d := newTestDocument(t, 0x100)
 
-	revisions := []uint64{d.State().Revision}
+	revisions := []uint64{
+		d.State().Revision,
+	}
 
 	// Apply 应该增加 revision
 	_ = d.Apply(
 		revisions[len(revisions)-1],
 		"write1",
-		[]rom.Change{{Offset: 0x10, Data: []byte{0x42}}},
+		[]rom.Change{
+			{
+				Offset: 0x10,
+				Data: []byte{
+					0x42,
+				},
+			},
+		},
 	)
 	revisions = append(revisions, d.State().Revision)
 	if revisions[1] <= revisions[0] {
@@ -85,7 +94,9 @@ func TestDocument_SavedState(t *testing.T) {
 	path := filepath.Join(tmpDir, "test.gba")
 	if err := os.WriteFile(
 		path,
-		bytes.Repeat([]byte{0x00}, 0x100),
+		bytes.Repeat([]byte{
+			0x00,
+		}, 0x100),
 		0o600,
 	); err != nil {
 		t.Fatal(err)
@@ -103,7 +114,14 @@ func TestDocument_SavedState(t *testing.T) {
 
 	// Apply 后：有修改
 	rev := d.State().Revision
-	_ = d.Apply(rev, "change", []rom.Change{{Offset: 0x10, Data: []byte{0x42}}})
+	_ = d.Apply(rev, "change", []rom.Change{
+		{
+			Offset: 0x10,
+			Data: []byte{
+				0x42,
+			},
+		},
+	})
 	if !d.State().Dirty {
 		t.Error("Document should be dirty after Apply")
 	}
@@ -133,7 +151,14 @@ func TestDocument_SavedState(t *testing.T) {
 	_ = d.Apply(
 		rev,
 		"change2",
-		[]rom.Change{{Offset: 0x20, Data: []byte{0x99}}},
+		[]rom.Change{
+			{
+				Offset: 0x20,
+				Data: []byte{
+					0x99,
+				},
+			},
+		},
 	)
 	if !d.State().Dirty {
 		t.Error("Document should be dirty after new change")
@@ -153,9 +178,27 @@ func TestDocument_UndoRestoresBytes(t *testing.T) {
 	// 修改多个区域
 	rev := d.State().Revision
 	changes := []rom.Change{
-		{Offset: 0x10, Data: []byte{0xAA, 0xBB, 0xCC}},
-		{Offset: 0x50, Data: []byte{0x11, 0x22}},
-		{Offset: 0x90, Data: []byte{0xFF}},
+		{
+			Offset: 0x10,
+			Data: []byte{
+				0xAA,
+				0xBB,
+				0xCC,
+			},
+		},
+		{
+			Offset: 0x50,
+			Data: []byte{
+				0x11,
+				0x22,
+			},
+		},
+		{
+			Offset: 0x90,
+			Data: []byte{
+				0xFF,
+			},
+		},
 	}
 	if err := d.Apply(rev, "multi", changes); err != nil {
 		t.Fatal(err)
@@ -198,40 +241,97 @@ func TestDocument_OverlappingWrites(t *testing.T) {
 		{
 			name: "non-overlapping",
 			changes: []rom.Change{
-				{Offset: 0x10, Data: []byte{0xAA}},
-				{Offset: 0x20, Data: []byte{0xBB}},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xAA,
+					},
+				},
+				{
+					Offset: 0x20,
+					Data: []byte{
+						0xBB,
+					},
+				},
 			},
 			wantErr: false,
 		},
 		{
 			name: "adjacent (should succeed)",
 			changes: []rom.Change{
-				{Offset: 0x10, Data: []byte{0xAA, 0xBB}},
-				{Offset: 0x12, Data: []byte{0xCC}},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xAA,
+						0xBB,
+					},
+				},
+				{
+					Offset: 0x12,
+					Data: []byte{
+						0xCC,
+					},
+				},
 			},
 			wantErr: false,
 		},
 		{
 			name: "exact overlap",
 			changes: []rom.Change{
-				{Offset: 0x10, Data: []byte{0xAA}},
-				{Offset: 0x10, Data: []byte{0xBB}},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xAA,
+					},
+				},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xBB,
+					},
+				},
 			},
 			wantErr: true,
 		},
 		{
 			name: "partial overlap",
 			changes: []rom.Change{
-				{Offset: 0x10, Data: []byte{0xAA, 0xBB, 0xCC}},
-				{Offset: 0x12, Data: []byte{0xDD, 0xEE}},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xAA,
+						0xBB,
+						0xCC,
+					},
+				},
+				{
+					Offset: 0x12,
+					Data: []byte{
+						0xDD,
+						0xEE,
+					},
+				},
 			},
 			wantErr: true,
 		},
 		{
 			name: "contained",
 			changes: []rom.Change{
-				{Offset: 0x10, Data: []byte{0xAA, 0xBB, 0xCC, 0xDD}},
-				{Offset: 0x11, Data: []byte{0xFF}},
+				{
+					Offset: 0x10,
+					Data: []byte{
+						0xAA,
+						0xBB,
+						0xCC,
+						0xDD,
+					},
+				},
+				{
+					Offset: 0x11,
+					Data: []byte{
+						0xFF,
+					},
+				},
 			},
 			wantErr: true,
 		},
@@ -262,7 +362,14 @@ func TestDocument_StaleRevision(t *testing.T) {
 	if err := d.Apply(
 		rev1,
 		"op1",
-		[]rom.Change{{Offset: 0x10, Data: []byte{0x01}}},
+		[]rom.Change{
+			{
+				Offset: 0x10,
+				Data: []byte{
+					0x01,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -271,7 +378,14 @@ func TestDocument_StaleRevision(t *testing.T) {
 	err := d.Apply(
 		rev1,
 		"op2",
-		[]rom.Change{{Offset: 0x20, Data: []byte{0x02}}},
+		[]rom.Change{
+			{
+				Offset: 0x20,
+				Data: []byte{
+					0x02,
+				},
+			},
+		},
 	)
 	if !errors.Is(err, rom.ErrStale) {
 		t.Errorf("Expected rom.ErrStale when using old revision, got: %v", err)
@@ -282,7 +396,14 @@ func TestDocument_StaleRevision(t *testing.T) {
 	if err := d.Apply(
 		rev2,
 		"op3",
-		[]rom.Change{{Offset: 0x30, Data: []byte{0x03}}},
+		[]rom.Change{
+			{
+				Offset: 0x30,
+				Data: []byte{
+					0x03,
+				},
+			},
+		},
 	); err != nil {
 		t.Errorf("Apply with current revision should succeed: %v", err)
 	}
@@ -316,7 +437,14 @@ func TestDocument_ConcurrentSnapshots(t *testing.T) {
 		_ = d.Apply(
 			rev,
 			"write",
-			[]rom.Change{{Offset: offset, Data: []byte{byte(i)}}},
+			[]rom.Change{
+				{
+					Offset: offset,
+					Data: []byte{
+						byte(i),
+					},
+				},
+			},
 		)
 	}
 
@@ -355,7 +483,14 @@ func TestDocument_IdenticalWrite(t *testing.T) {
 	err := d.Apply(
 		rev,
 		"same",
-		[]rom.Change{{Offset: 0x10, Data: []byte{original}}},
+		[]rom.Change{
+			{
+				Offset: 0x10,
+				Data: []byte{
+					original,
+				},
+			},
+		},
 	)
 	if err != nil {
 		t.Errorf("Identical write should succeed: %v", err)
@@ -375,17 +510,34 @@ func TestDocument_OutOfBounds(t *testing.T) {
 		name   string
 		change rom.Change
 	}{
-		{"negative offset", rom.Change{Offset: -1, Data: []byte{0x42}}},
-		{"offset beyond size", rom.Change{Offset: 0x101, Data: []byte{0x42}}},
+		{"negative offset", rom.Change{
+			Offset: -1,
+			Data: []byte{
+				0x42,
+			},
+		}},
+		{"offset beyond size", rom.Change{
+			Offset: 0x101,
+			Data: []byte{
+				0x42,
+			},
+		}},
 		{
 			"length overflow",
-			rom.Change{Offset: 0x90, Data: bytes.Repeat([]byte{0x42}, 0x100)},
+			rom.Change{
+				Offset: 0x90,
+				Data: bytes.Repeat([]byte{
+					0x42,
+				}, 0x100),
+			},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := d.Apply(rev, tt.name, []rom.Change{tt.change})
+			err := d.Apply(rev, tt.name, []rom.Change{
+				tt.change,
+			})
 			if err == nil || !errors.Is(err, rom.ErrRange) {
 				t.Errorf("Expected rom.ErrRange, got: %v", err)
 			}
@@ -408,7 +560,14 @@ func TestDocument_UndoRedoEmpty(t *testing.T) {
 
 	// Apply 一次修改
 	rev := d.State().Revision
-	_ = d.Apply(rev, "op", []rom.Change{{Offset: 0x10, Data: []byte{0x42}}})
+	_ = d.Apply(rev, "op", []rom.Change{
+		{
+			Offset: 0x10,
+			Data: []byte{
+				0x42,
+			},
+		},
+	})
 
 	// 现在可以 undo
 	if !d.Undo() {
@@ -438,7 +597,9 @@ func newTestDocument(t *testing.T, size int) *rom.Document {
 	path := filepath.Join(tmpDir, "test.gba")
 	if err := os.WriteFile(
 		path,
-		bytes.Repeat([]byte{0x00}, size),
+		bytes.Repeat([]byte{
+			0x00,
+		}, size),
 		0o600,
 	); err != nil {
 		t.Fatal(err)
@@ -453,18 +614,55 @@ func newTestDocument(t *testing.T, size int) *rom.Document {
 func TestExpandedEditHistory(t *testing.T) {
 	doc := newTestDocument(t, 16)
 	before := doc.Snapshot()
-	edit := rom.Edit{Size: 24, Changes: []rom.Change{
-		{Offset: 4, Data: []byte{0x20, 0, 0, 8}},
-		{Offset: 14, Data: []byte{1, 2, 3, 4}}, // Crosses the old end of file.
-		{Offset: 20, Data: []byte{5, 6}},
-	}}
+	edit := rom.Edit{
+		Size: 24,
+		Changes: []rom.Change{
+			{
+				Offset: 4,
+				Data: []byte{
+					0x20,
+					0,
+					0,
+					8,
+				},
+			},
+			{
+				Offset: 14,
+				Data: []byte{
+					1,
+					2,
+					3,
+					4,
+				},
+			}, // Crosses the old end of file.
+			{
+				Offset: 20,
+				Data: []byte{
+					5,
+					6,
+				},
+			},
+		},
+	}
 	if err := doc.ApplyEdit(before.Revision, "move", edit); err != nil {
 		t.Fatal(err)
 	}
 	after := doc.Snapshot()
 	if len(after.Data) != 24 ||
-		!bytes.Equal(after.Data[14:20], []byte{1, 2, 3, 4, 0xFF, 0xFF}) ||
-		!bytes.Equal(after.Data[20:], []byte{5, 6, 0xFF, 0xFF}) {
+		!bytes.Equal(after.Data[14:20], []byte{
+			1,
+			2,
+			3,
+			4,
+			0xFF,
+			0xFF,
+		}) ||
+		!bytes.Equal(after.Data[20:], []byte{
+			5,
+			6,
+			0xFF,
+			0xFF,
+		}) {
 		t.Fatalf("expanded bytes: %x", after.Data)
 	}
 	// History owns its bytes, independently of the caller's buffers.
@@ -486,7 +684,14 @@ func TestExpandedEditHistory(t *testing.T) {
 	if err := doc.Apply(
 		doc.State().Revision,
 		"branch",
-		[]rom.Change{{Offset: 1, Data: []byte{9}}},
+		[]rom.Change{
+			{
+				Offset: 1,
+				Data: []byte{
+					9,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -499,10 +704,47 @@ func TestInvalidExpansionIsAtomic(t *testing.T) {
 	doc := newTestDocument(t, 16)
 	before := doc.Snapshot()
 	for _, edit := range []rom.Edit{
-		{Size: 15},
-		{Size: rom.MaxSize + 1},
-		{Size: 24, Changes: []rom.Change{{Offset: 4, Data: []byte{1}}, {Offset: 24, Data: []byte{2}}}},
-		{Size: 24, Changes: []rom.Change{{Offset: 16, Data: []byte{1, 2}}, {Offset: 17, Data: []byte{3}}}},
+		{
+			Size: 15,
+		},
+		{
+			Size: rom.MaxSize + 1,
+		},
+		{
+			Size: 24,
+			Changes: []rom.Change{
+				{
+					Offset: 4,
+					Data: []byte{
+						1,
+					},
+				},
+				{
+					Offset: 24,
+					Data: []byte{
+						2,
+					},
+				},
+			},
+		},
+		{
+			Size: 24,
+			Changes: []rom.Change{
+				{
+					Offset: 16,
+					Data: []byte{
+						1,
+						2,
+					},
+				},
+				{
+					Offset: 17,
+					Data: []byte{
+						3,
+					},
+				},
+			},
+		},
 	} {
 		if err := doc.ApplyEdit(before.Revision, "invalid", edit); err == nil {
 			t.Fatal("invalid edit accepted")
@@ -516,7 +758,9 @@ func TestInvalidExpansionIsAtomic(t *testing.T) {
 	if err := doc.ApplyEdit(
 		before.Revision+1,
 		"stale",
-		rom.Edit{Size: 24},
+		rom.Edit{
+			Size: 24,
+		},
 	); !errors.Is(
 		err,
 		rom.ErrStale,
@@ -526,7 +770,9 @@ func TestInvalidExpansionIsAtomic(t *testing.T) {
 	if err := doc.ApplyEdit(
 		before.Revision,
 		"resize",
-		rom.Edit{Size: 24},
+		rom.Edit{
+			Size: 24,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -549,7 +795,14 @@ func TestSaveFailureCanBeDiagnosedAndRecovered(t *testing.T) {
 	if err := doc.Apply(
 		doc.State().Revision,
 		"edit",
-		[]rom.Change{{Offset: 0x200, Data: []byte{0xAA}}},
+		[]rom.Change{
+			{
+				Offset: 0x200,
+				Data: []byte{
+					0xAA,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -649,7 +902,16 @@ func TestDocument_PersistAfterSaveAndReopen(t *testing.T) {
 	if err := doc.Apply(
 		doc.State().Revision,
 		"edit",
-		[]rom.Change{{Offset: 0x200, Data: []byte{0xAA, 0xBB, 0xCC}}},
+		[]rom.Change{
+			{
+				Offset: 0x200,
+				Data: []byte{
+					0xAA,
+					0xBB,
+					0xCC,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -679,7 +941,14 @@ func TestDocument_UndoBeforeSaveDoesNotPersist(t *testing.T) {
 	if err := doc.Apply(
 		doc.State().Revision,
 		"temporary edit",
-		[]rom.Change{{Offset: 0x200, Data: []byte{0xFF}}},
+		[]rom.Change{
+			{
+				Offset: 0x200,
+				Data: []byte{
+					0xFF,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -721,23 +990,57 @@ func TestDocument_DetectsExternalChange(t *testing.T) {
 }
 
 func TestSavedContentAfterManualRevert(t *testing.T) {
-	original := []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80}
+	original := []byte{
+		0x10,
+		0x20,
+		0x30,
+		0x40,
+		0x50,
+		0x60,
+		0x70,
+		0x80,
+	}
 	doc := openContentDocument(t, original)
 	initial := doc.Snapshot()
 
-	applyContent(t, doc, "first edit", 2, []byte{0xAA, 0xBB, 0xCC})
+	applyContent(t, doc, "first edit", 2, []byte{
+		0xAA,
+		0xBB,
+		0xCC,
+	})
 	assertContentState(
 		t,
 		doc,
-		[]byte{0x10, 0x20, 0xAA, 0xBB, 0xCC, 0x60, 0x70, 0x80},
+		[]byte{
+			0x10,
+			0x20,
+			0xAA,
+			0xBB,
+			0xCC,
+			0x60,
+			0x70,
+			0x80,
+		},
 		true,
 	)
-	applyContent(t, doc, "overlapping edit", 3, []byte{0xDD, 0xEE})
+	applyContent(t, doc, "overlapping edit", 3, []byte{
+		0xDD,
+		0xEE,
+	})
 	applyContent(t, doc, "restore part", 2, original[2:4])
 	assertContentState(
 		t,
 		doc,
-		[]byte{0x10, 0x20, 0x30, 0x40, 0xEE, 0x60, 0x70, 0x80},
+		[]byte{
+			0x10,
+			0x20,
+			0x30,
+			0x40,
+			0xEE,
+			0x60,
+			0x70,
+			0x80,
+		},
 		true,
 	)
 	applyContent(t, doc, "restore remainder", 4, original[4:5])
@@ -751,7 +1054,14 @@ func TestSavedContentAfterManualRevert(t *testing.T) {
 	if err := doc.Apply(
 		initial.Revision,
 		"stale",
-		[]rom.Change{{Offset: 0, Data: []byte{0xFF}}},
+		[]rom.Change{
+			{
+				Offset: 0,
+				Data: []byte{
+					0xFF,
+				},
+			},
+		},
 	); !errors.Is(
 		err,
 		rom.ErrStale,
@@ -764,7 +1074,16 @@ func TestSavedContentAfterManualRevert(t *testing.T) {
 	assertContentState(
 		t,
 		doc,
-		[]byte{0x10, 0x20, 0x30, 0x40, 0xEE, 0x60, 0x70, 0x80},
+		[]byte{
+			0x10,
+			0x20,
+			0x30,
+			0x40,
+			0xEE,
+			0x60,
+			0x70,
+			0x80,
+		},
 		true,
 	)
 	if !doc.Redo() {
@@ -793,16 +1112,31 @@ func TestSavedContentAfterManualRevert(t *testing.T) {
 }
 
 func TestSavedContentFollowsSuccessfulSave(t *testing.T) {
-	for _, saveAs := range []bool{false, true} {
+	for _, saveAs := range []bool{
+		false,
+		true,
+	} {
 		name := "save"
 		if saveAs {
 			name = "save as"
 		}
 		t.Run(name, func(t *testing.T) {
-			original := []byte{0x10, 0x20, 0x30, 0x40}
-			saved := []byte{0x10, 0xAA, 0x30, 0x40}
+			original := []byte{
+				0x10,
+				0x20,
+				0x30,
+				0x40,
+			}
+			saved := []byte{
+				0x10,
+				0xAA,
+				0x30,
+				0x40,
+			}
 			doc := openContentDocument(t, original)
-			applyContent(t, doc, "saved edit", 1, []byte{0xAA})
+			applyContent(t, doc, "saved edit", 1, []byte{
+				0xAA,
+			})
 			var err error
 			if saveAs {
 				err = doc.SaveAs(filepath.Join(t.TempDir(), "copy.gba"), false)
@@ -813,9 +1147,18 @@ func TestSavedContentFollowsSuccessfulSave(t *testing.T) {
 				t.Fatal(err)
 			}
 			assertContentState(t, doc, saved, false)
-			applyContent(t, doc, "temporary edit", 1, []byte{0xBB})
-			assertContentState(t, doc, []byte{0x10, 0xBB, 0x30, 0x40}, true)
-			applyContent(t, doc, "restore saved value", 1, []byte{0xAA})
+			applyContent(t, doc, "temporary edit", 1, []byte{
+				0xBB,
+			})
+			assertContentState(t, doc, []byte{
+				0x10,
+				0xBB,
+				0x30,
+				0x40,
+			}, true)
+			applyContent(t, doc, "restore saved value", 1, []byte{
+				0xAA,
+			})
 			assertContentState(t, doc, saved, false)
 			applyContent(t, doc, "restore original value", 1, original[1:2])
 			assertContentState(t, doc, original, true)
@@ -840,13 +1183,35 @@ func TestSavedContentFollowsSuccessfulSave(t *testing.T) {
 }
 
 func TestSavedContentWithExpansionAndHistoryBranch(t *testing.T) {
-	original := []byte{0x10, 0x20, 0x30, 0x40}
-	expanded := []byte{0x10, 0x20, 0xAA, 0xBB, 0xCC, 0xDD, 0xFF, 0xFF}
+	original := []byte{
+		0x10,
+		0x20,
+		0x30,
+		0x40,
+	}
+	expanded := []byte{
+		0x10,
+		0x20,
+		0xAA,
+		0xBB,
+		0xCC,
+		0xDD,
+		0xFF,
+		0xFF,
+	}
 	doc := openContentDocument(t, original)
 	if err := doc.ApplyEdit(doc.State().Revision, "expand and write", rom.Edit{
 		Size: 8,
 		Changes: []rom.Change{
-			{Offset: 2, Data: []byte{0xAA, 0xBB, 0xCC, 0xDD}},
+			{
+				Offset: 2,
+				Data: []byte{
+					0xAA,
+					0xBB,
+					0xCC,
+					0xDD,
+				},
+			},
 		},
 	}); err != nil {
 		t.Fatal(err)
@@ -863,14 +1228,25 @@ func TestSavedContentWithExpansionAndHistoryBranch(t *testing.T) {
 	if err := doc.ApplyEdit(
 		doc.State().Revision,
 		"expand on new branch",
-		rom.Edit{Size: 8},
+		rom.Edit{
+			Size: 8,
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
 	assertContentState(
 		t,
 		doc,
-		[]byte{0x10, 0x20, 0x30, 0x40, 0xFF, 0xFF, 0xFF, 0xFF},
+		[]byte{
+			0x10,
+			0x20,
+			0x30,
+			0x40,
+			0xFF,
+			0xFF,
+			0xFF,
+			0xFF,
+		},
 		true,
 	)
 	applyContent(t, doc, "restore expanded content", 2, expanded[2:6])
@@ -892,7 +1268,16 @@ func TestSavedContentWithExpansionAndHistoryBranch(t *testing.T) {
 	assertContentState(
 		t,
 		doc,
-		[]byte{0x10, 0x20, 0x30, 0x40, 0xFF, 0xFF, 0xFF, 0xFF},
+		[]byte{
+			0x10,
+			0x20,
+			0x30,
+			0x40,
+			0xFF,
+			0xFF,
+			0xFF,
+			0xFF,
+		},
 		true,
 	)
 	if !doc.Undo() {
@@ -902,7 +1287,9 @@ func TestSavedContentWithExpansionAndHistoryBranch(t *testing.T) {
 }
 
 func TestSavedContentWithConcurrentEditing(t *testing.T) {
-	doc := openContentDocument(t, bytes.Repeat([]byte{0x10}, 256<<10))
+	doc := openContentDocument(t, bytes.Repeat([]byte{
+		0x10,
+	}, 256<<10))
 	edits := make(chan error, 1)
 	go func() {
 		for i := range 128 {
@@ -910,7 +1297,12 @@ func TestSavedContentWithConcurrentEditing(t *testing.T) {
 				doc.State().Revision,
 				"concurrent edit",
 				[]rom.Change{
-					{Offset: i, Data: []byte{byte(i % 2)}},
+					{
+						Offset: i,
+						Data: []byte{
+							byte(i % 2),
+						},
+					},
 				},
 			); err != nil {
 				edits <- err
@@ -961,7 +1353,12 @@ func applyContent(
 	if err := doc.Apply(
 		doc.State().Revision,
 		label,
-		[]rom.Change{{Offset: offset, Data: data}},
+		[]rom.Change{
+			{
+				Offset: offset,
+				Data:   data,
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}

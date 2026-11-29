@@ -14,11 +14,13 @@ import (
 // WeaponX/WeaponY are the icon's cell position within the weapon sheet.
 // ItemIcons is the raw item-icon table pointer; affinities use WeaponPalette.
 type Format struct {
-	Standing               []int
-	Palette                int
-	Weapons, WeaponPalette int
-	WeaponX, WeaponY       int
-	ItemIcons              int
+	Standing      []int
+	Palette       int
+	Weapons       int
+	WeaponPalette int
+	WeaponX       int
+	WeaponY       int
+	ItemIcons     int
 }
 
 type Reader struct {
@@ -29,7 +31,10 @@ type Reader struct {
 }
 
 func New(context *edit.Context, format Format) *Reader {
-	return &Reader{context: context, format: format}
+	return &Reader{
+		context: context,
+		format:  format,
+	}
 }
 
 func (s *Reader) refresh() error {
@@ -48,11 +53,16 @@ type Preview struct {
 	binding edit.Stamp
 }
 
-func (p Preview) Current(s *Reader) bool { return p.binding.Current(s.context) }
+func (p Preview) Current(s *Reader) bool {
+	return p.binding.Current(s.context)
+}
 
 func (s *Reader) Standing(id int) Preview {
 	err := s.refresh()
-	result := Preview{binding: s.binding, Err: err}
+	result := Preview{
+		binding: s.binding,
+		Err:     err,
+	}
 	if err == nil {
 		result.Image, result.Err = s.format.standingImage(s.image.Data, id)
 	}
@@ -61,7 +71,10 @@ func (s *Reader) Standing(id int) Preview {
 
 func (s *Reader) Weapon(id int) Preview {
 	err := s.refresh()
-	result := Preview{binding: s.binding, Err: err}
+	result := Preview{
+		binding: s.binding,
+		Err:     err,
+	}
 	if err == nil {
 		result.Image, result.Err = s.format.weaponImage(s.image.Data, id)
 	}
@@ -72,7 +85,10 @@ func (s *Reader) Weapon(id int) Preview {
 // no icon; unknown values remain distinguishable from an absent affinity.
 func (s *Reader) Affinity(id int) Preview {
 	err := s.refresh()
-	result := Preview{binding: s.binding, Err: err}
+	result := Preview{
+		binding: s.binding,
+		Err:     err,
+	}
 	if err == nil {
 		result.Image, result.Err = s.format.affinityImage(s.image.Data, id)
 	}

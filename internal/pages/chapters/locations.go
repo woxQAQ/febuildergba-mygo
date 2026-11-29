@@ -17,10 +17,11 @@ import (
 )
 
 type locationInteraction struct {
-	adding, moving bool
-	target         int
-	kind           int
-	template       string
+	adding   bool
+	moving   bool
+	target   int
+	kind     int
+	template string
 }
 
 func locationCaption(condition event.Condition) string {
@@ -72,7 +73,9 @@ func (v *Page) locationEditor(
 		}
 		mapWorkspace(c, width, func(c *ui.Context) {
 			overlay := v.locationOverlay(c, state, entry)
-			overlay.Tools = func(c *ui.Context) { v.locationTools(c, state, entry) }
+			overlay.Tools = func(c *ui.Context) {
+				v.locationTools(c, state, entry)
+			}
 			if entry.location.adding {
 				overlay.Prompt = locales.LocationChoosePosition()
 			}
@@ -116,7 +119,9 @@ func (v *Page) locationRows(
 			})
 		components.ActionButton(c, icons.Lucide.Trash(), locales.LocationRemove()).
 			Disabled(state.Busy || stale).
-			OnClick(func() { state.SetErr(entry.removeSelected()) })
+			OnClick(func() {
+				state.SetErr(entry.removeSelected())
+			})
 	})
 	v.eventTable(c, entry, entry.data.Events(), state.Session)
 }
@@ -136,7 +141,11 @@ func (v *Page) locationTools(
 			components.ActionButton(c, icons.Lucide.Plus(), locales.LocationAdd()).
 				Tooltip(locales.LocationScope()).
 				Disabled(disabled || entry.location.adding).
-				OnClick(func() { entry.location = locationInteraction{adding: true} })
+				OnClick(func() {
+					entry.location = locationInteraction{
+						adding: true,
+					}
+				})
 			if entry.location.adding {
 				ui.Text(c, locales.LocationType())
 				kinds := []event.LocationKind{
@@ -157,7 +166,12 @@ func (v *Page) locationTools(
 				ui.Select(c.Key("new-location-type"), &entry.location.template, labels).
 					Width(140).
 					Label(locales.LocationAdd() + " / " + locales.LocationType()).
-					OnChange(func() { entry.location.kind = max(0, slices.Index(labels, entry.location.template)) })
+					OnChange(func() {
+						entry.location.kind = max(
+							0,
+							slices.Index(labels, entry.location.template),
+						)
+					})
 				if v.mapErr != nil {
 					ui.Button(c, locales.LocationAddOrigin()).OnClick(func() {
 						v.placeLocation(c, state, entry, image.Point{})
@@ -166,7 +180,9 @@ func (v *Page) locationTools(
 			}
 			if entry.location.adding {
 				ui.Button(c, locales.Cancel()).
-					OnClick(func() { entry.location = locationInteraction{} })
+					OnClick(func() {
+						entry.location = locationInteraction{}
+					})
 			}
 		})
 }
@@ -233,8 +249,9 @@ func (v *Page) locationOverlay(
 		}
 		point := condition.Location.Position
 		overlay.Regions = append(overlay.Regions, mapview.Region{
-			Bounds: image.Rect(point.X, point.Y, point.X+1, point.Y+1),
-			Index:  i, Selected: i == entry.selected,
+			Bounds:   image.Rect(point.X, point.Y, point.X+1, point.Y+1),
+			Index:    i,
+			Selected: i == entry.selected,
 		})
 	}
 	if len(events) > 0 && entry.lastSelected != entry.selected {
@@ -374,7 +391,9 @@ func (v *Page) locationInspector(
 						ui.Button(c, locales.LocationOpenScript()).
 							Tooltip(locales.LocationScriptHelp()).
 							Disabled(disabled || entry.data.Modified() || condition.Script < 0xC0 || condition.Address == 0 || v.nav.OpenScript == nil).
-							OnClick(func() { v.nav.OpenScript(v.chapter, condition.Address+4) })
+							OnClick(func() {
+								v.nav.OpenScript(v.chapter, condition.Address+4)
+							})
 					})
 					ui.Column(c.Key("change-script")).Children(func() {
 						v.conditionScript(c, state, entry, condition)

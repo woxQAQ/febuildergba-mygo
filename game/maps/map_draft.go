@@ -13,19 +13,23 @@ import (
 )
 
 type mapLayoutChange struct {
-	before, after []byte
+	before []byte
+	after  []byte
 }
 
 // MapDraft owns a base layout. Each stroke, rectangle or resize is one
 // local history operation; applying the draft creates one document edit.
 type Draft struct {
-	binding                   edit.Stamp
-	chapter, pointer, address int
-	resources                 mapResources
-	content                   []byte
-	width, height             int
-	history                   []mapLayoutChange
-	cursor                    int
+	binding   edit.Stamp
+	chapter   int
+	pointer   int
+	address   int
+	resources mapResources
+	content   []byte
+	width     int
+	height    int
+	history   []mapLayoutChange
+	cursor    int
 }
 
 func (s *Editor) NewDraft(chapter int) (*Draft, error) {
@@ -79,19 +83,33 @@ func (d *Draft) Current(s *Editor) bool {
 	return d.binding.Current(s.context)
 }
 
-func (d *Draft) Modified() bool { return !bytes.Equal(d.content, d.resources.layout) }
+func (d *Draft) Modified() bool {
+	return !bytes.Equal(d.content, d.resources.layout)
+}
 
-func (d *Draft) Chapter() int { return d.chapter }
+func (d *Draft) Chapter() int {
+	return d.chapter
+}
 
-func (d *Draft) Width() int { return d.width }
+func (d *Draft) Width() int {
+	return d.width
+}
 
-func (d *Draft) Height() int { return d.height }
+func (d *Draft) Height() int {
+	return d.height
+}
 
-func (d *Draft) CanUndo() bool { return d.cursor > 0 }
+func (d *Draft) CanUndo() bool {
+	return d.cursor > 0
+}
 
-func (d *Draft) CanRedo() bool { return d.cursor < len(d.history) }
+func (d *Draft) CanRedo() bool {
+	return d.cursor < len(d.history)
+}
 
-func (d *Draft) Preview() (Preview, error) { return d.resources.preview(d.content) }
+func (d *Draft) Preview() (Preview, error) {
+	return d.resources.preview(d.content)
+}
 
 // PreviewWithTileset renders the layout and definitions from the same chapter
 // input together. Neither draft nor its independent write plan is changed.
@@ -136,17 +154,24 @@ func (r mapResources) tile(word uint16) ([4]uint16, byte, bool) {
 
 // Tileset packs the readable 16-pixel definitions in native ID order. Cells
 // retain native IDs even when unreadable definitions are omitted.
-func (d *Draft) Tileset() (Preview, error) { return d.resources.tileset() }
+func (d *Draft) Tileset() (Preview, error) {
+	return d.resources.tileset()
+}
 
 func (r mapResources) tileset() (Preview, error) {
-	result := Preview{Width: 16}
+	result := Preview{
+		Width: 16,
+	}
 	var definitions [][4]uint16
 	for word := 0; word < 4096; word += 4 {
 		parts, terrain, valid := r.tile(uint16(word))
 		if valid {
 			result.Cells = append(
 				result.Cells,
-				Cell{Tile: uint16(word), Terrain: terrain},
+				Cell{
+					Tile:    uint16(word),
+					Terrain: terrain,
+				},
 			)
 			definitions = append(definitions, parts)
 		}
@@ -188,7 +213,9 @@ func (d *Draft) Stroke(samples []image.Point, tile uint16) error {
 }
 
 func mapStrokePoints(samples []image.Point) []image.Point {
-	points := []image.Point{samples[0]}
+	points := []image.Point{
+		samples[0],
+	}
 	for i := 1; i < len(samples); i++ {
 		p, end := samples[i-1], samples[i]
 		dx, dy := max(end.X-p.X, p.X-end.X), -max(end.Y-p.Y, p.Y-end.Y)
@@ -250,7 +277,10 @@ func (d *Draft) record(content []byte) {
 	}
 	d.history = append(
 		d.history[:d.cursor],
-		mapLayoutChange{before: d.content, after: content},
+		mapLayoutChange{
+			before: d.content,
+			after:  content,
+		},
 	)
 	d.cursor++
 	d.restore(content)
@@ -302,7 +332,11 @@ func (d *Draft) Resize(
 	anchor Anchor,
 	fill uint16,
 ) (err error) {
-	defer func() { err = fault.Wrap(err, "game.resize_map", fault.Context{Resource: LayoutField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.resize_map", fault.Context{
+			Resource: LayoutField,
+		})
+	}()
 	if width < 1 || width > MaxMapWidth || height < 1 ||
 		height > MaxMapHeight ||
 		width*height > MaxMapCells ||

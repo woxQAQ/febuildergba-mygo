@@ -30,13 +30,20 @@ const (
 )
 
 type graphicsConsumer struct {
-	field                string
-	offset, first, limit int
-	optional             bool
+	field    string
+	offset   int
+	first    int
+	limit    int
+	optional bool
 }
 
 var graphicsConsumers = [...]graphicsConsumer{
-	{field: GraphicsField, offset: 4, first: 0, limit: 0x8000},
+	{
+		field:  GraphicsField,
+		offset: 4,
+		first:  0,
+		limit:  0x8000,
+	},
 	{
 		field:    GraphicsAltField,
 		offset:   5,
@@ -47,9 +54,10 @@ var graphicsConsumers = [...]graphicsConsumer{
 }
 
 type graphicsInput struct {
-	pointer, address int
-	data             []byte
-	err              error
+	pointer int
+	address int
+	data    []byte
+	err     error
 }
 
 // Read the consumers independently so an unrelated broken resource does not
@@ -194,23 +202,28 @@ var (
 // Graphics owns an immutable stream and optional independent preview resources.
 // PNG workers consume this value without accessing an editor or its document.
 type Graphics struct {
-	binding                 edit.Stamp
-	chapter                 int
-	slot                    GraphicsSlot
-	input                   graphicsInput
-	inputs                  [2]graphicsInput
-	palette                 []byte
-	paletteSource           *Palette
-	paletteErr              error
-	resources               mapResources
-	resourcesErr, layoutErr error
+	binding       edit.Stamp
+	chapter       int
+	slot          GraphicsSlot
+	input         graphicsInput
+	inputs        [2]graphicsInput
+	palette       []byte
+	paletteSource *Palette
+	paletteErr    error
+	resources     mapResources
+	resourcesErr  error
+	layoutErr     error
 }
 
 func (s *Editor) Graphics(
 	chapter int,
 	slot GraphicsSlot,
 ) (result *Graphics, err error) {
-	defer func() { err = fault.Wrap(err, "game.read_map_graphics", fault.Context{Resource: GraphicsField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.read_map_graphics", fault.Context{
+			Resource: GraphicsField,
+		})
+	}()
 	if slot < FirstGraphics || int(slot) >= len(graphicsConsumers) {
 		return nil, edit.ErrValue
 	}
@@ -268,9 +281,18 @@ func (g *Graphics) Current(
 ) bool {
 	return g != nil && g.binding.Current(s.context)
 }
-func (g *Graphics) Count() int         { return len(g.input.data) / 32 }
-func (g *Graphics) PaletteCount() int  { return len(g.palette) / 32 }
-func (g *Graphics) Slot() GraphicsSlot { return g.slot }
+
+func (g *Graphics) Count() int {
+	return len(g.input.data) / 32
+}
+
+func (g *Graphics) PaletteCount() int {
+	return len(g.palette) / 32
+}
+
+func (g *Graphics) Slot() GraphicsSlot {
+	return g.slot
+}
 
 func (g *Graphics) image(
 	pixels, palette []byte,
@@ -450,8 +472,10 @@ func (d *GraphicsDraft) Image(bank int) (*image.Paletted, error) {
 // GraphicsPreview reports map and definition failures independently of the
 // selected stream, which can remain valid and editable.
 type GraphicsPreview struct {
-	Map, Tileset       Preview
-	MapErr, TilesetErr error
+	Map        Preview
+	Tileset    Preview
+	MapErr     error
+	TilesetErr error
 }
 
 func (g *Graphics) preview(
@@ -459,10 +483,16 @@ func (g *Graphics) preview(
 	tone PaletteSection,
 ) GraphicsPreview {
 	if tone != NormalPalette && tone != FogPalette {
-		return GraphicsPreview{MapErr: edit.ErrValue, TilesetErr: edit.ErrValue}
+		return GraphicsPreview{
+			MapErr:     edit.ErrValue,
+			TilesetErr: edit.ErrValue,
+		}
 	}
 	if g.paletteErr != nil {
-		return GraphicsPreview{MapErr: g.paletteErr, TilesetErr: g.paletteErr}
+		return GraphicsPreview{
+			MapErr:     g.paletteErr,
+			TilesetErr: g.paletteErr,
+		}
 	}
 	if g.resourcesErr != nil {
 		return GraphicsPreview{
@@ -478,13 +508,18 @@ func (g *Graphics) preview(
 		pixels,
 	)
 	if err != nil {
-		return GraphicsPreview{MapErr: err, TilesetErr: err}
+		return GraphicsPreview{
+			MapErr:     err,
+			TilesetErr: err,
+		}
 	}
 	resources.palette = palette
 	if tone == FogPalette {
 		resources.palette = palette[160:PaletteSize]
 	}
-	result := GraphicsPreview{MapErr: g.layoutErr}
+	result := GraphicsPreview{
+		MapErr: g.layoutErr,
+	}
 	result.Tileset, result.TilesetErr = resources.tileset()
 	if result.MapErr == nil {
 		result.Map, result.MapErr = resources.preview(resources.layout)
@@ -505,20 +540,23 @@ func (d *GraphicsDraft) Preview(tone PaletteSection) GraphicsPreview {
 // GraphicsUse keeps the loading role distinct from the entry's identity.
 // Updated is true for both roles sharing the selected concrete PLIST entry.
 type GraphicsUse struct {
-	Chapter, ResourceID, Pointer int
-	Slot                         GraphicsSlot
-	Updated                      bool
+	Chapter    int
+	ResourceID int
+	Pointer    int
+	Slot       GraphicsSlot
+	Updated    bool
 }
 
 type GraphicsPlan struct {
-	commit          *edit.Commit
-	plan            romwrite.WritePlan
-	source, pointer int
-	changed         []int
-	uses            []GraphicsUse
-	paletteChanges  []PaletteChange
-	paletteUses     []Use
-	options         GraphicsImport
+	commit         *edit.Commit
+	plan           romwrite.WritePlan
+	source         int
+	pointer        int
+	changed        []int
+	uses           []GraphicsUse
+	paletteChanges []PaletteChange
+	paletteUses    []Use
+	options        GraphicsImport
 }
 
 func (p *GraphicsPlan) Current(
@@ -526,21 +564,42 @@ func (p *GraphicsPlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(s.context)
 }
-func (p *GraphicsPlan) Source() int  { return p.source }
-func (p *GraphicsPlan) Pointer() int { return p.pointer }
 
-func (p *GraphicsPlan) Destination() int { return p.plan.Destination.Start }
+func (p *GraphicsPlan) Source() int {
+	return p.source
+}
 
-func (p *GraphicsPlan) Length() int { return p.plan.Destination.End - p.plan.Destination.Start }
+func (p *GraphicsPlan) Pointer() int {
+	return p.pointer
+}
 
-func (p *GraphicsPlan) ChangedTiles() []int { return slices.Clone(p.changed) }
+func (p *GraphicsPlan) Destination() int {
+	return p.plan.Destination.Start
+}
 
-func (p *GraphicsPlan) Uses() []GraphicsUse { return slices.Clone(p.uses) }
+func (p *GraphicsPlan) Length() int {
+	return p.plan.Destination.End - p.plan.Destination.Start
+}
 
-func (p *GraphicsPlan) PaletteChanges() []PaletteChange { return slices.Clone(p.paletteChanges) }
+func (p *GraphicsPlan) ChangedTiles() []int {
+	return slices.Clone(p.changed)
+}
 
-func (p *GraphicsPlan) PaletteUses() []Use            { return slices.Clone(p.paletteUses) }
-func (p *GraphicsPlan) ImportOptions() GraphicsImport { return p.options }
+func (p *GraphicsPlan) Uses() []GraphicsUse {
+	return slices.Clone(p.uses)
+}
+
+func (p *GraphicsPlan) PaletteChanges() []PaletteChange {
+	return slices.Clone(p.paletteChanges)
+}
+
+func (p *GraphicsPlan) PaletteUses() []Use {
+	return slices.Clone(p.paletteUses)
+}
+
+func (p *GraphicsPlan) ImportOptions() GraphicsImport {
+	return p.options
+}
 
 func (s *Editor) graphicsUses(g *Graphics) ([]GraphicsUse, error) {
 	chapters := s.records.Table(records.Chapters)
@@ -598,7 +657,11 @@ func (s *Editor) graphicsUses(g *Graphics) ([]GraphicsUse, error) {
 func (s *Editor) PlanGraphics(
 	draft *GraphicsDraft,
 ) (result *GraphicsPlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_map_graphics", fault.Context{Resource: GraphicsField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_map_graphics", fault.Context{
+			Resource: GraphicsField,
+		})
+	}()
 	s.Refresh()
 	if draft == nil || draft.source == nil {
 		return nil, rom.ErrStale
@@ -664,7 +727,8 @@ func (s *Editor) PlanGraphics(
 	if colorsChanged {
 		p := g.paletteSource
 		if _, err := builder.Replace(draft.palette, romwrite.PointerSite{
-			Owner: resourceOwner(PaletteField, p.pointer), Address: p.pointer,
+			Owner:        resourceOwner(PaletteField, p.pointer),
+			Address:      p.pointer,
 			ExpectedWord: gba.Uint32(s.image.Data, p.pointer),
 		}); err != nil {
 			return nil, err
@@ -685,7 +749,11 @@ func (s *Editor) PlanGraphics(
 }
 
 func (s *Editor) ApplyGraphics(plan *GraphicsPlan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_map_graphics", fault.Context{Resource: GraphicsField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_map_graphics", fault.Context{
+			Resource: GraphicsField,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}

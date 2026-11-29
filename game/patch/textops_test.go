@@ -37,15 +37,25 @@ func newTextInstallSession(
 	}
 	format := version.Format()
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: fsys},
-		patch.Source{ProtectRange: protect},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fsys,
+		},
+		patch.Source{
+			ProtectRange: protect,
+		},
 		format,
 	)
 	texts := text.New(
-		edit.New(document, func([]byte) bool { return true }),
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
 		format,
-		func([]byte, uint16) text.References { return text.References{} },
+		func([]byte, uint16) text.References {
+			return text.References{}
+		},
 	)
 	return document, editor, texts
 }
@@ -98,8 +108,12 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t,
 				version,
 				fstest.MapFS{
-					"FE8U/test/note.txt":  &fstest.MapFile{Data: []byte("AB")},
-					"FE8U/test/plain.txt": &fstest.MapFile{Data: []byte("C")},
+					"FE8U/test/note.txt": &fstest.MapFile{
+						Data: []byte("AB"),
+					},
+					"FE8U/test/plain.txt": &fstest.MapFile{
+						Data: []byte("C"),
+					},
 				},
 				textOnly,
 			)
@@ -110,9 +124,18 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t.Fatal(err)
 			}
 			plan, err := editor.PlanBinInstall(textDefinition(
-				patch.Operation{Key: "EXTENDS:0x0009", Value: "TEXT"},
-				patch.Operation{Key: "TEXT:0x0008", Value: "note.txt"},
-				patch.Operation{Key: "TEXTADV:0x0007", Value: "plain.txt"},
+				patch.Operation{
+					Key:   "EXTENDS:0x0009",
+					Value: "TEXT",
+				},
+				patch.Operation{
+					Key:   "TEXT:0x0008",
+					Value: "note.txt",
+				},
+				patch.Operation{
+					Key:   "TEXTADV:0x0007",
+					Value: "plain.txt",
+				},
 			))
 			if err != nil {
 				t.Fatal(err)
@@ -163,7 +186,11 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t.Fatalf("grown table: %+v, %v", grown, err)
 			}
 			values := map[uint16]string{}
-			for _, id := range []uint16{plainID, treeID, emptyID} {
+			for _, id := range []uint16{
+				plainID,
+				treeID,
+				emptyID,
+			} {
 				value, err := texts.Read(id)
 				if err != nil {
 					t.Fatalf("read 0x%X: %v", id, err)
@@ -175,7 +202,10 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t.Fatalf("installed texts: %v", values)
 			}
 			flags := map[uint16]uint32{}
-			for _, id := range []uint16{plainID, treeID} {
+			for _, id := range []uint16{
+				plainID,
+				treeID,
+			} {
 				word := after.Data[grown.Address+int(id)*4:]
 				flags[id] = uint32(word[0]) | uint32(word[1])<<8 |
 					uint32(word[2])<<16 | uint32(word[3])<<24
@@ -213,7 +243,10 @@ func TestTextInstallRejectsUnrepresentablePayload(t *testing.T) {
 	)
 	before := document.Snapshot()
 	_, err := editor.PlanBinInstall(textDefinition(
-		patch.Operation{Key: "TEXT:0x0006", Value: "dangling.txt"},
+		patch.Operation{
+			Key:   "TEXT:0x0006",
+			Value: "dangling.txt",
+		},
 	))
 	if err == nil || fault.CodeOf(err).ID != "game.invalid_text_argument" {
 		t.Fatalf("dangling portrait argument: %v", err)
@@ -234,7 +267,9 @@ func TestTextInstallOwnsTableWrites(t *testing.T) {
 		t,
 		testutil.TextVersions[0],
 		fstest.MapFS{
-			"FE8U/test/note.txt": &fstest.MapFile{Data: []byte("AB")},
+			"FE8U/test/note.txt": &fstest.MapFile{
+				Data: []byte("AB"),
+			},
 		},
 		func(_ []byte, owner romwrite.Owner, _ romwrite.Range) error {
 			owners = append(owners, owner)
@@ -242,7 +277,10 @@ func TestTextInstallOwnsTableWrites(t *testing.T) {
 		},
 	)
 	plan, err := editor.PlanBinInstall(textDefinition(
-		patch.Operation{Key: "TEXT:0x0006", Value: "note.txt"},
+		patch.Operation{
+			Key:   "TEXT:0x0006",
+			Value: "note.txt",
+		},
 	))
 	if err != nil {
 		t.Fatal(err)

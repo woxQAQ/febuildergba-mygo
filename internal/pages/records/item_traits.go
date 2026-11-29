@@ -35,7 +35,11 @@ func (a *form) itemTraits(c *ui.Context, row records.Row, available float32) {
 			Bold().
 			Tooltip(locales.ItemTraitsHelp())
 		ui.Grid(c).Columns(columns).GapX(16).GapY(12).Children(func() {
-			for _, group := range []string{records.ItemTraitUsage, records.ItemTraitCombat, records.ItemTraitRestrictions} {
+			for _, group := range []string{
+				records.ItemTraitUsage,
+				records.ItemTraitCombat,
+				records.ItemTraitRestrictions,
+			} {
 				ui.Column(c.Key(group)).MinWidth(0).Gap(4).Children(func() {
 					ui.Text(c, locales.Label(group)).
 						FontSize(components.FontCaption).

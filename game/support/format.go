@@ -30,16 +30,29 @@ const (
 // Layout describes the native support record and talk row structure shared
 // by one generation. Version files supply the confirmed consumer addresses.
 type Layout struct {
-	Capacity, Size, TalkSize, TextWidth int
-	WideUnits                           bool
+	Capacity  int
+	Size      int
+	TalkSize  int
+	TextWidth int
+	WideUnits bool
 }
 
 func FE6Layout() Layout {
-	return Layout{Capacity: 10, Size: 32, TalkSize: 16, TextWidth: 4}
+	return Layout{
+		Capacity:  10,
+		Size:      32,
+		TalkSize:  16,
+		TextWidth: 4,
+	}
 }
 
 func FE7Layout() Layout {
-	return Layout{Capacity: 7, Size: 24, TalkSize: 20, TextWidth: 4}
+	return Layout{
+		Capacity:  7,
+		Size:      24,
+		TalkSize:  20,
+		TextWidth: 4,
+	}
 }
 
 func FE8Layout() Layout {
@@ -64,13 +77,18 @@ type Format struct {
 // Unit is a character record's support entry. Host names the containing
 // record, so the session can tell an owner's own pointer from damage.
 type Unit struct {
-	ID, Pointer int
-	Affinity    uint8
-	Name        string
-	Host        romwrite.Owner
+	ID       int
+	Pointer  int
+	Affinity uint8
+	Name     string
+	Host     romwrite.Owner
 }
 
-type Relationship struct{ Unit, Initial, Growth uint8 }
+type Relationship struct {
+	Unit    uint8
+	Initial uint8
+	Growth  uint8
+}
 
 type Record struct {
 	Unit
@@ -104,10 +122,12 @@ func (f Format) Read(data []byte, unit Unit) (r Record) {
 }
 
 type Talk struct {
-	Index, Address int
-	Unit, Partner  uint16
-	Texts          [3]uint32
-	Raw            []byte
+	Index   int
+	Address int
+	Unit    uint16
+	Partner uint16
+	Texts   [3]uint32
+	Raw     []byte
 }
 
 type talkTable struct {
@@ -184,11 +204,15 @@ func (f Format) talks(data []byte) talkTable {
 func (f Format) Claims(data []byte, units []Unit) []romwrite.Claim {
 	result := f.bonusClaims(data)
 	for _, unit := range units {
-		owner := romwrite.Owner{Resource: "support", ID: unit.ID}
+		owner := romwrite.Owner{
+			Resource: "support",
+			ID:       unit.ID,
+		}
 		result = append(
 			result,
 			romwrite.Claim{
-				Start: unit.Pointer, End: unit.Pointer + 4,
+				Start: unit.Pointer,
+				End:   unit.Pointer + 4,
 				Owner: owner,
 				Host:  unit.Host,
 				Site:  true,
@@ -206,11 +230,14 @@ func (f Format) Claims(data []byte, units []Unit) []romwrite.Claim {
 		}
 	}
 	for _, site := range f.TalkPointers {
-		owner := romwrite.Owner{Resource: "support"}
+		owner := romwrite.Owner{
+			Resource: "support",
+		}
 		result = append(
 			result,
 			romwrite.Claim{
-				Start: site, End: site + 4,
+				Start: site,
+				End:   site + 4,
 				Owner: owner,
 				Site:  true,
 			},
@@ -239,9 +266,13 @@ func (f Format) TextUses(data []byte, id uint16) []text.Use {
 				result = append(
 					result,
 					text.Use{
-						Kind:  TalkUse,
-						ID:    row.Index,
-						Field: []string{"support_c", "support_b", "support_a"}[rank],
+						Kind: TalkUse,
+						ID:   row.Index,
+						Field: []string{
+							"support_c",
+							"support_b",
+							"support_a",
+						}[rank],
 					},
 				)
 			}

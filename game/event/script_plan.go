@@ -14,42 +14,67 @@ import (
 )
 
 type ScriptUse struct {
-	Chapter, Pointer, Address int
-	Source                    string
-	WorldMap                  bool
-	EventID                   int
+	Chapter  int
+	Pointer  int
+	Address  int
+	Source   string
+	WorldMap bool
+	EventID  int
 }
 
 // ScriptPlan is one immutable parameter patch or append-and-pointer operation.
 type ScriptPlan struct {
-	commit                      *edit.Commit
-	source, destination, length int
-	relocated                   bool
-	before, after               int
-	uses                        []ScriptUse
-	movements                   int
+	commit      *edit.Commit
+	source      int
+	destination int
+	length      int
+	relocated   bool
+	before      int
+	after       int
+	uses        []ScriptUse
+	movements   int
 }
 
-func (plan *ScriptPlan) MovementCount() int { return plan.movements }
+func (plan *ScriptPlan) MovementCount() int {
+	return plan.movements
+}
 
-func (plan *ScriptPlan) Source() int { return plan.source }
+func (plan *ScriptPlan) Source() int {
+	return plan.source
+}
 
-func (plan *ScriptPlan) Destination() int { return plan.destination }
+func (plan *ScriptPlan) Destination() int {
+	return plan.destination
+}
 
-func (plan *ScriptPlan) Length() int { return plan.length }
+func (plan *ScriptPlan) Length() int {
+	return plan.length
+}
 
-func (plan *ScriptPlan) Relocated() bool { return plan.relocated }
+func (plan *ScriptPlan) Relocated() bool {
+	return plan.relocated
+}
 
-func (plan *ScriptPlan) Before() int { return plan.before }
+func (plan *ScriptPlan) Before() int {
+	return plan.before
+}
 
-func (plan *ScriptPlan) After() int { return plan.after }
+func (plan *ScriptPlan) After() int {
+	return plan.after
+}
 
-func (plan *ScriptPlan) Uses() []ScriptUse { return slices.Clone(plan.uses) }
+func (plan *ScriptPlan) Uses() []ScriptUse {
+	return slices.Clone(plan.uses)
+}
 
 func (s *Editor) PlanScriptEdit(
 	draft *ScriptDraft,
 ) (result *ScriptPlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_script", fault.Context{Resource: scriptResource}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_script", fault.Context{
+			Resource: scriptResource,
+		})
+	}()
 	s.Refresh()
 	if draft == nil {
 		return nil, rom.ErrStale
@@ -98,7 +123,8 @@ func (s *Editor) PlanScriptEdit(
 			content, positions, err = draft.scriptContent(at, true)
 			return content, err
 		}, romwrite.PointerSite{
-			Owner: ScriptOwner(entry.Pointer), Address: entry.Pointer,
+			Owner:        ScriptOwner(entry.Pointer),
+			Address:      entry.Pointer,
 			ExpectedWord: gba.Uint32(s.image.Data, entry.Pointer),
 		})
 	} else {
@@ -111,7 +137,9 @@ func (s *Editor) PlanScriptEdit(
 		return nil, err
 	}
 	write := builder.Plan()
-	prospective := bytes.Repeat([]byte{0xFF}, write.Edit.Size)
+	prospective := bytes.Repeat([]byte{
+		0xFF,
+	}, write.Edit.Size)
 	copy(prospective, s.image.Data)
 	for _, change := range write.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)
@@ -202,7 +230,9 @@ func (s *Editor) validateScriptEdit(
 ) error {
 	decoded := draft.original.format.readScript(
 		data,
-		ScriptEntry{Address: destination},
+		ScriptEntry{
+			Address: destination,
+		},
 	)
 	if !decoded.Complete || len(decoded.rows) != len(draft.rows) {
 		return ErrScript
@@ -283,7 +313,9 @@ func (s *Editor) validateScriptOperand(
 		if !valid || target < 0xC0 || target%4 != 0 {
 			return ErrScript
 		}
-		if !format.readScript(data, ScriptEntry{Address: target}).Complete {
+		if !format.readScript(data, ScriptEntry{
+			Address: target,
+		}).Complete {
 			return ErrScript
 		}
 	case ScriptDeploymentTarget:
@@ -368,7 +400,11 @@ func (s *Editor) scriptUses(
 }
 
 func (s *Editor) ApplyScriptEdit(plan *ScriptPlan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_script", fault.Context{Resource: scriptResource}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_script", fault.Context{
+			Resource: scriptResource,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}
@@ -389,7 +425,8 @@ func (s *Editor) scriptWriteRange(start, end int) error {
 		s.image.Data,
 		ScriptCodeOwner(),
 		romwrite.Range{
-			Start: start, End: end,
+			Start: start,
+			End:   end,
 		},
 	); err != nil {
 		return fault.New(

@@ -79,7 +79,9 @@ func Tiles4BPP(data, palette []byte, width, height int) (*image.RGBA, error) {
 	var colors [16]color.RGBA
 	for i := 1; i < 16; i++ {
 		v := binary.LittleEndian.Uint16(palette[i*2:])
-		expand := func(c uint16) uint8 { return uint8((c<<3 | c>>2) & 0xFF) }
+		expand := func(c uint16) uint8 {
+			return uint8((c<<3 | c>>2) & 0xFF)
+		}
 		colors[i] = color.RGBA{
 			R: expand(v & 31),
 			G: expand((v >> 5) & 31),

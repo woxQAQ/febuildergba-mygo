@@ -14,9 +14,10 @@ import (
 )
 
 type Marker struct {
-	Position       image.Point
-	Index, Faction int
-	Selected       bool
+	Position image.Point
+	Index    int
+	Faction  int
+	Selected bool
 }
 
 type Region struct {
@@ -26,13 +27,14 @@ type Region struct {
 }
 
 type Overlay struct {
-	Title, Help string
-	Regions     []Region
-	Markers     []Marker
-	Choose      func(image.Point)
-	Focus       *image.Point
-	Path        *Path
-	Drawing     *Drawing
+	Title   string
+	Help    string
+	Regions []Region
+	Markers []Marker
+	Choose  func(image.Point)
+	Focus   *image.Point
+	Path    *Path
+	Drawing *Drawing
 	// Tools builds page-owned controls alongside zoom and grid controls.
 	Tools  func(*ui.Context)
 	Prompt string
@@ -207,7 +209,9 @@ func (v *View) render(c *ui.Context, overlay Overlay) {
 				}
 				accent := c.Theme().Accent
 				canvas.DrawOver(
-					func(p *ui.Painter, r ui.Rect) { v.overlay(p, r, scale, accent, overlay) },
+					func(p *ui.Painter, r ui.Rect) {
+						v.overlay(p, r, scale, accent, overlay)
+					},
 				)
 			})
 		if v.selected {

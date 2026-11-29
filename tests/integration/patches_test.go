@@ -910,7 +910,10 @@ func picturePNG(t *testing.T, current *image.RGBA, width, height int) []byte {
 		}
 	}
 	if len(colours) == 0 {
-		colours = append(colours, color.NRGBA{R: 255, A: 255})
+		colours = append(colours, color.NRGBA{
+			R: 255,
+			A: 255,
+		})
 	}
 	canvas := image.NewRGBA(image.Rect(0, 0, width, height))
 	for y := range height {

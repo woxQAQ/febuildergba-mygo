@@ -103,7 +103,9 @@ func (a *form) profileClass(
 							a.state.SetErr(a.state.Edit(func() error {
 								return a.state.Session.Records.Set(
 									kind,
-									[]int{row.ID},
+									[]int{
+										row.ID,
+									},
 									id,
 									int64(ids[index]),
 								)
@@ -113,7 +115,9 @@ func (a *form) profileClass(
 			)
 			components.ReferenceLink(c, locales.OpenReference(caption),
 				a.state.Busy || target < 0 || a.jump == nil,
-				func() { a.jump(records.Classes, target) },
+				func() {
+					a.jump(records.Classes, target)
+				},
 			)
 		})
 	})
@@ -169,7 +173,9 @@ func (a *form) profileEnum(
 						a.state.SetErr(a.state.Edit(func() error {
 							return a.state.Session.Records.Set(
 								kind,
-								[]int{row.ID},
+								[]int{
+									row.ID,
+								},
 								id,
 								int64(index),
 							)
@@ -196,7 +202,9 @@ func (a *form) profileWeapons(
 		Width(available).
 		MaxWidthPercent(100).
 		Children(func() {
-			tracks := []ui.Track{ui.Fixed(92)}
+			tracks := []ui.Track{
+				ui.Fixed(92),
+			}
 			for range weapons {
 				tracks = append(tracks, ui.Fr(1))
 			}
@@ -270,7 +278,15 @@ func (a *form) profileRank(
 		})
 	})
 	control.PopoverMenuButton(func(menu *ui.Menu) {
-		for _, option := range []string{"none", "E", "D", "C", "B", "A", "S"} {
+		for _, option := range []string{
+			"none",
+			"E",
+			"D",
+			"C",
+			"B",
+			"A",
+			"S",
+		} {
 			label := rankCaption(option)
 			if option == "none" && kind == records.Units {
 				inherited := rankCaption(weapon.ClassRank)
@@ -354,7 +370,14 @@ func (a *form) profileTraits(
 							OnClick(func() {
 								a.state.SetErr(
 									a.state.Edit(
-										func() error { return a.state.Session.Records.SetRecordTrait(kind, row.ID, trait.Bit, on) },
+										func() error {
+											return a.state.Session.Records.SetRecordTrait(
+												kind,
+												row.ID,
+												trait.Bit,
+												on,
+											)
+										},
 									),
 								)
 							})

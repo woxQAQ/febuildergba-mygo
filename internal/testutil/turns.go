@@ -16,13 +16,39 @@ func NewTurnFixture(version string) *FixtureBuilder {
 	if version == versionFE7U || version == versionFE7J {
 		f.WriteAt(
 			at,
-			[]byte{1, 0, 0x44, 0x33, 0, 0, 0, 0, 0x78, 0x56, 0x34, 0x12},
+			[]byte{
+				1,
+				0,
+				0x44,
+				0x33,
+				0,
+				0,
+				0,
+				0,
+				0x78,
+				0x56,
+				0x34,
+				0x12,
+			},
 		)
 		f.WritePointer(at+4, script)
 		at += 12
 	}
 	f.MarkPosition("turn_condition", at)
-	f.WriteAt(at, []byte{2, 0, 0x34, 0x12, 0, 0, 0, 0, 3, 5, 0x80, 0})
+	f.WriteAt(at, []byte{
+		2,
+		0,
+		0x34,
+		0x12,
+		0,
+		0,
+		0,
+		0,
+		3,
+		5,
+		0x80,
+		0,
+	})
 	f.WritePointer(at+4, script)
 	stride := 12
 	if version == versionFE7U || version == versionFE7J {

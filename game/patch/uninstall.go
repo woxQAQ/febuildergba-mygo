@@ -49,7 +49,11 @@ func (e *Editor) remember(
 	plan *InstallPlan,
 	size int,
 ) InstallRecord {
-	record := InstallRecord{Moves: plan.moves, Size: size, Definition: path}
+	record := InstallRecord{
+		Moves:      plan.moves,
+		Size:       size,
+		Definition: path,
+	}
 	e.records = append(e.records, record)
 	if len(e.records) > installRecords {
 		e.records = e.records[len(e.records)-installRecords:]
@@ -84,7 +88,9 @@ func (e *Editor) PlanUninstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_uninstall",
-			fault.Context{Path: record.Definition},
+			fault.Context{
+				Path: record.Definition,
+			},
 		)
 	}()
 	image := e.context.Capture()
@@ -94,7 +100,9 @@ func (e *Editor) PlanUninstall(
 	if len(record.Moves) == 0 {
 		return nil, ErrUninstall
 	}
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
@@ -102,7 +110,10 @@ func (e *Editor) PlanUninstall(
 	// The install applied its writes in order, so the revert applies them in
 	// reverse: the earliest write is the one whose bytes belong to the input.
 	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
 	plan := &InstallPlan{}
 	for index, move := range slices.Backward(record.Moves) {
 

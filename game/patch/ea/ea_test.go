@@ -22,7 +22,9 @@ func assemble(
 	t.Helper()
 	fsys := fstest.MapFS{}
 	for path, text := range files {
-		fsys[path] = &fstest.MapFile{Data: []byte(text)}
+		fsys[path] = &fstest.MapFile{
+			Data: []byte(text),
+		}
 	}
 	return ea.Assemble(fsys, "", name, options)
 }
@@ -36,14 +38,16 @@ func joined(program *ea.Program) []byte {
 }
 
 func TestAssembleDataDirectives(t *testing.T) {
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 BYTE 0x01 0x02,0x03
 SHORT $1234
 WORD 0x08000000+4
 ALIGN 4
 Pool: POIN Pool
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,10 +65,19 @@ Pool: POIN Pool
 		joinedBytes = append(joinedBytes, write.Data...)
 	}
 	want := []byte{
-		0x01, 0x02, 0x03, // BYTE
-		0x34, 0x12, // SHORT
-		0x04, 0x00, 0x00, 0x08, // WORD
-		0x0C, 0x10, 0x00, 0x08, // POIN of the label at 0x100C
+		0x01,
+		0x02,
+		0x03, // BYTE
+		0x34,
+		0x12, // SHORT
+		0x04,
+		0x00,
+		0x00,
+		0x08, // WORD
+		0x0C,
+		0x10,
+		0x00,
+		0x08, // POIN of the label at 0x100C
 	}
 	if !bytes.Equal(joinedBytes, want) {
 		t.Fatalf("bytes: %X", joinedBytes)
@@ -78,7 +91,8 @@ Pool: POIN Pool
 }
 
 func TestAssemblePushPopRestoresOrigin(t *testing.T) {
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x2000
 BYTE 0xAA
 PUSH
@@ -86,7 +100,8 @@ ORG 0x3000
 BYTE 0xBB
 POP
 BYTE 0xCC
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,20 +116,34 @@ BYTE 0xCC
 }
 
 func TestAssembleMacros(t *testing.T) {
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 #define TABLE 0x5000
 #define entry(arg) "SHORT arg; POIN (arg|0x1)"
 #define twice(size) "BYTE 0x11; entry(TABLE+size)"
 ORG TABLE
 twice(2)
 TWICE(4)
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []byte{
-		0x11, 0x02, 0x50, 0x03, 0x50, 0x00, 0x08,
-		0x11, 0x04, 0x50, 0x05, 0x50, 0x00, 0x08,
+		0x11,
+		0x02,
+		0x50,
+		0x03,
+		0x50,
+		0x00,
+		0x08,
+		0x11,
+		0x04,
+		0x50,
+		0x05,
+		0x50,
+		0x00,
+		0x08,
 	}
 	if got := joined(program); !bytes.Equal(got, want) {
 		t.Fatalf("bytes: %X", got)
@@ -136,51 +165,74 @@ ORG fallback
 BYTE 0x03
 #endif
 `
-	defined, err := assemble(t, map[string]string{"payload.event": source},
-		"payload.event", ea.Options{FreeArea: 0x6000})
+	defined, err := assemble(t, map[string]string{
+		"payload.event": source,
+	},
+		"payload.event", ea.Options{
+			FreeArea: 0x6000,
+		})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(defined); !bytes.Equal(got, []byte{0x02}) ||
+	if got := joined(defined); !bytes.Equal(got, []byte{
+		0x02,
+	}) ||
 		defined.Writes[0].Offset != 0x6000 {
 		t.Fatalf("defined: %+v", defined)
 	}
-	undefined, err := assemble(t, map[string]string{"payload.event": source},
+	undefined, err := assemble(t, map[string]string{
+		"payload.event": source,
+	},
 		"payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(undefined); !bytes.Equal(got, []byte{0x03}) ||
+	if got := joined(undefined); !bytes.Equal(got, []byte{
+		0x03,
+	}) ||
 		undefined.Writes[0].Offset != 0x4000 {
 		t.Fatalf("undefined: %+v", undefined)
 	}
 	extra, err := assemble(
 		t,
-		map[string]string{"payload.event": source},
+		map[string]string{
+			"payload.event": source,
+		},
 		"payload.event",
-		ea.Options{FreeArea: 0x6000, Defines: map[string]string{"EXTRA": "1"}},
+		ea.Options{
+			FreeArea: 0x6000,
+			Defines: map[string]string{
+				"EXTRA": "1",
+			},
+		},
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(extra); !bytes.Equal(got, []byte{0x01}) {
+	if got := joined(extra); !bytes.Equal(got, []byte{
+		0x01,
+	}) {
 		t.Fatalf("extra: %+v", extra)
 	}
 }
 
 func TestAssembleIncludes(t *testing.T) {
 	fsys := fstest.MapFS{
-		"pack/install.event": &fstest.MapFile{Data: []byte(`
+		"pack/install.event": &fstest.MapFile{
+			Data: []byte(`
 #include "part/table.event"
 Row: BYTE 0xFF
-`)},
-		"pack/part/table.event": &fstest.MapFile{Data: []byte(`
+`),
+		},
+		"pack/part/table.event": &fstest.MapFile{
+			Data: []byte(`
 #define base 0x7000
 ORG base
 POIN tail
 tail:
 BYTE 0xEE
-`)},
+`),
+		},
 	}
 	program, err := ea.Assemble(fsys, "", "pack/install.event", ea.Options{})
 	if err != nil {
@@ -194,7 +246,14 @@ BYTE 0xEE
 		program,
 	); !bytes.Equal(
 		got,
-		[]byte{0x04, 0x70, 0x00, 0x08, 0xEE, 0xFF},
+		[]byte{
+			0x04,
+			0x70,
+			0x00,
+			0x08,
+			0xEE,
+			0xFF,
+		},
 	) {
 		t.Fatalf("bytes: %X", got)
 	}
@@ -205,67 +264,90 @@ BYTE 0xEE
 
 func TestAssembleIncbinResolvesCaseInsensitively(t *testing.T) {
 	fsys := fstest.MapFS{
-		"pack/install.event": &fstest.MapFile{Data: []byte(`
+		"pack/install.event": &fstest.MapFile{
+			Data: []byte(`
 ORG 0x8000
 #incbin "sub/Blob.bin"
 BYTE 0xFF
-`)},
-		"pack/sub/blob.bin": &fstest.MapFile{Data: []byte{1, 2, 3}},
+`),
+		},
+		"pack/sub/blob.bin": &fstest.MapFile{
+			Data: []byte{
+				1,
+				2,
+				3,
+			},
+		},
 	}
 	program, err := ea.Assemble(fsys, "", "pack/install.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(program); !bytes.Equal(got, []byte{1, 2, 3, 0xFF}) {
+	if got := joined(program); !bytes.Equal(got, []byte{
+		1,
+		2,
+		3,
+		0xFF,
+	}) {
 		t.Fatalf("bytes: %X", got)
 	}
 }
 
 func TestAssembleReportsMissingInclude(t *testing.T) {
-	_, err := assemble(t, map[string]string{"pack/install.event": `
+	_, err := assemble(t, map[string]string{
+		"pack/install.event": `
 #include "nowhere/missing.event"
-`}, "pack/install.event", ea.Options{})
+`,
+	}, "pack/install.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrMissing {
 		t.Fatalf("missing include: %v", err)
 	}
 	// The extension library is not in the tree; this package stands in for it,
 	// so an include naming it is already satisfied.
-	if _, err := assemble(t, map[string]string{"pack/install.event": `
+	if _, err := assemble(t, map[string]string{
+		"pack/install.event": `
 #include "Extensions/Hack Installation.txt"
 #include "EAstdlib.event"
 ORG 0x1000
 BYTE 0x01
-`}, "pack/install.event", ea.Options{}); err != nil {
+`,
+	}, "pack/install.event", ea.Options{}); err != nil {
 		t.Fatalf("library include: %v", err)
 	}
 }
 
 func TestAssembleReportsUnsupportedStatement(t *testing.T) {
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 ASMC 0x08001000|1
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrUnsupported {
 		t.Fatalf("unsupported statement: %v", err)
 	}
 }
 
 func TestAssembleRejectsUnknownSymbol(t *testing.T) {
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 POIN later
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("unknown symbol: %v", err)
 	}
 }
 
 func TestAssembleRejectsOriginFromLaterLabel(t *testing.T) {
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG target
 target:
 BYTE 0x00
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("forward ORG: %v", err)
 	}
@@ -274,19 +356,27 @@ BYTE 0x00
 func TestAssembleAnswersCurrentOffset(t *testing.T) {
 	// The assembler's own symbol reports the address of the statement being
 	// written, so a table can describe its own layout.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x9000
 WORD CURRENTOFFSET
 BYTE 0xFF
 WORD CURRENTOFFSET
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []byte{
-		0x00, 0x90, 0x00, 0x00, // the offset 0x9000, without a pointer base
+		0x00,
+		0x90,
+		0x00,
+		0x00, // the offset 0x9000, without a pointer base
 		0xFF,
-		0x05, 0x90, 0x00, 0x00, // the offset 0x9005
+		0x05,
+		0x90,
+		0x00,
+		0x00, // the offset 0x9005
 	}
 	if got := joined(program); !bytes.Equal(got, want) {
 		t.Fatalf("bytes: %X", got)
@@ -303,8 +393,13 @@ ORG FEBUILDER_EXTRA_ORG
 BYTE 0x02
 #endif
 `
-	program, err := assemble(t, map[string]string{"payload.event": source},
-		"payload.event", ea.Options{Origin: 0x1100000, ProgramArea: 0x1200000})
+	program, err := assemble(t, map[string]string{
+		"payload.event": source,
+	},
+		"payload.event", ea.Options{
+			Origin:      0x1100000,
+			ProgramArea: 0x1200000,
+		})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -318,17 +413,21 @@ BYTE 0x02
 func TestAssembleRejectsErrorStatement(t *testing.T) {
 	// ERROR is the assembler's own way of refusing a configuration, so a
 	// payload behind a version guard reports it instead of assembling.
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 #ifdef OTHER_VERSION
 ERROR This patch is for another version
 #endif
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatalf("skipped ERROR: %v", err)
 	}
-	_, err = assemble(t, map[string]string{"payload.event": `
+	_, err = assemble(t, map[string]string{
+		"payload.event": `
 ERROR This patch is for another version
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("ERROR statement: %v", err)
 	}
@@ -337,14 +436,18 @@ ERROR This patch is for another version
 func TestAssembleAcceptsAddressOrigins(t *testing.T) {
 	// The wrapper defines table macros as addresses, so ORG accepts both that
 	// spelling and a plain offset.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG (TextTable+(4*0x10))
 POIN target
 ORG 0x2000
 target:
 BYTE 0xEE
-`}, "payload.event", ea.Options{
-		Defines: map[string]string{"TextTable": "0x0810F000"},
+`,
+	}, "payload.event", ea.Options{
+		Defines: map[string]string{
+			"TextTable": "0x0810F000",
+		},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -354,7 +457,12 @@ BYTE 0xEE
 		writes[1].Offset != 0x2000 {
 		t.Fatalf("writes: %+v", writes)
 	}
-	want := []byte{0x00, 0x20, 0x00, 0x08}
+	want := []byte{
+		0x00,
+		0x20,
+		0x00,
+		0x08,
+	}
 	if !bytes.Equal(writes[0].Data, want) {
 		t.Fatalf("pointer: %X", writes[0].Data)
 	}
@@ -363,13 +471,15 @@ BYTE 0xEE
 func TestAssembleKeepsSpacedExpressionsTogether(t *testing.T) {
 	// Spaces belong to an expression; only commas and a value the parser cannot
 	// continue start another one, which is how the tree writes its macros.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 #define base 0x1000
 ORG base + 4
 target: BYTE 0x01
 POIN target + 1
 BYTE 0x02 0x03
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -377,9 +487,13 @@ BYTE 0x02 0x03
 		t.Fatalf("origin: %+v", program.Writes[0])
 	}
 	want := []byte{
-		0x01,                   // BYTE
-		0x05, 0x10, 0x00, 0x08, // POIN of the label one past 0x1004, plus one
-		0x02, 0x03, // BYTE list
+		0x01, // BYTE
+		0x05,
+		0x10,
+		0x00,
+		0x08, // POIN of the label one past 0x1004, plus one
+		0x02,
+		0x03, // BYTE list
 	}
 	if got := joined(program); !bytes.Equal(got, want) {
 		t.Fatalf("bytes: %X", got)
@@ -389,10 +503,12 @@ BYTE 0x02 0x03
 func TestAssembleMacrosActFromTheirLineDown(t *testing.T) {
 	// A #define only reaches the statements below it, as the pinned
 	// preprocessor reads them in order.
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG later
 #define later 0x1000
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("macro used above its definition: %v", err)
 	}
@@ -401,7 +517,8 @@ ORG later
 func TestAssembleHookMacros(t *testing.T) {
 	// The hook macros write the bytes definitions report in their PATCHED_IF
 	// entries, with a branch to the routine placed after them.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x0CB8
 jumpToHack(New2RN)
 jumpToHack_r0(New2RN)
@@ -411,7 +528,8 @@ callHackNew(New2RN)
 ALIGN 4
 New2RN:
 BYTE 0xFF
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -520,12 +638,16 @@ func TestAssembleEventCodes(t *testing.T) {
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			program, err := assemble(t, map[string]string{"payload.event": `
+			program, err := assemble(t, map[string]string{
+				"payload.event": `
 ORG 0x1000
 ` + testCase.source + `
 ORG 0x1004
 routine: BYTE 0xEE
-`}, "payload.event", ea.Options{Language: testCase.language})
+`,
+			}, "payload.event", ea.Options{
+				Language: testCase.language,
+			})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -537,10 +659,14 @@ routine: BYTE 0xEE
 }
 
 func TestAssembleEventCodeNeedsAlignedOrigin(t *testing.T) {
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1002
 ENDA
-`}, "payload.event", ea.Options{Language: ea.LanguageFE8})
+`,
+	}, "payload.event", ea.Options{
+		Language: ea.LanguageFE8,
+	})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("unaligned code: %v", err)
 	}
@@ -549,21 +675,25 @@ ENDA
 func TestAssembleRefusesProtectedWrites(t *testing.T) {
 	// PROTECT marks bytes the payload must not overwrite, which is how a
 	// definition keeps an existing hook intact.
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 PROTECT 0x1000
 ORG 0x1002
 BYTE 0x01 0x02
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("write over protected bytes: %v", err)
 	}
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 PROTECT 0x1000 0x1004
 ORG 0x1004
 BYTE 0x01
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -575,24 +705,28 @@ BYTE 0x01
 func TestAssembleProtectsOnlyFromItsLineDown(t *testing.T) {
 	// A definition writes a hook and then protects the bytes it wrote, so later
 	// statements cannot land inside them.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 BYTE 0x01 0x02 0x03 0x04
 PROTECT 0x1000 0x1004
 BYTE 0x05
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(program.Writes) != 2 || program.Writes[1].Offset != 0x1004 {
 		t.Fatalf("writes: %+v", program.Writes)
 	}
-	_, err = assemble(t, map[string]string{"payload.event": `
+	_, err = assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 PROTECT 0x1000 0x1004
 ORG 0x1002
 BYTE 0x05
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("write inside a protected region: %v", err)
 	}
@@ -601,23 +735,29 @@ BYTE 0x05
 func TestAssembleLogsInsteadOfWriting(t *testing.T) {
 	// MESSAGE prints to the assembler's log and ASSERT refuses a value; neither
 	// writes bytes.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 MESSAGE installing from CURRENTOFFSET
 ASSERT 1
 BYTE 0x01
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(program.Writes) != 1 ||
-		!bytes.Equal(program.Writes[0].Data, []byte{1}) {
+		!bytes.Equal(program.Writes[0].Data, []byte{
+			1,
+		}) {
 		t.Fatalf("writes: %+v", program.Writes)
 	}
-	_, err = assemble(t, map[string]string{"payload.event": `
+	_, err = assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 ASSERT -1
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("failing assertion: %v", err)
 	}
@@ -627,13 +767,15 @@ func TestAssembleBranchLink(t *testing.T) {
 	// A Thumb BL is two halfwords relative to the site plus four. The vectors
 	// follow the encoding the ARM architecture manual gives, which is what a
 	// definition expects when it calls a routine already in the ROM.
-	program, err := assemble(t, map[string]string{"payload.event": `
+	program, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 routine: BYTE 0x70 0x47
 ORG 0x2000
 BL routine
 BL(0x3000)
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -653,10 +795,12 @@ BL(0x3000)
 }
 
 func TestAssembleBranchLinkRange(t *testing.T) {
-	_, err := assemble(t, map[string]string{"payload.event": `
+	_, err := assemble(t, map[string]string{
+		"payload.event": `
 ORG 0x1000
 BL 0x900000
-`}, "payload.event", ea.Options{})
+`,
+	}, "payload.event", ea.Options{})
 	if code := fault.CodeOf(err); code != ea.ErrSyntax {
 		t.Fatalf("distant branch: %v", err)
 	}

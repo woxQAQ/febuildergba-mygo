@@ -17,7 +17,13 @@ import (
 )
 
 func TestMapChangesWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -49,7 +55,16 @@ func TestMapChangesWorkflow(t *testing.T) {
 			}
 			if err = d.Stroke(
 				0,
-				[]image.Point{{X: 1, Y: 2}, {X: 3, Y: 2}},
+				[]image.Point{
+					{
+						X: 1,
+						Y: 2,
+					},
+					{
+						X: 3,
+						Y: 2,
+					},
+				},
 				4,
 			); err != nil {
 				t.Fatal(err)
@@ -119,7 +134,11 @@ func TestMapChangesWorkflow(t *testing.T) {
 			if len(after.Data) != at+plan.Length() {
 				t.Fatal("length not atomic")
 			}
-			if !bytes.Equal(after.Data[at+5:at+8], []byte{0xCD, 0xAB, 0xEF}) ||
+			if !bytes.Equal(after.Data[at+5:at+8], []byte{
+				0xCD,
+				0xAB,
+				0xEF,
+			}) ||
 				!bytes.Equal(
 					after.Data[at+36:at+48],
 					before.Data[0x238418:0x238424],
@@ -143,7 +162,11 @@ func TestMapChangesWorkflow(t *testing.T) {
 			if !bytes.Equal(preserved, before.Data) {
 				t.Fatal("old resources or scripts changed")
 			}
-			for _, chapter := range []int{0, 1, 2} {
+			for _, chapter := range []int{
+				0,
+				1,
+				2,
+			} {
 				next, e := s.Maps.NewChangesDraft(chapter)
 				if e != nil {
 					t.Fatal(e)
@@ -178,7 +201,12 @@ func TestMapChangesWorkflow(t *testing.T) {
 			}
 			if err = next.Stroke(
 				0,
-				[]image.Point{{X: 1, Y: 2}},
+				[]image.Point{
+					{
+						X: 1,
+						Y: 2,
+					},
+				},
 				0,
 			); err != nil {
 				t.Fatal(err)
@@ -195,7 +223,13 @@ func TestMapChangesWorkflow(t *testing.T) {
 }
 
 func TestMapChangesGuardsAndReferences(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -205,9 +239,30 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, operation := range []func() error{
-				func() error { return d.Add(128, image.Rect(0, 0, 1, 1)) }, func() error { return d.Add(3, image.Rect(0, 0, 1, 1)) },
-				func() error { return d.Set(0, 3, image.Rect(0, 0, 7, 1)) }, func() error { return d.Stroke(0, []image.Point{{X: 1, Y: 2}, {X: 0, Y: 0}}, 4) },
-				func() error { return d.Fill(0, image.Rect(1, 2, 2, 3), 0xFFFF) },
+				func() error {
+					return d.Add(128, image.Rect(0, 0, 1, 1))
+				},
+				func() error {
+					return d.Add(3, image.Rect(0, 0, 1, 1))
+				},
+				func() error {
+					return d.Set(0, 3, image.Rect(0, 0, 7, 1))
+				},
+				func() error {
+					return d.Stroke(0, []image.Point{
+						{
+							X: 1,
+							Y: 2,
+						},
+						{
+							X: 0,
+							Y: 0,
+						},
+					}, 4)
+				},
+				func() error {
+					return d.Fill(0, image.Rect(1, 2, 2, 3), 0xFFFF)
+				},
 			} {
 				if !errors.Is(operation(), edit.ErrValue) || d.Modified() ||
 					d.CanUndo() {
@@ -244,7 +299,12 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 			if !d.Undo() {
 				t.Fatal("rename history")
 			}
-			if err = d.Stroke(0, []image.Point{{X: 1, Y: 2}}, 4); err != nil {
+			if err = d.Stroke(0, []image.Point{
+				{
+					X: 1,
+					Y: 2,
+				},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			plan, err = s.Maps.PlanChanges(d)
@@ -253,7 +313,9 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 			}
 			if err = s.Records.Set(
 				records.Chapters,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"weather",
 				2,
 			); err != nil {
@@ -269,7 +331,13 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 }
 
 func TestMapChangesEmptyAndWriteSites(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			f.WriteU32(0x221000+9*4, 0)
@@ -308,7 +376,9 @@ func TestMapChangesEmptyAndWriteSites(t *testing.T) {
 		if err := s.Document.ApplyEdit(
 			s.Document.State().Revision,
 			"grow",
-			rom.Edit{Size: rom.MaxSize},
+			rom.Edit{
+				Size: rom.MaxSize,
+			},
 		); err != nil {
 			t.Fatal(err)
 		}
@@ -316,7 +386,12 @@ func TestMapChangesEmptyAndWriteSites(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err = d.Stroke(0, []image.Point{{X: 1, Y: 2}}, 4); err != nil {
+		if err = d.Stroke(0, []image.Point{
+			{
+				X: 1,
+				Y: 2,
+			},
+		}, 4); err != nil {
 			t.Fatal(err)
 		}
 		if _, err = s.Maps.PlanChanges(

@@ -43,7 +43,9 @@ func (e *Editor) NewSwitchDraft(
 		err = fault.Wrap(
 			err,
 			"game.patch_switch_draft",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	image := e.context.Capture()
@@ -53,9 +55,14 @@ func (e *Editor) NewSwitchDraft(
 	if d.Type != "SWITCH" || d.Install == nil || len(d.Install.Options) == 0 {
 		return nil, ErrInstall
 	}
-	draft := &SwitchDraft{binding: image.Stamp(), definition: d}
+	draft := &SwitchDraft{
+		binding:    image.Stamp(),
+		definition: d,
+	}
 	for _, option := range d.Install.Options {
-		resolved := switchOption{option: option}
+		resolved := switchOption{
+			option: option,
+		}
 		for _, preset := range option.Writes {
 			payload, err := parseBytes(preset.Bytes)
 			if err != nil {
@@ -69,7 +76,9 @@ func (e *Editor) NewSwitchDraft(
 				return nil, fault.Wrap(
 					ErrAddress,
 					"game.patch_switch_target",
-					fault.Context{Field: preset.Address},
+					fault.Context{
+						Field: preset.Address,
+					},
 				)
 			}
 			resolved.writes = append(resolved.writes, switchWrite{
@@ -136,9 +145,13 @@ func (d *SwitchDraft) Options() []Option {
 	return options
 }
 
-func (d *SwitchDraft) Selected() int { return d.selected }
+func (d *SwitchDraft) Selected() int {
+	return d.selected
+}
 
-func (d *SwitchDraft) Modified() bool { return d.selected != d.original }
+func (d *SwitchDraft) Modified() bool {
+	return d.selected != d.original
+}
 
 func (d *SwitchDraft) Set(index int) error {
 	if index < 0 || index >= len(d.options) {
@@ -157,7 +170,9 @@ func (e *Editor) PlanSwitchInstall(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: d.definition.Path},
+			fault.Context{
+				Path: d.definition.Path,
+			},
 		)
 	}()
 	if d == nil {
@@ -178,18 +193,27 @@ func (e *Editor) PlanSwitchInstall(
 		return nil, fault.New(
 			ErrInstall,
 			"game.plan_patch_install",
-			fault.Context{Field: option.option.Keyword},
+			fault.Context{
+				Field: option.option.Keyword,
+			},
 			nil,
 		)
 	}
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewBuilder(image.Data, protection)
-	plan := &InstallPlan{definition: d.definition.Path}
+	plan := &InstallPlan{
+		definition: d.definition.Path,
+	}
 	for index, write := range option.writes {
 		recorder.operation = index
 		if err := builder.Patch(

@@ -23,7 +23,12 @@ func (m *application) openDialog(win *mygo.Window, a *pages.Workspace) {
 				Parent: win,
 				Title:  title,
 				Filters: []mygo.FileFilter{
-					{Name: "Game Boy Advance ROM", Extensions: []string{"gba"}},
+					{
+						Name: "Game Boy Advance ROM",
+						Extensions: []string{
+							"gba",
+						},
+					},
 				},
 			},
 		)
@@ -84,7 +89,12 @@ func (m *application) saveDocument(
 				Title:       title,
 				DefaultPath: doc.State().Path,
 				Filters: []mygo.FileFilter{
-					{Name: "Game Boy Advance ROM", Extensions: []string{"gba"}},
+					{
+						Name: "Game Boy Advance ROM",
+						Extensions: []string{
+							"gba",
+						},
+					},
 				},
 			},
 		)
@@ -95,11 +105,14 @@ func (m *application) saveDocument(
 		if _, err := os.Stat(path); err == nil && path != doc.State().Path {
 			res, err := mygo.Dialog.Message(
 				mygo.MessageOptions{
-					Parent:       win,
-					Type:         mygo.MessageQuestion,
-					Message:      replaceQuestion,
-					Detail:       path,
-					Buttons:      []string{replace, cancel},
+					Parent:  win,
+					Type:    mygo.MessageQuestion,
+					Message: replaceQuestion,
+					Detail:  path,
+					Buttons: []string{
+						replace,
+						cancel,
+					},
 					CancelButton: 1,
 				},
 			)
@@ -133,10 +146,13 @@ func reloadDocument(win *mygo.Window, a *pages.Workspace) {
 			var res mygo.MessageResult
 			res, err = mygo.Dialog.Message(
 				mygo.MessageOptions{
-					Parent:       win,
-					Type:         mygo.MessageQuestion,
-					Message:      question,
-					Buttons:      []string{reload, cancel},
+					Parent:  win,
+					Type:    mygo.MessageQuestion,
+					Message: question,
+					Buttons: []string{
+						reload,
+						cancel,
+					},
 					CancelButton: 1,
 				},
 			)
@@ -146,7 +162,9 @@ func reloadDocument(win *mygo.Window, a *pages.Workspace) {
 		if load {
 			session, err = game.Open(state.Path)
 		}
-		err = fault.Wrap(err, "app.reload", fault.Context{Path: state.Path})
+		err = fault.Wrap(err, "app.reload", fault.Context{
+			Path: state.Path,
+		})
 		if session != nil {
 			logROMOpened(session, true)
 		}

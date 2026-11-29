@@ -58,14 +58,30 @@ func movementFixture(version string) *testutil.FixtureBuilder {
 		0,
 	}
 	f.WriteAt(f.GetPosition("script_root"), raw)
-	f.WriteAt(path, bytes.Repeat([]byte{0xA5}, 64))
-	f.WriteAt(path, []byte{1, 1, 9, 4, 2, 13, 8, 14, 4})
+	f.WriteAt(path, bytes.Repeat([]byte{
+		0xA5,
+	}, 64))
+	f.WriteAt(path, []byte{
+		1,
+		1,
+		9,
+		4,
+		2,
+		13,
+		8,
+		14,
+		4,
+	})
 	f.MarkPosition("movement", path)
 	return f
 }
 
 func TestScriptMovementWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := movementFixture(version)
 			s := testutil.Open(t, f)
@@ -86,23 +102,59 @@ func TestScriptMovementWorkflow(t *testing.T) {
 				!slices.Equal(
 					steps,
 					[]event.ScriptMovementStep{
-						{Command: 1, Value: 0},
-						{Command: 1, Value: 0},
-						{Command: 9, Value: 4},
-						{Command: 2, Value: 0},
-						{Command: 13, Value: 0},
-						{Command: 8, Value: 0},
-						{Command: 14, Value: 0},
-						{Command: 4, Value: 0},
+						{
+							Command: 1,
+							Value:   0,
+						},
+						{
+							Command: 1,
+							Value:   0,
+						},
+						{
+							Command: 9,
+							Value:   4,
+						},
+						{
+							Command: 2,
+							Value:   0,
+						},
+						{
+							Command: 13,
+							Value:   0,
+						},
+						{
+							Command: 8,
+							Value:   0,
+						},
+						{
+							Command: 14,
+							Value:   0,
+						},
+						{
+							Command: 4,
+							Value:   0,
+						},
 					},
 				) {
 				t.Fatal("native movement boundaries", steps, err)
 			}
 			replacement := []event.ScriptMovementStep{
-				{Command: 0, Value: 0},
-				{Command: 9, Value: 7},
-				{Command: 1, Value: 0},
-				{Command: 4, Value: 0},
+				{
+					Command: 0,
+					Value:   0,
+				},
+				{
+					Command: 9,
+					Value:   7,
+				},
+				{
+					Command: 1,
+					Value:   0,
+				},
+				{
+					Command: 4,
+					Value:   0,
+				},
 			}
 			if err := d.SetMovement(
 				0,
@@ -122,7 +174,12 @@ func TestScriptMovementWorkflow(t *testing.T) {
 			if err := d.SetMovement(
 				0,
 				event.ScriptMovementPointer,
-				[]event.ScriptMovementStep{{Command: 4, Value: 0}},
+				[]event.ScriptMovementStep{
+					{
+						Command: 4,
+						Value:   0,
+					},
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -137,8 +194,16 @@ func TestScriptMovementWorkflow(t *testing.T) {
 				t.Fatal("movement ownership or allocation")
 			}
 			want := append(
-				[]byte{0, 9, 7, 1, 4},
-				bytes.Repeat([]byte{4}, 59)...)
+				[]byte{
+					0,
+					9,
+					7,
+					1,
+					4,
+				},
+				bytes.Repeat([]byte{
+					4,
+				}, 59)...)
 			if !bytes.Equal(after.Data[target:target+64], want) {
 				t.Fatal("mutable movement preview or incorrect bytes")
 			}
@@ -164,8 +229,14 @@ func TestScriptMovementWorkflow(t *testing.T) {
 				1,
 				event.ScriptMovementPointer,
 				[]event.ScriptMovementStep{
-					{Command: 3, Value: 0},
-					{Command: 4, Value: 0},
+					{
+						Command: 3,
+						Value:   0,
+					},
+					{
+						Command: 4,
+						Value:   0,
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -180,8 +251,14 @@ func TestScriptMovementWorkflow(t *testing.T) {
 				0,
 				event.ScriptMovementPointer,
 				[]event.ScriptMovementStep{
-					{Command: 2, Value: 0},
-					{Command: 4, Value: 0},
+					{
+						Command: 2,
+						Value:   0,
+					},
+					{
+						Command: 4,
+						Value:   0,
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -213,7 +290,11 @@ func TestScriptMovementWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for index, command := range []byte{2, 0, 3} {
+			for index, command := range []byte{
+				2,
+				0,
+				3,
+			} {
 				steps, err := d.Movement(index, event.ScriptMovementPointer)
 				if err != nil || steps[0].Command != command {
 					t.Fatal(
@@ -239,7 +320,10 @@ func TestScriptMovementWorkflow(t *testing.T) {
 }
 
 func TestScriptMovementNewFactionResources(t *testing.T) {
-	for _, version := range []string{"FE7J", "FE7U"} {
+	for _, version := range []string{
+		"FE7J",
+		"FE7U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := movementFixture(version)
 			s := testutil.Open(t, f)
@@ -254,7 +338,12 @@ func TestScriptMovementNewFactionResources(t *testing.T) {
 			if err := d.SetMovement(
 				0,
 				event.ScriptMovementPointer,
-				[]event.ScriptMovementStep{{Command: 4, Value: 0}},
+				[]event.ScriptMovementStep{
+					{
+						Command: 4,
+						Value:   0,
+					},
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -274,10 +363,18 @@ func TestScriptMovementNewFactionResources(t *testing.T) {
 			}
 			player := append(
 				slices.Repeat(
-					[]event.ScriptMovementStep{{Command: 1, Value: 0}},
+					[]event.ScriptMovementStep{
+						{
+							Command: 1,
+							Value:   0,
+						},
+					},
 					63,
 				),
-				event.ScriptMovementStep{Command: 4, Value: 0},
+				event.ScriptMovementStep{
+					Command: 4,
+					Value:   0,
+				},
 			)
 			if err := d.SetMovement(
 				0,
@@ -297,8 +394,14 @@ func TestScriptMovementNewFactionResources(t *testing.T) {
 				0,
 				event.ScriptMovementOther,
 				[]event.ScriptMovementStep{
-					{Command: 3, Value: 0},
-					{Command: 4, Value: 0},
+					{
+						Command: 3,
+						Value:   0,
+					},
+					{
+						Command: 4,
+						Value:   0,
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -334,26 +437,44 @@ func TestScriptMovementNewFactionResources(t *testing.T) {
 }
 
 func TestScriptMovementGuards(t *testing.T) {
-	for _, scenario := range []string{"unknown", "unterminated", "ff end", "capacity", "stale", "length", "sleep", "speed", "missing halt"} {
+	for _, scenario := range []string{
+		"unknown",
+		"unterminated",
+		"ff end",
+		"capacity",
+		"stale",
+		"length",
+		"sleep",
+		"speed",
+		"missing halt",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := movementFixture("FE7U")
 			switch scenario {
 			case "unknown":
-				f.WriteAt(f.GetPosition("movement"), []byte{11})
+				f.WriteAt(f.GetPosition("movement"), []byte{
+					11,
+				})
 			case "unterminated":
 				f.WriteAt(
 					f.GetPosition("movement"),
-					bytes.Repeat([]byte{1}, 64),
+					bytes.Repeat([]byte{
+						1,
+					}, 64),
 				)
 			case "ff end":
-				f.WriteAt(f.GetPosition("movement"), []byte{0xFF})
+				f.WriteAt(f.GetPosition("movement"), []byte{
+					0xFF,
+				})
 			}
 			s := testutil.Open(t, f)
 			if scenario == "capacity" {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"capacity",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -363,8 +484,14 @@ func TestScriptMovementGuards(t *testing.T) {
 				t.Fatal(err)
 			}
 			steps := []event.ScriptMovementStep{
-				{Command: 1, Value: 0},
-				{Command: 4, Value: 0},
+				{
+					Command: 1,
+					Value:   0,
+				},
+				{
+					Command: 4,
+					Value:   0,
+				},
 			}
 			switch scenario {
 			case "unknown", "unterminated", "ff end":
@@ -398,23 +525,48 @@ func TestScriptMovementGuards(t *testing.T) {
 			case "length":
 				steps = append(
 					slices.Repeat(
-						[]event.ScriptMovementStep{{Command: 1, Value: 0}},
+						[]event.ScriptMovementStep{
+							{
+								Command: 1,
+								Value:   0,
+							},
+						},
 						64,
 					),
-					event.ScriptMovementStep{Command: 4, Value: 0},
+					event.ScriptMovementStep{
+						Command: 4,
+						Value:   0,
+					},
 				)
 			case "sleep":
 				steps = []event.ScriptMovementStep{
-					{Command: 9, Value: 128},
-					{Command: 4, Value: 0},
+					{
+						Command: 9,
+						Value:   128,
+					},
+					{
+						Command: 4,
+						Value:   0,
+					},
 				}
 			case "speed":
 				steps = []event.ScriptMovementStep{
-					{Command: 12, Value: 4},
-					{Command: 4, Value: 0},
+					{
+						Command: 12,
+						Value:   4,
+					},
+					{
+						Command: 4,
+						Value:   0,
+					},
 				}
 			case "missing halt":
-				steps = []event.ScriptMovementStep{{Command: 1, Value: 0}}
+				steps = []event.ScriptMovementStep{
+					{
+						Command: 1,
+						Value:   0,
+					},
+				}
 			}
 			before := s.Document.Snapshot()
 			err = d.SetMovement(0, event.ScriptMovementPointer, steps)
@@ -444,7 +596,9 @@ func TestScriptMovementGuards(t *testing.T) {
 			if scenario == "stale" {
 				if err := s.Records.Set(
 					records.Chapters,
-					[]int{0},
+					[]int{
+						0,
+					},
 					"weather",
 					2,
 				); err != nil {
@@ -465,15 +619,36 @@ func TestScriptMovementGuards(t *testing.T) {
 }
 
 func TestScriptWordEndBoundaries(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U"} {
-		for _, end := range []byte{0, 1} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+	} {
+		for _, end := range []byte{
+			0,
+			1,
+		} {
 			t.Run(version+string(rune('0'+end)), func(t *testing.T) {
 				f := testutil.NewScriptFixture(version)
 				branch, label, clearSkip := byte(0x1C), byte(0x1B), byte(6)
-				wait := []byte{2, 0, 0, 0, 5, 0, 0, 0}
+				wait := []byte{
+					2,
+					0,
+					0,
+					0,
+					5,
+					0,
+					0,
+					0,
+				}
 				if version != "FE6" {
 					branch, label, clearSkip = 0x43, 0x42, 0x0A
-					wait = []byte{2, 0, 5, 0}
+					wait = []byte{
+						2,
+						0,
+						5,
+						0,
+					}
 				}
 				if version == "FE7U" {
 					branch, label = 0x45, 0x44

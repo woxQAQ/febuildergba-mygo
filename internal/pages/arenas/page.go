@@ -65,7 +65,11 @@ func New(
 		entries:    make(map[arena.Kind]*draftState),
 	}
 }
-func (p *Page) Reset() { *p = *New(p.state, p.openRecord) }
+
+func (p *Page) Reset() {
+	*p = *New(p.state, p.openRecord)
+}
+
 func caption(kind arena.Kind) string {
 	labels := [...]string{
 		locales.ArenaMelee(),
@@ -218,7 +222,9 @@ func (p *Page) View(c *ui.Context) {
 			for _, kind := range entry.draft.Kinds() {
 				ui.Column(c.Key(kind)).
 					Gap(8).
-					Children(func() { p.table(c, entry, kind, p.state.Busy || stale) })
+					Children(func() {
+						p.table(c, entry, kind, p.state.Busy || stale)
+					})
 			}
 		})
 	})
@@ -249,13 +255,26 @@ func (p *Page) table(
 		entry.lists[kind] = list
 	}
 	list.Selected = entry.selected[kind]
-	list.Key = func(i int) any { return rows[i].Key }
+	list.Key = func(i int) any {
+		return rows[i].Key
+	}
 	if len(rows) > 0 {
 		indexTitle, indexWidth, indexAlign := "#", float32(54), ui.End
 		if kind == arena.BaseWeapons {
 			indexTitle, indexWidth, indexAlign = locales.WeaponType(), 100, ui.Start
 		}
-		table := ui.Table(c.Key("rows"), list, []ui.TableColumn{{ID: "id", Title: indexTitle, Width: indexWidth, Align: indexAlign}, {ID: "value", Title: locales.Label(string(recordKind(kind)))}}, len(rows), func(index, column int) {
+		table := ui.Table(c.Key("rows"), list, []ui.TableColumn{
+			{
+				ID:    "id",
+				Title: indexTitle,
+				Width: indexWidth,
+				Align: indexAlign,
+			},
+			{
+				ID:    "value",
+				Title: locales.Label(string(recordKind(kind))),
+			},
+		}, len(rows), func(index, column int) {
 			row := rows[index]
 			if column == 0 {
 				label := strconv.Itoa(index + 1)
@@ -303,7 +322,9 @@ func (p *Page) field(
 	key := rowKey{kind, row.Key}
 	field := entry.inputs[key]
 	if field == nil {
-		field = &valueInput{text: p.name(kind, row.Value)}
+		field = &valueInput{
+			text: p.name(kind, row.Value),
+		}
 		entry.inputs[key] = field
 	}
 	var choices []string
@@ -360,7 +381,9 @@ func (p *Page) field(
 			locales.OpenReference(p.name(kind, row.Value)),
 			p.state.Busy || field.invalid || row.Value == 0 || row.Value > 255 ||
 				p.openRecord == nil,
-			func() { p.openRecord(recordKind(kind), int(row.Value)) },
+			func() {
+				p.openRecord(recordKind(kind), int(row.Value))
+			},
 		)
 	})
 	if kind == arena.LinkUnits {
@@ -412,7 +435,10 @@ func (p *Page) structure(
 					entry.plan = nil
 				}
 			})
-		for _, direction := range []int{-1, 1} {
+		for _, direction := range []int{
+			-1,
+			1,
+		} {
 			icon, help := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, help = icons.Lucide.ArrowDown(), locales.MoveDown()
@@ -438,7 +464,10 @@ func (p *Page) captureReviewNames(entry *draftState) {
 	entry.reviewNames = make(map[arena.Kind]map[uint16]string)
 	for _, change := range entry.plan.Changes() {
 		names := make(map[uint16]string)
-		for _, values := range [][]uint16{change.BeforeValues, change.AfterValues} {
+		for _, values := range [][]uint16{
+			change.BeforeValues,
+			change.AfterValues,
+		} {
 			for _, value := range values {
 				names[value] = p.name(change.Kind, value)
 			}
@@ -470,9 +499,20 @@ func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
 						changed = append(changed, i)
 					}
 					ui.Table(c.Key("changes"), nil, []ui.TableColumn{
-						{ID: "index", Title: "#", Width: 54, Align: ui.End},
-						{ID: "before", Title: locales.Before()},
-						{ID: "after", Title: locales.After()},
+						{
+							ID:    "index",
+							Title: "#",
+							Width: 54,
+							Align: ui.End,
+						},
+						{
+							ID:    "before",
+							Title: locales.Before(),
+						},
+						{
+							ID:    "after",
+							Title: locales.After(),
+						},
 					}, len(changed), func(index, column int) {
 						row := changed[index]
 						if column == 0 {
@@ -512,7 +552,9 @@ func (p *Page) preview(c *ui.Context, entry *draftState, reload func()) {
 						return
 					}
 					entry.err = p.state.Edit(
-						func() error { return p.state.Session.Arena.Apply(plan) },
+						func() error {
+							return p.state.Session.Arena.Apply(plan)
+						},
 					)
 					if entry.err == nil {
 						reload()

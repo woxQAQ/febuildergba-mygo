@@ -57,12 +57,15 @@ func (table Table) offset() int {
 // conditionLayout describes the fields consumed by the native condition tables.
 // Required talk operands are byte offsets, independent of the visible fields.
 type conditionLayout struct {
-	talkKind, talkStride, turnStride int
-	talkModeWidth, triggerWidth      int
-	routKind                         byte
-	routFlag                         uint32
-	reversedArea                     bool
-	talkRequired                     []int
+	talkKind      int
+	talkStride    int
+	turnStride    int
+	talkModeWidth int
+	triggerWidth  int
+	routKind      byte
+	routFlag      uint32
+	reversedArea  bool
+	talkRequired  []int
 }
 
 func (f Format) condition(table Table) int {
@@ -99,21 +102,32 @@ func (event Condition) source(table Table) string {
 // EventCondition retains its native bytes independently of its script. Typed
 // parameters are decoded views, and only confirmed fields are offered for edits.
 type Condition struct {
-	Address, Kind, Flag, Script           int
-	OperandKind                           ConditionTarget
-	Operand                               uint32
-	Location                              Location
-	Start, End, Phase                     int
-	Route                                 uint32
-	X1, Y1, X2, Y2                        int
-	Initiator, Target, TalkMode, TalkFlag int
-	TriggerFlag                           uint32
-	Rout                                  bool
-	Texts                                 []uint16
-	Raw                                   []byte
-	Groups                                []deployment.Group
-	Warnings                              []error
-	reversedArea                          bool
+	Address      int
+	Kind         int
+	Flag         int
+	Script       int
+	OperandKind  ConditionTarget
+	Operand      uint32
+	Location     Location
+	Start        int
+	End          int
+	Phase        int
+	Route        uint32
+	X1           int
+	Y1           int
+	X2           int
+	Y2           int
+	Initiator    int
+	Target       int
+	TalkMode     int
+	TalkFlag     int
+	TriggerFlag  uint32
+	Rout         bool
+	Texts        []uint16
+	Raw          []byte
+	Groups       []deployment.Group
+	Warnings     []error
+	reversedArea bool
 }
 
 // Area returns map cell bounds with an exclusive maximum. The native endpoints
@@ -183,14 +197,15 @@ func (event *Condition) decode(raw []byte, f Format, table Table) {
 }
 
 type Conditions struct {
-	Pointer, Address int
-	Table            Table
-	Events           []Condition
-	payload          romwrite.Range
-	scripts          []romwrite.Claim
-	resources        []romwrite.Range
-	format           Format
-	ending           *Condition
+	Pointer   int
+	Address   int
+	Table     Table
+	Events    []Condition
+	payload   romwrite.Range
+	scripts   []romwrite.Claim
+	resources []romwrite.Range
+	format    Format
+	ending    *Condition
 }
 
 // PayloadRegion is the condition list's own extent, without the resources its
@@ -232,9 +247,15 @@ func (f Format) readEvents(
 	result.Pointer, result.Table, result.format = site, table, f
 	ctx := fault.Context{
 		Resource: eventConditionsResource,
-		Range:    &fault.Range{Offset: site, Length: 4, Size: len(data)},
+		Range: &fault.Range{
+			Offset: site,
+			Length: 4,
+			Size:   len(data),
+		},
 	}
-	defer func() { err = fault.Wrap(err, "game.read_event_conditions", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.read_event_conditions", ctx)
+	}()
 	if table > LocationEvents || site < 0xC0 || site%4 != 0 ||
 		!gba.Within(data, site, 4) {
 		return result, ErrEventConditions
@@ -252,7 +273,10 @@ func (f Format) readEvents(
 			return result, ErrEventConditions
 		}
 		if gba.Uint32(data, at) == 0 {
-			result.payload = romwrite.Range{Start: result.Address, End: at + 4}
+			result.payload = romwrite.Range{
+				Start: result.Address,
+				End:   at + 4,
+			}
 			return result, nil
 		}
 		kind := int(gba.Uint16(data, at))
@@ -261,7 +285,9 @@ func (f Format) readEvents(
 			!gba.Within(data, at, length) {
 			return result, ErrEventConditions
 		}
-		event := Condition{Address: at}
+		event := Condition{
+			Address: at,
+		}
 		event.decode(data[at:at+length], f, table)
 		if event.OperandKind == ConditionScript {
 			event.Script, _ = gba.Pointer(data, at+4)
@@ -371,14 +397,20 @@ func (f Format) ReadConditions(
 	return result, nil
 }
 
-func Tables() [4]Table { return eventTables }
+func Tables() [4]Table {
+	return eventTables
+}
 
 // ScriptClaims reports code reached from conditions and the ending entry.
-func (c Conditions) ScriptClaims() []romwrite.Claim { return slices.Clone(c.scripts) }
+func (c Conditions) ScriptClaims() []romwrite.Claim {
+	return slices.Clone(c.scripts)
+}
 
 // ResourceRegions reports referenced location payloads, excluding the condition
 // table, script code and deployment groups (which expose their own regions).
-func (c Conditions) ResourceRegions() []romwrite.Range { return slices.Clone(c.resources) }
+func (c Conditions) ResourceRegions() []romwrite.Range {
+	return slices.Clone(c.resources)
+}
 
 func (c Conditions) Ending() (Condition, bool) {
 	if c.ending == nil {

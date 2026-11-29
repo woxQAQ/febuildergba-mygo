@@ -28,7 +28,10 @@ type Config struct {
 
 // FromEnv reads application variables without adding desktop CLI flags.
 func FromEnv(dev bool) Config {
-	config := Config{Dev: dev, LogDir: os.Getenv("FEBUILDER_LOG_DIR")}
+	config := Config{
+		Dev:    dev,
+		LogDir: os.Getenv("FEBUILDER_LOG_DIR"),
+	}
 	switch strings.ToLower(os.Getenv("FEBUILDER_LOG_LEVEL")) {
 	case "debug":
 		config.Level = slog.LevelDebug
@@ -71,14 +74,23 @@ func New(config Config) *Sink {
 		config.BufferCapacity = 200
 	}
 	sink := &Sink{
-		Buffer: &RingBuffer{entries: make([]Entry, config.BufferCapacity)},
+		Buffer: &RingBuffer{
+			entries: make([]Entry, config.BufferCapacity),
+		},
 	}
-	options := &slog.HandlerOptions{Level: config.Level}
+	options := &slog.HandlerOptions{
+		Level: config.Level,
+	}
 	fallbackHandlers := []slog.Handler{
 		slog.NewTextHandler(config.Stderr, options),
-		&bufferHandler{buffer: sink.Buffer, level: config.Level},
+		&bufferHandler{
+			buffer: sink.Buffer,
+			level:  config.Level,
+		},
 	}
-	combined := teeHandler{handlers: fallbackHandlers}
+	combined := teeHandler{
+		handlers: fallbackHandlers,
+	}
 	// Sink failures bypass the file and remain visible even at ERROR level.
 	report := func(err error) {
 		record := slog.NewRecord(
@@ -181,7 +193,9 @@ func (h teeHandler) Handle(ctx context.Context, record slog.Record) error {
 }
 
 func (h teeHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
-	next := teeHandler{handlers: make([]slog.Handler, len(h.handlers))}
+	next := teeHandler{
+		handlers: make([]slog.Handler, len(h.handlers)),
+	}
 	for i, handler := range h.handlers {
 		next.handlers[i] = handler.WithAttrs(attrs)
 	}
@@ -189,7 +203,9 @@ func (h teeHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
 }
 
 func (h teeHandler) WithGroup(name string) slog.Handler {
-	next := teeHandler{handlers: make([]slog.Handler, len(h.handlers))}
+	next := teeHandler{
+		handlers: make([]slog.Handler, len(h.handlers)),
+	}
 	for i, handler := range h.handlers {
 		next.handlers[i] = handler.WithGroup(name)
 	}

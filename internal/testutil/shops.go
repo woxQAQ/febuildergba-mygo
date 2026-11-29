@@ -17,7 +17,12 @@ func NewShopFixture(version string) *FixtureBuilder {
 	f.WriteU32(table+12*12, 0)
 	f.WriteAt(
 		f.GetPosition("location_inventory")+6,
-		[]byte{0xDE, 0xAD, 0xBE, 0xEF},
+		[]byte{
+			0xDE,
+			0xAD,
+			0xBE,
+			0xEF,
+		},
 	)
 	f.MarkPosition("shop_alias", alias)
 	return f

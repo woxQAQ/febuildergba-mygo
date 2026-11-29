@@ -55,12 +55,16 @@ func LoadHistory(path string) (*History, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return &History{Version: historyVersion}, nil
+			return &History{
+				Version: historyVersion,
+			}, nil
 		}
 		return nil, fault.Wrap(
 			err,
 			"game.read_patch_history",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 		)
 	}
 	var history History
@@ -68,12 +72,16 @@ func LoadHistory(path string) (*History, error) {
 		return nil, fault.New(
 			ErrHistory,
 			"game.read_patch_history",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 			err,
 		)
 	}
 	if history.Version != historyVersion {
-		return &History{Version: historyVersion}, nil
+		return &History{
+			Version: historyVersion,
+		}, nil
 	}
 	return &history, nil
 }
@@ -84,7 +92,9 @@ func (h *History) Save(path string) (err error) {
 		err = fault.Wrap(
 			err,
 			"game.write_patch_history",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 		)
 	}()
 	if h == nil {
@@ -118,7 +128,10 @@ func (h *History) Add(record InstallRecord) {
 	if h == nil {
 		return
 	}
-	entry := Entry{Definition: record.Definition, Size: record.Size}
+	entry := Entry{
+		Definition: record.Definition,
+		Size:       record.Size,
+	}
 	for _, move := range record.Moves {
 		entry.Moves = append(entry.Moves, MoveRecord{
 			Address:  move.Address,
@@ -136,7 +149,10 @@ func (h *History) Add(record InstallRecord) {
 
 // record turns one stored entry back into an editor record.
 func (entry Entry) record() InstallRecord {
-	record := InstallRecord{Definition: entry.Definition, Size: entry.Size}
+	record := InstallRecord{
+		Definition: entry.Definition,
+		Size:       entry.Size,
+	}
 	for _, move := range entry.Moves {
 		record.Moves = append(record.Moves, InstallMove{
 			Address:  move.Address,

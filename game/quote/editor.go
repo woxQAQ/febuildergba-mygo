@@ -25,7 +25,11 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 func (s *Editor) refresh() {
@@ -52,15 +56,21 @@ func (s *Editor) Tables() []Table {
 
 // BattleConditions reports FE8-style battle chapter conditions, including the
 // triangle marker, instead of exposing a version number.
-func (s *Editor) BattleConditions() bool { return s.format.BattleConditions }
+func (s *Editor) BattleConditions() bool {
+	return s.format.BattleConditions
+}
 
 // SilentDeath reports the FE8 death-table convention where an entry with no
 // script and no text stays silent.
-func (s *Editor) SilentDeath() bool { return s.format.SilentDeath }
+func (s *Editor) SilentDeath() bool {
+	return s.format.SilentDeath
+}
 
 // FlagBlocksFallback reports the FE7 rule where a pair match with an
 // already-set flag blocks later records and the general-table fallback.
-func (s *Editor) FlagBlocksFallback() bool { return s.format.FlagBlocksFallback }
+func (s *Editor) FlagBlocksFallback() bool {
+	return s.format.FlagBlocksFallback
+}
 
 // FallbackDeaths reports FE7-style defeat fallbacks: separate Lyn and other
 // character tables sharing the death-quote structure.
@@ -73,7 +83,9 @@ func (s *Editor) FallbackDeaths() bool {
 	return false
 }
 
-func (s *Editor) AnyChapter() uint32 { return s.format.AnyChapter }
+func (s *Editor) AnyChapter() uint32 {
+	return s.format.AnyChapter
+}
 
 func (s *Editor) TriangleChapter(kind Kind) (uint32, bool) {
 	return 0xFE, s.format.BattleConditions && kind == Battle
@@ -134,9 +146,15 @@ func (d *Draft) Current(
 ) bool {
 	return d != nil && d.binding.Current(s.context)
 }
-func (d *Draft) Kind() Kind { return d.table.Kind }
 
-func (d *Draft) Fields() []Field { return slices.Clone(d.table.rule.Fields) }
+func (d *Draft) Kind() Kind {
+	return d.table.Kind
+}
+
+func (d *Draft) Fields() []Field {
+	return slices.Clone(d.table.rule.Fields)
+}
+
 func (d *Draft) Entries() []Entry {
 	result := make([]Entry, len(d.rows))
 	for i, r := range d.rows {
@@ -196,7 +214,11 @@ func (d *Draft) Add() error {
 	}
 	d.rows = append(
 		d.rows,
-		row{ID: d.nextID, Address: -1, Raw: raw},
+		row{
+			ID:      d.nextID,
+			Address: -1,
+			Raw:     raw,
+		},
 	)
 	d.nextID++
 	return nil
@@ -249,20 +271,42 @@ func (d *Draft) Modified() bool {
 }
 
 type Plan struct {
-	commit               *edit.Commit
-	kind                 Kind
-	before, after, count int
-	pointers             []int
-	shared               []Kind
+	commit   *edit.Commit
+	kind     Kind
+	before   int
+	after    int
+	count    int
+	pointers []int
+	shared   []Kind
 }
 
-func (p *Plan) Kind() Kind      { return p.kind }
-func (p *Plan) Before() int     { return p.before }
-func (p *Plan) After() int      { return p.after }
-func (p *Plan) Count() int      { return p.count }
-func (p *Plan) Size() int       { return p.commit.Size() }
-func (p *Plan) Pointers() []int { return slices.Clone(p.pointers) }
-func (p *Plan) Shared() []Kind  { return slices.Clone(p.shared) }
+func (p *Plan) Kind() Kind {
+	return p.kind
+}
+
+func (p *Plan) Before() int {
+	return p.before
+}
+
+func (p *Plan) After() int {
+	return p.after
+}
+
+func (p *Plan) Count() int {
+	return p.count
+}
+
+func (p *Plan) Size() int {
+	return p.commit.Size()
+}
+
+func (p *Plan) Pointers() []int {
+	return slices.Clone(p.pointers)
+}
+
+func (p *Plan) Shared() []Kind {
+	return slices.Clone(p.shared)
+}
 
 func (p *Plan) Current(
 	s *Editor,
@@ -271,7 +315,11 @@ func (p *Plan) Current(
 }
 
 func (s *Editor) Plan(d *Draft) (result *Plan, err error) {
-	defer func() { err = fault.Wrap(err, "quote.plan", fault.Context{Resource: "quotes"}) }()
+	defer func() {
+		err = fault.Wrap(err, "quote.plan", fault.Context{
+			Resource: "quotes",
+		})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -329,12 +377,16 @@ func (s *Editor) Plan(d *Draft) (result *Plan, err error) {
 	payload = append(payload, d.table.terminator...)
 	builder := romwrite.NewBuilder(
 		image.Data,
-		romwrite.Protection{Pointer: s.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: s.source.ProtectPointer,
+		},
 	)
 	pointers := make([]romwrite.PointerSite, len(d.table.Pointers))
 	for i, site := range d.table.Pointers {
 		pointers[i] = romwrite.PointerSite{
-			Owner:   romwrite.Owner{Resource: string(d.table.Kind)},
+			Owner: romwrite.Owner{
+				Resource: string(d.table.Kind),
+			},
 			Address: site,
 			ExpectedWord: uint32( // #nosec G115 -- The table address was read from a valid GBA ROM pointer.
 				0x08000000 + d.table.Address,

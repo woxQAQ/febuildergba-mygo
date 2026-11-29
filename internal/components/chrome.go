@@ -66,7 +66,9 @@ func Header(c *ui.Context, state *editor.State, controls func()) {
 			}
 			ui.Button(c.Key("interface-language"), language).
 				FontSize(FontCaption).
-				OnClick(func() { mygo.App.SetLocale(tag) })
+				OnClick(func() {
+					mygo.App.SetLocale(tag)
+				})
 		})
 	})
 }
@@ -90,7 +92,9 @@ func ErrorBanner(c *ui.Context, state *editor.State) {
 				Selectable().
 				Tooltip(state.Err.Error())
 			ActionButton(c, icons.Lucide.X(), locales.Dismiss()).
-				OnClick(func() { state.SetErr(nil) })
+				OnClick(func() {
+					state.SetErr(nil)
+				})
 		})
 }
 

@@ -33,7 +33,10 @@ var (
 	}
 )
 
-type roadTilesData struct{ pixels, palette []byte }
+type roadTilesData struct {
+	pixels  []byte
+	palette []byte
+}
 
 func (f SceneFormat) readRoadTiles(data []byte) (roadTilesData, error) {
 	pixels, _, _, err := compressedAsset(data, f.RoadTiles, 0x3000)
@@ -103,7 +106,9 @@ func (e *Editor) RoadTileset() (*RoadTileset, error) {
 	if err != nil {
 		return nil, err
 	}
-	sites := []int{f.RoadTiles}
+	sites := []int{
+		f.RoadTiles,
+	}
 	if f.RoadTilesReload != 0 {
 		if f.RoadTilesReload < 0xC0 || f.RoadTilesReload%4 != 0 ||
 			f.RoadTilesReload == f.RoadTiles ||
@@ -133,7 +138,10 @@ func (r *RoadTileset) Current(
 	return r != nil && r.stamp.Current(e.context)
 }
 
-func (r *RoadTileset) TileCount() int { return len(r.original.pixels) / 32 }
+func (r *RoadTileset) TileCount() int {
+	return len(r.original.pixels) / 32
+}
+
 func (r *RoadTileset) PNG() ([]byte, error) {
 	var out bytes.Buffer
 	if err := png.Encode(&out, r.original.indexed()); err != nil {
@@ -270,12 +278,17 @@ func (p *RoadTilesetPlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *RoadTilesetPlan) Appended() romwrite.Range { return p.appended }
+
+func (p *RoadTilesetPlan) Appended() romwrite.Range {
+	return p.appended
+}
 
 func (e *Editor) PlanRoadTileset(
 	d *RoadTilesetDraft,
 ) (plan *RoadTilesetPlan, err error) {
-	defer func() { err = fault.Wrap(err, "worldmap.plan_road_tileset", fault.Context{}) }()
+	defer func() {
+		err = fault.Wrap(err, "worldmap.plan_road_tileset", fault.Context{})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -303,9 +316,10 @@ func (e *Editor) PlanRoadTileset(
 		},
 	})
 	for _, part := range []struct {
-		site          int
-		before, after []byte
-		compressed    bool
+		site       int
+		before     []byte
+		after      []byte
+		compressed bool
 	}{
 		{e.format.Scene.RoadTiles, d.source.original.pixels, d.after.pixels, true},
 		{e.format.Scene.RoadPalette, d.source.original.palette, d.after.palette, false},
@@ -313,15 +327,21 @@ func (e *Editor) PlanRoadTileset(
 		if bytes.Equal(part.before, part.after) {
 			continue
 		}
-		sites := []int{part.site}
+		sites := []int{
+			part.site,
+		}
 		if part.site == e.format.Scene.RoadTiles {
 			sites = d.source.tileSites
 		}
 		pointers := make([]romwrite.PointerSite, len(sites))
 		for i, site := range sites {
 			pointers[i] = romwrite.PointerSite{
-				Owner:   romwrite.Owner{Resource: "worldmap.scene", ID: site},
-				Address: site, ExpectedWord: gba.Uint32(snapshot.Data, site),
+				Owner: romwrite.Owner{
+					Resource: "worldmap.scene",
+					ID:       site,
+				},
+				Address:      site,
+				ExpectedWord: gba.Uint32(snapshot.Data, site),
 			}
 		}
 		payload := part.after

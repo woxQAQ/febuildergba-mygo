@@ -16,11 +16,13 @@ import (
 )
 
 type defeatState struct {
-	choice           string
-	kind             quote.Kind
-	row              uint64
-	edit             *defeatEdit
-	scope, flag, end ui.Handle
+	choice string
+	kind   quote.Kind
+	row    uint64
+	edit   *defeatEdit
+	scope  ui.Handle
+	flag   ui.Handle
+	end    ui.Handle
 }
 
 type defeatVariant struct {
@@ -31,18 +33,19 @@ type defeatVariant struct {
 }
 
 type defeatEdit struct {
-	entry            *tableState
-	row              uint64
-	title            string
-	fields           []quote.Field
-	values           map[string]uint32
-	inputs           map[string]*valueInput
-	creating, scoped bool
-	contentChosen    bool
-	clearText        bool
-	open             bool
-	message          string
-	returnTo         *ui.Handle
+	entry         *tableState
+	row           uint64
+	title         string
+	fields        []quote.Field
+	values        map[string]uint32
+	inputs        map[string]*valueInput
+	creating      bool
+	scoped        bool
+	contentChosen bool
+	clearText     bool
+	open          bool
+	message       string
+	returnTo      *ui.Handle
 }
 
 // ViewDefeat presents the text first. Native rows remain separate, ordered
@@ -184,7 +187,10 @@ func (p *Page) defeatVariantChoice(
 						entry,
 						index,
 						locales.DefeatEditScope(),
-						[]string{quote.Chapter, quote.Route},
+						[]string{
+							quote.Chapter,
+							quote.Route,
+						},
 						&p.defeat.scope,
 					)
 				})
@@ -253,7 +259,9 @@ func (p *Page) defeatDetails(
 						entry,
 						index,
 						locales.QuoteDefeatFlag(),
-						[]string{quote.Flag},
+						[]string{
+							quote.Flag,
+						},
 						&p.defeat.flag,
 					)
 				})
@@ -270,7 +278,9 @@ func (p *Page) defeatDetails(
 						entry,
 						index,
 						locales.Label(quote.FinalText),
-						[]string{quote.FinalText},
+						[]string{
+							quote.FinalText,
+						},
 						&p.defeat.end,
 					)
 				})
@@ -327,7 +337,10 @@ func (p *Page) defeatMenu(
 			entry,
 			index,
 			locales.DefeatEditScope(),
-			[]string{quote.Chapter, quote.Route},
+			[]string{
+				quote.Chapter,
+				quote.Route,
+			},
 			p.dialog.MenuHandle(),
 		)
 	}
@@ -352,7 +365,9 @@ func (p *Page) defeatMenu(
 							entry,
 							index,
 							locales.DefeatUseScript(),
-							[]string{quote.Script},
+							[]string{
+								quote.Script,
+							},
 							p.dialog.MenuHandle(),
 						)
 						task.clearText = true
@@ -367,14 +382,19 @@ func (p *Page) defeatMenu(
 					entry,
 					index,
 					label,
-					[]string{field.ID},
+					[]string{
+						field.ID,
+					},
 					p.dialog.MenuHandle(),
 				)
 			}
 		}
 	}
 	menu.Separator()
-	for _, direction := range []int{-1, 1} {
+	for _, direction := range []int{
+		-1,
+		1,
+	} {
 		label := locales.MoveUp()
 		if direction > 0 {
 			label = locales.MoveDown()
@@ -425,8 +445,12 @@ func (p *Page) startDefeatEdit(
 	returnTo *ui.Handle,
 ) *defeatEdit {
 	task := &defeatEdit{
-		entry: entry, title: title, values: make(map[string]uint32),
-		inputs: make(map[string]*valueInput), open: true, returnTo: returnTo,
+		entry:    entry,
+		title:    title,
+		values:   make(map[string]uint32),
+		inputs:   make(map[string]*valueInput),
+		open:     true,
+		returnTo: returnTo,
 	}
 	if entry.draft != nil {
 		for _, field := range entry.draft.Fields() {
@@ -466,19 +490,28 @@ func (p *Page) startDefeatAddition(
 	returnTo *ui.Handle,
 ) {
 	title := locales.DefeatAddText()
-	fields := []string{quote.Script}
+	fields := []string{
+		quote.Script,
+	}
 	for _, field := range entry.draft.Fields() {
 		if field.ID == quote.Text {
-			fields = []string{quote.Text}
+			fields = []string{
+				quote.Text,
+			}
 			break
 		}
 	}
 	if scoped {
 		title = locales.DefeatAddSpecial()
-		fields = append([]string{quote.Chapter, quote.Route}, fields...)
+		fields = append([]string{
+			quote.Chapter,
+			quote.Route,
+		}, fields...)
 	} else if entry.draft.Kind() != quote.Death {
 		title = locales.DefeatAddTable(p.tableLabel(entry.draft.Kind()))
-		fields = append([]string{quote.Chapter}, fields...)
+		fields = append([]string{
+			quote.Chapter,
+		}, fields...)
 	}
 	task := p.startDefeatEdit(entry, index, title, fields, returnTo)
 	task.creating, task.scoped = true, scoped
@@ -559,7 +592,9 @@ func (p *Page) defeatTask(c *ui.Context) {
 					if len(task.fields) > 0 {
 						ui.PrimaryButton(c, locales.DefeatConfirm()).
 							Disabled(stale || p.state.Busy || invalid).
-							OnClick(func() { p.commitDefeatTask(task) })
+							OnClick(func() {
+								p.commitDefeatTask(task)
+							})
 					}
 					label := locales.Cancel()
 					if len(task.fields) == 0 {
@@ -584,7 +619,9 @@ func (p *Page) defeatTaskField(
 	current := task.inputs[field.ID]
 	labels, values := p.choices(field)
 	if current == nil {
-		current = &valueInput{text: fmt.Sprintf("0x%X", value)}
+		current = &valueInput{
+			text: fmt.Sprintf("0x%X", value),
+		}
 		for _, label := range labels {
 			if values[label] == value {
 				current.text = label

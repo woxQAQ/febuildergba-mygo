@@ -66,7 +66,9 @@ type installState struct {
 }
 
 // imageRequest identifies one picture import by the definition it targets.
-type imageRequest struct{ definition *patch.Definition }
+type imageRequest struct {
+	definition *patch.Definition
+}
 
 type patchKey struct {
 	version  string
@@ -86,7 +88,10 @@ type Actions struct {
 }
 
 func New(state *editor.State, actions Actions) *Page {
-	return &Page{state: state, actions: actions}
+	return &Page{
+		state:   state,
+		actions: actions,
+	}
 }
 
 func (p *Page) Reset() {
@@ -192,7 +197,9 @@ func (p *Page) evaluation(index int) patch.Evaluation {
 	if index < len(p.evals) {
 		return p.evals[index]
 	}
-	return patch.Evaluation{Status: patch.StatusUnknown}
+	return patch.Evaluation{
+		Status: patch.StatusUnknown,
+	}
 }
 
 func (p *Page) statusColor(c *ui.Context, status patch.Status) ui.Color {
@@ -249,8 +256,12 @@ func (p *Page) View(c *ui.Context) {
 		p.sidebar.Render(
 			c,
 			380,
-			func() { p.navigation(c) },
-			func() { p.detail(c) },
+			func() {
+				p.navigation(c)
+			},
+			func() {
+				p.detail(c)
+			},
 		)
 	})
 }
@@ -263,11 +274,18 @@ func (p *Page) navigation(c *ui.Context) {
 		}
 	}
 	p.list.Selected = &p.selected
-	p.list.Key = func(index int) any { return filtered[index] }
+	p.list.Key = func(index int) any {
+		return filtered[index]
+	}
 	ui.Table(
 		c.Key("definitions"),
 		&p.list,
-		[]ui.TableColumn{{ID: "name", Title: locales.PatchCatalog()}},
+		[]ui.TableColumn{
+			{
+				ID:    "name",
+				Title: locales.PatchCatalog(),
+			},
+		},
 		len(filtered),
 		func(row, _ int) {
 			index := filtered[row]
@@ -313,7 +331,10 @@ func (p *Page) detail(c *ui.Context) {
 			}
 		})
 		ui.Grid(c).Columns(2).Gap(8).Children(func() {
-			fields := []struct{ label, value string }{
+			fields := []struct {
+				label string
+				value string
+			}{
 				{locales.PatchesType(), definition.Type},
 				{locales.PatchesAuthor(), definition.Author},
 				{locales.PatchesTags(), definition.Tags},
@@ -479,7 +500,9 @@ func (p *Page) installState(index int, kind string) *installState {
 	}
 	st := p.installs[index]
 	if st == nil || st.kind != kind {
-		st = &installState{kind: kind}
+		st = &installState{
+			kind: kind,
+		}
 		p.installs[index] = st
 	}
 	return st
@@ -673,7 +696,9 @@ func (p *Page) installImage(
 			ui.Column(c).Gap(6).Grow(1).Children(func() {
 				ui.Button(c, locales.PatchesImportPicture()).
 					Disabled(p.state.Busy || p.actions.ImportPNG == nil).
-					OnClick(func() { p.importPicture(editor, definition, st) })
+					OnClick(func() {
+						p.importPicture(editor, definition, st)
+					})
 				if st.err != nil {
 					ui.Text(c, components.ErrorText(st.err)).
 						FontSize(components.FontCaption).
@@ -709,7 +734,9 @@ func (p *Page) importPicture(
 		return
 	}
 	session := p.state.Session
-	request := &imageRequest{definition: definition}
+	request := &imageRequest{
+		definition: definition,
+	}
 	st.request = request
 	p.actions.ImportPNG(func(content []byte, err error) {
 		if st.request != request || p.state.Session != session ||
@@ -800,7 +827,9 @@ func (p *Page) installStruct(
 		fields := draft.Fields()
 		values := draft.Values()
 		// Field values that name a record or a text show that name beside them.
-		references := links{session: p.state.Session}
+		references := links{
+			session: p.state.Session,
+		}
 		for position, field := range fields {
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, structFieldLabel(field, position)).
@@ -930,7 +959,9 @@ func (p *Page) structList(
 		if to < table.Count {
 			ui.Button(c, locales.PatchesInstallRecordsMore()).
 				Disabled(p.state.Busy).
-				OnClick(func() { st.page = to })
+				OnClick(func() {
+					st.page = to
+				})
 		}
 	})
 }
@@ -1073,7 +1104,9 @@ func (p *Page) comboOptions(
 	if !strings.HasPrefix(strings.TrimSpace(kind), "$COMBO") {
 		return nil
 	}
-	catalog := patch.Catalog{FS: patch.Bundled()}
+	catalog := patch.Catalog{
+		FS: patch.Bundled(),
+	}
 	options, err := catalog.ComboOptions(definition, kind)
 	if err != nil {
 		return nil
@@ -1189,7 +1222,12 @@ func (st *installState) reset() {
 // own name second, and the type and offset when the definition carries neither.
 func structFieldLabel(field patch.StructField, position int) string {
 	locale := i18n.Locale()
-	for _, candidate := range []string{locale, "en", "ja", "zh"} {
+	for _, candidate := range []string{
+		locale,
+		"en",
+		"ja",
+		"zh",
+	} {
 		if label := field.Labels[candidate]; label != "" {
 			return label
 		}
@@ -1368,7 +1406,9 @@ func (p *Page) commitInstall(plan *patch.InstallPlan) error {
 	if len(plan.Conflicts()) > 0 {
 		apply = editor.ApplyAuthorizedInstall
 	}
-	return p.state.Edit(func() error { return apply(plan) })
+	return p.state.Edit(func() error {
+		return apply(plan)
+	})
 }
 
 // installConflictText names one write that replaces confirmed data.
@@ -1515,7 +1555,9 @@ func (p *Page) prerequisites(
 							i18n.Base(i18n.Locale()),
 						)+" — "+statusLabel[evaluation.Status](),
 						p.state.Busy,
-						func() { p.openDefinition(candidate) },
+						func() {
+							p.openDefinition(candidate)
+						},
 					)
 				})
 			}
@@ -1558,7 +1600,9 @@ func (p *Page) relatedDefinitions(
 						i18n.Base(i18n.Locale()),
 					)+" — "+statusLabel[evaluation.Status](),
 					p.state.Busy,
-					func() { p.openDefinition(sibling) },
+					func() {
+						p.openDefinition(sibling)
+					},
 				)
 			})
 		}

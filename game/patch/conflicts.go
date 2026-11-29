@@ -80,7 +80,10 @@ func claimedRegion(
 		if !errors.As(probe, &frame) || frame.Code != romwrite.ErrClaim {
 			continue
 		}
-		claimed := Conflict{Resource: frame.Context.Resource, Range: region}
+		claimed := Conflict{
+			Resource: frame.Context.Resource,
+			Range:    region,
+		}
 		if reported := frame.Context.Range; reported != nil {
 			claimed.Range = romwrite.Range{
 				Start: reported.Offset,
@@ -89,5 +92,7 @@ func claimedRegion(
 		}
 		return claimed, true
 	}
-	return Conflict{Range: region}, true
+	return Conflict{
+		Range: region,
+	}, true
 }

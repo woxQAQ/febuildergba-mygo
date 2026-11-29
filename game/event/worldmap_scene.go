@@ -73,17 +73,35 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 		return field
 	}
 	faceX := operand(
-		ScriptField{ID: ScriptWMFaceX, offset: 8, width: 2, Min: 0, Max: 255},
+		ScriptField{
+			ID:     ScriptWMFaceX,
+			offset: 8,
+			width:  2,
+			Min:    0,
+			Max:    255,
+		},
 		"script_wm_face_x_help",
 	)
 	faceX.bits = 8
 	flip := operand(
-		ScriptField{ID: ScriptWMFaceFlip, offset: 8, width: 2, Min: 0, Max: 1},
+		ScriptField{
+			ID:     ScriptWMFaceFlip,
+			offset: 8,
+			width:  2,
+			Min:    0,
+			Max:    1,
+		},
 		"script_wm_face_flip_help",
 	)
 	flip.bits, flip.shift = 1, 10
 	layer := operand(
-		ScriptField{ID: ScriptWMFaceLayer, offset: 8, width: 2, Min: 0, Max: 3},
+		ScriptField{
+			ID:     ScriptWMFaceLayer,
+			offset: 8,
+			width:  2,
+			Min:    0,
+			Max:    3,
+		},
 		"script_wm_face_layer_help",
 	)
 	layer.bits, layer.shift = 2, 13
@@ -99,7 +117,13 @@ func fe8WorldMapSceneDefinitions() []scriptDefinition {
 	)
 	portrait.Target, portrait.Hex = ScriptPortraitTarget, true
 	text := operand(
-		ScriptField{ID: ScriptTextID, offset: 4, width: 2, Min: 1, Max: 0xFFFF},
+		ScriptField{
+			ID:     ScriptTextID,
+			offset: 4,
+			width:  2,
+			Min:    1,
+			Max:    0xFFFF,
+		},
 		"script_wm_text_id_help",
 	)
 	text.Target, text.Hex, text.orOffset = ScriptTextTarget, true, 6

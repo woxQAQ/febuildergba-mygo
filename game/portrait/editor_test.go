@@ -24,26 +24,40 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 		t.Run(fixture.Name, func(t *testing.T) {
 			f := testutil.ImageFixture(t, index)
 			g := testutil.ImageLayouts[index]
-			raw := bytes.Repeat([]byte{0x11}, 4096)
+			raw := bytes.Repeat([]byte{
+				0x11,
+			}, 4096)
 			if index == 4 {
-				raw = append(raw, bytes.Repeat([]byte{0x11}, 256)...)
+				raw = append(raw, bytes.Repeat([]byte{
+					0x11,
+				}, 256)...)
 			}
-			copy(raw[768:800], bytes.Repeat([]byte{0x22}, 32))
-			copy(raw[2816:2848], bytes.Repeat([]byte{0x33}, 32))
+			copy(raw[768:800], bytes.Repeat([]byte{
+				0x22,
+			}, 32))
+			copy(raw[2816:2848], bytes.Repeat([]byte{
+				0x33,
+			}, 32))
 			compressed, err := gba.CompressLZ77(raw)
 			if err != nil {
 				t.Fatal(err)
 			}
 			f.WriteAt(testutil.ImageFace, compressed)
 			at := testutil.ImageTable + g.PortraitStride
-			f.WriteAt(at+g.PortraitStride-2, []byte{0xA5, 0x5A})
+			f.WriteAt(at+g.PortraitStride-2, []byte{
+				0xA5,
+				0x5A,
+			})
 			s := testutil.Open(t, f)
 			baseline := s.Document.Snapshot()
 			p, err := s.Portraits.Read(1)
 			if err != nil || p.Main == nil || p.Mini == nil || p.Sheet == nil {
 				t.Fatalf("portrait parts: %v %+v", err, p)
 			}
-			if got := p.Mini.RGBAAt(0, 0); got != (color.RGBA{G: 255, A: 255}) {
+			if got := p.Mini.RGBAAt(0, 0); got != (color.RGBA{
+				G: 255,
+				A: 255,
+			}) {
 				t.Fatalf("independent mini tile: %v", got)
 			}
 			// The mini payload is the complete 32x32 tile block, not the first
@@ -52,9 +66,15 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 				t.Fatalf("mini size: %v", got)
 			}
 			frame, err := p.Frame(0, 1)
-			want := color.RGBA{B: 255, A: 255}
+			want := color.RGBA{
+				B: 255,
+				A: 255,
+			}
 			if index == 4 {
-				want = color.RGBA{G: 255, A: 255}
+				want = color.RGBA{
+					G: 255,
+					A: 255,
+				}
 			}
 			if err != nil || frame.RGBAAt(0, 0) != want {
 				t.Fatalf("mouth frame origin: %v %v", err, frame.RGBAAt(0, 0))
@@ -62,7 +82,10 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			if index != 4 {
 				frame, err = p.Frame(2, 0)
 				if err != nil ||
-					frame.RGBAAt(0, 0) != (color.RGBA{B: 255, A: 255}) {
+					frame.RGBAAt(0, 0) != (color.RGBA{
+						B: 255,
+						A: 255,
+					}) {
 					t.Fatal("closed eye native tile")
 				}
 				if !p.HasEyes || p.MouthFrames() != 7 {
@@ -125,7 +148,9 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			if err := s.Portraits.Set(
 				p,
-				map[string]int64{"portrait_mouth_x": 256},
+				map[string]int64{
+					"portrait_mouth_x": 256,
+				},
 			); !errors.Is(
 				err,
 				edit.ErrValue,
@@ -134,7 +159,10 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			if err := s.Portraits.Set(
 				p,
-				map[string]int64{"portrait_mouth_x": 7, "unknown": 0},
+				map[string]int64{
+					"portrait_mouth_x": 7,
+					"unknown":          0,
+				},
 			); !errors.Is(
 				err,
 				edit.ErrField,
@@ -150,7 +178,9 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			if err := s.Portraits.Set(
 				card,
-				map[string]int64{"portrait_mouth_x": 1},
+				map[string]int64{
+					"portrait_mouth_x": 1,
+				},
 			); !errors.Is(
 				err,
 				edit.ErrField,
@@ -206,7 +236,10 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 				beforeMove.Revision,
 				"move portrait table",
 				[]rom.Change{
-					{Offset: movedTable, Data: body},
+					{
+						Offset: movedTable,
+						Data:   body,
+					},
 					{
 						Offset: g.PortraitPointer,
 						Data: binary.LittleEndian.AppendUint32(
@@ -233,10 +266,16 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			bitmap := image.NewRGBA(p.Sheet.Bounds())
 			copy(bitmap.Pix, p.Sheet.Pix)
-			bitmap.SetRGBA(16, 0, color.RGBA{G: 255, A: 255})
+			bitmap.SetRGBA(16, 0, color.RGBA{
+				G: 255,
+				A: 255,
+			})
 			pngData := testutil.ImagePNG(t, bitmap)
 			plan, err := s.Images.Plan(
-				graphics.Ref{Kind: graphics.Portrait, ID: 1},
+				graphics.Ref{
+					Kind: graphics.Portrait,
+					ID:   1,
+				},
 				pngData,
 			)
 			if err != nil {
@@ -244,7 +283,9 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			if err := s.Portraits.Set(
 				p,
-				map[string]int64{"portrait_mouth_x": 4},
+				map[string]int64{
+					"portrait_mouth_x": 4,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -255,7 +296,10 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 				t.Fatal("position before PNG undo")
 			}
 			plan, err = s.Images.Plan(
-				graphics.Ref{Kind: graphics.Portrait, ID: 1},
+				graphics.Ref{
+					Kind: graphics.Portrait,
+					ID:   1,
+				},
 				pngData,
 			)
 			if err != nil {
@@ -266,7 +310,10 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			p, err = s.Portraits.Read(1)
 			if err != nil || p.Mouth != image.Pt(2, 3) ||
-				p.Main.RGBAAt(16, 0) != (color.RGBA{G: 255, A: 255}) {
+				p.Main.RGBAAt(16, 0) != (color.RGBA{
+					G: 255,
+					A: 255,
+				}) {
 				t.Fatal("PNG replacement lost coordinates or image")
 			}
 			output := filepath.Join(t.TempDir(), "portrait-position.gba")
@@ -283,7 +330,9 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 			}
 			if err := reopened.Portraits.Set(
 				p,
-				map[string]int64{"portrait_mouth_y": 4},
+				map[string]int64{
+					"portrait_mouth_y": 4,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -302,7 +351,9 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 				f.WritePointer(genericTable+id*4, testutil.ImageMini+0x400)
 				f.WritePointer(genericTable+32+id*4, testutil.ImagePalette)
 			}
-			f.WriteAt(testutil.ImageMini+0x400, bytes.Repeat([]byte{0x33}, 512))
+			f.WriteAt(testutil.ImageMini+0x400, bytes.Repeat([]byte{
+				0x33,
+			}, 512))
 			s := testutil.Open(t, f)
 			r, err := recordPortrait(s, records.Units, 1)
 			if err != nil || r.Ref.ID != 1 || r.Inherited ||
@@ -311,7 +362,9 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{1},
+				[]int{
+					1,
+				},
 				"portrait_id",
 				0,
 			); err != nil {
@@ -323,7 +376,9 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{1},
+				[]int{
+					1,
+				},
 				"mini_portrait",
 				1,
 			); err != nil {
@@ -331,13 +386,18 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			r, err = recordPortrait(s, records.Units, 1)
 			if err != nil || r.GenericMini != 1 || r.MiniErr != nil ||
-				r.Mini.Image.RGBAAt(0, 0) != (color.RGBA{B: 255, A: 255}) ||
+				r.Mini.Image.RGBAAt(0, 0) != (color.RGBA{
+					B: 255,
+					A: 255,
+				}) ||
 				len(r.MiniResources) != 2 {
 				t.Fatalf("generic mini source: %+v %v", r, err)
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{1},
+				[]int{
+					1,
+				},
 				"mini_portrait",
 				255,
 			); err != nil {
@@ -353,7 +413,15 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 				before.Revision,
 				"broken mini",
 				[]rom.Change{
-					{Offset: at + 4, Data: []byte{0xFF, 0xFF, 0xFF, 0xFF}},
+					{
+						Offset: at + 4,
+						Data: []byte{
+							0xFF,
+							0xFF,
+							0xFF,
+							0xFF,
+						},
+					},
 				},
 			); err != nil {
 				t.Fatal(err)
@@ -365,7 +433,9 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Portraits.Set(
 				p,
-				map[string]int64{"portrait_mouth_x": 1},
+				map[string]int64{
+					"portrait_mouth_x": 1,
+				},
 			); err != nil {
 				t.Fatal("valid metadata blocked by damaged mini", err)
 			}
@@ -380,7 +450,17 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 				if err := s.Document.Apply(
 					before.Revision,
 					"missing mouth",
-					[]rom.Change{{Offset: at + 12, Data: []byte{0, 0, 0, 0}}},
+					[]rom.Change{
+						{
+							Offset: at + 12,
+							Data: []byte{
+								0,
+								0,
+								0,
+								0,
+							},
+						},
+					},
 				); err != nil {
 					t.Fatal(err)
 				}

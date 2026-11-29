@@ -57,7 +57,9 @@ func TestLocationEditingWorkflow(t *testing.T) {
 					t.Fatalf("non-script operand scanned: %+v", condition)
 				}
 			}
-			if !slices.Equal(native.Events[0].Texts, []uint16{1}) ||
+			if !slices.Equal(native.Events[0].Texts, []uint16{
+				1,
+			}) ||
 				len(native.Events[0].Groups) != 1 ||
 				native.Events[2].Location.Money != 0xBEEF ||
 				native.Events[4].Script != 1 {
@@ -67,10 +69,19 @@ func TestLocationEditingWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, index := range []int{2, 3, 6, 8, 9, 10} {
+			for _, index := range []int{
+				2,
+				3,
+				6,
+				8,
+				9,
+				10,
+			} {
 				if slices.ContainsFunc(
 					entries,
-					func(entry event.ScriptEntry) bool { return entry.Pointer == native.Events[index].Address+4 },
+					func(entry event.ScriptEntry) bool {
+						return entry.Pointer == native.Events[index].Address+4
+					},
 				) {
 					t.Fatalf(
 						"non-script location %d entered script index",
@@ -95,7 +106,13 @@ func TestLocationEditingWorkflow(t *testing.T) {
 			); err != nil {
 				t.Fatal(err)
 			}
-			for _, kind := range []event.LocationKind{event.House, event.Village, event.Chest, event.Door, event.Seize} {
+			for _, kind := range []event.LocationKind{
+				event.House,
+				event.Village,
+				event.Chest,
+				event.Door,
+				event.Seize,
+			} {
 				if err := d.AddLocation(s.Events, kind); err != nil {
 					t.Fatal(err)
 				}
@@ -116,7 +133,10 @@ func TestLocationEditingWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{0, 1}) || plan.Before() != 11 ||
+			if !slices.Equal(plan.Uses(), []int{
+				0,
+				1,
+			}) || plan.Before() != 11 ||
 				plan.After() != 17 {
 				t.Fatal("shared location preview")
 			}
@@ -142,13 +162,27 @@ func TestLocationEditingWorkflow(t *testing.T) {
 				result.Events[3].Location.Money != 1234 {
 				t.Fatal("plan changed ignored bytes or followed mutable draft")
 			}
-			for _, i := range []int{1, 2, 4, 5, 6, 7, 8, 9, 10} {
+			for _, i := range []int{
+				1,
+				2,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+			} {
 				if !bytes.Equal(result.Events[i].Raw, native.Events[i].Raw) {
 					t.Fatalf("unselected row %d changed", i)
 				}
 			}
-			if !slices.Equal(result.Events[12].Texts, []uint16{2}) ||
-				!slices.Equal(result.Events[16].Texts, []uint16{1}) {
+			if !slices.Equal(result.Events[12].Texts, []uint16{
+				2,
+			}) ||
+				!slices.Equal(result.Events[16].Texts, []uint16{
+					1,
+				}) {
 				t.Fatal("copied dialog drafts share ownership")
 			}
 			if result.Events[13].Location.Item != 1 ||
@@ -202,7 +236,9 @@ func TestLocationEditingWorkflow(t *testing.T) {
 			if !slices.EqualFunc(
 				result.Events,
 				again.Events(),
-				func(a, b event.Condition) bool { return bytes.Equal(a.Raw, b.Raw) },
+				func(a, b event.Condition) bool {
+					return bytes.Equal(a.Raw, b.Raw)
+				},
 			) {
 				t.Fatal("save/reopen changed locations")
 			}
@@ -266,7 +302,10 @@ func TestLocationRewardVersionWorkflow(t *testing.T) {
 			before := s.Document.Snapshot()
 			gold := d.Events()[3].Location.Item
 			if fixture.Name == "FE8U" || fixture.Name == "FE8J" {
-				for field, value := range map[string]int64{event.ChestItem: 256, event.ChestMoney: 100} {
+				for field, value := range map[string]int64{
+					event.ChestItem:  256,
+					event.ChestMoney: 100,
+				} {
 					if err := d.Set(
 						3,
 						field,
@@ -308,9 +347,15 @@ func TestLocationRewardVersionWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := []byte{0x64, 0}
+			want := []byte{
+				0x64,
+				0,
+			}
 			if fixture.Name == "FE8U" || fixture.Name == "FE8J" {
-				want = []byte{0, 1}
+				want = []byte{
+					0,
+					1,
+				}
 			}
 			if !bytes.Equal(result.Events[3].Raw[6:8], want) {
 				t.Fatal("native reward bytes")
@@ -324,7 +369,17 @@ func TestLocationRewardVersionWorkflow(t *testing.T) {
 }
 
 func TestLocationConflictAndFailureAtomicity(t *testing.T) {
-	for _, scenario := range []string{"foreign document", "revision", "layout", "capacity", "invalid position", "invalid reward", "missing text", "opaque", "shop pointer"} {
+	for _, scenario := range []string{
+		"foreign document",
+		"revision",
+		"layout",
+		"capacity",
+		"invalid position",
+		"invalid reward",
+		"missing text",
+		"opaque",
+		"shop pointer",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewLocationFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -346,7 +401,9 @@ func TestLocationConflictAndFailureAtomicity(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{1},
+					[]int{
+						1,
+					},
 					"base.hp",
 					9,
 				); err != nil {
@@ -363,7 +420,9 @@ func TestLocationConflictAndFailureAtomicity(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"capacity",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -461,7 +520,9 @@ func TestLocationChapterContexts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{0}) {
+			if !slices.Equal(plan.Uses(), []int{
+				0,
+			}) {
 				t.Fatal("independent header was reported as shared")
 			}
 			if err := s.Events.ApplyConditions(plan); err != nil {
@@ -487,7 +548,11 @@ func TestLocationChapterContexts(t *testing.T) {
 			}
 			if err := s.Records.UseLayout(
 				records.Chapters,
-				records.Layout{Address: manual, Stride: table.Stride, Count: 1},
+				records.Layout{
+					Address: manual,
+					Stride:  table.Stride,
+					Count:   1,
+				},
 			); err != nil {
 				t.Fatal(err)
 			}
@@ -501,7 +566,20 @@ func TestLocationChapterContexts(t *testing.T) {
 }
 
 func TestLocationResourceBoundaries(t *testing.T) {
-	for _, scenario := range []string{"empty", "short terminator", "malformed terminator", "unterminated", "truncated", "location_table", "location_script", "location_inventory", "location_random", "invalid script", "missing ending", "reward word resembles pointer"} {
+	for _, scenario := range []string{
+		"empty",
+		"short terminator",
+		"malformed terminator",
+		"unterminated",
+		"truncated",
+		"location_table",
+		"location_script",
+		"location_inventory",
+		"location_random",
+		"invalid script",
+		"missing ending",
+		"reward word resembles pointer",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewLocationFixture("FE8U")
 			site, table := f.GetPosition(
@@ -520,7 +598,20 @@ func TestLocationResourceBoundaries(t *testing.T) {
 				for i := range 257 {
 					f.WriteAt(
 						table+i*12,
-						[]byte{7, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0x14, 0},
+						[]byte{
+							7,
+							0,
+							1,
+							0,
+							2,
+							0,
+							0,
+							0,
+							1,
+							0,
+							0x14,
+							0,
+						},
 					)
 				}
 			case "truncated":

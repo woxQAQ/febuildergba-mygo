@@ -100,8 +100,26 @@ func NewArenaFixture(version string) *FixtureBuilder {
 		f.MarkPosition(names[i], addresses[i])
 		f.tablePointers[names[i]] = sites
 	}
-	f.WriteAt(addresses[0], []byte{1, 2, 1, 0, 0xA5, 0xA6})
-	f.WriteAt(addresses[3], []byte{1, 2, 3, 4, 0, 5, 6, 7, 0xB5, 0xB6})
+	f.WriteAt(addresses[0], []byte{
+		1,
+		2,
+		1,
+		0,
+		0xA5,
+		0xA6,
+	})
+	f.WriteAt(addresses[3], []byte{
+		1,
+		2,
+		3,
+		4,
+		0,
+		5,
+		6,
+		7,
+		0xB5,
+		0xB6,
+	})
 	f.WriteAt(
 		addresses[4],
 		[]byte{

@@ -13,10 +13,41 @@ func NewMapChangesFixture(version string) *FixtureBuilder {
 	}
 	f.WriteU8(f.GetPosition("chapters")+2*stride+11, 10)
 	f.WritePointer(0x221000+10*4, 0x238400)
-	f.WriteAt(0x238400, []byte{3, 1, 2, 3, 2, 0xCD, 0xAB, 0xEF})
-	f.WriteAt(0x23840C, []byte{7, 2, 2, 2, 2, 0xFE, 0xDC, 0xBA})
+	f.WriteAt(0x238400, []byte{
+		3,
+		1,
+		2,
+		3,
+		2,
+		0xCD,
+		0xAB,
+		0xEF,
+	})
+	f.WriteAt(0x23840C, []byte{
+		7,
+		2,
+		2,
+		2,
+		2,
+		0xFE,
+		0xDC,
+		0xBA,
+	})
 	f.WritePointer(0x238414, 0x238800)
-	f.WriteAt(0x238800, []byte{0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0})
+	f.WriteAt(0x238800, []byte{
+		0,
+		0,
+		4,
+		0,
+		0,
+		0,
+		4,
+		0,
+		0,
+		0,
+		4,
+		0,
+	})
 	f.WriteAt(
 		0x238418,
 		[]byte{
@@ -63,9 +94,35 @@ func NewMapChangesFixture(version string) *FixtureBuilder {
 			},
 		)
 	case versionFE7J:
-		f.WriteAt(script, []byte{0x5D, 0, 3, 0, 0x5E, 0, 2, 2, 0, 0, 0, 0})
+		f.WriteAt(script, []byte{
+			0x5D,
+			0,
+			3,
+			0,
+			0x5E,
+			0,
+			2,
+			2,
+			0,
+			0,
+			0,
+			0,
+		})
 	case versionFE7U:
-		f.WriteAt(script, []byte{0x5F, 0, 3, 0, 0x60, 0, 2, 2, 0, 0, 0, 0})
+		f.WriteAt(script, []byte{
+			0x5F,
+			0,
+			3,
+			0,
+			0x60,
+			0,
+			2,
+			2,
+			0,
+			0,
+			0,
+			0,
+		})
 	default:
 		f.WriteAt(
 			script,

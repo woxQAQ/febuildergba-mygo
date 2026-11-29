@@ -47,7 +47,9 @@ func (s *Editor) TextReferences(data []byte, id uint16) text.References {
 			data,
 			Layout{},
 			false,
-			func(uint16) (string, error) { return "", nil },
+			func(uint16) (string, error) {
+				return "", nil
+			},
 		)
 		if region, err := rule.Extent(data, table); err == nil {
 			result.Ranges = append(result.Ranges, region)

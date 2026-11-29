@@ -61,7 +61,12 @@ func editFE7WorldMapMarkers(t *testing.T, s *game.Session) {
 			row   int
 			field string
 			value int64
-		}{{highlight, event.ScriptWMRegion, region}, {highlight, event.ScriptWMDelay, delay}, {dot, event.ScriptWMX, x}, {dot, event.ScriptWMPaletteBank, palette}}
+		}{
+			{highlight, event.ScriptWMRegion, region},
+			{highlight, event.ScriptWMDelay, delay},
+			{dot, event.ScriptWMX, x},
+			{dot, event.ScriptWMPaletteBank, palette},
+		}
 		for _, change := range changes {
 			if err = d.Set(change.row, change.field, change.value); err != nil {
 				t.Fatal(err)

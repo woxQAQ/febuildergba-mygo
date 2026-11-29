@@ -21,12 +21,15 @@ const (
 )
 
 type chapterNavigation struct {
-	selected, previous int
-	width              float32
-	locale             string
+	selected int
+	previous int
+	width    float32
+	locale   string
 }
 
-func (v *Page) mode() chapterMode { return chapterMode(v.navigation.selected) }
+func (v *Page) mode() chapterMode {
+	return chapterMode(v.navigation.selected)
+}
 
 func (v *Page) selectMode(mode chapterMode) {
 	if v.mode() != mode {
@@ -64,7 +67,9 @@ func (v *Page) tabs(c *ui.Context, width float32) {
 			items := make([]ui.Element, len(labels))
 			tabs.List.Label(locales.Chapters()).
 				Gap(c.Theme().Space(1)).
-				OnChange(func() { v.resourceEpoch++ }).
+				OnChange(func() {
+					v.resourceEpoch++
+				}).
 				Children(func() {
 					for index, label := range labels {
 						tab := tabs.Tab(index).
@@ -81,7 +86,9 @@ func (v *Page) tabs(c *ui.Context, width float32) {
 							tab.TextColor(c.Theme().Text)
 						}
 						items[index] = tab
-						tab.Children(func() { ui.Text(c, label).SingleLine() })
+						tab.Children(func() {
+							ui.Text(c, label).SingleLine()
+						})
 					}
 				})
 			if follow || navigation.previous != navigation.selected {

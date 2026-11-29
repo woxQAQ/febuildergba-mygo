@@ -12,9 +12,11 @@ import (
 )
 
 type batchDraft struct {
-	field, choice, value string
-	language             string
-	err                  error
+	field    string
+	choice   string
+	value    string
+	language string
+	err      error
 }
 
 func (p *pane) selectedIDs(rows []records.Row) []int {
@@ -83,7 +85,9 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 			)
 			ui.Button(c, locales.ApplyBatch()).
 				Disabled(a.state.Busy || !valid).
-				OnClick(func() { a.applyBatch() })
+				OnClick(func() {
+					a.applyBatch()
+				})
 			if selected != nil {
 				low, high := selected.Bounds()
 				ui.Textf(c, "%s: %d…%d", locales.AllowedRange(), low, high).
@@ -94,10 +98,25 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 			ui.Text(c, components.ErrorText(b.err))
 		}
 		cols := []ui.TableColumn{
-			{ID: "id", Title: "ID", Width: 48},
-			{ID: "name", Title: locales.Name()},
-			{ID: "before", Title: locales.Before(), Width: 100},
-			{ID: "after", Title: locales.After(), Width: 100},
+			{
+				ID:    "id",
+				Title: "ID",
+				Width: 48,
+			},
+			{
+				ID:    "name",
+				Title: locales.Name(),
+			},
+			{
+				ID:    "before",
+				Title: locales.Before(),
+				Width: 100,
+			},
+			{
+				ID:    "after",
+				Title: locales.After(),
+				Width: 100,
+			},
 		}
 		ui.Table(c, nil, cols, len(ids), func(row, col int) {
 			id := ids[row]

@@ -17,23 +17,29 @@ const (
 // RoadCell distinguishes omission from an explicit tile, including transparent
 // tiles. An explicit tile replaces earlier roads at this position in the game.
 type RoadCell struct {
-	Tile                  int
-	FlipX, FlipY, Present bool
+	Tile    int
+	FlipX   bool
+	FlipY   bool
+	Present bool
 }
 
 type roadGrid [RoadColumns * RoadRows]RoadCell
 
-type roadStroke struct{ before, after *roadGrid }
+type roadStroke struct {
+	before *roadGrid
+	after  *roadGrid
+}
 
 // RoadDraft belongs to a RouteDraft. Its history covers complete paint strokes;
 // applying the owning route commits roads, endpoints and movement together.
 type RoadDraft struct {
-	original, cells *roadGrid
-	tiles           []*image.RGBA
-	palette         *image.RGBA
-	preview         *image.RGBA
-	history         []roadStroke
-	cursor          int
+	original *roadGrid
+	cells    *roadGrid
+	tiles    []*image.RGBA
+	palette  *image.RGBA
+	preview  *image.RGBA
+	history  []roadStroke
+	cursor   int
 }
 
 func newRoadDraft(
@@ -61,7 +67,11 @@ func newRoadDraft(
 			Present: true,
 		}
 	}
-	return &RoadDraft{original: grid, cells: grid, tiles: tiles}, nil
+	return &RoadDraft{
+		original: grid,
+		cells:    grid,
+		tiles:    tiles,
+	}, nil
 }
 
 func (f SceneFormat) roadTiles(data []byte) ([]*image.RGBA, error) {
@@ -72,10 +82,21 @@ func (f SceneFormat) roadTiles(data []byte) ([]*image.RGBA, error) {
 	return resource.tiles()
 }
 
-func (d *RoadDraft) Modified() bool { return *d.cells != *d.original }
-func (d *RoadDraft) CanUndo() bool  { return d.cursor > 0 }
-func (d *RoadDraft) CanRedo() bool  { return d.cursor < len(d.history) }
-func (d *RoadDraft) TileCount() int { return len(d.tiles) }
+func (d *RoadDraft) Modified() bool {
+	return *d.cells != *d.original
+}
+
+func (d *RoadDraft) CanUndo() bool {
+	return d.cursor > 0
+}
+
+func (d *RoadDraft) CanRedo() bool {
+	return d.cursor < len(d.history)
+}
+
+func (d *RoadDraft) TileCount() int {
+	return len(d.tiles)
+}
 
 func (d *RoadDraft) Cell(x, y int) (RoadCell, bool) {
 	if x < 0 || y < 0 || x >= RoadColumns || y >= RoadRows {
@@ -263,8 +284,9 @@ func (d *RoadDraft) Redo() bool {
 }
 
 type RoadChange struct {
-	Position      image.Point
-	Before, After RoadCell
+	Position image.Point
+	Before   RoadCell
+	After    RoadCell
 }
 
 func (d *RoadDraft) changes() []RoadChange {

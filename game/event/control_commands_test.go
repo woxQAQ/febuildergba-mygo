@@ -40,7 +40,10 @@ func controlSceneFixture(
 }
 
 func TestScriptControlSceneWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f, raw := controlSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -68,7 +71,11 @@ func TestScriptControlSceneWorkflow(t *testing.T) {
 				)
 			}
 			multiply := sceneInstruction(t, d, event.ScriptSlotMultiply)
-			for _, id := range []string{event.ScriptSlot, event.ScriptSlotA, event.ScriptSlotB} {
+			for _, id := range []string{
+				event.ScriptSlot,
+				event.ScriptSlotA,
+				event.ScriptSlotB,
+			} {
 				if err := d.Set(
 					multiply,
 					id,
@@ -117,7 +124,12 @@ func TestScriptControlSceneWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			changed := bytes.Clone(raw)
-			copy(changed[24:28], []byte{0x22, 6, 0x4B, 0x0D})
+			copy(changed[24:28], []byte{
+				0x22,
+				6,
+				0x4B,
+				0x0D,
+			})
 			changed[87] = 15
 			changed[156] = 0x2F
 			want := bytes.Clone(before.Data)
@@ -159,7 +171,12 @@ func TestScriptControlSceneWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			after := s.Document.Snapshot()
-			packed := append([]byte{0x20, 0x0E, 1, 0}, changed...)
+			packed := append([]byte{
+				0x20,
+				0x0E,
+				1,
+				0,
+			}, changed...)
 			if !bytes.Equal(
 				packed,
 				after.Data[plan.Destination():plan.Destination()+plan.Length()],
@@ -300,7 +317,14 @@ func TestScriptWordConditionWorkflow(t *testing.T) {
 					t.Fatal(err)
 				}
 				changed[d.Instructions()[turn].Address-root+2] = 4
-				for _, op := range []event.ScriptOp{event.ScriptBranchNotYes, event.ScriptBranchNotYesAlternate, event.ScriptBranchNormal, event.ScriptBranchHard, event.ScriptBranchDeployed, event.ScriptBranchNotDeployed} {
+				for _, op := range []event.ScriptOp{
+					event.ScriptBranchNotYes,
+					event.ScriptBranchNotYesAlternate,
+					event.ScriptBranchNormal,
+					event.ScriptBranchHard,
+					event.ScriptBranchDeployed,
+					event.ScriptBranchNotDeployed,
+				} {
 					sceneInstruction(t, d, op)
 				}
 			}

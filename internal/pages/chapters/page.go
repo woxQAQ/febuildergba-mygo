@@ -17,36 +17,38 @@ import (
 )
 
 type Page struct {
-	baseMap                maps.Preview
-	mapErr                 error
-	mapChapter, mapAddress int
-	session                *game.Session
-	loaded                 bool
-	revision               uint64
-	chapter, address       int
-	resource               event.Deployments
-	err                    error
-	positionMode           int
-	navigation             chapterNavigation
-	mapView                mapview.View
-	entries                map[int]*entryDraft
-	selections             map[int]*chapterSelection
-	events                 map[eventKey]*eventState
-	triggers               map[int]*triggerState
-	textChoice             *dialogueTextChoice
-	nav                    Navigation
-	mapDrafts              map[int]*mapState
-	changeDrafts           map[int]*mapChangesState
-	tilesetDrafts          map[int]*tilesetState
-	importTileset          func(*maps.TilesetConfig, func(*maps.TilesetDraft, error))
-	exportTileset          func(*maps.TilesetConfig)
-	resourceEpoch          uint64
-	paletteDrafts          map[int]*paletteState
-	importPalette          func(*maps.Palette, maps.PaletteSection, func(*maps.PaletteDraft, error))
-	exportPalette          func(*maps.Palette, maps.PaletteSection)
-	graphicsDrafts         map[int]*graphicsState
-	importGraphics         func(*maps.Graphics, maps.GraphicsImport, func(*maps.GraphicsDraft, error))
-	exportGraphics         func(*maps.Graphics, int)
+	baseMap        maps.Preview
+	mapErr         error
+	mapChapter     int
+	mapAddress     int
+	session        *game.Session
+	loaded         bool
+	revision       uint64
+	chapter        int
+	address        int
+	resource       event.Deployments
+	err            error
+	positionMode   int
+	navigation     chapterNavigation
+	mapView        mapview.View
+	entries        map[int]*entryDraft
+	selections     map[int]*chapterSelection
+	events         map[eventKey]*eventState
+	triggers       map[int]*triggerState
+	textChoice     *dialogueTextChoice
+	nav            Navigation
+	mapDrafts      map[int]*mapState
+	changeDrafts   map[int]*mapChangesState
+	tilesetDrafts  map[int]*tilesetState
+	importTileset  func(*maps.TilesetConfig, func(*maps.TilesetDraft, error))
+	exportTileset  func(*maps.TilesetConfig)
+	resourceEpoch  uint64
+	paletteDrafts  map[int]*paletteState
+	importPalette  func(*maps.Palette, maps.PaletteSection, func(*maps.PaletteDraft, error))
+	exportPalette  func(*maps.Palette, maps.PaletteSection)
+	graphicsDrafts map[int]*graphicsState
+	importGraphics func(*maps.Graphics, maps.GraphicsImport, func(*maps.GraphicsDraft, error))
+	exportGraphics func(*maps.Graphics, int)
 }
 
 // Deactivate cancels pending placement while keeping the chapter drafts.
@@ -117,7 +119,9 @@ type Navigation struct {
 	OpenScript func(int, int)
 }
 
-func (v *Page) SetNavigation(nav Navigation) { v.nav = nav }
+func (v *Page) SetNavigation(nav Navigation) {
+	v.nav = nav
+}
 
 // Render renders the chapter page. The embedded records page supplies only its
 // own configuration panel; navigation openers arrive through SetNavigation.

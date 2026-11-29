@@ -10,10 +10,14 @@ import (
 // MapTrace describes native map operands and the context available at each
 // instruction. Resource lookup belongs to the chapter coordinator.
 type MapTrace struct {
-	Address, Instruction, Chapter         int
-	IsTarget, Uncertain, RuntimePositions bool
-	Targets                               []maps.Target
-	Err                                   error
+	Address          int
+	Instruction      int
+	Chapter          int
+	IsTarget         bool
+	Uncertain        bool
+	RuntimePositions bool
+	Targets          []maps.Target
+	Err              error
 }
 
 func (p Script) MapTrace() []MapTrace {
@@ -52,8 +56,9 @@ type Coordinate struct {
 }
 
 type CoordinateTrace struct {
-	Address, Instruction int
-	Coordinates          []Coordinate
+	Address     int
+	Instruction int
+	Coordinates []Coordinate
 }
 
 // Coordinates interprets only the straight-line prefix in the entry's known
@@ -62,7 +67,10 @@ func (p Script) Coordinates(data []byte) []CoordinateTrace {
 	if p.Entry.WorldMap {
 		return nil
 	}
-	scanner := deploymentScanner{format: p.format, data: data}
+	scanner := deploymentScanner{
+		format: p.format,
+		data:   data,
+	}
 	var result []CoordinateTrace
 	for index, row := range p.rows {
 		command, valid := scanner.instruction(row.instruction.Address)
@@ -75,7 +83,11 @@ func (p Script) Coordinates(data []byte) []CoordinateTrace {
 			Instruction: index,
 		}
 		if !valid || row.definition == nil || row.call >= 0 || row.branch >= 0 {
-			step.Coordinates = []Coordinate{{Err: ErrMapImpactContext}}
+			step.Coordinates = []Coordinate{
+				{
+					Err: ErrMapImpactContext,
+				},
+			}
 			result = append(result, step)
 			break
 		}
@@ -99,7 +111,12 @@ func scriptCoordinates(data []byte, row scriptRow) []Coordinate {
 		ScriptCursorFlashPosition:
 		coordinates = true
 	case ScriptMoveUnitPath, ScriptMoveFactionPaths:
-		return []Coordinate{{Path: true, Err: ErrMapImpactContext}}
+		return []Coordinate{
+			{
+				Path: true,
+				Err:  ErrMapImpactContext,
+			},
+		}
 	}
 	if !coordinates {
 		return nil
@@ -115,14 +132,26 @@ func scriptCoordinates(data []byte, row scriptRow) []Coordinate {
 	}
 	if x < 0 || y < 0 ||
 		(row.instruction.Op == ScriptMoveFactionPositionPath && x == 99) {
-		return []Coordinate{{Err: ErrMapImpactContext}}
+		return []Coordinate{
+			{
+				Err: ErrMapImpactContext,
+			},
+		}
 	}
 	point := image.Pt(int(x), int(y))
-	result := []Coordinate{{Position: point, Step: -1}}
+	result := []Coordinate{
+		{
+			Position: point,
+			Step:     -1,
+		},
+	}
 	if row.instruction.Op == ScriptMoveFactionPositionPath {
 		result = append(
 			result,
-			Coordinate{Path: true, Err: ErrMapImpactContext},
+			Coordinate{
+				Path: true,
+				Err:  ErrMapImpactContext,
+			},
 		)
 	}
 	if row.instruction.Op != ScriptMovePositionPath {
@@ -136,12 +165,18 @@ func scriptCoordinates(data []byte, row scriptRow) []Coordinate {
 		if value < 0x080000C0 || value >= 0x0A000000 {
 			return append(
 				result,
-				Coordinate{Path: true, Err: ErrMapImpactContext},
+				Coordinate{
+					Path: true,
+					Err:  ErrMapImpactContext,
+				},
 			)
 		}
 		steps, err := readScriptMovement(data, int(value)-0x08000000)
 		if err != nil {
-			return append(result, Coordinate{Path: true, Err: err})
+			return append(result, Coordinate{
+				Path: true,
+				Err:  err,
+			})
 		}
 		result = append(result, scriptPathCoordinates(point, steps)...)
 	}
@@ -171,7 +206,10 @@ func scriptPathCoordinates(
 			if command.Value < 16 {
 				return append(
 					result,
-					Coordinate{Path: true, Err: ErrMapImpactContext},
+					Coordinate{
+						Path: true,
+						Err:  ErrMapImpactContext,
+					},
 				)
 			}
 			continue
@@ -180,7 +218,11 @@ func scriptPathCoordinates(
 		}
 		result = append(
 			result,
-			Coordinate{Position: point, Step: step, Path: true},
+			Coordinate{
+				Position: point,
+				Step:     step,
+				Path:     true,
+			},
 		)
 	}
 	return result

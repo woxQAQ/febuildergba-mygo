@@ -78,7 +78,9 @@ func (page *Page) portraitOperand(
 				}
 				ui.Button(c, locales.Label("script_open_portrait")).
 					Disabled(page.state.Busy || page.openPortrait == nil || preview.source == nil || !draft.data.Current(page.state.Session.Events)).
-					OnClick(func() { page.openPortrait(int(value)) })
+					OnClick(func() {
+						page.openPortrait(int(value))
+					})
 			})
 		})
 }

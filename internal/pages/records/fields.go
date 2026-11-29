@@ -96,7 +96,9 @@ func (a *form) numberField(
 		if err := a.state.Edit(func() error {
 			return a.state.Session.Records.Set(
 				kind,
-				[]int{row.ID},
+				[]int{
+					row.ID,
+				},
 				f.ID,
 				next,
 			)
@@ -190,7 +192,9 @@ func (a *form) nudgeField(key fieldKey, f records.Field, delta int64) {
 		err = a.state.Edit(func() error {
 			return a.state.Session.Records.Set(
 				key.Kind,
-				[]int{key.Record},
+				[]int{
+					key.Record,
+				},
 				key.Field,
 				value+delta,
 			)
@@ -343,7 +347,9 @@ func (a *form) inlineField(
 			}
 			components.ReferenceLink(c, locales.OpenReference(caption),
 				a.state.Busy || a.jump == nil || err != nil,
-				func() { a.jump(f.Reference, int(value)) },
+				func() {
+					a.jump(f.Reference, int(value))
+				},
 			)
 
 		case f.Asset == graphics.Portrait && a.openPortrait != nil:
@@ -351,7 +357,9 @@ func (a *form) inlineField(
 				c,
 				locales.OpenReference(locales.Label("portrait_id")),
 				a.state.Busy || value == 0,
-				func() { a.openPortrait(int(value)) },
+				func() {
+					a.openPortrait(int(value))
+				},
 			)
 		case actionWidth > 0:
 			ui.Box(c).Width(actionWidth).Shrink(0)

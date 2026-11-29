@@ -11,7 +11,8 @@ var ErrClaim = fault.Code{
 // resource meaning; an Owner is only a comparable identity.
 type Owner struct {
 	Resource string
-	ID, Slot int
+	ID       int
+	Slot     int
 }
 
 // Claim declares a confirmed byte range and its owner. A Site claim marks a
@@ -31,7 +32,10 @@ type Claim struct {
 // host and containing the site. Anything else conflicts, including two owners
 // declaring the same site.
 func CheckPointerWrite(claims []Claim, owner Owner, site int) error {
-	siteRange := Range{Start: site, End: site + 4}
+	siteRange := Range{
+		Start: site,
+		End:   site + 4,
+	}
 	host := Owner{}
 	declared := false
 	for _, claim := range claims {
@@ -53,7 +57,10 @@ func CheckPointerWrite(claims []Claim, owner Owner, site int) error {
 		}
 		return fault.Wrap(ErrClaim, "space.check_write", fault.Context{
 			Resource: claim.Owner.Resource,
-			Range:    &fault.Range{Offset: site, Length: 4},
+			Range: &fault.Range{
+				Offset: site,
+				Length: 4,
+			},
 		})
 	}
 	return nil

@@ -15,9 +15,11 @@ import (
 )
 
 type movementDraft struct {
-	selected, command, value string
-	signature                string
-	invalid                  bool
+	selected  string
+	command   string
+	value     string
+	signature string
+	invalid   bool
 }
 
 var movementLabels = [...]string{
@@ -69,7 +71,11 @@ func (page *Page) movement(
 					page.state.SetErr(draft.data.SetMovement(
 						draft.selected,
 						field.ID,
-						[]event.ScriptMovementStep{{Command: 4}},
+						[]event.ScriptMovementStep{
+							{
+								Command: 4,
+							},
+						},
 					))
 					draft.preview = nil
 				})
@@ -147,7 +153,12 @@ func (page *Page) movement(
 			}
 			components.ActionButton(c, icons.Lucide.Trash(), locales.ScriptDelete()).
 				Disabled(disabled || index == len(steps)-1).
-				OnClick(func() { update(slices.Delete(slices.Clone(steps), index, index+1), -1) })
+				OnClick(func() {
+					update(
+						slices.Delete(slices.Clone(steps), index, index+1),
+						-1,
+					)
+				})
 			ui.Button(c, locales.MoveUp()).
 				Disabled(disabled || index == 0 || index == len(steps)-1).
 				OnClick(func() {
@@ -190,7 +201,9 @@ func (page *Page) movement(
 					if choice < 0 {
 						return
 					}
-					step := event.ScriptMovementStep{Command: codes[choice]}
+					step := event.ScriptMovementStep{
+						Command: codes[choice],
+					}
 					if step.Command == 9 {
 						step.Value = 1
 					}

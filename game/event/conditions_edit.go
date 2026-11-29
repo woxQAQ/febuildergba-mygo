@@ -65,7 +65,10 @@ func (s *Editor) NewConditions(
 		original: resource,
 	}
 	for _, event := range resource.Events {
-		record := eventRecord{event: event, raw: bytes.Clone(event.Raw)}
+		record := eventRecord{
+			event: event,
+			raw:   bytes.Clone(event.Raw),
+		}
 		if table == LocationEvents && event.OperandKind == ShopTarget {
 			address, valid := gba.Pointer(s.image.Data, event.Address+4)
 			if gba.Uint32(s.image.Data, event.Address+4) == 0 &&
@@ -112,7 +115,9 @@ func (d *ConditionDraft) Modified() bool {
 	return false
 }
 
-func (d *ConditionDraft) Table() Table { return d.original.Table }
+func (d *ConditionDraft) Table() Table {
+	return d.original.Table
+}
 
 func (d *ConditionDraft) Events() []Condition {
 	events := make([]Condition, len(d.records))
@@ -123,7 +128,9 @@ func (d *ConditionDraft) Events() []Condition {
 		if record.message != nil {
 			event.Texts = nil
 			if *record.message > 0 {
-				event.Texts = []uint16{*record.message}
+				event.Texts = []uint16{
+					*record.message,
+				}
 			}
 		}
 		events[i] = event
@@ -150,38 +157,109 @@ func (d *ConditionDraft) Fields(index int) []records.Field {
 	}
 	if d.original.Table == TalkEvents {
 		fields := []records.Field{
-			{ID: TalkInitiator, Offset: 8, Width: 1, Hex: true},
-			{ID: TalkTarget, Offset: 9, Width: 1, Hex: true},
-			{ID: EventFlag, Offset: 2, Width: 2, Hex: true},
+			{
+				ID:     TalkInitiator,
+				Offset: 8,
+				Width:  1,
+				Hex:    true,
+			},
+			{
+				ID:     TalkTarget,
+				Offset: 9,
+				Width:  1,
+				Hex:    true,
+			},
+			{
+				ID:     EventFlag,
+				Offset: 2,
+				Width:  2,
+				Hex:    true,
+			},
 		}
 		if width := d.original.format.conditions.talkModeWidth; width != 0 {
 			fields = append(
 				fields,
-				records.Field{ID: TalkMode, Offset: 12, Width: width},
-				records.Field{ID: TalkFlag, Offset: 14, Width: 2, Hex: true},
+				records.Field{
+					ID:     TalkMode,
+					Offset: 12,
+					Width:  width,
+				},
+				records.Field{
+					ID:     TalkFlag,
+					Offset: 14,
+					Width:  2,
+					Hex:    true,
+				},
 			)
 		}
 		return fields
 	}
 	if d.original.Table == AlwaysEvents {
 		return []records.Field{
-			{ID: AreaX1, Offset: 8, Width: 1, Signed: true},
-			{ID: AreaY1, Offset: 9, Width: 1, Signed: true},
-			{ID: AreaX2, Offset: 10, Width: 1, Signed: true},
-			{ID: AreaY2, Offset: 11, Width: 1, Signed: true},
-			{ID: EventFlag, Offset: 2, Width: 2, Hex: true},
+			{
+				ID:     AreaX1,
+				Offset: 8,
+				Width:  1,
+				Signed: true,
+			},
+			{
+				ID:     AreaY1,
+				Offset: 9,
+				Width:  1,
+				Signed: true,
+			},
+			{
+				ID:     AreaX2,
+				Offset: 10,
+				Width:  1,
+				Signed: true,
+			},
+			{
+				ID:     AreaY2,
+				Offset: 11,
+				Width:  1,
+				Signed: true,
+			},
+			{
+				ID:     EventFlag,
+				Offset: 2,
+				Width:  2,
+				Hex:    true,
+			},
 		}
 	}
 	fields := []records.Field{
-		{ID: TurnStart, Offset: 8, Width: 1},
-		{ID: TurnEnd, Offset: 9, Width: 1},
-		{ID: TurnPhase, Offset: 10, Width: 2, Hex: true},
-		{ID: EventFlag, Offset: 2, Width: 2, Hex: true},
+		{
+			ID:     TurnStart,
+			Offset: 8,
+			Width:  1,
+		},
+		{
+			ID:     TurnEnd,
+			Offset: 9,
+			Width:  1,
+		},
+		{
+			ID:     TurnPhase,
+			Offset: 10,
+			Width:  2,
+			Hex:    true,
+		},
+		{
+			ID:     EventFlag,
+			Offset: 2,
+			Width:  2,
+			Hex:    true,
+		},
 	}
 	if len(d.records[index].raw) == 16 {
 		fields = append(
 			fields,
-			records.Field{ID: TurnRoute, Offset: 12, Width: 4},
+			records.Field{
+				ID:     TurnRoute,
+				Offset: 12,
+				Width:  4,
+			},
 		)
 	}
 	return fields
@@ -203,7 +281,9 @@ func (d *ConditionDraft) Set(index int, id string, value int64) (err error) {
 		Field:    id,
 		Value:    new(value),
 	}
-	defer func() { err = fault.Wrap(err, "game.change_event_draft", ctx) }()
+	defer func() {
+		err = fault.Wrap(err, "game.change_event_draft", ctx)
+	}()
 	for _, field := range d.Fields(index) {
 		if field.ID != id {
 			continue
@@ -219,7 +299,10 @@ func (d *ConditionDraft) Set(index int, id string, value int64) (err error) {
 			}
 		}
 		if value < low || value > high {
-			ctx.Bounds = &fault.Bounds{Min: low, Max: high}
+			ctx.Bounds = &fault.Bounds{
+				Min: low,
+				Max: high,
+			}
 			return edit.ErrValue
 		}
 		for i := range field.Width {
@@ -252,7 +335,9 @@ func (d *ConditionDraft) Add(s *Editor) error {
 		d.records = append(
 			d.records,
 			eventRecord{
-				event:   Condition{Kind: kind},
+				event: Condition{
+					Kind: kind,
+				},
 				raw:     raw,
 				message: new(uint16),
 			},
@@ -301,22 +386,35 @@ func (d *ConditionDraft) Deployment(index int) *deployment.Draft {
 }
 
 type ConditionPlan struct {
-	commit                          *edit.Commit
-	chapter, pointer, before, after int
-	plan                            romwrite.WritePlan
-	uses                            []int
-	inventories                     []InventoryChange
+	commit      *edit.Commit
+	chapter     int
+	pointer     int
+	before      int
+	after       int
+	plan        romwrite.WritePlan
+	uses        []int
+	inventories []InventoryChange
 }
 
-func (e *ConditionPlan) Destination() int { return e.plan.Destination.Start }
+func (e *ConditionPlan) Destination() int {
+	return e.plan.Destination.Start
+}
 
-func (e *ConditionPlan) Length() int { return e.plan.Destination.End - e.plan.Destination.Start }
+func (e *ConditionPlan) Length() int {
+	return e.plan.Destination.End - e.plan.Destination.Start
+}
 
-func (e *ConditionPlan) Before() int { return e.before }
+func (e *ConditionPlan) Before() int {
+	return e.before
+}
 
-func (e *ConditionPlan) After() int { return e.after }
+func (e *ConditionPlan) After() int {
+	return e.after
+}
 
-func (e *ConditionPlan) Uses() []int { return slices.Clone(e.uses) }
+func (e *ConditionPlan) Uses() []int {
+	return slices.Clone(e.uses)
+}
 
 func (s *Editor) PlanConditions(
 	d *ConditionDraft,
@@ -325,7 +423,9 @@ func (s *Editor) PlanConditions(
 		err = fault.Wrap(
 			err,
 			"game.plan_event_conditions",
-			fault.Context{Resource: eventConditionsResource},
+			fault.Context{
+				Resource: eventConditionsResource,
+			},
 		)
 	}()
 	s.Refresh()
@@ -341,7 +441,9 @@ func (s *Editor) PlanConditions(
 	site := d.original.Pointer
 	builder := romwrite.NewBuilder(
 		s.image.Data,
-		romwrite.Protection{Pointer: s.source.ProtectPointer},
+		romwrite.Protection{
+			Pointer: s.source.ProtectPointer,
+		},
 	)
 	var inventories []InventoryChange
 	if _, err = builder.ReplaceEncoded(func(base int) ([]byte, error) {
@@ -428,7 +530,8 @@ func (s *Editor) PlanConditions(
 		}
 		return content, nil
 	}, romwrite.PointerSite{
-		Owner: ConditionsOwner(site, d.original.Table), Address: site,
+		Owner:        ConditionsOwner(site, d.original.Table),
+		Address:      site,
 		ExpectedWord: gba.Uint32(s.image.Data, site),
 	}); err != nil {
 		return nil, err
@@ -466,7 +569,9 @@ func (s *Editor) ApplyConditions(plan *ConditionPlan) (err error) {
 		err = fault.Wrap(
 			err,
 			"game.apply_event_conditions",
-			fault.Context{Resource: eventConditionsResource},
+			fault.Context{
+				Resource: eventConditionsResource,
+			},
 		)
 	}()
 	if plan == nil {
@@ -479,4 +584,6 @@ func (s *Editor) ApplyConditions(plan *ConditionPlan) (err error) {
 	return nil
 }
 
-func (f Format) reinforcementScript() []byte { return bytes.Clone(f.scripts.reinforcement) }
+func (f Format) reinforcementScript() []byte {
+	return bytes.Clone(f.scripts.reinforcement)
+}

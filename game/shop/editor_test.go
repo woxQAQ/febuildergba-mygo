@@ -22,13 +22,21 @@ import (
 func TestNativeShopWorkflow(t *testing.T) {
 	for _, fixture := range testutil.Games() {
 		t.Run(fixture.Name, func(t *testing.T) {
-			for _, origin := range []shop.Origin{shop.Default, shop.Preparation, shop.WorldMap} {
+			for _, origin := range []shop.Origin{
+				shop.Default,
+				shop.Preparation,
+				shop.WorldMap,
+			} {
 				if origin != shop.Default && fixture.Name != "FE8U" &&
 					fixture.Name != "FE8J" {
 					continue
 				}
 				t.Run(
-					map[shop.Origin]string{shop.Default: "default", shop.Preparation: "preparation", shop.WorldMap: "world-map"}[origin],
+					map[shop.Origin]string{
+						shop.Default:     "default",
+						shop.Preparation: "preparation",
+						shop.WorldMap:    "world-map",
+					}[origin],
 					func(t *testing.T) {
 						s := testutil.Open(
 							t,
@@ -49,7 +57,9 @@ func TestNativeShopWorkflow(t *testing.T) {
 						if worldCount != wantWorld {
 							t.Fatal("native world-map slot count", worldCount)
 						}
-						key := shop.Key{Origin: origin}
+						key := shop.Key{
+							Origin: origin,
+						}
 						draft, err := s.Shops.NewDraft(key)
 						if err != nil {
 							t.Fatal(err)
@@ -58,8 +68,14 @@ func TestNativeShopWorkflow(t *testing.T) {
 						if !slices.Equal(
 							inventory.Items(),
 							[]shop.Item{
-								{ID: 1, Extra: 0xA1},
-								{ID: 2, Extra: 0xB2},
+								{
+									ID:    1,
+									Extra: 0xA1,
+								},
+								{
+									ID:    2,
+									Extra: 0xB2,
+								},
 							},
 						) ||
 							draft.Modified() {
@@ -78,9 +94,18 @@ func TestNativeShopWorkflow(t *testing.T) {
 							t.Fatal(err)
 						}
 						want := []shop.Item{
-							{ID: 2, Extra: 0xB2},
-							{ID: 7, Extra: 0xA1},
-							{ID: 9, Extra: 0x88},
+							{
+								ID:    2,
+								Extra: 0xB2,
+							},
+							{
+								ID:    7,
+								Extra: 0xA1,
+							},
+							{
+								ID:    9,
+								Extra: 0x88,
+							},
 						}
 						plan, err := s.Shops.Plan(draft)
 						if err != nil {
@@ -191,10 +216,16 @@ func TestNativeShopWorkflow(t *testing.T) {
 }
 
 func TestWorldMapShopInitializationAndClosing(t *testing.T) {
-	for _, version := range []string{"FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewNativeShopFixture(version))
-			key := shop.Key{Origin: shop.WorldMap, Slot: 2}
+			key := shop.Key{
+				Origin: shop.WorldMap,
+				Slot:   2,
+			}
 			draft, err := s.Shops.NewDraft(key)
 			if err != nil || draft.Inventory() != nil || !draft.Entry().Null ||
 				draft.Modified() {
@@ -230,7 +261,11 @@ func TestWorldMapShopInitializationAndClosing(t *testing.T) {
 			// A nonzero terminator high byte is empty to the loader but visible to
 			// the menu. Closing it must replace the first halfword with zero.
 			draft, err = s.Shops.NewDraft(
-				shop.Key{Origin: shop.WorldMap, ID: 1, Slot: 2},
+				shop.Key{
+					Origin: shop.WorldMap,
+					ID:     1,
+					Slot:   2,
+				},
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -276,7 +311,9 @@ func TestWorldMapShopInitializationAndClosing(t *testing.T) {
 func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 	t.Run("stale-and-document", func(t *testing.T) {
 		s := testutil.Open(t, testutil.NewNativeShopFixture("FE8U"))
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.WorldMap})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.WorldMap,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -297,7 +334,9 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		}
 		if err := s.Records.Set(
 			records.Units,
-			[]int{1},
+			[]int{
+				1,
+			},
 			"base.hp",
 			9,
 		); err != nil {
@@ -316,7 +355,9 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 	})
 	t.Run("layout-conflict", func(t *testing.T) {
 		s := testutil.Open(t, testutil.NewNativeShopFixture("FE8U"))
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.Preparation})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.Preparation,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -355,7 +396,9 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		if err := s.Records.UseLayout(records.Items, layout); err != nil {
 			t.Fatal(err)
 		}
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.WorldMap})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.WorldMap,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -380,15 +423,21 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		entries, warnings := s.Shops.Entries()
 		if !slices.ContainsFunc(
 			warnings,
-			func(err error) bool { return errors.Is(err, worldmap.ErrNodes) },
+			func(err error) bool {
+				return errors.Is(err, worldmap.ErrNodes)
+			},
 		) ||
 			slices.ContainsFunc(
 				entries,
-				func(entry shop.Entry) bool { return entry.Key.Origin == shop.WorldMap },
+				func(entry shop.Entry) bool {
+					return entry.Key.Origin == shop.WorldMap
+				},
 			) {
 			t.Fatal("truncated nodes were accepted")
 		}
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.Preparation})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.Preparation,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -409,14 +458,19 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		s := testutil.Open(t, f)
 		before := s.Document.Snapshot()
 		if _, err := s.Shops.NewDraft(
-			shop.Key{Origin: shop.WorldMap},
+			shop.Key{
+				Origin: shop.WorldMap,
+			},
 		); !errors.Is(
 			err,
 			shop.ErrInventory,
 		) {
 			t.Fatal("RAM pointer became an empty inventory", err)
 		}
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.WorldMap, Slot: 1})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.WorldMap,
+			Slot:   1,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -468,11 +522,15 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		if err := s.Document.ApplyEdit(
 			image.Revision,
 			"Fill address space",
-			rom.Edit{Size: rom.MaxSize},
+			rom.Edit{
+				Size: rom.MaxSize,
+			},
 		); err != nil {
 			t.Fatal(err)
 		}
-		draft, err := s.Shops.NewDraft(shop.Key{Origin: shop.Preparation})
+		draft, err := s.Shops.NewDraft(shop.Key{
+			Origin: shop.Preparation,
+		})
 		if err != nil {
 			t.Fatal(err)
 		}

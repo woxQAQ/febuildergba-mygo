@@ -44,20 +44,23 @@ func (v *Page) overlay(
 		}
 		return -1
 	})
-	return mapview.Overlay{Markers: markers, Choose: func(point image.Point) {
-		for offset := 1; offset <= len(units); offset++ {
-			index := (entry.selected + offset) % len(units)
-			unit := units[index]
-			position := unit.Start
-			if v.positionMode == 1 {
-				position = unit.End
+	return mapview.Overlay{
+		Markers: markers,
+		Choose: func(point image.Point) {
+			for offset := 1; offset <= len(units); offset++ {
+				index := (entry.selected + offset) % len(units)
+				unit := units[index]
+				position := unit.Start
+				if v.positionMode == 1 {
+					position = unit.End
+				}
+				if position == point {
+					entry.selected = index
+					return
+				}
 			}
-			if position == point {
-				entry.selected = index
-				return
-			}
-		}
-	}}
+		},
+	}
 }
 
 func (v *Page) unitList(
@@ -71,10 +74,20 @@ func (v *Page) unitList(
 		return
 	}
 	entry.list.Selected = &entry.selected
-	entry.list.Key = func(index int) any { return index }
+	entry.list.Key = func(index int) any {
+		return index
+	}
 	columns := []ui.TableColumn{
-		{ID: "index", Title: "#", Width: 30, Fixed: true},
-		{ID: "name", Title: locales.Name()},
+		{
+			ID:    "index",
+			Title: "#",
+			Width: 30,
+			Fixed: true,
+		},
+		{
+			ID:    "name",
+			Title: locales.Name(),
+		},
 		{
 			ID:    "position",
 			Title: locales.DeployPosition(),
@@ -147,7 +160,9 @@ func (v *Page) unitMap(
 	overlay.Tools = func(c *ui.Context) {
 		ui.Tabs(c.Key("position-mode"), &v.positionMode, locales.DeployStart(), locales.DeployEnd()).
 			Label(locales.DeployPosition()).
-			OnChange(func() { entry.lastSelected = -1 })
+			OnChange(func() {
+				entry.lastSelected = -1
+			})
 	}
 	return overlay
 }
@@ -232,9 +247,13 @@ func (v *Page) placeActions(
 		point, selected := v.mapView.Selection()
 		ui.Button(c, locales.DeployPlaceStart()).
 			Disabled(disabled || !selected || entry.data.Count() == 0).
-			OnClick(func() { v.place(state, entry, point, false) })
+			OnClick(func() {
+				v.place(state, entry, point, false)
+			})
 		ui.Button(c, locales.DeployPlaceEnd()).
 			Disabled(disabled || !selected || entry.data.Count() == 0).
-			OnClick(func() { v.place(state, entry, point, true) })
+			OnClick(func() {
+				v.place(state, entry, point, true)
+			})
 	})
 }

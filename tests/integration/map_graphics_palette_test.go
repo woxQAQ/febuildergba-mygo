@@ -20,7 +20,10 @@ func importMapGraphicsAndPalette(t *testing.T, s *game.Session) {
 	t.Helper()
 	chapters := requireTable(t, s, records.Chapters)
 	for _, row := range chapters.Rows {
-		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
+		for _, slot := range []maps.GraphicsSlot{
+			maps.FirstGraphics,
+			maps.SecondGraphics,
+		} {
 			source, err := s.Maps.Graphics(row.ID, slot)
 			if err != nil || source.PaletteCount() != 10 {
 				continue
@@ -37,7 +40,11 @@ func importMapGraphicsAndPalette(t *testing.T, s *game.Session) {
 			index := bitmap.ColorIndexAt(0, 0) ^ 1
 			bitmap.SetColorIndex(0, 0, index)
 			original := color.NRGBAModel.Convert(bitmap.Palette[index]).(color.NRGBA)
-			replacement := color.NRGBA{G: original.G, B: original.B, A: 255}
+			replacement := color.NRGBA{
+				G: original.G,
+				B: original.B,
+				A: 255,
+			}
 			if original.R == 0 {
 				replacement.R = 255
 			}
@@ -57,7 +64,9 @@ func importMapGraphicsAndPalette(t *testing.T, s *game.Session) {
 			before := s.Document.Snapshot()
 			draft, err := source.ImportPNG(
 				input,
-				maps.GraphicsImport{WithPalette: true},
+				maps.GraphicsImport{
+					WithPalette: true,
+				},
 			)
 			if err != nil {
 				t.Fatal(err)

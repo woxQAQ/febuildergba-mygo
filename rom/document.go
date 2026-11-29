@@ -19,8 +19,14 @@ import (
 const MaxSize = 32 << 20
 
 var (
-	ErrRange          = fault.Code{ID: "rom.range", Kind: fault.InvalidInput}
-	ErrStale          = fault.Code{ID: "rom.stale_edit", Kind: fault.Conflict}
+	ErrRange = fault.Code{
+		ID:   "rom.range",
+		Kind: fault.InvalidInput,
+	}
+	ErrStale = fault.Code{
+		ID:   "rom.stale_edit",
+		Kind: fault.Conflict,
+	}
 	ErrExternalChange = fault.Code{
 		ID:   "rom.external_change",
 		Kind: fault.Conflict,
@@ -29,8 +35,11 @@ var (
 		ID:   "rom.target_exists",
 		Kind: fault.Conflict,
 	}
-	ErrReadOnly = fault.Code{ID: "rom.read_only", Kind: fault.Permission}
-	ErrSize     = fault.Code{
+	ErrReadOnly = fault.Code{
+		ID:   "rom.read_only",
+		Kind: fault.Permission,
+	}
+	ErrSize = fault.Code{
 		ID:   "rom.invalid_size",
 		Kind: fault.InvalidData,
 	}
@@ -51,13 +60,15 @@ type Edit struct {
 }
 
 type delta struct {
-	offset        int
-	before, after []byte
+	offset int
+	before []byte
+	after  []byte
 }
 type operation struct {
-	label                 string
-	beforeSize, afterSize int
-	changes               []delta
+	label      string
+	beforeSize int
+	afterSize  int
+	changes    []delta
 }
 
 type Snapshot struct {
@@ -66,30 +77,38 @@ type Snapshot struct {
 }
 
 type State struct {
-	Path                    string
-	Size                    int
-	Revision                uint64
-	Dirty, CanUndo, CanRedo bool
-	UndoLabel, RedoLabel    string
+	Path      string
+	Size      int
+	Revision  uint64
+	Dirty     bool
+	CanUndo   bool
+	CanRedo   bool
+	UndoLabel string
+	RedoLabel string
 }
 
 // Document owns the bytes and history. Callers only receive copies.
 type Document struct {
-	mu              sync.RWMutex
-	saveMu          sync.Mutex
-	data, savedData []byte
-	path            string
-	diskHash        [32]byte
-	history         []operation
-	cursor          int
-	revision        uint64
+	mu        sync.RWMutex
+	saveMu    sync.Mutex
+	data      []byte
+	savedData []byte
+	path      string
+	diskHash  [32]byte
+	history   []operation
+	cursor    int
+	revision  uint64
 	// dirtyBytes counts unequal bytes and bytes missing from either version.
 	dirtyBytes int
 }
 
 func Open(path string) (doc *Document, err error) {
-	ctx := fault.Context{Path: path}
-	defer func() { err = fault.Wrap(err, "rom.open", ctx) }()
+	ctx := fault.Context{
+		Path: path,
+	}
+	defer func() {
+		err = fault.Wrap(err, "rom.open", ctx)
+	}()
 	path, err = filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -114,14 +133,22 @@ func Open(path string) (doc *Document, err error) {
 }
 
 func readFile(path string) (data []byte, mode os.FileMode, err error) {
-	defer func() { err = fault.Wrap(err, "rom.read", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "rom.read", fault.Context{
+			Path: path,
+		})
+	}()
 	// #nosec G304 -- ROM paths are explicitly selected by the user via a dialog
 	// or CLI.
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, 0, err
 	}
-	defer func() { err = errors.Join(err, fault.Wrap(f.Close(), "rom.close", fault.Context{Path: path})) }()
+	defer func() {
+		err = errors.Join(err, fault.Wrap(f.Close(), "rom.close", fault.Context{
+			Path: path,
+		}))
+	}()
 	info, err := f.Stat()
 	if err != nil {
 		return nil, 0, err
@@ -162,7 +189,10 @@ func (d *Document) State() State {
 func (d *Document) Snapshot() Snapshot {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	return Snapshot{Revision: d.revision, Data: bytes.Clone(d.data)}
+	return Snapshot{
+		Revision: d.revision,
+		Data:     bytes.Clone(d.data),
+	}
 }
 
 // Apply replaces existing bytes without changing the document size.
@@ -173,7 +203,10 @@ func (d *Document) Apply(
 ) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.apply(revision, label, Edit{Size: len(d.data), Changes: changes})
+	return d.apply(revision, label, Edit{
+		Size:    len(d.data),
+		Changes: changes,
+	})
 }
 
 // ApplyEdit validates the complete edit before changing bytes, size or history.
@@ -201,7 +234,10 @@ func (d *Document) apply(revision uint64, label string, edit Edit) error {
 			ErrSize,
 			"rom.apply",
 			fault.Context{
-				Range: &fault.Range{Length: edit.Size, Size: len(d.data)},
+				Range: &fault.Range{
+					Length: edit.Size,
+					Size:   len(d.data),
+				},
 			},
 		)
 	}
@@ -267,7 +303,9 @@ func (d *Document) resize(size int) {
 	if size < len(d.data) {
 		d.data = d.data[:size]
 	} else {
-		d.data = append(d.data, bytes.Repeat([]byte{0xFF}, size-len(d.data))...)
+		d.data = append(d.data, bytes.Repeat([]byte{
+			0xFF,
+		}, size-len(d.data))...)
 	}
 	d.dirtyBytes += differingBytes(d.data[start:], saved)
 }
@@ -326,7 +364,9 @@ func (d *Document) ExternalChanged() (bool, error) {
 		return true, fault.Wrap(
 			err,
 			"rom.check_external",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 		)
 	}
 	return sha256.Sum256(data) != expected, nil
@@ -341,14 +381,20 @@ func (d *Document) Save() error {
 	return fault.Wrap(
 		d.save(path, false),
 		"rom.save",
-		fault.Context{Path: path},
+		fault.Context{
+			Path: path,
+		},
 	)
 }
 
 // SaveAs requires explicit consent to replace a different existing target.
 func (d *Document) SaveAs(path string, replace bool) (err error) {
-	ctx := fault.Context{Path: path}
-	defer func() { err = fault.Wrap(err, "rom.save_as", ctx) }()
+	ctx := fault.Context{
+		Path: path,
+	}
+	defer func() {
+		err = fault.Wrap(err, "rom.save_as", ctx)
+	}()
 	d.saveMu.Lock()
 	defer d.saveMu.Unlock()
 	path, err = filepath.Abs(path)
@@ -388,7 +434,9 @@ func (d *Document) save(path string, replace bool) (err error) {
 			return fault.New(
 				ErrExternalChange,
 				"rom.check_external",
-				fault.Context{Path: path},
+				fault.Context{
+					Path: path,
+				},
 				err,
 			)
 		}
@@ -407,7 +455,9 @@ func (d *Document) save(path string, replace bool) (err error) {
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".febuilder-save-*")
 	if err != nil {
-		return fault.Wrap(err, "rom.create_temp", fault.Context{Path: path})
+		return fault.Wrap(err, "rom.create_temp", fault.Context{
+			Path: path,
+		})
 	}
 	tmpPath := tmp.Name()
 	defer func() {
@@ -420,7 +470,9 @@ func (d *Document) save(path string, replace bool) (err error) {
 				fault.Wrap(
 					cleanupErr,
 					"rom.cleanup",
-					fault.Context{Path: tmpPath},
+					fault.Context{
+						Path: tmpPath,
+					},
 				),
 			)
 		}
@@ -441,7 +493,9 @@ func (d *Document) save(path string, replace bool) (err error) {
 			return fault.New(
 				ErrExternalChange,
 				"rom.recheck",
-				fault.Context{Path: path},
+				fault.Context{
+					Path: path,
+				},
 				checkErr,
 			)
 		}
@@ -449,19 +503,27 @@ func (d *Document) save(path string, replace bool) (err error) {
 		return fault.New(
 			ErrExternalChange,
 			"rom.recheck",
-			fault.Context{Path: path},
+			fault.Context{
+				Path: path,
+			},
 			checkErr,
 		)
 	}
 	if err = os.Rename(tmpPath, path); err != nil {
-		return fault.Wrap(err, "rom.replace", fault.Context{Path: path})
+		return fault.Wrap(err, "rom.replace", fault.Context{
+			Path: path,
+		})
 	}
 	publish()
 	return nil
 }
 
 func backupFile(path string, data []byte) (err error) {
-	defer func() { err = fault.Wrap(err, "rom.backup", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "rom.backup", fault.Context{
+			Path: path,
+		})
+	}()
 	backupDir := path + ".backups"
 	if err = os.MkdirAll(backupDir, 0o700); err != nil {
 		return err
@@ -479,7 +541,9 @@ func backupFile(path string, data []byte) (err error) {
 			fault.Wrap(
 				os.Remove(backup.Name()),
 				"rom.cleanup",
-				fault.Context{Path: backup.Name()},
+				fault.Context{
+					Path: backup.Name(),
+				},
 			),
 		)
 	}
@@ -487,8 +551,12 @@ func backupFile(path string, data []byte) (err error) {
 }
 
 func writeSync(f *os.File, data []byte, mode os.FileMode) (err error) {
-	ctx := fault.Context{Path: f.Name()}
-	defer func() { err = errors.Join(err, fault.Wrap(f.Close(), "rom.close", ctx)) }()
+	ctx := fault.Context{
+		Path: f.Name(),
+	}
+	defer func() {
+		err = errors.Join(err, fault.Wrap(f.Close(), "rom.close", ctx))
+	}()
 	if err = f.Chmod(mode); err != nil {
 		return fault.Wrap(err, "rom.chmod", ctx)
 	}

@@ -70,7 +70,9 @@ func (view *View) Render(
 	changed func(),
 ) {
 	if view.inventory != inventory {
-		*view = View{inventory: inventory}
+		*view = View{
+			inventory: inventory,
+		}
 		for _, item := range inventory.Items() {
 			view.rows = append(view.rows, newInput(state, item))
 		}
@@ -85,10 +87,20 @@ func (view *View) Render(
 			TextColor(c.Theme().TextMuted)
 	} else {
 		view.list.Selected = &view.selected
-		view.list.Key = func(index int) any { return view.rows[index] }
+		view.list.Key = func(index int) any {
+			return view.rows[index]
+		}
 		ui.Table(c.Key(inventory), &view.list, []ui.TableColumn{
-			{ID: "index", Title: "#", Width: 36, Fixed: true},
-			{ID: "item", Title: locales.ShopItem()},
+			{
+				ID:    "index",
+				Title: "#",
+				Width: 36,
+				Fixed: true,
+			},
+			{
+				ID:    "item",
+				Title: locales.ShopItem(),
+			},
 		}, len(items), func(index, column int) {
 			if column == 0 {
 				ui.Textf(c, "%d", index+1).FontFeatures("tnum")
@@ -108,7 +120,9 @@ func (view *View) Render(
 				if state.SetErr(inventory.Add(1)); state.Err == nil {
 					view.rows = append(
 						view.rows,
-						newInput(state, shop.Item{ID: 1}),
+						newInput(state, shop.Item{
+							ID: 1,
+						}),
 					)
 					view.selected = inventory.Count() - 1
 					changed()
@@ -133,7 +147,10 @@ func (view *View) Render(
 					changed()
 				}
 			})
-		for _, direction := range []int{-1, 1} {
+		for _, direction := range []int{
+			-1,
+			1,
+		} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, caption = icons.Lucide.ArrowDown(), locales.MoveDown()

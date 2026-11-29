@@ -21,15 +21,39 @@ import (
 
 func TestDiagnosticSession(t *testing.T) {
 	for _, scenario := range []struct {
-		name, setting string
-		dev, debug    bool
+		name    string
+		setting string
+		dev     bool
+		debug   bool
 	}{
-		{name: "production"},
-		{name: "development", dev: true, debug: true},
-		{name: "explicit debug", setting: "debug", debug: true},
-		{name: "explicit info", dev: true, setting: "info"},
-		{name: "invalid production", setting: "verbose"},
-		{name: "invalid development", setting: "verbose", dev: true, debug: true},
+		{
+			name: "production",
+		},
+		{
+			name:  "development",
+			dev:   true,
+			debug: true,
+		},
+		{
+			name:    "explicit debug",
+			setting: "debug",
+			debug:   true,
+		},
+		{
+			name:    "explicit info",
+			dev:     true,
+			setting: "info",
+		},
+		{
+			name:    "invalid production",
+			setting: "verbose",
+		},
+		{
+			name:    "invalid development",
+			setting: "verbose",
+			dev:     true,
+			debug:   true,
+		},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			t.Setenv("FEBUILDER_LOG_DIR", t.TempDir())
@@ -38,29 +62,47 @@ func TestDiagnosticSession(t *testing.T) {
 			var console bytes.Buffer
 			config.Stderr = &console
 			sink := applog.New(config)
-			t.Cleanup(func() { _ = sink.Close() })
+			t.Cleanup(func() {
+				_ = sink.Close()
+			})
 			previous := slog.Default()
 			slog.SetDefault(sink.Logger)
-			t.Cleanup(func() { slog.SetDefault(previous) })
+			t.Cleanup(func() {
+				slog.SetDefault(previous)
+			})
 
 			applog.RecordError("app.cancel", context.Canceled)
 			applog.RecordError("app.success", nil)
 			kinds := []fault.Kind{
-				fault.InvalidInput, fault.Conflict, fault.Unsupported,
-				fault.InvalidData, fault.IO, fault.Capacity, fault.Permission,
-				fault.NotFound, fault.Unknown,
+				fault.InvalidInput,
+				fault.Conflict,
+				fault.Unsupported,
+				fault.InvalidData,
+				fault.IO,
+				fault.Capacity,
+				fault.Permission,
+				fault.NotFound,
+				fault.Unknown,
 			}
 			for _, kind := range kinds {
 				applog.RecordError(
 					"app."+string(kind),
-					fault.Code{ID: "sample." + string(kind), Kind: kind},
+					fault.Code{
+						ID:   "sample." + string(kind),
+						Kind: kind,
+					},
 				)
 			}
 			joined := fault.Wrap(errors.Join(
 				fault.New(
-					fault.Code{ID: "sample.corrupt", Kind: fault.InvalidData},
+					fault.Code{
+						ID:   "sample.corrupt",
+						Kind: fault.InvalidData,
+					},
 					"game.decode",
-					fault.Context{RecordID: new(0)},
+					fault.Context{
+						RecordID: new(0),
+					},
 					errors.New("truncated"),
 				),
 				&os.PathError{
@@ -68,7 +110,9 @@ func TestDiagnosticSession(t *testing.T) {
 					Path: "temporary.gba",
 					Err:  os.ErrPermission,
 				},
-			), "app.import", fault.Context{Path: "sample.gba"})
+			), "app.import", fault.Context{
+				Path: "sample.gba",
+			})
 			applog.RecordError("app.import", joined)
 
 			records := readLog(
@@ -172,7 +216,9 @@ func TestPersistentRetention(t *testing.T) {
 	}
 	// Reopening must include the existing file's length in the rotation decision.
 	sink = applog.New(config)
-	t.Cleanup(func() { _ = sink.Close() })
+	t.Cleanup(func() {
+		_ = sink.Close()
+	})
 	for sequence := 1; sequence < 8; sequence++ {
 		sink.Logger.Info(strings.Repeat("x", 120), "sequence", sequence)
 	}
@@ -256,7 +302,9 @@ func TestUnavailablePersistence(t *testing.T) {
 				"platform cache resolution does not require a home directory",
 			)
 		}
-		sink := applog.New(applog.Config{Stderr: io.Discard})
+		sink := applog.New(applog.Config{
+			Stderr: io.Discard,
+		})
 		defer sink.Close()
 		sink.Logger.Info("cache fallback")
 		if sink.LogDir != "" || len(sink.Buffer.Snapshot()) != 2 {
@@ -270,7 +318,11 @@ func TestUnavailablePersistence(t *testing.T) {
 		directory := t.TempDir()
 		var console bytes.Buffer
 		sink := applog.New(
-			applog.Config{LogDir: directory, MaxFileSize: 1, Stderr: &console},
+			applog.Config{
+				LogDir:      directory,
+				MaxFileSize: 1,
+				Stderr:      &console,
+			},
 		)
 		defer sink.Close()
 		sink.Logger.Info("before failure")
@@ -308,7 +360,9 @@ func TestConcurrentDiagnosticSnapshots(t *testing.T) {
 		},
 	)
 	defer sink.Close()
-	metadata := map[string]any{"name": "original"}
+	metadata := map[string]any{
+		"name": "original",
+	}
 	logger := sink.Logger.With("metadata", metadata).
 		WithGroup("request").
 		With("origin", "worker")
@@ -317,7 +371,9 @@ func TestConcurrentDiagnosticSnapshots(t *testing.T) {
 		"operation",
 		"nested",
 		"value",
-		map[string]any{"count": 1},
+		map[string]any{
+			"count": 1,
+		},
 	)
 	metadata["name"] = "changed"
 	captured := sink.Buffer.Snapshot()[0]

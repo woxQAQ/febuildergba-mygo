@@ -49,15 +49,21 @@ func (s *Editor) NewScriptDraft(chapter, site int) (*ScriptDraft, error) {
 	}, nil
 }
 
-func (d *ScriptDraft) Entry() ScriptEntry { return d.original.Entry }
+func (d *ScriptDraft) Entry() ScriptEntry {
+	return d.original.Entry
+}
 
 func (d *ScriptDraft) Current(s *Editor) bool {
 	return d.binding.Current(s.context)
 }
 
-func (d *ScriptDraft) Instructions() []ScriptInstruction { return scriptRows(d.rows) }
+func (d *ScriptDraft) Instructions() []ScriptInstruction {
+	return scriptRows(d.rows)
+}
 
-func (d *ScriptDraft) Complete() bool { return d.original.Complete }
+func (d *ScriptDraft) Complete() bool {
+	return d.original.Complete
+}
 
 func (d *ScriptDraft) Modified() bool {
 	for _, row := range d.rows {
@@ -137,8 +143,10 @@ func (d *ScriptDraft) Value(index int, id string) (int64, error) {
 // Indirect references point to the proven SVAL literal, which may feed several
 // LOAD instructions through slots or the queue.
 type ScriptReference struct {
-	Chapter, Pointer, Address int
-	Indirect                  bool
+	Chapter  int
+	Pointer  int
+	Address  int
+	Indirect bool
 }
 
 // Reference resolves a declared script or deployment operand in the draft.
@@ -186,13 +194,18 @@ func (d *ScriptDraft) Set(index int, id string, value int64) (err error) {
 		Field:    id,
 		Value:    new(value),
 	}
-	defer func() { err = fault.Wrap(err, "game.change_script_draft", context) }()
+	defer func() {
+		err = fault.Wrap(err, "game.change_script_draft", context)
+	}()
 	for _, field := range d.Fields(index) {
 		if field.ID != id {
 			continue
 		}
 		if value < field.Min || value > field.Max {
-			context.Bounds = &fault.Bounds{Min: field.Min, Max: field.Max}
+			context.Bounds = &fault.Bounds{
+				Min: field.Min,
+				Max: field.Max,
+			}
 			return edit.ErrValue
 		}
 		if field.value(d.rows[index].instruction.Raw) != value {

@@ -17,28 +17,48 @@ import (
 // ChangesPlan appends a frozen table and only changed tile payloads. The
 // selected PLIST entry is the sole existing write site; scripts stay intact.
 type ChangesPlan struct {
-	commit                                   *edit.Commit
-	plan                                     romwrite.WritePlan
-	source, pointer, before, after, payloads int
-	uses                                     []Use
-	references                               ChangeReferences
+	commit     *edit.Commit
+	plan       romwrite.WritePlan
+	source     int
+	pointer    int
+	before     int
+	after      int
+	payloads   int
+	uses       []Use
+	references ChangeReferences
 }
 
-func (e *ChangesPlan) Source() int { return e.source }
+func (e *ChangesPlan) Source() int {
+	return e.source
+}
 
-func (e *ChangesPlan) Destination() int { return e.plan.Destination.Start }
+func (e *ChangesPlan) Destination() int {
+	return e.plan.Destination.Start
+}
 
-func (e *ChangesPlan) Pointer() int { return e.pointer }
+func (e *ChangesPlan) Pointer() int {
+	return e.pointer
+}
 
-func (e *ChangesPlan) Length() int { return e.plan.Destination.End - e.plan.Destination.Start }
+func (e *ChangesPlan) Length() int {
+	return e.plan.Destination.End - e.plan.Destination.Start
+}
 
-func (e *ChangesPlan) Before() int { return e.before }
+func (e *ChangesPlan) Before() int {
+	return e.before
+}
 
-func (e *ChangesPlan) After() int { return e.after }
+func (e *ChangesPlan) After() int {
+	return e.after
+}
 
-func (e *ChangesPlan) Payloads() int { return e.payloads }
+func (e *ChangesPlan) Payloads() int {
+	return e.payloads
+}
 
-func (e *ChangesPlan) Uses() []Use { return slices.Clone(e.uses) }
+func (e *ChangesPlan) Uses() []Use {
+	return slices.Clone(e.uses)
+}
 
 func (e *ChangesPlan) References() ChangeReferences {
 	return ChangeReferences{
@@ -50,7 +70,9 @@ func (e *ChangesPlan) References() ChangeReferences {
 func (e *ChangesPlan) Applicable() bool {
 	return !slices.ContainsFunc(
 		e.references.References,
-		func(ref ChangeReference) bool { return ref.Before >= 0 && ref.After < 0 },
+		func(ref ChangeReference) bool {
+			return ref.Before >= 0 && ref.After < 0
+		},
 	)
 }
 
@@ -102,7 +124,11 @@ func (s *Editor) mapResourceUses(
 func (s *Editor) PlanChanges(
 	draft *ChangesDraft,
 ) (result *ChangesPlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_map_changes", fault.Context{Resource: ChangesField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_map_changes", fault.Context{
+			Resource: ChangesField,
+		})
+	}()
 	s.Refresh()
 	if draft == nil {
 		return nil, rom.ErrStale
@@ -216,7 +242,9 @@ func (s *Editor) validateMapChanges(
 		for _, row := range draft.rows {
 			oldIndex := slices.IndexFunc(
 				draft.original.rows,
-				func(old mapChangeRecord) bool { return row.address != 0 && old.address == row.address },
+				func(old mapChangeRecord) bool {
+					return row.address != 0 && old.address == row.address
+				},
 			)
 			if oldIndex >= 0 {
 				old := draft.original.rows[oldIndex]
@@ -248,7 +276,11 @@ func (s *Editor) validateMapChanges(
 }
 
 func (s *Editor) ApplyChanges(plan *ChangesPlan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_map_changes", fault.Context{Resource: ChangesField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_map_changes", fault.Context{
+			Resource: ChangesField,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}

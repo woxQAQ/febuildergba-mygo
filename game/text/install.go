@@ -24,7 +24,9 @@ type Expansion struct {
 }
 
 // Changed reports whether the expansion wrote bytes.
-func (e Expansion) Changed() bool { return e.Table != (romwrite.Range{}) }
+func (e Expansion) Changed() bool {
+	return e.Table != (romwrite.Range{})
+}
 
 // Stream records one accepted text-ID write: the entry word with the word it
 // replaced, and the appended stream.
@@ -55,11 +57,18 @@ func (f Format) NewInstaller(
 	image []byte,
 	owner romwrite.Owner,
 ) *Installer {
-	return &Installer{format: f, builder: builder, owner: owner, image: image}
+	return &Installer{
+		format:  f,
+		builder: builder,
+		owner:   owner,
+		image:   image,
+	}
 }
 
 // Image returns the accumulated image after the accepted operations.
-func (i *Installer) Image() []byte { return i.image }
+func (i *Installer) Image() []byte {
+	return i.image
+}
 
 // Expand grows the primary pointer table so IDs below count exist. Added entries
 // share one empty stream encoded with this ROM's own code tree, so every new ID
@@ -70,7 +79,9 @@ func (i *Installer) Expand(count int) (result Expansion, err error) {
 		err = fault.Wrap(
 			err,
 			"game.expand_text_table",
-			fault.Context{Resource: Resource},
+			fault.Context{
+				Resource: Resource,
+			},
 		)
 	}()
 	table, err := i.format.Table(i.image)
@@ -121,7 +132,10 @@ func (i *Installer) Expand(count int) (result Expansion, err error) {
 			Start: destination,
 			End:   destination + len(content),
 		},
-		Stream:        romwrite.Range{Start: stream, End: stream + len(empty)},
+		Stream: romwrite.Range{
+			Start: stream,
+			End:   stream + len(empty),
+		},
 		Pointer:       pointer,
 		PointerBefore: previous,
 	}, nil
@@ -139,7 +153,10 @@ func (i *Installer) Write(
 		err = fault.Wrap(
 			err,
 			"game.install_text",
-			fault.Context{Resource: Resource, ResourceID: new(int(id))},
+			fault.Context{
+				Resource:   Resource,
+				ResourceID: new(int(id)),
+			},
 		)
 	}()
 	table, err := i.format.Table(i.image)
@@ -181,7 +198,10 @@ func (i *Installer) Write(
 		return Stream{}, fault.New(
 			ErrTextEncoding,
 			"game.verify_text",
-			fault.Context{Resource: Resource, ResourceID: new(int(id))},
+			fault.Context{
+				Resource:   Resource,
+				ResourceID: new(int(id)),
+			},
 			nil,
 		)
 	}
@@ -201,7 +221,9 @@ func (i *Installer) mirror(destination int, content []byte) {
 	if size := destination + len(content); size > len(i.image) {
 		i.image = append(
 			i.image,
-			bytes.Repeat([]byte{0xFF}, size-len(i.image))...)
+			bytes.Repeat([]byte{
+				0xFF,
+			}, size-len(i.image))...)
 	}
 	copy(i.image[destination:], content)
 }

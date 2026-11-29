@@ -87,9 +87,11 @@ func (p *preprocessor) directive(line string, pos Pos) error {
 			return err
 		}
 		p.out = append(p.out, p.instr(instr{
-			op:   "INCBIN",
-			args: []string{resolved},
-			pos:  pos,
+			op: "INCBIN",
+			args: []string{
+				resolved,
+			},
+			pos: pos,
 		}))
 		return nil
 	}
@@ -98,7 +100,10 @@ func (p *preprocessor) directive(line string, pos Pos) error {
 	return fault.New(
 		ErrUnsupported,
 		"ea.directive",
-		fault.Context{Path: pos.File, Field: "#" + head},
+		fault.Context{
+			Path:  pos.File,
+			Field: "#" + head,
+		},
 		nil,
 	)
 }
@@ -139,7 +144,10 @@ func (p *preprocessor) define(rest string, pos Pos) error {
 		return p.directiveError(pos, "bad macro name "+name)
 	}
 	body = strings.TrimSpace(body)
-	definition := macro{params: params, body: body}
+	definition := macro{
+		params: params,
+		body:   body,
+	}
 	if strings.HasPrefix(body, "\"") {
 		closing := strings.LastIndexByte(body, '"')
 		if closing <= 0 {
@@ -253,7 +261,10 @@ func (p *preprocessor) directiveError(pos Pos, detail string) error {
 	return fault.New(
 		ErrSyntax,
 		"ea.directive",
-		fault.Context{Path: pos.File, Field: detail},
+		fault.Context{
+			Path:  pos.File,
+			Field: detail,
+		},
 		nil,
 	)
 }

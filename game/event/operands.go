@@ -19,7 +19,8 @@ type ScriptOperand struct {
 	Value  int64
 	// Address is the instruction holding the operand; Pointer is the entry root
 	// that reached it.
-	Address, Pointer int
+	Address int
+	Pointer int
 	// Scope is the chapter ID, or WorldMapScripts / QuoteScripts for the
 	// independent directories.
 	Scope int

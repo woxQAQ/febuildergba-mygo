@@ -56,7 +56,9 @@ var (
 // backgroundData retains the unused palette high bits and row padding. All
 // colors, including the first color of each bank, are opaque background colors.
 type backgroundData struct {
-	pixels, palette, banks []byte
+	pixels  []byte
+	palette []byte
+	banks   []byte
 }
 
 func (f SceneFormat) readBackground(
@@ -125,7 +127,11 @@ func (e *Editor) Background(tone BackgroundTone) (*Background, error) {
 		return nil, err
 	}
 	seen := make(map[int]bool)
-	for _, site := range []int{e.format.Scene.Image, e.format.Scene.paletteSite(tone), e.format.Scene.PaletteMap} {
+	for _, site := range []int{
+		e.format.Scene.Image,
+		e.format.Scene.paletteSite(tone),
+		e.format.Scene.PaletteMap,
+	} {
 		if site < 0xC0 || site%4 != 0 || seen[site] {
 			return nil, ErrScene
 		}
@@ -136,7 +142,9 @@ func (e *Editor) Background(tone BackgroundTone) (*Background, error) {
 		return nil, err
 	}
 	palette, _ := gba.Pointer(image.Data, e.format.Scene.paletteSite(tone))
-	sites := []int{e.format.Scene.paletteSite(tone)}
+	sites := []int{
+		e.format.Scene.paletteSite(tone),
+	}
 	var consumers []int
 	if tone == Daytime {
 		consumers = []int{
@@ -175,7 +183,9 @@ func (b *Background) Current(
 	return b != nil && b.stamp.Current(e.context)
 }
 
-func (b *Background) Tone() BackgroundTone { return b.tone }
+func (b *Background) Tone() BackgroundTone {
+	return b.tone
+}
 
 func (b *Background) PNG() ([]byte, error) {
 	var out bytes.Buffer
@@ -202,7 +212,9 @@ type BackgroundDraft struct {
 func (b *Background) ImportPNG(
 	content []byte,
 ) (draft *BackgroundDraft, err error) {
-	defer func() { err = fault.Wrap(err, "worldmap.import_background", fault.Context{}) }()
+	defer func() {
+		err = fault.Wrap(err, "worldmap.import_background", fault.Context{})
+	}()
 	if len(content) == 0 || len(content) > MaxBackgroundPNG {
 		return nil, ErrBackgroundSize
 	}
@@ -254,7 +266,9 @@ func (b *Background) ImportPNG(
 						return nil, fault.Wrap(
 							ErrBackgroundColors,
 							"worldmap.tile_palette",
-							fault.Context{RecordID: new(tileY*60 + tileX)},
+							fault.Context{
+								RecordID: new(tileY*60 + tileX),
+							},
 						)
 					}
 					at := (tileY*60+tileX)*32 + y*4 + x/2
@@ -274,7 +288,11 @@ func (b *Background) ImportPNG(
 		bytes.Equal(after.banks, b.original.banks) {
 		return nil, edit.ErrValue
 	}
-	return &BackgroundDraft{source: b, after: after, image: after.image()}, nil
+	return &BackgroundDraft{
+		source: b,
+		after:  after,
+		image:  after.image(),
+	}, nil
 }
 
 func (d *BackgroundDraft) Current(
@@ -300,12 +318,17 @@ func (p *BackgroundPlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(e.context)
 }
-func (p *BackgroundPlan) Appended() romwrite.Range { return p.appended }
+
+func (p *BackgroundPlan) Appended() romwrite.Range {
+	return p.appended
+}
 
 func (e *Editor) PlanBackground(
 	d *BackgroundDraft,
 ) (plan *BackgroundPlan, err error) {
-	defer func() { err = fault.Wrap(err, "worldmap.plan_background", fault.Context{}) }()
+	defer func() {
+		err = fault.Wrap(err, "worldmap.plan_background", fault.Context{})
+	}()
 	if d == nil {
 		return nil, rom.ErrStale
 	}
@@ -333,9 +356,10 @@ func (e *Editor) PlanBackground(
 		},
 	})
 	for _, part := range []struct {
-		site          int
-		before, after []byte
-		compressed    bool
+		site       int
+		before     []byte
+		after      []byte
+		compressed bool
 	}{
 		{e.format.Scene.Image, d.source.original.pixels, d.after.pixels, false},
 		{e.format.Scene.paletteSite(d.source.tone), d.source.original.palette, d.after.palette, false},
@@ -344,15 +368,21 @@ func (e *Editor) PlanBackground(
 		if bytes.Equal(part.before, part.after) {
 			continue
 		}
-		sites := []int{part.site}
+		sites := []int{
+			part.site,
+		}
 		if part.site == e.format.Scene.paletteSite(d.source.tone) {
 			sites = d.source.paletteSites
 		}
 		pointers := make([]romwrite.PointerSite, len(sites))
 		for i, site := range sites {
 			pointers[i] = romwrite.PointerSite{
-				Owner:   romwrite.Owner{Resource: "worldmap.scene", ID: site},
-				Address: site, ExpectedWord: gba.Uint32(image.Data, site),
+				Owner: romwrite.Owner{
+					Resource: "worldmap.scene",
+					ID:       site,
+				},
+				Address:      site,
+				ExpectedWord: gba.Uint32(image.Data, site),
 			}
 		}
 		payload := part.after

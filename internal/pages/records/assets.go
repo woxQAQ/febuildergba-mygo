@@ -16,7 +16,12 @@ func (a *form) profilePreview(kind records.Kind, id int) *assetPreview {
 		p.source.Current(a.state.Session.Portraits) {
 		return p
 	}
-	*p = assetPreview{loaded: true, revision: revision, kind: kind, id: id}
+	*p = assetPreview{
+		loaded:   true,
+		revision: revision,
+		kind:     kind,
+		id:       id,
+	}
 	selection, err := a.state.Session.Records.Portrait(kind, id)
 	if err != nil {
 		p.err = err
@@ -63,7 +68,10 @@ func (a *form) previewFor(kind records.Kind, id int) *assetPreview {
 	if err != nil {
 		return nil
 	}
-	ref := graphics.Ref{Kind: graphics.ItemIcon, ID: int(value)}
+	ref := graphics.Ref{
+		Kind: graphics.ItemIcon,
+		ID:   int(value),
+	}
 	preview := &a.preview
 	if preview.loaded && preview.ref == ref &&
 		preview.icons.Current(a.state.Session.ItemIcons) {

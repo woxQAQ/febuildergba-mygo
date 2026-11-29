@@ -28,11 +28,13 @@ const scriptResource = "event_script"
 // ScriptEntry identifies a declared pointer site. Equal addresses may have
 // independent owners; calls are listed as separate entries without execution.
 type ScriptEntry struct {
-	Chapter, Pointer, Address int
-	Source                    string
-	Err                       error
-	WorldMap                  bool
-	EventID                   int
+	Chapter  int
+	Pointer  int
+	Address  int
+	Source   string
+	Err      error
+	WorldMap bool
+	EventID  int
 	// Record is the physical quote-table index; -1 denotes a call or invalid root.
 	Record int
 }
@@ -47,11 +49,12 @@ type ScriptInstruction struct {
 }
 
 type scriptRow struct {
-	instruction   ScriptInstruction
-	definition    *scriptDefinition
-	label, branch int64
-	call          int
-	movements     map[string][]ScriptMovementStep
+	instruction ScriptInstruction
+	definition  *scriptDefinition
+	label       int64
+	branch      int64
+	call        int
+	movements   map[string][]ScriptMovementStep
 }
 
 // Script is a bounded linear instruction listing, including forward labels past
@@ -92,7 +95,10 @@ func (f Format) readScript(data []byte, entry ScriptEntry) Script {
 	if entry.Address < 0xC0 || entry.Address%4 != 0 {
 		return result
 	}
-	scanner := deploymentScanner{format: f, data: data}
+	scanner := deploymentScanner{
+		format: f,
+		data:   data,
+	}
 	definitions := f.scriptDefinitions()
 	labels, pending := make(map[int64]bool), make(map[int64]bool)
 	at := entry.Address
@@ -319,7 +325,9 @@ func scriptEntry(data []byte, chapter, site int, source string) ScriptEntry {
 // indexScripts shares one bounded graph walk between chapter and independent
 // directories. Aliases keep their pointer sites; addresses are decoded once.
 func (f Format) indexScripts(data []byte, entries []ScriptEntry) scriptIndex {
-	result := scriptIndex{programs: make(map[int]Script)}
+	result := scriptIndex{
+		programs: make(map[int]Script),
+	}
 	seen := make(map[int]bool)
 	add := func(entry ScriptEntry) {
 		if seen[entry.Pointer] {

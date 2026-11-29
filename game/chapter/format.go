@@ -12,7 +12,8 @@ import (
 // Layout is the native MapSetting structure of one generation. Version files
 // supply the chapter table pointers.
 type Layout struct {
-	stride, name  int
+	stride        int
+	name          int
 	boundaryByte  int
 	boundaryTexts []int
 	fields        []records.Field
@@ -133,11 +134,16 @@ func FE8Layout() Layout {
 		chapterText("objective_detail_text_id", 138, text.Description),
 	)
 	return Layout{
-		stride:        148,
-		name:          112,
-		boundaryByte:  12,
-		boundaryTexts: []int{112, 114, 136, 138},
-		fields:        fields,
+		stride:       148,
+		name:         112,
+		boundaryByte: 12,
+		boundaryTexts: []int{
+			112,
+			114,
+			136,
+			138,
+		},
+		fields: fields,
 	}
 }
 
@@ -184,7 +190,12 @@ func FE7Layout() Layout {
 func FE7ULayout() Layout {
 	layout := FE7Layout()
 	layout.stride, layout.name = 152, 116
-	layout.boundaryTexts = []int{112, 114, 140, 142}
+	layout.boundaryTexts = []int{
+		112,
+		114,
+		140,
+		142,
+	}
 	for i := range layout.fields {
 		f := &layout.fields[i]
 		if f.Offset >= 112 {
@@ -226,11 +237,15 @@ func FE6Layout() Layout {
 		),
 	)
 	return Layout{
-		stride:        68,
-		name:          56,
-		boundaryByte:  11,
-		boundaryTexts: []int{56, 48, 60},
-		fields:        fields,
+		stride:       68,
+		name:         56,
+		boundaryByte: 11,
+		boundaryTexts: []int{
+			56,
+			48,
+			60,
+		},
+		fields: fields,
 	}
 }
 
@@ -242,16 +257,20 @@ func (f Format) Rule(data []byte, textCount int) records.Rule {
 		stride = 72
 	}
 	return records.Rule{
-		Kind:          records.Chapters,
-		Pointers:      f.Pointers,
-		Stride:        stride,
-		Count:         256,
-		GrowMax:       255,
-		Probe:         -1,
-		NameOffset:    f.name,
-		PointerFields: []int{0},
-		Fields:        f.fields,
-		Accepts:       func(data []byte, at int) bool { return f.accepts(data, at, stride, textCount) },
+		Kind:       records.Chapters,
+		Pointers:   f.Pointers,
+		Stride:     stride,
+		Count:      256,
+		GrowMax:    255,
+		Probe:      -1,
+		NameOffset: f.name,
+		PointerFields: []int{
+			0,
+		},
+		Fields: f.fields,
+		Accepts: func(data []byte, at int) bool {
+			return f.accepts(data, at, stride, textCount)
+		},
 	}
 }
 

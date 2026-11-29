@@ -103,7 +103,10 @@ func (a *form) profileTerrain(
 	if v.draft != nil && !v.draft.Current(editor) && !v.draft.Modified() &&
 		!v.invalid() && !v.globals.dirty() {
 		kind := v.globals.kind
-		*v = terrainState{query: v.query, generation: v.generation + 1}
+		*v = terrainState{
+			query:      v.query,
+			generation: v.generation + 1,
+		}
 		if kind != "" {
 			v.globals = terrainGlobalsState{
 				initialized: true,
@@ -118,14 +121,18 @@ func (a *form) profileTerrain(
 		v.draft, v.err = editor.NewDraft(row.ID)
 	}
 	source, generation := v.draft, v.generation
-	sameDraft := func() bool { return v.draft == source && v.generation == generation }
+	sameDraft := func() bool {
+		return v.draft == source && v.generation == generation
+	}
 	reload := func() {
 		if a.state.Busy || !sameDraft() {
 			return
 		}
 		*v = terrainState{
-			query: v.query, generation: generation + 1,
-			focusKey: v.focusKey, restoreFocus: true,
+			query:        v.query,
+			generation:   generation + 1,
+			focusKey:     v.focusKey,
+			restoreFocus: true,
 		}
 	}
 	ui.Column(c.Key(fmt.Sprintf("terrain/%d", v.generation))).
@@ -216,7 +223,9 @@ func (a *form) profileTerrain(
 				Width(available).
 				MaxWidthPercent(100).
 				Children(func() {
-					tracks := []ui.Track{ui.Fixed(154)}
+					tracks := []ui.Track{
+						ui.Fixed(154),
+					}
 					for range tables {
 						tracks = append(tracks, ui.Fr(1))
 					}
@@ -296,7 +305,9 @@ func (a *form) terrainField(
 	key := fmt.Sprintf("%s/%d", table.Kind, id)
 	field := v.inputs[key]
 	if field == nil {
-		field = &terrainInput{text: strconv.Itoa(table.Values[id])}
+		field = &terrainInput{
+			text: strconv.Itoa(table.Values[id]),
+		}
 		v.inputs[key] = field
 	}
 	help := locales.TerrainBonusHelp()
@@ -348,7 +359,9 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 	}
 	gd := g.drafts[g.kind]
 	if gd == nil {
-		gd = &terrainGlobalDraft{inputs: make(map[int]*terrainInput)}
+		gd = &terrainGlobalDraft{
+			inputs: make(map[int]*terrainInput),
+		}
 		g.drafts[g.kind] = gd
 	}
 	if gd.draft != nil && !gd.draft.Current(editor) && !gd.draft.Modified() &&
@@ -506,7 +519,9 @@ func (a *form) terrainGlobalField(
 	stale := !gd.draft.Current(a.state.Session.Terrain)
 	field := gd.inputs[id]
 	if field == nil {
-		field = &terrainInput{text: strconv.Itoa(gd.draft.Values()[id])}
+		field = &terrainInput{
+			text: strconv.Itoa(gd.draft.Values()[id]),
+		}
 		gd.inputs[id] = field
 	}
 	help := locales.TerrainBonusHelp()
@@ -579,7 +594,9 @@ func (a *form) terrainGlobalPreview(
 						return
 					}
 					gd.err = a.state.Edit(
-						func() error { return a.state.Session.Terrain.ApplyGlobal(plan) },
+						func() error {
+							return a.state.Session.Terrain.ApplyGlobal(plan)
+						},
 					)
 					if gd.err == nil {
 						a.state.Session.Refresh()
@@ -634,7 +651,9 @@ func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
 						return
 					}
 					v.err = a.state.Edit(
-						func() error { return a.state.Session.Terrain.Apply(plan) },
+						func() error {
+							return a.state.Session.Terrain.Apply(plan)
+						},
 					)
 					if v.err == nil {
 						a.state.Session.Refresh()

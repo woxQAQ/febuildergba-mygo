@@ -58,7 +58,9 @@ func newForm(
 	return f
 }
 
-func (a *form) SetPortraitOpener(open func(int)) { a.openPortrait = open }
+func (a *form) SetPortraitOpener(open func(int)) {
+	a.openPortrait = open
+}
 
 func (a *form) SetScriptOpener(open func(int, int)) {
 	a.openScript = open
@@ -179,7 +181,9 @@ func (a *form) View(
 							ui.Button(c, locales.ChapterScripts()).
 								Tooltip(locales.ScriptChapterOpen()).
 								Disabled(a.state.Busy).
-								OnClick(func() { a.openScript(row.ID, 0) })
+								OnClick(func() {
+									a.openScript(row.ID, 0)
+								})
 						}
 					})
 					if preview != nil && preview.err != nil {
@@ -201,7 +205,9 @@ func (a *form) View(
 							a.state,
 							row,
 							max(0, width-sidebar-40),
-							func(c *ui.Context) { a.chapterFields(c, row, table) },
+							func(c *ui.Context) {
+								a.chapterFields(c, row, table)
+							},
 						)
 					} else {
 						a.descriptionEditors(c, kind, row, table)

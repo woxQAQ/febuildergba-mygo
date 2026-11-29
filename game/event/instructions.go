@@ -71,21 +71,27 @@ const (
 // A negative Min denotes a signed native operand. Reference supplies optional
 // record choices; Help identifies the operand's version-specific explanation.
 type ScriptField struct {
-	ID            string
-	Min, Max      int64
-	Hex           bool
-	Reference     records.Kind
-	Target        ScriptTarget
-	Optional      bool
-	Help          string
-	offset, width int
-	bits, shift   uint
-	indirect      *operandRange
+	ID        string
+	Min       int64
+	Max       int64
+	Hex       bool
+	Reference records.Kind
+	Target    ScriptTarget
+	Optional  bool
+	Help      string
+	offset    int
+	width     int
+	bits      uint
+	shift     uint
+	indirect  *operandRange
 	// WM_TEXT combines two halfwords into one direct text ID.
 	orOffset int
 }
 
-type operandRange struct{ min, max int64 }
+type operandRange struct {
+	min int64
+	max int64
+}
 
 func (field ScriptField) isIndirect(value int64) bool {
 	return field.indirect != nil && value >= field.indirect.min &&
@@ -141,13 +147,14 @@ func (field ScriptField) put(raw []byte, value int64) {
 }
 
 type scriptDefinition struct {
-	op            ScriptOp
-	raw           []byte
-	fields        []ScriptField
-	label, branch bool
-	terminal      bool
-	help          string
-	preserved     []byte
+	op        ScriptOp
+	raw       []byte
+	fields    []ScriptField
+	label     bool
+	branch    bool
+	terminal  bool
+	help      string
+	preserved []byte
 }
 
 func scriptOperand(id string, offset, width int, maximum int64) ScriptField {
@@ -170,7 +177,9 @@ func scriptOperand(id string, offset, width int, maximum int64) ScriptField {
 	}
 }
 
-func (f Format) scriptDefinitions() []scriptDefinition { return f.scripts.definitions }
+func (f Format) scriptDefinitions() []scriptDefinition {
+	return f.scripts.definitions
+}
 
 type coreDefinitions []scriptDefinition
 
@@ -202,67 +211,166 @@ func (result *coreDefinitions) add(
 func fe8CoreDefinitions() []scriptDefinition {
 	var result coreDefinitions
 	add := result.add
-	add(ScriptEnd, []byte{0x20, 1, 0, 0})
+	add(ScriptEnd, []byte{
+		0x20,
+		1,
+		0,
+		0,
+	})
 	add(
 		ScriptWait,
-		[]byte{0x20, 0x0E, 1, 0},
+		[]byte{
+			0x20,
+			0x0E,
+			1,
+			0,
+		},
 		sceneOperand(ScriptFrames, 2, 2, 1, 0x7FFF),
 	)
-	add(ScriptTextStart, []byte{0x20, 0x1A, 0, 0})
+	add(ScriptTextStart, []byte{
+		0x20,
+		0x1A,
+		0,
+		0,
+	})
 	add(
 		ScriptText,
-		[]byte{0x20, 0x1B, 1, 0},
+		[]byte{
+			0x20,
+			0x1B,
+			1,
+			0,
+		},
 		scriptOperand(ScriptTextID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptMoreText,
-		[]byte{0x21, 0x1B, 1, 0},
+		[]byte{
+			0x21,
+			0x1B,
+			1,
+			0,
+		},
 		scriptOperand(ScriptTextID, 2, 2, 0xFFFF),
 	)
-	add(ScriptTextWait, []byte{0x20, 0x1D, 0, 0})
-	add(ScriptTextClear, []byte{0x22, 0x1B, 0, 0})
-	add(ScriptWaitUnits, []byte{0x20, 0x30, 0, 0})
+	add(ScriptTextWait, []byte{
+		0x20,
+		0x1D,
+		0,
+		0,
+	})
+	add(ScriptTextClear, []byte{
+		0x22,
+		0x1B,
+		0,
+		0,
+	})
+	add(ScriptWaitUnits, []byte{
+		0x20,
+		0x30,
+		0,
+		0,
+	})
 	add(
 		ScriptFlagOn,
-		[]byte{0x29, 2, 0, 0},
+		[]byte{
+			0x29,
+			2,
+			0,
+			0,
+		},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptFlagOff,
-		[]byte{0x21, 2, 0, 0},
+		[]byte{
+			0x21,
+			2,
+			0,
+			0,
+		},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptCheckFlag,
-		[]byte{0x21, 3, 0, 0},
+		[]byte{
+			0x21,
+			3,
+			0,
+			0,
+		},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptLabel,
-		[]byte{0x20, 8, 0, 0},
+		[]byte{
+			0x20,
+			8,
+			0,
+			0,
+		},
 		scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptGoto,
-		[]byte{0x20, 9, 0, 0},
+		[]byte{
+			0x20,
+			9,
+			0,
+			0,
+		},
 		scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptCall,
-		[]byte{0x40, 0x0A, 0, 0, 0, 0, 0, 0},
+		[]byte{
+			0x40,
+			0x0A,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+		},
 		scriptOperand(ScriptPointer, 4, 4, 0xFFFFFFFF),
 	)
 	add(
 		ScriptSetSlot,
-		[]byte{0x40, 5, 0, 0, 0, 0, 0, 0},
+		[]byte{
+			0x40,
+			5,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+		},
 		scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1),
 		scriptOperand(ScriptSlotValue, 4, 4, 0xFFFFFFFF),
 	)
 	result[len(result)-1].help = "script_slot_assignment_help"
-	for sub, op := range []ScriptOp{ScriptEqual, ScriptNotEqual, ScriptGreaterEqual, ScriptGreater, ScriptLessEqual, ScriptLess} {
+	for sub, op := range []ScriptOp{
+		ScriptEqual,
+		ScriptNotEqual,
+		ScriptGreaterEqual,
+		ScriptGreater,
+		ScriptLessEqual,
+		ScriptLess,
+	} {
 		add(
 			op,
-			[]byte{0x40 + byte(sub), 0x0C, 0, 0, 0, 0, 0, 0},
+			[]byte{
+				0x40 + byte(sub),
+				0x0C,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+			},
 			scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 			scriptOperand(ScriptSlotA, 4, 2, eventSlotCount-1),
 			scriptOperand(ScriptSlotB, 6, 2, eventSlotCount-1),
@@ -302,8 +410,12 @@ func fe6CoreDefinitions() []scriptDefinition {
 	return append(
 		result,
 		wordFlowDefinitions(wordFlowOps{
-			label: 0x1B, goTo: 0x1C, branchOn: 0x22, branchOff: 0x23,
-			load: 0x12, wait: 0x14,
+			label:     0x1B,
+			goTo:      0x1C,
+			branchOn:  0x22,
+			branchOff: 0x23,
+			load:      0x12,
+			wait:      0x14,
 		})...)
 }
 
@@ -355,7 +467,12 @@ func fe7CoreDefinitions(shift, call uint32) []scriptDefinition {
 // wordFlowOps names the opcode words that differ between games for the shared
 // word-based control-flow definitions.
 type wordFlowOps struct {
-	label, goTo, branchOn, branchOff, load, wait uint32
+	label     uint32
+	goTo      uint32
+	branchOn  uint32
+	branchOff uint32
+	load      uint32
+	wait      uint32
 }
 
 func wordFlowDefinitions(ops wordFlowOps) []scriptDefinition {

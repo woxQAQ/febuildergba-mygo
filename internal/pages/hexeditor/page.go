@@ -35,12 +35,15 @@ var (
 )
 
 type rawDraft struct {
-	address, length            string
-	original, text             string
-	region                     *edit.Region
-	generation                 uint64
-	originalInput, editedInput ui.Handle
-	err                        error
+	address       string
+	length        string
+	original      string
+	text          string
+	region        *edit.Region
+	generation    uint64
+	originalInput ui.Handle
+	editedInput   ui.Handle
+	err           error
 }
 
 func formatHex(data []byte) string {
@@ -86,8 +89,11 @@ func (a *Page) rawRange() (int, int, error) {
 			errRawLength,
 			"input.raw_length",
 			fault.Context{
-				Value:  new(length),
-				Bounds: &fault.Bounds{Min: 1, Max: rawViewLimit},
+				Value: new(length),
+				Bounds: &fault.Bounds{
+					Min: 1,
+					Max: rawViewLimit,
+				},
 			},
 			err,
 		)
@@ -137,7 +143,9 @@ func (a *Page) applyRaw() {
 		return
 	}
 	if err := a.state.Edit(
-		func() error { return a.state.Session.Bytes.Apply(a.raw.region, data) },
+		func() error {
+			return a.state.Session.Bytes.Apply(a.raw.region, data)
+		},
 	); err != nil {
 		a.raw.err = err
 		return
@@ -207,7 +215,9 @@ func (a *Page) View(c *ui.Context) {
 		ui.Row(c).Grow(1).Gap(16).AlignItems(ui.Stretch).Children(func() {
 			ui.Column(c.Key("original")).Grow(1).Gap(6).Children(func() {
 				ui.Text(c, locales.OriginalBytes()).
-					OnClick(func() { a.raw.originalInput.Focus(c) })
+					OnClick(func() {
+						a.raw.originalInput.Focus(c)
+					})
 				ui.TextArea(c.Key(a.raw.generation), &a.raw.original).
 					ReadOnly(true).
 					Font("monospace").
@@ -217,7 +227,9 @@ func (a *Page) View(c *ui.Context) {
 			})
 			ui.Column(c.Key("replacement")).Grow(1).Gap(6).Children(func() {
 				ui.Text(c, locales.EditedBytes()).
-					OnClick(func() { a.raw.editedInput.Focus(c) })
+					OnClick(func() {
+						a.raw.editedInput.Focus(c)
+					})
 				components.TextDraft(
 					a.state,
 					ui.TextArea(c.Key(a.raw.generation), &a.raw.text).
@@ -250,7 +262,9 @@ type Page struct {
 }
 
 func New(state *editor.State) *Page {
-	a := &Page{state: state}
+	a := &Page{
+		state: state,
+	}
 	a.Reset()
 	return a
 }

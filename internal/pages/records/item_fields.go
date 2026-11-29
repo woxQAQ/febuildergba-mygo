@@ -87,7 +87,9 @@ func (a *form) itemOptionField(
 						Label(locales.ItemUsePresets()).
 						Tooltip(locales.ItemUsePresets()).
 						Disabled(a.state.Busy).
-						OnClick(func() { draft.custom, draft.focus = false, true })
+						OnClick(func() {
+							draft.custom, draft.focus = false, true
+						})
 				})
 				if draft.focus {
 					a.textReferenceDraft(key).input.Focus(c)
@@ -115,7 +117,9 @@ func (a *form) itemOptionField(
 						a.state.SetErr(a.state.Edit(func() error {
 							return a.state.Session.Records.Set(
 								records.Items,
-								[]int{row.ID},
+								[]int{
+									row.ID,
+								},
 								field.ID,
 								next,
 							)

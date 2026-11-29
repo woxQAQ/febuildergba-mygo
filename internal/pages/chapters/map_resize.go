@@ -59,7 +59,8 @@ func (entry *mapState) resizeControls(
 				label string
 				text  *string
 			}{
-				{locales.MapWidth(), &entry.resizeWidth}, {locales.MapHeight(), &entry.resizeHeight},
+				{locales.MapWidth(), &entry.resizeWidth},
+				{locales.MapHeight(), &entry.resizeHeight},
 			} {
 				ui.Row(c.Key(field.label)).
 					Gap(6).
@@ -72,7 +73,9 @@ func (entry *mapState) resizeControls(
 								Width(60).
 								Label(locales.MapEditor()+" / "+field.label).
 								Disabled(disabled).
-								OnChange(func() { entry.preview = nil }),
+								OnChange(func() {
+									entry.preview = nil
+								}),
 						)
 					})
 			}
@@ -137,18 +140,34 @@ func (v *Page) mapImpacts(
 		ui.Text(c, locales.MapImpactNone()).TextColor(c.Theme().TextMuted)
 	} else {
 		entry.impactList.Selected = &entry.impactSelected
-		entry.impactList.Key = func(index int) any { return index }
+		entry.impactList.Key = func(index int) any {
+			return index
+		}
 		columns := []ui.TableColumn{
-			{ID: "chapter", Title: locales.Chapters(), Width: 80, Fixed: true},
-			{ID: "kind", Title: locales.MapImpactKind()},
+			{
+				ID:    "chapter",
+				Title: locales.Chapters(),
+				Width: 80,
+				Fixed: true,
+			},
+			{
+				ID:    "kind",
+				Title: locales.MapImpactKind(),
+			},
 			{
 				ID:    "record",
 				Title: locales.MapImpactIndex(),
 				Width: 116,
 				Fixed: true,
 			},
-			{ID: "bounds", Title: locales.MapImpactBounds()},
-			{ID: "status", Title: locales.MapImpactStatus()},
+			{
+				ID:    "bounds",
+				Title: locales.MapImpactBounds(),
+			},
+			{
+				ID:    "status",
+				Title: locales.MapImpactStatus(),
+			},
 		}
 		ui.Table(c.Key("map-impacts"), &entry.impactList, columns, len(items), func(index, column int) {
 			item := items[index]

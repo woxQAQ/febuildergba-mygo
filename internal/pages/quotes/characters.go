@@ -15,7 +15,9 @@ import (
 
 // ForUnit gives a character its own drafts, including the separate FE7 tables.
 // Applying another character's draft makes pending inputs stale, never merged.
-func (p *Page) ForUnit(id int) { p.unit = id }
+func (p *Page) ForUnit(id int) {
+	p.unit = id
+}
 
 func (p *Page) refreshTables() {
 	p.tables = nil

@@ -16,15 +16,23 @@ const (
 	Chapters Kind = "chapters"
 )
 
-var Kinds = []Kind{Units, Classes, Items, Chapters}
+var Kinds = []Kind{
+	Units,
+	Classes,
+	Items,
+	Chapters,
+}
 
 type Field struct {
-	ID, Group     string
-	Offset, Width int
-	Signed, Hex   bool
-	Reference     Kind
-	Asset         graphics.Kind
-	Text          text.Role
+	ID        string
+	Group     string
+	Offset    int
+	Width     int
+	Signed    bool
+	Hex       bool
+	Reference Kind
+	Asset     graphics.Kind
+	Text      text.Role
 }
 
 func (f Field) Bounds() (int64, int64) {
@@ -48,25 +56,29 @@ func (f Field) Value(data []byte, address int) int64 {
 }
 
 type Row struct {
-	ID, Address int
-	Name        string
-	NameID      uint16
-	TextError   error
+	ID        int
+	Address   int
+	Name      string
+	NameID    uint16
+	TextError error
 }
 
 type Layout struct {
-	Address, Stride, Count int
+	Address int
+	Stride  int
+	Count   int
 }
 
 type Table struct {
 	Layout
 
-	Kind             Kind
-	Pointer, FirstID int
-	Manual           bool
-	Fields           []Field
-	Rows             []Row
-	Err              error
+	Kind    Kind
+	Pointer int
+	FirstID int
+	Manual  bool
+	Fields  []Field
+	Rows    []Row
+	Err     error
 }
 
 type Inspection struct {
@@ -93,7 +105,9 @@ type Format struct {
 }
 
 func (f Format) Inspect(data []byte, layouts map[Kind]Layout) Inspection {
-	result := Inspection{Patches: f.Patches}
+	result := Inspection{
+		Patches: f.Patches,
+	}
 	for _, rule := range f.Rules {
 		layout, manual := layouts[rule.Kind]
 		result.Tables = append(

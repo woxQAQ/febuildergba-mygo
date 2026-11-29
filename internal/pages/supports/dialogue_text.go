@@ -11,8 +11,9 @@ import (
 // TalkDraft retains pair identities and order, so index and rank identify a
 // target within one captured draft. Replacing the draft invalidates the target.
 type dialogueTextTarget struct {
-	entry       *dialogueState
-	index, rank int
+	entry *dialogueState
+	index int
+	rank  int
 }
 
 type dialogueTextChoice struct {
@@ -26,7 +27,11 @@ type dialogueTextNavigation struct {
 }
 
 func rankLabel(rank int) string {
-	return []string{locales.SupportC(), locales.SupportB(), locales.SupportA()}[rank]
+	return []string{
+		locales.SupportC(),
+		locales.SupportB(),
+		locales.SupportA(),
+	}[rank]
 }
 
 func (p *Page) targetText(target dialogueTextTarget) (uint32, error) {
@@ -53,7 +58,9 @@ func (p *Page) chooseDialogueText(target dialogueTextTarget) {
 		p.state.SetErr(err)
 		return
 	}
-	choice := &dialogueTextChoice{target: target}
+	choice := &dialogueTextChoice{
+		target: target,
+	}
 	choice.view.Open(id, p.content.FocusChoose)
 	p.choice = choice
 }
@@ -106,7 +113,10 @@ func (p *Page) editDialogueText(target dialogueTextTarget) {
 	entry.plan, entry.err = p.state.Session.Supports.PlanTalks(entry.draft)
 	p.state.Report("support.preview", entry.err)
 	if entry.err == nil {
-		entry.editText = &dialogueTextNavigation{target: target, id: uint16(id)}
+		entry.editText = &dialogueTextNavigation{
+			target: target,
+			id:     uint16(id),
+		}
 	}
 }
 

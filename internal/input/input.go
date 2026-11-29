@@ -42,8 +42,11 @@ func ParseAddress(text string) (int, error) {
 			errInvalidAddress,
 			"input.parse_address",
 			fault.Context{
-				Value:  new(int64(value)),
-				Bounds: &fault.Bounds{Min: 0, Max: rom.MaxSize - 1},
+				Value: new(int64(value)),
+				Bounds: &fault.Bounds{
+					Min: 0,
+					Max: rom.MaxSize - 1,
+				},
 			},
 		)
 	}

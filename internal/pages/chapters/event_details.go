@@ -46,7 +46,9 @@ func (v *Page) eventDetails(
 				condition.Script >= 0xC0 {
 				ui.Row(c).Children(func() {
 					ui.Button(c, locales.ScriptEditor()).Disabled(state.Busy).
-						OnClick(func() { v.nav.OpenScript(row.ID, condition.Address+4) })
+						OnClick(func() {
+							v.nav.OpenScript(row.ID, condition.Address+4)
+						})
 				})
 			}
 		})
@@ -59,7 +61,10 @@ func (v *Page) eventUnit(entry *eventState) *entryDraft {
 	}
 	unit := entry.units[data]
 	if unit == nil {
-		unit = &entryDraft{data: data, lastSelected: -1}
+		unit = &entryDraft{
+			data:         data,
+			lastSelected: -1,
+		}
 		entry.units[data] = unit
 	}
 	return unit
@@ -146,7 +151,9 @@ func (v *Page) eventFields(
 									),
 									state.Busy || value == 0 || err != nil ||
 										v.nav.Jump == nil,
-									func() { v.nav.Jump(records.Units, target.ID) },
+									func() {
+										v.nav.Jump(records.Units, target.ID)
+									},
 								)
 							}
 						})

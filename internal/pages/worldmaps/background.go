@@ -121,7 +121,9 @@ func (p *Page) backgroundPreview(c *ui.Context) {
 				Disabled(p.state.Busy || stale || !b.plan.Current(e)).
 				OnClick(func() {
 					b.err = p.state.Edit(
-						func() error { return e.ApplyBackground(b.plan) },
+						func() error {
+							return e.ApplyBackground(b.plan)
+						},
 					)
 					if b.err == nil {
 						p.state.Session.Refresh()
@@ -132,7 +134,10 @@ func (p *Page) backgroundPreview(c *ui.Context) {
 				})
 			ui.Button(c.Key("cancel-background"), locales.Cancel()).
 				Disabled(p.state.Busy).
-				OnClick(func() { p.backgrounds[tone] = &backgroundState{}; p.imageFiles.Focus(c) })
+				OnClick(func() {
+					p.backgrounds[tone] = &backgroundState{}
+					p.imageFiles.Focus(c)
+				})
 			if b.plan != nil {
 				added := b.plan.Appended()
 				ui.Text(c, fmt.Sprintf("+%d B", added.End-added.Start)).

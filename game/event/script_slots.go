@@ -162,9 +162,16 @@ const (
 func fe8SlotDefinitions() []scriptDefinition {
 	var result []scriptDefinition
 	for index, op := range []ScriptOp{
-		ScriptSlotAdd, ScriptSlotSubtract, ScriptSlotMultiply, ScriptSlotDivide,
-		ScriptSlotRemainder, ScriptSlotAnd, ScriptSlotOr, ScriptSlotXor,
-		ScriptSlotShiftLeft, ScriptSlotShiftRight,
+		ScriptSlotAdd,
+		ScriptSlotSubtract,
+		ScriptSlotMultiply,
+		ScriptSlotDivide,
+		ScriptSlotRemainder,
+		ScriptSlotAnd,
+		ScriptSlotOr,
+		ScriptSlotXor,
+		ScriptSlotShiftLeft,
+		ScriptSlotShiftRight,
 	} {
 		fields := []ScriptField{
 			scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1),
@@ -178,8 +185,13 @@ func fe8SlotDefinitions() []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:     op,
-				raw:    []byte{0x20 + byte(index), 6, 0x1C, 2},
+				op: op,
+				raw: []byte{
+					0x20 + byte(index),
+					6,
+					0x1C,
+					2,
+				},
 				fields: fields,
 				help:   "script_slot_operation_help",
 			},

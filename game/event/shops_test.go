@@ -36,7 +36,16 @@ func TestChapterShopWorkflow(t *testing.T) {
 			}
 			if !slices.Equal(
 				inventory.Items(),
-				[]shop.Item{{ID: 1, Extra: 0xA1}, {ID: 2, Extra: 0xB2}},
+				[]shop.Item{
+					{
+						ID:    1,
+						Extra: 0xA1,
+					},
+					{
+						ID:    2,
+						Extra: 0xB2,
+					},
+				},
 			) ||
 				d.Modified() {
 				t.Fatal("native inventory interpretation")
@@ -90,16 +99,36 @@ func TestChapterShopWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(plan.Inventories()) != 3 ||
-				!slices.Equal(plan.Uses(), []int{0}) {
+				!slices.Equal(plan.Uses(), []int{
+					0,
+				}) {
 				t.Fatal("inventory preview or independent header scope")
 			}
 			wantUses := []shop.Key{
-				{Origin: shop.Chapter, ID: 0, Slot: 6},
-				{Origin: shop.Chapter, ID: 0, Slot: 11},
-				{Origin: shop.Chapter, ID: 1, Slot: 6},
-				{Origin: shop.Chapter, ID: 1, Slot: 11},
+				{
+					Origin: shop.Chapter,
+					ID:     0,
+					Slot:   6,
+				},
+				{
+					Origin: shop.Chapter,
+					ID:     0,
+					Slot:   11,
+				},
+				{
+					Origin: shop.Chapter,
+					ID:     1,
+					Slot:   6,
+				},
+				{
+					Origin: shop.Chapter,
+					ID:     1,
+					Slot:   11,
+				},
 			}
-			sameUse := func(ref shop.Reference, key shop.Key) bool { return ref.Key == key }
+			sameUse := func(ref shop.Reference, key shop.Key) bool {
+				return ref.Key == key
+			}
 			if !slices.EqualFunc(
 				plan.Inventories()[0].Uses,
 				wantUses,
@@ -206,7 +235,16 @@ func TestChapterShopWorkflow(t *testing.T) {
 			if err != nil ||
 				!slices.Equal(
 					saved.Items(),
-					[]shop.Item{{ID: 2, Extra: 0xB2}, {ID: 4, Extra: 0x99}},
+					[]shop.Item{
+						{
+							ID:    2,
+							Extra: 0xB2,
+						},
+						{
+							ID:    4,
+							Extra: 0x99,
+						},
+					},
 				) {
 				t.Fatal("saved inventory", err)
 			}
@@ -256,14 +294,30 @@ func TestShopCapacityAndDraftIsolation(t *testing.T) {
 		t.Fatal("returned items expose draft storage")
 	}
 	for _, operation := range []func() error{
-		func() error { return inventory.Add(0) },
-		func() error { return inventory.Add(256) },
-		func() error { return inventory.SetItem(0, 0) },
-		func() error { return inventory.SetExtra(0, 256) },
-		func() error { return inventory.SetExtra(0, -1) },
-		func() error { return inventory.Move(0, 2) },
-		func() error { return inventory.Remove(-1) },
-		func() error { return d.SetShopKind(6, 3) },
+		func() error {
+			return inventory.Add(0)
+		},
+		func() error {
+			return inventory.Add(256)
+		},
+		func() error {
+			return inventory.SetItem(0, 0)
+		},
+		func() error {
+			return inventory.SetExtra(0, 256)
+		},
+		func() error {
+			return inventory.SetExtra(0, -1)
+		},
+		func() error {
+			return inventory.Move(0, 2)
+		},
+		func() error {
+			return inventory.Remove(-1)
+		},
+		func() error {
+			return d.SetShopKind(6, 3)
+		},
 	} {
 		if operation() == nil || d.Modified() {
 			t.Fatal("invalid input changed draft")
@@ -284,7 +338,10 @@ func TestShopCapacityAndDraftIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(plan.Uses(), []int{0, 1}) {
+	if !slices.Equal(plan.Uses(), []int{
+		0,
+		1,
+	}) {
 		t.Fatal("shared header scope")
 	}
 	if err := s.Events.ApplyConditions(plan); err != nil {
@@ -325,7 +382,13 @@ func TestShopCapacityAndDraftIsolation(t *testing.T) {
 }
 
 func TestShopInvalidResourcesRemainIsolated(t *testing.T) {
-	for _, scenario := range []string{"null", "ram", "unaligned", "short", "unterminated"} {
+	for _, scenario := range []string{
+		"null",
+		"ram",
+		"unaligned",
+		"short",
+		"unterminated",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewShopFixture("FE8U")
 			site := f.GetPosition("location_table") + 6*12 + 4
@@ -341,7 +404,10 @@ func TestShopInvalidResourcesRemainIsolated(t *testing.T) {
 			case "unterminated":
 				f.WriteAt(
 					f.GetPosition("location_inventory"),
-					bytes.Repeat([]byte{1, 0xA5}, 21),
+					bytes.Repeat([]byte{
+						1,
+						0xA5,
+					}, 21),
 				)
 			}
 			s := testutil.Open(t, f)
@@ -376,7 +442,14 @@ func TestShopInvalidResourcesRemainIsolated(t *testing.T) {
 }
 
 func TestShopConflictAndStorageProtection(t *testing.T) {
-	for _, scenario := range []string{"revision", "layout", "document", "capacity", "read buffer", "pointer conflict"} {
+	for _, scenario := range []string{
+		"revision",
+		"layout",
+		"document",
+		"capacity",
+		"read buffer",
+		"pointer conflict",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewShopFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -400,7 +473,9 @@ func TestShopConflictAndStorageProtection(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{1},
+					[]int{
+						1,
+					},
 					"base.hp",
 					9,
 				); err != nil {
@@ -419,7 +494,9 @@ func TestShopConflictAndStorageProtection(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"capacity",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}

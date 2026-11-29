@@ -54,8 +54,10 @@ func (v *Page) dialogueContent(
 	id uint16,
 ) {
 	target := dialogueTextTarget{
-		key: eventKey{v.chapter, entry.data.Table()}, entry: entry,
-		index: entry.selected, topology: entry.topology,
+		key:      eventKey{v.chapter, entry.data.Table()},
+		entry:    entry,
+		index:    entry.selected,
+		topology: entry.topology,
 	}
 	actions := components.DialogueActions{
 		Choose: func() {
@@ -67,13 +69,17 @@ func (v *Page) dialogueContent(
 				state.SetErr(err)
 				return
 			}
-			choice := &dialogueTextChoice{target: target}
+			choice := &dialogueTextChoice{
+				target: target,
+			}
 			choice.view.Open(uint32(current), entry.content.FocusChoose)
 			v.textChoice = choice
 		},
 	}
 	if v.nav.OpenText != nil && !entry.invalid() {
-		actions.Edit = func() { v.editDialogueText(state, target, v.nav.OpenText) }
+		actions.Edit = func() {
+			v.editDialogueText(state, target, v.nav.OpenText)
+		}
 	}
 	if entry.data.Modified() {
 		actions.EditLabel = locales.QuoteApplyThenEdit()

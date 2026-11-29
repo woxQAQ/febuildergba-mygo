@@ -14,7 +14,10 @@ import (
 )
 
 func TestFE8BattleConditionsWorkflow(t *testing.T) {
-	for _, version := range []string{"FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewQuoteFixture(version))
 			before := s.Document.Snapshot()
@@ -28,26 +31,98 @@ func TestFE8BattleConditionsWorkflow(t *testing.T) {
 				raw       []byte
 			}{
 				{
-					quote.BattleCondition{Participants: quote.Attacker},
-					[]byte{1, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+					quote.BattleCondition{
+						Participants: quote.Attacker,
+					},
+					[]byte{
+						1,
+						0,
+						0,
+						0,
+						255,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+					},
 				},
 				{
-					quote.BattleCondition{Participants: quote.Defender},
-					[]byte{0, 0, 1, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+					quote.BattleCondition{
+						Participants: quote.Defender,
+					},
+					[]byte{
+						0,
+						0,
+						1,
+						0,
+						255,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+					},
 				},
 				{
 					quote.BattleCondition{
 						Participants: quote.Pair,
 						Triangle:     true,
 					},
-					[]byte{1, 0, 1, 0, 254, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+					[]byte{
+						1,
+						0,
+						1,
+						0,
+						254,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+					},
 				},
 				{
 					quote.BattleCondition{
 						Participants: quote.Attacker,
 						Triangle:     true,
 					},
-					[]byte{1, 0, 0, 0, 254, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+					[]byte{
+						1,
+						0,
+						0,
+						0,
+						254,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+					},
 				},
 			}
 			for _, sample := range samples {
@@ -63,7 +138,9 @@ func TestFE8BattleConditionsWorkflow(t *testing.T) {
 				}
 			}
 			if err := draft.AddBattle(
-				quote.BattleCondition{Participants: quote.Neither},
+				quote.BattleCondition{
+					Participants: quote.Neither,
+				},
 			); !errors.Is(err, edit.ErrValue) ||
 				len(draft.Entries()) != 6 {
 				t.Fatal("invalid addition changed draft")

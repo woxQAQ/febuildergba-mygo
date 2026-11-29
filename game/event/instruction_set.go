@@ -9,25 +9,32 @@ import (
 // discovery share these definitions; opaque commands retain explicit lengths
 // and control-flow facts without becoming editable.
 type scriptSet struct {
-	definitions           []scriptDefinition
-	decode                func(*deploymentScanner, int, deploymentInstruction) (deploymentInstruction, bool)
-	words                 [256]byte
-	flow                  [256]wordFlow
-	asmOffset             int
-	asmOpcodes            []byte
-	labelStop             []byte
-	trackSlots            bool
-	positionFallback      bool
-	dialog, reinforcement []byte
-	textOffset            int
+	definitions      []scriptDefinition
+	decode           func(*deploymentScanner, int, deploymentInstruction) (deploymentInstruction, bool)
+	words            [256]byte
+	flow             [256]wordFlow
+	asmOffset        int
+	asmOpcodes       []byte
+	labelStop        []byte
+	trackSlots       bool
+	positionFallback bool
+	dialog           []byte
+	reinforcement    []byte
+	textOffset       int
 }
 
 // Offsets are relative to the instruction; zero means no operand. Native word
 // commands place discovered resource operands after their opcode word.
 type wordFlow struct {
-	end, chapterEnd, jump      bool
-	call, label, branch, mapID int
-	loads, texts               []int
+	end        bool
+	chapterEnd bool
+	jump       bool
+	call       int
+	label      int
+	branch     int
+	mapID      int
+	loads      []int
+	texts      []int
 }
 
 func instructionDefinitions(groups ...[]scriptDefinition) []scriptDefinition {
@@ -55,7 +62,12 @@ func fe8Scripts() *scriptSet {
 			fe8CoreDefinitions(),
 		),
 		decode:    (*deploymentScanner).sizedInstruction,
-		asmOffset: 1, asmOpcodes: []byte{0x0D}, trackSlots: true, textOffset: 6,
+		asmOffset: 1,
+		asmOpcodes: []byte{
+			0x0D,
+		},
+		trackSlots: true,
+		textOffset: 6,
 	}
 	for index := range result.definitions {
 		for operand := range result.definitions[index].fields {
@@ -104,8 +116,14 @@ func fe6Scripts() *scriptSet {
 			fe6CoreDefinitions(),
 		),
 		decode: (*deploymentScanner).wordInstruction,
-		words:  fe6InstructionWords, asmOpcodes: []byte{0x17, 0x4B},
-		labelStop: scriptWords(0), positionFallback: true, textOffset: 4,
+		words:  fe6InstructionWords,
+		asmOpcodes: []byte{
+			0x17,
+			0x4B,
+		},
+		labelStop:        scriptWords(0),
+		positionFallback: true,
+		textOffset:       4,
 	}
 	result.flow[0x3F].mapID = 4
 	result.flow[0x3D].chapterEnd = true

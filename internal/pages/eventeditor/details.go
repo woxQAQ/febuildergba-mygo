@@ -51,10 +51,18 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 			run      func() error
 			selected int
 		}{
-			{icons.Lucide.Copy(), locales.ScriptCopy(), true, func() error { return draft.data.Duplicate(draft.selected) }, draft.selected + 1},
-			{icons.Lucide.Trash(), locales.ScriptDelete(), true, func() error { return draft.data.Remove(draft.selected) }, max(0, draft.selected-1)},
-			{icons.Lucide.ArrowUp(), locales.MoveUp(), draft.selected > 0, func() error { return draft.data.Move(draft.selected, draft.selected-1) }, draft.selected - 1},
-			{icons.Lucide.ArrowDown(), locales.MoveDown(), draft.selected+1 < len(draft.data.Instructions()), func() error { return draft.data.Move(draft.selected, draft.selected+1) }, draft.selected + 1},
+			{icons.Lucide.Copy(), locales.ScriptCopy(), true, func() error {
+				return draft.data.Duplicate(draft.selected)
+			}, draft.selected + 1},
+			{icons.Lucide.Trash(), locales.ScriptDelete(), true, func() error {
+				return draft.data.Remove(draft.selected)
+			}, max(0, draft.selected-1)},
+			{icons.Lucide.ArrowUp(), locales.MoveUp(), draft.selected > 0, func() error {
+				return draft.data.Move(draft.selected, draft.selected-1)
+			}, draft.selected - 1},
+			{icons.Lucide.ArrowDown(), locales.MoveDown(), draft.selected+1 < len(draft.data.Instructions()), func() error {
+				return draft.data.Move(draft.selected, draft.selected+1)
+			}, draft.selected + 1},
 		} {
 			components.ActionButton(c, action.icon, action.label).
 				Disabled(disabled || !action.enabled).
@@ -83,7 +91,9 @@ func (page *Page) operands(
 					locales.QuoteOpenText()+fmt.Sprintf(" %04X", operand.ID),
 					page.state.Busy || !draft.data.Current(page.state.Session.Events) ||
 						page.openText == nil,
-					func() { page.openText(operand.ID) },
+					func() {
+						page.openText(operand.ID)
+					},
 				)
 				components.TextPreview(
 					c,
@@ -261,7 +271,9 @@ func (page *Page) operandLinks(
 		if !row.Editable && row.Address >= 0xC0 {
 			ui.Button(c, locales.EditBytes()).
 				Disabled(page.state.Busy).
-				OnClick(func() { page.openHex(row.Address, len(row.Raw)) })
+				OnClick(func() {
+					page.openHex(row.Address, len(row.Raw))
+				})
 		}
 	})
 }
@@ -282,7 +294,10 @@ func (page *Page) number(
 		return strconv.FormatInt(value, 10)
 	}
 	if numberInput == nil {
-		numberInput = &numberDraft{text: format(value), value: value}
+		numberInput = &numberDraft{
+			text:  format(value),
+			value: value,
+		}
 		draft.inputs[key] = numberInput
 	}
 	if numberInput.value != value {
@@ -402,7 +417,9 @@ func (page *Page) referenceChoice(
 	value, _ := draft.data.Value(draft.selected, field.ID)
 	reference := draft.references[key]
 	if reference == nil {
-		reference = &referenceDraft{value: -1}
+		reference = &referenceDraft{
+			value: -1,
+		}
 		draft.references[key] = reference
 	}
 	if reference.value != value {
@@ -451,7 +468,9 @@ func (page *Page) actions(c *ui.Context, draft *draftState) {
 			})
 		ui.Button(c, locales.ScriptReload()).
 			Disabled(page.state.Busy).
-			OnClick(func() { delete(page.drafts, draft.key) })
+			OnClick(func() {
+				delete(page.drafts, draft.key)
+			})
 	})
 	if draft.preview == nil {
 		return
@@ -493,7 +512,11 @@ func (page *Page) actions(c *ui.Context, draft *draftState) {
 		OnClick(func() {
 			page.state.SetErr(
 				page.state.Edit(
-					func() error { return page.state.Session.Events.ApplyScriptEdit(preview) },
+					func() error {
+						return page.state.Session.Events.ApplyScriptEdit(
+							preview,
+						)
+					},
 				),
 			)
 			if page.state.Err == nil {

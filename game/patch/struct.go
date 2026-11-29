@@ -124,7 +124,11 @@ func (e *Editor) StructTable(d *Definition) (*StructTable, error) {
 	if err != nil {
 		return nil, err
 	}
-	table := &StructTable{Start: start, Size: spec.DataSize, Count: count}
+	table := &StructTable{
+		Start: start,
+		Size:  spec.DataSize,
+		Count: count,
+	}
 	table.Fields = slices.Clone(spec.Fields)
 	return table, nil
 }
@@ -220,7 +224,9 @@ func (e *Editor) NewStructDraft(
 		err = fault.Wrap(
 			err,
 			"game.read_patch_struct",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	table, err := e.StructTable(d)
@@ -262,22 +268,34 @@ func (d *StructDraft) Current(
 }
 
 // Index is the record the draft edits.
-func (d *StructDraft) Index() int { return d.index }
+func (d *StructDraft) Index() int {
+	return d.index
+}
 
 // Table is the resolved table the draft works on.
-func (d *StructDraft) Table() *StructTable { return d.table }
+func (d *StructDraft) Table() *StructTable {
+	return d.table
+}
 
 // Address is where the draft's record starts.
-func (d *StructDraft) Address() int { return d.table.Record(d.index) }
+func (d *StructDraft) Address() int {
+	return d.table.Record(d.index)
+}
 
 // Fields returns the record's fields in definition order.
-func (d *StructDraft) Fields() []StructField { return slices.Clone(d.table.Fields) }
+func (d *StructDraft) Fields() []StructField {
+	return slices.Clone(d.table.Fields)
+}
 
 // Values returns the field values as the draft holds them.
-func (d *StructDraft) Values() []uint32 { return slices.Clone(d.values) }
+func (d *StructDraft) Values() []uint32 {
+	return slices.Clone(d.values)
+}
 
 // Original returns the values the record held when the draft was opened.
-func (d *StructDraft) Original() []uint32 { return slices.Clone(d.original) }
+func (d *StructDraft) Original() []uint32 {
+	return slices.Clone(d.original)
+}
 
 // Set replaces one field's value. Values outside the field's width are refused, so
 // a preview never writes a truncated number.
@@ -292,7 +310,9 @@ func (d *StructDraft) Set(position int, value uint32) error {
 		return fault.New(ErrStruct, "game.edit_patch_struct", fault.Context{
 			Path:  d.definition.Path,
 			Field: field.Type,
-			Range: &fault.Range{Length: field.Width},
+			Range: &fault.Range{
+				Length: field.Width,
+			},
 		}, nil)
 	}
 	d.values[position] = value
@@ -300,7 +320,9 @@ func (d *StructDraft) Set(position int, value uint32) error {
 }
 
 // Modified reports whether any field differs from the record's original bytes.
-func (d *StructDraft) Modified() bool { return !slices.Equal(d.values, d.original) }
+func (d *StructDraft) Modified() bool {
+	return !slices.Equal(d.values, d.original)
+}
 
 // PlanStructWrite freezes the changed fields as one editable plan. Each field is
 // written where the record holds it, through the same declaration review as every
@@ -315,17 +337,24 @@ func (e *Editor) PlanStructWrite(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_install",
-			fault.Context{Path: draft.definition.Path},
+			fault.Context{
+				Path: draft.definition.Path,
+			},
 		)
 	}()
 	image := e.context.Capture()
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewBuilder(image.Data, protection)
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
 	at := draft.Address()
 	// Fields may share a byte, as the two nibble halves do, so the record is
 	// composed first and written as the runs that differ.
@@ -342,7 +371,9 @@ func (e *Editor) PlanStructWrite(
 			field[definition.Offset+index] = position
 		}
 	}
-	plan := &InstallPlan{definition: draft.definition.Path}
+	plan := &InstallPlan{
+		definition: draft.definition.Path,
+	}
 	for start := 0; start < len(record); {
 		if record[start] == image.Data[at+start] {
 			start++
@@ -451,7 +482,9 @@ func (e *Editor) PlanStructExpand(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_struct_expand",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	spec := d.Install.Struct
@@ -489,18 +522,25 @@ func (e *Editor) PlanStructExpand(
 	content := make([]byte, count*table.Size+len(terminator))
 	copy(content, image.Data[table.Start:table.Start+table.Count*table.Size])
 	copy(content[count*table.Size:], terminator)
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
 	address, err := builder.Append(content)
 	if err != nil {
 		return nil, err
 	}
-	plan := &InstallPlan{definition: d.Path}
+	plan := &InstallPlan{
+		definition: d.Path,
+	}
 	plan.moves = append(plan.moves, InstallMove{
 		Address:  address,
 		After:    slices.Clone(content),
@@ -660,7 +700,10 @@ func (c Catalog) ComboOptions(
 		if err != nil {
 			continue
 		}
-		options = append(options, ComboOption{Value: value, Label: label})
+		options = append(options, ComboOption{
+			Value: value,
+			Label: label,
+		})
 	}
 	return options, nil
 }
@@ -668,7 +711,11 @@ func (c Catalog) ComboOptions(
 // clipLegacyComment drops a trailing comment the way the pinned file reader does: only
 // a `//` that follows whitespace starts one.
 func clipLegacyComment(line string) string {
-	for _, marker := range []string{"{J}", "{U}", "//"} {
+	for _, marker := range []string{
+		"{J}",
+		"{U}",
+		"//",
+	} {
 		index := strings.Index(line, marker)
 		if index <= 0 {
 			continue

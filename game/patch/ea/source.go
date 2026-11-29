@@ -61,7 +61,9 @@ func (p *preprocessor) readSource(pos Pos) (string, error) {
 		return "", fault.New(
 			ErrMissing,
 			"ea.read_source",
-			fault.Context{Path: pos.File},
+			fault.Context{
+				Path: pos.File,
+			},
 			err,
 		)
 	}
@@ -76,7 +78,9 @@ func (p *preprocessor) readSource(pos Pos) (string, error) {
 // Names in the tree mix separators and case, so both are normalised.
 func (p *preprocessor) resolve(pos Pos, name string) (string, error) {
 	name = strings.ReplaceAll(strings.TrimSpace(name), "\\", "/")
-	candidates := []string{path.Join(path.Dir(pos.File), name)}
+	candidates := []string{
+		path.Join(path.Dir(pos.File), name),
+	}
 	if len(p.stack) > 0 {
 		candidates = append(candidates, path.Join(path.Dir(p.stack[0]), name))
 	}
@@ -99,7 +103,10 @@ func (p *preprocessor) resolve(pos Pos, name string) (string, error) {
 	return "", fault.New(
 		ErrMissing,
 		"ea.resolve_source",
-		fault.Context{Path: pos.File, Field: name},
+		fault.Context{
+			Path:  pos.File,
+			Field: name,
+		},
 		nil,
 	)
 }

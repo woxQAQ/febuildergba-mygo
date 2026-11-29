@@ -33,13 +33,17 @@ func editArena(t *testing.T, session *game.Session) {
 					t.Skip("no room to duplicate a class")
 				}
 				old := d.Raw(group)
-				expected[group] = append([]byte{byte(rows[0].Value)}, old...)
+				expected[group] = append([]byte{
+					byte(rows[0].Value),
+				}, old...)
 				err = d.Insert(group, 0, int(rows[0].Value))
 			case group == arena.LinkUnits:
 				rows := d.Rows(group)
 				index := slices.IndexFunc(
 					rows,
-					func(row arena.Row) bool { return row.Value != 0 },
+					func(row arena.Row) bool {
+						return row.Value != 0
+					},
 				)
 				if index < 0 {
 					t.Skip("all link slots already clear")
@@ -57,10 +61,14 @@ func editArena(t *testing.T, session *game.Session) {
 					rows,
 					func(row arena.Row) bool {
 						return row.Editable &&
-							!bytes.Contains(base, []byte{byte(row.Value)}) &&
+							!bytes.Contains(base, []byte{
+								byte(row.Value),
+							}) &&
 							slices.ContainsFunc(
 								items.Rows,
-								func(item records.Row) bool { return item.ID == int(row.Value) },
+								func(item records.Row) bool {
+									return item.ID == int(row.Value)
+								},
 							)
 					},
 				)

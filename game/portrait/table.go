@@ -10,11 +10,14 @@ import (
 // PortraitEntry identifies the shared portrait-table record, including class
 // cards. Character/class fields are uses of this resource, not its owner.
 type Entry struct {
-	ID, Address, Stride int
-	ClassCard, Empty    bool
-	Name                string
-	Uses                []graphics.Use
-	Err                 error
+	ID        int
+	Address   int
+	Stride    int
+	ClassCard bool
+	Empty     bool
+	Name      string
+	Uses      []graphics.Use
+	Err       error
 }
 
 // PortraitEntries follows the live table pointer. Null holes are retained,

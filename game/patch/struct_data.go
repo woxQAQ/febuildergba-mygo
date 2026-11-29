@@ -57,7 +57,9 @@ func (e *Editor) ExportStruct(d *Definition) (result []byte, err error) {
 		err = fault.Wrap(
 			err,
 			"game.export_patch_struct",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	table, err := e.StructTable(d)
@@ -109,7 +111,9 @@ func (e *Editor) PlanStructImport(
 		err = fault.Wrap(
 			err,
 			"game.plan_patch_struct_import",
-			fault.Context{Path: d.Path},
+			fault.Context{
+				Path: d.Path,
+			},
 		)
 	}()
 	table, err := e.StructTable(d)
@@ -125,20 +129,30 @@ func (e *Editor) PlanStructImport(
 			fault.Context{
 				Path:  d.Path,
 				Field: "count",
-				Range: &fault.Range{Length: len(lines), Size: table.Count},
+				Range: &fault.Range{
+					Length: len(lines),
+					Size:   table.Count,
+				},
 			},
 			nil,
 		)
 	}
 	image := e.context.Capture()
-	recorder := &conflictRecorder{check: e.source.ProtectRange}
+	recorder := &conflictRecorder{
+		check: e.source.ProtectRange,
+	}
 	protection := romwrite.Protection{}
 	if recorder.check != nil {
 		protection.Range = recorder.protection
 	}
 	builder := romwrite.NewOverwritingBuilder(image.Data, protection)
-	owner := romwrite.Owner{Resource: "patch", ID: -1}
-	plan := &InstallPlan{definition: d.Path}
+	owner := romwrite.Owner{
+		Resource: "patch",
+		ID:       -1,
+	}
+	plan := &InstallPlan{
+		definition: d.Path,
+	}
 	for index := range table.Count {
 		at := table.Start + index*table.Size
 		record := slices.Clone(image.Data[at : at+table.Size])

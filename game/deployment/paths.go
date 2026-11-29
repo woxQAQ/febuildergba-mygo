@@ -29,24 +29,61 @@ const (
 // synchronization with another moving character, and a delay before this step.
 // Raw retains the complete eight bytes, including unused bits.
 type MovementStep struct {
-	Position                          image.Point
-	Config, SyncUnit, SyncStep, Delay int
-	Raw                               []byte
+	Position image.Point
+	Config   int
+	SyncUnit int
+	SyncStep int
+	Delay    int
+	Raw      []byte
 }
 
-func (d *Draft) SupportsPaths() bool { return d.group.Stride == 20 }
+func (d *Draft) SupportsPaths() bool {
+	return d.group.Stride == 20
+}
 
 func (d *Draft) MovementFields() []Field {
 	if !d.SupportsPaths() {
 		return nil
 	}
 	return []Field{
-		{ID: MoveX, Max: 63, offset: 0, width: 2},
-		{ID: MoveY, Max: 63, offset: 0, width: 2, shift: 6},
-		{ID: MoveConfig, Max: 63, offset: 0, width: 4, shift: 12},
-		{ID: MoveSyncUnit, Max: 255, offset: 3, width: 1},
-		{ID: MoveSyncStep, Max: 0xFFFF, offset: 4, width: 2},
-		{ID: MoveDelay, Max: 0xFFFF, offset: 6, width: 2},
+		{
+			ID:     MoveX,
+			Max:    63,
+			offset: 0,
+			width:  2,
+		},
+		{
+			ID:     MoveY,
+			Max:    63,
+			offset: 0,
+			width:  2,
+			shift:  6,
+		},
+		{
+			ID:     MoveConfig,
+			Max:    63,
+			offset: 0,
+			width:  4,
+			shift:  12,
+		},
+		{
+			ID:     MoveSyncUnit,
+			Max:    255,
+			offset: 3,
+			width:  1,
+		},
+		{
+			ID:     MoveSyncStep,
+			Max:    0xFFFF,
+			offset: 4,
+			width:  2,
+		},
+		{
+			ID:     MoveDelay,
+			Max:    0xFFFF,
+			offset: 6,
+			width:  2,
+		},
 	}
 }
 
@@ -90,7 +127,9 @@ func (d *Draft) PathValue(unit, step int, id string) (int64, error) {
 	}
 	for _, field := range d.MovementFields() {
 		if field.ID == id {
-			return (deploymentRecord{data: record.movement[step*8 : step*8+8]}).value(
+			return (deploymentRecord{
+				data: record.movement[step*8 : step*8+8],
+			}).value(
 				field,
 			), nil
 		}
@@ -110,7 +149,9 @@ func (d *Draft) SetPathField(
 		Field:      id,
 		Value:      new(value),
 	}
-	defer func() { err = fault.Wrap(err, "game.change_deployment_path", context) }()
+	defer func() {
+		err = fault.Wrap(err, "game.change_deployment_path", context)
+	}()
 	record, err := d.pathRecord(unit)
 	if err != nil || step < 0 || step >= len(record.movement)/8 {
 		return edit.ErrField
@@ -120,11 +161,16 @@ func (d *Draft) SetPathField(
 			continue
 		}
 		if value < field.Min || value > field.Max {
-			context.Bounds = &fault.Bounds{Min: field.Min, Max: field.Max}
+			context.Bounds = &fault.Bounds{
+				Min: field.Min,
+				Max: field.Max,
+			}
 			return edit.ErrValue
 		}
 		data := record.movement[step*8 : step*8+8]
-		if (deploymentRecord{data: data}).value(field) == value {
+		if (deploymentRecord{
+			data: data,
+		}).value(field) == value {
 			return nil
 		}
 		writeDeploymentValue(data, field.offset, field, value)
@@ -235,7 +281,10 @@ func (d *Draft) Validate() error {
 					Value: new(
 						int64(len(record.movement) / 8),
 					),
-					Bounds: &fault.Bounds{Min: 0, Max: MaxMovementSteps},
+					Bounds: &fault.Bounds{
+						Min: 0,
+						Max: MaxMovementSteps,
+					},
 				},
 			)
 		}

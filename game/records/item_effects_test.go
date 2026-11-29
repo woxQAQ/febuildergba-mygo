@@ -23,7 +23,16 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 			fixture.WriteU32(address+8, 0xA0401001)
 			fixture.WriteAt(
 				address+12,
-				[]byte{0xDE, 0xAD, 0x11, 0x08, 0xFF, 0x12, 0x34, 0x08},
+				[]byte{
+					0xDE,
+					0xAD,
+					0x11,
+					0x08,
+					0xFF,
+					0x12,
+					0x34,
+					0x08,
+				},
 			)
 			session := testutil.Open(t, fixture)
 			before := session.Document.Snapshot()
@@ -46,9 +55,10 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				seen[option.Value] = true
 			}
 			type effectChange struct {
-				field, name string
-				offset      int
-				value       byte
+				field  string
+				name   string
+				offset int
+				value  byte
 			}
 			heal := byte(1)
 			eclipse := "item_weapon_effect_halve_hp"
@@ -68,7 +78,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				if !seen[0x2F] || seen[0x33] ||
 					slices.ContainsFunc(
 						weapon,
-						func(option records.ItemChoice) bool { return option.Value == 5 },
+						func(option records.ItemChoice) bool {
+							return option.Value == 5
+						},
 					) {
 					t.Fatal(
 						"FE7 effect vocabulary mixed with FE8 or uncertain entries",
@@ -76,7 +88,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				index := slices.IndexFunc(
 					use,
-					func(option records.ItemChoice) bool { return option.Value == 0x2A },
+					func(option records.ItemChoice) bool {
+						return option.Value == 0x2A
+					},
 				)
 				if index < 0 ||
 					use[index].Name != "item_use_effect_fillas_might" {
@@ -90,7 +104,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				index := slices.IndexFunc(
 					use,
-					func(option records.ItemChoice) bool { return option.Value == 0x29 },
+					func(option records.ItemChoice) bool {
+						return option.Value == 0x29
+					},
 				)
 				if index < 0 ||
 					use[index].Name != "item_use_effect_fillas_might" {
@@ -113,7 +129,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				index := slices.IndexFunc(
 					options,
-					func(option records.ItemChoice) bool { return option.Name == change.name },
+					func(option records.ItemChoice) bool {
+						return option.Name == change.name
+					},
 				)
 				if index < 0 || options[index].Value != int64(change.value) {
 					t.Fatal("native effect mapping", change, options)
@@ -135,7 +153,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				if err := session.Records.Set(
 					records.Items,
-					[]int{0},
+					[]int{
+						0,
+					},
 					change.field,
 					int64(change.value),
 				); err != nil {
@@ -165,10 +185,15 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				session.Refresh()
 			}
-			for _, value := range []int64{-1, 256} {
+			for _, value := range []int64{
+				-1,
+				256,
+			} {
 				if err := session.Records.Set(
 					records.Items,
-					[]int{0},
+					[]int{
+						0,
+					},
 					"use_effect",
 					value,
 				); !errors.Is(
@@ -183,7 +208,9 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{0},
+				[]int{
+					0,
+				},
 				"use_effect",
 				int64(heal),
 			); err != nil {

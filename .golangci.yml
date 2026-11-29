@@ -111,7 +111,8 @@ linters:
       - common-false-positives
       - legacy
     paths:
-      # 旧版补丁数据按原样保留，不参与检查。
+      # 只读旧版基线与转换出的补丁数据按原样保留，不参与检查。
+      - FEBuilderGBA
       - game/patch/patches
     rules:
       - path: '_test\.go'
@@ -129,6 +130,7 @@ formatters:
     - golines
   exclusions:
     paths:
+      - FEBuilderGBA
       - game/patch/patches
   settings:
     gci:

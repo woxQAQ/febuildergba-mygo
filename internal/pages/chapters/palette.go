@@ -26,26 +26,28 @@ type paletteReplacement struct {
 }
 
 type paletteRenderKey struct {
-	source        *maps.Palette
-	draft         *maps.PaletteDraft
-	section, tone maps.PaletteSection
+	source  *maps.Palette
+	draft   *maps.PaletteDraft
+	section maps.PaletteSection
+	tone    maps.PaletteSection
 }
 
 type paletteState struct {
 	mapPainter
 
-	source        *maps.Palette
-	err           error
-	revision      uint64
-	address       int
-	section, tone int
-	replacements  [3]paletteReplacement
-	filesFocus    ui.Handle
-	key           paletteRenderKey
-	loaded        bool
-	chart         *ui.Bitmap
-	chartHeight   int
-	render        maps.PalettePreview
+	source       *maps.Palette
+	err          error
+	revision     uint64
+	address      int
+	section      int
+	tone         int
+	replacements [3]paletteReplacement
+	filesFocus   ui.Handle
+	key          paletteRenderKey
+	loaded       bool
+	chart        *ui.Bitmap
+	chartHeight  int
+	render       maps.PalettePreview
 }
 
 func (v *Page) SetPaletteActions(
@@ -93,7 +95,11 @@ func (v *Page) paletteDraft(
 func (s *paletteState) prepare() {
 	section, tone := maps.PaletteSection(s.section), maps.PaletteSection(s.tone)
 	replacement := &s.replacements[s.section]
-	key := paletteRenderKey{source: s.source, section: section, tone: tone}
+	key := paletteRenderKey{
+		source:  s.source,
+		section: section,
+		tone:    tone,
+	}
 	if replacement.preview {
 		key.draft = replacement.draft
 	}
@@ -131,7 +137,9 @@ func (v *Page) paletteEditor(
 		if entry.source == nil {
 			ui.Button(c, locales.MapPaletteReload()).
 				Disabled(state.Busy).
-				OnClick(func() { delete(v.paletteDrafts, row.ID) })
+				OnClick(func() {
+					delete(v.paletteDrafts, row.ID)
+				})
 			return
 		}
 		e := state.Session.Maps
@@ -154,7 +162,9 @@ func (v *Page) paletteEditor(
 				Tooltip(locales.MapPaletteFormat()).
 				Bind(&entry.filesFocus).
 				Disabled(state.Busy || stale || v.exportPalette == nil).
-				OnClick(func() { v.exportPalette(entry.source, section) })
+				OnClick(func() {
+					v.exportPalette(entry.source, section)
+				})
 			ui.Button(c.Key("import"), locales.MapPaletteImport()).
 				Tooltip(locales.MapPaletteFormat()).
 				Disabled(state.Busy || stale || v.importPalette == nil).
@@ -287,7 +297,10 @@ func (v *Page) paletteReview(
 					})
 				ui.Button(c.Key("cancel"), locales.Cancel()).
 					Disabled(state.Busy).
-					OnClick(func() { *replacement = paletteReplacement{}; entry.filesFocus.Focus(c) })
+					OnClick(func() {
+						*replacement = paletteReplacement{}
+						entry.filesFocus.Focus(c)
+					})
 			})
 		if replacement.plan == nil {
 			return
@@ -318,9 +331,21 @@ func paletteChangesTable(
 	changes []maps.PaletteChange,
 ) {
 	ui.Table(c.Key("colors"), state, []ui.TableColumn{
-		{ID: "slot", Title: locales.MapPaletteSlot(), Width: 80},
-		{ID: "before", Title: locales.Before(), MinWidth: 140},
-		{ID: "after", Title: locales.After(), MinWidth: 140},
+		{
+			ID:    "slot",
+			Title: locales.MapPaletteSlot(),
+			Width: 80,
+		},
+		{
+			ID:       "before",
+			Title:    locales.Before(),
+			MinWidth: 140,
+		},
+		{
+			ID:       "after",
+			Title:    locales.After(),
+			MinWidth: 140,
+		},
 	}, len(changes), func(index, column int) {
 		change := changes[index]
 		if column == 0 {

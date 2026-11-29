@@ -16,7 +16,10 @@ var (
 		ID:   "space.invalid_range",
 		Kind: fault.InvalidInput,
 	}
-	ErrCapacity  = fault.Code{ID: "space.no_capacity", Kind: fault.Capacity}
+	ErrCapacity = fault.Code{
+		ID:   "space.no_capacity",
+		Kind: fault.Capacity,
+	}
 	ErrReference = fault.Code{
 		ID:   "space.invalid_reference",
 		Kind: fault.Conflict,
@@ -25,7 +28,8 @@ var (
 
 // Range is a half-open ROM interval [Start, End).
 type Range struct {
-	Start, End int
+	Start int
+	End   int
 }
 
 func (r Range) valid(size int) bool {
@@ -49,8 +53,9 @@ type FreeRange struct {
 type Reference struct {
 	// Owner authorizes an external pointer update. Internal references are
 	// rewritten only in the copy and do not write their original sites.
-	Owner           Owner
-	Address, Offset int
+	Owner   Owner
+	Address int
+	Offset  int
 }
 
 // Move declares the source, selected references and allocation evidence for
@@ -101,7 +106,10 @@ func planAppend(size int, content []byte) (result WritePlan, err error) {
 		Edit: rom.Edit{
 			Size: destination.End,
 			Changes: []rom.Change{
-				{Offset: destination.Start, Data: bytes.Clone(content)},
+				{
+					Offset: destination.Start,
+					Data:   bytes.Clone(content),
+				},
 			},
 		},
 	}, nil
@@ -128,7 +136,9 @@ func (b *Builder) Relocate(move Move) (result Range, err error) {
 	if len(move.References) == 0 {
 		return Range{}, ErrReference
 	}
-	reserved := append([]Range{move.Source}, move.Reserved...)
+	reserved := append([]Range{
+		move.Source,
+	}, move.Reserved...)
 	for _, region := range reserved {
 		if !region.valid(len(data)) {
 			return Range{}, ErrRange
@@ -150,7 +160,9 @@ func (b *Builder) Relocate(move Move) (result Range, err error) {
 	references := slices.Clone(move.References)
 	slices.SortFunc(
 		references,
-		func(a, b Reference) int { return cmp.Compare(a.Address, b.Address) },
+		func(a, b Reference) int {
+			return cmp.Compare(a.Address, b.Address)
+		},
 	)
 	previous := -1
 	for _, ref := range references {
@@ -199,7 +211,9 @@ func (b *Builder) Relocate(move Move) (result Range, err error) {
 		}
 	}
 	content := bytes.Clone(data[move.Source.Start:move.Source.End])
-	edit := rom.Edit{Size: max(b.plan.Edit.Size, destination.End)}
+	edit := rom.Edit{
+		Size: max(b.plan.Edit.Size, destination.End),
+	}
 	for _, ref := range references {
 		value := uint32(
 			0x08000000 + destination.Start + ref.Offset,
@@ -218,7 +232,10 @@ func (b *Builder) Relocate(move Move) (result Range, err error) {
 	}
 	edit.Changes = append(
 		edit.Changes,
-		rom.Change{Offset: destination.Start, Data: content},
+		rom.Change{
+			Offset: destination.Start,
+			Data:   content,
+		},
 	)
 	if err = b.add(edit); err != nil {
 		return Range{}, err
@@ -266,7 +283,9 @@ func allocate(
 	free := slices.Clone(available)
 	slices.SortFunc(
 		free,
-		func(a, b FreeRange) int { return cmp.Compare(a.Start, b.Start) },
+		func(a, b FreeRange) int {
+			return cmp.Compare(a.Start, b.Start)
+		},
 	)
 	end := 0
 	for _, region := range free {

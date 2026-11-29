@@ -20,7 +20,13 @@ import (
 )
 
 func TestMapEditingWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapFixture(version)
 			stride := 148
@@ -67,10 +73,20 @@ func TestMapEditingWorkflow(t *testing.T) {
 			}
 			set, err := d.Tileset()
 			if err != nil || len(set.Cells) < 2 ||
-				set.Cells[1] != (maps.Cell{Tile: 4, Terrain: 0x21}) {
+				set.Cells[1] != (maps.Cell{
+					Tile:    4,
+					Terrain: 0x21,
+				}) {
 				t.Fatal("native tileset choices", err)
 			}
-			if err = d.Stroke([]image.Point{{X: 0}, {X: 1}}, 4); err != nil {
+			if err = d.Stroke([]image.Point{
+				{
+					X: 0,
+				},
+				{
+					X: 1,
+				},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			if !d.Undo() || d.Modified() || !d.Redo() {
@@ -113,7 +129,18 @@ func TestMapEditingWorkflow(t *testing.T) {
 			if err != nil ||
 				!bytes.Equal(
 					decoded,
-					[]byte{2, 1, 4, 0, 4, 0, 0xA5, 0x5A, 0xC3, 0x7E},
+					[]byte{
+						2,
+						1,
+						4,
+						0,
+						4,
+						0,
+						0xA5,
+						0x5A,
+						0xC3,
+						0x7E,
+					},
 				) {
 				t.Fatal("mutable plan or lost unknown tail", decoded, err)
 			}
@@ -127,7 +154,11 @@ func TestMapEditingWorkflow(t *testing.T) {
 					"map edit touched old resources or independent references",
 				)
 			}
-			for _, chapter := range []int{0, 1, 2} {
+			for _, chapter := range []int{
+				0,
+				1,
+				2,
+			} {
 				preview, readErr := s.Maps.Read(chapter)
 				want := uint16(4)
 				if chapter == 1 {
@@ -154,7 +185,11 @@ func TestMapEditingWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err = next.Stroke([]image.Point{{X: 1}}, 0); err != nil {
+			if err = next.Stroke([]image.Point{
+				{
+					X: 1,
+				},
+			}, 0); err != nil {
 				t.Fatal(err)
 			}
 			nextPlan, err := reopened.Maps.Plan(next)
@@ -169,8 +204,14 @@ func TestMapEditingWorkflow(t *testing.T) {
 				!slices.Equal(
 					preview.Cells,
 					[]maps.Cell{
-						{Tile: 4, Terrain: 0x21},
-						{Tile: 0, Terrain: 1},
+						{
+							Tile:    4,
+							Terrain: 0x21,
+						},
+						{
+							Tile:    0,
+							Terrain: 1,
+						},
 					},
 				) {
 				t.Fatal("cannot continue drawing after reopen", err)
@@ -226,7 +267,12 @@ func TestMapDraftGesturesAndFailures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = d.Stroke([]image.Point{{}, {X: 3}}, 4); err != nil {
+	if err = d.Stroke([]image.Point{
+		{},
+		{
+			X: 3,
+		},
+	}, 4); err != nil {
 		t.Fatal(err)
 	}
 	for x := range 4 {
@@ -242,10 +288,25 @@ func TestMapDraftGesturesAndFailures(t *testing.T) {
 	}
 	before, _ := d.Preview()
 	for _, operation := range []func() error{
-		func() error { return d.Stroke([]image.Point{{}, {X: 4}}, 0) },
-		func() error { return d.Stroke([]image.Point{{}}, 0xFFFF) },
-		func() error { return d.Fill(image.Rect(-1, 0, 1, 1), 0) },
-		func() error { return d.Fill(image.Rectangle{}, 0) },
+		func() error {
+			return d.Stroke([]image.Point{
+				{},
+				{
+					X: 4,
+				},
+			}, 0)
+		},
+		func() error {
+			return d.Stroke([]image.Point{
+				{},
+			}, 0xFFFF)
+		},
+		func() error {
+			return d.Fill(image.Rect(-1, 0, 1, 1), 0)
+		},
+		func() error {
+			return d.Fill(image.Rectangle{}, 0)
+		},
 	} {
 		if err = operation(); !errors.Is(err, edit.ErrValue) {
 			t.Fatal("invalid painting accepted", err)
@@ -258,7 +319,11 @@ func TestMapDraftGesturesAndFailures(t *testing.T) {
 	if !d.Undo() || !d.CanRedo() {
 		t.Fatal("rectangle history")
 	}
-	if err = d.Stroke([]image.Point{{Y: 2}}, 4); err != nil || d.CanRedo() {
+	if err = d.Stroke([]image.Point{
+		{
+			Y: 2,
+		},
+	}, 4); err != nil || d.CanRedo() {
 		t.Fatal("new stroke did not replace redo branch", err)
 	}
 	if s.Document.State().Dirty {
@@ -297,7 +362,9 @@ func TestMapWriteGuards(t *testing.T) {
 			if err != nil {
 				t.Fatal("readable but unsafe graph", err)
 			}
-			if err = d.Stroke([]image.Point{{}}, 4); err != nil {
+			if err = d.Stroke([]image.Point{
+				{},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			if _, err = s.Maps.Plan(d); !errors.Is(err, edit.ErrLayout) {
@@ -312,14 +379,21 @@ func TestMapWriteGuards(t *testing.T) {
 }
 
 func TestMapPreviewConflicts(t *testing.T) {
-	for _, mode := range []string{"revision", "layout", "foreign document", "capacity"} {
+	for _, mode := range []string{
+		"revision",
+		"layout",
+		"foreign document",
+		"capacity",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewMapFixture("FE8U"))
 			if mode == "capacity" {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -328,7 +402,9 @@ func TestMapPreviewConflicts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err = d.Stroke([]image.Point{{}}, 4); err != nil {
+			if err = d.Stroke([]image.Point{
+				{},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			if err = d.Resize(3, 2, maps.MapCenter, 4); err != nil {
@@ -346,7 +422,9 @@ func TestMapPreviewConflicts(t *testing.T) {
 			}
 			switch mode {
 			case "revision":
-				err = s.Records.Set(records.Chapters, []int{0}, "weather", 2)
+				err = s.Records.Set(records.Chapters, []int{
+					0,
+				}, "weather", 2)
 			case "layout":
 				table := s.Records.Table(records.Chapters)
 				err = s.Records.UseLayout(
@@ -381,7 +459,13 @@ func TestMapPreviewConflicts(t *testing.T) {
 }
 
 func TestMapResizeWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapResizeFixture(version)
 			s := testutil.Open(t, f)
@@ -399,7 +483,9 @@ func TestMapResizeWorkflow(t *testing.T) {
 			if d.Width() != 3 || d.Height() != 4 || !d.Modified() {
 				t.Fatal("resize dimensions")
 			}
-			if err = d.Stroke([]image.Point{{0, 0}}, 4); err != nil {
+			if err = d.Stroke([]image.Point{
+				{0, 0},
+			}, 4); err != nil {
 				t.Fatal(err)
 			}
 			if !d.Undo() {
@@ -497,7 +583,12 @@ func TestMapResizeWorkflow(t *testing.T) {
 			if err != nil || len(layout) != 2+3*4*2+4 ||
 				!bytes.Equal(
 					layout[len(layout)-4:],
-					[]byte{0xA5, 0x5A, 0xC3, 0x7E},
+					[]byte{
+						0xA5,
+						0x5A,
+						0xC3,
+						0x7E,
+					},
 				) {
 				t.Fatal("decoded tail lost", layout, err)
 			}
@@ -574,7 +665,13 @@ func TestMapResizeAnchorsAndLimits(t *testing.T) {
 		{maps.MapBottom, image.Pt(1, 3)},
 		{maps.MapBottomRight, image.Pt(3, 3)},
 	}
-	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7J",
+		"FE7U",
+		"FE8J",
+		"FE8U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewMapFixture(version))
 			for _, anchor := range anchors {
@@ -628,7 +725,12 @@ func TestMapResizeAnchorsAndLimits(t *testing.T) {
 				}
 			}
 			d, _ := s.Maps.NewDraft(0)
-			for _, size := range []image.Point{{60, 25}, {24, 63}, {32, 48}, {1, 1}} {
+			for _, size := range []image.Point{
+				{60, 25},
+				{24, 63},
+				{32, 48},
+				{1, 1},
+			} {
 				if err := d.Resize(
 					size.X,
 					size.Y,
@@ -643,7 +745,8 @@ func TestMapResizeAnchorsAndLimits(t *testing.T) {
 			}
 			before, _ := d.Preview()
 			for _, invalid := range []struct {
-				w, h   int
+				w      int
+				h      int
 				anchor maps.Anchor
 				tile   uint16
 			}{
@@ -690,7 +793,11 @@ func TestMapResizeAnchorsAndLimits(t *testing.T) {
 }
 
 func TestMapResizeIncompleteInspection(t *testing.T) {
-	for _, mode := range []string{"invalid change root", "truncated change table", "report limit"} {
+	for _, mode := range []string{
+		"invalid change root",
+		"truncated change table",
+		"report limit",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewMapResizeFixture("FE8U")
 			switch mode {
@@ -699,7 +806,13 @@ func TestMapResizeIncompleteInspection(t *testing.T) {
 			case "truncated change table":
 				at := len(f.Bytes()) - 12
 				f.WritePointer(0x221000+9*4, at)
-				f.WriteAt(at, []byte{1, 5, 8, 1, 1})
+				f.WriteAt(at, []byte{
+					1,
+					5,
+					8,
+					1,
+					1,
+				})
 			case "report limit":
 				base := f.GetPosition("chapters")
 				row := bytes.Clone(f.Bytes()[base : base+148])
@@ -710,7 +823,20 @@ func TestMapResizeIncompleteInspection(t *testing.T) {
 				for index := range 128 {
 					f.WriteAt(
 						0x260000+index*12,
-						[]byte{11, 0, 1, 0, 0, 0, 0, 0, 4, 5, 4, 5},
+						[]byte{
+							11,
+							0,
+							1,
+							0,
+							0,
+							0,
+							0,
+							0,
+							4,
+							5,
+							4,
+							5,
+						},
 					)
 				}
 			}

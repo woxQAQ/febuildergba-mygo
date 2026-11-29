@@ -38,7 +38,12 @@ func importPNG(
 				Parent: win,
 				Title:  title,
 				Filters: []mygo.FileFilter{
-					{Name: "PNG", Extensions: []string{"png"}},
+					{
+						Name: "PNG",
+						Extensions: []string{
+							"png",
+						},
+					},
 				},
 			},
 		)
@@ -56,7 +61,11 @@ func importPNG(
 }
 
 func readPNG(path string) (result []byte, err error) {
-	defer func() { err = fault.Wrap(err, "app.read_png", fault.Context{Path: path}) }()
+	defer func() {
+		err = fault.Wrap(err, "app.read_png", fault.Context{
+			Path: path,
+		})
+	}()
 	return readResourceFile(path, graphics.MaxPNG, graphics.ErrSize)
 }
 
@@ -77,7 +86,9 @@ func (m *application) exportPNG(
 		win,
 		workspace,
 		fmt.Sprintf("%s-%04X", ref.Kind, ref.ID),
-		func() ([]byte, error) { return content, nil },
+		func() ([]byte, error) {
+			return content, nil
+		},
 	)
 }
 
@@ -88,7 +99,10 @@ func (m *application) exportPNGContent(
 	encode func() ([]byte, error),
 ) {
 	m.exportResourceContent(win, workspace, resourceExport{
-		title: locales.ExportPng(), suffix: suffix, extension: "png",
-		pathError: errPngExportPath, romError: errPngExportRom,
+		title:     locales.ExportPng(),
+		suffix:    suffix,
+		extension: "png",
+		pathError: errPngExportPath,
+		romError:  errPngExportRom,
 	}, encode)
 }

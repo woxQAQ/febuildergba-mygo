@@ -66,15 +66,22 @@ var (
 // Palette is an immutable source for PNG work. Its optional map resources are
 // independent from the palette contract, so a broken map cannot block colors.
 type Palette struct {
-	binding                   edit.Stamp
-	chapter, pointer, address int
-	original                  []byte
-	resources                 mapResources
-	resourcesErr, layoutErr   error
+	binding      edit.Stamp
+	chapter      int
+	pointer      int
+	address      int
+	original     []byte
+	resources    mapResources
+	resourcesErr error
+	layoutErr    error
 }
 
 func (s *Editor) Palette(chapter int) (result *Palette, err error) {
-	defer func() { err = fault.Wrap(err, "game.read_map_palette", fault.Context{Resource: PaletteField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.read_map_palette", fault.Context{
+			Resource: PaletteField,
+		})
+	}()
 	s.Refresh()
 	if err := s.context.Validate(s.image.Data); err != nil {
 		return nil, err
@@ -126,7 +133,9 @@ func (p *Palette) Current(
 
 func mapPaletteColor(data []byte, index int) color.RGBA {
 	word := binary.LittleEndian.Uint16(data[index*2:])
-	expand := func(value uint16) uint8 { return uint8((value<<3 | value>>2) & 255) }
+	expand := func(value uint16) uint8 {
+		return uint8((value<<3 | value>>2) & 255)
+	}
 	return color.RGBA{
 		R: expand(word & 31),
 		G: expand(word >> 5 & 31),
@@ -241,7 +250,11 @@ func (p *Palette) ImportPNG(
 	if err != nil {
 		return nil, err
 	}
-	return &PaletteDraft{source: p, section: section, content: result}, nil
+	return &PaletteDraft{
+		source:  p,
+		section: section,
+		content: result,
+	}, nil
 }
 
 // replacePaletteColors preserves the native halfword's unused high bit.
@@ -259,7 +272,9 @@ func replacePaletteColors(
 		if pixel.A != 255 {
 			return nil, ErrPaletteColors
 		}
-		quantize := func(value uint8) uint16 { return (uint16(value)*31 + 127) / 255 }
+		quantize := func(value uint8) uint16 {
+			return (uint16(value)*31 + 127) / 255
+		}
 		word := quantize(pixel.R) | quantize(pixel.G)<<5 | quantize(pixel.B)<<10
 		at := (start + index) * 2
 		word |= binary.LittleEndian.Uint16(result[at:]) & 0x8000
@@ -299,7 +314,9 @@ func (s *Editor) paletteUses(p *Palette) ([]Use, error) {
 	}
 	if !slices.ContainsFunc(
 		uses,
-		func(use Use) bool { return use.Updated && use.Chapter == p.chapter },
+		func(use Use) bool {
+			return use.Updated && use.Chapter == p.chapter
+		},
 	) {
 		return nil, rom.ErrStale
 	}
@@ -311,20 +328,29 @@ func (d *PaletteDraft) Current(
 ) bool {
 	return d != nil && d.source.Current(s)
 }
-func (d *PaletteDraft) Section() PaletteSection { return d.section }
+
+func (d *PaletteDraft) Section() PaletteSection {
+	return d.section
+}
+
 func (d *PaletteDraft) Image(section PaletteSection) (*image.Paletted, error) {
 	return paletteChart(d.content, section)
 }
 
 // PalettePreview separates unreadable graphics or layouts from valid colors.
 type PalettePreview struct {
-	Map, Tileset       Preview
-	MapErr, TilesetErr error
+	Map        Preview
+	Tileset    Preview
+	MapErr     error
+	TilesetErr error
 }
 
 func (p *Palette) preview(data []byte, section PaletteSection) PalettePreview {
 	if section != NormalPalette && section != FogPalette {
-		return PalettePreview{MapErr: edit.ErrValue, TilesetErr: edit.ErrValue}
+		return PalettePreview{
+			MapErr:     edit.ErrValue,
+			TilesetErr: edit.ErrValue,
+		}
 	}
 	if p.resourcesErr != nil {
 		return PalettePreview{
@@ -337,7 +363,9 @@ func (p *Palette) preview(data []byte, section PaletteSection) PalettePreview {
 	if section == FogPalette {
 		resources.palette = data[160:PaletteSize]
 	}
-	result := PalettePreview{MapErr: p.layoutErr}
+	result := PalettePreview{
+		MapErr: p.layoutErr,
+	}
 	result.Tileset, result.TilesetErr = resources.tileset()
 	if result.MapErr == nil {
 		result.Map, result.MapErr = resources.preview(resources.layout)
@@ -354,16 +382,18 @@ func (d *PaletteDraft) Preview(section PaletteSection) PalettePreview {
 }
 
 type PaletteChange struct {
-	Index         int
-	Before, After color.RGBA
+	Index  int
+	Before color.RGBA
+	After  color.RGBA
 }
 
 type PalettePlan struct {
-	commit          *edit.Commit
-	plan            romwrite.WritePlan
-	source, pointer int
-	changes         []PaletteChange
-	uses            []Use
+	commit  *edit.Commit
+	plan    romwrite.WritePlan
+	source  int
+	pointer int
+	changes []PaletteChange
+	uses    []Use
 }
 
 func (p *PalettePlan) Current(
@@ -371,20 +401,39 @@ func (p *PalettePlan) Current(
 ) bool {
 	return p != nil && p.commit.Current(s.context)
 }
-func (p *PalettePlan) Source() int  { return p.source }
-func (p *PalettePlan) Pointer() int { return p.pointer }
 
-func (p *PalettePlan) Destination() int { return p.plan.Destination.Start }
+func (p *PalettePlan) Source() int {
+	return p.source
+}
 
-func (p *PalettePlan) Length() int { return p.plan.Destination.End - p.plan.Destination.Start }
+func (p *PalettePlan) Pointer() int {
+	return p.pointer
+}
 
-func (p *PalettePlan) Changes() []PaletteChange { return slices.Clone(p.changes) }
-func (p *PalettePlan) Uses() []Use              { return slices.Clone(p.uses) }
+func (p *PalettePlan) Destination() int {
+	return p.plan.Destination.Start
+}
+
+func (p *PalettePlan) Length() int {
+	return p.plan.Destination.End - p.plan.Destination.Start
+}
+
+func (p *PalettePlan) Changes() []PaletteChange {
+	return slices.Clone(p.changes)
+}
+
+func (p *PalettePlan) Uses() []Use {
+	return slices.Clone(p.uses)
+}
 
 func (s *Editor) PlanPalette(
 	draft *PaletteDraft,
 ) (result *PalettePlan, err error) {
-	defer func() { err = fault.Wrap(err, "game.plan_map_palette", fault.Context{Resource: PaletteField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.plan_map_palette", fault.Context{
+			Resource: PaletteField,
+		})
+	}()
 	s.Refresh()
 	if draft == nil || draft.source == nil {
 		return nil, rom.ErrStale
@@ -403,7 +452,9 @@ func (s *Editor) PlanPalette(
 	builder := romwrite.NewBuilder(
 		s.image.Data,
 		romwrite.Protection{
-			Pointer: func(_ []byte, _ romwrite.Owner, site int) error { return s.mapWriteSite(s.format, site, PaletteField) },
+			Pointer: func(_ []byte, _ romwrite.Owner, site int) error {
+				return s.mapWriteSite(s.format, site, PaletteField)
+			},
 		},
 	)
 	if _, err := builder.Replace(
@@ -428,7 +479,11 @@ func (s *Editor) PlanPalette(
 }
 
 func (s *Editor) ApplyPalette(plan *PalettePlan) (err error) {
-	defer func() { err = fault.Wrap(err, "game.apply_map_palette", fault.Context{Resource: PaletteField}) }()
+	defer func() {
+		err = fault.Wrap(err, "game.apply_map_palette", fault.Context{
+			Resource: PaletteField,
+		})
+	}()
 	if plan == nil {
 		return rom.ErrStale
 	}

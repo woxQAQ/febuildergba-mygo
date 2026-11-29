@@ -30,7 +30,10 @@ const (
 )
 
 var (
-	ErrData      = fault.Code{ID: "game.invalid_arena", Kind: fault.InvalidData}
+	ErrData = fault.Code{
+		ID:   "game.invalid_arena",
+		Kind: fault.InvalidData,
+	}
 	ErrReference = fault.Code{
 		ID:   "game.arena_reference_conflict",
 		Kind: fault.Conflict,
@@ -54,11 +57,24 @@ type Format struct {
 	LinkUnits   int
 }
 
-func (k Kind) Owner() romwrite.Owner { return romwrite.Owner{Resource: "arena", ID: int(k)} }
-func (k Kind) ClassList() bool       { return k <= Magic }
+func (k Kind) Owner() romwrite.Owner {
+	return romwrite.Owner{
+		Resource: "arena",
+		ID:       int(k),
+	}
+}
+
+func (k Kind) ClassList() bool {
+	return k <= Magic
+}
 
 func (f Format) Groups() []Kind {
-	groups := []Kind{Melee, Ranged, Magic, BaseWeapons}
+	groups := []Kind{
+		Melee,
+		Ranged,
+		Magic,
+		BaseWeapons,
+	}
 	if f.LinkUnits != 0 {
 		groups = append(groups, LinkUnits)
 	}
@@ -68,25 +84,32 @@ func (f Format) Groups() []Kind {
 func (f Format) pointers(kind Kind) []int {
 	switch {
 	case kind.ClassList():
-		return []int{f.Classes[kind]}
+		return []int{
+			f.Classes[kind],
+		}
 	case kind == BaseWeapons:
 		return slices.Clone(f.BaseWeapons)
 	case kind == Upgrades:
-		return []int{f.Upgrades}
+		return []int{
+			f.Upgrades,
+		}
 	case kind == LinkUnits && f.LinkUnits != 0:
-		return []int{f.LinkUnits}
+		return []int{
+			f.LinkUnits,
+		}
 	default:
 		return nil
 	}
 }
 
 type table struct {
-	kind          Kind
-	address       int
-	pointers      []int
-	original, raw []byte
-	keys          []int
-	nextKey       int
+	kind     Kind
+	address  int
+	pointers []int
+	original []byte
+	raw      []byte
+	keys     []int
+	nextKey  int
 }
 
 func readPayload(data []byte, kind Kind, at int) ([]byte, error) {
@@ -181,7 +204,8 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 			result = append(
 				result,
 				romwrite.Claim{
-					Start: site, End: site + 4,
+					Start: site,
+					End:   site + 4,
 					Owner: kind.Owner(),
 					Site:  true,
 				},
@@ -195,7 +219,8 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				result = append(
 					result,
 					romwrite.Claim{
-						Start: at, End: at + len(raw),
+						Start: at,
+						End:   at + len(raw),
 						Owner: kind.Owner(),
 					},
 				)

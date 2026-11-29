@@ -30,7 +30,9 @@ func (v *Page) changeReview(
 		mapUses(c, state, plan.Uses(), locales.MapChangesScope(), v.nav.Jump)
 		ui.Column(c.Key("references")).
 			Gap(6).
-			Children(func() { v.changeReferences(c, state, entry, plan.References()) })
+			Children(func() {
+				v.changeReferences(c, state, entry, plan.References())
+			})
 		if !plan.Applicable() {
 			ui.Text(c, components.ErrorText(maps.ErrMapChangeReference)).
 				TextColor(c.Theme().Danger)
@@ -53,7 +55,9 @@ func (v *Page) changeReview(
 					OnClick(func() {
 						state.SetErr(
 							state.Edit(
-								func() error { return state.Session.Maps.ApplyChanges(plan) },
+								func() error {
+									return state.Session.Maps.ApplyChanges(plan)
+								},
 							),
 						)
 						if state.Err == nil {
@@ -64,7 +68,10 @@ func (v *Page) changeReview(
 				ui.Button(c, locales.MapBackToEdit()).
 					Bind(&entry.reviewFocus).
 					Disabled(state.Busy).
-					OnClick(func() { entry.preview = nil; entry.editFocus.Focus(c) })
+					OnClick(func() {
+						entry.preview = nil
+						entry.editFocus.Focus(c)
+					})
 			})
 			ui.Text(c, locales.MapEditScope()).
 				FontSize(components.FontCaption).
@@ -80,12 +87,28 @@ func (v *Page) changeReferenceRows(
 	references []maps.ChangeReference,
 ) {
 	entry.referenceList.Selected = &entry.referenceSelected
-	entry.referenceList.Key = func(index int) any { return index }
+	entry.referenceList.Key = func(index int) any {
+		return index
+	}
 	columns := []ui.TableColumn{
-		{ID: "chapter", Title: locales.Chapters(), Width: 90, Fixed: true},
-		{ID: "script", Title: locales.ScriptEditor()},
-		{ID: "selector", Title: locales.MapChangeSelector()},
-		{ID: "result", Title: locales.MapChangeTarget()},
+		{
+			ID:    "chapter",
+			Title: locales.Chapters(),
+			Width: 90,
+			Fixed: true,
+		},
+		{
+			ID:    "script",
+			Title: locales.ScriptEditor(),
+		},
+		{
+			ID:    "selector",
+			Title: locales.MapChangeSelector(),
+		},
+		{
+			ID:    "result",
+			Title: locales.MapChangeTarget(),
+		},
 	}
 	ui.Table(c.Key("change-references"), &entry.referenceList, columns, len(references), func(index, column int) {
 		ref := references[index]
@@ -125,7 +148,9 @@ func (v *Page) changeReferenceRows(
 		ref := references[entry.referenceSelected]
 		ui.Button(c, locales.MapChangeOpenScript()).
 			Disabled(state.Busy || v.nav.OpenScript == nil).
-			OnClick(func() { v.nav.OpenScript(ref.ScriptChapter, ref.Pointer) })
+			OnClick(func() {
+				v.nav.OpenScript(ref.ScriptChapter, ref.Pointer)
+			})
 	}
 }
 

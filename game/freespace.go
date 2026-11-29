@@ -22,16 +22,25 @@ const (
 
 var (
 	// ErrFreeClaimed marks a region a declared resource covers.
-	ErrFreeClaimed = fault.Code{ID: "space.free_claimed", Kind: fault.Conflict}
+	ErrFreeClaimed = fault.Code{
+		ID:   "space.free_claimed",
+		Kind: fault.Conflict,
+	}
 	// ErrFreeReferenced marks a region some word in the image resolves into.
 	ErrFreeReferenced = fault.Code{
 		ID:   "space.free_referenced",
 		Kind: fault.Conflict,
 	}
 	// ErrFreeFill marks a region that is not a uniform run of zeroes or FF bytes.
-	ErrFreeFill = fault.Code{ID: "space.free_fill", Kind: fault.InvalidInput}
+	ErrFreeFill = fault.Code{
+		ID:   "space.free_fill",
+		Kind: fault.InvalidInput,
+	}
 	// ErrFreeBounds marks a region the image does not hold.
-	ErrFreeBounds = fault.Code{ID: "space.not_free", Kind: fault.InvalidInput}
+	ErrFreeBounds = fault.Code{
+		ID:   "space.not_free",
+		Kind: fault.InvalidInput,
+	}
 )
 
 // FreeRanges lists the intervals this image proves unused, largest first, so a
@@ -47,7 +56,10 @@ func (s *Session) FreeRanges(data []byte) []romwrite.FreeRange {
 	claims := romwrite.ClaimRanges(s.claims(data))
 	var ranges []romwrite.FreeRange
 	for _, run := range fillRuns(data) {
-		region := romwrite.Range{Start: run.start, End: run.start + run.length}
+		region := romwrite.Range{
+			Start: run.start,
+			End:   run.start + run.length,
+		}
 		if err := s.freeEvidence(data, graph, claims, region); err != nil {
 			continue
 		}
@@ -112,11 +124,13 @@ func (s *Session) freeEvidence(
 			return fault.New(
 				ErrFreeClaimed,
 				"game.prove_free",
-				fault.Context{Range: &fault.Range{
-					Offset: claim.Start,
-					Length: claim.End - claim.Start,
-					Size:   len(data),
-				}},
+				fault.Context{
+					Range: &fault.Range{
+						Offset: claim.Start,
+						Length: claim.End - claim.Start,
+						Size:   len(data),
+					},
+				},
 				nil,
 			)
 		}
@@ -134,8 +148,9 @@ func (s *Session) freeEvidence(
 
 // fillRun is one maximal uniform run of pixels the scan found.
 type fillRun struct {
-	start, length int
-	fill          byte
+	start  int
+	length int
+	fill   byte
 }
 
 // fillRuns finds the maximal uniform runs of zeroes or FF bytes, which are the
@@ -155,7 +170,11 @@ func fillRuns(data []byte) []fillRun {
 		if end-at >= freeRangeMinimum {
 			runs = append(
 				runs,
-				fillRun{start: at, length: end - at, fill: fill},
+				fillRun{
+					start:  at,
+					length: end - at,
+					fill:   fill,
+				},
 			)
 		}
 		at = end

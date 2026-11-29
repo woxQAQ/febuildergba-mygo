@@ -50,7 +50,9 @@ func NewLogViewer(source *applog.RingBuffer) *LogViewer {
 		source:    source,
 		selection: -1,
 		split:     62,
-		list:      ui.ListState{FollowEnd: true},
+		list: ui.ListState{
+			FollowEnd: true,
+		},
 	}
 }
 
@@ -145,7 +147,13 @@ func (viewer *LogViewer) View(c *ui.Context) {
 					MinWidth(220).
 					Label(locales.LogSearch()).
 					Placeholder(locales.LogSearch())
-				ui.Select(c.Key("level"), &viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
+				ui.Select(c.Key("level"), &viewer.level, []string{
+					all,
+					"DEBUG",
+					"INFO",
+					"WARN",
+					"ERROR",
+				}).
 					Width(128).
 					Label(locales.LogMinimumLevel())
 				pause, pauseIcon := locales.LogPause(), icons.Lucide.Pause()
@@ -153,13 +161,19 @@ func (viewer *LogViewer) View(c *ui.Context) {
 					pause, pauseIcon = locales.LogResume(), icons.Lucide.Play()
 				}
 				components.ActionButton(c.Key("pause"), pauseIcon, pause).
-					OnClick(func() { viewer.paused = !viewer.paused })
+					OnClick(func() {
+						viewer.paused = !viewer.paused
+					})
 				components.ActionButton(c, icons.Lucide.ChevronsDown(), locales.LogLatest()).
 					Disabled(len(viewer.rows) == 0).
-					OnClick(func() { viewer.list.ScrollToEnd() })
+					OnClick(func() {
+						viewer.list.ScrollToEnd()
+					})
 				components.ActionButton(c, icons.Lucide.Copy(), locales.LogCopyFiltered()).
 					Disabled(len(viewer.rows) == 0).
-					OnClick(func() { viewer.copyFiltered(c) })
+					OnClick(func() {
+						viewer.copyFiltered(c)
+					})
 				ui.Button(c, locales.LogClearView()).
 					Tooltip(locales.LogClearHelp()).
 					OnClick(func() {
@@ -168,10 +182,16 @@ func (viewer *LogViewer) View(c *ui.Context) {
 						}
 						viewer.selected = nil
 						viewer.selection = -1
-						viewer.list = ui.ListState{FollowEnd: true}
+						viewer.list = ui.ListState{
+							FollowEnd: true,
+						}
 					})
 			})
-		ui.SplitVerticalPercent(c.Key("log-panes"), &viewer.split, func() { viewer.table(c) }, func() { viewer.details(c) }).
+		ui.SplitVerticalPercent(c.Key("log-panes"), &viewer.split, func() {
+			viewer.table(c)
+		}, func() {
+			viewer.details(c)
+		}).
 			Grow(1)
 		ui.Row(c.Key("status")).
 			Wrap().
@@ -199,7 +219,9 @@ func (viewer *LogViewer) View(c *ui.Context) {
 				}
 			})
 	})
-	c.OnShortcut(ui.Cmd, ui.KeyF, func() { viewer.search.SelectAll(c) })
+	c.OnShortcut(ui.Cmd, ui.KeyF, func() {
+		viewer.search.SelectAll(c)
+	})
 }
 
 func (viewer *LogViewer) table(c *ui.Context) {
@@ -207,17 +229,41 @@ func (viewer *LogViewer) table(c *ui.Context) {
 		ui.Column(c).
 			Fill().
 			Padding(16).
-			Children(func() { ui.Text(c, locales.LogNoEntries()).TextColor(c.Theme().TextMuted) })
+			Children(func() {
+				ui.Text(c, locales.LogNoEntries()).
+					TextColor(c.Theme().TextMuted)
+			})
 		return
 	}
 	viewer.list.Selected = &viewer.selection
-	viewer.list.Key = func(row int) any { return viewer.entries[viewer.rows[row]].entry.Sequence }
-	viewer.list.Label = func(row int) string { return viewer.entries[viewer.rows[row]].entry.Message }
+	viewer.list.Key = func(row int) any {
+		return viewer.entries[viewer.rows[row]].entry.Sequence
+	}
+	viewer.list.Label = func(row int) string {
+		return viewer.entries[viewer.rows[row]].entry.Message
+	}
 	columns := []ui.TableColumn{
-		{ID: "time", Title: locales.LogTime(), Width: 112, Fixed: true},
-		{ID: "level", Title: locales.LogLevel(), Width: 72, Fixed: true},
-		{ID: "operation", Title: locales.LogOperation(), Width: 180},
-		{ID: "message", Title: locales.LogMessage()},
+		{
+			ID:    "time",
+			Title: locales.LogTime(),
+			Width: 112,
+			Fixed: true,
+		},
+		{
+			ID:    "level",
+			Title: locales.LogLevel(),
+			Width: 72,
+			Fixed: true,
+		},
+		{
+			ID:    "operation",
+			Title: locales.LogOperation(),
+			Width: 180,
+		},
+		{
+			ID:    "message",
+			Title: locales.LogMessage(),
+		},
 	}
 	ui.Table(c.Key("entries"), &viewer.list, columns, len(viewer.rows), func(row, column int) {
 		entry := viewer.entries[viewer.rows[row]].entry

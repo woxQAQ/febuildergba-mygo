@@ -51,7 +51,10 @@ func wordVariantFixture(
 }
 
 func TestScriptRouteResourcesWorkflow(t *testing.T) {
-	for _, version := range []string{"FE7J", "FE7U"} {
+	for _, version := range []string{
+		"FE7J",
+		"FE7U",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f, raw := wordVariantFixture(t, version)
 			s := testutil.Open(t, f)
@@ -141,7 +144,12 @@ func TestScriptRouteResourcesWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			after := s.Document.Snapshot()
-			packed := append([]byte{2, 0, 1, 0}, changed...)
+			packed := append([]byte{
+				2,
+				0,
+				1,
+				0,
+			}, changed...)
 			if !bytes.Equal(
 				after.Data[plan.Destination():plan.Destination()+plan.Length()],
 				packed,
@@ -186,7 +194,11 @@ func TestScriptRouteResourcesWorkflow(t *testing.T) {
 }
 
 func TestScriptRouteResourceFailures(t *testing.T) {
-	for _, scenario := range []string{"text", "deployment", "party null"} {
+	for _, scenario := range []string{
+		"text",
+		"deployment",
+		"party null",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f, _ := wordVariantFixture(t, "FE7U")
 			s := testutil.Open(t, f)

@@ -12,8 +12,9 @@ import (
 // Resize describes the dimensions and confirmed shared uses being reviewed.
 // The chapter coordinator supplies impacts from deployments and event scripts.
 type Resize struct {
-	Before, After image.Point
-	Uses          []Use
+	Before image.Point
+	After  image.Point
+	Uses   []Use
 }
 
 // Source supplies facts and checks owned by other chapter resources. It does

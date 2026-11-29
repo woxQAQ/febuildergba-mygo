@@ -17,12 +17,20 @@ type HexEditor struct {
 	MenuStateChanged func()
 	page             *hexeditor.Page
 	session          *game.Session
-	menuState        struct{ text, undo, redo, busy bool }
+	menuState        struct {
+		text bool
+		undo bool
+		redo bool
+		busy bool
+	}
 }
 
 func NewHexEditor(source *editor.State) *HexEditor {
 	state := source.NewView()
-	return &HexEditor{Editor: state, page: hexeditor.New(state)}
+	return &HexEditor{
+		Editor: state,
+		page:   hexeditor.New(state),
+	}
 }
 
 func (viewer *HexEditor) syncSession() {
@@ -53,9 +61,16 @@ func (viewer *HexEditor) View(c *ui.Context) {
 	})
 	state.ResolveHistoryFocus(c.FocusTakesText())
 	history := state.History()
-	context := struct{ text, undo, redo, busy bool }{
-		text: state.TextFocused, undo: history.Undo != nil,
-		redo: history.Redo != nil, busy: state.Busy,
+	context := struct {
+		text bool
+		undo bool
+		redo bool
+		busy bool
+	}{
+		text: state.TextFocused,
+		undo: history.Undo != nil,
+		redo: history.Redo != nil,
+		busy: state.Busy,
 	}
 	if context != viewer.menuState {
 		viewer.menuState = context

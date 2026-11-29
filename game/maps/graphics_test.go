@@ -53,7 +53,10 @@ func exportedGraphics(
 
 func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
+		for _, slot := range []maps.GraphicsSlot{
+			maps.FirstGraphics,
+			maps.SecondGraphics,
+		} {
 			t.Run(fmt.Sprintf("%s/%d", version.Name, slot), func(t *testing.T) {
 				f := testutil.NewMapFixture(version.Name)
 				stride := 148
@@ -89,11 +92,21 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 				}
 				bitmap := exportedGraphics(t, source, 1)
 				if bitmap.Bounds() != image.Rect(0, 0, 128, 8) ||
-					bitmap.Palette[1] != (color.RGBA{R: 247, G: 8, A: 255}) ||
-					bitmap.Palette[0] != (color.RGBA{G: 255, B: 255, A: 255}) {
+					bitmap.Palette[1] != (color.RGBA{
+						R: 247,
+						G: 8,
+						A: 255,
+					}) ||
+					bitmap.Palette[0] != (color.RGBA{
+						G: 255,
+						B: 255,
+						A: 255,
+					}) {
 					t.Fatal("fixed palette bank or opaque zero", bitmap.Palette)
 				}
-				want := bytes.Repeat([]byte{0x55}, count*32)
+				want := bytes.Repeat([]byte{
+					0x55,
+				}, count*32)
 				if slot == maps.FirstGraphics {
 					for index := range 32 {
 						want[index] = 0x11
@@ -116,7 +129,12 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 				bitmap.SetColorIndex(0, 0, 2)
 				bitmap.SetColorIndex(1, 0, 3)
 				bitmap.SetColorIndex(count*8-1, 7, 4)
-				bitmap.Palette[2] = color.RGBA{R: 9, G: 13, B: 17, A: 255}
+				bitmap.Palette[2] = color.RGBA{
+					R: 9,
+					G: 13,
+					B: 17,
+					A: 255,
+				}
 				want[0], want[len(want)-1] = 0x32, 0x45
 				draft, err := source.ImportPNG(
 					graphicsPNG(t, bitmap),
@@ -127,7 +145,10 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 				}
 				preview, err := draft.Image(0)
 				if err != nil ||
-					preview.At(0, 0) != (color.RGBA{G: 255, A: 255}) {
+					preview.At(0, 0) != (color.RGBA{
+						G: 255,
+						A: 255,
+					}) {
 					t.Fatal("PNG colors replaced ROM palette", err)
 				}
 				plan, err := s.Maps.PlanGraphics(draft)
@@ -218,7 +239,12 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 }
 
 func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
-	for _, scenario := range []string{"cross-chapter", "same-entry", "overlap", "independent-overlap"} {
+	for _, scenario := range []string{
+		"cross-chapter",
+		"same-entry",
+		"overlap",
+		"independent-overlap",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			chapter, list := f.GetPosition(
@@ -248,7 +274,9 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 				f.WriteU8(chapter+7, 10)
 			}
 			if scenario == "overlap" || scenario == "independent-overlap" {
-				pixels := bytes.Repeat([]byte{0x11}, 513*32)
+				pixels := bytes.Repeat([]byte{
+					0x11,
+				}, 513*32)
 				f.WriteAt(0x240000, literalMapLZ(pixels))
 				f.WritePointer(list+5*4, 0x240000)
 				f.WriteU8(chapter+4, 5)
@@ -292,7 +320,10 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 			if preview.Map.Image.RGBAAt(
 				point.X,
 				point.Y,
-			) != (color.RGBA{G: 255, A: 255}) {
+			) != (color.RGBA{
+				G: 255,
+				A: 255,
+			}) {
 				t.Fatal("selected consumer preview")
 			}
 			plan, err := s.Maps.PlanGraphics(draft)
@@ -342,13 +373,19 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 				read.Image.RGBAAt(
 					point.X,
 					point.Y,
-				) != (color.RGBA{G: 255, A: 255}) {
+				) != (color.RGBA{
+					G: 255,
+					A: 255,
+				}) {
 				t.Fatal("preview/apply disagreement", err)
 			}
 			if scenario == "cross-chapter" || scenario == "same-entry" {
 				shared, err := s.Maps.Read(1)
 				if err != nil ||
-					shared.Image.RGBAAt(0, 16) != (color.RGBA{G: 255, A: 255}) {
+					shared.Image.RGBAAt(0, 16) != (color.RGBA{
+						G: 255,
+						A: 255,
+					}) {
 					t.Fatal("second role did not update", err)
 				}
 			}
@@ -358,7 +395,11 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 					independent.Image.RGBAAt(
 						0,
 						0,
-					) != (color.RGBA{R: 255, B: 255, A: 255}) {
+					) != (color.RGBA{
+						R: 255,
+						B: 255,
+						A: 255,
+					}) {
 					t.Fatal("independent later consumer was replaced", err)
 				}
 			}
@@ -367,7 +408,15 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 }
 
 func TestMapGraphicsIndependentPreviewResources(t *testing.T) {
-	for _, scenario := range []string{"bad-map", "bad-config", "bad-other-graphics", "bad-first-graphics", "bad-palette", "unaligned-palette", "header-palette"} {
+	for _, scenario := range []string{
+		"bad-map",
+		"bad-config",
+		"bad-other-graphics",
+		"bad-first-graphics",
+		"bad-palette",
+		"unaligned-palette",
+		"header-palette",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			slot := maps.FirstGraphics
@@ -399,7 +448,9 @@ func TestMapGraphicsIndependentPreviewResources(t *testing.T) {
 			}
 			colors := make(color.Palette, 16)
 			for index := range colors {
-				colors[index] = color.RGBA{A: 255}
+				colors[index] = color.RGBA{
+					A: 255,
+				}
 			}
 			bitmap := image.NewPaletted(image.Rect(0, 0, 128, 8), colors)
 			bitmap.SetColorIndex(0, 0, 2)
@@ -432,7 +483,29 @@ func TestMapGraphicsIndependentPreviewResources(t *testing.T) {
 }
 
 func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
-	for _, scenario := range []string{"invalid", "truecolor", "size", "index", "alpha", "padding", "oversize", "no-op", "palette-only", "absent", "negative-slot", "wide-slot", "record-overlap", "payload-overlap", "own-payload-overlap", "other-resource-entry", "cross-role-capacity", "revision", "layout", "document", "capacity"} {
+	for _, scenario := range []string{
+		"invalid",
+		"truecolor",
+		"size",
+		"index",
+		"alpha",
+		"padding",
+		"oversize",
+		"no-op",
+		"palette-only",
+		"absent",
+		"negative-slot",
+		"wide-slot",
+		"record-overlap",
+		"payload-overlap",
+		"own-payload-overlap",
+		"other-resource-entry",
+		"cross-role-capacity",
+		"revision",
+		"layout",
+		"document",
+		"capacity",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			list, at := f.GetPosition(
@@ -461,7 +534,9 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 			case "cross-role-capacity":
 				f.WriteAt(
 					0x240000,
-					literalMapLZ(bytes.Repeat([]byte{0x11}, 513*32)),
+					literalMapLZ(bytes.Repeat([]byte{
+						0x11,
+					}, 513*32)),
 				)
 				f.WritePointer(list+4, 0x240000)
 				f.WriteU8(f.GetPosition("chapters")+148+5, 1)
@@ -471,7 +546,9 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -513,14 +590,21 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 				}
 				switch scenario {
 				case "index":
-					bitmap.Palette = append(bitmap.Palette, color.RGBA{A: 255})
+					bitmap.Palette = append(bitmap.Palette, color.RGBA{
+						A: 255,
+					})
 					bitmap.SetColorIndex(0, 0, 16)
 				case "alpha":
 					bitmap.Palette[0] = color.RGBA{}
 				case "padding":
 					bitmap.SetColorIndex(16, 0, 2)
 				case "palette-only":
-					bitmap.Palette[2] = color.RGBA{R: 12, G: 34, B: 56, A: 255}
+					bitmap.Palette[2] = color.RGBA{
+						R: 12,
+						G: 34,
+						B: 56,
+						A: 255,
+					}
 				}
 				content := graphicsPNG(t, bitmap)
 				switch scenario {
@@ -569,7 +653,9 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 						case "revision":
 							err = s.Records.Set(
 								records.Units,
-								[]int{1},
+								[]int{
+									1,
+								},
 								"level",
 								9,
 							)
@@ -637,7 +723,9 @@ func TestMapGraphicsNativeSheetSizes(t *testing.T) {
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
-			pixels := bytes.Repeat([]byte{0x11}, scenario.count*32)
+			pixels := bytes.Repeat([]byte{
+				0x11,
+			}, scenario.count*32)
 			pixels[(scenario.count-1)*32] = 0x32
 			f.WriteAt(0x240000, literalMapLZ(pixels))
 			id := 1
@@ -676,7 +764,9 @@ func TestMapGraphicsNativeSheetSizes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.ChangedTiles(), []int{scenario.count - 1}) {
+			if !slices.Equal(plan.ChangedTiles(), []int{
+				scenario.count - 1,
+			}) {
 				t.Fatal("changed tile numbering", plan.ChangedTiles())
 			}
 			if err := s.Maps.ApplyGraphics(plan); err != nil {
@@ -711,8 +801,14 @@ func literalMapLZ(data []byte) []byte {
 
 func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
-			for _, bank := range []int{2, 7} {
+		for _, slot := range []maps.GraphicsSlot{
+			maps.FirstGraphics,
+			maps.SecondGraphics,
+		} {
+			for _, bank := range []int{
+				2,
+				7,
+			} {
 				t.Run(
 					fmt.Sprintf("%s/%d/%d", version.Name, slot, bank),
 					func(t *testing.T) {
@@ -791,8 +887,15 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 							t.Fatal(err)
 						}
 						clear(content)
-						bitmap.Palette[2] = color.RGBA{A: 255}
-						wantColor := color.RGBA{R: 8, G: 16, B: 16, A: 255}
+						bitmap.Palette[2] = color.RGBA{
+							A: 255,
+						}
+						wantColor := color.RGBA{
+							R: 8,
+							G: 16,
+							B: 16,
+							A: 255,
+						}
 						preview, err := draft.Image(bank)
 						if err != nil || preview.At(0, 0) != wantColor {
 							t.Fatal("quantized joint preview", err)
@@ -860,9 +963,13 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 							after.Data[graphicsAt:],
 							0x8000,
 						)
-						wantPixels := bytes.Repeat([]byte{0x55}, count*32)
+						wantPixels := bytes.Repeat([]byte{
+							0x55,
+						}, count*32)
 						if slot == maps.FirstGraphics {
-							copy(wantPixels, bytes.Repeat([]byte{0x11}, 32))
+							copy(wantPixels, bytes.Repeat([]byte{
+								0x11,
+							}, 32))
 							wantPixels[3], wantPixels[28], wantPixels[31] = 0x21, 0x13, 0x41
 						}
 						wantPixels[0] = 0x32
@@ -878,7 +985,10 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 							t.Fatal("fixed bytes/high bit", err)
 						}
 						preserved := bytes.Clone(after.Data[:len(before.Data)])
-						for _, site := range []int{graphicsSite, paletteSite} {
+						for _, site := range []int{
+							graphicsSite,
+							paletteSite,
+						} {
 							copy(
 								preserved[site:site+4],
 								before.Data[site:site+4],
@@ -928,7 +1038,12 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 }
 
 func TestMapGraphicsJointImportPartialChanges(t *testing.T) {
-	for _, mode := range []string{"pixels", "colors", "none", "quantized-none"} {
+	for _, mode := range []string{
+		"pixels",
+		"colors",
+		"none",
+		"quantized-none",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -941,13 +1056,21 @@ func TestMapGraphicsJointImportPartialChanges(t *testing.T) {
 			case "pixels":
 				bitmap.SetColorIndex(0, 0, 2)
 			case "colors":
-				bitmap.Palette[1] = color.RGBA{B: 255, A: 255}
+				bitmap.Palette[1] = color.RGBA{
+					B: 255,
+					A: 255,
+				}
 			case "quantized-none":
-				bitmap.Palette[1] = color.RGBA{R: 254, A: 255}
+				bitmap.Palette[1] = color.RGBA{
+					R: 254,
+					A: 255,
+				}
 			}
 			draft, err := source.ImportPNG(
 				graphicsPNG(t, bitmap),
-				maps.GraphicsImport{WithPalette: true},
+				maps.GraphicsImport{
+					WithPalette: true,
+				},
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -987,7 +1110,18 @@ func TestMapGraphicsJointImportPartialChanges(t *testing.T) {
 }
 
 func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
-	for _, scenario := range []string{"negative-bank", "wide-bank", "missing-colors", "unused-alpha", "missing-palette", "palette-overlap", "partial-capacity", "revision", "layout", "document"} {
+	for _, scenario := range []string{
+		"negative-bank",
+		"wide-bank",
+		"missing-colors",
+		"unused-alpha",
+		"missing-palette",
+		"palette-overlap",
+		"partial-capacity",
+		"revision",
+		"layout",
+		"document",
+	} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			if scenario == "missing-palette" {
@@ -1003,7 +1137,9 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"grow",
-					rom.Edit{Size: rom.MaxSize - 64},
+					rom.Edit{
+						Size: rom.MaxSize - 64,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -1023,8 +1159,13 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 			}
 			bitmap := exportedGraphics(t, valid, 0)
 			bitmap.SetColorIndex(0, 0, 2)
-			bitmap.Palette[2] = color.RGBA{B: 255, A: 255}
-			options := maps.GraphicsImport{WithPalette: true}
+			bitmap.Palette[2] = color.RGBA{
+				B: 255,
+				A: 255,
+			}
+			options := maps.GraphicsImport{
+				WithPalette: true,
+			}
 			switch scenario {
 			case "negative-bank":
 				options.Bank = -1
@@ -1053,7 +1194,11 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 				plan, planErr := s.Maps.PlanGraphics(draft)
 				err = planErr
 				if slices.Contains(
-					[]string{"revision", "layout", "document"},
+					[]string{
+						"revision",
+						"layout",
+						"document",
+					},
 					scenario,
 				) {
 					if err != nil {
@@ -1061,7 +1206,9 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 					}
 					switch scenario {
 					case "revision":
-						err = s.Records.Set(records.Units, []int{1}, "level", 9)
+						err = s.Records.Set(records.Units, []int{
+							1,
+						}, "level", 9)
 					case "layout":
 						table := s.Records.Table(records.Chapters)
 						err = s.Records.UseLayout(

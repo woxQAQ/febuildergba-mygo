@@ -48,12 +48,20 @@ func structSession(
 		t.Fatal(err)
 	}
 	if protect == nil {
-		protect = func([]byte, romwrite.Owner, romwrite.Range) error { return nil }
+		protect = func([]byte, romwrite.Owner, romwrite.Range) error {
+			return nil
+		}
 	}
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: fstest.MapFS{}},
-		patch.Source{ProtectRange: protect},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fstest.MapFS{},
+		},
+		patch.Source{
+			ProtectRange: protect,
+		},
 		testutil.TextVersions[0].Format(),
 	)
 	return document, editor
@@ -76,35 +84,59 @@ func structDefinition() *patch.Definition {
 		Path: "FE8U/test/PATCH_struct.json",
 		Dir:  "FE8U/test",
 		Type: "STRUCT",
-		Install: &patch.Install{Struct: &patch.StructInstall{
-			Pointer:   "0x400000",
-			DataSize:  tableSize,
-			DataCount: "6",
-			Fields: []patch.StructField{
-				{
-					Offset: 0,
-					Type:   "B",
-					Width:  1,
-					Labels: map[string]string{"ja": "byte"},
+		Install: &patch.Install{
+			Struct: &patch.StructInstall{
+				Pointer:   "0x400000",
+				DataSize:  tableSize,
+				DataCount: "6",
+				Fields: []patch.StructField{
+					{
+						Offset: 0,
+						Type:   "B",
+						Width:  1,
+						Labels: map[string]string{
+							"ja": "byte",
+						},
+					},
+					{
+						Offset: 1,
+						Type:   "b",
+						Width:  1,
+						Labels: map[string]string{
+							"ja": "signed",
+						},
+					},
+					{
+						Offset: 2,
+						Type:   "W",
+						Width:  2,
+						Labels: map[string]string{
+							"ja": "word",
+						},
+					},
+					{
+						Offset: 4,
+						Type:   "l",
+						Width:  1,
+					},
+					{
+						Offset: 4,
+						Type:   "h",
+						Width:  1,
+					},
+					{
+						Offset: 5,
+						Type:   "B",
+						Width:  1,
+					},
+					{
+						Offset: 6,
+						Type:   "W",
+						Width:  2,
+					},
 				},
-				{
-					Offset: 1,
-					Type:   "b",
-					Width:  1,
-					Labels: map[string]string{"ja": "signed"},
-				},
-				{
-					Offset: 2,
-					Type:   "W",
-					Width:  2,
-					Labels: map[string]string{"ja": "word"},
-				},
-				{Offset: 4, Type: "l", Width: 1},
-				{Offset: 4, Type: "h", Width: 1},
-				{Offset: 5, Type: "B", Width: 1},
-				{Offset: 6, Type: "W", Width: 2},
 			},
-		}},
+		},
 	}
 }
 
@@ -164,7 +196,16 @@ func TestStructDraftReadsAndWritesOneRecord(t *testing.T) {
 	record := after.Data[tableAt+2*tableSize:][:tableSize]
 	// The nibbles share the byte at offset 4: the high half holds 0x0B and the
 	// low half 0x0A.
-	want := []byte{0x7F, 0x21, 0x22, 0x23, 0xBA, 0x25, 0x34, 0x12}
+	want := []byte{
+		0x7F,
+		0x21,
+		0x22,
+		0x23,
+		0xBA,
+		0x25,
+		0x34,
+		0x12,
+	}
 	if !bytes.Equal(record, want) {
 		t.Fatalf("record: %X want %X", record, want)
 	}
@@ -274,7 +315,14 @@ func TestStructTableResolvesTheRecordCount(t *testing.T) {
 	if err := document.Apply(
 		document.State().Revision,
 		"test",
-		[]rom.Change{{Offset: tableAt, Data: []byte{0x99}}},
+		[]rom.Change{
+			{
+				Offset: tableAt,
+				Data: []byte{
+					0x99,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -338,10 +386,16 @@ func TestStructExpandMovesTheTableAndKeepsItsTerminator(t *testing.T) {
 		t.Fatal(err)
 	}
 	editor := patch.NewEditor(
-		edit.New(document, func([]byte) bool { return true }),
-		patch.Catalog{FS: fstest.MapFS{}},
+		edit.New(document, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fstest.MapFS{},
+		},
 		patch.Source{
-			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error {
+				return nil
+			},
 		},
 		testutil.TextVersions[0].Format(),
 	)
@@ -381,7 +435,9 @@ func TestStructExpandMovesTheTableAndKeepsItsTerminator(t *testing.T) {
 	// The definition's terminator follows the records it now holds.
 	if !bytes.Equal(
 		grown_[8*tableSize:],
-		bytes.Repeat([]byte{0xFF}, 8),
+		bytes.Repeat([]byte{
+			0xFF,
+		}, 8),
 	) {
 		t.Fatalf("terminator: %X", grown_[8*tableSize:])
 	}
@@ -446,11 +502,15 @@ func TestStructListNamesRecords(t *testing.T) {
 // the file beside the definition holds `id=label` lines with hexadecimal ids, and a
 // kind without one has no options.
 func TestStructComboOptionsReadsAResource(t *testing.T) {
-	catalog := patch.Catalog{FS: fstest.MapFS{
-		"FE8U/test/Anime.txt": &fstest.MapFile{Data: []byte(
-			"// a comment line\n0x1=Sword\n2=Lance // trailing\n\n# another\n0x10=Axe\n",
-		)},
-	}}
+	catalog := patch.Catalog{
+		FS: fstest.MapFS{
+			"FE8U/test/Anime.txt": &fstest.MapFile{
+				Data: []byte(
+					"// a comment line\n0x1=Sword\n2=Lance // trailing\n\n# another\n0x10=Axe\n",
+				),
+			},
+		},
+	}
 	definition := structDefinition()
 	options, err := catalog.ComboOptions(definition, "$COMBO Anime.txt")
 	if err != nil {
@@ -572,10 +632,16 @@ func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	editor := patch.NewEditor(
-		edit.New(fresh, func([]byte) bool { return true }),
-		patch.Catalog{FS: fstest.MapFS{}},
+		edit.New(fresh, func([]byte) bool {
+			return true
+		}),
+		patch.Catalog{
+			FS: fstest.MapFS{},
+		},
 		patch.Source{
-			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error {
+				return nil
+			},
 		},
 		testutil.TextVersions[0].Format(),
 	)
@@ -584,12 +650,20 @@ func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
 		Path: "FE8U/test/PATCH_struct.json",
 		Dir:  "FE8U/test",
 		Type: "STRUCT",
-		Install: &patch.Install{Struct: &patch.StructInstall{
-			Pointer:   "0x400000",
-			DataSize:  4,
-			DataCount: "2",
-			Fields:    []patch.StructField{{Offset: 0, Type: "P", Width: 4}},
-		}},
+		Install: &patch.Install{
+			Struct: &patch.StructInstall{
+				Pointer:   "0x400000",
+				DataSize:  4,
+				DataCount: "2",
+				Fields: []patch.StructField{
+					{
+						Offset: 0,
+						Type:   "P",
+						Width:  4,
+					},
+				},
+			},
+		},
 	}
 	exported, err := editor.ExportStruct(definition)
 	if err != nil {
@@ -603,14 +677,31 @@ func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
 	if err := document.Apply(
 		document.State().Revision,
 		"test",
-		[]rom.Change{{Offset: 0, Data: []byte{0x11}}},
+		[]rom.Change{
+			{
+				Offset: 0,
+				Data: []byte{
+					0x11,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}
 	if err := document.Apply(
 		document.State().Revision,
 		"test",
-		[]rom.Change{{Offset: 0x401000, Data: []byte{0x99, 0x99, 0x99, 0x99}}},
+		[]rom.Change{
+			{
+				Offset: 0x401000,
+				Data: []byte{
+					0x99,
+					0x99,
+					0x99,
+					0x99,
+				},
+			},
+		},
 	); err != nil {
 		t.Fatal(err)
 	}

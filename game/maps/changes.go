@@ -31,28 +31,32 @@ var (
 // MapChange identifies a table record; ID is the native event ID, not its index.
 // A zero tile in its payload preserves the current map cell.
 type Change struct {
-	ID, Address int
-	Bounds      image.Rectangle
+	ID      int
+	Address int
+	Bounds  image.Rectangle
 }
 
 type mapChangeRecord struct {
-	header               [12]byte
-	address              int
-	tiles, originalTiles []byte
+	header        [12]byte
+	address       int
+	tiles         []byte
+	originalTiles []byte
 }
 
 func (r mapChangeRecord) info() Change {
 	x, y := int(r.header[1]), int(r.header[2])
 	return Change{
-		ID: int(r.header[0]), Address: r.address,
-		Bounds: image.Rect(x, y, x+int(r.header[3]), y+int(r.header[4])),
+		ID:      int(r.header[0]),
+		Address: r.address,
+		Bounds:  image.Rect(x, y, x+int(r.header[3]), y+int(r.header[4])),
 	}
 }
 
 type mapChangeTable struct {
-	pointer, address int
-	rows             []mapChangeRecord
-	terminator       []byte
+	pointer    int
+	address    int
+	rows       []mapChangeRecord
+	terminator []byte
 }
 
 // readMapChanges follows the change-specific PLIST, including a valid ID zero.
@@ -63,7 +67,9 @@ func readMapChanges(data []byte, root int, id int64) (mapChangeTable, error) {
 		!gba.Within(data, list+int(id)*4, 4) {
 		return mapChangeTable{}, ErrMapChanges
 	}
-	result := mapChangeTable{pointer: list + int(id)*4}
+	result := mapChangeTable{
+		pointer: list + int(id)*4,
+	}
 	if gba.Uint32(data, result.pointer) == 0 {
 		result.terminator = make([]byte, 12)
 		result.terminator[0] = 0xFF
@@ -85,7 +91,9 @@ func readMapChanges(data []byte, root int, id int64) (mapChangeTable, error) {
 		if index == maxMapChanges || !gba.Within(data, at, 12) {
 			return mapChangeTable{}, ErrMapChanges
 		}
-		row := mapChangeRecord{address: at}
+		row := mapChangeRecord{
+			address: at,
+		}
 		copy(row.header[:], data[at:at+12])
 		area := int(row.header[3]) * int(row.header[4])
 		if area > MaxMapCells {
@@ -139,7 +147,9 @@ func mapChangeInfos(rows []mapChangeRecord) []Change {
 func mapChangeIndex(rows []mapChangeRecord, id int) int {
 	return slices.IndexFunc(
 		rows,
-		func(row mapChangeRecord) bool { return int(row.header[0]) == id },
+		func(row mapChangeRecord) bool {
+			return int(row.header[0]) == id
+		},
 	)
 }
 
@@ -153,7 +163,10 @@ func mapChangeAt(rows []mapChangeRecord, point image.Point) int {
 	return id
 }
 
-type mapChangesHistory struct{ before, after []mapChangeRecord }
+type mapChangesHistory struct {
+	before []mapChangeRecord
+	after  []mapChangeRecord
+}
 
 // MapChangesDraft keeps table order, IDs, padding and independent payload
 // ownership. Row snapshots and their tile slices are immutable after recording.
@@ -187,19 +200,33 @@ func (d *ChangesDraft) Current(
 	return d.base.Current(s)
 }
 
-func (d *ChangesDraft) Chapter() int { return d.base.Chapter() }
+func (d *ChangesDraft) Chapter() int {
+	return d.base.Chapter()
+}
 
-func (d *ChangesDraft) Entries() []Change { return mapChangeInfos(d.rows) }
+func (d *ChangesDraft) Entries() []Change {
+	return mapChangeInfos(d.rows)
+}
 
-func (d *ChangesDraft) Tileset() (Preview, error) { return d.base.Tileset() }
+func (d *ChangesDraft) Tileset() (Preview, error) {
+	return d.base.Tileset()
+}
 
-func (d *ChangesDraft) Size() image.Point { return image.Pt(d.base.Width(), d.base.Height()) }
+func (d *ChangesDraft) Size() image.Point {
+	return image.Pt(d.base.Width(), d.base.Height())
+}
 
-func (d *ChangesDraft) CanUndo() bool { return d.cursor > 0 }
+func (d *ChangesDraft) CanUndo() bool {
+	return d.cursor > 0
+}
 
-func (d *ChangesDraft) CanRedo() bool { return d.cursor < len(d.history) }
+func (d *ChangesDraft) CanRedo() bool {
+	return d.cursor < len(d.history)
+}
 
-func (d *ChangesDraft) Modified() bool { return !equalMapChanges(d.rows, d.original.rows) }
+func (d *ChangesDraft) Modified() bool {
+	return !equalMapChanges(d.rows, d.original.rows)
+}
 
 func equalMapChanges(a, b []mapChangeRecord) bool {
 	return slices.EqualFunc(a, b, func(x, y mapChangeRecord) bool {
@@ -213,7 +240,10 @@ func (d *ChangesDraft) record(rows []mapChangeRecord) {
 	}
 	d.history = append(
 		d.history[:d.cursor],
-		mapChangesHistory{before: d.rows, after: rows},
+		mapChangesHistory{
+			before: d.rows,
+			after:  rows,
+		},
 	)
 	d.cursor++
 	d.rows = rows
@@ -250,7 +280,9 @@ func (d *ChangesDraft) validID(id, except int) bool {
 }
 
 func (d *ChangesDraft) validBounds(bounds image.Rectangle) bool {
-	return !bounds.Empty() && bounds.In(image.Rectangle{Max: d.Size()})
+	return !bounds.Empty() && bounds.In(image.Rectangle{
+		Max: d.Size(),
+	})
 }
 
 func (d *ChangesDraft) FreeID() (int, error) {
@@ -267,7 +299,9 @@ func (d *ChangesDraft) Add(id int, bounds image.Rectangle) error {
 		!d.validBounds(bounds) {
 		return edit.ErrValue
 	}
-	row := mapChangeRecord{tiles: make([]byte, bounds.Dx()*bounds.Dy()*2)}
+	row := mapChangeRecord{
+		tiles: make([]byte, bounds.Dx()*bounds.Dy()*2),
+	}
 	setMapChangeHeader(&row, id, bounds)
 	d.record(append(slices.Clone(d.rows), row))
 	return nil
@@ -365,7 +399,9 @@ func (d *ChangesDraft) Preview(index int, applied bool) (Preview, error) {
 	content := bytes.Clone(d.base.content)
 	if applied && index >= 0 && index < len(d.rows) {
 		row := d.rows[index]
-		bounds := row.info().Bounds.Intersect(image.Rectangle{Max: d.Size()})
+		bounds := row.info().Bounds.Intersect(image.Rectangle{
+			Max: d.Size(),
+		})
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			for x := bounds.Min.X; x < bounds.Max.X; x++ {
 				tile, _ := d.Cell(index, x, y)

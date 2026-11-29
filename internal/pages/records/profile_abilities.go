@@ -13,14 +13,22 @@ import (
 )
 
 type profileMatrix struct {
-	stats, groups []string
-	fields        map[string]records.Field
+	stats  []string
+	groups []string
+	fields map[string]records.Field
 }
 
 func profileStats(table *records.Table) profileMatrix {
-	result := profileMatrix{fields: make(map[string]records.Field)}
+	result := profileMatrix{
+		fields: make(map[string]records.Field),
+	}
 	present := make(map[string]bool)
-	for _, group := range []string{records.GroupBase, records.GroupMaximum, records.GroupGrowth, records.GroupPromotion} {
+	for _, group := range []string{
+		records.GroupBase,
+		records.GroupMaximum,
+		records.GroupGrowth,
+		records.GroupPromotion,
+	} {
 		found := false
 		for _, field := range table.Fields {
 			prefix, stat, ok := strings.Cut(field.ID, ".")
@@ -38,7 +46,18 @@ func profileStats(table *records.Table) profileMatrix {
 	if table.Kind == records.Units {
 		present[records.StatMovement] = true
 	}
-	for _, stat := range []string{records.StatHP, records.StatPower, records.StatMagic, records.StatSkill, records.StatSpeed, records.StatDefense, records.StatResistance, records.StatLuck, records.StatConstitution, records.StatMovement} {
+	for _, stat := range []string{
+		records.StatHP,
+		records.StatPower,
+		records.StatMagic,
+		records.StatSkill,
+		records.StatSpeed,
+		records.StatDefense,
+		records.StatResistance,
+		records.StatLuck,
+		records.StatConstitution,
+		records.StatMovement,
+	} {
 		if present[stat] {
 			result.stats = append(result.stats, stat)
 			delete(present, stat)
@@ -97,7 +116,9 @@ func (a *form) profileAbilities(
 			Width(available).
 			MaxWidthPercent(100).
 			Children(func() {
-				tracks := []ui.Track{ui.Fixed(92)}
+				tracks := []ui.Track{
+					ui.Fixed(92),
+				}
 				for range matrix.stats {
 					tracks = append(tracks, ui.Fr(1))
 				}
@@ -187,7 +208,9 @@ func (a *form) profileTarget(
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, label).
 			FontSize(components.FontCaption).
-			OnClick(func() { entry.targetInput.Focus() })
+			OnClick(func() {
+				entry.targetInput.Focus()
+			})
 		input := components.TextDraft(
 			a.state,
 			ui.TextInput(c, &entry.target).

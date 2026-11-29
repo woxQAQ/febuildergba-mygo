@@ -76,8 +76,11 @@ func New(
 	stock func(shop.Key),
 ) *Page {
 	return &Page{
-		state:       state,
-		backgrounds: [2]*backgroundState{{}, {}},
+		state: state,
+		backgrounds: [2]*backgroundState{
+			{},
+			{},
+		},
 		roadTileset: &roadTilesetState{},
 		openRecord:  record,
 		openText:    text,
@@ -205,11 +208,20 @@ func (p *Page) viewNodes(c *ui.Context) {
 					Label(locales.WorldmapSearch()).
 					Placeholder(locales.WorldmapSearch()).
 					Disabled(p.state.Busy).
-					OnChange(func() { p.list = ui.ListState{} }),
+					OnChange(func() {
+						p.list = ui.ListState{}
+					}),
 			)
 			p.list.Selected = &p.selected
-			p.list.Key = func(index int) any { return p.rows[index].ID }
-			ui.Table(c.Key("nodes"), &p.list, []ui.TableColumn{{ID: "node", Title: locales.WorldmapNodes()}}, len(p.rows), func(row, _ int) {
+			p.list.Key = func(index int) any {
+				return p.rows[index].ID
+			}
+			ui.Table(c.Key("nodes"), &p.list, []ui.TableColumn{
+				{
+					ID:    "node",
+					Title: locales.WorldmapNodes(),
+				},
+			}, len(p.rows), func(row, _ int) {
 				node := p.rows[row]
 				caption := p.caption(node)
 				if draft := p.drafts[node.ID]; draft != nil &&
@@ -227,7 +239,9 @@ func (p *Page) viewNodes(c *ui.Context) {
 					TextColor(c.Theme().Danger)
 			}
 		})
-	}, func() { p.detail(c) })
+	}, func() {
+		p.detail(c)
+	})
 }
 
 func (p *Page) draft(id int) *nodeState {
@@ -239,7 +253,9 @@ func (p *Page) draft(id int) *nodeState {
 		entry = nil
 	}
 	if entry == nil {
-		entry = &nodeState{inputs: make(map[worldmap.Field]*valueInput)}
+		entry = &nodeState{
+			inputs: make(map[worldmap.Field]*valueInput),
+		}
 		entry.draft, entry.err = p.state.Session.WorldMap.NewDraft(id)
 		p.drafts[id] = entry
 	}
@@ -412,10 +428,20 @@ func (p *Page) detail(c *ui.Context) {
 					)
 				})
 				ui.Row(c.Key("shops")).Wrap().Gap(8).Children(func() {
-					for slot, label := range []string{locales.ShopArmory(), locales.ShopVendor(), locales.ShopSecret()} {
+					for slot, label := range []string{
+						locales.ShopArmory(),
+						locales.ShopVendor(),
+						locales.ShopSecret(),
+					} {
 						ui.Button(c.Key(slot), label).
 							Disabled(p.state.Busy || p.openShop == nil).
-							OnClick(func() { p.openShop(shop.Key{Origin: shop.WorldMap, ID: node.ID, Slot: slot}) })
+							OnClick(func() {
+								p.openShop(shop.Key{
+									Origin: shop.WorldMap,
+									ID:     node.ID,
+									Slot:   slot,
+								})
+							})
 					}
 				})
 			})
@@ -485,7 +511,9 @@ func (p *Page) fields(
 					value := entry.draft.Node().Value(field)
 					inputState := entry.inputs[field]
 					if inputState == nil {
-						inputState = &valueInput{text: strconv.Itoa(value)}
+						inputState = &valueInput{
+							text: strconv.Itoa(value),
+						}
 						entry.inputs[field] = inputState
 					}
 					options := p.options(field)
@@ -546,7 +574,9 @@ func (p *Page) fields(
 									),
 									p.state.Busy || inputState.invalid || p.openRecord == nil ||
 										!p.chapterExists(value),
-									func() { p.openRecord(records.Chapters, value) },
+									func() {
+										p.openRecord(records.Chapters, value)
+									},
 								)
 							} else if field >= worldmap.EirikaNext &&
 								field <= worldmap.EphraimAlternate {
@@ -557,7 +587,9 @@ func (p *Page) fields(
 									),
 									p.state.Busy || inputState.invalid || value < 0 ||
 										value >= worldmap.NodeCount,
-									func() { p.Open(value) },
+									func() {
+										p.Open(value)
+									},
 								)
 							}
 						})
@@ -639,7 +671,9 @@ func (p *Page) preview(c *ui.Context, entry *nodeState, reload func()) {
 						return
 					}
 					entry.err = p.state.Edit(
-						func() error { return p.state.Session.WorldMap.Apply(plan) },
+						func() error {
+							return p.state.Session.WorldMap.Apply(plan)
+						},
 					)
 					if entry.err == nil {
 						entry.plan = nil

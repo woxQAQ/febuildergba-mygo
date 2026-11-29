@@ -26,11 +26,17 @@ type DialogueContent struct {
 	menu   ui.Handle
 }
 
-func (view *DialogueContent) ChooseHandle() *ui.Handle { return &view.choose }
+func (view *DialogueContent) ChooseHandle() *ui.Handle {
+	return &view.choose
+}
 
-func (view *DialogueContent) MenuHandle() *ui.Handle { return &view.menu }
+func (view *DialogueContent) MenuHandle() *ui.Handle {
+	return &view.menu
+}
 
-func (view *DialogueContent) FocusChoose() { view.choose.Focus() }
+func (view *DialogueContent) FocusChoose() {
+	view.choose.Focus()
+}
 
 func (view *DialogueContent) RenderMenu(
 	c *ui.Context,

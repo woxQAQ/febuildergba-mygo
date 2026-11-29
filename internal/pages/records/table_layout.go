@@ -45,14 +45,16 @@ func (source tableOrigin) current(
 }
 
 type layoutDraft struct {
-	source                 tableOrigin
-	address, stride, count string
-	err                    error
-	inputs                 [3]ui.Handle
-	moveButton             ui.Handle
-	move                   *tableMoveReview
-	growButton             ui.Handle
-	grow                   *tableGrowReview
+	source     tableOrigin
+	address    string
+	stride     string
+	count      string
+	err        error
+	inputs     [3]ui.Handle
+	moveButton ui.Handle
+	move       *tableMoveReview
+	growButton ui.Handle
+	grow       *tableGrowReview
 }
 
 type tableMoveReview struct {
@@ -165,7 +167,9 @@ func (a *Page) tableLayout(c *ui.Context) {
 							ui.Text(c, field.label).
 								FontSize(components.FontCaption).
 								TextColor(c.Theme().TextMuted).
-								OnClick(func() { draft.inputs[index].Focus(c) })
+								OnClick(func() {
+									draft.inputs[index].Focus(c)
+								})
 							components.TextDraft(
 								a.state,
 								ui.TextInput(c, field.value).
@@ -176,8 +180,12 @@ func (a *Page) tableLayout(c *ui.Context) {
 									Tooltip(field.help).
 									FontFeatures("tnum").TextAlign(ui.End).
 									Disabled(a.state.Busy).
-									OnChange(func() { draft.err = nil }).
-									OnSubmit(func() { a.applyTableLayout(c) }),
+									OnChange(func() {
+										draft.err = nil
+									}).
+									OnSubmit(func() {
+										a.applyTableLayout(c)
+									}),
 							)
 						})
 				}
@@ -208,7 +216,9 @@ func (a *Page) tableLayout(c *ui.Context) {
 					ui.Button(c, locales.PreviewMove()).Bind(&draft.moveButton).
 						Disabled(a.state.Busy || table.Manual || table.Err != nil || draft.dirty()).
 						Tooltip(locales.MoveTableScope()).
-						OnClick(func() { a.previewTableMove() })
+						OnClick(func() {
+							a.previewTableMove()
+						})
 					if limit := a.state.Session.Records.GrowLimit(
 						table.Kind,
 					); limit > 0 {
@@ -220,7 +230,9 @@ func (a *Page) tableLayout(c *ui.Context) {
 									table.Count >= limit,
 							).
 							Tooltip(locales.GrowTableScope()).
-							OnClick(func() { a.previewTableGrow(limit) })
+							OnClick(func() {
+								a.previewTableGrow(limit)
+							})
 					}
 				})
 				if draft.dirty() {
@@ -228,9 +240,14 @@ func (a *Page) tableLayout(c *ui.Context) {
 						ui.PrimaryButton(c, locales.UseLayout()).
 							Disabled(a.state.Busy || !current || parseErr != nil).
 							Tooltip(locales.LayoutPendingScope()).
-							OnClick(func() { a.applyTableLayout(c) })
+							OnClick(func() {
+								a.applyTableLayout(c)
+							})
 						ui.Button(c, locales.Cancel()).Disabled(a.state.Busy).
-							OnClick(func() { draft.read(a.state, table); draft.inputs[0].Focus(c) })
+							OnClick(func() {
+								draft.read(a.state, table)
+								draft.inputs[0].Focus(c)
+							})
 					})
 				}
 			})
@@ -238,7 +255,10 @@ func (a *Page) tableLayout(c *ui.Context) {
 				c.OnShortcut(
 					0,
 					ui.KeyEscape,
-					func() { draft.read(a.state, table); draft.inputs[0].Focus(c) },
+					func() {
+						draft.read(a.state, table)
+						draft.inputs[0].Focus(c)
+					},
 				)
 				if !current {
 					ui.Text(c, locales.TableLayoutStale()).
@@ -395,7 +415,10 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 								a.replanTableMove(table, review)
 							})
 						ui.Grid(c).Columns(2).Gap(8).Children(func() {
-							fields := []struct{ label, value string }{
+							fields := []struct {
+								label string
+								value string
+							}{
 								{
 									locales.TableMoveSource(),
 									fmt.Sprintf("0x%08X", review.plan.Source()),
@@ -461,7 +484,11 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 								return
 							}
 							review.err = a.state.Edit(
-								func() error { return a.state.Session.Records.ApplyTableMove(review.plan) },
+								func() error {
+									return a.state.Session.Records.ApplyTableMove(
+										review.plan,
+									)
+								},
 							)
 							if review.err != nil {
 								return
@@ -476,11 +503,15 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 					if !current {
 						ui.Button(c, locales.PreviewMoveAgain()).
 							Disabled(a.state.Busy || table.Manual || table.Err != nil).
-							OnClick(func() { a.previewTableMove() })
+							OnClick(func() {
+								a.previewTableMove()
+							})
 					}
 					ui.Button(c, locales.Cancel()).
 						Disabled(a.state.Busy).
-						OnClick(func() { a.closeTableMove(c) })
+						OnClick(func() {
+							a.closeTableMove(c)
+						})
 				})
 			})
 	})
@@ -578,15 +609,22 @@ func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
 										review.plan = nil
 										review.err = nil
 									}).
-									OnSubmit(func() { a.replanTableGrow() }),
+									OnSubmit(func() {
+										a.replanTableGrow()
+									}),
 							)
 							ui.Button(c, locales.PreviewGrowAgain()).
 								Disabled(a.state.Busy || !current).
-								OnClick(func() { a.replanTableGrow() })
+								OnClick(func() {
+									a.replanTableGrow()
+								})
 						})
 						if review.plan != nil {
 							ui.Grid(c).Columns(2).Gap(8).Children(func() {
-								fields := []struct{ label, value string }{
+								fields := []struct {
+									label string
+									value string
+								}{
 									{
 										locales.RecordCount(),
 										strconv.Itoa(review.from),
@@ -659,7 +697,11 @@ func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
 								return
 							}
 							review.err = a.state.Edit(
-								func() error { return a.state.Session.Records.ApplyTableGrow(review.plan) },
+								func() error {
+									return a.state.Session.Records.ApplyTableGrow(
+										review.plan,
+									)
+								},
 							)
 							if review.err != nil {
 								return
@@ -673,7 +715,9 @@ func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
 						})
 					ui.Button(c, locales.Cancel()).
 						Disabled(a.state.Busy).
-						OnClick(func() { a.closeTableGrow(c) })
+						OnClick(func() {
+							a.closeTableGrow(c)
+						})
 				})
 			})
 	})

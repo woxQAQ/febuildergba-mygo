@@ -75,8 +75,12 @@ func (s *Session) arenaSource() arena.Source {
 			}
 			return classes, nil
 		},
-		Items: func(data []byte) ([]int, error) { return s.arenaIDs(data, records.Items) },
-		Units: func(data []byte) ([]int, error) { return s.arenaIDs(data, records.Units) },
+		Items: func(data []byte) ([]int, error) {
+			return s.arenaIDs(data, records.Items)
+		},
+		Units: func(data []byte) ([]int, error) {
+			return s.arenaIDs(data, records.Units)
+		},
 		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
 			return s.guardPointer(data, owner, site, arena.ErrReference)
 		},
@@ -269,8 +273,11 @@ func (s *Session) supportUnits(data []byte) ([]support.Unit, error) {
 
 func (s *Session) supportSource() support.Source {
 	return support.Source{
-		Units:        s.supportUnits,
-		ValidateText: func(data []byte, id uint16) error { _, err := s.format.text.Read(data, id); return err },
+		Units: s.supportUnits,
+		ValidateText: func(data []byte, id uint16) error {
+			_, err := s.format.text.Read(data, id)
+			return err
+		},
 		ProtectPointer: func(data []byte, owner romwrite.Owner, site int) error {
 			return s.guardPointer(data, owner, site, edit.ErrLayout)
 		},

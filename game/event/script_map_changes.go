@@ -36,14 +36,19 @@ func mapOperandStates(
 	format Format,
 	rows []scriptRow,
 ) []mapOperandState {
-	state := mapOperandState{chapter: entry.Chapter}
+	state := mapOperandState{
+		chapter: entry.Chapter,
+	}
 	if entry.WorldMap || entry.Source == "script_call_entry" {
 		state.chapter = -1
 	}
 	result := make([]mapOperandState, len(rows))
 	for index, row := range rows {
 		result[index] = state
-		scanner := deploymentScanner{format: format, data: row.instruction.Raw}
+		scanner := deploymentScanner{
+			format: format,
+			data:   row.instruction.Raw,
+		}
 		command, valid := scanner.instruction(0)
 		switch {
 		case valid && command.mapID >= 0:
@@ -93,7 +98,11 @@ func mapOperands(
 		if value > 127 {
 			return nil, maps.ErrMapChanges
 		}
-		return []maps.Target{{ID: int(value)}}, nil
+		return []maps.Target{
+			{
+				ID: int(value),
+			},
+		}, nil
 	}
 	if !format.scripts.trackSlots {
 		return nil, ErrMapChangeContext
@@ -134,7 +143,9 @@ func mapOperands(
 			if id > 127 {
 				return nil, maps.ErrMapChanges
 			}
-			result = append(result, maps.Target{ID: int(id)})
+			result = append(result, maps.Target{
+				ID: int(id),
+			})
 		}
 		return result, nil
 	}
@@ -210,7 +221,9 @@ func (s *Editor) validateMapChangeScript(draft *ScriptDraft) (bool, error) {
 		}
 		oldIndex := slices.IndexFunc(
 			draft.original.rows,
-			func(old scriptRow) bool { return old.instruction.ID == row.instruction.ID },
+			func(old scriptRow) bool {
+				return old.instruction.ID == row.instruction.ID
+			},
 		)
 		operands, err := mapOperands(
 			row,
@@ -311,7 +324,12 @@ func fe8MapChangeDefinitions() []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, help: help, fields: fields},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				help:   help,
+				fields: fields,
+			},
 		)
 	}
 	id := func(offset, width int, minimum int64) ScriptField {
@@ -321,13 +339,23 @@ func fe8MapChangeDefinitions() []scriptDefinition {
 	}
 	add(
 		ScriptMapChange,
-		[]byte{0x20, 0x27, 0, 0},
+		[]byte{
+			0x20,
+			0x27,
+			0,
+			0,
+		},
 		"script_fe8_map_change_help",
 		id(2, 2, -3),
 	)
 	add(
 		ScriptMapRevert,
-		[]byte{0x21, 0x27, 0, 0},
+		[]byte{
+			0x21,
+			0x27,
+			0,
+			0,
+		},
 		"script_fe8_map_revert_help",
 		id(2, 2, -3),
 	)
@@ -339,7 +367,12 @@ func fe6MapChangeDefinitions() []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, help: help, fields: fields},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				help:   help,
+				fields: fields,
+			},
 		)
 	}
 	id := func(offset, width int, minimum int64) ScriptField {
@@ -368,7 +401,12 @@ func fe7MapChangeDefinitions(shift uint32) []scriptDefinition {
 	add := func(op ScriptOp, raw []byte, help string, fields ...ScriptField) {
 		result = append(
 			result,
-			scriptDefinition{op: op, raw: raw, help: help, fields: fields},
+			scriptDefinition{
+				op:     op,
+				raw:    raw,
+				help:   help,
+				fields: fields,
+			},
 		)
 	}
 	id := func(offset, width int, minimum int64) ScriptField {
@@ -378,10 +416,11 @@ func fe7MapChangeDefinitions(shift uint32) []scriptDefinition {
 	}
 
 	for _, command := range []struct {
-		op, parameter ScriptOp
-		code          uint32
-		flag          bool
-		help          string
+		op        ScriptOp
+		parameter ScriptOp
+		code      uint32
+		flag      bool
+		help      string
 	}{
 		{ScriptMapChange, ScriptMapChangeParameter, 0x5D, true, "script_fe7_map_change_help"},
 		{ScriptMapChangeInstant, ScriptMapInstantParameter, 0x5F, false, "script_fe7_map_instant_help"},
@@ -397,7 +436,9 @@ func fe7MapChangeDefinitions(shift uint32) []scriptDefinition {
 		field := id(2, 2, 0)
 		// IDs occupy 0..127. Other low-half bits are not a new writable contract.
 		field.bits = 7
-		fields := []ScriptField{field}
+		fields := []ScriptField{
+			field,
+		}
 		if command.flag {
 			remove := sceneOperand(ScriptMapRemovePrevious, 2, 2, 0, 1)
 			remove.bits, remove.shift = 1, 15

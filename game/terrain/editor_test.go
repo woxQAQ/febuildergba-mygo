@@ -18,7 +18,13 @@ import (
 )
 
 func TestClassTerrainWorkflow(t *testing.T) {
-	for _, version := range []string{"FE6", "FE7U", "FE7J", "FE8U", "FE8J"} {
+	for _, version := range []string{
+		"FE6",
+		"FE7U",
+		"FE7J",
+		"FE8U",
+		"FE8J",
+	} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewTerrainFixture(version)
 			s := testutil.Open(t, f)
@@ -34,7 +40,13 @@ func TestClassTerrainWorkflow(t *testing.T) {
 			}
 			if !slices.Equal(
 				table(t, d, terrain.Normal).Values[:5],
-				[]int{-1, 1, 0, -128, -2},
+				[]int{
+					-1,
+					1,
+					0,
+					-128,
+					-2,
+				},
 			) {
 				t.Fatal("signed or special values lost")
 			}
@@ -78,9 +90,13 @@ func TestClassTerrainWorkflow(t *testing.T) {
 				}
 			}
 			for _, edit := range []struct {
-				kind      terrain.Kind
-				id, value int
-			}{{terrain.Normal, 12, 3}, {terrain.Avoid, 31, -3}} {
+				kind  terrain.Kind
+				id    int
+				value int
+			}{
+				{terrain.Normal, 12, 3},
+				{terrain.Avoid, 31, -3},
+			} {
 				if err := d.Set(edit.kind, edit.id, edit.value); err != nil {
 					t.Fatal(err)
 				}
@@ -102,14 +118,18 @@ func TestClassTerrainWorkflow(t *testing.T) {
 			}) ||
 				!slices.ContainsFunc(
 					shared,
-					func(ref terrain.Reference) bool { return ref.Class.ID == 2 && ref.Kind == terrain.Normal },
+					func(ref terrain.Reference) bool {
+						return ref.Class.ID == 2 && ref.Kind == terrain.Normal
+					},
 				) {
 				t.Fatal("missing shared or overlapping entries", shared)
 			}
 			if version != "FE6" &&
 				!slices.ContainsFunc(
 					shared,
-					func(ref terrain.Reference) bool { return ref.Class.ID == 1 && ref.Kind == terrain.Rain },
+					func(ref terrain.Reference) bool {
+						return ref.Class.ID == 1 && ref.Kind == terrain.Rain
+					},
 				) {
 				t.Fatal("missing own weather alias")
 			}
@@ -204,7 +224,12 @@ func TestSharedTerrainColumnsDiverge(t *testing.T) {
 	changes := []struct {
 		kind  terrain.Kind
 		value int
-	}{{terrain.Normal, 3}, {terrain.Rain, 4}, {terrain.Avoid, -5}, {terrain.Defense, 6}}
+	}{
+		{terrain.Normal, 3},
+		{terrain.Rain, 4},
+		{terrain.Avoid, -5},
+		{terrain.Defense, 6},
+	}
 	for _, change := range changes {
 		if err := d.Set(change.kind, 12, change.value); err != nil {
 			t.Fatal(err)
@@ -237,7 +262,12 @@ func TestTerrainDraftConflictsAndLayouts(t *testing.T) {
 	f := testutil.NewTerrainFixture("FE8U")
 	s := testutil.Open(t, f)
 	d := draft(t, s, 1)
-	for _, input := range [][2]int{{-1, 0}, {65, 0}, {1, -129}, {1, 128}} {
+	for _, input := range [][2]int{
+		{-1, 0},
+		{65, 0},
+		{1, -129},
+		{1, 128},
+	} {
 		if err := d.Set(
 			terrain.Normal,
 			input[0],
@@ -271,7 +301,9 @@ func TestTerrainDraftConflictsAndLayouts(t *testing.T) {
 		t.Fatal("cross-document draft", err)
 	}
 	unchanged(t, other, before)
-	if err := s.Records.Set(records.Units, []int{1}, "level", 9); err != nil {
+	if err := s.Records.Set(records.Units, []int{
+		1,
+	}, "level", 9); err != nil {
 		t.Fatal(err)
 	}
 	before = s.Document.Snapshot()
@@ -341,7 +373,13 @@ func TestTerrainDraftConflictsAndLayouts(t *testing.T) {
 }
 
 func TestTerrainConflictingResourcesAndCapacity(t *testing.T) {
-	for _, mode := range []string{"own-payload", "independent-payload", "record-alias", "native-pointer-alias", "capacity"} {
+	for _, mode := range []string{
+		"own-payload",
+		"independent-payload",
+		"record-alias",
+		"native-pointer-alias",
+		"capacity",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewTerrainFixture("FE8U")
 			site := f.GetPosition("terrain_normal_pointer")
@@ -369,7 +407,11 @@ func TestTerrainConflictingResourcesAndCapacity(t *testing.T) {
 				id = 0
 				if err := s.Records.UseLayout(
 					records.Classes,
-					records.Layout{Address: 0x19458 - 56, Stride: 84, Count: 1},
+					records.Layout{
+						Address: 0x19458 - 56,
+						Stride:  84,
+						Count:   1,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -378,7 +420,9 @@ func TestTerrainConflictingResourcesAndCapacity(t *testing.T) {
 				if err := s.Document.ApplyEdit(
 					s.Document.State().Revision,
 					"Fill capacity",
-					rom.Edit{Size: rom.MaxSize},
+					rom.Edit{
+						Size: rom.MaxSize,
+					},
 				); err != nil {
 					t.Fatal(err)
 				}

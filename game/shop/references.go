@@ -18,8 +18,9 @@ const (
 // Key uses native IDs, independently of pointer relocation or translated names.
 // Slot is the location-event index for chapters and 0/1/2 for world-map shops.
 type Key struct {
-	Origin   Origin
-	ID, Slot int
+	Origin Origin
+	ID     int
+	Slot   int
 }
 
 // Owner names the claim identity of one reference. World-map slots belong to
@@ -27,13 +28,25 @@ type Key struct {
 func (k Key) Owner() romwrite.Owner {
 	switch k.Origin {
 	case WorldMap:
-		return romwrite.Owner{Resource: "worldmap.shop", ID: k.ID, Slot: k.Slot}
+		return romwrite.Owner{
+			Resource: "worldmap.shop",
+			ID:       k.ID,
+			Slot:     k.Slot,
+		}
 	case Preparation:
-		return romwrite.Owner{Resource: "shop.preparation"}
+		return romwrite.Owner{
+			Resource: "shop.preparation",
+		}
 	case Default:
-		return romwrite.Owner{Resource: "shop.default"}
+		return romwrite.Owner{
+			Resource: "shop.default",
+		}
 	default:
-		return romwrite.Owner{Resource: "shop.chapter", ID: k.ID, Slot: k.Slot}
+		return romwrite.Owner{
+			Resource: "shop.chapter",
+			ID:       k.ID,
+			Slot:     k.Slot,
+		}
 	}
 }
 
@@ -49,7 +62,8 @@ type Reference struct {
 // Format holds the loader default and optional preparation inventory literals.
 // Zero means that the entry does not exist in this version.
 type Format struct {
-	DefaultPointer, PreparationPointer int
+	DefaultPointer     int
+	PreparationPointer int
 }
 
 func (f Format) References() []Reference {
@@ -58,7 +72,9 @@ func (f Format) References() []Reference {
 		refs = append(
 			refs,
 			Reference{
-				Key:     Key{Origin: Preparation},
+				Key: Key{
+					Origin: Preparation,
+				},
 				Pointer: f.PreparationPointer,
 			},
 		)
@@ -66,7 +82,12 @@ func (f Format) References() []Reference {
 	if f.DefaultPointer != 0 {
 		refs = append(
 			refs,
-			Reference{Key: Key{Origin: Default}, Pointer: f.DefaultPointer},
+			Reference{
+				Key: Key{
+					Origin: Default,
+				},
+				Pointer: f.DefaultPointer,
+			},
 		)
 	}
 	return refs
@@ -92,7 +113,8 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 		result = append(
 			result,
 			romwrite.Claim{
-				Start: ref.Pointer, End: ref.Pointer + 4,
+				Start: ref.Pointer,
+				End:   ref.Pointer + 4,
 				Owner: owner,
 				Site:  true,
 			},
@@ -105,7 +127,8 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 			result = append(
 				result,
 				romwrite.Claim{
-					Start: at, End: at + PayloadSize,
+					Start: at,
+					End:   at + PayloadSize,
 					Owner: owner,
 				},
 			)

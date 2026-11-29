@@ -71,7 +71,9 @@ func editEvents(t *testing.T, s *game.Session, kind event.Table) {
 			fields := draft.Fields(index)
 			position := slices.IndexFunc(
 				fields,
-				func(field records.Field) bool { return field.ID == event.EventFlag },
+				func(field records.Field) bool {
+					return field.ID == event.EventFlag
+				},
 			)
 			if position < 0 {
 				continue

@@ -118,15 +118,32 @@ type operation struct {
 
 // binKeywords are the BIN keyword prefixes kept verbatim, in legacy order.
 var binKeywords = []string{
-	"BIN", "BINP", "BINAP", "BINF", "UNINSTALL", "CLEAR", "COPY",
-	"SLIDE", "TEXT", "TEXTADV", "TEXT_IMPORT", "EXTENDS", "JUMP",
+	"BIN",
+	"BINP",
+	"BINAP",
+	"BINF",
+	"UNINSTALL",
+	"CLEAR",
+	"COPY",
+	"SLIDE",
+	"TEXT",
+	"TEXTADV",
+	"TEXT_IMPORT",
+	"EXTENDS",
+	"JUMP",
 }
 
 // payloadKeywords carry a file name as their value. JUMP accepts an address
 // literal as well, so its value is resolved only when it names a file.
 var payloadKeywords = map[string]bool{
-	"BIN": true, "BINP": true, "BINAP": true, "BINF": true,
-	"TEXT": true, "TEXTADV": true, "TEXT_IMPORT": true, "JUMP": true,
+	"BIN":         true,
+	"BINP":        true,
+	"BINAP":       true,
+	"BINF":        true,
+	"TEXT":        true,
+	"TEXTADV":     true,
+	"TEXT_IMPORT": true,
+	"JUMP":        true,
 }
 
 // resolver spells one reference the way the tree stores it. A reference the tree
@@ -140,7 +157,10 @@ type treeNames struct {
 }
 
 func newTreeNames(fsys fs.FS) *treeNames {
-	return &treeNames{fsys: fsys, cache: map[string][]string{}}
+	return &treeNames{
+		fsys:  fsys,
+		cache: map[string][]string{},
+	}
 }
 
 // resolve walks the reference segment by segment, keeping ".." and preferring an
@@ -263,13 +283,20 @@ func parseLegacy(data []byte) [][2]string {
 			continue
 		}
 		index[key] = len(entries)
-		entries = append(entries, [2]string{key, value})
+		entries = append(entries, [2]string{
+			key,
+			value,
+		})
 	}
 	return entries
 }
 
 func clipComment(line string) string {
-	for _, marker := range []string{"{J}", "{U}", "//"} {
+	for _, marker := range []string{
+		"{J}",
+		"{U}",
+		"//",
+	} {
 		index := strings.Index(line, marker)
 		if index < 0 {
 			continue
@@ -321,7 +348,9 @@ func convertInstall(
 		// An EA definition installs by assembling its source; the payload stays
 		// verbatim, the assembler resolves it relative to the definition.
 		if payload := resolveValue(entries, "EA", "en"); payload != "" {
-			return &install{Payload: payload}
+			return &install{
+				Payload: payload,
+			}
 		}
 		return nil
 	case "IMAGE":
@@ -357,7 +386,10 @@ func convertInstall(
 		}
 		result.Operations = append(
 			result.Operations,
-			operation{Key: entry[0], Value: value},
+			operation{
+				Key:   entry[0],
+				Value: value,
+			},
 		)
 	}
 	if result.Address == "" && result.DataSize == 0 && result.ValueType == "" &&
@@ -409,7 +441,11 @@ func convertStruct(entries [][2]string) *install {
 		// A language suffix names the same field, so it comes off first; the
 		// kind follows the type letter and offset after a colon.
 		key, language := pair[0], "ja"
-		for _, candidate := range []string{"en", "zh", "ja"} {
+		for _, candidate := range []string{
+			"en",
+			"zh",
+			"ja",
+		} {
 			if rest, found := strings.CutSuffix(key, "."+candidate); found {
 				key, language = rest, candidate
 				break
@@ -447,7 +483,9 @@ func convertStruct(entries [][2]string) *install {
 	if len(entry.Fields) == 0 {
 		return nil
 	}
-	return &install{Struct: entry}
+	return &install{
+		Struct: entry,
+	}
 }
 
 // convertImage maps an IMAGE definition to the slot its editor writes. The
@@ -498,7 +536,10 @@ func convertImage(entries [][2]string) *install {
 		return nil
 	}
 	if second := resolveValue(entries, "Z2IMAGE_POINTER", "en"); second != "" {
-		entry.Second = imageSlot{Pointer: second, Compressed: true}
+		entry.Second = imageSlot{
+			Pointer:    second,
+			Compressed: true,
+		}
 	}
 	switch {
 	case resolveValue(entries, "PALETTE_POINTER", "en") != "":
@@ -534,7 +575,9 @@ func convertImage(entries [][2]string) *install {
 			Header:     true,
 		}
 	}
-	return &install{Image: entry}
+	return &install{
+		Image: entry,
+	}
 }
 
 // atoiValue parses a legacy numeric parameter, which may be hex and may carry
@@ -558,7 +601,10 @@ func atoiValue(value string) int {
 
 // comboLangs lists the languages the tree localizes SWITCH labels in. The
 // keyword column is shared, so only labels differ between them.
-var comboLangs = []string{"en", "zh"}
+var comboLangs = []string{
+	"en",
+	"zh",
+}
 
 // convertSwitch maps a SWITCH definition to its presets. The legacy loader takes
 // labels from COMBO, the fixed bytes from `keyword:address` parameters, and
@@ -575,7 +621,9 @@ func convertSwitch(entries [][2]string) *install {
 	}
 	labels := make([]map[string]string, len(baseLabels))
 	for index, label := range baseLabels {
-		labels[index] = map[string]string{"ja": label}
+		labels[index] = map[string]string{
+			"ja": label,
+		}
 	}
 	for _, lang := range comboLangs {
 		localized := resolveValue(entries, "COMBO", lang)
@@ -596,7 +644,10 @@ func convertSwitch(entries [][2]string) *install {
 		Determination: resolveValue(entries, "DETERMINATION_ADDRESS", "en"),
 	}
 	for index, keyword := range keywords {
-		option := optionEntry{Keyword: keyword, Labels: labels[index]}
+		option := optionEntry{
+			Keyword: keyword,
+			Labels:  labels[index],
+		}
 		for _, entry := range entries {
 			key, address, found := strings.Cut(entry[0], ":")
 			if !found || key != keyword {
@@ -604,7 +655,10 @@ func convertSwitch(entries [][2]string) *install {
 			}
 			option.Writes = append(
 				option.Writes,
-				preset{Address: address, Bytes: entry[1]},
+				preset{
+					Address: address,
+					Bytes:   entry[1],
+				},
 			)
 		}
 		result.Options = append(result.Options, option)
@@ -631,7 +685,9 @@ func convert(
 ) (*definition, error) {
 	var spell func(string) string
 	if names != nil {
-		spell = func(name string) string { return names.resolve(dir, name) }
+		spell = func(name string) string {
+			return names.resolve(dir, name)
+		}
 	}
 	entries := parseLegacy(data)
 	def := &definition{}
@@ -699,7 +755,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	defer func() { _ = src.Close() }()
+	defer func() {
+		_ = src.Close()
+	}()
 	if err := os.MkdirAll( // #nosec G703 -- dest is the operator's output argument.
 		dest,
 		0o700,
@@ -712,7 +770,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	defer func() { _ = dst.Close() }()
+	defer func() {
+		_ = dst.Close()
+	}()
 	names := newTreeNames(src.FS())
 	var converted, copied, skipped int
 	err = fs.WalkDir(

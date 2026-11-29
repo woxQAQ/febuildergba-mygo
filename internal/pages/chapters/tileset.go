@@ -24,22 +24,25 @@ type tileDefinitionInputs struct {
 type tilesetState struct {
 	mapPainter
 
-	data                    *maps.TilesetDraft
-	imported                *tilesetState
-	unchanged               bool
-	filesFocus              ui.Handle
-	preview                 *maps.TilesetPlan
-	inputs                  map[int]*tileDefinitionInputs
-	selected                int
-	choice                  string
-	choices                 []string
-	revision                uint64
-	address                 int
-	generation              uint64
-	err, mapErr, tilesetErr error
-	editFocus, reviewFocus  ui.Handle
-	historyFocus            ui.Handle
-	changes                 ui.ListState
+	data         *maps.TilesetDraft
+	imported     *tilesetState
+	unchanged    bool
+	filesFocus   ui.Handle
+	preview      *maps.TilesetPlan
+	inputs       map[int]*tileDefinitionInputs
+	selected     int
+	choice       string
+	choices      []string
+	revision     uint64
+	address      int
+	generation   uint64
+	err          error
+	mapErr       error
+	tilesetErr   error
+	editFocus    ui.Handle
+	reviewFocus  ui.Handle
+	historyFocus ui.Handle
+	changes      ui.ListState
 }
 
 func (v *Page) SetTilesetActions(
@@ -194,7 +197,10 @@ func (v *Page) tilesetControls(
 						fields.invalid() {
 						ui.Button(c.Key(index), fmt.Sprintf("0x%03X", index)).
 							Disabled(state.Busy).
-							OnClick(func() { selectDefinition(index); entry.editFocus.Focus(c) })
+							OnClick(func() {
+								selectDefinition(index)
+								entry.editFocus.Focus(c)
+							})
 					}
 				}
 			})
@@ -291,13 +297,15 @@ func (v *Page) tilesetMap(
 		c,
 		entry.image,
 		entry.mapErr,
-		mapview.Overlay{Choose: func(point image.Point) {
-			if !state.Busy {
-				if cell, ok := entry.image.Cell(point.X, point.Y); ok {
-					entry.selectDefinition(int(cell.Tile >> 2))
+		mapview.Overlay{
+			Choose: func(point image.Point) {
+				if !state.Busy {
+					if cell, ok := entry.image.Cell(point.X, point.Y); ok {
+						entry.selectDefinition(int(cell.Tile >> 2))
+					}
 				}
-			}
-		}},
+			},
+		},
 	)
 }
 
@@ -311,7 +319,9 @@ func (v *Page) tilesetFiles(
 	ui.Row(c.Key("files")).Wrap().Gap(8).Children(func() {
 		ui.Button(c.Key("export"), locales.MapTilesetExport()).
 			Disabled(disabled || entry.invalid() || v.exportTileset == nil).
-			OnClick(func() { v.exportTileset(entry.data.Config()) })
+			OnClick(func() {
+				v.exportTileset(entry.data.Config())
+			})
 		ui.Button(c.Key("import"), locales.MapTilesetImport()).
 			Bind(&entry.filesFocus).
 			Disabled(disabled || v.importTileset == nil).
@@ -392,12 +402,18 @@ func (s *tilesetState) definitionFields(
 	fields := s.inputs[index]
 	if fields == nil {
 		fields = &tileDefinitionInputs{
-			terrain: numberDraft{text: strconv.Itoa(definition.Terrain)},
+			terrain: numberDraft{
+				text: strconv.Itoa(definition.Terrain),
+			},
 		}
 		for i, part := range definition.Parts {
 			fields.parts[i] = [2]numberDraft{
-				{text: strconv.Itoa(part.Tile)},
-				{text: strconv.Itoa(part.Palette)},
+				{
+					text: strconv.Itoa(part.Tile),
+				},
+				{
+					text: strconv.Itoa(part.Palette),
+				},
 			}
 		}
 		s.inputs[index] = fields
@@ -411,7 +427,9 @@ func (s *tilesetState) definitionFields(
 			locales.MapTerrainId(),
 			0,
 			255,
-			func(value int) error { return s.data.SetTerrain(index, value) },
+			func(value int) error {
+				return s.data.SetTerrain(index, value)
+			},
 		)
 	})
 	ui.Grid(c.Key("parts")).Columns(2).Gap(12).Children(func() {
@@ -532,7 +550,12 @@ func (s *tilesetState) definitionNumber(
 }
 
 func tilePartName(part int) string {
-	return [...]string{locales.MapPartTopLeft(), locales.MapPartTopRight(), locales.MapPartBottomLeft(), locales.MapPartBottomRight()}[part]
+	return [...]string{
+		locales.MapPartTopLeft(),
+		locales.MapPartTopRight(),
+		locales.MapPartBottomLeft(),
+		locales.MapPartBottomRight(),
+	}[part]
 }
 
 func tileFlipValue(value bool) string {
@@ -555,8 +578,10 @@ func (v *Page) tilesetReview(
 			FontSize(components.FontPanelTitle).
 			Bold()
 		type changeRow struct {
-			index                int
-			field, before, after string
+			index  int
+			field  string
+			before string
+			after  string
 		}
 		var rows []changeRow
 		if plan != nil {
@@ -574,7 +599,11 @@ func (v *Page) tilesetReview(
 				}
 				for part, after := range change.After.Parts {
 					before := change.Before.Parts[part]
-					for _, field := range []struct{ label, before, after string }{
+					for _, field := range []struct {
+						label  string
+						before string
+						after  string
+					}{
 						{locales.MapPartTile(), strconv.Itoa(before.Tile), strconv.Itoa(after.Tile)},
 						{locales.MapPartPalette(), strconv.Itoa(before.Palette), strconv.Itoa(after.Palette)},
 						{locales.MapPartFlipX(), tileFlipValue(before.FlipX), tileFlipValue(after.FlipX)},
@@ -600,9 +629,21 @@ func (v *Page) tilesetReview(
 					Title: locales.MapDefinitionId(),
 					Width: 100,
 				},
-				{ID: "part", Title: locales.MapTilesetPart(), MinWidth: 230},
-				{ID: "before", Title: locales.Before(), Width: 100},
-				{ID: "after", Title: locales.After(), Width: 100},
+				{
+					ID:       "part",
+					Title:    locales.MapTilesetPart(),
+					MinWidth: 230,
+				},
+				{
+					ID:    "before",
+					Title: locales.Before(),
+					Width: 100,
+				},
+				{
+					ID:    "after",
+					Title: locales.After(),
+					Width: 100,
+				},
 			}, len(rows), func(index, column int) {
 				row := rows[index]
 				values := [4]string{
@@ -632,7 +673,9 @@ func (v *Page) tilesetReview(
 				Disabled(state.Busy || entry.invalid() || !plan.Current(state.Session.Maps)).
 				OnClick(func() {
 					entry.err = state.Edit(
-						func() error { return state.Session.Maps.ApplyTileset(plan) },
+						func() error {
+							return state.Session.Maps.ApplyTileset(plan)
+						},
 					)
 					if entry.err == nil {
 						state.HistoryEpoch++

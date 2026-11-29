@@ -24,14 +24,15 @@ import (
 
 // format groups the locations and encodings consumed by the shared editors.
 type format struct {
-	id, header string
-	minimum    int
-	tables     []records.Rule
-	chapters   chapter.Format
-	events     event.Format
-	maps       maps.Format
-	text       text.Format
-	portraits  portrait.Format
+	id        string
+	header    string
+	minimum   int
+	tables    []records.Rule
+	chapters  chapter.Format
+	events    event.Format
+	maps      maps.Format
+	text      text.Format
+	portraits portrait.Format
 	// genericPortraits locates the version's generic mini-portrait table.
 	genericPortraits portrait.GenericFormat
 	icons            itemicon.Format
@@ -113,14 +114,19 @@ func (g format) recordFormat(data []byte) records.Format {
 		WeaponThresholds:     g.weaponThresholds,
 		Terrain:              g.terrain,
 		ClassAnimationOffset: g.classAnimationOffset,
-		NameOf:               func(id uint16) (string, error) { return g.text.ReadName(data, id, aliases) },
+		NameOf: func(id uint16) (string, error) {
+			return g.text.ReadName(data, id, aliases)
+		},
 	}
 }
 
 func (g format) chapterConfig() chapter.Config {
 	return chapter.Config{
-		Table: g.chapters, Events: g.events, Maps: g.maps, Text: g.text,
-		Shops: g.shops,
+		Table:  g.chapters,
+		Events: g.events,
+		Maps:   g.maps,
+		Text:   g.text,
+		Shops:  g.shops,
 	}
 }
 
