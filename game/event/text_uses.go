@@ -3,7 +3,6 @@ package event
 import (
 	"slices"
 
-	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 )
 
@@ -70,83 +69,33 @@ func (d *ScriptDraft) TextOperands(index int) []TextOperand {
 
 func (s *Editor) indexTextUses() {
 	s.textUses = make(map[uint16][]text.Use)
-	s.textUsesComplete = true
-	chapters := s.records.Table(records.Chapters)
-	var scopes []int
-	if chapters == nil || chapters.Err != nil {
-		s.textUsesComplete = false
-	} else {
-		for _, row := range chapters.Rows {
-			scopes = append(scopes, row.ID)
-		}
-	}
-	if s.WorldMapEventsAvailable() {
-		scopes = append(scopes, WorldMapScripts)
-	}
-	if s.QuoteScriptsAvailable() {
-		scopes = append(scopes, QuoteScripts)
-	}
 	seen := make(map[text.Use]bool)
+	incomplete := false
 	// Bound the combined query as well as each existing script graph walk.
-	remaining := 131072
-	for _, chapter := range scopes {
-		if remaining <= 0 {
-			s.textUsesComplete = false
-			break
-		}
-		index, err := s.scriptIndex(chapter)
-		if err != nil {
-			s.textUsesComplete = false
-			continue
-		}
-		s.textUsesComplete = s.textUsesComplete && !index.partial
-		for _, entry := range index.entries {
-			// The directory owns world-map contexts independently of chapters.
-			if chapter != WorldMapScripts && entry.WorldMap {
-				continue
+	s.textUsesComplete = s.walkScriptRows(
+		func(chapter int, entry ScriptEntry, row scriptRow) {
+			operands, complete := scriptTextOperands(row)
+			if !complete {
+				incomplete = true
 			}
-			if entry.Err != nil {
-				s.textUsesComplete = false
-				continue
-			}
-			if entry.Address == 0 {
-				continue
-			}
-			program, ok := index.programs[entry.Address]
-			if !ok {
-				s.textUsesComplete = false
-				continue
-			}
-			s.textUsesComplete = s.textUsesComplete && program.Complete
-			for _, row := range program.rows {
-				remaining--
-				if remaining < 0 {
-					s.textUsesComplete = false
-					return
+			for _, operand := range operands {
+				use := text.Use{
+					Kind:    TextUse,
+					ID:      chapter,
+					Field:   operand.Field,
+					Pointer: entry.Pointer,
+					Address: row.instruction.Address,
+					Source:  entry.Source,
 				}
-				operands, complete := scriptTextOperands(row)
-				s.textUsesComplete = s.textUsesComplete && complete
-				for _, operand := range operands {
-					use := text.Use{
-						Kind:    TextUse,
-						ID:      chapter,
-						Field:   operand.Field,
-						Pointer: entry.Pointer,
-						Address: row.instruction.Address,
-						Source:  entry.Source,
-					}
-					if chapter == QuoteScripts {
-						use.Record = entry.Record
-					}
-					if !seen[use] {
-						seen[use] = true
-						s.textUses[operand.ID] = append(
-							s.textUses[operand.ID],
-							use,
-						)
-					}
+				if chapter == QuoteScripts {
+					use.Record = entry.Record
+				}
+				if !seen[use] {
+					seen[use] = true
+					s.textUses[operand.ID] = append(s.textUses[operand.ID], use)
 				}
 			}
-		}
-	}
+		},
+	)
+	s.textUsesComplete = s.textUsesComplete && !incomplete
 }

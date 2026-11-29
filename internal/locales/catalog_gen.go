@@ -164,6 +164,16 @@ func (msgs Messages) DiagnosticResource() string {
 	return Catalog.Format(msgs.locale, "diagnostic_resource", nil)
 }
 
+// DiagnosticScriptPointer says "Script operand names a resource through a word outside the image"
+// in the language the app shows.
+func DiagnosticScriptPointer() string { return In(i18n.Locale()).DiagnosticScriptPointer() }
+
+// DiagnosticScriptPointer says "Script operand names a resource through a word outside the image"
+// in the language of msgs.
+func (msgs Messages) DiagnosticScriptPointer() string {
+	return Catalog.Format(msgs.locale, "diagnostic_script_pointer", nil)
+}
+
 // DiagnosticSeverity says "Level"
 // in the language the app shows.
 func DiagnosticSeverity() string { return In(i18n.Locale()).DiagnosticSeverity() }

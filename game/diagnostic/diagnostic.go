@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
@@ -42,6 +43,9 @@ const (
 	SiteOutsideImage Code = "diagnostic.site_outside_image"
 	// TextOutOfRange marks a text reference no text ID in the table can satisfy.
 	TextOutOfRange Code = "diagnostic.text_out_of_range"
+	// ScriptPointer marks a script operand that names a resource through a word
+	// that is not a code pointer into the image.
+	ScriptPointer Code = "diagnostic.script_pointer"
 )
 
 // Severity orders findings. Only Error claims the image contradicts a declaration
@@ -88,6 +92,9 @@ type Input struct {
 	// table was not found, and the text check is skipped rather than reporting
 	// every reference.
 	Texts text.Table
+	// Scripts are the operands the event index reached. An empty list means the
+	// script graph was not read, not that scripts name nothing.
+	Scripts []event.ScriptOperand
 }
 
 // Report is one scan's findings, ordered by address and then by code.
@@ -123,6 +130,7 @@ func Inspect(input Input) Report {
 	findings = append(findings, tableFindings(input.Tables)...)
 	findings = append(findings, referenceFindings(input.Graph)...)
 	findings = append(findings, textFindings(input)...)
+	findings = append(findings, scriptFindings(input)...)
 	slices.SortFunc(findings, func(a, b Finding) int {
 		if a.Where != b.Where {
 			return a.Where - b.Where
@@ -132,7 +140,23 @@ func Inspect(input Input) Report {
 		}
 		return a.Owner.ID - b.Owner.ID
 	})
-	return Report{Findings: findings}
+	// The same instruction is reached through several scopes, so one operand can
+	// arrive more than once. The address identifies it in the image, which is what
+	// a reader acts on.
+	unique := findings[:0]
+	for index, finding := range findings {
+		if index > 0 {
+			previous := findings[index-1]
+			if previous.Code == finding.Code &&
+				previous.Where == finding.Where &&
+				previous.Target == finding.Target &&
+				previous.Value == finding.Value {
+				continue
+			}
+		}
+		unique = append(unique, finding)
+	}
+	return Report{Findings: unique}
 }
 
 // tableFindings reports the tables the image does not support. A table whose
@@ -243,4 +267,87 @@ func textFindings(input Input) []Finding {
 		}
 	}
 	return findings
+}
+
+// scriptFindings checks the operands the event index reached. A text operand is
+// compared with the text table; a pointer operand has to be a code pointer into
+// the image, and its target has to be a region some resource declares.
+func scriptFindings(input Input) []Finding {
+	var findings []Finding
+	for _, operand := range input.Scripts {
+		owner := romwrite.Owner{
+			Resource: string("event.script"),
+			ID:       operand.Scope,
+		}
+		if operand.Target == event.ScriptTextTarget {
+			if input.Texts.Count <= 0 ||
+				operand.Value < int64(input.Texts.Count) {
+				continue
+			}
+			findings = append(findings, Finding{
+				Code:     TextOutOfRange,
+				Severity: Error,
+				Owner:    owner,
+				Record:   -1,
+				Field:    operand.Field,
+				Where:    operand.Address,
+				Value:    operand.Value,
+				Limit:    int64(input.Texts.Count),
+			})
+			continue
+		}
+		// A value outside the pointer window is an index or a flag for that field
+		// in this version, so it names no resource and is not a finding. Only a
+		// value that claims to be a pointer and lands outside the image is.
+		if !pointerWindow(operand.Value) {
+			continue
+		}
+		target, ok := codePointer(operand.Value, len(input.Data))
+		if !ok {
+			findings = append(findings, Finding{
+				Code:     ScriptPointer,
+				Severity: Error,
+				Owner:    owner,
+				Record:   -1,
+				Field:    operand.Field,
+				Where:    operand.Address,
+				Value:    operand.Value,
+				Limit:    -1,
+			})
+			continue
+		}
+		if input.Graph == nil || input.Graph.Covers(target) {
+			continue
+		}
+		findings = append(findings, Finding{
+			Code:     UnknownTarget,
+			Severity: Note,
+			Owner:    owner,
+			Record:   -1,
+			Field:    operand.Field,
+			Where:    operand.Address,
+			Target:   target,
+			Value:    -1,
+			Limit:    -1,
+		})
+	}
+	return findings
+}
+
+// pointerWindow reports whether a value addresses the cartridge at all.
+func pointerWindow(value int64) bool {
+	return value >= 0x08000000 && value < 0x0A000000
+}
+
+// codePointer converts a script operand to a file offset. Script operands hold
+// native GBA addresses, so a value outside that window names no resource.
+func codePointer(value int64, size int) (int, bool) {
+	if value < 0x08000000 || value >= 0x0A000000 {
+		return 0, false
+	}
+	offset := int(value - 0x08000000)
+	if offset < 0 || offset >= size {
+		return 0, false
+	}
+	return offset, true
 }

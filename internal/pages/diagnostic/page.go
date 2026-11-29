@@ -89,6 +89,8 @@ func codeLabel(finding diagnostic.Finding) string {
 		return locales.DiagnosticUnknownTarget()
 	case diagnostic.SiteOutsideImage:
 		return locales.DiagnosticSiteOutsideImage()
+	case diagnostic.ScriptPointer:
+		return locales.DiagnosticScriptPointer()
 	case diagnostic.TextOutOfRange:
 		return locales.DiagnosticTextOutOfRange(
 			strconv.FormatInt(finding.Value, 10),

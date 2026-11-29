@@ -12,6 +12,7 @@
   "diagnostic_open_bytes": "查看字节",
   "diagnostic_rescan": "重新扫描",
   "diagnostic_resource": "资源",
+  "diagnostic_script_pointer": "脚本操作数用镜像之外的地址命名资源",
   "diagnostic_severity": "级别",
   "diagnostic_severity_error": "错误",
   "diagnostic_severity_note": "提示",

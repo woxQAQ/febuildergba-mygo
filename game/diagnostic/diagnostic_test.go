@@ -5,6 +5,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/diagnostic"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
@@ -198,5 +199,108 @@ func TestReportOrdersByAddress(t *testing.T) {
 	}
 	if first[0].Where != 0x100 || first[1].Where != 0x300 {
 		t.Fatalf("order: %+v", first)
+	}
+}
+
+// TestInspectChecksScriptOperands covers the operands the event index reaches: a
+// text operand past the table, a word that claims to be a pointer and leaves the
+// image, an operand that names no resource at all, and a pointer into bytes no
+// resource covers.
+func TestInspectChecksScriptOperands(t *testing.T) {
+	data := make([]byte, 0x1000)
+	graph := references.New(data, []references.Node{{
+		Start: 0x800, End: 0x880,
+		Owner: romwrite.Owner{Resource: "events"},
+	}}, nil)
+	inputs := []event.ScriptOperand{
+		// A text operand past the table.
+		{
+			Field:   "text",
+			Target:  event.ScriptTextTarget,
+			Value:   9,
+			Address: 0x100,
+			Scope:   1,
+		},
+		// A pointer past the end of the image.
+		{
+			Field:   "event",
+			Target:  event.ScriptEventTarget,
+			Value:   0x08800000,
+			Address: 0x110,
+			Scope:   1,
+		},
+		// A plain index: not a pointer, so it names no resource and is not a
+		// finding.
+		{
+			Field:   "unit",
+			Target:  event.ScriptDeploymentTarget,
+			Value:   2,
+			Address: 0x120,
+			Scope:   1,
+		},
+		// A pointer into bytes no resource covers.
+		{
+			Field:   "movement",
+			Target:  event.ScriptMovementTarget,
+			Value:   0x08000900,
+			Address: 0x130,
+			Scope:   1,
+		},
+	}
+	report := diagnostic.Inspect(diagnostic.Input{
+		Data:    data,
+		Graph:   graph,
+		Texts:   text.Table{Address: 0x200, Count: 4},
+		Scripts: inputs,
+	})
+	if got, want := report.Count(diagnostic.TextOutOfRange), 1; got != want {
+		t.Fatalf("text operands: %d, want %d", got, want)
+	}
+	if got, want := report.Count(diagnostic.ScriptPointer), 1; got != want {
+		t.Fatalf("script pointers: %d, want %d", got, want)
+	}
+	if got, want := report.Count(diagnostic.UnknownTarget), 1; got != want {
+		t.Fatalf("unknown targets: %d, want %d", got, want)
+	}
+	// The findings name the instruction and the scope rather than the table.
+	for _, finding := range report.Findings {
+		if finding.Owner != (romwrite.Owner{Resource: "event.script", ID: 1}) {
+			t.Fatalf("owner: %+v", finding)
+		}
+		if finding.Code == diagnostic.UnknownTarget && finding.Target != 0x900 {
+			t.Fatalf("unknown target: %+v", finding)
+		}
+	}
+	// A text table this build could not locate leaves script text operands alone.
+	report = diagnostic.Inspect(diagnostic.Input{
+		Data:    data,
+		Graph:   graph,
+		Scripts: inputs[:1],
+	})
+	if got := report.Count(diagnostic.TextOutOfRange); got != 0 {
+		t.Fatalf("missing table: %d", got)
+	}
+}
+
+// TestInspectCollapsesOneOperandReachedTwice covers the deduplication: the same
+// instruction reached through two scopes is one place in the image.
+func TestInspectCollapsesOneOperandReachedTwice(t *testing.T) {
+	operand := event.ScriptOperand{
+		Field:   "event",
+		Target:  event.ScriptEventTarget,
+		Value:   0x08000900,
+		Address: 0x130,
+		Scope:   1,
+	}
+	second := operand
+	second.Scope = 2
+	data := make([]byte, 0x1000)
+	report := diagnostic.Inspect(diagnostic.Input{
+		Data:    data,
+		Graph:   references.New(data, nil, nil),
+		Scripts: []event.ScriptOperand{operand, second},
+	})
+	if len(report.Findings) != 1 {
+		t.Fatalf("findings: %+v", report.Findings)
 	}
 }

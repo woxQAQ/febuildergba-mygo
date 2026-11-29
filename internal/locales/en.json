@@ -12,6 +12,7 @@
   "diagnostic_open_bytes": "Show bytes",
   "diagnostic_rescan": "Scan again",
   "diagnostic_resource": "Resource",
+  "diagnostic_script_pointer": "Script operand names a resource through a word outside the image",
   "diagnostic_severity": "Level",
   "diagnostic_severity_error": "Error",
   "diagnostic_severity_note": "Note",

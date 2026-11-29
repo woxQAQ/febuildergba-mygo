@@ -11,6 +11,7 @@ import (
 // contradicts what a page shows. The text table is resolved here because a
 // missing table means "no check", not "every reference is bad".
 func (s *Session) Diagnose(data []byte) diagnostic.Report {
+	scripts, _ := s.Events.OperandUses()
 	table, err := s.format.text.Table(data)
 	if err != nil {
 		// A table this build cannot locate is reported by the record checks; the
@@ -18,9 +19,10 @@ func (s *Session) Diagnose(data []byte) diagnostic.Report {
 		table = text.Table{}
 	}
 	return diagnostic.Inspect(diagnostic.Input{
-		Data:   data,
-		Graph:  s.ReferenceGraph(data),
-		Tables: s.Records.Inspect(data).Tables,
-		Texts:  table,
+		Data:    data,
+		Graph:   s.ReferenceGraph(data),
+		Tables:  s.Records.Inspect(data).Tables,
+		Texts:   table,
+		Scripts: scripts,
 	})
 }

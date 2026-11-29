@@ -185,6 +185,11 @@ func (g *Graph) Reaches(region romwrite.Range) bool {
 	return at < len(targets) && targets[at] < region.End
 }
 
+// Covers reports whether a declared region holds offset. A script operand names a
+// payload's start, but a resource may also be named from inside, so a report asks
+// about coverage rather than only about node starts.
+func (g *Graph) Covers(offset int) bool { return g.covered(offset) }
+
 // Node returns the declared region starting at target.
 func (g *Graph) Node(target int) (Node, bool) {
 	index, ok := g.byStart[target]
