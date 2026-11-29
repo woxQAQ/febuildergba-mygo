@@ -20,12 +20,13 @@ const referenceLimit = 8
 // region, because building the graph walks every declared place and scanning for
 // candidates walks the image.
 type referenceView struct {
-	revision        uint64
-	graph           *references.Graph
-	free            []romwrite.FreeRange
-	address, length int
-	report          references.Report
-	ready           bool
+	revision uint64
+	graph    *references.Graph
+	free     []romwrite.FreeRange
+	address  int
+	length   int
+	report   references.Report
+	ready    bool
 }
 
 // refresh rebuilds what the region report needs and nothing else.
@@ -92,7 +93,9 @@ func (a *Page) referencesSection(c *ui.Context) {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, label).
 					Font("monospace").
-					OnClick(func() { a.jump(node.Start) })
+					OnClick(func() {
+						a.jump(node.Start)
+					})
 			})
 		}
 		ui.Text(c, locales.HexUses()).TextColor(muted)
@@ -107,7 +110,9 @@ func (a *Page) referencesSection(c *ui.Context) {
 			}
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, useLabel(use)).Font("monospace").
-					OnClick(func() { a.jump(use.Address) })
+					OnClick(func() {
+						a.jump(use.Address)
+					})
 			})
 		}
 		ui.Text(c, locales.HexCandidates()).TextColor(muted)

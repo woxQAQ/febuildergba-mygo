@@ -24,6 +24,8 @@
   "diagnostic_unreadable_table": "Table root leads to no table this build can read",
   "diagnostic_unset_root": "Root pointer is cleared",
   "events": "Chapter events",
+  "hex_reference_code": "code",
+  "hex_reference_load": "loaded by",
   "hex_reusable": "Reusable:",
   "itemicon": "Item icons",
   "location_resource": "Location data",

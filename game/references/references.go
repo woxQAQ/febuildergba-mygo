@@ -44,12 +44,24 @@ type Site struct {
 	Pointer bool
 }
 
-// Use is a site that names bytes inside a queried region.
+// Reference is a place that names bytes without owning them. A code literal that
+// loads a pointer has no writable position and belongs to no resource, so it can
+// be reported but never claimed.
+type Reference struct {
+	// Address is the word that holds the pointer: the literal pool. Consumer is
+	// the instruction that reads it, zero outside code.
+	Address  int
+	Consumer int
+}
+
+// Use is a place that names bytes inside a queried region.
 type Use struct {
 	Site
 
-	// Target is the offset the site resolves to.
-	Target int
+	// Target is the offset the place resolves to, and Consumer the instruction
+	// that reads it when the place is a code literal.
+	Target   int
+	Consumer int
 }
 
 // ProblemKind groups the inconsistencies a graph can report.
@@ -73,7 +85,8 @@ const (
 // Problem is one inconsistency between the declared places and the image.
 type Problem struct {
 	Kind ProblemKind
-	// Site is the place the problem concerns, zero for a region problem.
+	// Site is the place the problem concerns, zero for a reference or region
+	// problem.
 	Site Site
 	// Range is the declared region the problem concerns.
 	Range romwrite.Range
@@ -87,6 +100,9 @@ type Graph struct {
 	nodes   []Node
 	sites   []Site
 	targets []int
+	refs    []Reference
+	// refTargets is parallel to refs, holding -1 for a word that names nothing.
+	refTargets []int
 	// byStart maps a region's first offset to its node index.
 	byStart map[int]int
 	// targetsIndex caches Targets, which walks the image once.
@@ -96,7 +112,7 @@ type Graph struct {
 // New resolves the declared sites against the image. A site whose word is not a
 // code pointer keeps target -1, so it is declared but names nothing; callers that
 // need the distinction read [Problem].
-func New(data []byte, nodes []Node, sites []Site) *Graph {
+func New(data []byte, nodes []Node, sites []Site, refs ...Reference) *Graph {
 	sorted := slices.Clone(nodes)
 	slices.SortFunc(sorted, func(a, b Node) int {
 		if a.Start != b.Start {
@@ -105,11 +121,13 @@ func New(data []byte, nodes []Node, sites []Site) *Graph {
 		return a.End - b.End
 	})
 	g := &Graph{
-		data:    data,
-		nodes:   sorted,
-		sites:   slices.Clone(sites),
-		targets: make([]int, len(sites)),
-		byStart: make(map[int]int, len(nodes)),
+		data:       data,
+		nodes:      sorted,
+		sites:      slices.Clone(sites),
+		targets:    make([]int, len(sites)),
+		refs:       slices.Clone(refs),
+		refTargets: make([]int, len(refs)),
+		byStart:    make(map[int]int, len(nodes)),
 	}
 	for index, node := range g.nodes {
 		if _, seen := g.byStart[node.Start]; !seen {
@@ -123,6 +141,12 @@ func New(data []byte, nodes []Node, sites []Site) *Graph {
 		}
 		if target, ok := gba.Pointer(data, site.Address); ok {
 			g.targets[index] = target
+		}
+	}
+	for index, ref := range g.refs {
+		g.refTargets[index] = -1
+		if target, ok := gba.Pointer(data, ref.Address); ok {
+			g.refTargets[index] = target
 		}
 	}
 	return g
@@ -188,7 +212,9 @@ func (g *Graph) Reaches(region romwrite.Range) bool {
 // Covers reports whether a declared region holds offset. A script operand names a
 // payload's start, but a resource may also be named from inside, so a report asks
 // about coverage rather than only about node starts.
-func (g *Graph) Covers(offset int) bool { return g.covered(offset) }
+func (g *Graph) Covers(offset int) bool {
+	return g.covered(offset)
+}
 
 // Node returns the declared region starting at target.
 func (g *Graph) Node(target int) (Node, bool) {
@@ -214,7 +240,21 @@ func (g *Graph) Uses(region romwrite.Range) []Use {
 			continue
 		}
 		seen[site] = true
-		uses = append(uses, Use{Site: site, Target: target})
+		uses = append(uses, Use{
+			Site:   site,
+			Target: target,
+		})
+	}
+	for index, ref := range g.refs {
+		target := g.refTargets[index]
+		if target < 0 || target < region.Start || target >= region.End {
+			continue
+		}
+		uses = append(uses, Use{
+			Address:  ref.Address,
+			Target:   target,
+			Consumer: ref.Consumer,
+		})
 	}
 	slices.SortFunc(uses, func(a, b Use) int {
 		if a.Address != b.Address {
@@ -229,9 +269,12 @@ func (g *Graph) Uses(region romwrite.Range) []Use {
 // region. They are not uses: the word may be data that only looks like a
 // pointer, which is why reuse needs evidence beyond this list.
 func (g *Graph) Candidates(region romwrite.Range) []int {
-	declared := make(map[int]bool, len(g.sites))
+	declared := make(map[int]bool, len(g.sites)+len(g.refs))
 	for _, site := range g.sites {
 		declared[site.Address] = true
+	}
+	for _, ref := range g.refs {
+		declared[ref.Address] = true
 	}
 	var found []int
 	for at := 0; at+4 <= len(g.data); at += 4 {
@@ -269,18 +312,28 @@ func (g *Graph) Problems() []Problem {
 			continue
 		}
 		if gba.Uint32(g.data, site.Address) == 0 {
-			problems = append(problems, Problem{Kind: UnsetSite, Site: site})
+			problems = append(problems, Problem{
+				Kind: UnsetSite,
+				Site: site,
+			})
 			continue
 		}
 		target := g.targets[index]
 		if target < 0 {
-			problems = append(problems, Problem{Kind: NotAPointer, Site: site})
+			problems = append(problems, Problem{
+				Kind: NotAPointer,
+				Site: site,
+			})
 			continue
 		}
 		if !g.covered(target) {
 			problems = append(
 				problems,
-				Problem{Kind: UnclaimedTarget, Site: site, Target: target},
+				Problem{
+					Kind:   UnclaimedTarget,
+					Site:   site,
+					Target: target,
+				},
 			)
 		}
 	}

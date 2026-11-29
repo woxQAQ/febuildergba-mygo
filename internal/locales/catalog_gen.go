@@ -288,6 +288,26 @@ func (msgs Messages) Events() string {
 	return Catalog.Format(msgs.locale, "events", nil)
 }
 
+// HexReferenceCode says "code"
+// in the language the app shows.
+func HexReferenceCode() string { return In(i18n.Locale()).HexReferenceCode() }
+
+// HexReferenceCode says "code"
+// in the language of msgs.
+func (msgs Messages) HexReferenceCode() string {
+	return Catalog.Format(msgs.locale, "hex_reference_code", nil)
+}
+
+// HexReferenceLoad says "loaded by"
+// in the language the app shows.
+func HexReferenceLoad() string { return In(i18n.Locale()).HexReferenceLoad() }
+
+// HexReferenceLoad says "loaded by"
+// in the language of msgs.
+func (msgs Messages) HexReferenceLoad() string {
+	return Catalog.Format(msgs.locale, "hex_reference_load", nil)
+}
+
 // HexReusable says "Reusable:"
 // in the language the app shows.
 func HexReusable() string { return In(i18n.Locale()).HexReusable() }

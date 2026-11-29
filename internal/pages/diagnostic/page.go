@@ -37,7 +37,9 @@ type Page struct {
 
 // New binds the window to the session it scans.
 func New(state *editor.State) *Page {
-	return &Page{state: state}
+	return &Page{
+		state: state,
+	}
 }
 
 // Scan asks the session for a fresh report of the current document.
@@ -68,7 +70,9 @@ func (p *Page) filter() {
 	findings := p.report.Severe(severity)
 	p.rows = make([]findingRow, len(findings))
 	for index, finding := range findings {
-		p.rows[index] = findingRow{finding: finding}
+		p.rows[index] = findingRow{
+			finding: finding,
+		}
 	}
 	if p.selected >= len(p.rows) {
 		p.selected = 0
@@ -146,12 +150,26 @@ func (p *Page) View(c *ui.Context) {
 			return
 		}
 		p.list.Selected = &p.selected
-		p.list.Key = func(index int) any { return index }
+		p.list.Key = func(index int) any {
+			return index
+		}
 		ui.Table(c, &p.list, []ui.TableColumn{
-			{ID: "severity", Title: locales.DiagnosticSeverity()},
-			{ID: "finding", Title: locales.DiagnosticFinding()},
-			{ID: "resource", Title: locales.DiagnosticResource()},
-			{ID: "address", Title: locales.DiagnosticAddress()},
+			{
+				ID:    "severity",
+				Title: locales.DiagnosticSeverity(),
+			},
+			{
+				ID:    "finding",
+				Title: locales.DiagnosticFinding(),
+			},
+			{
+				ID:    "resource",
+				Title: locales.DiagnosticResource(),
+			},
+			{
+				ID:    "address",
+				Title: locales.DiagnosticAddress(),
+			},
 		}, len(p.rows), func(row, column int) {
 			// The callback builds one cell per call: the table places each
 			// element in the column it asks about.

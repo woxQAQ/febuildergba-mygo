@@ -79,7 +79,8 @@ type Finding struct {
 	Target int
 	// Value and Limit carry the numbers a code reports, such as a text ID and the
 	// table's count. Both are -1 when the code has none.
-	Value, Limit int64
+	Value int64
+	Limit int64
 }
 
 // Input is everything a scan reads. The caller supplies the results of its own
@@ -156,7 +157,9 @@ func Inspect(input Input) Report {
 		}
 		unique = append(unique, finding)
 	}
-	return Report{Findings: unique}
+	return Report{
+		Findings: unique,
+	}
 }
 
 // tableFindings reports the tables the image does not support. A table whose
@@ -171,11 +174,14 @@ func tableFindings(tables []records.Table) []Finding {
 		findings = append(findings, Finding{
 			Code:     UnreadableTable,
 			Severity: Error,
-			Owner:    romwrite.Owner{Resource: string(table.Kind), ID: -1},
-			Record:   -1,
-			Where:    table.Pointer,
-			Value:    -1,
-			Limit:    -1,
+			Owner: romwrite.Owner{
+				Resource: string(table.Kind),
+				ID:       -1,
+			},
+			Record: -1,
+			Where:  table.Pointer,
+			Value:  -1,
+			Limit:  -1,
 		})
 	}
 	return findings
@@ -299,7 +305,7 @@ func scriptFindings(input Input) []Finding {
 		// A value outside the pointer window is an index or a flag for that field
 		// in this version, so it names no resource and is not a finding. Only a
 		// value that claims to be a pointer and lands outside the image is.
-		if !pointerWindow(operand.Value) {
+		if !inCartridgeWindow(operand.Value) {
 			continue
 		}
 		target, ok := codePointer(operand.Value, len(input.Data))
@@ -334,8 +340,8 @@ func scriptFindings(input Input) []Finding {
 	return findings
 }
 
-// pointerWindow reports whether a value addresses the cartridge at all.
-func pointerWindow(value int64) bool {
+// inCartridgeWindow reports whether a value addresses the cartridge at all.
+func inCartridgeWindow(value int64) bool {
 	return value >= 0x08000000 && value < 0x0A000000
 }
 

@@ -8,6 +8,14 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
+// writePointer writes a code pointer at at.
+func writePointer(data []byte, at, target int) {
+	value := uint32(0x08000000 + target) // #nosec G115 -- fixed literal target
+	for i := range 4 {
+		data[at+i] = byte(value >> (i * 8) & 0xFF)
+	}
+}
+
 // image builds a small image: a table root at 0x100 pointing at the table at
 // 0x200, one row holding a pointer to a payload at 0x300, and a lone word at
 // 0x180 that also resolves into the payload. Bytes no claim covers stand for
@@ -24,7 +32,7 @@ func image() []byte {
 	}
 	pointer(0x100, 0x200)
 	pointer(0x204, 0x300)
-	pointer(0x180, 0x300)
+	writePointer(data, 0x180, 0x300)
 	for i := range 0x20 {
 		data[0x300+i] = byte(0xA0 + i) // #nosec G115 -- fixed payload
 	}
@@ -35,24 +43,37 @@ func graph() (*references.Graph, []byte) {
 	data := image()
 	nodes := []references.Node{
 		{
-			Start: 0x200, End: 0x208,
-			Owner: romwrite.Owner{Resource: "items"},
+			Start: 0x200,
+			End:   0x208,
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 		},
 		{
-			Start: 0x300, End: 0x320,
-			Owner: romwrite.Owner{Resource: "text"},
+			Start: 0x300,
+			End:   0x320,
+			Owner: romwrite.Owner{
+				Resource: "text",
+			},
 		},
 	}
 	sites := []references.Site{
 		{
 			Address: 0x100,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 		{
 			Address: 0x204,
-			Owner:   romwrite.Owner{Resource: "text"},
-			Host:    romwrite.Owner{Resource: "items", ID: 1},
+			Owner: romwrite.Owner{
+				Resource: "text",
+			},
+			Host: romwrite.Owner{
+				Resource: "items",
+				ID:       1,
+			},
 			Field:   "name",
 			Pointer: true,
 		},
@@ -65,7 +86,10 @@ func graph() (*references.Graph, []byte) {
 // hosts it and the field it sits in.
 func TestUsesNamesTheDeclaredPlacesInARegion(t *testing.T) {
 	g, _ := graph()
-	uses := g.Uses(romwrite.Range{Start: 0x300, End: 0x320})
+	uses := g.Uses(romwrite.Range{
+		Start: 0x300,
+		End:   0x320,
+	})
 	if len(uses) != 1 {
 		t.Fatalf("uses: %+v", uses)
 	}
@@ -73,16 +97,25 @@ func TestUsesNamesTheDeclaredPlacesInARegion(t *testing.T) {
 	if use.Address != 0x204 || use.Target != 0x300 {
 		t.Fatalf("use: %+v", use)
 	}
-	if use.Host != (romwrite.Owner{Resource: "items", ID: 1}) ||
+	if use.Host != (romwrite.Owner{
+		Resource: "items",
+		ID:       1,
+	}) ||
 		use.Field != "name" {
 		t.Fatalf("host: %+v", use)
 	}
 	// A region nothing names has no uses, and one named by a table root reports
 	// that root.
-	if got := g.Uses(romwrite.Range{Start: 0x3C0, End: 0x3C8}); len(got) != 0 {
+	if got := g.Uses(romwrite.Range{
+		Start: 0x3C0,
+		End:   0x3C8,
+	}); len(got) != 0 {
 		t.Fatalf("unrelated region: %+v", got)
 	}
-	roots := g.Uses(romwrite.Range{Start: 0x200, End: 0x208})
+	roots := g.Uses(romwrite.Range{
+		Start: 0x200,
+		End:   0x208,
+	})
 	if len(roots) != 1 || roots[0].Address != 0x100 {
 		t.Fatalf("table root: %+v", roots)
 	}
@@ -93,7 +126,10 @@ func TestUsesNamesTheDeclaredPlacesInARegion(t *testing.T) {
 // use, and a declared site is already counted as a use.
 func TestCandidatesKeepWordsThatOnlyLookLikePointers(t *testing.T) {
 	g, _ := graph()
-	region := romwrite.Range{Start: 0x300, End: 0x320}
+	region := romwrite.Range{
+		Start: 0x300,
+		End:   0x320,
+	}
 	candidates := g.Candidates(region)
 	if len(candidates) != 1 || candidates[0] != 0x180 {
 		t.Fatalf("candidates: %v", candidates)
@@ -106,7 +142,10 @@ func TestCandidatesKeepWordsThatOnlyLookLikePointers(t *testing.T) {
 	// A region holding no pointer-shaped word has no candidates, and the payload
 	// words themselves are not candidates for the payload.
 	if got := g.Candidates(
-		romwrite.Range{Start: 0x380, End: 0x390},
+		romwrite.Range{
+			Start: 0x380,
+			End:   0x390,
+		},
 	); len(
 		got,
 	) != 0 {
@@ -132,34 +171,49 @@ func TestProblemsReportWhatTheImageDoesNotSupport(t *testing.T) {
 	for i := range 4 {
 		data[0x10C+i] = byte(target >> (i * 8) & 0xFF)
 	}
-	nodes := []references.Node{{
-		Start: 0x200, End: 0x340,
-		Owner: romwrite.Owner{Resource: "items"},
-	}}
+	nodes := []references.Node{
+		{
+			Start: 0x200,
+			End:   0x340,
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
+		},
+	}
 	sites := []references.Site{
 		{
 			Address: 0x100,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 		{
 			Address: 0x104,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 		{
 			Address: 0x108,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 		{
 			Address: 0x10C,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 		{
 			Address: 0x500,
-			Owner:   romwrite.Owner{Resource: "items"},
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
 			Pointer: true,
 		},
 	}
@@ -210,9 +264,58 @@ func TestPointerOutsideTheImageIsNotAUse(t *testing.T) {
 		t.Fatal("zero word resolved as a pointer")
 	}
 	g := references.New(data, nil, []references.Site{
-		{Address: 0, Owner: romwrite.Owner{Resource: "items"}, Pointer: true},
+		{
+			Address: 0,
+			Owner: romwrite.Owner{
+				Resource: "items",
+			},
+			Pointer: true,
+		},
 	})
-	if uses := g.Uses(romwrite.Range{Start: 0, End: 0x100}); len(uses) != 0 {
+	if uses := g.Uses(romwrite.Range{
+		Start: 0,
+		End:   0x100,
+	}); len(uses) != 0 {
 		t.Fatalf("uses: %+v", uses)
+	}
+}
+
+// TestUsesIncludeCodeReferences covers the second source of references: a
+// PC-relative load names its payload without owning a position, so it appears in
+// the reverse answer and carries the instruction that reads it.
+func TestUsesIncludeCodeReferences(t *testing.T) {
+	data := make([]byte, 0x400)
+	// A literal pool word at 0x180 pointing at the payload, read by a load at
+	// 0x100: the pool is ((0x100+4)&~3) + words*4.
+	writePointer(data, 0x180, 0x300)
+	instruction := uint16(
+		0x4800,
+	) | uint16(
+		(0x180-0x104)/4,
+	) // #nosec G115 -- immediate field
+	data[0x100] = byte(instruction & 0xFF)
+	data[0x101] = byte(instruction >> 8)
+	graph := references.New(data, nil, nil, references.Reference{
+		Address:  0x180,
+		Consumer: 0x100,
+	})
+	uses := graph.Uses(romwrite.Range{
+		Start: 0x300,
+		End:   0x320,
+	})
+	if len(uses) != 1 {
+		t.Fatalf("uses: %+v", uses)
+	}
+	if uses[0].Address != 0x180 || uses[0].Consumer != 0x100 ||
+		uses[0].Target != 0x300 {
+		t.Fatalf("use: %+v", uses[0])
+	}
+	// A reference is already evidence, so it is not offered as a candidate word.
+	candidates := graph.Candidates(romwrite.Range{
+		Start: 0x300,
+		End:   0x320,
+	})
+	if len(candidates) != 0 {
+		t.Fatalf("candidates: %v", candidates)
 	}
 }

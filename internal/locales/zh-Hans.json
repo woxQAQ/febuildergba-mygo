@@ -24,6 +24,8 @@
   "diagnostic_unreadable_table": "表指针指向本版无法读取的表",
   "diagnostic_unset_root": "根指针为空",
   "events": "章节事件",
+  "hex_reference_code": "代码",
+  "hex_reference_load": "读取指令",
   "hex_reusable": "可复用：",
   "itemicon": "道具图标",
   "location_resource": "地点数据",

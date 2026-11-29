@@ -25,17 +25,25 @@ func image(words map[int]uint32, size int) []byte {
 
 // graph declares one payload region and the given pointer sites.
 func graph(data []byte, sites ...references.Site) *references.Graph {
-	nodes := []references.Node{{
-		Start: 0x200, End: 0x240,
-		Owner: romwrite.Owner{Resource: "text"},
-	}}
+	nodes := []references.Node{
+		{
+			Start: 0x200,
+			End:   0x240,
+			Owner: romwrite.Owner{
+				Resource: "text",
+			},
+		},
+	}
 	return references.New(data, nodes, sites)
 }
 
 func rootSite(address int) references.Site {
 	return references.Site{
 		Address: address,
-		Owner:   romwrite.Owner{Resource: "text", ID: -1},
+		Owner: romwrite.Owner{
+			Resource: "text",
+			ID:       -1,
+		},
 		Pointer: true,
 	}
 }
@@ -80,12 +88,21 @@ func TestInspectTranslatesTheGraphProblems(t *testing.T) {
 	// so only roots earn a finding.
 	row := references.Site{
 		Address: 0x120,
-		Owner:   romwrite.Owner{Resource: "items", ID: 3},
+		Owner: romwrite.Owner{
+			Resource: "items",
+			ID:       3,
+		},
 		Pointer: true,
 	}
 	report = diagnostic.Inspect(diagnostic.Input{
-		Data:  image(map[int]uint32{0x120: 0, 0x200: 0}, 0x400),
-		Graph: graph(image(map[int]uint32{0x120: 0, 0x200: 0}, 0x400), row),
+		Data: image(map[int]uint32{
+			0x120: 0,
+			0x200: 0,
+		}, 0x400),
+		Graph: graph(image(map[int]uint32{
+			0x120: 0,
+			0x200: 0,
+		}, 0x400), row),
 	})
 	if got := report.Count(diagnostic.UnsetRoot); got != 0 {
 		t.Fatalf("an unset record field was reported: %d", got)
@@ -101,24 +118,39 @@ func TestInspectTranslatesTheGraphProblems(t *testing.T) {
 
 // textInput builds a table whose single field is a text reference.
 func textInput(value uint16, count int) diagnostic.Input {
-	row := records.Row{ID: 2, Address: 0x300}
+	row := records.Row{
+		ID:      2,
+		Address: 0x300,
+	}
 	table := records.Table{
 		Address: 0x300,
 		Stride:  2,
 		Count:   1,
 		Kind:    records.Items,
 		Fields: []records.Field{
-			{ID: "name_id", Offset: 0, Width: 2, Text: text.Name},
+			{
+				ID:     "name_id",
+				Offset: 0,
+				Width:  2,
+				Text:   text.Name,
+			},
 		},
-		Rows: []records.Row{row},
+		Rows: []records.Row{
+			row,
+		},
 	}
 	data := make([]byte, 0x400)
 	data[0x300] = byte(value & 0xFF)
 	data[0x301] = byte(value >> 8)
 	return diagnostic.Input{
-		Data:   data,
-		Tables: []records.Table{table},
-		Texts:  text.Table{Address: 0x200, Count: count},
+		Data: data,
+		Tables: []records.Table{
+			table,
+		},
+		Texts: text.Table{
+			Address: 0x200,
+			Count:   count,
+		},
 	}
 }
 
@@ -133,12 +165,18 @@ func TestInspectReportsTextReferencesBeyondTheTable(t *testing.T) {
 	}
 	finding := findings[0]
 	if finding.Code != diagnostic.TextOutOfRange ||
-		finding.Owner != (romwrite.Owner{Resource: "items", ID: 2}) ||
+		finding.Owner != (romwrite.Owner{
+			Resource: "items",
+			ID:       2,
+		}) ||
 		finding.Record != 2 || finding.Field != "name_id" ||
 		finding.Where != 0x300 || finding.Value != 5 || finding.Limit != 3 {
 		t.Fatalf("finding: %+v", finding)
 	}
-	for _, value := range []uint16{0, 2} {
+	for _, value := range []uint16{
+		0,
+		2,
+	} {
 		if got := len(
 			diagnostic.Inspect(textInput(value, 3)).Findings,
 		); got != 0 {
@@ -156,14 +194,18 @@ func TestInspectReportsTextReferencesBeyondTheTable(t *testing.T) {
 // see: a table whose pointer leads nowhere leaves its whole resource unreadable.
 func TestInspectReportsUnreadableTables(t *testing.T) {
 	table := records.Table{
-		Address: 0, Stride: 0, Count: 0,
+		Address: 0,
+		Stride:  0,
+		Count:   0,
 		Kind:    records.Units,
 		Pointer: 0x1A0,
 		Err:     edit.ErrLayout,
 	}
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data:   make([]byte, 0x400),
-		Tables: []records.Table{table},
+		Data: make([]byte, 0x400),
+		Tables: []records.Table{
+			table,
+		},
 	})
 	findings := report.Severe(diagnostic.Error)
 	if len(findings) != 1 {
@@ -171,7 +213,10 @@ func TestInspectReportsUnreadableTables(t *testing.T) {
 	}
 	finding := findings[0]
 	if finding.Code != diagnostic.UnreadableTable ||
-		finding.Owner != (romwrite.Owner{Resource: "units", ID: -1}) ||
+		finding.Owner != (romwrite.Owner{
+			Resource: "units",
+			ID:       -1,
+		}) ||
 		finding.Where != 0x1A0 {
 		t.Fatalf("finding: %+v", finding)
 	}
@@ -208,10 +253,15 @@ func TestReportOrdersByAddress(t *testing.T) {
 // resource covers.
 func TestInspectChecksScriptOperands(t *testing.T) {
 	data := make([]byte, 0x1000)
-	graph := references.New(data, []references.Node{{
-		Start: 0x800, End: 0x880,
-		Owner: romwrite.Owner{Resource: "events"},
-	}}, nil)
+	graph := references.New(data, []references.Node{
+		{
+			Start: 0x800,
+			End:   0x880,
+			Owner: romwrite.Owner{
+				Resource: "events",
+			},
+		},
+	}, nil)
 	inputs := []event.ScriptOperand{
 		// A text operand past the table.
 		{
@@ -248,9 +298,12 @@ func TestInspectChecksScriptOperands(t *testing.T) {
 		},
 	}
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data:    data,
-		Graph:   graph,
-		Texts:   text.Table{Address: 0x200, Count: 4},
+		Data:  data,
+		Graph: graph,
+		Texts: text.Table{
+			Address: 0x200,
+			Count:   4,
+		},
 		Scripts: inputs,
 	})
 	if got, want := report.Count(diagnostic.TextOutOfRange), 1; got != want {
@@ -264,7 +317,10 @@ func TestInspectChecksScriptOperands(t *testing.T) {
 	}
 	// The findings name the instruction and the scope rather than the table.
 	for _, finding := range report.Findings {
-		if finding.Owner != (romwrite.Owner{Resource: "event.script", ID: 1}) {
+		if finding.Owner != (romwrite.Owner{
+			Resource: "event.script",
+			ID:       1,
+		}) {
 			t.Fatalf("owner: %+v", finding)
 		}
 		if finding.Code == diagnostic.UnknownTarget && finding.Target != 0x900 {
@@ -296,9 +352,12 @@ func TestInspectCollapsesOneOperandReachedTwice(t *testing.T) {
 	second.Scope = 2
 	data := make([]byte, 0x1000)
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data:    data,
-		Graph:   references.New(data, nil, nil),
-		Scripts: []event.ScriptOperand{operand, second},
+		Data:  data,
+		Graph: references.New(data, nil, nil),
+		Scripts: []event.ScriptOperand{
+			operand,
+			second,
+		},
 	})
 	if len(report.Findings) != 1 {
 		t.Fatalf("findings: %+v", report.Findings)
