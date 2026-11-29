@@ -27,13 +27,21 @@ type entry struct {
 	err   error
 	// song is the selected row, and loaded records which row the three fields
 	// were filled from, so a value typed for one song never reaches another.
-	song     int
-	loaded   int
-	list     ui.ListState
-	priority value
-	reverb   value
-	group    value
-	focus    ui.Handle
+	song   int
+	loaded int
+	list   ui.ListState
+	// tone is the selected tone of the song's voice group, and toneLoaded records
+	// which tone the three inputs were filled from.
+	tone       int
+	toneLoaded int
+	tones      ui.ListState
+	key        value
+	length     value
+	pan        value
+	priority   value
+	reverb     value
+	group      value
+	focus      ui.Handle
 }
 
 func (e *entry) invalid() bool {
@@ -65,7 +73,7 @@ func (p *Page) draft() *entry {
 		current = nil
 	}
 	if current == nil {
-		current = &entry{loaded: -1}
+		current = &entry{loaded: -1, toneLoaded: -1}
 		current.draft, current.err = p.state.Session.Songs.NewDraft()
 		p.entry = current
 	}
@@ -89,6 +97,7 @@ func (p *Page) View(c *ui.Context) {
 		ui.Row(c).Fill().MinHeight(0).Gap(12).Children(func() {
 			p.table(c, current, songs)
 			p.form(c, current, songs)
+			p.tones(c, current, songs)
 		})
 	})
 }
@@ -266,6 +275,160 @@ func changeText(change sound.Change) string {
 		strconv.Itoa(change.After.Reverb),
 		fmt.Sprintf("0x%08X", change.After.VoiceGroup),
 	)
+}
+
+// tones shows the voice group the selected song names. The type byte decides what
+// the rest of the row means, so only the three parameter bytes are editable.
+func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
+	group, err := current.draft.Group(current.song)
+	if err != nil || group == nil {
+		ui.Column(c.Key("tones")).Width(360).Gap(8).Children(func() {
+			ui.Text(c, locales.SongNoVoiceGroup()).
+				TextColor(c.Theme().TextMuted)
+			if err != nil {
+				ui.Text(c, components.ErrorText(err)).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().Danger)
+			}
+		})
+		return
+	}
+	if current.tone >= len(group.Tones) {
+		current.tone = 0
+	}
+	ui.Column(c.Key("tones")).Width(400).Gap(6).Children(func() {
+		ui.Text(c, fmt.Sprintf("%s 0x%08X · %d",
+			locales.SongVoiceGroup(), group.Address, len(group.Tones))).
+			Font("monospace").
+			FontSize(components.FontCaption).
+			SingleLine()
+		columns := []ui.TableColumn{
+			{Title: "#", Width: 44},
+			{Title: locales.SongToneType(), Width: 100},
+			{Title: locales.SongToneKey(), Width: 60},
+			{Title: locales.SongToneLength(), Width: 60},
+			{Title: locales.SongTonePan(), Width: 60},
+		}
+		current.tones.Selected = &current.tone
+		ui.Table(c.Key("tone-rows"), &current.tones, columns, len(group.Tones),
+			func(row, column int) {
+				tone := group.Tones[row]
+				switch column {
+				case 0:
+					ui.Textf(c, "%d", tone.Index).FontFeatures("tnum")
+				case 1:
+					label := toneKindLabel(tone.Kind)
+					element := ui.Text(c, label).SingleLine().Tooltip(label)
+					if tone.Err != nil {
+						element.TextColor(c.Theme().Danger)
+					}
+				case 2:
+					ui.Textf(c, "%d", tone.Key).FontFeatures("tnum")
+				case 3:
+					ui.Textf(c, "%d", tone.Length).FontFeatures("tnum")
+				case 4:
+					ui.Textf(c, "%d", tone.Pan).FontFeatures("tnum")
+				}
+			}).Height(300)
+		p.toneForm(c, current, group)
+	})
+}
+
+func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
+	tone := group.Tones[current.tone]
+	if current.toneLoaded != current.tone {
+		current.toneLoaded = current.tone
+		current.plan = nil
+		current.key = value{text: strconv.Itoa(int(tone.Key))}
+		current.length = value{text: strconv.Itoa(int(tone.Length))}
+		current.pan = value{text: strconv.Itoa(int(tone.Pan))}
+	}
+	editable := tone.Err == nil && tone.Kind != sound.ToneUnknown &&
+		!p.state.Busy
+	ui.Row(c).Wrap().Gap(8).Children(func() {
+		p.toneField(c, current, tone, sound.ToneKey, &current.key, editable)
+		p.toneField(
+			c,
+			current,
+			tone,
+			sound.ToneLength,
+			&current.length,
+			editable,
+		)
+		p.toneField(c, current, tone, sound.TonePan, &current.pan, editable)
+	})
+	if !editable {
+		ui.Text(c, locales.SongToneReadOnly()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+	}
+}
+
+func (p *Page) toneField(
+	c *ui.Context,
+	current *entry,
+	tone sound.Tone,
+	field sound.ToneField,
+	state *value,
+	editable bool,
+) {
+	label := toneFieldTitle(field)
+	input := ui.TextInput(c.Key(label), &state.text).
+		Label(label).
+		Width(96).
+		Disabled(!editable)
+	if state.invalid {
+		input.TextColor(c.Theme().Danger)
+	}
+	input.OnChange(func() {
+		state.invalid = false
+		parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
+		if err != nil {
+			state.invalid = true
+			return
+		}
+		if err := current.draft.SetTone(
+			current.song,
+			tone.Index,
+			field,
+			parsed,
+		); err != nil {
+			state.invalid = true
+		}
+		current.plan = nil
+	})
+}
+
+func toneFieldTitle(field sound.ToneField) string {
+	switch field {
+	case sound.ToneKey:
+		return locales.SongToneKeyField()
+	case sound.ToneLength:
+		return locales.SongToneLengthField()
+	default:
+		return locales.SongTonePanField()
+	}
+}
+
+// toneKindLabel names the type byte. An unclassified type keeps its number, since
+// guessing a name would invite editing bytes we cannot describe.
+func toneKindLabel(kind sound.ToneKind) string {
+	switch kind {
+	case sound.ToneDirectSound:
+		return locales.SongToneDirectSound()
+	case sound.ToneWave:
+		return locales.SongToneWave()
+	case sound.ToneSquare:
+		return locales.SongToneSquare()
+	case sound.ToneNoise:
+		return locales.SongToneNoise()
+	case sound.ToneKeysplit:
+		return locales.SongToneKeysplit()
+	case sound.ToneDrum:
+		return locales.SongToneDrum()
+	default:
+		return locales.SongToneUnknown()
+	}
 }
 
 // preview builds the plan the apply button commits, so a reader sees what changes

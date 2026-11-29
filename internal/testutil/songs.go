@@ -52,6 +52,41 @@ func NewSongFixture(version string) *FixtureBuilder {
 	f.WritePointer(tableAt+16, secondHeader)
 	f.WritePointer(tableAt+20, 0)
 
+	// The voice groups both songs name: song 0's holds one tone of each kind the
+	// reader classifies, song 2's holds a single direct sound tone.
+	f.MarkPosition("voice_group_first", 0x186000)
+	f.MarkPosition("voice_group_second", 0x189000)
+	f.WriteU8(0x186000, 0x00) // direct sound
+	f.WriteU8(0x186001, 0x3C)
+	f.WriteU8(0x186002, 0x80)
+	f.WriteU8(0x186003, 0x40)
+	f.WritePointer(0x186004, 0x18B000)
+	f.WritePointer(0x186008, 0x18C000)
+	f.WriteU8(0x18600C, 0x09) // square, no sample
+	f.WriteU8(0x18600D, 0x24)
+	f.WriteU8(0x18600E, 0x10)
+	f.WriteU8(0x18600F, 0x00)
+	f.WriteU8(0x186018, 0x40) // keysplit
+	f.WriteU8(0x186019, 0x40)
+	f.WriteU8(0x18601A, 0x20)
+	f.WriteU8(0x18601B, 0x00)
+	f.WritePointer(0x18601C, 0x18D000)
+	f.WritePointer(0x186020, 0x18E000)
+	f.WriteU8(0x186024, 0x80) // drum set
+	f.WriteU8(0x186025, 0x30)
+	f.WriteU8(0x186026, 0x00)
+	f.WriteU8(0x186027, 0x00)
+	f.WritePointer(0x186028, 0x18F000)
+	f.WriteU8(0x186030, 0x7F) // a type the reader does not classify
+	f.WriteU8(0x186031, 0x11)
+	f.WriteU8(0x186032, 0x22)
+	f.WriteU8(0x186033, 0x33)
+	f.WriteU8(0x189000, 0x18) // direct sound, unreadable wave pointer
+	f.WriteU8(0x189001, 0x20)
+	f.WriteU8(0x189002, 0x40)
+	f.WriteU8(0x189003, 0x00)
+	f.WriteU32(0x189004, 0x00000000)
+
 	// Song 0: two tracks, priority 10, reverb 100, voice group at 0x186000.
 	f.WriteU8(firstHeader, 2)
 	f.WriteU8(firstHeader+1, 0)

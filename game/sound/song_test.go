@@ -8,6 +8,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // TestSongTableReadsHeadersAndNames checks the table against the fixture the
@@ -241,4 +242,187 @@ func TestSongEditRefusesAnotherResourcesBytes(t *testing.T) {
 		t.Fatal("a stale plan still reads as current")
 	}
 	_ = edit.ErrValue
+}
+
+// TestVoiceGroupReadsTones covers the type byte the pinned editor classifies and the
+// three parameter bytes it shows for every type.
+func TestVoiceGroupReadsTones(t *testing.T) {
+	session := testutil.Open(t, testutil.NewSongFixture("FE8U"))
+	data := session.Document.Snapshot().Data
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	group, err := draft.Group(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if group.Address != 0x08186000 {
+		t.Fatalf("address = %#x", group.Address)
+	}
+	if len(group.Tones) != sound.MaxTones {
+		t.Fatalf("tones = %d", len(group.Tones))
+	}
+	kinds := []sound.ToneKind{
+		sound.ToneDirectSound,
+		sound.ToneSquare,
+		sound.ToneKeysplit,
+		sound.ToneDrum,
+		sound.ToneUnknown,
+	}
+	for index, kind := range kinds {
+		if tone := group.Tones[index]; tone.Kind != kind {
+			t.Fatalf("tone %d kind = %v, want %v", index, tone.Kind, kind)
+		}
+	}
+	first := group.Tones[0]
+	if first.Key != 0x3C || first.Length != 0x80 || first.Pan != 0x40 {
+		t.Fatalf("first tone = %+v", first)
+	}
+	if !first.Pointed(data, 0) || first.Err != nil {
+		t.Fatal("a resolvable wave pointer was reported as damage")
+	}
+	if !group.Tones[2].Pointed(data, 1) {
+		t.Fatal("the keysplit's second word did not resolve")
+	}
+	// Song 2 names a group whose wave pointer is zero.
+	broken, err := draft.Group(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if broken.Tones[0].Err == nil {
+		t.Fatal("an unresolvable wave pointer was accepted")
+	}
+}
+
+// TestToneEditWritesTheParameterBytes covers the only tone bytes a draft owns.
+func TestToneEditWritesTheParameterBytes(t *testing.T) {
+	f := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, f)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := draft.Group(0); err != nil {
+		t.Fatal(err)
+	}
+	for field, value := range map[sound.ToneField]int{
+		sound.ToneKey:    0x41,
+		sound.ToneLength: 0x20,
+		sound.TonePan:    0x7F,
+	} {
+		if err := draft.SetTone(0, 0, field, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	plan, err := session.Songs.Plan(draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := session.Document.Snapshot()
+	tone := f.GetPosition("voice_group_first")
+	if after.Data[tone+1] != 0x41 || after.Data[tone+2] != 0x20 ||
+		after.Data[tone+3] != 0x7F {
+		t.Fatalf("parameters = %x %x %x",
+			after.Data[tone+1], after.Data[tone+2], after.Data[tone+3])
+	}
+	if after.Data[tone] != 0x00 || after.Data[tone+4] != 0x00 {
+		t.Fatal("the type byte or the pointer moved")
+	}
+}
+
+func TestToneEditRefusesWhatItCannotPlace(t *testing.T) {
+	session := testutil.Open(t, testutil.NewSongFixture("FE8U"))
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := draft.Group(0); err != nil {
+		t.Fatal(err)
+	}
+	// Song 1 is a reserved row, so its group was never read.
+	for _, tc := range []struct {
+		name  string
+		song  int
+		index int
+		field sound.ToneField
+		value int
+	}{
+		{"reserved song", 1, 0, sound.ToneKey, 1},
+		{"tone without a group read", 2, 0, sound.ToneKey, 1},
+		{"index past the table", 0, sound.MaxTones, sound.ToneKey, 1},
+		{"unknown type", 0, 4, sound.ToneKey, 1},
+		{"value over a byte", 0, 0, sound.ToneKey, 256},
+		{"negative value", 0, 0, sound.TonePan, -1},
+	} {
+		if err := draft.SetTone(
+			tc.song,
+			tc.index,
+			tc.field,
+			tc.value,
+		); !errors.Is(
+			err,
+			sound.ErrValue,
+		) {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+	}
+	if draft.Modified() {
+		t.Fatal("a refused tone value changed the draft")
+	}
+	broken, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := broken.Group(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := broken.SetTone(
+		2,
+		0,
+		sound.ToneKey,
+		5,
+	); !errors.Is(
+		err,
+		sound.ErrValue,
+	) {
+		t.Fatalf("tone with an unresolvable pointer: %v", err)
+	}
+}
+
+// TestVoiceGroupClaimsAreShared covers the sharing retail tables do: two songs that
+// name one group must not claim each other's bytes.
+func TestVoiceGroupClaimsAreShared(t *testing.T) {
+	f := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, f)
+	data := session.Document.Snapshot().Data
+	claims := session.SongFormat().Claims(data)
+	var owners map[int]romwrite.Owner
+	for _, claim := range claims {
+		if claim.Owner.Resource != "voicegroup" {
+			continue
+		}
+		if owners == nil {
+			owners = make(map[int]romwrite.Owner)
+		}
+		if existing, ok := owners[claim.Start]; ok && existing != claim.Owner {
+			t.Fatalf(
+				"%#x claimed twice by %v and %v",
+				claim.Start,
+				existing,
+				claim.Owner,
+			)
+		}
+		owners[claim.Start] = claim.Owner
+	}
+	at, ok := sound.Resolves(data, 0x08186000)
+	if !ok {
+		t.Fatal("the fixture's voice group does not resolve")
+	}
+	if _, ok := owners[at]; !ok {
+		t.Fatalf("voice group %#x is not claimed", at)
+	}
 }

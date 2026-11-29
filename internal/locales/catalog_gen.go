@@ -924,6 +924,16 @@ func (msgs Messages) SongName() string {
 	return Catalog.Format(msgs.locale, "song_name", nil)
 }
 
+// SongNoVoiceGroup says "This song names no voice group that resolves in the image."
+// in the language the app shows.
+func SongNoVoiceGroup() string { return In(i18n.Locale()).SongNoVoiceGroup() }
+
+// SongNoVoiceGroup says "This song names no voice group that resolves in the image."
+// in the language of msgs.
+func (msgs Messages) SongNoVoiceGroup() string {
+	return Catalog.Format(msgs.locale, "song_no_voice_group", nil)
+}
+
 // SongPreview says "Preview"
 // in the language the app shows.
 func SongPreview() string { return In(i18n.Locale()).SongPreview() }
@@ -972,6 +982,156 @@ func SongReverbField() string { return In(i18n.Locale()).SongReverbField() }
 // in the language of msgs.
 func (msgs Messages) SongReverbField() string {
 	return Catalog.Format(msgs.locale, "song_reverb_field", nil)
+}
+
+// SongToneDirectSound says "Direct sound"
+// in the language the app shows.
+func SongToneDirectSound() string { return In(i18n.Locale()).SongToneDirectSound() }
+
+// SongToneDirectSound says "Direct sound"
+// in the language of msgs.
+func (msgs Messages) SongToneDirectSound() string {
+	return Catalog.Format(msgs.locale, "song_tone_direct_sound", nil)
+}
+
+// SongToneDrum says "Drum set"
+// in the language the app shows.
+func SongToneDrum() string { return In(i18n.Locale()).SongToneDrum() }
+
+// SongToneDrum says "Drum set"
+// in the language of msgs.
+func (msgs Messages) SongToneDrum() string {
+	return Catalog.Format(msgs.locale, "song_tone_drum", nil)
+}
+
+// SongToneKey says "Key"
+// in the language the app shows.
+func SongToneKey() string { return In(i18n.Locale()).SongToneKey() }
+
+// SongToneKey says "Key"
+// in the language of msgs.
+func (msgs Messages) SongToneKey() string {
+	return Catalog.Format(msgs.locale, "song_tone_key", nil)
+}
+
+// SongToneKeyField says "Key (0-255)"
+// in the language the app shows.
+func SongToneKeyField() string { return In(i18n.Locale()).SongToneKeyField() }
+
+// SongToneKeyField says "Key (0-255)"
+// in the language of msgs.
+func (msgs Messages) SongToneKeyField() string {
+	return Catalog.Format(msgs.locale, "song_tone_key_field", nil)
+}
+
+// SongToneKeysplit says "Keysplit"
+// in the language the app shows.
+func SongToneKeysplit() string { return In(i18n.Locale()).SongToneKeysplit() }
+
+// SongToneKeysplit says "Keysplit"
+// in the language of msgs.
+func (msgs Messages) SongToneKeysplit() string {
+	return Catalog.Format(msgs.locale, "song_tone_keysplit", nil)
+}
+
+// SongToneLength says "Length"
+// in the language the app shows.
+func SongToneLength() string { return In(i18n.Locale()).SongToneLength() }
+
+// SongToneLength says "Length"
+// in the language of msgs.
+func (msgs Messages) SongToneLength() string {
+	return Catalog.Format(msgs.locale, "song_tone_length", nil)
+}
+
+// SongToneLengthField says "Length (0-255)"
+// in the language the app shows.
+func SongToneLengthField() string { return In(i18n.Locale()).SongToneLengthField() }
+
+// SongToneLengthField says "Length (0-255)"
+// in the language of msgs.
+func (msgs Messages) SongToneLengthField() string {
+	return Catalog.Format(msgs.locale, "song_tone_length_field", nil)
+}
+
+// SongToneNoise says "Noise"
+// in the language the app shows.
+func SongToneNoise() string { return In(i18n.Locale()).SongToneNoise() }
+
+// SongToneNoise says "Noise"
+// in the language of msgs.
+func (msgs Messages) SongToneNoise() string {
+	return Catalog.Format(msgs.locale, "song_tone_noise", nil)
+}
+
+// SongTonePan says "Pan"
+// in the language the app shows.
+func SongTonePan() string { return In(i18n.Locale()).SongTonePan() }
+
+// SongTonePan says "Pan"
+// in the language of msgs.
+func (msgs Messages) SongTonePan() string {
+	return Catalog.Format(msgs.locale, "song_tone_pan", nil)
+}
+
+// SongTonePanField says "Pan (0-255)"
+// in the language the app shows.
+func SongTonePanField() string { return In(i18n.Locale()).SongTonePanField() }
+
+// SongTonePanField says "Pan (0-255)"
+// in the language of msgs.
+func (msgs Messages) SongTonePanField() string {
+	return Catalog.Format(msgs.locale, "song_tone_pan_field", nil)
+}
+
+// SongToneReadOnly says "The type byte is unclassified or its pointer does not resolve, so only the type is shown."
+// in the language the app shows.
+func SongToneReadOnly() string { return In(i18n.Locale()).SongToneReadOnly() }
+
+// SongToneReadOnly says "The type byte is unclassified or its pointer does not resolve, so only the type is shown."
+// in the language of msgs.
+func (msgs Messages) SongToneReadOnly() string {
+	return Catalog.Format(msgs.locale, "song_tone_read_only", nil)
+}
+
+// SongToneSquare says "Square wave"
+// in the language the app shows.
+func SongToneSquare() string { return In(i18n.Locale()).SongToneSquare() }
+
+// SongToneSquare says "Square wave"
+// in the language of msgs.
+func (msgs Messages) SongToneSquare() string {
+	return Catalog.Format(msgs.locale, "song_tone_square", nil)
+}
+
+// SongToneType says "Type"
+// in the language the app shows.
+func SongToneType() string { return In(i18n.Locale()).SongToneType() }
+
+// SongToneType says "Type"
+// in the language of msgs.
+func (msgs Messages) SongToneType() string {
+	return Catalog.Format(msgs.locale, "song_tone_type", nil)
+}
+
+// SongToneUnknown says "Unclassified"
+// in the language the app shows.
+func SongToneUnknown() string { return In(i18n.Locale()).SongToneUnknown() }
+
+// SongToneUnknown says "Unclassified"
+// in the language of msgs.
+func (msgs Messages) SongToneUnknown() string {
+	return Catalog.Format(msgs.locale, "song_tone_unknown", nil)
+}
+
+// SongToneWave says "Wave"
+// in the language the app shows.
+func SongToneWave() string { return In(i18n.Locale()).SongToneWave() }
+
+// SongToneWave says "Wave"
+// in the language of msgs.
+func (msgs Messages) SongToneWave() string {
+	return Catalog.Format(msgs.locale, "song_tone_wave", nil)
 }
 
 // SongTracks says "Tracks"

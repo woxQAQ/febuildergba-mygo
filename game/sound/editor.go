@@ -44,6 +44,26 @@ type Draft struct {
 	image    []byte
 	table    Table
 	original []Song
+	// owners names each voice group the table reaches, and groups holds the ones
+	// this draft has read, with their values at that time.
+	owners map[int]romwrite.Owner
+	groups map[int]*groupDraft
+}
+
+// ToneField names a tone parameter byte a draft can change. The bytes after them
+// mean different things per type, so they stay read only.
+type ToneField uint8
+
+const (
+	ToneKey ToneField = iota
+	ToneLength
+	TonePan
+)
+
+// groupDraft is one voice group as a draft holds it.
+type groupDraft struct {
+	group    Group
+	original []Tone
 }
 
 func (e *Editor) NewDraft() (draft *Draft, err error) {
@@ -65,6 +85,8 @@ func (e *Editor) NewDraft() (draft *Draft, err error) {
 		image:    image.Data,
 		table:    table,
 		original: slices.Clone(table.Songs),
+		owners:   e.format.voiceOwners(table.Songs),
+		groups:   make(map[int]*groupDraft),
 	}, nil
 }
 
@@ -81,7 +103,15 @@ func (d *Draft) Address() int {
 }
 
 func (d *Draft) Modified() bool {
-	return !slices.EqualFunc(d.original, d.table.Songs, sameFields)
+	if !slices.EqualFunc(d.original, d.table.Songs, sameFields) {
+		return true
+	}
+	for _, group := range d.groups {
+		if d.groupModified(group) {
+			return true
+		}
+	}
+	return false
 }
 
 // sameFields compares what a draft can write. Track counts and names come from
@@ -128,6 +158,68 @@ func (d *Draft) Set(id int, field Field, value int) error {
 		return ErrValue
 	}
 	return nil
+}
+
+// Group returns the voice group the song names, reading it the first time. A song
+// without a group, or one whose group does not resolve, reports the domain error.
+func (d *Draft) Group(id int) (*Group, error) {
+	song, ok := d.table.Song(id)
+	if !ok || song.VoiceGroup == 0 {
+		return nil, ErrData
+	}
+	if draft := d.groups[song.VoiceGroup]; draft != nil {
+		return &draft.group, nil
+	}
+	group, err := ReadGroup(d.image, song.VoiceGroup)
+	if err != nil {
+		return nil, err
+	}
+	draft := &groupDraft{group: group, original: slices.Clone(group.Tones)}
+	d.groups[song.VoiceGroup] = draft
+	return &draft.group, nil
+}
+
+// SetTone writes one parameter byte of a tone. A tone whose type is unclassified or
+// whose type-specific pointer does not resolve is not editable: what follows the
+// type byte is then unknown.
+func (d *Draft) SetTone(
+	songID, index int,
+	field ToneField,
+	value int,
+) error {
+	song, ok := d.table.Song(songID)
+	if !ok {
+		return ErrValue
+	}
+	group := d.groups[song.VoiceGroup]
+	if group == nil || index < 0 || index >= len(group.group.Tones) ||
+		value < 0 ||
+		value > 255 {
+		return ErrValue
+	}
+	tone := &group.group.Tones[index]
+	if tone.Err != nil || tone.Kind == ToneUnknown {
+		return ErrValue
+	}
+	switch field {
+	case ToneKey:
+		tone.Key = byte(value) // #nosec G115 -- bounded above.
+	case ToneLength:
+		tone.Length = byte(value) // #nosec G115 -- bounded above.
+	case TonePan:
+		tone.Pan = byte(value) // #nosec G115 -- bounded above.
+	default:
+		return ErrValue
+	}
+	return nil
+}
+
+// groupModified reports whether a loaded voice group differs from what was read.
+func (d *Draft) groupModified(group *groupDraft) bool {
+	return !slices.EqualFunc(group.original, group.group.Tones,
+		func(a, b Tone) bool {
+			return a.Key == b.Key && a.Length == b.Length && a.Pan == b.Pan
+		})
 }
 
 // resolve reports whether a cartridge address points inside the image.
@@ -205,7 +297,15 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 			After:  song,
 		})
 	}
-	plan.commit = edit.NewCommit(d.binding, "song", builder.Plan().Edit)
+	for _, group := range d.groups {
+		if !d.groupModified(group) {
+			continue
+		}
+		if err = plan.patchGroup(builder, d, group); err != nil {
+			return nil, err
+		}
+	}
+	plan.commit = edit.NewCommit(d.binding, d.label(), builder.Plan().Edit)
 	return plan, nil
 }
 
@@ -228,15 +328,47 @@ func (p *Plan) patch(
 	}
 	if before.VoiceGroup != after.VoiceGroup {
 		content := make([]byte, 4)
-		binary.LittleEndian.PutUint32(
-			content,
-			uint32(
-				after.VoiceGroup,
-			), // #nosec G115 -- Set resolved the address inside the image.
-		)
+		// #nosec G115 -- Set resolved the address inside the image, so it is a
+		// non-negative value below the cartridge window's size.
+		binary.LittleEndian.PutUint32(content, uint32(after.VoiceGroup))
 		if err := builder.Patch(
 			owner,
 			after.VoiceGroupAt,
+			content,
+		); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// label names the commit by what it wrote, so the history reads as the resource the
+// operator edited rather than as the song table both paths share.
+func (d *Draft) label() string {
+	if len(d.groups) > 0 {
+		return "voicegroup"
+	}
+	return "song"
+}
+
+// patchGroup writes the parameter bytes of every changed tone. The three bytes are
+// adjacent, so one patch covers a row even when only one of them moved.
+func (p *Plan) patchGroup(
+	builder *romwrite.Builder,
+	d *Draft,
+	group *groupDraft,
+) error {
+	owner := d.owners[group.group.Address]
+	for index, tone := range group.group.Tones {
+		before := group.original[index]
+		if before.Key == tone.Key && before.Length == tone.Length &&
+			before.Pan == tone.Pan {
+			continue
+		}
+		content := []byte{tone.Key, tone.Length, tone.Pan}
+		if err := builder.Patch(
+			owner,
+			tone.At+toneParams,
 			content,
 		); err != nil {
 			return err

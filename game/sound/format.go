@@ -336,16 +336,23 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 			End:   song.HeaderAt + length,
 			Owner: owner,
 		})
-		for _, site := range song.TrackSlots {
+		// The voice group word is a pointer position: a song names a group, and the
+		// reverse answer should say so rather than leaving the group unattributed.
+		if _, ok := resolve(data, song.VoiceGroup); ok {
 			claims = append(claims, romwrite.Claim{
-				Start: site,
-				End:   site + 4,
+				Start: song.VoiceGroupAt,
+				End:   song.VoiceGroupAt + 4,
 				Owner: owner,
 				Site:  true,
 			})
 		}
 	}
-	return claims
+	// The track pointer words stay inside the header's extent rather than being
+	// declared as sites of their own: a track's score has no declared length until
+	// the commands are walked, and a site whose target is unclaimed would be
+	// reported as a dangling reference for every track of every song. The header
+	// still guards the words, so a write there is refused without that noise.
+	return groupClaims(data, f.voiceOwners(table.Songs), claims)
 }
 
 // TrackAddresses lists the cartridge addresses a song names as its tracks, for
