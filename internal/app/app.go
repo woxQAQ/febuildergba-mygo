@@ -18,11 +18,13 @@ import (
 )
 
 type application struct {
-	windows     map[*mygo.Window]*pages.Workspace
-	hexWindows  map[*mygo.Window]*hexEditorWindow
-	development *developmentSession
-	logBuffer   *applog.RingBuffer
-	logWindow   *mygo.Window
+	windows    map[*mygo.Window]*pages.Workspace
+	hexWindows map[*mygo.Window]*hexEditorWindow
+	// diagnosticWindows holds one scan window per ROM.
+	diagnosticWindows map[*mygo.Window]*diagnosticWindow
+	development       *developmentSession
+	logBuffer         *applog.RingBuffer
+	logWindow         *mygo.Window
 }
 
 func Run(paths []string) (err error) {
@@ -39,9 +41,10 @@ func Run(paths []string) (err error) {
 	}()
 	slog.Info("app started", "dev", dev, "log_dir", sink.LogDir)
 	m := &application{
-		windows:    make(map[*mygo.Window]*pages.Workspace),
-		hexWindows: make(map[*mygo.Window]*hexEditorWindow),
-		logBuffer:  sink.Buffer,
+		windows:           make(map[*mygo.Window]*pages.Workspace),
+		hexWindows:        make(map[*mygo.Window]*hexEditorWindow),
+		diagnosticWindows: make(map[*mygo.Window]*diagnosticWindow),
+		logBuffer:         sink.Buffer,
 	}
 	if dev {
 		directory, err := os.UserCacheDir()

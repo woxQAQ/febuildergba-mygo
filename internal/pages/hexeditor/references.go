@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
@@ -55,19 +56,6 @@ func (a *Page) refresh() {
 	a.refs.ready = true
 }
 
-// ownerLabel names a resource without interpreting it: the catalog already holds
-// one label per claimed resource, and the ID distinguishes the row.
-func ownerLabel(owner romwrite.Owner) string {
-	if owner.Resource == "" {
-		return ""
-	}
-	name := locales.Label(owner.Resource)
-	if owner.ID >= 0 {
-		return fmt.Sprintf("%s %d", name, owner.ID)
-	}
-	return name
-}
-
 // jump moves the draft to a place the report names, so a reference is navigable
 // rather than only reported.
 func (a *Page) jump(address int) {
@@ -99,7 +87,7 @@ func (a *Page) referencesSection(c *ui.Context) {
 				"0x%08X–0x%08X  %s",
 				node.Start,
 				node.End-1,
-				ownerLabel(node.Owner),
+				components.OwnerLabel(node.Owner),
 			)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, label).
@@ -164,8 +152,12 @@ func (a *Page) reuseNote(c *ui.Context) {
 
 // useLabel spells where a reference sits and what holds it.
 func useLabel(use references.Use) string {
-	site := fmt.Sprintf("0x%08X → %s", use.Address, ownerLabel(use.Owner))
-	if host := ownerLabel(use.Host); host != "" {
+	site := fmt.Sprintf(
+		"0x%08X → %s",
+		use.Address,
+		components.OwnerLabel(use.Owner),
+	)
+	if host := components.OwnerLabel(use.Host); host != "" {
 		site += " · " + host
 	}
 	if use.Field != "" {

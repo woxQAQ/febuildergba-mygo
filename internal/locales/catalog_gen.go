@@ -74,6 +74,200 @@ func (msgs Messages) Deployment() string {
 	return Catalog.Format(msgs.locale, "deployment", nil)
 }
 
+// Diagnostic says "Diagnostics…"
+// in the language the app shows.
+func Diagnostic() string { return In(i18n.Locale()).Diagnostic() }
+
+// Diagnostic says "Diagnostics…"
+// in the language of msgs.
+func (msgs Messages) Diagnostic() string {
+	return Catalog.Format(msgs.locale, "diagnostic", nil)
+}
+
+// DiagnosticAddress says "Address"
+// in the language the app shows.
+func DiagnosticAddress() string { return In(i18n.Locale()).DiagnosticAddress() }
+
+// DiagnosticAddress says "Address"
+// in the language of msgs.
+func (msgs Messages) DiagnosticAddress() string {
+	return Catalog.Format(msgs.locale, "diagnostic_address", nil)
+}
+
+// DiagnosticFinding says "Finding"
+// in the language the app shows.
+func DiagnosticFinding() string { return In(i18n.Locale()).DiagnosticFinding() }
+
+// DiagnosticFinding says "Finding"
+// in the language of msgs.
+func (msgs Messages) DiagnosticFinding() string {
+	return Catalog.Format(msgs.locale, "diagnostic_finding", nil)
+}
+
+// DiagnosticNone says "No finding at this level."
+// in the language the app shows.
+func DiagnosticNone() string { return In(i18n.Locale()).DiagnosticNone() }
+
+// DiagnosticNone says "No finding at this level."
+// in the language of msgs.
+func (msgs Messages) DiagnosticNone() string {
+	return Catalog.Format(msgs.locale, "diagnostic_none", nil)
+}
+
+// DiagnosticNotAPointer says "Declared pointer position holds no pointer"
+// in the language the app shows.
+func DiagnosticNotAPointer() string { return In(i18n.Locale()).DiagnosticNotAPointer() }
+
+// DiagnosticNotAPointer says "Declared pointer position holds no pointer"
+// in the language of msgs.
+func (msgs Messages) DiagnosticNotAPointer() string {
+	return Catalog.Format(msgs.locale, "diagnostic_not_a_pointer", nil)
+}
+
+// DiagnosticOnlyErrors says "Only errors"
+// in the language the app shows.
+func DiagnosticOnlyErrors() string { return In(i18n.Locale()).DiagnosticOnlyErrors() }
+
+// DiagnosticOnlyErrors says "Only errors"
+// in the language of msgs.
+func (msgs Messages) DiagnosticOnlyErrors() string {
+	return Catalog.Format(msgs.locale, "diagnostic_only_errors", nil)
+}
+
+// DiagnosticOpenBytes says "Show bytes"
+// in the language the app shows.
+func DiagnosticOpenBytes() string { return In(i18n.Locale()).DiagnosticOpenBytes() }
+
+// DiagnosticOpenBytes says "Show bytes"
+// in the language of msgs.
+func (msgs Messages) DiagnosticOpenBytes() string {
+	return Catalog.Format(msgs.locale, "diagnostic_open_bytes", nil)
+}
+
+// DiagnosticRescan says "Scan again"
+// in the language the app shows.
+func DiagnosticRescan() string { return In(i18n.Locale()).DiagnosticRescan() }
+
+// DiagnosticRescan says "Scan again"
+// in the language of msgs.
+func (msgs Messages) DiagnosticRescan() string {
+	return Catalog.Format(msgs.locale, "diagnostic_rescan", nil)
+}
+
+// DiagnosticResource says "Resource"
+// in the language the app shows.
+func DiagnosticResource() string { return In(i18n.Locale()).DiagnosticResource() }
+
+// DiagnosticResource says "Resource"
+// in the language of msgs.
+func (msgs Messages) DiagnosticResource() string {
+	return Catalog.Format(msgs.locale, "diagnostic_resource", nil)
+}
+
+// DiagnosticSeverity says "Level"
+// in the language the app shows.
+func DiagnosticSeverity() string { return In(i18n.Locale()).DiagnosticSeverity() }
+
+// DiagnosticSeverity says "Level"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSeverity() string {
+	return Catalog.Format(msgs.locale, "diagnostic_severity", nil)
+}
+
+// DiagnosticSeverityError says "Error"
+// in the language the app shows.
+func DiagnosticSeverityError() string { return In(i18n.Locale()).DiagnosticSeverityError() }
+
+// DiagnosticSeverityError says "Error"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSeverityError() string {
+	return Catalog.Format(msgs.locale, "diagnostic_severity_error", nil)
+}
+
+// DiagnosticSeverityNote says "Note"
+// in the language the app shows.
+func DiagnosticSeverityNote() string { return In(i18n.Locale()).DiagnosticSeverityNote() }
+
+// DiagnosticSeverityNote says "Note"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSeverityNote() string {
+	return Catalog.Format(msgs.locale, "diagnostic_severity_note", nil)
+}
+
+// DiagnosticSeverityWarning says "Warning"
+// in the language the app shows.
+func DiagnosticSeverityWarning() string { return In(i18n.Locale()).DiagnosticSeverityWarning() }
+
+// DiagnosticSeverityWarning says "Warning"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSeverityWarning() string {
+	return Catalog.Format(msgs.locale, "diagnostic_severity_warning", nil)
+}
+
+// DiagnosticSiteOutsideImage says "Declared pointer position is outside the image"
+// in the language the app shows.
+func DiagnosticSiteOutsideImage() string { return In(i18n.Locale()).DiagnosticSiteOutsideImage() }
+
+// DiagnosticSiteOutsideImage says "Declared pointer position is outside the image"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSiteOutsideImage() string {
+	return Catalog.Format(msgs.locale, "diagnostic_site_outside_image", nil)
+}
+
+// DiagnosticSummary says "{shown} shown · {errors} errors · {notes} notes"
+// in the language the app shows.
+func DiagnosticSummary(shown string, errors string, notes string) string {
+	return In(i18n.Locale()).DiagnosticSummary(shown, errors, notes)
+}
+
+// DiagnosticSummary says "{shown} shown · {errors} errors · {notes} notes"
+// in the language of msgs.
+func (msgs Messages) DiagnosticSummary(shown string, errors string, notes string) string {
+	return Catalog.Format(msgs.locale, "diagnostic_summary", map[string]any{"shown": shown, "errors": errors, "notes": notes})
+}
+
+// DiagnosticTextOutOfRange says "Text ID {id} is beyond the table's {limit} entries"
+// in the language the app shows.
+func DiagnosticTextOutOfRange(id string, limit string) string {
+	return In(i18n.Locale()).DiagnosticTextOutOfRange(id, limit)
+}
+
+// DiagnosticTextOutOfRange says "Text ID {id} is beyond the table's {limit} entries"
+// in the language of msgs.
+func (msgs Messages) DiagnosticTextOutOfRange(id string, limit string) string {
+	return Catalog.Format(msgs.locale, "diagnostic_text_out_of_range", map[string]any{"id": id, "limit": limit})
+}
+
+// DiagnosticUnknownTarget says "Pointer reaches bytes no declared resource covers"
+// in the language the app shows.
+func DiagnosticUnknownTarget() string { return In(i18n.Locale()).DiagnosticUnknownTarget() }
+
+// DiagnosticUnknownTarget says "Pointer reaches bytes no declared resource covers"
+// in the language of msgs.
+func (msgs Messages) DiagnosticUnknownTarget() string {
+	return Catalog.Format(msgs.locale, "diagnostic_unknown_target", nil)
+}
+
+// DiagnosticUnreadableTable says "Table root leads to no table this build can read"
+// in the language the app shows.
+func DiagnosticUnreadableTable() string { return In(i18n.Locale()).DiagnosticUnreadableTable() }
+
+// DiagnosticUnreadableTable says "Table root leads to no table this build can read"
+// in the language of msgs.
+func (msgs Messages) DiagnosticUnreadableTable() string {
+	return Catalog.Format(msgs.locale, "diagnostic_unreadable_table", nil)
+}
+
+// DiagnosticUnsetRoot says "Root pointer is cleared"
+// in the language the app shows.
+func DiagnosticUnsetRoot() string { return In(i18n.Locale()).DiagnosticUnsetRoot() }
+
+// DiagnosticUnsetRoot says "Root pointer is cleared"
+// in the language of msgs.
+func (msgs Messages) DiagnosticUnsetRoot() string {
+	return Catalog.Format(msgs.locale, "diagnostic_unset_root", nil)
+}
+
 // Events says "Chapter events"
 // in the language the app shows.
 func Events() string { return In(i18n.Locale()).Events() }

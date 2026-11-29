@@ -1,0 +1,30 @@
+package pages
+
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
+	"github.com/woxQAQ/febuildergba-mygo/internal/pages/diagnostic"
+)
+
+// DiagnosticView owns a scan window. The report is a snapshot of one document
+// revision, so a rescan replaces it rather than growing it.
+type DiagnosticView struct {
+	Editor  *editor.State
+	OpenHex func(address, length int)
+	page    *diagnostic.Page
+}
+
+func NewDiagnosticView(source *editor.State) *DiagnosticView {
+	state := source.NewView()
+	return &DiagnosticView{Editor: state, page: diagnostic.New(state)}
+}
+
+func (view *DiagnosticView) Reload() {
+	view.page.Reload()
+}
+
+func (view *DiagnosticView) View(c *ui.Context) {
+	view.page.OpenHex = view.OpenHex
+	view.page.View(c)
+}

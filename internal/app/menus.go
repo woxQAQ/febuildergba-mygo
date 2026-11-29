@@ -146,6 +146,14 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 				mygo.Separator(),
 				hex,
 				{
+					Label: locales.Diagnostic(),
+					Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+						if m.windows[w] != nil {
+							m.openDiagnostic(w)
+						}
+					},
+				},
+				{
 					Label:       locales.LogViewer(),
 					Accelerator: "CmdOrCtrl+Shift+L",
 					Click:       func(*mygo.MenuItem, *mygo.Window) { m.openLogViewer() },

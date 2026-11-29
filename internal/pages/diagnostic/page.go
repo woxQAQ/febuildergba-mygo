@@ -1,0 +1,206 @@
+// Package diagnostic owns the scan window: it asks the session for a report and
+// shows the findings, without interpreting them itself.
+package diagnostic
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/woxQAQ/febuildergba-mygo/game/diagnostic"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
+	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+)
+
+// findingRow is one line of the list, bound to the report so a rescan replaces it
+// rather than accumulating.
+type findingRow struct {
+	finding diagnostic.Finding
+}
+
+// Page is the scan window. The report is a snapshot: it never changes under the
+// list, and a rescan replaces it whole.
+type Page struct {
+	state *editor.State
+	// OpenHex shows a finding's bytes in the byte window.
+	OpenHex  func(address, length int)
+	onlyErr  bool
+	scanned  bool
+	err      error
+	report   diagnostic.Report
+	rows     []findingRow
+	list     ui.ListState
+	selected int
+}
+
+// New binds the window to the session it scans.
+func New(state *editor.State) *Page {
+	return &Page{state: state}
+}
+
+// Scan asks the session for a fresh report of the current document.
+func (p *Page) Scan() {
+	if p.state.Session == nil || p.state.Busy {
+		return
+	}
+	p.err = nil
+	data := p.state.Session.Document.Snapshot().Data
+	p.report = p.state.Session.Diagnose(data)
+	p.scanned = true
+	p.filter()
+}
+
+// Reload scans again once the session is available, so opening the window on an
+// already open document shows the current answer.
+func (p *Page) Reload() {
+	p.scanned = false
+	p.Scan()
+}
+
+// filter rebuilds the visible rows from the severity choice.
+func (p *Page) filter() {
+	severity := diagnostic.Note
+	if p.onlyErr {
+		severity = diagnostic.Error
+	}
+	findings := p.report.Severe(severity)
+	p.rows = make([]findingRow, len(findings))
+	for index, finding := range findings {
+		p.rows[index] = findingRow{finding: finding}
+	}
+	if p.selected >= len(p.rows) {
+		p.selected = 0
+	}
+}
+
+// codeLabel names a finding's code. Every code the domain can produce has a
+// label; an unknown one shows the code rather than an empty line.
+func codeLabel(finding diagnostic.Finding) string {
+	switch finding.Code {
+	case diagnostic.UnreadableTable:
+		return locales.DiagnosticUnreadableTable()
+	case diagnostic.UnsetRoot:
+		return locales.DiagnosticUnsetRoot()
+	case diagnostic.NotAPointer:
+		return locales.DiagnosticNotAPointer()
+	case diagnostic.UnknownTarget:
+		return locales.DiagnosticUnknownTarget()
+	case diagnostic.SiteOutsideImage:
+		return locales.DiagnosticSiteOutsideImage()
+	case diagnostic.TextOutOfRange:
+		return locales.DiagnosticTextOutOfRange(
+			strconv.FormatInt(finding.Value, 10),
+			strconv.FormatInt(finding.Limit, 10),
+		)
+	}
+	return string(finding.Code)
+}
+
+// severityLabel spells the severity the list shows.
+func severityLabel(finding diagnostic.Finding) string {
+	switch finding.Severity {
+	case diagnostic.Error:
+		return locales.DiagnosticSeverityError()
+	case diagnostic.Warning:
+		return locales.DiagnosticSeverityWarning()
+	}
+	return locales.DiagnosticSeverityNote()
+}
+
+// View draws the scan result.
+func (p *Page) View(c *ui.Context) {
+	components.ApplyTheme(c)
+	if !p.scanned {
+		p.Scan()
+	}
+	ui.Column(c.Key("diagnostic")).Fill().Children(func() {
+		ui.Row(c.Key("tools")).
+			Wrap().
+			Gap(8).
+			Padding(10, 12).
+			AlignItems(ui.Center).
+			BorderWidth(0, 0, 1, 0).
+			BorderColor(c.Theme().Border).
+			Children(func() {
+				ui.Button(c, locales.DiagnosticRescan()).
+					Disabled(p.state.Busy).
+					OnClick(p.Scan)
+				ui.Checkbox(c.Key("only-errors"), &p.onlyErr, locales.DiagnosticOnlyErrors()).
+					OnChange(p.filter)
+				ui.Text(c, p.summary()).TextColor(c.Theme().TextMuted)
+			})
+		if p.err != nil {
+			ui.Text(c, components.ErrorText(p.err)).
+				Padding(10, 12).
+				TextColor(c.Theme().Danger)
+			return
+		}
+		if len(p.rows) == 0 {
+			ui.Text(c, locales.DiagnosticNone()).
+				Padding(10, 12).
+				TextColor(c.Theme().TextMuted)
+			return
+		}
+		p.list.Selected = &p.selected
+		p.list.Key = func(index int) any { return index }
+		ui.Table(c, &p.list, []ui.TableColumn{
+			{ID: "severity", Title: locales.DiagnosticSeverity()},
+			{ID: "finding", Title: locales.DiagnosticFinding()},
+			{ID: "resource", Title: locales.DiagnosticResource()},
+			{ID: "address", Title: locales.DiagnosticAddress()},
+		}, len(p.rows), func(row, _ int) {
+			finding := p.rows[row].finding
+			ui.Text(c, severityLabel(finding)).SingleLine()
+			ui.Text(c, codeLabel(finding)).SingleLine()
+			ui.Text(c, components.OwnerLabel(finding.Owner)).SingleLine()
+			address := fmt.Sprintf("0x%08X", finding.Where)
+			ui.Text(c, address).Font("monospace").Selectable()
+		})
+		ui.Row(c).Wrap().Gap(8).Padding(10, 12).Children(func() {
+			ui.Button(c, locales.DiagnosticOpenBytes()).
+				Disabled(p.state.Busy || p.OpenHex == nil || !p.current()).
+				OnClick(func() {
+					if p.OpenHex == nil || !p.current() {
+						return
+					}
+					p.OpenHex(p.rows[p.selected].finding.Where, 16)
+				})
+			if p.current() {
+				finding := p.rows[p.selected].finding
+				ui.Text(c, p.detail(finding)).TextColor(c.Theme().TextMuted)
+			}
+		})
+	})
+}
+
+// current reports whether a row is selected.
+func (p *Page) current() bool {
+	return p.selected >= 0 && p.selected < len(p.rows)
+}
+
+// summary counts what the current filter hides, so a reader knows the scan ran
+// over the whole image.
+func (p *Page) summary() string {
+	errors := p.report.Count(diagnostic.UnreadableTable) +
+		p.report.Count(diagnostic.UnsetRoot) +
+		p.report.Count(diagnostic.TextOutOfRange) +
+		p.report.Count(diagnostic.SiteOutsideImage)
+	notes := p.report.Count(diagnostic.UnknownTarget) +
+		p.report.Count(diagnostic.NotAPointer)
+	return locales.DiagnosticSummary(
+		strconv.Itoa(len(p.rows)),
+		strconv.Itoa(errors),
+		strconv.Itoa(notes),
+	)
+}
+
+// detail spells the numbers a finding carries, since a table cell cannot hold
+// the sentence that explains them.
+func (p *Page) detail(finding diagnostic.Finding) string {
+	if finding.Field != "" {
+		return finding.Field
+	}
+	return ""
+}
