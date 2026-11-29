@@ -3,6 +3,7 @@ package patch_test
 import (
 	"bytes"
 	"encoding/binary"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -476,5 +477,150 @@ func TestStructComboOptionsReadsAResource(t *testing.T) {
 		"$COMBO Absent.txt",
 	); err == nil || len(missing) != 0 {
 		t.Fatalf("missing resource: %+v %v", missing, err)
+	}
+}
+
+// TestStructDataRoundTrips covers the record data a patch bundle exchanges: the export
+// writes one line per record with a leading empty column, and importing it back leaves
+// the same bytes; a pointer column whose recorded content no longer matches is left
+// alone, and records the file does not name are cleared.
+func TestStructDataRoundTrips(t *testing.T) {
+	document, editor := structSession(t, nil)
+	definition := structDefinition()
+	definition.Install.Struct.Target = "Records.txt"
+	exported, err := editor.ExportStruct(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimRight(string(exported), "\n"), "\n")
+	if len(lines) != tableCount {
+		t.Fatalf("lines: %d", len(lines))
+	}
+	// Record one: empty leading column, then the byte, signed byte, word, the two
+	// nibbles, the byte at five and the word at six.
+	want := "\t10\t11\t1312\t4\t1\t15\t1716"
+	if lines[1] != want {
+		t.Fatalf("line one:\n%q\nwant %q", lines[1], want)
+	}
+	// Changing a record and importing the export restores the original bytes.
+	before := document.Snapshot()
+	draft, err := editor.NewStructDraft(definition, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := draft.Set(0, 0x7F); err != nil {
+		t.Fatal(err)
+	}
+	change, err := editor.PlanStructWrite(draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(change); err != nil {
+		t.Fatal(err)
+	}
+	imported, err := editor.PlanStructImport(definition, exported)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.ApplyInstall(imported); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(
+		document.Snapshot().Data[tableAt:tableAt+tableCount*tableSize],
+		before.Data[tableAt:tableAt+tableCount*tableSize],
+	) {
+		t.Fatal("import did not restore the exported records")
+	}
+	// A file with fewer records clears the ones it does not name, and one with more
+	// records asks for growth first.
+	short := []byte("\t10\t11\t1312\t4\t1\t15\t1716\n")
+	clearing, err := editor.PlanStructImport(definition, short)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The single line fills the first record and the rest are cleared, so every
+	// record is written.
+	moves := clearing.Moves()
+	if len(moves) != tableCount {
+		t.Fatalf("clearing plan: %+v", moves)
+	}
+	for _, move := range moves[1:] {
+		if !bytes.Equal(move.After, make([]byte, tableSize)) {
+			t.Fatalf("record not cleared: %+v", move)
+		}
+	}
+	if _, err := editor.PlanStructImport(
+		definition,
+		append(exported, exported...),
+	); fault.CodeOf(err) != patch.ErrStruct {
+		t.Fatalf("extra records: %v", err)
+	}
+}
+
+// TestStructImportLeavesAChangedPointerAlone covers the guard a pointer column carries:
+// the write happens only while the pointer's content still matches.
+func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
+	// A table whose first field is a pointer to the header, recorded with its
+	// content.
+	fixture := testutil.NewMinimalFE8U()
+	fixture.WriteU32(0x401000, 0x08000000)
+	fixture.WriteU32(0x401004, 0x08000004)
+	fixture.WritePointer(0x400000, 0x401000)
+	path := fixturePath(t, fixture)
+	fresh, err := rom.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	editor := patch.NewEditor(
+		edit.New(fresh, func([]byte) bool { return true }),
+		patch.Catalog{FS: fstest.MapFS{}},
+		patch.Source{
+			ProtectRange: func([]byte, romwrite.Owner, romwrite.Range) error { return nil },
+		},
+		testutil.TextVersions[0].Format(),
+	)
+	document := fresh
+	definition := &patch.Definition{
+		Path: "FE8U/test/PATCH_struct.json",
+		Dir:  "FE8U/test",
+		Type: "STRUCT",
+		Install: &patch.Install{Struct: &patch.StructInstall{
+			Pointer:   "0x400000",
+			DataSize:  4,
+			DataCount: "2",
+			Fields:    []patch.StructField{{Offset: 0, Type: "P", Width: 4}},
+		}},
+	}
+	exported, err := editor.ExportStruct(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(exported), "8000000=") {
+		t.Fatalf("pointer column: %q", exported)
+	}
+	// Changing what the pointer points at invalidates the recorded content, so the
+	// import leaves the pointer as it is instead of writing the stale one back.
+	if err := document.Apply(
+		document.State().Revision,
+		"test",
+		[]rom.Change{{Offset: 0, Data: []byte{0x11}}},
+	); err != nil {
+		t.Fatal(err)
+	}
+	if err := document.Apply(
+		document.State().Revision,
+		"test",
+		[]rom.Change{{Offset: 0x401000, Data: []byte{0x99, 0x99, 0x99, 0x99}}},
+	); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editor.PlanStructImport(
+		definition,
+		exported,
+	); fault.CodeOf(
+		err,
+	) !=
+		patch.ErrStruct {
+		t.Fatalf("guarded pointer still imported: %v", err)
 	}
 }

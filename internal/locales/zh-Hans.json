@@ -1168,6 +1168,8 @@
   "patches_install_expand": "扩容后记录数",
   "patches_install_expand_help": "表应容纳的记录数。表会搬到文件末尾之后，并改写它的指针槽。",
   "patches_install_expand_run": "扩容列表",
+  "patches_export_records": "导出记录",
+  "patches_import_records": "导入记录",
   "patches_choose_reference": "选择无改造 ROM",
   "patches_reference_missing": "该定义要从无改造 ROM 拷回字节，请先选择一份。",
   "patches_uninstall": "本次会话内的安装",

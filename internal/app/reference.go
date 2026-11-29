@@ -61,3 +61,73 @@ func chooseReference(
 		})
 	}()
 }
+
+// exportPatchData writes a definition's record data to a file the operator names, which
+// is the patch maker's export step.
+func exportPatchData(
+	win *mygo.Window,
+	workspace *pages.Workspace,
+	name string,
+	content []byte,
+) {
+	if workspace.Editor.Busy || len(content) == 0 {
+		return
+	}
+	workspace.Editor.SetBusy(true)
+	go func() {
+		path, err := mygo.Dialog.Save(mygo.SaveDialogOptions{
+			Parent:      win,
+			Title:       locales.PatchesExportRecords(),
+			DefaultPath: name,
+			Filters: []mygo.FileFilter{
+				{Name: "Text", Extensions: []string{"txt"}},
+			},
+		})
+		if err == nil && path != "" {
+			err = os.WriteFile(path, content, 0o600)
+			err = fault.Wrap(
+				err,
+				"app.export_patch_data",
+				fault.Context{Path: filepath.Base(path)},
+			)
+		}
+		win.Update(func() {
+			workspace.Editor.SetBusy(false)
+			workspace.Editor.Report("app.export_patch_data", err)
+		})
+	}()
+}
+
+// importPatchData asks for a record data file and reads it.
+func importPatchData(
+	win *mygo.Window,
+	workspace *pages.Workspace,
+	done func([]byte, error),
+) {
+	if workspace.Editor.Busy || done == nil {
+		return
+	}
+	workspace.Editor.SetBusy(true)
+	go func() {
+		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+			Parent: win,
+			Title:  locales.PatchesImportRecords(),
+			Filters: []mygo.FileFilter{
+				{Name: "Text", Extensions: []string{"txt"}},
+			},
+		})
+		var content []byte
+		if err == nil && len(paths) > 0 {
+			content, err = os.ReadFile(paths[0])
+			err = fault.Wrap(
+				err,
+				"app.import_patch_data",
+				fault.Context{Path: filepath.Base(paths[0])},
+			)
+		}
+		win.Update(func() {
+			workspace.Editor.SetBusy(false)
+			done(content, err)
+		})
+	}()
+}

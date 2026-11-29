@@ -70,6 +70,8 @@ type Actions struct {
 	ExportTextFile            func(*text.File, []uint16)
 	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
 	ChooseReference           func(func(error))
+	ExportPatchData           func(string, []byte)
+	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
 }
 
@@ -225,6 +227,16 @@ func New() *Workspace {
 		ChooseReference: func(done func(error)) {
 			if w.Actions.ChooseReference != nil {
 				w.Actions.ChooseReference(done)
+			}
+		},
+		ExportPatchData: func(name string, content []byte) {
+			if w.Actions.ExportPatchData != nil {
+				w.Actions.ExportPatchData(name, content)
+			}
+		},
+		ImportPatchData: func(done func([]byte, error)) {
+			if w.Actions.ImportPatchData != nil {
+				w.Actions.ImportPatchData(done)
 			}
 		},
 	})

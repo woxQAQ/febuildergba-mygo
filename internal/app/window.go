@@ -83,6 +83,8 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.ExportTextFile = func(source *text.File, ids []uint16) { m.exportTextFile(win, a, source, ids) }
 	a.Actions.ImportPNG = func(done func([]byte, error)) { importPNG(win, a, done) }
 	a.Actions.ChooseReference = func(done func(error)) { chooseReference(win, a, done) }
+	a.Actions.ExportPatchData = func(name string, content []byte) { exportPatchData(win, a, name, content) }
+	a.Actions.ImportPatchData = func(done func([]byte, error)) { importPatchData(win, a, done) }
 	a.Actions.ExportPNG = func(ref graphics.Ref) { m.exportPNG(win, a, ref) }
 	a.Actions.ImportWorldMapBackground = func(source *worldmap.Background, done func(*worldmap.BackgroundDraft, error)) {
 		title := locales.WorldmapImportBackground()

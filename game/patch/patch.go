@@ -135,11 +135,14 @@ type Install struct {
 // because it is resolved against the snapshot being planned. MaxExpand bounds how
 // far the list may be extended when the definition allows it.
 type StructInstall struct {
-	Pointer   string        `json:"pointer,omitempty"`
-	Address   string        `json:"address,omitempty"`
-	DataSize  int           `json:"datasize"`
-	DataCount string        `json:"datacount"`
-	ListName  string        `json:"listName,omitempty"`
+	Pointer   string `json:"pointer,omitempty"`
+	Address   string `json:"address,omitempty"`
+	DataSize  int    `json:"datasize"`
+	DataCount string `json:"datacount"`
+	ListName  string `json:"listName,omitempty"`
+	// Target is the file the definition exchanges its records through; an empty
+	// value means the definition's own base name.
+	Target    string        `json:"target,omitempty"`
 	MaxExpand int           `json:"maxExpand,omitempty"`
 	Fields    []StructField `json:"fields"`
 }

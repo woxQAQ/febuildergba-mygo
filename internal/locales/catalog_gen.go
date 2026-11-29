@@ -11576,6 +11576,26 @@ func (msgs Messages) PatchesInstallExpandRun() string {
 	return Catalog.Format(msgs.locale, "patches_install_expand_run", nil)
 }
 
+// PatchesExportRecords says "Export records"
+// in the language the app shows.
+func PatchesExportRecords() string { return In(i18n.Locale()).PatchesExportRecords() }
+
+// PatchesExportRecords says "Export records"
+// in the language of msgs.
+func (msgs Messages) PatchesExportRecords() string {
+	return Catalog.Format(msgs.locale, "patches_export_records", nil)
+}
+
+// PatchesImportRecords says "Import records"
+// in the language the app shows.
+func PatchesImportRecords() string { return In(i18n.Locale()).PatchesImportRecords() }
+
+// PatchesImportRecords says "Import records"
+// in the language of msgs.
+func (msgs Messages) PatchesImportRecords() string {
+	return Catalog.Format(msgs.locale, "patches_import_records", nil)
+}
+
 // PatchesChooseReference says "Choose unmodified ROM"
 // in the language the app shows.
 func PatchesChooseReference() string { return In(i18n.Locale()).PatchesChooseReference() }

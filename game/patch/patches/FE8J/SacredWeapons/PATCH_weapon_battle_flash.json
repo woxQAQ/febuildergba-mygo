@@ -25,6 +25,7 @@
       "datasize": 1,
       "datacount": "$GREP1 0x00",
       "listName": "$B0:ITEM",
+      "target": "SacredWeapons",
       "fields": [
         {
           "offset": 0,

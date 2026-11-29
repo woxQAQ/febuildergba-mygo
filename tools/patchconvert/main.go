@@ -83,6 +83,7 @@ type structEntry struct {
 	DataSize  int           `json:"datasize"`
 	DataCount string        `json:"datacount"`
 	ListName  string        `json:"listName,omitempty"`
+	Target    string        `json:"target,omitempty"`
 	MaxExpand int           `json:"maxExpand,omitempty"`
 	Fields    []structField `json:"fields"`
 }
@@ -397,6 +398,7 @@ func convertStruct(entries [][2]string) *install {
 		DataSize:  size,
 		DataCount: resolveValue(entries, "DATACOUNT", "en"),
 		ListName:  resolveValue(entries, "LISTNAME", "en"),
+		Target:    resolveValue(entries, "UPDATE_FROM_NAME", "en"),
 		MaxExpand: atoiValue(resolveValue(entries, "MAX_EXPLANDS_SIZE", "en")),
 	}
 	if entry.Pointer == "" && entry.Address == "" {

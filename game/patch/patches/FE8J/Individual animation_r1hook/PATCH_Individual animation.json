@@ -29,6 +29,7 @@
       "datasize": 8,
       "datacount": "$GREP4 0xFF 0xFF 0xFF 0xFF",
       "listName": "$B0:UNIT",
+      "target": "Individual animation",
       "fields": [
         {
           "offset": 0,

@@ -24,6 +24,7 @@
       "datasize": 8,
       "datacount": "$GREP8 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00",
       "listName": "$B0:MAP",
+      "target": "kagaribi",
       "fields": [
         {
           "offset": 0,

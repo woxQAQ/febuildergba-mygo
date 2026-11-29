@@ -79,6 +79,10 @@ type Actions struct {
 	Load            func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
 	ImportPNG       func(done func([]byte, error))
 	ChooseReference func(done func(error))
+	// ExportPatchData writes a definition's record data to a file the operator names,
+	// and ImportPatchData reads one back.
+	ExportPatchData func(name string, content []byte)
+	ImportPatchData func(done func([]byte, error))
 }
 
 func New(state *editor.State, actions Actions) *Page {
@@ -764,6 +768,7 @@ func (p *Page) installStruct(
 		current := draft.Current(editor)
 		p.structList(c, editor, definition, st, table)
 		p.structExpand(c, editor, definition, st, table)
+		p.structData(c, editor, definition, st)
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.TextInput(c, &st.record).
 				Width(70).
@@ -927,6 +932,51 @@ func (p *Page) structList(
 				Disabled(p.state.Busy).
 				OnClick(func() { st.page = to })
 		}
+	})
+}
+
+// structData exchanges a definition's records as the data file the patch maker ships:
+// exporting writes them out, importing writes them back as one undoable edit.
+func (p *Page) structData(
+	c *ui.Context,
+	editor *patch.Editor,
+	definition *patch.Definition,
+	st *installState,
+) {
+	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Button(c, locales.PatchesExportRecords()).
+			Disabled(p.state.Busy || p.actions.ExportPatchData == nil).
+			OnClick(func() {
+				content, err := editor.ExportStruct(definition)
+				if err != nil {
+					st.err = err
+					return
+				}
+				p.actions.ExportPatchData(
+					patch.StructDataName(definition),
+					content,
+				)
+			})
+		ui.Button(c, locales.PatchesImportRecords()).
+			Disabled(p.state.Busy || p.actions.ImportPatchData == nil).
+			OnClick(func() {
+				if p.actions.ImportPatchData == nil {
+					return
+				}
+				p.actions.ImportPatchData(func(content []byte, err error) {
+					if err != nil {
+						st.err = err
+						return
+					}
+					if len(content) == 0 {
+						return
+					}
+					st.plan, st.err = editor.PlanStructImport(
+						definition,
+						content,
+					)
+				})
+			})
 	})
 }
 

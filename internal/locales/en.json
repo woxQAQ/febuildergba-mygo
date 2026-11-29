@@ -1171,6 +1171,8 @@
   "patches_install_expand": "Records after growth",
   "patches_install_expand_help": "How many records the table should hold. The table moves past the end of the image and its pointer slot is repointed.",
   "patches_install_expand_run": "Expand list",
+  "patches_export_records": "Export records",
+  "patches_import_records": "Import records",
   "patches_choose_reference": "Choose unmodified ROM",
   "patches_reference_missing": "This definition restores bytes from an unmodified ROM. Choose one first.",
   "patches_uninstall": "Applied in this session",
