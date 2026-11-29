@@ -304,13 +304,18 @@ func (s *deploymentScanner) walk(
 			Start: at, End: at + command.length,
 			Owner: ScriptCodeOwner(),
 		})
+		// A call operand is a pointer site only when its word resolves; discovery
+		// that strayed into data would otherwise declare a position it never
+		// read. The instruction's own claim still covers the bytes.
 		if command.call >= 0 {
-			s.result.scripts = append(s.result.scripts, romwrite.Claim{
-				Start: command.call, End: command.call + 4,
-				Owner: ScriptOwner(command.call),
-				Host:  ScriptCodeOwner(),
-				Site:  true,
-			})
+			if _, valid := gba.Pointer(s.data, command.call); valid {
+				s.result.scripts = append(s.result.scripts, romwrite.Claim{
+					Start: command.call, End: command.call + 4,
+					Owner: ScriptOwner(command.call),
+					Host:  ScriptCodeOwner(),
+					Site:  true,
+				})
+			}
 		}
 		if command.label >= 0 {
 			labels[command.label] = true

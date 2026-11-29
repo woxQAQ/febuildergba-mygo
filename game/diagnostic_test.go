@@ -40,3 +40,25 @@ func TestDiagnoseReadsTheSameInterpretationAsThePages(t *testing.T) {
 	}
 	t.Fatalf("cleared table root not reported: %+v", report.Findings)
 }
+
+// TestDiagnoseFindsNoStrayPointerPositions covers the claim rule the scan
+// exposed: a position is declared as a pointer site only when the domain read a
+// pointer there. Synthetic layouts exercise the condition lists, deployment
+// scripts and world-map directories that used to declare junk positions.
+func TestDiagnoseFindsNoStrayPointerPositions(t *testing.T) {
+	versions := []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"}
+	for _, version := range versions {
+		t.Run(version, func(t *testing.T) {
+			session := testutil.Open(t, testutil.NewScriptTextFixture(version))
+			report := session.Diagnose(session.Document.Snapshot().Data)
+			for _, finding := range report.Findings {
+				if finding.Code == diagnostic.NotAPointer {
+					t.Fatalf("declared position holds no pointer: %+v", finding)
+				}
+				if finding.Code == diagnostic.ScriptPointer {
+					t.Fatalf("script operand names nothing: %+v", finding)
+				}
+			}
+		})
+	}
+}

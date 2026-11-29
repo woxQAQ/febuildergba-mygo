@@ -240,7 +240,10 @@ func (f Format) WorldMapClaims(
 		if entry.Pointer < 0xC0 || !gba.Within(data, entry.Pointer, 4) {
 			continue
 		}
-		if entry.EventID < 0 && entry.WorldMap && entry.Err != nil {
+		// A directory cell whose word does not resolve is not a confirmed script
+		// link, so its position is not declared as a pointer site; the cell is
+		// still covered by the directory payload that holds it.
+		if entry.Err != nil {
 			continue
 		}
 		if entry.Address >= 0xC0 && gba.Within(data, entry.Address, 4) {

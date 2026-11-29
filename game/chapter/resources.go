@@ -138,10 +138,14 @@ func (g Config) Claims(data []byte, chapters *records.Table) []romwrite.Claim {
 			}
 			for _, condition := range conditions.Events {
 				// Script operand sites are declared so a script relocation may
-				// rewrite them; the condition list payload hosts them.
+				// rewrite them; the condition list payload hosts them. Only a
+				// word that resolves is a confirmed pointer: an entry whose
+				// operand does not is not a script link this build can follow.
 				if condition.OperandKind == event.ConditionScript {
 					site := condition.Address + 4
-					addSite(site, event.ScriptOwner(site), owner)
+					if _, valid := gba.Pointer(data, site); valid {
+						addSite(site, event.ScriptOwner(site), owner)
+					}
 				}
 				groups = append(groups, condition.Groups...)
 			}
