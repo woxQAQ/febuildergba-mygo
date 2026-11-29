@@ -51,6 +51,8 @@ func (e *entry) invalid() bool {
 type Page struct {
 	state *editor.State
 	entry *entry
+	// split holds the navigation width the operator dragged to.
+	split components.Sidebar
 }
 
 func New(state *editor.State) *Page {
@@ -94,11 +96,22 @@ func (p *Page) View(c *ui.Context) {
 		if current.song >= len(songs) {
 			current.song = 0
 		}
-		ui.Row(c).Fill().MinHeight(0).Gap(12).Children(func() {
-			p.table(c, current, songs)
-			p.form(c, current, songs)
-			p.tones(c, current, songs)
-		})
+		// Stretch gives the row's height to its panes; without it each pane takes its
+		// intrinsic height and a thousand-row table leaves the page.
+		// A split gives both sides the window's height, which is what keeps a
+		// thousand-row table inside the page instead of growing past it.
+		p.split.Render(
+			c,
+			420,
+			func() { p.table(c, current, songs) },
+			func() {
+				ui.Column(c).Fill().MinHeight(0).Padding(0, 12, 0, 0).Gap(8).
+					Children(func() {
+						p.form(c, current, songs)
+						p.tones(c, current, songs)
+					})
+			},
+		)
 	})
 }
 
@@ -139,7 +152,7 @@ func (p *Page) table(c *ui.Context, current *entry, songs []sound.Song) {
 					Tooltip(address)
 			}
 		})
-	table.Bind(&current.focus)
+	table.Grow(1).Bind(&current.focus)
 }
 
 // name reads the sound room's name: the Japanese releases write it inline, the
@@ -168,7 +181,7 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 	}
 	editable := song.Err == nil && !song.Empty && !p.state.Busy
 	name := p.name(song)
-	ui.Column(c.Key("song-form")).Width(360).Gap(8).Children(func() {
+	ui.Column(c.Key("song-form")).Shrink(0).Gap(8).Children(func() {
 		ui.Text(c, fmt.Sprintf("0x%08X", song.Header)).
 			Font("monospace").
 			SingleLine().
@@ -282,7 +295,7 @@ func changeText(change sound.Change) string {
 func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
 	group, err := current.draft.Group(current.song)
 	if err != nil || group == nil {
-		ui.Column(c.Key("tones")).Width(360).Gap(8).Children(func() {
+		ui.Column(c.Key("tones")).Grow(1).Gap(8).Children(func() {
 			ui.Text(c, locales.SongNoVoiceGroup()).
 				TextColor(c.Theme().TextMuted)
 			if err != nil {
@@ -296,7 +309,7 @@ func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
 	if current.tone >= len(group.Tones) {
 		current.tone = 0
 	}
-	ui.Column(c.Key("tones")).Width(400).Gap(6).Children(func() {
+	ui.Column(c.Key("tones")).Grow(1).MinHeight(0).Gap(6).Children(func() {
 		ui.Text(c, fmt.Sprintf("%s 0x%08X · %d",
 			locales.SongVoiceGroup(), group.Address, len(group.Tones))).
 			Font("monospace").
@@ -329,7 +342,7 @@ func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
 				case 4:
 					ui.Textf(c, "%d", tone.Pan).FontFeatures("tnum")
 				}
-			}).Height(300)
+			}).Grow(1).MinHeight(0)
 		p.toneForm(c, current, group)
 	})
 }
