@@ -29,7 +29,6 @@ type entry struct {
 	// were filled from, so a value typed for one song never reaches another.
 	song   int
 	loaded int
-	list   ui.ListState
 	// tone is the selected tone of the song's voice group, and toneLoaded records
 	// which tone the three inputs were filled from.
 	trackList  ui.ListState
@@ -45,9 +44,30 @@ type entry struct {
 	priority value
 	reverb   value
 	group    value
-	focus    ui.Handle
 	// importID is the song number to copy from the chosen image.
 	importID value
+	// shares counts how many songs name each voice group, which is what makes a shared
+	// table visible instead of looking like a per-song field.
+	shares map[int]int
+}
+
+// shareCount reports how many songs name the same voice group as song.
+func (e *entry) shareCount(songs []sound.Song, song sound.Song) int {
+	if song.Empty || song.Err != nil || song.VoiceGroup == 0 {
+		return 0
+	}
+	if e.shares == nil {
+		e.shares = make(map[int]int, len(songs))
+		for _, other := range songs {
+			// Only what plays shares a voice group; a reserved row points at the empty
+			// header, and counting those would report a table nothing uses.
+			if other.VoiceGroup == 0 || other.Empty || other.Err != nil {
+				continue
+			}
+			e.shares[other.VoiceGroup]++
+		}
+	}
+	return e.shares[song.VoiceGroup]
 }
 
 func (e *entry) invalid() bool {
@@ -67,6 +87,17 @@ type Page struct {
 	openSong int
 	// openGroup is a voice group address to reveal through the song that names it.
 	openGroup int
+	// query filters the list, showEmpty reveals the reserved rows, and rows holds the
+	// list's own selection and scroll.
+	query     string
+	showEmpty bool
+	rows      ui.ListState
+	// picked is the list's selection, a row of the filtered index rather than a song ID.
+	picked int
+	// names caches the resolved names for one document revision, so scrolling does not
+	// resolve the sound room again for every row.
+	names         map[int]string
+	namesRevision uint64
 	// ChooseSource asks the window for another image to import from. The bytes arrive on
 	// the UI thread; the dialog and the file read happen off it.
 	ChooseSource func(done func(source []byte, name string, err error))
@@ -151,7 +182,7 @@ func (p *Page) View(c *ui.Context) {
 		p.split.Render(
 			c,
 			420,
-			func() { p.table(c, current, songs) },
+			func() { p.index(c, current, songs) },
 			func() {
 				ui.Column(c).Fill().MinHeight(0).Padding(0, 12, 0, 0).Gap(8).
 					Children(func() {
@@ -175,44 +206,201 @@ func (p *Page) View(c *ui.Context) {
 	})
 }
 
-func (p *Page) table(c *ui.Context, current *entry, songs []sound.Song) {
-	muted := c.Theme().TextMuted
-	columns := []ui.TableColumn{
-		{Title: locales.SongId(), Width: 64},
-		{Title: locales.SongName()},
-		{Title: locales.SongTracks(), Width: 64},
-		{Title: locales.SongPriority(), Width: 80},
-		{Title: locales.SongReverb(), Width: 80},
-		{Title: locales.SongVoiceGroup(), Width: 120},
-	}
-	current.list.Selected = &current.song
-	table := ui.Table(c.Key("songs"), &current.list, columns, len(songs),
-		func(row, column int) {
-			song := songs[row]
-			switch column {
-			case 0:
-				ui.Textf(c, "%d", song.ID).FontFeatures("tnum")
-			case 1:
-				name := p.name(song)
-				element := ui.Text(c, name).SingleLine().Tooltip(name)
-				if song.Empty || song.Err != nil {
-					element.TextColor(muted)
-				}
-			case 2:
-				ui.Textf(c, "%d", song.Tracks).FontFeatures("tnum")
-			case 3:
-				ui.Textf(c, "%d", song.Priority).FontFeatures("tnum")
-			case 4:
-				ui.Textf(c, "%d", song.Reverb).FontFeatures("tnum")
-			case 5:
-				address := fmt.Sprintf("0x%08X", song.VoiceGroup)
-				ui.Text(c, address).
-					Font("monospace").
-					SingleLine().
-					Tooltip(address)
-			}
+// indexRow is one line of the song index: a group heading, or a song.
+type indexRow struct {
+	group string
+	song  sound.Song
+}
+
+// index is the song list. A table is the wrong shape for it: 36 percent of a retail table
+// is reserved rows and over half of what plays has no name, so the index groups by name and
+// hides what nothing plays. The tracks and tones below stay tables, because those are read
+// across rows.
+func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
+	names := p.resolveNames(current)
+	rows := p.buildRows(songs, names)
+	ui.Column(c.Key("song-index")).Fill().MinHeight(0).Gap(6).Children(func() {
+		ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.SearchField(c.Key("song-search"), &p.query).
+				Placeholder(locales.Search()).
+				Label(locales.Search()).
+				Disabled(p.state.Busy)
+			ui.Checkbox(
+				c.Key("song-empty"),
+				&p.showEmpty,
+				locales.SongShowEmpty(),
+			)
 		})
-	table.Grow(1).Bind(&current.focus)
+		if len(rows) == 0 {
+			ui.Text(c, locales.SongNoMatch()).TextColor(c.Theme().TextMuted)
+			return
+		}
+		p.rows.Header = func(row int) bool { return rows[row].group != "" }
+		p.picked = rowOf(rows, current.song)
+		p.rows.Selected = &p.picked
+		ui.List(c.Key("song-rows"), &p.rows, len(rows), func(row int) {
+			entry := rows[row]
+			if entry.group != "" {
+				ui.Text(c, entry.group).FontSize(components.FontCaption).Bold()
+				return
+			}
+			p.indexSong(c, entry.song, names)
+		}).Grow(1).MinHeight(0)
+		// A selection that is a heading, or that a filter hid, lands on the first song the
+		// list does show rather than on a reserved row nothing plays.
+		if entry := rowAt(rows, p.picked); entry != nil && entry.group == "" {
+			current.song = entry.song.ID
+			return
+		}
+		if first := firstSong(rows); first >= 0 {
+			p.picked = first
+			current.song = rows[first].song.ID
+		}
+	})
+}
+
+// indexSong renders one song line: its number, its name and how many parts it plays.
+func (p *Page) indexSong(
+	c *ui.Context,
+	song sound.Song,
+	names map[int]string,
+) {
+	name, ok := names[song.ID]
+	if !ok {
+		name = locales.SongUnnamed()
+	}
+	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		components.TableCellNumber(c, fmt.Sprintf("%03d", song.ID)).Width(40)
+		element := components.TableCell(c, name)
+		if song.Empty || song.Err != nil {
+			element = components.TableCellMuted(c, name)
+		}
+		element.Grow(1)
+		if song.Err == nil {
+			parts := fmt.Sprintf("%d", song.Tracks)
+			components.TableCellMuted(c, parts).Width(28)
+		}
+	})
+}
+
+// rows builds the index: one group per name state, with reserved rows only when asked for.
+func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
+	query := strings.ToLower(strings.TrimSpace(p.query))
+	match := func(song sound.Song) bool {
+		if query == "" {
+			return true
+		}
+		if strings.Contains(strings.ToLower(names[song.ID]), query) {
+			return true
+		}
+		return strings.EqualFold(fmt.Sprintf("%d", song.ID), query) ||
+			strings.EqualFold(fmt.Sprintf("%03d", song.ID), query) ||
+			strings.EqualFold(fmt.Sprintf("%02X", song.ID), query)
+	}
+	groups := []struct {
+		title string
+		keep  func(sound.Song, bool) bool
+		rows  []sound.Song
+	}{
+		{locales.SongGroupNamed(), func(song sound.Song, named bool) bool {
+			return !song.Empty && song.Err == nil && named
+		}, nil},
+		{locales.SongGroupUnnamed(), func(song sound.Song, named bool) bool {
+			return !song.Empty && song.Err == nil && !named
+		}, nil},
+		{locales.SongGroupBroken(), func(song sound.Song, _ bool) bool {
+			return song.Err != nil
+		}, nil},
+	}
+	for _, song := range songs {
+		if !match(song) {
+			continue
+		}
+		_, named := names[song.ID]
+		for index := range groups {
+			if groups[index].keep(song, named) {
+				groups[index].rows = append(groups[index].rows, song)
+				break
+			}
+		}
+	}
+	rows := make([]indexRow, 0, len(songs)+len(groups))
+	for _, group := range groups {
+		if len(group.rows) == 0 {
+			continue
+		}
+		rows = append(rows, indexRow{
+			group: fmt.Sprintf("%s (%d)", group.title, len(group.rows)),
+		})
+		for _, song := range group.rows {
+			rows = append(rows, indexRow{song: song})
+		}
+	}
+	if p.showEmpty || query != "" {
+		reserved := make([]sound.Song, 0, 64)
+		for _, song := range songs {
+			if song.Empty && match(song) {
+				reserved = append(reserved, song)
+			}
+		}
+		if len(reserved) > 0 {
+			rows = append(rows, indexRow{
+				group: fmt.Sprintf(
+					"%s (%d)",
+					locales.SongGroupEmpty(),
+					len(reserved),
+				),
+			})
+			for _, song := range reserved {
+				rows = append(rows, indexRow{song: song})
+			}
+		}
+	}
+	return rows
+}
+
+// names resolves the sound room's names once per document revision. A retail table names
+// a few dozen songs through the text table, and reading them every frame would be a text
+// lookup per visible row.
+func (p *Page) resolveNames(current *entry) map[int]string {
+	revision := p.state.Session.Document.State().Revision
+	if p.names != nil && p.namesRevision == revision {
+		return p.names
+	}
+	names := make(map[int]string)
+	for _, song := range current.draft.Songs() {
+		if name := p.name(song); name != locales.SongUnnamed() {
+			names[song.ID] = name
+		}
+	}
+	p.names, p.namesRevision = names, revision
+	return names
+}
+
+func rowOf(rows []indexRow, id int) int {
+	for index, row := range rows {
+		if row.group == "" && row.song.ID == id {
+			return index
+		}
+	}
+	return 0
+}
+
+// firstSong is the first row that holds a song rather than a group heading.
+func firstSong(rows []indexRow) int {
+	for index, row := range rows {
+		if row.group == "" {
+			return index
+		}
+	}
+	return -1
+}
+
+func rowAt(rows []indexRow, index int) *indexRow {
+	if index < 0 || index >= len(rows) {
+		return nil
+	}
+	return &rows[index]
 }
 
 // name reads the sound room's name: the Japanese releases write it inline, the
@@ -250,6 +438,14 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 		p.field(c, current, sound.Priority, &current.priority, editable)
 		p.field(c, current, sound.Reverb, &current.reverb, editable)
 		p.field(c, current, sound.VoiceGroup, &current.group, editable)
+		if count := current.shareCount(songs, song); count > 1 {
+			ui.Text(c, locales.SongShared(
+				fmt.Sprintf("%08X", song.VoiceGroup),
+				strconv.Itoa(count),
+			)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+		}
 		if current.err != nil {
 			ui.Text(c, components.ErrorText(current.err)).
 				TextColor(c.Theme().Danger)
@@ -398,11 +594,10 @@ func (p *Page) tracks(c *ui.Context, current *entry, songs []sound.Song) {
 				case 3:
 					ui.Textf(c, "%d", track.Length()).FontFeatures("tnum")
 				case 4:
-					address := fmt.Sprintf("0x%08X", track.Address)
-					element := ui.Text(c, address).
-						Font("monospace").
-						SingleLine().
-						Tooltip(address)
+					element := components.TableCell(
+						c,
+						fmt.Sprintf("0x%08X", track.Address),
+					)
 					if track.Err != nil {
 						element.TextColor(c.Theme().Danger).
 							Tooltip(locales.SongTrackUnreadable())
@@ -452,8 +647,7 @@ func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
 				case 0:
 					ui.Textf(c, "%d", tone.Index).FontFeatures("tnum")
 				case 1:
-					label := toneKindLabel(tone.Kind)
-					element := ui.Text(c, label).SingleLine().Tooltip(label)
+					element := components.TableCell(c, toneKindLabel(tone.Kind))
 					if tone.Err != nil {
 						element.TextColor(c.Theme().Danger)
 					}

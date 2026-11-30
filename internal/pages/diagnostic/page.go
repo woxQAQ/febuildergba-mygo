@@ -297,20 +297,14 @@ func (p *Page) findings(c *ui.Context) {
 			// value stays reachable through the tooltip.
 			switch column {
 			case 0:
-				text := severityLabel(finding)
-				ui.Text(c, text).SingleLine().Tooltip(text)
+				components.TableCell(c, severityLabel(finding))
 			case 1:
-				text := codeLabel(finding)
-				ui.Text(c, text).SingleLine().Tooltip(text)
+				components.TableCell(c, codeLabel(finding))
 			case 2:
-				text := components.OwnerLabel(finding.Owner)
-				ui.Text(c, text).SingleLine().Tooltip(text)
+				components.TableCell(c, components.OwnerLabel(finding.Owner))
 			case 3:
-				text := addressLabel(finding)
-				ui.Text(c, text).
+				components.TableCell(c, addressLabel(finding)).
 					Font("monospace").
-					SingleLine().
-					Tooltip(text).
 					Selectable()
 			}
 		})

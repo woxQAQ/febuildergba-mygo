@@ -1026,6 +1026,56 @@ func (msgs Messages) SongExportSampleHint() string {
 	return Catalog.Format(msgs.locale, "song_export_sample_hint", nil)
 }
 
+// SongGroupBroken says "Unreadable header"
+// in the language the app shows.
+func SongGroupBroken() string { return In(i18n.Locale()).SongGroupBroken() }
+
+// SongGroupBroken says "Unreadable header"
+// in the language of msgs.
+func (msgs Messages) SongGroupBroken() string {
+	return Catalog.Format(msgs.locale, "song_group_broken", nil)
+}
+
+// SongGroupCount says "{count} songs"
+// in the language the app shows.
+func SongGroupCount(count string) string { return In(i18n.Locale()).SongGroupCount(count) }
+
+// SongGroupCount says "{count} songs"
+// in the language of msgs.
+func (msgs Messages) SongGroupCount(count string) string {
+	return Catalog.Format(msgs.locale, "song_group_count", map[string]any{"count": count})
+}
+
+// SongGroupEmpty says "Reserved"
+// in the language the app shows.
+func SongGroupEmpty() string { return In(i18n.Locale()).SongGroupEmpty() }
+
+// SongGroupEmpty says "Reserved"
+// in the language of msgs.
+func (msgs Messages) SongGroupEmpty() string {
+	return Catalog.Format(msgs.locale, "song_group_empty", nil)
+}
+
+// SongGroupNamed says "Named"
+// in the language the app shows.
+func SongGroupNamed() string { return In(i18n.Locale()).SongGroupNamed() }
+
+// SongGroupNamed says "Named"
+// in the language of msgs.
+func (msgs Messages) SongGroupNamed() string {
+	return Catalog.Format(msgs.locale, "song_group_named", nil)
+}
+
+// SongGroupUnnamed says "Plays without a name"
+// in the language the app shows.
+func SongGroupUnnamed() string { return In(i18n.Locale()).SongGroupUnnamed() }
+
+// SongGroupUnnamed says "Plays without a name"
+// in the language of msgs.
+func (msgs Messages) SongGroupUnnamed() string {
+	return Catalog.Format(msgs.locale, "song_group_unnamed", nil)
+}
+
 // SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
 // in the language the app shows.
 func SongHelp() string { return In(i18n.Locale()).SongHelp() }
@@ -1116,6 +1166,16 @@ func (msgs Messages) SongName() string {
 	return Catalog.Format(msgs.locale, "song_name", nil)
 }
 
+// SongNoMatch says "Nothing matches that search."
+// in the language the app shows.
+func SongNoMatch() string { return In(i18n.Locale()).SongNoMatch() }
+
+// SongNoMatch says "Nothing matches that search."
+// in the language of msgs.
+func (msgs Messages) SongNoMatch() string {
+	return Catalog.Format(msgs.locale, "song_no_match", nil)
+}
+
 // SongNoVoiceGroup says "This song names no voice group that resolves in the image."
 // in the language the app shows.
 func SongNoVoiceGroup() string { return In(i18n.Locale()).SongNoVoiceGroup() }
@@ -1194,6 +1254,28 @@ func SongSampleUnavailable() string { return In(i18n.Locale()).SongSampleUnavail
 // in the language of msgs.
 func (msgs Messages) SongSampleUnavailable() string {
 	return Catalog.Format(msgs.locale, "song_sample_unavailable", nil)
+}
+
+// SongShared says "Voice group 0x{address} · shared by {count} songs"
+// in the language the app shows.
+func SongShared(address string, count string) string {
+	return In(i18n.Locale()).SongShared(address, count)
+}
+
+// SongShared says "Voice group 0x{address} · shared by {count} songs"
+// in the language of msgs.
+func (msgs Messages) SongShared(address string, count string) string {
+	return Catalog.Format(msgs.locale, "song_shared", map[string]any{"address": address, "count": count})
+}
+
+// SongShowEmpty says "Show reserved rows"
+// in the language the app shows.
+func SongShowEmpty() string { return In(i18n.Locale()).SongShowEmpty() }
+
+// SongShowEmpty says "Show reserved rows"
+// in the language of msgs.
+func (msgs Messages) SongShowEmpty() string {
+	return Catalog.Format(msgs.locale, "song_show_empty", nil)
 }
 
 // SongToneDirectSound says "Direct sound"
