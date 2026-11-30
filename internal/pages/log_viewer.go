@@ -141,7 +141,7 @@ func (viewer *LogViewer) View(c *ui.Context) {
 			BorderWidth(0, 0, 1, 0).
 			BorderColor(c.Theme().Border).
 			Children(func() {
-				ui.TextInput(c.Key("search"), &viewer.query).
+				ui.SearchField(c.Key("search"), &viewer.query).
 					Bind(&viewer.search).
 					Grow(1).
 					MinWidth(220).
@@ -156,36 +156,7 @@ func (viewer *LogViewer) View(c *ui.Context) {
 				}).
 					Width(128).
 					Label(locales.LogMinimumLevel())
-				pause, pauseIcon := locales.LogPause(), icons.Lucide.Pause()
-				if viewer.paused {
-					pause, pauseIcon = locales.LogResume(), icons.Lucide.Play()
-				}
-				components.ActionButton(c.Key("pause"), pauseIcon, pause).
-					OnClick(func() {
-						viewer.paused = !viewer.paused
-					})
-				components.ActionButton(c, icons.Lucide.ChevronsDown(), locales.LogLatest()).
-					Disabled(len(viewer.rows) == 0).
-					OnClick(func() {
-						viewer.list.ScrollToEnd()
-					})
-				components.ActionButton(c, icons.Lucide.Copy(), locales.LogCopyFiltered()).
-					Disabled(len(viewer.rows) == 0).
-					OnClick(func() {
-						viewer.copyFiltered(c)
-					})
-				ui.Button(c, locales.LogClearView()).
-					Tooltip(locales.LogClearHelp()).
-					OnClick(func() {
-						if viewer.source != nil {
-							viewer.cutoff = viewer.source.Sequence()
-						}
-						viewer.selected = nil
-						viewer.selection = -1
-						viewer.list = ui.ListState{
-							FollowEnd: true,
-						}
-					})
+				viewer.actions(c)
 			})
 		ui.SplitVerticalPercent(c.Key("log-panes"), &viewer.split, func() {
 			viewer.table(c)
@@ -220,8 +191,35 @@ func (viewer *LogViewer) View(c *ui.Context) {
 			})
 	})
 	c.OnShortcut(ui.Cmd, ui.KeyF, func() {
-		viewer.search.SelectAll(c)
+		viewer.search.Focus(c)
 	})
+}
+
+func (viewer *LogViewer) actions(c *ui.Context) {
+	ui.Toolbar(c.Key("actions"), func() {
+		pause, pauseIcon := locales.LogPause(), icons.Lucide.Pause()
+		if viewer.paused {
+			pause, pauseIcon = locales.LogResume(), icons.Lucide.Play()
+		}
+		components.ActionButton(c.Key("pause"), pauseIcon, pause).
+			OnClick(func() { viewer.paused = !viewer.paused })
+		components.ActionButton(c.Key("latest"), icons.Lucide.ChevronsDown(), locales.LogLatest()).
+			Disabled(len(viewer.rows) == 0).
+			OnClick(func() { viewer.list.ScrollToEnd() })
+		components.ActionButton(c.Key("copy"), icons.Lucide.Copy(), locales.LogCopyFiltered()).
+			Disabled(len(viewer.rows) == 0).
+			OnClick(func() { viewer.copyFiltered(c) })
+		ui.Button(c.Key("clear"), locales.LogClearView()).
+			Tooltip(locales.LogClearHelp()).
+			OnClick(func() {
+				if viewer.source != nil {
+					viewer.cutoff = viewer.source.Sequence()
+				}
+				viewer.selected = nil
+				viewer.selection = -1
+				viewer.list = ui.ListState{FollowEnd: true}
+			})
+	}).Label(locales.LogViewer())
 }
 
 func (viewer *LogViewer) table(c *ui.Context) {

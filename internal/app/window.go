@@ -70,9 +70,13 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			}
 		})
 	}
+	a.Actions.SetAppearance = m.setAppearance
 	a.Actions.Open = func() {
 		m.openDialog(win, a)
 	}
+	a.Actions.OpenDiagnostics = func() { m.openDiagnostic(win) }
+	a.Actions.OpenHexEditor = func() { m.openHexEditor(win) }
+	a.Actions.OpenLog = m.openLogViewer
 	a.Actions.OpenHex = func(address, length int) {
 		if tool := m.openHexEditor(win); tool != nil {
 			tool.page.Open(address, length)

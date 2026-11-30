@@ -35,15 +35,13 @@ var (
 )
 
 type rawDraft struct {
-	address       string
-	length        string
-	original      string
-	text          string
-	region        *edit.Region
-	generation    uint64
-	originalInput ui.Handle
-	editedInput   ui.Handle
-	err           error
+	address    string
+	length     string
+	original   string
+	text       string
+	region     *edit.Region
+	generation uint64
+	err        error
 }
 
 func formatHex(data []byte) string {
@@ -214,30 +212,22 @@ func (a *Page) View(c *ui.Context) {
 			Font("monospace")
 		ui.Row(c).Grow(1).Gap(16).AlignItems(ui.Stretch).Children(func() {
 			ui.Column(c.Key("original")).Grow(1).Gap(6).Children(func() {
-				ui.Text(c, locales.OriginalBytes()).
-					OnClick(func() {
-						a.raw.originalInput.Focus(c)
-					})
+				caption := ui.Text(c, locales.OriginalBytes())
 				ui.TextArea(c.Key(a.raw.generation), &a.raw.original).
 					ReadOnly(true).
 					Font("monospace").
 					Grow(1).
-					Label(locales.OriginalBytes()).
-					Bind(&a.raw.originalInput)
+					LabelledBy(caption)
 			})
 			ui.Column(c.Key("replacement")).Grow(1).Gap(6).Children(func() {
-				ui.Text(c, locales.EditedBytes()).
-					OnClick(func() {
-						a.raw.editedInput.Focus(c)
-					})
+				caption := ui.Text(c, locales.EditedBytes())
 				components.TextDraft(
 					a.state,
 					ui.TextArea(c.Key(a.raw.generation), &a.raw.text).
 						Font("monospace").
 						Grow(1).
 						Disabled(a.state.Busy).
-						Label(locales.EditedBytes()).
-						Bind(&a.raw.editedInput),
+						LabelledBy(caption),
 				)
 			})
 		})

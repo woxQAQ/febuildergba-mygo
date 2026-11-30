@@ -126,8 +126,7 @@ func (a *Page) tableLayout(c *ui.Context) {
 		!draft.dirty() && !draft.source.current(a.state, table) {
 		draft.read(a.state, table)
 	}
-	ui.Column(c.Key("table-layout")).
-		MinWidth(0).
+	components.Footer(c).
 		Gap(6).
 		Label(locales.TableLayout()).
 		Children(func() {

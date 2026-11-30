@@ -5,6 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -14,20 +15,42 @@ func (w *Workspace) empty(c *ui.Context) {
 		Center().
 		Padding(16).
 		Children(func() {
-			ui.Column(c).
-				Width(440).
+			ui.Row(c).
 				MaxWidthPercent(100).
-				Gap(12).
+				Gap(16).
 				AlignItems(ui.Start).
 				Children(func() {
-					ui.Text(c, locales.EmptyTitle()).
-						FontSize(components.FontTitle).
-						Bold()
-					ui.Text(c, locales.EmptyDetail()).
-						TextColor(c.Theme().TextMuted)
-					ui.PrimaryButton(c.Key("open-rom"), locales.Open()).
-						Disabled(w.Editor.Busy || w.Actions.Open == nil).
-						OnClick(w.Actions.Open)
+					t := c.Theme()
+					ui.Box(c).Size(52, 52).Shrink(0).Center().Radius(t.Radius).
+						Background(components.ChromeSurface(t)).
+						Children(func() {
+							ui.Icon(c, icons.Lucide.Cpu()).
+								Size(28, 28).
+								TextColor(t.TextMuted)
+						})
+					ui.Column(c).
+						Width(340).
+						MinWidth(0).
+						Gap(8).
+						AlignItems(ui.Start).
+						Children(func() {
+							ui.Text(c, locales.EmptyTitle()).
+								FontSize(components.FontTitle).
+								Bold().
+								Role(ui.RoleHeading).
+								Level(1)
+							ui.Text(c, locales.EmptyDetail()).
+								TextColor(t.TextMuted)
+							label := locales.Open()
+							if w.Editor.Busy {
+								label = locales.Working()
+							}
+							ui.PrimaryButton(c.Key("open-rom"), "").
+								Label(label).
+								Disabled(w.Editor.Busy || w.Actions.Open == nil).
+								OnClick(w.Actions.Open).
+								Children(func() { components.ActionLabel(c, icons.Lucide.FolderOpen(), label) })
+						})
 				})
 		})
 }

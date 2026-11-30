@@ -217,56 +217,49 @@ func (p *Page) View(c *ui.Context) {
 		return
 	}
 	p.refresh()
-	ui.Column(c).Fill().Children(func() {
-		ui.Row(c).
-			Wrap().
+	p.sidebar.Render(c, 360, func() {
+		ui.Column(c.Key("patch-browser")).
+			Fill().
+			MinHeight(0).
+			Padding(12).
 			Gap(8).
-			AlignItems(ui.Center).
-			Padding(8, 8, 0).
 			Children(func() {
 				components.TextDraft(
 					p.state,
 					ui.SearchField(c.Key("search"), &p.query).
-						Width(240).
-						Height(26).
 						Label(locales.PatchesSearch()).
 						Placeholder(locales.PatchesSearch()).
-						Disabled(p.state.Busy),
+						Shrink(0).Disabled(p.state.Busy),
 				)
 				if p.loading {
-					ui.Text(c, locales.PatchesLoading()).
+					ui.Text(c.Key("patch-scan-status"), locales.PatchesLoading()).
+						Role(ui.RoleStatus).
 						FontSize(components.FontCaption).
 						TextColor(c.Theme().TextMuted)
 				}
-			})
-		if p.err != nil && len(p.catalog.Definitions) == 0 {
-			ui.Text(c, components.ErrorText(p.err)).Padding(16).
-				TextColor(c.Theme().Danger)
-			return
-		}
-		if len(p.catalog.Definitions) == 0 {
-			if p.loading {
-				return
-			}
-			ui.Text(c, locales.PatchesEmpty(p.state.Session.Version())).
-				Padding(16).
-				TextColor(c.Theme().TextMuted)
-			return
-		}
-		p.sidebar.Render(
-			c,
-			380,
-			func() {
 				p.navigation(c)
-			},
-			func() {
-				p.detail(c)
-			},
-		)
+			})
+	}, func() {
+		if len(p.catalog.Definitions) == 0 {
+			switch {
+			case p.err != nil:
+				ui.Text(c, components.ErrorText(p.err)).
+					Padding(16).
+					TextColor(c.Theme().Danger)
+			case !p.loading:
+				ui.Text(c, locales.PatchesEmpty(p.state.Session.Version())).
+					Padding(16).TextColor(c.Theme().TextMuted)
+			}
+			return
+		}
+		p.detail(c)
 	})
 }
 
 func (p *Page) navigation(c *ui.Context) {
+	if len(p.catalog.Definitions) == 0 {
+		return
+	}
 	var filtered []int
 	for index, definition := range p.catalog.Definitions {
 		if p.matches(definition) {
@@ -277,33 +270,38 @@ func (p *Page) navigation(c *ui.Context) {
 	p.list.Key = func(index int) any {
 		return filtered[index]
 	}
+	columns := []ui.TableColumn{{ID: "name", Title: locales.PatchCatalog()}}
+	if p.sidebar.Width() >= 270 {
+		columns = append(
+			columns,
+			ui.TableColumn{
+				ID:    "status",
+				Title: locales.PatchesStatus(),
+				Width: 104,
+			},
+		)
+	}
 	ui.Table(
 		c.Key("definitions"),
 		&p.list,
-		[]ui.TableColumn{
-			{
-				ID:    "name",
-				Title: locales.PatchCatalog(),
-			},
-		},
+		columns,
 		len(filtered),
-		func(row, _ int) {
+		func(row, column int) {
 			index := filtered[row]
-			definition := p.catalog.Definitions[index]
-			evaluation := p.evaluation(index)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
-					SingleLine().
-					Grow(1).
-					MinWidth(0)
-				ui.Text(c, statusLabel[evaluation.Status]()).
-					FontSize(components.FontCaption).
-					SingleLine().
-					Tooltip(statusLabel[evaluation.Status]()).
-					TextColor(p.statusColor(c, evaluation.Status))
-			})
+			if column == 0 {
+				components.TableCell(
+					c,
+					p.catalog.Definitions[index].NameText(
+						i18n.Base(i18n.Locale()),
+					),
+				)
+			} else {
+				components.TableCell(c, statusLabel[p.evaluation(index).Status]()).
+					FontSize(components.FontCaption)
+			}
 		},
 	).
+		Grow(1).MinHeight(0).
 		Label(locales.PatchCatalog()).
 		Disabled(p.state.Busy)
 }
@@ -319,8 +317,8 @@ func (p *Page) detail(c *ui.Context) {
 	evaluation := p.evaluation(index)
 	ui.Scroll(c).Fill().Padding(16).Gap(12).Children(func() {
 		ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
-			FontSize(components.FontPanelTitle).
-			Bold()
+			FontSize(components.FontSectionTitle).
+			Bold().Role(ui.RoleHeading).Level(1)
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, statusLabel[evaluation.Status]()).
 				TextColor(p.statusColor(c, evaluation.Status)).
@@ -332,20 +330,24 @@ func (p *Page) detail(c *ui.Context) {
 					TextColor(c.Theme().TextMuted)
 			}
 		})
-		ui.Grid(c).Columns(2).Gap(8).Children(func() {
-			fields := []struct {
-				label string
-				value string
-			}{
-				{locales.PatchesType(), definition.Type},
-				{locales.PatchesAuthor(), definition.Author},
-				{locales.PatchesTags(), definition.Tags},
-			}
-			for _, field := range fields {
-				ui.Text(c, field.label).TextColor(c.Theme().TextMuted)
-				ui.Text(c, field.value).Selectable()
-			}
-		})
+		ui.Grid(c).
+			ColumnTracks(ui.FitContent(), ui.Fr(1)).
+			GapX(12).
+			GapY(6).
+			Children(func() {
+				fields := []struct {
+					label string
+					value string
+				}{
+					{locales.PatchesType(), definition.Type},
+					{locales.PatchesAuthor(), definition.Author},
+					{locales.PatchesTags(), definition.Tags},
+				}
+				for _, field := range fields {
+					ui.Text(c, field.label).TextColor(c.Theme().TextMuted)
+					ui.Text(c, field.value).Selectable()
+				}
+			})
 		if info := infoText(definition, definition.Info); info != "" {
 			ui.Text(c, info).Selectable()
 		}

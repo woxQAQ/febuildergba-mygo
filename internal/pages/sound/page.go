@@ -147,7 +147,7 @@ func (p *Page) draft() *entry {
 }
 
 func (p *Page) View(c *ui.Context) {
-	ui.Column(c).Fill().MinHeight(0).Padding(12, 16).Children(func() {
+	ui.Column(c).Fill().MinHeight(0).Children(func() {
 		current := p.draft()
 		if current.draft == nil {
 			ui.Text(c, components.ErrorText(current.err)).
@@ -204,7 +204,7 @@ func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
 	rows := p.buildRows(songs, names)
 	showTracks := p.split.Width() >= 220
 	ui.Column(c.Key("song-index")).Fill().MinWidth(0).MinHeight(0).
-		PaddingEnd(12).Gap(6).Children(func() {
+		Padding(12).Gap(6).Children(func() {
 		ui.SearchField(c.Key("song-search"), &p.query).
 			Placeholder(locales.Search()).
 			Label(locales.Search()).
@@ -253,7 +253,7 @@ func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
 					TextColor(c.Theme().TextMuted).Bold().SingleLine()
 				return
 			}
-			p.indexSong(c, item.song, names, showTracks)
+			p.indexSong(c, item.song, names, showTracks, row.Selected())
 		})
 		// A selection that is a heading, or that a filter hid, lands on the first song the
 		// list does show rather than on a reserved row nothing plays.
@@ -273,7 +273,7 @@ func (p *Page) indexSong(
 	c *ui.Context,
 	song sound.Song,
 	names map[int]string,
-	showTracks bool,
+	showTracks, selected bool,
 ) {
 	name, ok := names[song.ID]
 	if !ok {
@@ -283,7 +283,7 @@ func (p *Page) indexSong(
 		components.TableCellNumber(c, fmt.Sprintf("%03d", song.ID)).
 			Width(songIDWidth).Shrink(0)
 		nameCell := components.TableCell(c, name).Grow(1).MinWidth(0)
-		if song.Empty || song.Err != nil {
+		if !selected && (song.Empty || song.Err != nil) {
 			nameCell.TextColor(c.Theme().TextMuted)
 		}
 		if showTracks {
@@ -446,7 +446,7 @@ func (p *Page) detail(c *ui.Context, current *entry, songs []sound.Song) {
 		pane = ui.Scroll
 	}
 	pane(c.Key("song-detail")).Fill().MinWidth(0).MinHeight(0).
-		Padding(0, 8, 0, 16).Gap(8).Children(func() {
+		Padding(12, 16).Gap(8).Children(func() {
 		p.heading(c, current, song, readable)
 		if readable {
 			p.form(c, current, song, songs)

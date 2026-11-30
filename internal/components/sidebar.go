@@ -27,7 +27,11 @@ func (s *Sidebar) Render(
 		s.available = width
 		s.shown = min(s.preferred, max(120, width-420))
 	}
-	return ui.Split(c, &s.shown, navigation, editor).
+	return ui.Split(c, &s.shown, func() {
+		t := c.Theme()
+		ui.Column(c.Key("resource-browser")).Fill().MinWidth(0).MinHeight(0).
+			Background(t.Background.Mix(t.Surface, 0.55)).Children(navigation)
+	}, editor).
 		Grow(1).
 		OnChange(func() {
 			s.preferred = s.shown

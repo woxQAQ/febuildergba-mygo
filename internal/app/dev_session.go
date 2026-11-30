@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
-	"path/filepath"
 	"slices"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -118,29 +117,7 @@ func (session *developmentSession) write(paths []string) (err error) {
 	if err != nil {
 		return err
 	}
-	directory := filepath.Dir(session.path)
-	err = os.MkdirAll(directory, 0o700)
-	if err != nil {
-		return err
-	}
-	file, err := os.CreateTemp(directory, ".dev-session-*")
-	if err != nil {
-		return err
-	}
-	temporary := file.Name()
-	defer func() {
-		_ = os.Remove(temporary)
-	}()
-	_, err = file.Write(append(content, '\n'))
-	if err != nil {
-		_ = file.Close()
-		return err
-	}
-	err = file.Close()
-	if err != nil {
-		return err
-	}
-	return os.Rename(temporary, session.path)
+	return writeStateFile(session.path, append(content, '\n'))
 }
 
 func (m *application) rememberROMs() {

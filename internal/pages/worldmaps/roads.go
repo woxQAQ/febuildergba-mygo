@@ -31,6 +31,7 @@ type roadPainter struct {
 	brushBitmap   *ui.Bitmap
 	shownBrush    worldmap.RoadCell
 	palette       []*ui.Bitmap
+	tiles         ui.GridState
 	atlas         *image.RGBA
 	stroke        []image.Point
 	strokeTool    roadTool
@@ -190,40 +191,7 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 				components.ActionToggle(c, &r.brush.FlipY, icons.Lucide.FlipVertical(), locales.WorldmapFlipY()).
 					Disabled(disabled)
 			})
-		width, _ := c.Size()
-		columns := max(1, int((width-p.sidebar.Width()-36)/31))
-		height := min(96, float32((len(r.palette)+columns-1)/columns)*31)
-		ui.Scroll(c.Key("road-palette")).
-			Height(height).
-			MaxWidthPercent(100).
-			Children(func() {
-				ui.Row(c).Wrap().Gap(3).Children(func() {
-					for i, bitmap := range r.palette {
-						label := fmt.Sprintf(
-							"%s %02X",
-							locales.WorldmapRoadTile(),
-							i,
-						)
-						ui.ButtonBase(c.Key(i)).
-							Size(28, 28).
-							Padding(2).
-							Label(label).
-							Tooltip(label).
-							Selected(i == r.brush.Tile).
-							Disabled(disabled).
-							BorderWidth(1).
-							BorderColor(c.Theme().Border).
-							OnClick(func() {
-								r.brush.Tile = i
-								r.tool = int(roadPaint)
-								s.clearRoadGesture()
-							}).
-							Children(func() {
-								ui.Image(c, bitmap).Size(24, 24)
-							})
-					}
-				})
-			})
+		s.roadPalette(c, disabled)
 	}
 	if r.brushBitmap == nil || r.shownBrush != r.brush {
 		brush, err := road.Brush(r.brush)
@@ -235,6 +203,40 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 			r.shownBrush = r.brush
 		}
 	}
+}
+
+func (s *routeState) roadPalette(c *ui.Context, disabled bool) {
+	r := &s.road
+	selected := r.brush.Tile
+	if roadTool(r.tool) == roadPick {
+		// The brush keeps its last tile while the eyedropper is active.
+		// Any palette choice, including that tile, resumes painting.
+		selected = -1
+	}
+	r.tiles.Selected = &selected
+	label := locales.WorldmapRoadTile()
+	r.tiles.Label = func(index int) string {
+		return fmt.Sprintf("%s %02X", label, index)
+	}
+	ui.GridView(c.Key("road-palette"), &r.tiles, len(r.palette), 30, 28, func(index int) {
+		ui.Box(c).
+			Fill().
+			Center().
+			Tooltip(r.tiles.Label(index)).
+			Children(func() {
+				ui.Image(c, r.palette[index]).Size(24, 24)
+			})
+	}).
+		Label(label).
+		Height(96).
+		WidthPercent(100).
+		Shrink(0).
+		Disabled(disabled).
+		OnChange(func() {
+			r.brush.Tile = selected
+			r.tool = int(roadPaint)
+			s.clearRoadGesture()
+		})
 }
 
 // roadInput accumulates one gesture. The domain joins sparse samples;

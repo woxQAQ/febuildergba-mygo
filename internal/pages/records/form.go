@@ -2,12 +2,12 @@ package records
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/chapters"
@@ -162,12 +162,13 @@ func (a *form) View(
 								Label(row.Name + " " + locales.ImagePreview())
 						}
 						ui.Textf(c, "%02X", row.ID).
-							FontSize(components.FontTitle).
-							TextColor(c.Theme().TextMuted)
+							FontFeatures("tnum").
+							TextColor(c.Theme().TextMuted).Shrink(0)
 						if kind == records.Chapters {
 							ui.Text(c, row.Name).
-								FontSize(components.FontTitle).
-								Grow(1).
+								FontSize(components.FontSectionTitle).
+								Bold().Role(ui.RoleHeading).Level(1).
+								Tooltip(row.Name).Grow(1).
 								MinWidth(0).
 								SingleLine()
 						} else {
@@ -178,12 +179,14 @@ func (a *form) View(
 								Label(locales.PreviewZoom())
 						}
 						if kind == records.Chapters && a.openScript != nil {
-							ui.Button(c, locales.ChapterScripts()).
+							label := locales.ChapterScripts()
+							ui.Button(c, "").
+								Label(label).
 								Tooltip(locales.ScriptChapterOpen()).
 								Disabled(a.state.Busy).
-								OnClick(func() {
-									a.openScript(row.ID, 0)
-								})
+								Shrink(0).
+								OnClick(func() { a.openScript(row.ID, 0) }).
+								Children(func() { components.ActionLabel(c, icons.Lucide.ScrollText(), label) })
 						}
 					})
 					if preview != nil && preview.err != nil {
@@ -192,10 +195,6 @@ func (a *form) View(
 					}
 					if row.TextError != nil {
 						ui.Text(c, locales.TextError()).
-							TextColor(c.Theme().TextMuted)
-					}
-					if len(a.state.Session.Records.Patches()) > 0 {
-						ui.Text(c, locales.Patches()+": "+strings.Join(a.state.Session.Records.Patches(), ", ")).
 							TextColor(c.Theme().TextMuted)
 					}
 					if kind == records.Chapters {

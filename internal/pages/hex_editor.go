@@ -56,7 +56,7 @@ func (viewer *HexEditor) View(c *ui.Context) {
 		components.ExternalChangeBanner(c, state, viewer.Reload)
 		viewer.page.View(c)
 		if state.Session != nil {
-			components.StatusBar(c, state, nil, nil)
+			components.DocumentStatus(c, state)
 		}
 	})
 	state.ResolveHistoryFocus(c.FocusTakesText())

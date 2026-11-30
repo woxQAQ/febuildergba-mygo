@@ -25,6 +25,7 @@ type application struct {
 	development       *developmentSession
 	logBuffer         *applog.RingBuffer
 	logWindow         *mygo.Window
+	appearanceUpdates chan mygo.ThemeSource
 }
 
 func Run(paths []string) (err error) {
@@ -46,6 +47,8 @@ func Run(paths []string) (err error) {
 		diagnosticWindows: make(map[*mygo.Window]*diagnosticWindow),
 		logBuffer:         sink.Buffer,
 	}
+	finishAppearance := m.restoreAppearance()
+	defer finishAppearance()
 	if dev {
 		directory, err := os.UserCacheDir()
 		if err != nil {

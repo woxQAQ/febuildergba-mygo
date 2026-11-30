@@ -3,6 +3,7 @@ package pages
 import (
 	"slices"
 
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -36,20 +37,6 @@ import (
 // HeaderHeight is the desktop title-bar height exposed by the page composition.
 const HeaderHeight = components.HeaderHeight
 
-// These offsets follow the record-table tabs.
-const (
-	textTab = iota
-	scriptsTab
-	portraitsTab
-	shopsTab
-	quotesTab
-	supportsTab
-	arenasTab
-	soundTab
-	worldmapTab
-	patchesTab
-)
-
 // Actions connects page intent to the owning desktop window.
 type Actions struct {
 	Open                      func()
@@ -57,6 +44,9 @@ type Actions struct {
 	Reload                    func()
 	Run                       func()
 	OpenHex                   func(int, int)
+	OpenHexEditor             func()
+	OpenDiagnostics           func()
+	OpenLog                   func()
 	ImportPNG                 func(func([]byte, error))
 	ExportPNG                 func(graphics.Ref)
 	ImportWorldMapBackground  func(*worldmap.Background, func(*worldmap.BackgroundDraft, error))
@@ -79,12 +69,14 @@ type Actions struct {
 	ChooseSongSource          func(func([]byte, string, error))
 	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
+	SetAppearance             func(mygo.ThemeSource)
 }
 
 type Workspace struct {
 	Editor    *editor.State
 	Actions   Actions
-	tab       int
+	page      workspacePage
+	lastPage  [workspaceGroupCount]workspacePage
 	records   *recordspage.Page
 	texts     *texteditor.Page
 	scripts   *eventeditor.Page
@@ -112,6 +104,7 @@ type Workspace struct {
 func New() *Workspace {
 	w := &Workspace{
 		Editor:    editor.New(),
+		page:      charactersPage,
 		zoomLevel: 1,
 	}
 	w.texts = texteditor.New(
@@ -119,7 +112,7 @@ func New() *Workspace {
 		func(use text.Use) {
 			kind, id := records.Kind(use.Kind), use.ID
 			if use.Kind == event.TextUse {
-				w.tab = len(records.Kinds) + scriptsTab
+				w.page = scriptsPage
 				w.scripts.OpenInstruction(
 					id,
 					use.Pointer,
@@ -133,7 +126,7 @@ func New() *Workspace {
 				return
 			}
 			if string(kind) == support.TalkUse {
-				w.tab = len(records.Kinds) + supportsTab
+				w.page = supportsPage
 				w.supports.OpenTalk(id, use.Field)
 				return
 			}
@@ -175,7 +168,7 @@ func New() *Workspace {
 		w.openHex,
 		w.openText,
 		func(kind records.Kind) {
-			w.tab = slices.Index(records.Kinds, kind)
+			w.page = workspacePage(kind)
 		},
 		assets,
 	)
@@ -224,7 +217,7 @@ func New() *Workspace {
 		w.records.Open,
 		w.openText,
 		func(key shop.Key) {
-			w.tab = len(records.Kinds) + shopsTab
+			w.page = shopsPage
 			w.shops.Open(key)
 		},
 	)
@@ -291,7 +284,7 @@ func New() *Workspace {
 	)
 	w.records.SetSupportTalkOpener(
 		func(unit, partner int) {
-			w.tab = len(records.Kinds) + supportsTab
+			w.page = supportsPage
 			w.supports.OpenPair(unit, partner)
 		},
 	)
@@ -327,7 +320,7 @@ func New() *Workspace {
 		},
 	)
 	w.scripts.SetWorldMapOpener(func(target event.ScriptTarget, id int) {
-		w.tab = len(records.Kinds) + worldmapTab
+		w.page = worldMapPage
 		if target == event.ScriptWorldMapRouteTarget {
 			w.worldmap.OpenRoute(id)
 		} else {
@@ -355,7 +348,8 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.songs.Reset()
 	w.worldmap.Reset()
 	w.patches.Reset()
-	w.tab = 0
+	w.page = charactersPage
+	w.lastPage = [workspaceGroupCount]workspacePage{}
 }
 
 func (w *Workspace) defeat(id int) *quotes.Page {
@@ -395,12 +389,12 @@ func (w *Workspace) OpenQuote(kind quote.Kind, index int) {
 			}
 		}
 	}
-	w.tab = len(records.Kinds) + quotesTab
+	w.page = quotesPage
 	w.quotes.Open(kind, index)
 }
 
 func (w *Workspace) openWorldMap(id int) {
-	w.tab = len(records.Kinds) + worldmapTab
+	w.page = worldMapPage
 	w.worldmap.Open(id)
 }
 
@@ -417,8 +411,6 @@ func (w *Workspace) OpenOwner(owner romwrite.Owner) bool {
 		records.Kinds,
 		kind,
 	) {
-		index := slices.Index(records.Kinds, kind)
-		w.tab = index
 		w.records.Open(kind, owner.ID)
 		return true
 	}
@@ -429,7 +421,7 @@ func (w *Workspace) OpenOwner(owner romwrite.Owner) bool {
 			return true
 		}
 	case "song":
-		w.tab = len(records.Kinds) + soundTab
+		w.page = songsPage
 		w.songs.Open(owner.ID)
 		return true
 	case "voicegroup":
@@ -440,19 +432,19 @@ func (w *Workspace) OpenOwner(owner romwrite.Owner) bool {
 		if !ok {
 			return false
 		}
-		w.tab = len(records.Kinds) + soundTab
+		w.page = songsPage
 		w.songs.OpenVoiceGroup(address)
 		return true
 	case "portrait":
 		if owner.ID >= 0 {
-			w.tab = len(records.Kinds) + portraitsTab
+			w.page = portraitsPage
 			w.portraits.Open(owner.ID)
 			return true
 		}
 	case "itemicon":
 		// The icon table lives in the item tab's icon editor, so a root claim on it lands
 		// on the tab that shows it.
-		w.tab = slices.Index(records.Kinds, records.Items)
+		w.page = itemsPage
 		if owner.ID >= 0 {
 			w.records.Open(records.Items, owner.ID)
 		}
@@ -468,18 +460,18 @@ func (w *Workspace) openHex(address, length int) {
 }
 
 func (w *Workspace) openText(id uint16) {
-	w.tab = len(records.Kinds) + textTab
+	w.page = textsPage
 	w.texts.Open(id)
 }
 
 // OpenScript navigates to a physical entry in a chapter or independent directory.
 func (w *Workspace) OpenScript(chapter, site int) {
-	w.tab = len(records.Kinds) + scriptsTab
+	w.page = scriptsPage
 	w.scripts.Open(chapter, site)
 }
 
 func (w *Workspace) openQuoteScript(kind quote.Kind, index, site int) {
-	w.tab = len(records.Kinds) + scriptsTab
+	w.page = scriptsPage
 	w.scripts.OpenQuote(string(kind), index, site)
 }
 
@@ -512,7 +504,7 @@ func (w *Workspace) openScriptQuote(source string, index, site int) {
 func (w *Workspace) OpenPortrait(
 	id int,
 ) {
-	w.tab = len(records.Kinds) + portraitsTab
+	w.page = portraitsPage
 	w.portraits.Open(id)
 }
 
@@ -537,8 +529,9 @@ func (w *Workspace) View(c *ui.Context) {
 	state.DraftHistory = nil
 	components.ApplyTheme(c)
 	ui.Column(c).Fill().Children(func() {
-		components.Header(c, state, func() {
+		components.Header(c, state, w.Actions.Save, w.Actions.Run, func() {
 			w.zoomControl(c)
+			w.appearanceControl(c)
 		})
 		components.ErrorBanner(c, state)
 		if state.Session == nil {
@@ -546,73 +539,15 @@ func (w *Workspace) View(c *ui.Context) {
 			return
 		}
 		components.ExternalChangeBanner(c, state, w.Actions.Reload)
-		labels := make([]string, 0, len(records.Kinds)+2)
-		for _, kind := range records.Kinds {
-			labels = append(labels, locales.Label(string(kind)))
-		}
-		labels = append(
-			labels,
-			locales.TextEditor(),
-			locales.ScriptEditor(),
-			locales.PortraitTable(),
-			locales.ShopEntries(),
-			locales.QuoteEditor(),
-			locales.SupportEditor(),
-			locales.ArenaEditor(),
-			locales.SoundEditor(),
-		)
-		if state.Session.WorldMap.Available() {
-			labels = append(labels, locales.Worldmap())
-		}
-		labels = append(labels, locales.PatchCatalog())
-		ui.ScrollHorizontal(c.Key("workspace-tabs")).Shrink(0).Children(func() {
-			ui.Tabs(c, &w.tab, labels...).Shrink(0)
+		w.navigation(c)
+		recordTab := slices.Index(records.Kinds, records.Kind(w.page))
+		ui.Column(c.Key(w.page)).Grow(1).MinHeight(0).Role(ui.RoleRegion).
+			Label(locales.Label(string(w.page))).Children(func() {
+			w.editorPage(c, recordTab)
 		})
-		if w.tab >= len(records.Kinds) {
-			w.records.Deactivate()
+		if recordTab >= 0 {
+			w.records.Footer(c)
 		}
-		if w.tab != len(records.Kinds)+textTab {
-			w.texts.Deactivate()
-		}
-		if w.tab != len(records.Kinds)+portraitsTab {
-			w.portraits.Deactivate()
-		}
-		if w.tab != len(records.Kinds)+worldmapTab {
-			w.worldmap.Deactivate()
-		}
-		patchTab := len(records.Kinds) + patchesTab
-		if !state.Session.WorldMap.Available() {
-			patchTab--
-		}
-		switch w.tab {
-		case len(records.Kinds) + textTab:
-			w.texts.View(c)
-		case len(records.Kinds) + scriptsTab:
-			w.scripts.View(c)
-		case len(records.Kinds) + portraitsTab:
-			w.portraits.View(c)
-		case len(records.Kinds) + shopsTab:
-			w.shops.View(c)
-		case len(records.Kinds) + quotesTab:
-			w.quotes.View(c)
-		case len(records.Kinds) + supportsTab:
-			w.supports.View(c)
-		case len(records.Kinds) + arenasTab:
-			w.arenas.View(c)
-		case len(records.Kinds) + soundTab:
-			w.songs.View(c)
-		case len(records.Kinds) + worldmapTab:
-			w.worldmap.View(c)
-		case patchTab:
-			w.patches.View(c)
-		default:
-			w.records.View(c, w.tab)
-		}
-		components.StatusBar(c, state, w.Actions.Run, func(c *ui.Context) {
-			if w.tab < len(records.Kinds) {
-				w.records.Footer(c)
-			}
-		})
 	})
 	// Pages and popovers are built; settle history routing once so the menu
 	// snapshot and the shortcuts below consume the same result.

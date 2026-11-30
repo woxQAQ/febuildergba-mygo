@@ -13042,6 +13042,16 @@ func (msgs Messages) PatchesRelated() string {
 	return Catalog.Format(msgs.locale, "patches_related", nil)
 }
 
+// PatchesStatus says "Status"
+// in the language the app shows.
+func PatchesStatus() string { return In(i18n.Locale()).PatchesStatus() }
+
+// PatchesStatus says "Status"
+// in the language of msgs.
+func (msgs Messages) PatchesStatus() string {
+	return Catalog.Format(msgs.locale, "patches_status", nil)
+}
+
 // PatchesStatusInstalled says "Installed"
 // in the language the app shows.
 func PatchesStatusInstalled() string { return In(i18n.Locale()).PatchesStatusInstalled() }
@@ -13562,6 +13572,46 @@ func (msgs Messages) InterfaceZoom() string {
 	return Catalog.Format(msgs.locale, "interface_zoom", nil)
 }
 
+// InterfaceAppearance says "Appearance"
+// in the language the app shows.
+func InterfaceAppearance() string { return In(i18n.Locale()).InterfaceAppearance() }
+
+// InterfaceAppearance says "Appearance"
+// in the language of msgs.
+func (msgs Messages) InterfaceAppearance() string {
+	return Catalog.Format(msgs.locale, "interface_appearance", nil)
+}
+
+// AppearanceSystem says "Follow system"
+// in the language the app shows.
+func AppearanceSystem() string { return In(i18n.Locale()).AppearanceSystem() }
+
+// AppearanceSystem says "Follow system"
+// in the language of msgs.
+func (msgs Messages) AppearanceSystem() string {
+	return Catalog.Format(msgs.locale, "appearance_system", nil)
+}
+
+// AppearanceLight says "Light"
+// in the language the app shows.
+func AppearanceLight() string { return In(i18n.Locale()).AppearanceLight() }
+
+// AppearanceLight says "Light"
+// in the language of msgs.
+func (msgs Messages) AppearanceLight() string {
+	return Catalog.Format(msgs.locale, "appearance_light", nil)
+}
+
+// AppearanceDark says "Dark"
+// in the language the app shows.
+func AppearanceDark() string { return In(i18n.Locale()).AppearanceDark() }
+
+// AppearanceDark says "Dark"
+// in the language of msgs.
+func (msgs Messages) AppearanceDark() string {
+	return Catalog.Format(msgs.locale, "appearance_dark", nil)
+}
+
 // ZoomIn says "Zoom in"
 // in the language the app shows.
 func ZoomIn() string { return In(i18n.Locale()).ZoomIn() }
@@ -13742,11 +13792,81 @@ func (msgs Messages) EmptyTitle() string {
 	return Catalog.Format(msgs.locale, "empty_title", nil)
 }
 
-// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U ROMs. Each file opens in its own window."
+// WorkspaceData says "Data"
+// in the language the app shows.
+func WorkspaceData() string { return In(i18n.Locale()).WorkspaceData() }
+
+// WorkspaceData says "Data"
+// in the language of msgs.
+func (msgs Messages) WorkspaceData() string {
+	return Catalog.Format(msgs.locale, "workspace_data", nil)
+}
+
+// WorkspaceScenario says "Scenario"
+// in the language the app shows.
+func WorkspaceScenario() string { return In(i18n.Locale()).WorkspaceScenario() }
+
+// WorkspaceScenario says "Scenario"
+// in the language of msgs.
+func (msgs Messages) WorkspaceScenario() string {
+	return Catalog.Format(msgs.locale, "workspace_scenario", nil)
+}
+
+// WorkspaceAssets says "Assets"
+// in the language the app shows.
+func WorkspaceAssets() string { return In(i18n.Locale()).WorkspaceAssets() }
+
+// WorkspaceAssets says "Assets"
+// in the language of msgs.
+func (msgs Messages) WorkspaceAssets() string {
+	return Catalog.Format(msgs.locale, "workspace_assets", nil)
+}
+
+// WorkspaceTools says "Tools"
+// in the language the app shows.
+func WorkspaceTools() string { return In(i18n.Locale()).WorkspaceTools() }
+
+// WorkspaceTools says "Tools"
+// in the language of msgs.
+func (msgs Messages) WorkspaceTools() string {
+	return Catalog.Format(msgs.locale, "workspace_tools", nil)
+}
+
+// WorkspaceNavigation says "Editor groups"
+// in the language the app shows.
+func WorkspaceNavigation() string { return In(i18n.Locale()).WorkspaceNavigation() }
+
+// WorkspaceNavigation says "Editor groups"
+// in the language of msgs.
+func (msgs Messages) WorkspaceNavigation() string {
+	return Catalog.Format(msgs.locale, "workspace_navigation", nil)
+}
+
+// WorkspacePages says "Editors"
+// in the language the app shows.
+func WorkspacePages() string { return In(i18n.Locale()).WorkspacePages() }
+
+// WorkspacePages says "Editors"
+// in the language of msgs.
+func (msgs Messages) WorkspacePages() string {
+	return Catalog.Format(msgs.locale, "workspace_pages", nil)
+}
+
+// WorkspaceToolWindows says "Tool windows"
+// in the language the app shows.
+func WorkspaceToolWindows() string { return In(i18n.Locale()).WorkspaceToolWindows() }
+
+// WorkspaceToolWindows says "Tool windows"
+// in the language of msgs.
+func (msgs Messages) WorkspaceToolWindows() string {
+	return Catalog.Format(msgs.locale, "workspace_tool_windows", nil)
+}
+
+// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U."
 // in the language the app shows.
 func EmptyDetail() string { return In(i18n.Locale()).EmptyDetail() }
 
-// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U ROMs. Each file opens in its own window."
+// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U."
 // in the language of msgs.
 func (msgs Messages) EmptyDetail() string {
 	return Catalog.Format(msgs.locale, "empty_detail", nil)
@@ -16244,6 +16364,16 @@ func Run() string { return In(i18n.Locale()).Run() }
 // in the language of msgs.
 func (msgs Messages) Run() string {
 	return Catalog.Format(msgs.locale, "run", nil)
+}
+
+// RunShort says "Run"
+// in the language the app shows.
+func RunShort() string { return In(i18n.Locale()).RunShort() }
+
+// RunShort says "Run"
+// in the language of msgs.
+func (msgs Messages) RunShort() string {
+	return Catalog.Format(msgs.locale, "run_short", nil)
 }
 
 // RunSaved says "Save your changes before starting the emulator."
