@@ -46,6 +46,8 @@ type entry struct {
 	reverb   value
 	group    value
 	focus    ui.Handle
+	// importID is the song number to copy from the chosen image.
+	importID value
 }
 
 func (e *entry) invalid() bool {
@@ -63,6 +65,12 @@ type Page struct {
 	openSong int
 	// openGroup is a voice group address to reveal through the song that names it.
 	openGroup int
+	// ChooseSource asks the window for another image to import from. The bytes arrive on
+	// the UI thread; the dialog and the file read happen off it.
+	ChooseSource func(done func(source []byte, name string, err error))
+	// source is the image the operator chose, kept until the page resets.
+	source     []byte
+	sourceName string
 }
 
 func New(state *editor.State) *Page {
@@ -253,6 +261,10 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 				Disabled(p.state.Busy || current.invalid() ||
 					!current.draft.Modified()).
 				OnClick(func() { p.preview(current) })
+			ui.Button(c, locales.SongImport()).
+				Tooltip(locales.SongImportHint()).
+				Disabled(p.state.Busy || p.ChooseSource == nil).
+				OnClick(func() { p.chooseSource(current) })
 			ui.Button(c, locales.SongDuplicate()).
 				Tooltip(locales.SongDuplicateHint()).
 				Disabled(p.state.Busy || song.Empty || song.Err != nil).
@@ -266,6 +278,9 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 					}
 				})
 		})
+		if p.source != nil {
+			p.importForm(c, current)
+		}
 		if copied := copyReview(current.plan); copied != "" {
 			ui.Text(c, copied).
 				FontSize(components.FontCaption).
@@ -547,6 +562,60 @@ func toneKindLabel(kind sound.ToneKind) string {
 	default:
 		return locales.SongToneUnknown()
 	}
+}
+
+// chooseSource asks for another image and remembers it; the import itself is a plan the
+// operator applies like any other.
+func (p *Page) chooseSource(current *entry) {
+	if p.ChooseSource == nil || p.state.Busy {
+		return
+	}
+	p.ChooseSource(func(source []byte, name string, err error) {
+		if err != nil || len(source) == 0 {
+			current.err = err
+			p.state.Report("editor.operation", err)
+			return
+		}
+		p.source, p.sourceName = source, name
+		p.state.Report("editor.operation", nil)
+	})
+}
+
+// importForm asks which song of the chosen image to copy.
+func (p *Page) importForm(c *ui.Context, current *entry) {
+	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, locales.SongImportSource(p.sourceName)).
+			FontSize(components.FontCaption).
+			SingleLine().
+			Tooltip(p.sourceName)
+		input := ui.TextInput(c.Key("song-import-id"), &current.importID.text).
+			Label(locales.SongImportId()).
+			Width(96).
+			Disabled(p.state.Busy)
+		if current.importID.invalid {
+			input.TextColor(c.Theme().Danger)
+		}
+		ui.Button(c, locales.SongImportGo()).
+			Disabled(p.state.Busy).
+			OnClick(func() {
+				id, err := strconv.Atoi(
+					strings.TrimSpace(current.importID.text),
+				)
+				if err != nil {
+					current.importID.invalid = true
+					return
+				}
+				current.importID.invalid = false
+				plan, _, planErr := p.state.Session.Songs.PlanImport(
+					current.draft,
+					p.source,
+					id,
+				)
+				current.plan = plan
+				current.err = planErr
+				p.state.Report("editor.operation", planErr)
+			})
+	})
 }
 
 // duplicate plans a copy of the selected song into the first reserved row.

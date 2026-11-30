@@ -657,3 +657,68 @@ func TestDuplicateRefusesWhatItCannotCopy(t *testing.T) {
 		t.Fatalf("no free row: %v", err)
 	}
 }
+
+// TestImportCopiesFromAnotherImage covers the cross-image case: the song's own payloads
+// move, and the samples its voice group names are checked to exist unchanged.
+func TestImportCopiesFromAnotherImage(t *testing.T) {
+	source := testutil.NewSongFixture("FE8U")
+	source.WriteU8(source.GetPosition("song_first")+2, 77)
+	foreign := source.Bytes()
+	target := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, target)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, copy, err := session.Songs.PlanImport(draft, foreign, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copy.Target != 1 || copy.Header <= 0 || len(copy.Tracks) != 2 {
+		t.Fatalf("copy = %+v", copy)
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := session.Document.Snapshot()
+	table, err := session.SongTable(after.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imported := table.Songs[1]
+	if imported.Empty || imported.Err != nil {
+		t.Fatalf("imported row = %+v", imported)
+	}
+	if imported.Priority != 77 {
+		t.Fatalf("priority = %d, want the source's 77", imported.Priority)
+	}
+	// The track bytes are the source's, not the target's.
+	copied := imported.TrackList(after.Data)[0]
+	if copied.Err != nil || !copied.Terminated || copied.Length() != 5 {
+		t.Fatalf("copied track = %+v", copied)
+	}
+	sourceTrack := foreign[source.GetPosition("track_first"):]
+	if string(after.Data[copied.At:copied.End]) != string(sourceTrack[:5]) {
+		t.Fatal("the copied track is not the source's bytes")
+	}
+}
+
+// TestImportRefusesSamplesTheImageDoesNotHold covers the guard: a voice group word that
+// names different bytes here would play whatever happens to sit at that address.
+func TestImportRefusesSamplesTheImageDoesNotHold(t *testing.T) {
+	foreign := testutil.NewSongFixture("FE8U").Bytes()
+	target := testutil.NewSongFixture("FE8U")
+	// The first tone names a wave at 0x18B000; write different bytes there.
+	target.WriteAt(0x18B000, []byte{0x01, 0x02, 0x03, 0x04})
+	session := testutil.Open(t, target)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := session.Songs.PlanImport(draft, foreign, 0); !errors.Is(
+		err,
+		sound.ErrShared,
+	) {
+		t.Fatalf("import with a foreign sample: %v", err)
+	}
+}

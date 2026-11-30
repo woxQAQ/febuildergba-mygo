@@ -100,6 +100,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.ChooseReference = func(done func(error)) {
 		chooseReference(win, a, done)
 	}
+	a.Actions.ChooseSongSource = func(done func([]byte, string, error)) {
+		chooseSongSource(win, a, done)
+	}
 	a.Actions.ExportMIDI = func(name string, content []byte) {
 		exportMIDI(win, a, name, content)
 	}

@@ -1026,6 +1026,66 @@ func (msgs Messages) SongId() string {
 	return Catalog.Format(msgs.locale, "song_id", nil)
 }
 
+// SongImport says "Import from another ROM…"
+// in the language the app shows.
+func SongImport() string { return In(i18n.Locale()).SongImport() }
+
+// SongImport says "Import from another ROM…"
+// in the language of msgs.
+func (msgs Messages) SongImport() string {
+	return Catalog.Format(msgs.locale, "song_import", nil)
+}
+
+// SongImportGo says "Import song"
+// in the language the app shows.
+func SongImportGo() string { return In(i18n.Locale()).SongImportGo() }
+
+// SongImportGo says "Import song"
+// in the language of msgs.
+func (msgs Messages) SongImportGo() string {
+	return Catalog.Format(msgs.locale, "song_import_go", nil)
+}
+
+// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row. The sa…"
+// in the language the app shows.
+func SongImportHint() string { return In(i18n.Locale()).SongImportHint() }
+
+// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row. The sa…"
+// in the language of msgs.
+func (msgs Messages) SongImportHint() string {
+	return Catalog.Format(msgs.locale, "song_import_hint", nil)
+}
+
+// SongImportId says "Song ID"
+// in the language the app shows.
+func SongImportId() string { return In(i18n.Locale()).SongImportId() }
+
+// SongImportId says "Song ID"
+// in the language of msgs.
+func (msgs Messages) SongImportId() string {
+	return Catalog.Format(msgs.locale, "song_import_id", nil)
+}
+
+// SongImportSource says "Source: {name}"
+// in the language the app shows.
+func SongImportSource(name string) string { return In(i18n.Locale()).SongImportSource(name) }
+
+// SongImportSource says "Source: {name}"
+// in the language of msgs.
+func (msgs Messages) SongImportSource(name string) string {
+	return Catalog.Format(msgs.locale, "song_import_source", map[string]any{"name": name})
+}
+
+// SongImportTitle says "Choose a ROM to import from"
+// in the language the app shows.
+func SongImportTitle() string { return In(i18n.Locale()).SongImportTitle() }
+
+// SongImportTitle says "Choose a ROM to import from"
+// in the language of msgs.
+func (msgs Messages) SongImportTitle() string {
+	return Catalog.Format(msgs.locale, "song_import_title", nil)
+}
+
 // SongName says "Name"
 // in the language the app shows.
 func SongName() string { return In(i18n.Locale()).SongName() }

@@ -1,6 +1,7 @@
 package sound
 
 import (
+	"bytes"
 	"encoding/binary"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
@@ -21,6 +22,12 @@ var (
 	ErrCopy = fault.Code{
 		ID:   "game.song_not_copyable",
 		Kind: fault.InvalidInput,
+	}
+	// ErrShared reports a voice group whose samples this image does not hold: the copy
+	// would name bytes that are not here, which plays as silence or noise.
+	ErrShared = fault.Code{
+		ID:   "game.song_samples_missing",
+		Kind: fault.Conflict,
 	}
 )
 
@@ -146,6 +153,164 @@ func (e *Editor) PlanDuplicate(
 		copy:   &copy,
 	}
 	return plan, copy, nil
+}
+
+// PlanImport copies a song from another image of the same version. Only the song's own
+// payloads move: the samples its voice group names must already be present, byte for
+// byte, because the copy refers to them by address and this build does not yet carry
+// sample data across images.
+func (e *Editor) PlanImport(
+	d *Draft,
+	source []byte,
+	id int,
+) (plan *Plan, copy Duplication, err error) {
+	defer func() {
+		err = fault.Wrap(err, "song.import", fault.Context{
+			Resource: "song",
+		})
+	}()
+	if d == nil {
+		return nil, copy, rom.ErrStale
+	}
+	if err = d.binding.Check(e.context); err != nil {
+		return nil, copy, err
+	}
+	if e.source.ProtectRange == nil {
+		return nil, copy, edit.ErrLayout
+	}
+	foreign, readErr := Read(source, e.format)
+	if readErr != nil {
+		return nil, copy, readErr
+	}
+	song, ok := foreign.Song(id)
+	if !ok || song.Empty || song.Err != nil {
+		return nil, copy, ErrCopy
+	}
+	target, ok := d.freeRow()
+	if !ok {
+		return nil, copy, ErrNoFreeRow
+	}
+	image := e.context.Capture()
+	if err = e.context.Validate(image.Data); err != nil {
+		return nil, copy, err
+	}
+	if err = sharedSamples(image.Data, source, song); err != nil {
+		return nil, copy, err
+	}
+	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
+		Range: e.source.ProtectRange,
+	})
+	owner := e.format.owner(target.ID)
+	copy = Duplication{Source: id, Target: target.ID}
+	newTracks := make([]int, 0, len(song.TrackSlots))
+	for _, track := range song.TrackList(source) {
+		if track.Err != nil || track.Length() <= 0 {
+			return nil, copy, ErrCopy
+		}
+		at, appendErr := builder.Append(source[track.At:track.End])
+		if appendErr != nil {
+			return nil, copy, appendErr
+		}
+		newTracks = append(newTracks, at)
+		if patchErr := rewriteTargets(
+			builder,
+			owner,
+			source,
+			track,
+			at,
+		); patchErr != nil {
+			return nil, copy, patchErr
+		}
+	}
+	copy.Tracks = newTracks
+	if group, groupErr := ReadGroup(source, song.VoiceGroup); groupErr == nil &&
+		group.At >= 0 {
+		length := ToneSize * MaxTones
+		if !gba.Within(source, group.At, length) {
+			length = (len(source) - group.At) / ToneSize * ToneSize
+		}
+		at, appendErr := builder.Append(source[group.At : group.At+length])
+		if appendErr != nil {
+			return nil, copy, appendErr
+		}
+		copy.VoiceGroup = at
+		copy.VoiceGroupPtrs = countPointers(source[group.At : group.At+length])
+	}
+	header, headerErr := headerBytes(source, song, newTracks, copy.VoiceGroup)
+	if headerErr != nil {
+		return nil, copy, headerErr
+	}
+	at, appendErr := builder.Append(header)
+	if appendErr != nil {
+		return nil, copy, appendErr
+	}
+	copy.Header = at
+	if patchErr := builder.Patch(
+		owner,
+		target.Slot,
+		pointerWord(at),
+	); patchErr != nil {
+		return nil, copy, patchErr
+	}
+	plan = &Plan{
+		commit: edit.NewCommit(d.binding, "song", builder.Plan().Edit),
+		copy:   &copy,
+	}
+	return plan, copy, nil
+}
+
+// sharedSamples checks every sample the voice group names: each must resolve in this
+// image and hold the same bytes as in the source. A sample that differs or is missing is
+// reported before any space is allocated, because the copy would otherwise play whatever
+// happens to sit at that address here.
+func sharedSamples(image, source []byte, song Song) error {
+	group, err := ReadGroup(source, song.VoiceGroup)
+	if err != nil || group.At < 0 {
+		return nil
+	}
+	for _, tone := range group.Tones {
+		if len(tone.Pointers) == 0 || tone.Err != nil {
+			continue
+		}
+		at, ok := gba.Pointer(source, tone.At+toneWords)
+		if !ok {
+			continue
+		}
+		length, ok := sampleLength(source, at)
+		if !ok {
+			return ErrShared
+		}
+		here, ok := gba.Pointer(image, tone.At+toneWords)
+		if !ok || !bytes.Equal(source[at:at+length], image[here:here+length]) {
+			index := tone.Index
+			return fault.Wrap(ErrShared, "song.check_sample", fault.Context{
+				Resource:   "song",
+				ResourceID: &index,
+			})
+		}
+	}
+	return nil
+}
+
+// sampleLength is the extent a wave header declares: the sample's own byte count, which
+// the header stores for an uncompressed wave and which a compressed one stores as the
+// pre-compression length, so its payload is 33 bytes per 64.
+func sampleLength(data []byte, at int) (int, bool) {
+	if !gba.Within(data, at, 16) {
+		return 0, false
+	}
+	length := int(gba.Uint32(data, at+12))
+	if data[at] == 0x01 {
+		blocks := length / 64
+		if length%64 != 0 {
+			blocks++
+		}
+		length = 33 * blocks
+	}
+	if length < 0 || length > 4<<20 || !gba.Within(data, at+16, length) {
+		return 0, false
+	}
+	return 16 + length, true
 }
 
 // freeRow reports the first reserved row, which is the row a copy fills. Reserved rows

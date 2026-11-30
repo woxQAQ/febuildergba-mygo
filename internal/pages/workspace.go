@@ -75,6 +75,7 @@ type Actions struct {
 	ChooseReference           func(func(error))
 	ExportPatchData           func(string, []byte)
 	ExportMIDI                func(string, []byte)
+	ChooseSongSource          func(func([]byte, string, error))
 	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
 }
@@ -231,6 +232,11 @@ func New() *Workspace {
 	w.songs.Export = func(name string, content []byte) {
 		if w.Actions.ExportMIDI != nil {
 			w.Actions.ExportMIDI(name, content)
+		}
+	}
+	w.songs.ChooseSource = func(done func([]byte, string, error)) {
+		if w.Actions.ChooseSongSource != nil {
+			w.Actions.ChooseSongSource(done)
 		}
 	}
 	w.patches = patches.New(w.Editor, patches.Actions{
