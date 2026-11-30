@@ -520,3 +520,140 @@ func TestTrackClaimsCoverTheWalkedBytes(t *testing.T) {
 		t.Fatalf("track word site=%v payload=%v", sites, payloads)
 	}
 }
+
+// TestDuplicateCopiesIntoTheReservedRow covers the copy this domain can make safely: a
+// song's header, tracks and voice group into free space, with the table row its own
+// row of the copy.
+func TestDuplicateCopiesIntoTheReservedRow(t *testing.T) {
+	f := testutil.NewSongFixture("FE8U")
+	at := f.GetPosition("track_first")
+	// A loop at the end of the track, so the copy has an address to rewrite.
+	f.WriteAt(at, []byte{
+		0xD2, 0x30, 0x64, 0x80,
+		0xB2, 0x00, 0x00, 0x00, 0x00,
+		0xB1,
+	})
+	f.WriteU32(at+5, testutil.PointerWord(at))
+	session := testutil.Open(t, f)
+	before := session.Document.Snapshot()
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, copy, err := session.Songs.PlanDuplicate(draft, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copy.Target != 1 || len(copy.Tracks) != 2 || copy.Header <= 0 {
+		t.Fatalf("copy = %+v", copy)
+	}
+	if copy.VoiceGroup <= 0 {
+		t.Fatal("the voice group was not copied")
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := session.Document.Snapshot()
+	table, err := session.SongTable(after.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	origin := table.Songs[0]
+	clone := table.Songs[1]
+	if clone.Empty || clone.Err != nil {
+		t.Fatalf("copy row = %+v", clone)
+	}
+	if clone.Tracks != origin.Tracks || clone.Priority != origin.Priority ||
+		clone.Reverb != origin.Reverb {
+		t.Fatalf("copy header = %+v", clone)
+	}
+	if clone.HeaderAt == origin.HeaderAt {
+		t.Fatal("the copy shares the source header")
+	}
+	if clone.VoiceGroup == origin.VoiceGroup {
+		t.Fatal("the copy shares the source voice group")
+	}
+	// The original keeps playing the same bytes it did.
+	if string(after.Data[origin.TrackSlots[0]:origin.TrackSlots[0]+4]) !=
+		string(before.Data[origin.TrackSlots[0]:origin.TrackSlots[0]+4]) {
+		t.Fatal("the source track was repointed")
+	}
+	source := origin.TrackList(after.Data)[0]
+	copied := clone.TrackList(after.Data)[0]
+	if copied.Err != nil || !copied.Terminated {
+		t.Fatalf("copied track = %+v", copied)
+	}
+	if copied.Length() != source.Length() {
+		t.Fatalf("copied %d bytes of %d", copied.Length(), source.Length())
+	}
+	// The loop inside the copied track targets the copy, not the source.
+	var rewritten, original int
+	for _, command := range copied.Commands {
+		if command.Type == 0xB2 {
+			rewritten = command.Operands[0]
+		}
+	}
+	for _, command := range source.Commands {
+		if command.Type == 0xB2 {
+			original = command.Operands[0]
+		}
+	}
+	if rewritten != copied.At || original != source.At {
+		t.Fatalf("loop target = %#x (want %#x), source %#x (want %#x)",
+			rewritten, copied.At, original, source.At)
+	}
+}
+
+// TestDuplicateDuplicationCarriesTheVoiceGroupPointers covers what the copy shares: a
+// voice group's sample words still name the data the source plays, so the copy reports
+// them rather than moving them.
+func TestDuplicateDuplicationCarriesTheVoiceGroupPointers(t *testing.T) {
+	session := testutil.Open(t, testutil.NewSongFixture("FE8U"))
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, copy, err := session.Songs.PlanDuplicate(draft, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copy.VoiceGroupPtrs == 0 {
+		t.Fatal("the voice group's sample words were not reported")
+	}
+}
+
+func TestDuplicateRefusesWhatItCannotCopy(t *testing.T) {
+	session := testutil.Open(t, testutil.NewSongFixture("FE8U"))
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Row 1 is reserved, so there is nothing to copy from it.
+	if _, _, err := session.Songs.PlanDuplicate(
+		draft,
+		1,
+	); !errors.Is(
+		err,
+		sound.ErrCopy,
+	) {
+		t.Fatalf("copying a reserved row: %v", err)
+	}
+	// Filling the last reserved row leaves no destination.
+	filled := testutil.NewSongFixture("FE8U")
+	row := filled.GetPosition("song_rows") + 8
+	filled.WritePointer(row, 0x181000)
+	session = testutil.Open(t, filled)
+	draft, err = session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := session.Songs.PlanDuplicate(
+		draft,
+		0,
+	); !errors.Is(
+		err,
+		sound.ErrNoFreeRow,
+	) {
+		t.Fatalf("no free row: %v", err)
+	}
+}

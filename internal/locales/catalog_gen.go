@@ -914,6 +914,38 @@ func (msgs Messages) SongDetailTracks() string {
 	return Catalog.Format(msgs.locale, "song_detail_tracks", nil)
 }
 
+// SongDuplicate says "Copy to a free row"
+// in the language the app shows.
+func SongDuplicate() string { return In(i18n.Locale()).SongDuplicate() }
+
+// SongDuplicate says "Copy to a free row"
+// in the language of msgs.
+func (msgs Messages) SongDuplicate() string {
+	return Catalog.Format(msgs.locale, "song_duplicate", nil)
+}
+
+// SongDuplicateHint says "Copies the header, the tracks and the voice group into free space and fills the first reserved row. The copy shares t…"
+// in the language the app shows.
+func SongDuplicateHint() string { return In(i18n.Locale()).SongDuplicateHint() }
+
+// SongDuplicateHint says "Copies the header, the tracks and the voice group into free space and fills the first reserved row. The copy shares t…"
+// in the language of msgs.
+func (msgs Messages) SongDuplicateHint() string {
+	return Catalog.Format(msgs.locale, "song_duplicate_hint", nil)
+}
+
+// SongDuplicateReview says "Copy into row {row}: new header 0x{header}, {tracks} tracks, voice group 0x{group} with {pointers} sample pointers st…"
+// in the language the app shows.
+func SongDuplicateReview(row string, header string, tracks string, group string, pointers string) string {
+	return In(i18n.Locale()).SongDuplicateReview(row, header, tracks, group, pointers)
+}
+
+// SongDuplicateReview says "Copy into row {row}: new header 0x{header}, {tracks} tracks, voice group 0x{group} with {pointers} sample pointers st…"
+// in the language of msgs.
+func (msgs Messages) SongDuplicateReview(row string, header string, tracks string, group string, pointers string) string {
+	return Catalog.Format(msgs.locale, "song_duplicate_review", map[string]any{"row": row, "header": header, "tracks": tracks, "group": group, "pointers": pointers})
+}
+
 // SongExportHint says "The file has one MIDI track per song track, a conductor track with the tempo and the loop markers. Playback-only comm…"
 // in the language the app shows.
 func SongExportHint() string { return In(i18n.Locale()).SongExportHint() }

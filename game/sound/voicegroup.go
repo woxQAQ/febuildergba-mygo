@@ -202,10 +202,17 @@ func (f Format) voiceOwners(songs []Song) map[int]romwrite.Owner {
 
 // groupClaims protects every tone table the songs name, whole: a tone row is not
 // independently pointed at, so the row's extent comes from the table.
+//
+// A pointer that resolves inside the song table itself is not a group. Some songs name
+// their score or a nearby structure from the voice group word, and claiming 128 rows
+// there would swallow the table rows — confirmed bytes — and block writes to them. The
+// table is the stronger declaration, so a candidate that overlaps it is left unclaimed
+// and stays visible as an unattributed target.
 func groupClaims(
 	data []byte,
 	owners map[int]romwrite.Owner,
 	claims []romwrite.Claim,
+	table romwrite.Range,
 ) []romwrite.Claim {
 	for address, owner := range owners {
 		at, ok := resolve(data, address)
@@ -217,6 +224,9 @@ func groupClaims(
 			length = (len(data) - at) / ToneSize * ToneSize
 		}
 		if length <= 0 {
+			continue
+		}
+		if at < table.End && table.Start < at+length {
 			continue
 		}
 		claims = append(claims, romwrite.Claim{

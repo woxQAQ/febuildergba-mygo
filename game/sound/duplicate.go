@@ -1,0 +1,249 @@
+package sound
+
+import (
+	"encoding/binary"
+
+	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/gba"
+	"github.com/woxQAQ/febuildergba-mygo/rom"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
+)
+
+var (
+	// ErrNoFreeRow reports a table with no reserved row left to hold a copy.
+	ErrNoFreeRow = fault.Code{
+		ID:   "game.song_no_free_row",
+		Kind: fault.Conflict,
+	}
+	// ErrCopy reports a song that cannot be copied: a reserved row, a header that does
+	// not read, or a track that does not end.
+	ErrCopy = fault.Code{
+		ID:   "game.song_not_copyable",
+		Kind: fault.InvalidInput,
+	}
+)
+
+// Duplication describes a copy: the row it fills and the payloads it allocates. The
+// values are file offsets, which a review can compare with the source.
+type Duplication struct {
+	Source int
+	Target int
+	// Header is the new header's offset; Tracks and VoiceGroup are the payloads it
+	// names, in track order.
+	Header     int
+	Tracks     []int
+	VoiceGroup int
+	// VoiceGroupPtrs are the pointer words the copied voice group still holds: they
+	// name data this copy does not move, so they keep pointing where they did.
+	VoiceGroupPtrs int
+}
+
+// PlanDuplicate copies a song into the table's first reserved row: the header, the
+// tracks it names and the voice group they play with. The copied tracks have their
+// loop and call targets rewritten by the distance the copy moves them, because those
+// operands are addresses inside the same stream.
+func (e *Editor) PlanDuplicate(
+	d *Draft,
+	source int,
+) (plan *Plan, copy Duplication, err error) {
+	defer func() {
+		err = fault.Wrap(err, "song.duplicate", fault.Context{
+			Resource: "song",
+		})
+	}()
+	if d == nil {
+		return nil, copy, rom.ErrStale
+	}
+	if err = d.binding.Check(e.context); err != nil {
+		return nil, copy, err
+	}
+	if e.source.ProtectRange == nil {
+		return nil, copy, edit.ErrLayout
+	}
+	song, ok := d.table.Song(source)
+	if !ok || song.Empty || song.Err != nil {
+		return nil, copy, ErrCopy
+	}
+	target, ok := d.freeRow()
+	if !ok {
+		return nil, copy, ErrNoFreeRow
+	}
+	image := e.context.Capture()
+	if err = e.context.Validate(image.Data); err != nil {
+		return nil, copy, err
+	}
+	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
+		Range: e.source.ProtectRange,
+	})
+	owner := e.format.owner(target.ID)
+	copy = Duplication{Source: source, Target: target.ID}
+	tracks := song.TrackList(image.Data)
+	newTracks := make([]int, 0, len(tracks))
+	for _, track := range tracks {
+		if track.Err != nil || track.Length() <= 0 {
+			return nil, copy, ErrCopy
+		}
+		content := image.Data[track.At:track.End]
+		at, appendErr := builder.Append(content)
+		if appendErr != nil {
+			return nil, copy, appendErr
+		}
+		newTracks = append(newTracks, at)
+		if patchErr := rewriteTargets(
+			builder,
+			owner,
+			image.Data,
+			track,
+			at,
+		); patchErr != nil {
+			return nil, copy, patchErr
+		}
+	}
+	copy.Tracks = newTracks
+	if group, groupErr := ReadGroup(
+		image.Data,
+		song.VoiceGroup,
+	); groupErr == nil &&
+		group.At >= 0 {
+		length := ToneSize * MaxTones
+		if !gba.Within(image.Data, group.At, length) {
+			length = (len(image.Data) - group.At) / ToneSize * ToneSize
+		}
+		at, appendErr := builder.Append(image.Data[group.At : group.At+length])
+		if appendErr != nil {
+			return nil, copy, appendErr
+		}
+		copy.VoiceGroup = at
+		copy.VoiceGroupPtrs = countPointers(
+			image.Data[group.At : group.At+length],
+		)
+	}
+	header, headerErr := headerBytes(
+		image.Data,
+		song,
+		newTracks,
+		copy.VoiceGroup,
+	)
+	if headerErr != nil {
+		return nil, copy, headerErr
+	}
+	at, appendErr := builder.Append(header)
+	if appendErr != nil {
+		return nil, copy, appendErr
+	}
+	copy.Header = at
+	word := make([]byte, 4)
+	binary.LittleEndian.PutUint32(
+		word,
+		uint32(0x08000000+at),
+	) // #nosec G115 -- planAppend bounds the address.
+	if patchErr := builder.Patch(owner, target.Slot, word); patchErr != nil {
+		return nil, copy, patchErr
+	}
+	plan = &Plan{
+		commit: edit.NewCommit(d.binding, "song", builder.Plan().Edit),
+		copy:   &copy,
+	}
+	return plan, copy, nil
+}
+
+// freeRow reports the first reserved row, which is the row a copy fills. Reserved rows
+// all point at one header that declares no tracks, so nothing plays them.
+func (d *Draft) freeRow() (Song, bool) {
+	for _, song := range d.table.Songs {
+		if song.Empty {
+			return song, true
+		}
+	}
+	return Song{}, false
+}
+
+// rewriteTargets moves a copied track's loop and call operands by the distance between
+// the source and the copy. An operand that names bytes outside the track is left alone:
+// it points at something the copy does not contain, and rewriting it would invent a
+// target.
+func rewriteTargets(
+	builder *romwrite.Builder,
+	owner romwrite.Owner,
+	data []byte,
+	track Track,
+	destination int,
+) error {
+	delta := destination - track.At
+	if delta == 0 {
+		return nil
+	}
+	rewritten := make([]byte, track.Length())
+	copy(rewritten, data[track.At:track.End])
+	for _, command := range track.Commands {
+		if command.Type != 0xB2 && command.Type != 0xB3 {
+			continue
+		}
+		if len(command.Operands) != 1 {
+			continue
+		}
+		target := command.Operands[0]
+		if target < track.At || target >= track.End {
+			continue
+		}
+		offset := command.At - track.At + 1
+		if offset+4 > len(rewritten) {
+			continue
+		}
+		binary.LittleEndian.PutUint32(
+			rewritten[offset:],
+			uint32(
+				0x08000000+target+delta,
+			), // #nosec G115 -- the copy is inside the image.
+		)
+	}
+	return builder.Patch(owner, destination, rewritten)
+}
+
+// headerBytes builds a header for the copy: the source's counts and levels, then the
+// copy's own track and voice group addresses.
+func headerBytes(
+	data []byte,
+	song Song,
+	tracks []int,
+	voiceGroup int,
+) ([]byte, error) {
+	if !gba.Within(data, song.HeaderAt, headerPrefix) ||
+		len(tracks) != len(song.TrackSlots) {
+		return nil, ErrCopy
+	}
+	header := make([]byte, headerPrefix+len(tracks)*4)
+	copy(header, data[song.HeaderAt:song.HeaderAt+4])
+	if voiceGroup > 0 {
+		binary.LittleEndian.PutUint32(
+			header[4:],
+			uint32(
+				0x08000000+voiceGroup,
+			), // #nosec G115 -- the copy is inside the image.
+		)
+	}
+	for index, at := range tracks {
+		binary.LittleEndian.PutUint32(
+			header[headerPrefix+index*4:],
+			uint32(
+				0x08000000+at,
+			), // #nosec G115 -- the copy is inside the image.
+		)
+	}
+	return header, nil
+}
+
+// countPointers counts the words of a copied voice group that already point inside the
+// image, which is what a review needs to know: those words name data the copy shares
+// with the source rather than data it carries.
+func countPointers(group []byte) int {
+	count := 0
+	for at := toneWords; at+4 <= len(group); at += ToneSize {
+		word := binary.LittleEndian.Uint32(group[at:])
+		if word >= 0x08000000 && word < 0x0A000000 {
+			count++
+		}
+	}
+	return count
+}

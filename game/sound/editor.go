@@ -240,6 +240,18 @@ type Change struct {
 type Plan struct {
 	commit  *edit.Commit
 	changes []Change
+	// copy records a duplication, which appends payloads rather than changing fields.
+	copy *Duplication
+}
+
+// Copy reports the duplication a plan performs, or nil for a field edit.
+func (p *Plan) Copy() *Duplication {
+	if p == nil || p.copy == nil {
+		return nil
+	}
+	value := *p.copy
+	value.Tracks = slices.Clone(p.copy.Tracks)
+	return &value
 }
 
 func (p *Plan) Current(e *Editor) bool {

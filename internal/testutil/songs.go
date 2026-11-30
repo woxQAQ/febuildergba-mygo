@@ -38,6 +38,7 @@ func NewSongFixture(version string) *FixtureBuilder {
 	roomAt := 0x184000
 	inlineName := 0x185000
 	f.MarkPosition("song_table", table)
+	f.MarkPosition("song_rows", tableAt)
 	f.MarkPosition("song_room", room)
 	f.MarkPosition("song_first", firstHeader)
 	f.MarkPosition("song_second", secondHeader)

@@ -221,6 +221,10 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 				Disabled(p.state.Busy || current.invalid() ||
 					!current.draft.Modified()).
 				OnClick(func() { p.preview(current) })
+			ui.Button(c, locales.SongDuplicate()).
+				Tooltip(locales.SongDuplicateHint()).
+				Disabled(p.state.Busy || song.Empty || song.Err != nil).
+				OnClick(func() { p.duplicate(current, song) })
 			ui.PrimaryButton(c, locales.SongApply()).
 				Disabled(p.state.Busy || current.plan == nil ||
 					!current.plan.Current(p.state.Session.Songs)).
@@ -230,6 +234,12 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 					}
 				})
 		})
+		if copied := copyReview(current.plan); copied != "" {
+			ui.Text(c, copied).
+				FontSize(components.FontCaption).
+				SingleLine().
+				Tooltip(copied)
+		}
 		for _, change := range changes(current.plan) {
 			ui.Text(c, changeText(change)).
 				FontSize(components.FontCaption).
@@ -505,6 +515,30 @@ func toneKindLabel(kind sound.ToneKind) string {
 	default:
 		return locales.SongToneUnknown()
 	}
+}
+
+// duplicate plans a copy of the selected song into the first reserved row.
+func (p *Page) duplicate(current *entry, song sound.Song) {
+	plan, _, err := p.state.Session.Songs.PlanDuplicate(current.draft, song.ID)
+	current.plan = plan
+	current.err = err
+	p.state.Report("editor.operation", err)
+}
+
+// copyReview spells what a duplication plan allocates, so the operator sees the row it
+// fills before any byte is written.
+func copyReview(plan *sound.Plan) string {
+	copied := plan.Copy()
+	if copied == nil {
+		return ""
+	}
+	return locales.SongDuplicateReview(
+		strconv.Itoa(copied.Target),
+		fmt.Sprintf("%08X", copied.Header),
+		strconv.Itoa(len(copied.Tracks)),
+		fmt.Sprintf("%08X", copied.VoiceGroup),
+		strconv.Itoa(copied.VoiceGroupPtrs),
+	)
 }
 
 // export renders the selected song and hands the bytes to the window. The render reads

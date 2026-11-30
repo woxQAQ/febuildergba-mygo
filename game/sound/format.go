@@ -370,7 +370,15 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 			})
 		}
 	}
-	return groupClaims(data, f.voiceOwners(table.Songs), claims)
+	return groupClaims(
+		data,
+		f.voiceOwners(table.Songs),
+		claims,
+		romwrite.Range{
+			Start: table.Start,
+			End:   table.Start + len(table.Songs)*entrySize,
+		},
+	)
 }
 
 // TrackAddresses lists the cartridge addresses a song names as its tracks, for
