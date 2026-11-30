@@ -30,6 +30,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/supports"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/texteditor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/worldmaps"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // HeaderHeight is the desktop title-bar height exposed by the page composition.
@@ -389,6 +390,63 @@ func (w *Workspace) OpenQuote(kind quote.Kind, index int) {
 func (w *Workspace) openWorldMap(id int) {
 	w.tab = len(records.Kinds) + worldmapTab
 	w.worldmap.Open(id)
+}
+
+// OpenOwner switches to the page that edits a claimed resource, so a scan finding lands
+// where the resource is edited instead of only where its bytes are. It reports false for
+// a resource this build has no page for; the caller then falls back to the byte window.
+func (w *Workspace) OpenOwner(owner romwrite.Owner) bool {
+	if w.Editor.Session == nil || owner.Resource == "" {
+		return false
+	}
+	if kind := records.Kind(
+		owner.Resource,
+	); slices.Contains(
+		records.Kinds,
+		kind,
+	) {
+		index := slices.Index(records.Kinds, kind)
+		w.tab = index
+		w.records.Open(kind, owner.ID)
+		return true
+	}
+	switch owner.Resource {
+	case "text":
+		if owner.ID >= 0 && owner.ID <= 0xFFFF {
+			w.openText(uint16(owner.ID))
+			return true
+		}
+	case "song":
+		w.tab = len(records.Kinds) + soundTab
+		w.songs.Open(owner.ID)
+		return true
+	case "voicegroup":
+		address, ok := w.Editor.Session.VoiceGroupAt(
+			w.Editor.Session.Document.Snapshot().Data,
+			owner.ID,
+		)
+		if !ok {
+			return false
+		}
+		w.tab = len(records.Kinds) + soundTab
+		w.songs.OpenVoiceGroup(address)
+		return true
+	case "portrait":
+		if owner.ID >= 0 {
+			w.tab = len(records.Kinds) + portraitsTab
+			w.portraits.Open(owner.ID)
+			return true
+		}
+	case "itemicon":
+		// The icon table lives in the item tab's icon editor, so a root claim on it lands
+		// on the tab that shows it.
+		w.tab = slices.Index(records.Kinds, records.Items)
+		if owner.ID >= 0 {
+			w.records.Open(records.Items, owner.ID)
+		}
+		return true
+	}
+	return false
 }
 
 func (w *Workspace) openHex(address, length int) {

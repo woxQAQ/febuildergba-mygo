@@ -5,14 +5,16 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/diagnostic"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // DiagnosticView owns a scan window. The report is a snapshot of one document
 // revision, so a rescan replaces it rather than growing it.
 type DiagnosticView struct {
-	Editor  *editor.State
-	OpenHex func(address, length int)
-	page    *diagnostic.Page
+	Editor    *editor.State
+	OpenHex   func(address, length int)
+	OpenOwner func(owner romwrite.Owner) bool
+	page      *diagnostic.Page
 }
 
 func NewDiagnosticView(source *editor.State) *DiagnosticView {
@@ -29,5 +31,6 @@ func (view *DiagnosticView) Reload() {
 
 func (view *DiagnosticView) View(c *ui.Context) {
 	view.page.OpenHex = view.OpenHex
+	view.page.OpenOwner = view.OpenOwner
 	view.page.View(c)
 }

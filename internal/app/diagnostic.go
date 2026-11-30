@@ -6,6 +6,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
 // diagnosticWindow is one scan window per ROM. It keeps its own report: a rescan
@@ -30,6 +31,14 @@ func (m *application) openDiagnostic(owner *mygo.Window) *diagnosticWindow {
 		return tool
 	}
 	page := pages.NewDiagnosticView(a.Editor)
+	page.OpenOwner = func(resource romwrite.Owner) bool {
+		workspace := m.windows[owner]
+		if workspace == nil || !workspace.OpenOwner(resource) {
+			return false
+		}
+		owner.Focus()
+		return true
+	}
 	page.OpenHex = func(address, length int) {
 		if viewer := m.openHexEditor(owner); viewer != nil {
 			viewer.page.Open(address, length)

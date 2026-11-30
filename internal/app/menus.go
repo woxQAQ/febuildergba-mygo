@@ -144,6 +144,16 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 				open,
 				save,
 				saveAs,
+				mygo.Separator(),
+				{
+					Label: locales.ExportUps(),
+					Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+						if a := m.windows[w]; a != nil {
+							m.exportUPS(w, a)
+						}
+					},
+				},
+				mygo.Separator(),
 				{
 					Role: mygo.RoleClose,
 				},

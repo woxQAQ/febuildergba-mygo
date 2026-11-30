@@ -179,6 +179,16 @@ func voiceOwner(index int) romwrite.Owner {
 	}
 }
 
+// VoiceOwners maps each distinct voice group address to its owner, in address order, so
+// a caller holding an ordinal can find the address it names.
+func (f Format) VoiceOwners(data []byte) map[int]romwrite.Owner {
+	table, err := Read(data, f)
+	if err != nil {
+		return nil
+	}
+	return f.voiceOwners(table.Songs)
+}
+
 // voiceOwners maps each distinct voice group address to its owner, in address
 // order, so two songs naming the same group share one owner instead of claiming
 // each other's bytes.

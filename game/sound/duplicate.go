@@ -191,12 +191,7 @@ func rewriteTargets(
 		if offset+4 > len(rewritten) {
 			continue
 		}
-		binary.LittleEndian.PutUint32(
-			rewritten[offset:],
-			uint32(
-				0x08000000+target+delta,
-			), // #nosec G115 -- the copy is inside the image.
-		)
+		copy(rewritten[offset:], pointerWord(target+delta))
 	}
 	return builder.Patch(owner, destination, rewritten)
 }
@@ -216,22 +211,23 @@ func headerBytes(
 	header := make([]byte, headerPrefix+len(tracks)*4)
 	copy(header, data[song.HeaderAt:song.HeaderAt+4])
 	if voiceGroup > 0 {
-		binary.LittleEndian.PutUint32(
-			header[4:],
-			uint32(
-				0x08000000+voiceGroup,
-			), // #nosec G115 -- the copy is inside the image.
-		)
+		copy(header[4:], pointerWord(voiceGroup))
 	}
 	for index, at := range tracks {
-		binary.LittleEndian.PutUint32(
-			header[headerPrefix+index*4:],
-			uint32(
-				0x08000000+at,
-			), // #nosec G115 -- the copy is inside the image.
-		)
+		copy(header[headerPrefix+index*4:], pointerWord(at))
 	}
 	return header, nil
+}
+
+// pointerWord encodes a file offset as a cartridge address, which is how a pointer word
+// is stored in the image.
+func pointerWord(offset int) []byte {
+	word := make([]byte, 4)
+	binary.LittleEndian.PutUint32(
+		word,
+		uint32(0x08000000+offset),
+	) // #nosec G115 -- planAppend bounds the address.
+	return word
 }
 
 // countPointers counts the words of a copied voice group that already point inside the

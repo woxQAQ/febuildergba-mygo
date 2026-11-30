@@ -37,10 +37,13 @@ type Page struct {
 	state *editor.State
 	// OpenHex shows a finding's bytes in the byte window.
 	OpenHex func(address, length int)
-	onlyErr bool
-	scanned bool
-	err     error
-	report  diagnostic.Report
+	// OpenOwner reveals the resource a finding belongs to in the page that edits it. It
+	// reports false when this build has no page for that resource.
+	OpenOwner func(owner romwrite.Owner) bool
+	onlyErr   bool
+	scanned   bool
+	err       error
+	report    diagnostic.Report
 	// groups counts the report per resource; active is the selected entry, zero
 	// meaning every resource.
 	groups    []group
@@ -345,6 +348,13 @@ func (p *Page) detailPane(c *ui.Context) {
 			}
 		})
 		ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Button(c, locales.DiagnosticOpenOwner()).
+				Disabled(p.state.Busy || p.OpenOwner == nil).
+				OnClick(func() {
+					if p.OpenOwner != nil {
+						p.OpenOwner(finding.Owner)
+					}
+				})
 			ui.Button(c, locales.DiagnosticOpenBytes()).
 				Disabled(p.state.Busy || p.OpenHex == nil).
 				OnClick(func() {

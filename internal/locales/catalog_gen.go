@@ -204,6 +204,16 @@ func (msgs Messages) DiagnosticOpenBytes() string {
 	return Catalog.Format(msgs.locale, "diagnostic_open_bytes", nil)
 }
 
+// DiagnosticOpenOwner says "Open in its editor"
+// in the language the app shows.
+func DiagnosticOpenOwner() string { return In(i18n.Locale()).DiagnosticOpenOwner() }
+
+// DiagnosticOpenOwner says "Open in its editor"
+// in the language of msgs.
+func (msgs Messages) DiagnosticOpenOwner() string {
+	return Catalog.Format(msgs.locale, "diagnostic_open_owner", nil)
+}
+
 // DiagnosticRescan says "Scan again"
 // in the language the app shows.
 func DiagnosticRescan() string { return In(i18n.Locale()).DiagnosticRescan() }
@@ -368,6 +378,36 @@ func Events() string { return In(i18n.Locale()).Events() }
 // in the language of msgs.
 func (msgs Messages) Events() string {
 	return Catalog.Format(msgs.locale, "events", nil)
+}
+
+// ExportUps says "Export UPS patch…"
+// in the language the app shows.
+func ExportUps() string { return In(i18n.Locale()).ExportUps() }
+
+// ExportUps says "Export UPS patch…"
+// in the language of msgs.
+func (msgs Messages) ExportUps() string {
+	return Catalog.Format(msgs.locale, "export_ups", nil)
+}
+
+// ExportUpsSave says "Save UPS patch"
+// in the language the app shows.
+func ExportUpsSave() string { return In(i18n.Locale()).ExportUpsSave() }
+
+// ExportUpsSave says "Save UPS patch"
+// in the language of msgs.
+func (msgs Messages) ExportUpsSave() string {
+	return Catalog.Format(msgs.locale, "export_ups_save", nil)
+}
+
+// ExportUpsTitle says "Choose the unmodified ROM"
+// in the language the app shows.
+func ExportUpsTitle() string { return In(i18n.Locale()).ExportUpsTitle() }
+
+// ExportUpsTitle says "Choose the unmodified ROM"
+// in the language of msgs.
+func (msgs Messages) ExportUpsTitle() string {
+	return Catalog.Format(msgs.locale, "export_ups_title", nil)
 }
 
 // HexReferenceCode says "code"
@@ -1004,6 +1044,16 @@ func SongNoVoiceGroup() string { return In(i18n.Locale()).SongNoVoiceGroup() }
 // in the language of msgs.
 func (msgs Messages) SongNoVoiceGroup() string {
 	return Catalog.Format(msgs.locale, "song_no_voice_group", nil)
+}
+
+// SongOpenHint says "Opened from a scan result."
+// in the language the app shows.
+func SongOpenHint() string { return In(i18n.Locale()).SongOpenHint() }
+
+// SongOpenHint says "Opened from a scan result."
+// in the language of msgs.
+func (msgs Messages) SongOpenHint() string {
+	return Catalog.Format(msgs.locale, "song_open_hint", nil)
 }
 
 // SongPreview says "Preview"

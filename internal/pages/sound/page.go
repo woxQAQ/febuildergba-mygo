@@ -59,10 +59,28 @@ type Page struct {
 	split components.Sidebar
 	// Export hands the rendered file to the window, which owns the save dialog.
 	Export func(name string, content []byte)
+	// openSong is a row a reference asked for, applied once the table is read.
+	openSong int
+	// openGroup is a voice group address to reveal through the song that names it.
+	openGroup int
 }
 
 func New(state *editor.State) *Page {
-	return &Page{state: state}
+	return &Page{state: state, openSong: -1}
+}
+
+// Open selects a song, so a claim on that row lands where it is edited.
+func (p *Page) Open(id int) {
+	p.openSong = max(id, 0)
+	p.entry = nil
+}
+
+// OpenVoiceGroup selects the first song that names a voice group, which is what a claim
+// on that table can land on: the table has no editor of its own.
+func (p *Page) OpenVoiceGroup(address int) {
+	p.openSong = -1
+	p.entry = nil
+	p.openGroup = address
 }
 
 // Reset forgets the reading on screen; the next frame reads the image again.
@@ -99,6 +117,20 @@ func (p *Page) View(c *ui.Context) {
 			return
 		}
 		songs := current.draft.Songs()
+		if p.openSong >= 0 {
+			current.song = min(p.openSong, len(songs)-1)
+			p.openSong = -1
+			p.entry = current
+		}
+		if p.openGroup != 0 {
+			for _, song := range songs {
+				if song.VoiceGroup == p.openGroup {
+					current.song = song.ID
+					break
+				}
+			}
+			p.openGroup = 0
+		}
 		if current.song >= len(songs) {
 			current.song = 0
 		}
