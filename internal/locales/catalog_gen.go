@@ -1006,6 +1006,26 @@ func (msgs Messages) SongExportMidi() string {
 	return Catalog.Format(msgs.locale, "song_export_midi", nil)
 }
 
+// SongExportSample says "Export sample"
+// in the language the app shows.
+func SongExportSample() string { return In(i18n.Locale()).SongExportSample() }
+
+// SongExportSample says "Export sample"
+// in the language of msgs.
+func (msgs Messages) SongExportSample() string {
+	return Catalog.Format(msgs.locale, "song_export_sample", nil)
+}
+
+// SongExportSampleHint says "Writes the selected tone's wave as an eight-bit mono WAV file."
+// in the language the app shows.
+func SongExportSampleHint() string { return In(i18n.Locale()).SongExportSampleHint() }
+
+// SongExportSampleHint says "Writes the selected tone's wave as an eight-bit mono WAV file."
+// in the language of msgs.
+func (msgs Messages) SongExportSampleHint() string {
+	return Catalog.Format(msgs.locale, "song_export_sample_hint", nil)
+}
+
 // SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
 // in the language the app shows.
 func SongHelp() string { return In(i18n.Locale()).SongHelp() }
@@ -1164,6 +1184,16 @@ func SongReverbField() string { return In(i18n.Locale()).SongReverbField() }
 // in the language of msgs.
 func (msgs Messages) SongReverbField() string {
 	return Catalog.Format(msgs.locale, "song_reverb_field", nil)
+}
+
+// SongSampleUnavailable says "The selected tone names no wave this build can decode."
+// in the language the app shows.
+func SongSampleUnavailable() string { return In(i18n.Locale()).SongSampleUnavailable() }
+
+// SongSampleUnavailable says "The selected tone names no wave this build can decode."
+// in the language of msgs.
+func (msgs Messages) SongSampleUnavailable() string {
+	return Catalog.Format(msgs.locale, "song_sample_unavailable", nil)
 }
 
 // SongToneDirectSound says "Direct sound"

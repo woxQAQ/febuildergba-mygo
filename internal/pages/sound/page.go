@@ -61,6 +61,8 @@ type Page struct {
 	split components.Sidebar
 	// Export hands the rendered file to the window, which owns the save dialog.
 	Export func(name string, content []byte)
+	// ExportWave hands a decoded sample to the same dialog.
+	ExportWave func(name string, content []byte)
 	// openSong is a row a reference asked for, applied once the table is read.
 	openSong int
 	// openGroup is a voice group address to reveal through the song that names it.
@@ -478,7 +480,7 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 	}
 	editable := tone.Err == nil && tone.Kind != sound.ToneUnknown &&
 		!p.state.Busy
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		p.toneField(c, current, tone, sound.ToneKey, &current.key, editable)
 		p.toneField(
 			c,
@@ -489,6 +491,12 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 			editable,
 		)
 		p.toneField(c, current, tone, sound.TonePan, &current.pan, editable)
+		ui.Button(c, locales.SongExportSample()).
+			Tooltip(locales.SongExportSampleHint()).
+			Disabled(p.state.Busy || p.ExportWave == nil ||
+				tone.Kind != sound.ToneDirectSound &&
+					tone.Kind != sound.ToneWave).
+			OnClick(func() { p.exportSample(tone) })
 	})
 	if !editable {
 		ui.Text(c, locales.SongToneReadOnly()).
@@ -562,6 +570,26 @@ func toneKindLabel(kind sound.ToneKind) string {
 	default:
 		return locales.SongToneUnknown()
 	}
+}
+
+// exportSample decodes the tone's wave and hands the file to the window. A tone whose
+// word names no decodable header reports the domain error instead of writing a file.
+func (p *Page) exportSample(tone sound.Tone) {
+	if p.ExportWave == nil || len(tone.Pointers) == 0 {
+		return
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	wave, err := sound.ReadWave(data, int(tone.Words[0]))
+	if err != nil {
+		p.state.Report("editor.operation", err)
+		return
+	}
+	file := wave.WAV()
+	if len(file) == 0 {
+		p.state.Report("editor.operation", sound.ErrWave)
+		return
+	}
+	p.ExportWave(fmt.Sprintf("tone %03d.wav", tone.Index), file)
 }
 
 // chooseSource asks for another image and remembers it; the import itself is a plan the
