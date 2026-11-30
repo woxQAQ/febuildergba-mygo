@@ -89,6 +89,8 @@
   "song_change": "Song {id}: priority {p0}→{p1}, reverb {r0}→{r1}, voice group {v0}→{v1}",
   "song_detail_tones": "Tones",
   "song_detail_tracks": "Tracks",
+  "song_export_hint": "The file has one MIDI track per song track, a conductor track with the tempo and the loop markers. Playback-only commands that have no MIDI equivalent are dropped.",
+  "song_export_midi": "Export MIDI",
   "song_help": "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every note uses. Reserved rows and rows whose header cannot be read stay read-only.",
   "song_id": "ID",
   "song_name": "Name",

@@ -914,6 +914,26 @@ func (msgs Messages) SongDetailTracks() string {
 	return Catalog.Format(msgs.locale, "song_detail_tracks", nil)
 }
 
+// SongExportHint says "The file has one MIDI track per song track, a conductor track with the tempo and the loop markers. Playback-only comm…"
+// in the language the app shows.
+func SongExportHint() string { return In(i18n.Locale()).SongExportHint() }
+
+// SongExportHint says "The file has one MIDI track per song track, a conductor track with the tempo and the loop markers. Playback-only comm…"
+// in the language of msgs.
+func (msgs Messages) SongExportHint() string {
+	return Catalog.Format(msgs.locale, "song_export_hint", nil)
+}
+
+// SongExportMidi says "Export MIDI"
+// in the language the app shows.
+func SongExportMidi() string { return In(i18n.Locale()).SongExportMidi() }
+
+// SongExportMidi says "Export MIDI"
+// in the language of msgs.
+func (msgs Messages) SongExportMidi() string {
+	return Catalog.Format(msgs.locale, "song_export_midi", nil)
+}
+
 // SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
 // in the language the app shows.
 func SongHelp() string { return In(i18n.Locale()).SongHelp() }

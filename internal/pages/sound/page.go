@@ -57,6 +57,8 @@ type Page struct {
 	entry *entry
 	// split holds the navigation width the operator dragged to.
 	split components.Sidebar
+	// Export hands the rendered file to the window, which owns the save dialog.
+	Export func(name string, content []byte)
 }
 
 func New(state *editor.State) *Page {
@@ -211,6 +213,10 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 				TextColor(c.Theme().Danger)
 		}
 		ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Button(c, locales.SongExportMidi()).
+				Tooltip(locales.SongExportHint()).
+				Disabled(p.state.Busy || p.Export == nil).
+				OnClick(func() { p.export(song) })
 			ui.Button(c, locales.SongPreview()).
 				Disabled(p.state.Busy || current.invalid() ||
 					!current.draft.Modified()).
@@ -499,6 +505,21 @@ func toneKindLabel(kind sound.ToneKind) string {
 	default:
 		return locales.SongToneUnknown()
 	}
+}
+
+// export renders the selected song and hands the bytes to the window. The render reads
+// the current snapshot, so a draft with pending edits is not what lands in the file.
+func (p *Page) export(song sound.Song) {
+	if p.Export == nil || p.state.Busy {
+		return
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	file, err := sound.ExportMIDI(data, song)
+	if err != nil {
+		p.state.Report("editor.operation", err)
+		return
+	}
+	p.Export(fmt.Sprintf("song %03d.mid", song.ID), file)
 }
 
 // preview builds the plan the apply button commits, so a reader sees what changes

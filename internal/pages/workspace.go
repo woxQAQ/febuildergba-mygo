@@ -73,6 +73,7 @@ type Actions struct {
 	LoadPatches               func(func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error))
 	ChooseReference           func(func(error))
 	ExportPatchData           func(string, []byte)
+	ExportMIDI                func(string, []byte)
 	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
 }
@@ -226,6 +227,11 @@ func New() *Workspace {
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
 	w.songs = sound.New(w.Editor)
+	w.songs.Export = func(name string, content []byte) {
+		if w.Actions.ExportMIDI != nil {
+			w.Actions.ExportMIDI(name, content)
+		}
+	}
 	w.patches = patches.New(w.Editor, patches.Actions{
 		Load: func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {
 			if w.Actions.LoadPatches != nil {

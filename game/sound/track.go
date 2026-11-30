@@ -140,11 +140,18 @@ func walk(data []byte, track *Track) {
 				track.End = at
 				return
 			}
+			// The operand is the address playback jumps to. It is stored resolved, so a
+			// consumer compares it with the command offsets it already holds; a word that
+			// does not resolve keeps its raw value.
+			target := int(gba.Uint32(data, at+1))
+			if offset, ok := gba.Pointer(data, at+1); ok {
+				target = offset
+			}
 			track.Commands = append(track.Commands, Command{
 				At:       at,
 				Type:     b,
 				Wait:     wait,
-				Operands: []int{int(gba.Uint32(data, at+1))},
+				Operands: []int{target},
 			})
 			at += 5
 			wait += 96 // a loop restates one bar of wait in the pinned reader
@@ -232,6 +239,7 @@ func walk(data []byte, track *Track) {
 					Operands: []int{velocity},
 				})
 				at += 2
+				track.Notes++
 			} else if lastCommand != 0 {
 				track.Commands = append(track.Commands, Command{
 					At:          at,
@@ -249,7 +257,6 @@ func walk(data []byte, track *Track) {
 				})
 				at++
 			}
-			track.Notes++
 		default:
 			track.Commands = append(
 				track.Commands,
