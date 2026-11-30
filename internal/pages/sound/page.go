@@ -29,12 +29,12 @@ type entry struct {
 	// were filled from, so a value typed for one song never reaches another.
 	song   int
 	loaded int
-	// tone is the selected tone of the song's voice group, and toneLoaded records
-	// which tone the three inputs were filled from.
-	trackList  ui.ListState
-	tone       int
-	toneLoaded int
-	tones      ui.ListState
+	// toneAddress and toneLoaded identify which tone the inputs belong to.
+	trackList   ui.ListState
+	tone        int
+	toneLoaded  int
+	toneAddress int
+	tones       ui.ListState
 	// detail switches the lower pane between the read-only track list and the tone
 	// table.
 	detail   int
@@ -46,39 +46,36 @@ type entry struct {
 	group    value
 	// importID is the song number to copy from the chosen image.
 	importID value
-	// shares counts how many songs name each voice group, which is what makes a shared
-	// table visible instead of looking like a per-song field.
-	shares map[int]int
 }
 
-// shareCount reports how many songs name the same voice group as song.
-func (e *entry) shareCount(songs []sound.Song, song sound.Song) int {
+// shareCount includes the voice group addresses currently set in the draft.
+func shareCount(songs []sound.Song, song sound.Song) int {
 	if song.Empty || song.Err != nil || song.VoiceGroup == 0 {
 		return 0
 	}
-	if e.shares == nil {
-		e.shares = make(map[int]int, len(songs))
-		for _, other := range songs {
-			// Only what plays shares a voice group; a reserved row points at the empty
-			// header, and counting those would report a table nothing uses.
-			if other.VoiceGroup == 0 || other.Empty || other.Err != nil {
-				continue
-			}
-			e.shares[other.VoiceGroup]++
+	count := 0
+	for _, other := range songs {
+		if !other.Empty && other.Err == nil &&
+			other.VoiceGroup == song.VoiceGroup {
+			count++
 		}
 	}
-	return e.shares[song.VoiceGroup]
+	return count
 }
 
 func (e *entry) invalid() bool {
-	return e.priority.invalid || e.reverb.invalid || e.group.invalid
+	return e.priority.invalid || e.reverb.invalid || e.group.invalid ||
+		e.key.invalid || e.length.invalid || e.pan.invalid
 }
 
 type Page struct {
 	state *editor.State
 	entry *entry
 	// split holds the navigation width the operator dragged to.
-	split components.Sidebar
+	split       components.Sidebar
+	songActions ui.Handle
+	applyAction ui.Handle
+	importSong  ui.Handle
 	// Export hands the rendered file to the window, which owns the save dialog.
 	Export func(name string, content []byte)
 	// ExportWave hands a decoded sample to the same dialog.
@@ -124,9 +121,11 @@ func (p *Page) OpenVoiceGroup(address int) {
 	p.openGroup = address
 }
 
-// Reset forgets the reading on screen; the next frame reads the image again.
+// Reset forgets the reading on screen, keeping the window's file actions.
 func (p *Page) Reset() {
-	*p = *New(p.state)
+	fresh := New(p.state)
+	fresh.Export, fresh.ExportWave, fresh.ChooseSource = p.Export, p.ExportWave, p.ChooseSource
+	*p = *fresh
 }
 
 // draft reuses the reading already on screen. A reading that no longer applies and
@@ -148,8 +147,7 @@ func (p *Page) draft() *entry {
 }
 
 func (p *Page) View(c *ui.Context) {
-	ui.Column(c).Fill().MinHeight(0).Gap(8).Padding(12).Children(func() {
-		ui.Text(c, locales.SongHelp()).TextColor(c.Theme().TextMuted)
+	ui.Column(c).Fill().MinHeight(0).Padding(12, 16).Children(func() {
 		current := p.draft()
 		if current.draft == nil {
 			ui.Text(c, components.ErrorText(current.err)).
@@ -175,32 +173,14 @@ func (p *Page) View(c *ui.Context) {
 		if current.song >= len(songs) {
 			current.song = 0
 		}
-		// Stretch gives the row's height to its panes; without it each pane takes its
-		// intrinsic height and a thousand-row table leaves the page.
-		// A split gives both sides the window's height, which is what keeps a
-		// thousand-row table inside the page instead of growing past it.
 		p.split.Render(
 			c,
-			420,
+			330,
 			func() { p.index(c, current, songs) },
 			func() {
-				ui.Column(c).Fill().MinHeight(0).Padding(0, 12, 0, 0).Gap(8).
-					Children(func() {
-						p.form(c, current, songs)
-						ui.Row(c).Shrink(0).Children(func() {
-							ui.Tabs(
-								c,
-								&current.detail,
-								locales.SongDetailTracks(),
-								locales.SongDetailTones(),
-							).Shrink(0)
-						})
-						if current.detail == 0 {
-							p.tracks(c, current, songs)
-							return
-						}
-						p.tones(c, current, songs)
-					})
+				if p.picked >= 0 {
+					p.detail(c, current, songs)
+				}
 			},
 		)
 	})
@@ -209,43 +189,72 @@ func (p *Page) View(c *ui.Context) {
 // indexRow is one line of the song index: a group heading, or a song.
 type indexRow struct {
 	group string
+	count int
 	song  sound.Song
 }
 
-// index is the song list. A table is the wrong shape for it: 36 percent of a retail table
-// is reserved rows and over half of what plays has no name, so the index groups by name and
-// hides what nothing plays. The tracks and tones below stay tables, because those are read
-// across rows.
+const (
+	songIDWidth     = 38
+	songTracksWidth = 44
+)
+
+// The group headings keep named songs and reserved rows easy to find in a long table.
 func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
 	names := p.resolveNames(current)
 	rows := p.buildRows(songs, names)
-	ui.Column(c.Key("song-index")).Fill().MinHeight(0).Gap(6).Children(func() {
-		ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.SearchField(c.Key("song-search"), &p.query).
-				Placeholder(locales.Search()).
-				Label(locales.Search()).
-				Disabled(p.state.Busy)
-			ui.Checkbox(
-				c.Key("song-empty"),
-				&p.showEmpty,
-				locales.SongShowEmpty(),
-			)
-		})
+	showTracks := p.split.Width() >= 220
+	ui.Column(c.Key("song-index")).Fill().MinWidth(0).MinHeight(0).
+		PaddingEnd(12).Gap(6).Children(func() {
+		ui.SearchField(c.Key("song-search"), &p.query).
+			Placeholder(locales.Search()).
+			Label(locales.Search()).
+			MinWidth(0).
+			Shrink(0).
+			Disabled(p.state.Busy)
+		ui.Checkbox(c.Key("song-empty"), &p.showEmpty, locales.SongShowEmpty()).
+			Shrink(0).
+			Disabled(p.state.Busy)
 		if len(rows) == 0 {
+			p.picked = -1
 			ui.Text(c, locales.SongNoMatch()).TextColor(c.Theme().TextMuted)
 			return
 		}
+		ui.Row(c.Key("song-columns")).Padding(4, 10).Gap(8).Shrink(0).
+			BorderWidth(0, 0, 1, 0).
+			BorderColor(c.Theme().Border).Children(func() {
+			ui.Text(c, locales.SongId()).FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted).Width(songIDWidth).Shrink(0)
+			ui.Text(c, locales.SongName()).FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted).SingleLine().MinWidth(0).Grow(1)
+			if showTracks {
+				ui.Text(c, locales.SongTracks()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
+					TextAlign(ui.End).
+					Width(songTracksWidth).
+					Shrink(0)
+			}
+		})
 		p.rows.Header = func(row int) bool { return rows[row].group != "" }
 		p.picked = rowOf(rows, current.song)
 		p.rows.Selected = &p.picked
-		ui.List(c.Key("song-rows"), &p.rows, len(rows), func(row int) {
-			entry := rows[row]
-			if entry.group != "" {
-				ui.Text(c, entry.group).FontSize(components.FontCaption).Bold()
+		ui.List(c.Key("song-rows"), &p.rows, len(rows)).Grow(1).MinHeight(0).
+			ItemKey(func(index int) any {
+				row := rows[index]
+				if row.group != "" {
+					return row.group
+				}
+				return row.song.ID
+			}).Rows(func(row ui.ListRow) {
+			item := rows[row.Index]
+			if item.group != "" {
+				ui.Text(c, fmt.Sprintf("%s (%d)", item.group, item.count)).
+					Padding(4, 10, 2, 10).FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).Bold().SingleLine()
 				return
 			}
-			p.indexSong(c, entry.song, names)
-		}).Grow(1).MinHeight(0)
+			p.indexSong(c, item.song, names, showTracks)
+		})
 		// A selection that is a heading, or that a filter hid, lands on the first song the
 		// list does show rather than on a reserved row nothing plays.
 		if entry := rowAt(rows, p.picked); entry != nil && entry.group == "" {
@@ -264,21 +273,26 @@ func (p *Page) indexSong(
 	c *ui.Context,
 	song sound.Song,
 	names map[int]string,
+	showTracks bool,
 ) {
 	name, ok := names[song.ID]
 	if !ok {
 		name = locales.SongUnnamed()
 	}
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		components.TableCellNumber(c, fmt.Sprintf("%03d", song.ID)).Width(40)
-		element := components.TableCell(c, name)
+	ui.Row(c).Padding(2, 10).Gap(8).AlignItems(ui.Center).Children(func() {
+		components.TableCellNumber(c, fmt.Sprintf("%03d", song.ID)).
+			Width(songIDWidth).Shrink(0)
+		nameCell := components.TableCell(c, name).Grow(1).MinWidth(0)
 		if song.Empty || song.Err != nil {
-			element = components.TableCellMuted(c, name)
+			nameCell.TextColor(c.Theme().TextMuted)
 		}
-		element.Grow(1)
-		if song.Err == nil {
-			parts := fmt.Sprintf("%d", song.Tracks)
-			components.TableCellMuted(c, parts).Width(28)
+		if showTracks {
+			parts := "—"
+			if song.Err == nil && !song.Empty {
+				parts = strconv.Itoa(song.Tracks)
+			}
+			components.TableCellNumber(c, parts).
+				Width(songTracksWidth).Shrink(0).TextAlign(ui.End)
 		}
 	})
 }
@@ -329,9 +343,10 @@ func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
 		if len(group.rows) == 0 {
 			continue
 		}
-		rows = append(rows, indexRow{
-			group: fmt.Sprintf("%s (%d)", group.title, len(group.rows)),
-		})
+		rows = append(
+			rows,
+			indexRow{group: group.title, count: len(group.rows)},
+		)
 		for _, song := range group.rows {
 			rows = append(rows, indexRow{song: song})
 		}
@@ -344,13 +359,10 @@ func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
 			}
 		}
 		if len(reserved) > 0 {
-			rows = append(rows, indexRow{
-				group: fmt.Sprintf(
-					"%s (%d)",
-					locales.SongGroupEmpty(),
-					len(reserved),
-				),
-			})
+			rows = append(
+				rows,
+				indexRow{group: locales.SongGroupEmpty(), count: len(reserved)},
+			)
 			for _, song := range reserved {
 				rows = append(rows, indexRow{song: song})
 			}
@@ -418,7 +430,7 @@ func (p *Page) name(song sound.Song) string {
 	return locales.SongUnnamed()
 }
 
-func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
+func (p *Page) detail(c *ui.Context, current *entry, songs []sound.Song) {
 	song := songs[current.song]
 	if current.loaded != current.song {
 		current.loaded = current.song
@@ -427,69 +439,175 @@ func (p *Page) form(c *ui.Context, current *entry, songs []sound.Song) {
 		current.reverb = value{text: strconv.Itoa(song.Reverb)}
 		current.group = value{text: fmt.Sprintf("0x%08X", song.VoiceGroup)}
 	}
-	editable := song.Err == nil && !song.Empty && !p.state.Busy
-	name := p.name(song)
-	ui.Column(c.Key("song-form")).Shrink(0).Gap(8).Children(func() {
-		ui.Text(c, fmt.Sprintf("0x%08X", song.Header)).
-			Font("monospace").
-			SingleLine().
-			TextColor(c.Theme().TextMuted)
-		ui.Text(c, name).SingleLine().Tooltip(name)
-		p.field(c, current, sound.Priority, &current.priority, editable)
-		p.field(c, current, sound.Reverb, &current.reverb, editable)
-		p.field(c, current, sound.VoiceGroup, &current.group, editable)
-		if count := current.shareCount(songs, song); count > 1 {
-			ui.Text(c, locales.SongShared(
-				fmt.Sprintf("%08X", song.VoiceGroup),
-				strconv.Itoa(count),
-			)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		}
-		if current.err != nil {
-			ui.Text(c, components.ErrorText(current.err)).
-				TextColor(c.Theme().Danger)
-		}
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Button(c, locales.SongExportMidi()).
-				Tooltip(locales.SongExportHint()).
-				Disabled(p.state.Busy || p.Export == nil).
-				OnClick(func() { p.export(song) })
-			ui.Button(c, locales.SongPreview()).
-				Disabled(p.state.Busy || current.invalid() ||
-					!current.draft.Modified()).
-				OnClick(func() { p.preview(current) })
-			ui.Button(c, locales.SongImport()).
-				Tooltip(locales.SongImportHint()).
-				Disabled(p.state.Busy || p.ChooseSource == nil).
-				OnClick(func() { p.chooseSource(current) })
-			ui.Button(c, locales.SongDuplicate()).
-				Tooltip(locales.SongDuplicateHint()).
-				Disabled(p.state.Busy || song.Empty || song.Err != nil).
-				OnClick(func() { p.duplicate(current, song) })
-			ui.PrimaryButton(c, locales.SongApply()).
-				Disabled(p.state.Busy || current.plan == nil ||
-					!current.plan.Current(p.state.Session.Songs)).
-				OnClick(func() {
-					if plan := current.plan; plan != nil {
-						p.apply(current, plan)
+	readable := song.Err == nil && !song.Empty
+	pane := ui.Column
+	// At high zoom, scroll the inspector so the table and form each keep room.
+	if _, height := c.Size(); height < 500 {
+		pane = ui.Scroll
+	}
+	pane(c.Key("song-detail")).Fill().MinWidth(0).MinHeight(0).
+		Padding(0, 8, 0, 16).Gap(8).Children(func() {
+		p.heading(c, current, song, readable)
+		if readable {
+			p.form(c, current, song, songs)
+			ui.Tabs(c.Key("song-detail-tabs"), &current.detail,
+				locales.SongDetailTracks(), locales.SongDetailTones()).Shrink(0)
+			if current.detail == 0 {
+				p.tracks(c, current, song)
+			} else {
+				p.tones(c, current)
+			}
+		} else {
+			ui.Column(c.Key("song-read-only")).
+				Grow(1).
+				MinHeight(0).
+				Children(func() {
+					if song.Err != nil {
+						ui.Text(c, locales.SongUnreadable()).
+							TextColor(c.Theme().Danger).
+							Tooltip(components.ErrorText(song.Err))
+					} else {
+						ui.Text(c, locales.SongReserved()).
+							TextColor(c.Theme().TextMuted)
 					}
 				})
+		}
+		p.review(c, current)
+	})
+}
+
+func (p *Page) heading(
+	c *ui.Context,
+	current *entry,
+	song sound.Song,
+	readable bool,
+) {
+	name := p.name(song)
+	ui.Row(c.Key("song-heading")).
+		AlignItems(ui.Start).
+		Gap(12).
+		Shrink(0).
+		Children(func() {
+			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+				ui.Text(c, name).FontSize(components.FontSectionTitle).Bold().
+					SingleLine().Tooltip(name)
+				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+					ui.Textf(c, "#%03d", song.ID).
+						FontSize(components.FontCaption).
+						FontFeatures("tnum").
+						TextColor(c.Theme().TextMuted).
+						Shrink(0)
+					if readable {
+						address := locales.SongHeaderAddress(
+							fmt.Sprintf("0x%08X", song.Header),
+						)
+						ui.Text(c, address).
+							FontSize(components.FontCaption).
+							FontFeatures("tnum").
+							TextColor(c.Theme().TextMuted).
+							SingleLine().
+							MinWidth(0).
+							Tooltip(address)
+					}
+				})
+			})
+			ui.PopoverMenuButton(c.Key("song-actions"), locales.SongActions(), func(menu *ui.Menu) {
+				if menu.Item(locales.SongExportMidi()).
+					Tooltip(locales.SongExportHint()).
+					Disabled(p.state.Busy || !readable || p.Export == nil).
+					Chosen() {
+					p.export(song)
+				}
+				if menu.Item(locales.SongImport()).
+					Tooltip(locales.SongImportHint()).
+					Disabled(p.state.Busy || p.ChooseSource == nil).
+					Chosen() {
+					p.chooseSource(current)
+				}
+				if menu.Item(locales.SongDuplicate()).
+					Tooltip(locales.SongDuplicateHint()).
+					Disabled(p.state.Busy || !readable).
+					Chosen() {
+					p.duplicate(current, song)
+				}
+			}).
+				Bind(&p.songActions).
+				Shrink(0).
+				Disabled(p.state.Busy)
 		})
+}
+
+func (p *Page) form(
+	c *ui.Context,
+	current *entry,
+	song sound.Song,
+	songs []sound.Song,
+) {
+	ui.Column(c.Key("song-form")).Shrink(0).Gap(5).Children(func() {
+		ui.Row(c).Wrap().Gap(8).Children(func() {
+			p.field(c, current, sound.Priority, &current.priority, 100)
+			p.field(c, current, sound.Reverb, &current.reverb, 100)
+			p.field(c, current, sound.VoiceGroup, &current.group, 128)
+		})
+		if count := shareCount(songs, song); count > 1 {
+			ui.Text(c, locales.SongShared(strconv.Itoa(count))).
+				FontSize(components.FontCaption)
+		}
+	})
+}
+
+func (p *Page) review(c *ui.Context, current *entry) {
+	modified := current.draft.Modified()
+	if !modified && current.plan == nil && p.source == nil &&
+		current.err == nil {
+		return
+	}
+	ui.Column(c.Key("song-review")).MinHeight(0).Gap(6).Padding(8, 0, 0, 0).
+		BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Children(func() {
 		if p.source != nil {
 			p.importForm(c, current)
 		}
-		if copied := copyReview(current.plan); copied != "" {
-			ui.Text(c, copied).
-				FontSize(components.FontCaption).
-				SingleLine().
-				Tooltip(copied)
+		if current.err != nil || current.plan != nil {
+			ui.Scroll(c.Key("song-changes")).
+				MinHeight(0).
+				MaxHeight(90).
+				Gap(4).
+				Children(func() {
+					if current.err != nil {
+						ui.Text(c, components.ErrorText(current.err)).
+							TextColor(c.Theme().Danger)
+					}
+					if copied := copyReview(current.plan); copied != "" {
+						ui.Text(c, copied).FontSize(components.FontCaption)
+					}
+					for _, change := range changes(current.plan) {
+						ui.Text(c, changeText(change)).
+							FontSize(components.FontCaption)
+					}
+				})
 		}
-		for _, change := range changes(current.plan) {
-			ui.Text(c, changeText(change)).
-				FontSize(components.FontCaption).
-				SingleLine().
-				Tooltip(changeText(change))
+		if modified || current.plan != nil {
+			ui.Row(c.Key("song-review-actions")).
+				Wrap().
+				Gap(8).
+				Justify(ui.End).
+				Shrink(0).
+				Children(func() {
+					if modified {
+						ui.Button(c.Key("song-preview"), locales.SongPreview()).
+							Disabled(p.state.Busy || current.invalid()).
+							OnClick(func() { p.preview(current) })
+					}
+					ui.PrimaryButton(c.Key("song-apply"), locales.SongApply()).
+						Bind(&p.applyAction).
+						Disabled(p.state.Busy || current.plan == nil ||
+							!current.plan.Current(p.state.Session.Songs)).
+						OnClick(func() {
+							if plan := current.plan; plan != nil {
+								p.apply(current, plan)
+							}
+						})
+				})
 		}
 	})
 }
@@ -502,24 +620,35 @@ func (p *Page) field(
 	current *entry,
 	field sound.Field,
 	state *value,
-	editable bool,
+	width float32,
 ) {
 	label := fieldTitle(field)
-	input := ui.TextInput(c.Key(label), &state.text).
-		Label(label).
-		Disabled(!editable)
-	if state.invalid {
-		input.TextColor(c.Theme().Danger)
-	}
-	input.OnChange(func() {
-		state.invalid = false
-		parsed, err := parseField(field, state.text)
-		if err != nil {
-			state.invalid = true
-		} else if err := current.draft.Set(current.song, field, parsed); err != nil {
-			state.invalid = true
+	ui.Column(c.Key(field)).Width(width).Gap(3).Children(func() {
+		ui.Text(c, label).
+			FontSize(components.FontCaption).
+			SingleLine().
+			Tooltip(label)
+		input := ui.TextInput(c, &state.text).
+			Label(label).
+			Disabled(p.state.Busy)
+		if field == sound.VoiceGroup {
+			input.Font("monospace")
+		} else {
+			input.FontFeatures("tnum").TextAlign(ui.End)
 		}
-		current.plan = nil
+		if state.invalid {
+			input.TextColor(c.Theme().Danger)
+		}
+		input.OnChange(func() {
+			state.invalid = false
+			parsed, err := parseField(field, state.text)
+			if err != nil {
+				state.invalid = true
+			} else if err := current.draft.Set(current.song, field, parsed); err != nil {
+				state.invalid = true
+			}
+			current.plan = nil
+		})
 	})
 }
 
@@ -569,50 +698,67 @@ func changeText(change sound.Change) string {
 
 // tracks lists what each declared track reaches: the walk is the only way to know a
 // track's extent, so the list is read only and reports a stream that does not end.
-func (p *Page) tracks(c *ui.Context, current *entry, songs []sound.Song) {
-	song := songs[current.song]
+func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 	data := p.state.Session.Document.Snapshot().Data
 	tracks := song.TrackList(data)
-	ui.Column(c.Key("tracks")).Grow(1).MinHeight(0).Children(func() {
-		columns := []ui.TableColumn{
-			{Title: locales.SongTrackIndex(), Width: 60},
-			{Title: locales.SongTrackNotes(), Width: 70},
-			{Title: locales.SongTrackTicks(), Width: 70},
-			{Title: locales.SongTrackBytes(), Width: 70},
-			{Title: locales.SongTrackAddress()},
-		}
-		ui.Table(c.Key("track-rows"), &current.trackList, columns, len(tracks),
-			func(row, column int) {
-				track := tracks[row]
-				switch column {
-				case 0:
-					ui.Textf(c, "%d", track.Index).FontFeatures("tnum")
-				case 1:
-					ui.Textf(c, "%d", track.Notes).FontFeatures("tnum")
-				case 2:
-					ui.Textf(c, "%d", track.Ticks).FontFeatures("tnum")
-				case 3:
-					ui.Textf(c, "%d", track.Length()).FontFeatures("tnum")
-				case 4:
-					element := components.TableCell(
-						c,
-						fmt.Sprintf("0x%08X", track.Address),
-					)
-					if track.Err != nil {
-						element.TextColor(c.Theme().Danger).
-							Tooltip(locales.SongTrackUnreadable())
-					}
+	columns := []ui.TableColumn{
+		{
+			ID:    "track",
+			Title: locales.SongTrackIndex(),
+			Width: 58,
+			Align: ui.End,
+		},
+		{
+			ID:    "notes",
+			Title: locales.SongTrackNotes(),
+			Width: 64,
+			Align: ui.End,
+		},
+		{
+			ID:    "ticks",
+			Title: locales.SongTrackTicks(),
+			Width: 72,
+			Align: ui.End,
+		},
+		{
+			ID:    "bytes",
+			Title: locales.SongTrackBytes(),
+			Width: 68,
+			Align: ui.End,
+		},
+		{ID: "address", Title: locales.SongTrackAddress(), MinWidth: 102},
+	}
+	ui.Table(c.Key("track-rows"), &current.trackList, columns, len(tracks),
+		func(row, column int) {
+			track := tracks[row]
+			switch column {
+			case 0:
+				ui.Textf(c, "%d", track.Index).FontFeatures("tnum")
+			case 1:
+				ui.Textf(c, "%d", track.Notes).FontFeatures("tnum")
+			case 2:
+				ui.Textf(c, "%d", track.Ticks).FontFeatures("tnum")
+			case 3:
+				ui.Textf(c, "%d", track.Length()).FontFeatures("tnum")
+			case 4:
+				element := components.TableCell(
+					c,
+					fmt.Sprintf("0x%08X", track.Address),
+				).Font("monospace")
+				if track.Err != nil {
+					element.TextColor(c.Theme().Danger).
+						Tooltip(locales.SongTrackUnreadable())
 				}
-			}).Grow(1).MinHeight(0)
-	})
+			}
+		}).Grow(1).Height(0).MinHeight(96)
 }
 
 // tones shows the voice group the selected song names. The type byte decides what
 // the rest of the row means, so only the three parameter bytes are editable.
-func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
+func (p *Page) tones(c *ui.Context, current *entry) {
 	group, err := current.draft.Group(current.song)
-	if err != nil || group == nil {
-		ui.Column(c.Key("tones")).Grow(1).Gap(8).Children(func() {
+	if err != nil || group == nil || len(group.Tones) == 0 {
+		ui.Column(c.Key("tones")).Grow(1).MinHeight(0).Gap(8).Children(func() {
 			ui.Text(c, locales.SongNoVoiceGroup()).
 				TextColor(c.Theme().TextMuted)
 			if err != nil {
@@ -626,72 +772,71 @@ func (p *Page) tones(c *ui.Context, current *entry, songs []sound.Song) {
 	if current.tone >= len(group.Tones) {
 		current.tone = 0
 	}
-	ui.Column(c.Key("tones")).Grow(1).MinHeight(0).Gap(6).Children(func() {
-		ui.Text(c, fmt.Sprintf("%s 0x%08X · %d",
-			locales.SongVoiceGroup(), group.Address, len(group.Tones))).
-			Font("monospace").
-			FontSize(components.FontCaption).
-			SingleLine()
-		columns := []ui.TableColumn{
-			{Title: "#", Width: 44},
-			{Title: locales.SongToneType(), Width: 100},
-			{Title: locales.SongToneKey(), Width: 60},
-			{Title: locales.SongToneLength(), Width: 60},
-			{Title: locales.SongTonePan(), Width: 60},
-		}
-		current.tones.Selected = &current.tone
-		ui.Table(c.Key("tone-rows"), &current.tones, columns, len(group.Tones),
-			func(row, column int) {
-				tone := group.Tones[row]
-				switch column {
-				case 0:
-					ui.Textf(c, "%d", tone.Index).FontFeatures("tnum")
-				case 1:
-					element := components.TableCell(c, toneKindLabel(tone.Kind))
-					if tone.Err != nil {
-						element.TextColor(c.Theme().Danger)
-					}
-				case 2:
-					ui.Textf(c, "%d", tone.Key).FontFeatures("tnum")
-				case 3:
-					ui.Textf(c, "%d", tone.Length).FontFeatures("tnum")
-				case 4:
-					ui.Textf(c, "%d", tone.Pan).FontFeatures("tnum")
+	columns := []ui.TableColumn{
+		{ID: "tone", Title: "#", Width: 44, Align: ui.End},
+		{ID: "type", Title: locales.SongToneType(), Width: 130},
+		{ID: "key", Title: locales.SongToneKey(), Width: 60, Align: ui.End},
+		{
+			ID:    "length",
+			Title: locales.SongToneLength(),
+			Width: 60,
+			Align: ui.End,
+		},
+		{ID: "pan", Title: locales.SongTonePan(), Width: 60, Align: ui.End},
+	}
+	current.tones.Selected = &current.tone
+	ui.Table(c.Key("tone-rows"), &current.tones, columns, len(group.Tones),
+		func(row, column int) {
+			tone := group.Tones[row]
+			switch column {
+			case 0:
+				ui.Textf(c, "%d", tone.Index).FontFeatures("tnum")
+			case 1:
+				element := components.TableCell(c, toneKindLabel(tone.Kind))
+				if tone.Err != nil {
+					element.TextColor(c.Theme().Danger)
 				}
-			}).Grow(1).MinHeight(0)
-		p.toneForm(c, current, group)
-	})
+			case 2:
+				ui.Textf(c, "%d", tone.Key).FontFeatures("tnum")
+			case 3:
+				ui.Textf(c, "%d", tone.Length).FontFeatures("tnum")
+			case 4:
+				ui.Textf(c, "%d", tone.Pan).FontFeatures("tnum")
+			}
+		}).Grow(1).Height(0).MinHeight(96)
+	p.toneForm(c, current, group)
 }
 
 func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 	tone := group.Tones[current.tone]
-	if current.toneLoaded != current.tone {
+	if current.toneAddress != group.Address ||
+		current.toneLoaded != current.tone {
+		current.toneAddress = group.Address
 		current.toneLoaded = current.tone
-		current.plan = nil
 		current.key = value{text: strconv.Itoa(int(tone.Key))}
 		current.length = value{text: strconv.Itoa(int(tone.Length))}
 		current.pan = value{text: strconv.Itoa(int(tone.Pan))}
 	}
-	editable := tone.Err == nil && tone.Kind != sound.ToneUnknown &&
-		!p.state.Busy
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		p.toneField(c, current, tone, sound.ToneKey, &current.key, editable)
-		p.toneField(
-			c,
-			current,
-			tone,
-			sound.ToneLength,
-			&current.length,
-			editable,
-		)
-		p.toneField(c, current, tone, sound.TonePan, &current.pan, editable)
-		ui.Button(c, locales.SongExportSample()).
-			Tooltip(locales.SongExportSampleHint()).
-			Disabled(p.state.Busy || p.ExportWave == nil ||
-				tone.Kind != sound.ToneDirectSound &&
-					tone.Kind != sound.ToneWave).
-			OnClick(func() { p.exportSample(tone) })
-	})
+	editable := tone.Err == nil && tone.Kind != sound.ToneUnknown
+	ui.Row(c.Key("tone-form")).
+		Wrap().
+		Gap(8).
+		AlignItems(ui.End).
+		Shrink(0).
+		Children(func() {
+			if editable {
+				p.toneField(c, current, tone, sound.ToneKey, &current.key)
+				p.toneField(c, current, tone, sound.ToneLength, &current.length)
+				p.toneField(c, current, tone, sound.TonePan, &current.pan)
+			}
+			if tone.Err == nil &&
+				(tone.Kind == sound.ToneDirectSound || tone.Kind == sound.ToneWave) {
+				ui.Button(c, locales.SongExportSample()).Shrink(0).
+					Tooltip(locales.SongExportSampleHint()).
+					Disabled(p.state.Busy || p.ExportWave == nil).
+					OnClick(func() { p.exportSample(tone) })
+			}
+		})
 	if !editable {
 		ui.Text(c, locales.SongToneReadOnly()).
 			FontSize(components.FontCaption).
@@ -705,32 +850,32 @@ func (p *Page) toneField(
 	tone sound.Tone,
 	field sound.ToneField,
 	state *value,
-	editable bool,
 ) {
 	label := toneFieldTitle(field)
-	input := ui.TextInput(c.Key(label), &state.text).
-		Label(label).
-		Width(96).
-		Disabled(!editable)
-	if state.invalid {
-		input.TextColor(c.Theme().Danger)
-	}
-	input.OnChange(func() {
-		state.invalid = false
-		parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
-		if err != nil {
-			state.invalid = true
-			return
+	ui.Column(c.Key(field)).Width(100).Gap(3).Children(func() {
+		ui.Text(c, label).
+			FontSize(components.FontCaption).
+			SingleLine().
+			Tooltip(label)
+		input := ui.TextInput(c, &state.text).Label(label).
+			FontFeatures("tnum").TextAlign(ui.End).Disabled(p.state.Busy)
+		if state.invalid {
+			input.TextColor(c.Theme().Danger)
 		}
-		if err := current.draft.SetTone(
-			current.song,
-			tone.Index,
-			field,
-			parsed,
-		); err != nil {
-			state.invalid = true
-		}
-		current.plan = nil
+		input.OnChange(func() {
+			current.plan = nil
+			state.invalid = false
+			parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
+			if err != nil ||
+				current.draft.SetTone(
+					current.song,
+					tone.Index,
+					field,
+					parsed,
+				) != nil {
+				state.invalid = true
+			}
+		})
 	})
 }
 
@@ -792,51 +937,80 @@ func (p *Page) chooseSource(current *entry) {
 	if p.ChooseSource == nil || p.state.Busy {
 		return
 	}
+	session := p.state.Session
 	p.ChooseSource(func(source []byte, name string, err error) {
+		if p.state.Session != session || p.entry != current {
+			return
+		}
 		if err != nil || len(source) == 0 {
 			current.err = err
 			p.state.Report("editor.operation", err)
 			return
 		}
 		p.source, p.sourceName = source, name
+		p.importSong.Focus()
 		p.state.Report("editor.operation", nil)
 	})
 }
 
 // importForm asks which song of the chosen image to copy.
 func (p *Page) importForm(c *ui.Context, current *entry) {
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.SongImportSource(p.sourceName)).
+	ui.Column(c.Key("song-import")).Gap(4).Shrink(0).Children(func() {
+		source := locales.SongImportSource(p.sourceName)
+		ui.Text(c, source).
 			FontSize(components.FontCaption).
 			SingleLine().
-			Tooltip(p.sourceName)
-		input := ui.TextInput(c.Key("song-import-id"), &current.importID.text).
-			Label(locales.SongImportId()).
-			Width(96).
-			Disabled(p.state.Busy)
-		if current.importID.invalid {
-			input.TextColor(c.Theme().Danger)
-		}
-		ui.Button(c, locales.SongImportGo()).
-			Disabled(p.state.Busy).
-			OnClick(func() {
-				id, err := strconv.Atoi(
-					strings.TrimSpace(current.importID.text),
-				)
-				if err != nil {
-					current.importID.invalid = true
-					return
-				}
-				current.importID.invalid = false
-				plan, _, planErr := p.state.Session.Songs.PlanImport(
-					current.draft,
-					p.source,
-					id,
-				)
-				current.plan = plan
-				current.err = planErr
-				p.state.Report("editor.operation", planErr)
-			})
+			Tooltip(source)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
+			label := locales.SongImportId()
+			ui.Column(c.Key("song-import-field")).
+				Width(100).
+				Gap(3).
+				Children(func() {
+					ui.Text(c, label).FontSize(components.FontCaption)
+					input := ui.TextInput(c, &current.importID.text).
+						Bind(&p.importSong).
+						Label(label).
+						FontFeatures("tnum").
+						TextAlign(ui.End).
+						Disabled(p.state.Busy)
+					if current.importID.invalid {
+						input.TextColor(c.Theme().Danger)
+					}
+				})
+			ui.Button(c.Key("song-import-preview"), locales.SongImportGo()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					id, err := strconv.Atoi(
+						strings.TrimSpace(current.importID.text),
+					)
+					if err != nil {
+						current.importID.invalid = true
+						return
+					}
+					current.importID.invalid = false
+					plan, _, planErr := p.state.Session.Songs.PlanImport(
+						current.draft,
+						p.source,
+						id,
+					)
+					current.plan = plan
+					current.err = planErr
+					if planErr == nil {
+						p.source, p.sourceName = nil, ""
+						current.importID = value{}
+						p.applyAction.Focus()
+					}
+					p.state.Report("editor.operation", planErr)
+				})
+			ui.Button(c.Key("song-import-cancel"), locales.Cancel()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					p.source, p.sourceName = nil, ""
+					current.importID = value{}
+					p.songActions.Focus()
+				})
+		})
 	})
 }
 
@@ -845,6 +1019,9 @@ func (p *Page) duplicate(current *entry, song sound.Song) {
 	plan, _, err := p.state.Session.Songs.PlanDuplicate(current.draft, song.ID)
 	current.plan = plan
 	current.err = err
+	if plan != nil {
+		p.applyAction.Focus()
+	}
 	p.state.Report("editor.operation", err)
 }
 
@@ -883,6 +1060,9 @@ func (p *Page) export(song sound.Song) {
 // before any byte is written.
 func (p *Page) preview(current *entry) {
 	current.plan, current.err = p.state.Session.Songs.Plan(current.draft)
+	if current.plan != nil {
+		p.applyAction.Focus()
+	}
 	p.state.Report("editor.operation", current.err)
 }
 
@@ -899,5 +1079,8 @@ func (p *Page) apply(current *entry, plan *sound.Plan) {
 	p.entry = nil
 	if fresh := p.draft(); fresh.draft != nil {
 		fresh.song = min(selected, len(fresh.draft.Songs())-1)
+		fresh.detail = current.detail
+		fresh.tone = current.tone
+		p.songActions.Focus()
 	}
 }

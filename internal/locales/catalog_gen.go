@@ -912,6 +912,16 @@ func (msgs Messages) OpenReference(target string) string {
 	return Catalog.Format(msgs.locale, "open_reference", map[string]any{"target": target})
 }
 
+// SongActions says "Song actions"
+// in the language the app shows.
+func SongActions() string { return In(i18n.Locale()).SongActions() }
+
+// SongActions says "Song actions"
+// in the language of msgs.
+func (msgs Messages) SongActions() string {
+	return Catalog.Format(msgs.locale, "song_actions", nil)
+}
+
 // SongApply says "Apply changes"
 // in the language the app shows.
 func SongApply() string { return In(i18n.Locale()).SongApply() }
@@ -1076,14 +1086,14 @@ func (msgs Messages) SongGroupUnnamed() string {
 	return Catalog.Format(msgs.locale, "song_group_unnamed", nil)
 }
 
-// SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
+// SongHeaderAddress says "Header offset {address}"
 // in the language the app shows.
-func SongHelp() string { return In(i18n.Locale()).SongHelp() }
+func SongHeaderAddress(address string) string { return In(i18n.Locale()).SongHeaderAddress(address) }
 
-// SongHelp says "One row per song. Priority and reverb are header bytes, the voice group is the address of the instrument set every no…"
+// SongHeaderAddress says "Header offset {address}"
 // in the language of msgs.
-func (msgs Messages) SongHelp() string {
-	return Catalog.Format(msgs.locale, "song_help", nil)
+func (msgs Messages) SongHeaderAddress(address string) string {
+	return Catalog.Format(msgs.locale, "song_header_address", map[string]any{"address": address})
 }
 
 // SongId says "ID"
@@ -1106,11 +1116,11 @@ func (msgs Messages) SongImport() string {
 	return Catalog.Format(msgs.locale, "song_import", nil)
 }
 
-// SongImportGo says "Import song"
+// SongImportGo says "Preview import"
 // in the language the app shows.
 func SongImportGo() string { return In(i18n.Locale()).SongImportGo() }
 
-// SongImportGo says "Import song"
+// SongImportGo says "Preview import"
 // in the language of msgs.
 func (msgs Messages) SongImportGo() string {
 	return Catalog.Format(msgs.locale, "song_import_go", nil)
@@ -1196,11 +1206,11 @@ func (msgs Messages) SongOpenHint() string {
 	return Catalog.Format(msgs.locale, "song_open_hint", nil)
 }
 
-// SongPreview says "Preview"
+// SongPreview says "Preview changes"
 // in the language the app shows.
 func SongPreview() string { return In(i18n.Locale()).SongPreview() }
 
-// SongPreview says "Preview"
+// SongPreview says "Preview changes"
 // in the language of msgs.
 func (msgs Messages) SongPreview() string {
 	return Catalog.Format(msgs.locale, "song_preview", nil)
@@ -1256,16 +1266,24 @@ func (msgs Messages) SongSampleUnavailable() string {
 	return Catalog.Format(msgs.locale, "song_sample_unavailable", nil)
 }
 
-// SongShared says "Voice group 0x{address} · shared by {count} songs"
+// SongReserved says "Reserved song slot. Its header is read-only."
 // in the language the app shows.
-func SongShared(address string, count string) string {
-	return In(i18n.Locale()).SongShared(address, count)
+func SongReserved() string { return In(i18n.Locale()).SongReserved() }
+
+// SongReserved says "Reserved song slot. Its header is read-only."
+// in the language of msgs.
+func (msgs Messages) SongReserved() string {
+	return Catalog.Format(msgs.locale, "song_reserved", nil)
 }
 
-// SongShared says "Voice group 0x{address} · shared by {count} songs"
+// SongShared says "{count} songs share this voice group. Tone edits affect all of them."
+// in the language the app shows.
+func SongShared(count string) string { return In(i18n.Locale()).SongShared(count) }
+
+// SongShared says "{count} songs share this voice group. Tone edits affect all of them."
 // in the language of msgs.
-func (msgs Messages) SongShared(address string, count string) string {
-	return Catalog.Format(msgs.locale, "song_shared", map[string]any{"address": address, "count": count})
+func (msgs Messages) SongShared(count string) string {
+	return Catalog.Format(msgs.locale, "song_shared", map[string]any{"count": count})
 }
 
 // SongShowEmpty says "Show reserved rows"
@@ -1378,11 +1396,11 @@ func (msgs Messages) SongTonePanField() string {
 	return Catalog.Format(msgs.locale, "song_tone_pan_field", nil)
 }
 
-// SongToneReadOnly says "The type byte is unclassified or its pointer does not resolve, so only the type is shown."
+// SongToneReadOnly says "This tone is read-only because its type is unknown or its pointer is invalid."
 // in the language the app shows.
 func SongToneReadOnly() string { return In(i18n.Locale()).SongToneReadOnly() }
 
-// SongToneReadOnly says "The type byte is unclassified or its pointer does not resolve, so only the type is shown."
+// SongToneReadOnly says "This tone is read-only because its type is unknown or its pointer is invalid."
 // in the language of msgs.
 func (msgs Messages) SongToneReadOnly() string {
 	return Catalog.Format(msgs.locale, "song_tone_read_only", nil)
@@ -1506,6 +1524,16 @@ func SongUnnamed() string { return In(i18n.Locale()).SongUnnamed() }
 // in the language of msgs.
 func (msgs Messages) SongUnnamed() string {
 	return Catalog.Format(msgs.locale, "song_unnamed", nil)
+}
+
+// SongUnreadable says "The song header is unreadable. This row is read-only."
+// in the language the app shows.
+func SongUnreadable() string { return In(i18n.Locale()).SongUnreadable() }
+
+// SongUnreadable says "The song header is unreadable. This row is read-only."
+// in the language of msgs.
+func (msgs Messages) SongUnreadable() string {
+	return Catalog.Format(msgs.locale, "song_unreadable", nil)
 }
 
 // SongVoiceGroup says "Voice group"
