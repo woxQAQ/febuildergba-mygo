@@ -160,6 +160,8 @@
   "song_reverb": "Reverb",
   "song_reverb_field": "Reverb (0-127)",
   "song_sample_import_review": "Sample: appended record at offset 0x{record}, {length} bytes, {samples} frames at {rate} Hz; the row named 0x{previous}.",
+  "song_sample_rewrite_review": "Sample: rewrote the record at offset 0x{record}, {length} of the {previous_length} bytes it held, {samples} frames at {rate} Hz; nothing was appended.",
+  "@song_sample_rewrite_review": {"placeholders": {"record": {"type": "String"}, "length": {"type": "int"}, "previous_length": {"type": "int"}, "samples": {"type": "int"}, "rate": {"type": "int"}}},
   "song_sample_unavailable": "The selected tone names no wave this build can decode.",
   "song_reserved": "Reserved song slot. Its header is read-only.",
   "song_shared": "{count} songs share this voice group. Tone edits affect all of them.",

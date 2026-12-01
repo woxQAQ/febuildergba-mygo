@@ -75,6 +75,15 @@ func sampleReview(plan *sound.Plan) string {
 	if imported == nil {
 		return ""
 	}
+	if imported.Reused {
+		return locales.SongSampleRewriteReview(
+			fmt.Sprintf("%08X", imported.Record),
+			imported.Length,
+			imported.PreviousLength,
+			imported.Samples,
+			imported.Rate,
+		)
+	}
 	return locales.SongSampleImportReview(
 		fmt.Sprintf("%08X", imported.Record),
 		strconv.Itoa(imported.Length),

@@ -1630,6 +1630,18 @@ func (msgs Messages) SongSampleImportReview(record string, length string, sample
 	return Catalog.Format(msgs.locale, "song_sample_import_review", map[string]any{"record": record, "length": length, "samples": samples, "rate": rate, "previous": previous})
 }
 
+// SongSampleRewriteReview says "Sample: rewrote the record at offset 0x{record}, {length} of the {previous_length} bytes it held, {samples} frames at…"
+// in the language the app shows.
+func SongSampleRewriteReview(record string, length int, previous_length int, samples int, rate int) string {
+	return In(i18n.Locale()).SongSampleRewriteReview(record, length, previous_length, samples, rate)
+}
+
+// SongSampleRewriteReview says "Sample: rewrote the record at offset 0x{record}, {length} of the {previous_length} bytes it held, {samples} frames at…"
+// in the language of msgs.
+func (msgs Messages) SongSampleRewriteReview(record string, length int, previous_length int, samples int, rate int) string {
+	return Catalog.Format(msgs.locale, "song_sample_rewrite_review", map[string]any{"record": record, "length": length, "previous_length": previous_length, "samples": samples, "rate": rate})
+}
+
 // SongSampleUnavailable says "The selected tone names no wave this build can decode."
 // in the language the app shows.
 func SongSampleUnavailable() string { return In(i18n.Locale()).SongSampleUnavailable() }

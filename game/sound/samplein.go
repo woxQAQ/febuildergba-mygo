@@ -133,6 +133,12 @@ type SampleImport struct {
 	Samples int
 	// Previous is the record the row named before, zero when it named none.
 	Previous int
+	// Reused reports a record this image held that the import rewrote where it was,
+	// because this row alone named it and the new record fit: no space is appended.
+	Reused bool
+	// PreviousLength is the extent the replaced record declared, zero when the import
+	// appended.
+	PreviousLength int
 }
 
 // PlanSampleImport encodes one wave file as a tone's sample: the record is appended
@@ -183,28 +189,41 @@ func (e *Editor) PlanSampleImport(
 	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
 		Range: e.source.ProtectRange,
 	})
+	owner := d.owners[group.Address]
+	result = SampleImport{
+		Group:    group.Address,
+		Tone:     index,
+		Length:   len(record),
+		Rate:     rate,
+		Samples:  frames,
+		Previous: int(tone.Words[0]),
+	}
+	// A record this image already holds and nothing else names is rewritten where it is:
+	// the import then costs no space, and the row keeps naming the same offset.
+	if reuse, ok := reclaimable(image.Data, d.table, tone, record); ok {
+		if patchErr := builder.Patch(owner, reuse.At, record); patchErr == nil {
+			result.Record = reuse.At
+			result.Reused = true
+			result.PreviousLength = reuse.Extent
+			plan = &Plan{sample: &result}
+			plan.commit = edit.NewCommit(
+				d.binding,
+				"voicegroup",
+				builder.Plan().Edit,
+			)
+			return plan, result, nil
+		}
+	}
 	at, err := builder.Append(record)
 	if err != nil {
 		return nil, result, err
 	}
 	// #nosec G115 -- append bound the offset by rom.MaxSize.
 	word := binary.LittleEndian.AppendUint32(nil, uint32(0x08000000+at))
-	if err = builder.Patch(
-		d.owners[group.Address],
-		tone.At+toneWords,
-		word,
-	); err != nil {
+	if err = builder.Patch(owner, tone.At+toneWords, word); err != nil {
 		return nil, result, err
 	}
-	result = SampleImport{
-		Group:    group.Address,
-		Tone:     index,
-		Record:   at,
-		Length:   len(record),
-		Rate:     rate,
-		Samples:  frames,
-		Previous: int(tone.Words[0]),
-	}
+	result.Record = at
 	plan = &Plan{sample: &result}
 	plan.commit = edit.NewCommit(d.binding, "voicegroup", builder.Plan().Edit)
 	return plan, result, nil

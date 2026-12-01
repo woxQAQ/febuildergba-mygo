@@ -157,6 +157,7 @@
   "song_reverb": "混响",
   "song_reverb_field": "混响（0–127）",
   "song_sample_import_review": "采样：追加记录偏移 0x{record}，{length} 字节，{samples} 帧、{rate} Hz；音色行原本指向 0x{previous}。",
+  "song_sample_rewrite_review": "采样：就地改写偏移 0x{record} 的记录，写出 {length} 字节（原有 {previous_length} 字节），{samples} 帧、{rate} Hz；没有追加空间。",
   "song_sample_unavailable": "选中音色指向的波形无法解码。",
   "song_reserved": "保留空行，歌曲头只读。",
   "song_shared": "{count} 首歌曲共用此音色组，修改音色会影响这些歌曲。",
