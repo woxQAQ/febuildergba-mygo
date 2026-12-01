@@ -39,15 +39,10 @@ func (s *Editor) RecordResources(kind Kind, id int) ([]RecordResource, error) {
 		specs = []recordResourceSpec{
 			{"record_battle_animation", s.definition.ClassAnimationOffset, 4},
 		}
-		format := s.definition.Terrain
-		for _, column := range format.Columns() {
+		for _, column := range s.definition.ClassResources {
 			specs = append(
 				specs,
-				recordResourceSpec{
-					"record_" + string(column.Kind),
-					column.Offset,
-					format.Count(),
-				},
+				recordResourceSpec{column.Label, column.Offset, column.Length},
 			)
 		}
 	}

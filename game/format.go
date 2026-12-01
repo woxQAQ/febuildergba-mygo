@@ -114,12 +114,27 @@ func (g format) recordFormat(data []byte) records.Format {
 		ItemUseEffects:       g.itemUseEffects,
 		ItemWeaponEffects:    g.itemWeaponEffects,
 		WeaponThresholds:     g.weaponThresholds,
-		Terrain:              g.terrain,
+		ClassResources:       g.classResources(),
 		ClassAnimationOffset: g.classAnimationOffset,
 		NameOf: func(id uint16) (string, error) {
 			return g.text.ReadName(data, id, aliases)
 		},
 	}
+}
+
+// classResources names the pointer operands a class record holds for this
+// version's terrain tables. Records read them as plain columns, so browsing a
+// class does not depend on the terrain editor.
+func (g format) classResources() []records.ClassColumn {
+	var columns []records.ClassColumn
+	for _, column := range g.terrain.Columns() {
+		columns = append(columns, records.ClassColumn{
+			Label:  "record_" + string(column.Kind),
+			Offset: column.Offset,
+			Length: g.terrain.Count(),
+		})
+	}
+	return columns
 }
 
 func (g format) chapterConfig() chapter.Config {

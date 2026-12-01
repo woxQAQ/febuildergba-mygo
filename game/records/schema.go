@@ -2,10 +2,18 @@ package records
 
 import (
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
-	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
+
+// ClassColumn is one pointer operand a class record carries. The owning domain
+// names the table and its record length, so record browsing reads the operand
+// without importing that domain's editor configuration.
+type ClassColumn struct {
+	Label  string
+	Offset int
+	Length int
+}
 
 type Kind string
 
@@ -100,7 +108,7 @@ type Format struct {
 	ItemUseEffects       []ItemChoice
 	ItemWeaponEffects    []ItemChoice
 	WeaponThresholds     []int64
-	Terrain              terrain.Format
+	ClassResources       []ClassColumn
 	ClassAnimationOffset int
 }
 
