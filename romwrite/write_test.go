@@ -1,4 +1,4 @@
-package romwrite
+package romwrite_test
 
 import (
 	"bytes"
@@ -9,13 +9,14 @@ import (
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/rom"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
-func relocationProtection() Protection {
-	owner := Owner{
+func relocationProtection() romwrite.Protection {
+	owner := romwrite.Owner{
 		Resource: "resource",
 	}
-	claims := []Claim{
+	claims := []romwrite.Claim{
 		{
 			Start: 4,
 			End:   8,
@@ -25,7 +26,7 @@ func relocationProtection() Protection {
 		{
 			Start: 8,
 			End:   12,
-			Owner: Owner{
+			Owner: romwrite.Owner{
 				Resource: "independent",
 			},
 			Site: true,
@@ -36,12 +37,12 @@ func relocationProtection() Protection {
 			Owner: owner,
 		},
 	}
-	return Protection{
-		Pointer: func(_ []byte, owner Owner, site int) error {
-			return CheckPointerWrite(claims, owner, site)
+	return romwrite.Protection{
+		Pointer: func(_ []byte, owner romwrite.Owner, site int) error {
+			return romwrite.CheckPointerWrite(claims, owner, site)
 		},
-		Range: func(_ []byte, owner Owner, region Range) error {
-			return CheckRangeWrite(claims, owner, region)
+		Range: func(_ []byte, owner romwrite.Owner, region romwrite.Range) error {
+			return romwrite.CheckRangeWrite(claims, owner, region)
 		},
 	}
 }
@@ -68,13 +69,13 @@ func TestResourceMove(t *testing.T) {
 					0x08000024,
 				) // Known internal reference.
 				copy(data[36:48], "resourceDATA")
-				owner := Owner{
+				owner := romwrite.Owner{
 					Resource: "resource",
 				}
-				move := Move{
+				move := romwrite.Move{
 					Owner:  owner,
-					Source: Range{32, 48},
-					References: []Reference{
+					Source: romwrite.Range{32, 48},
+					References: []romwrite.Reference{
 						{
 							Owner:   owner,
 							Address: 4,
@@ -87,9 +88,9 @@ func TestResourceMove(t *testing.T) {
 				}
 				want := 132
 				if reuse {
-					move.Available = []FreeRange{
+					move.Available = []romwrite.FreeRange{
 						{
-							Range:  Range{65, 96},
+							Range:  romwrite.Range{65, 96},
 							Source: "explicit allocation",
 						},
 					}
@@ -103,7 +104,7 @@ func TestResourceMove(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				builder := NewBuilder(data, relocationProtection())
+				builder := romwrite.NewBuilder(data, relocationProtection())
 				if _, err = builder.Relocate(move); err != nil {
 					t.Fatal(err)
 				}
@@ -156,32 +157,32 @@ func TestMoveRejectsConflicts(t *testing.T) {
 	binary.LittleEndian.PutUint32(data[4:], 0x08000020)
 	for _, tt := range []struct {
 		name string
-		move Move
+		move romwrite.Move
 		want error
 	}{
-		{"missing reference", Move{
-			Source: Range{32, 48},
-		}, ErrReference},
-		{"wrong pointer", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		{"missing reference", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+		}, romwrite.ErrReference},
+		{"wrong pointer", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 8,
 				},
 			},
-		}, ErrReference},
-		{"interior target mismatch", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrReference},
+		{"interior target mismatch", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 					Offset:  1,
 				},
 			},
-		}, ErrReference},
-		{"duplicate reference", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrReference},
+		{"duplicate reference", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
@@ -189,99 +190,99 @@ func TestMoveRejectsConflicts(t *testing.T) {
 					Address: 4,
 				},
 			},
-		}, ErrReference},
-		{"unbounded source", Move{
-			Source: Range{32, 129},
-			References: []Reference{
+		}, romwrite.ErrReference},
+		{"unbounded source", romwrite.Move{
+			Source: romwrite.Range{32, 129},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-		}, ErrRange},
-		{"no evidence", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrRange},
+		{"no evidence", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-			Available: []FreeRange{
+			Available: []romwrite.FreeRange{
 				{
-					Range: Range{64, 96},
+					Range: romwrite.Range{64, 96},
 				},
 			},
-		}, ErrRange},
-		{"source overlap", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrRange},
+		{"source overlap", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-			Available: []FreeRange{
+			Available: []romwrite.FreeRange{
 				{
-					Range:  Range{40, 96},
+					Range:  romwrite.Range{40, 96},
 					Source: "declared",
 				},
 			},
-		}, ErrRange},
-		{"reference overlap", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrRange},
+		{"reference overlap", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-			Available: []FreeRange{
+			Available: []romwrite.FreeRange{
 				{
-					Range:  Range{0, 32},
+					Range:  romwrite.Range{0, 32},
 					Source: "declared",
 				},
 			},
-		}, ErrRange},
-		{"reserved overlap", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrRange},
+		{"reserved overlap", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-			Available: []FreeRange{
+			Available: []romwrite.FreeRange{
 				{
-					Range:  Range{64, 96},
+					Range:  romwrite.Range{64, 96},
 					Source: "declared",
 				},
 			},
-			Reserved: []Range{
+			Reserved: []romwrite.Range{
 				{80, 84},
 			},
-		}, ErrRange},
-		{"free range overlap", Move{
-			Source: Range{32, 48},
-			References: []Reference{
+		}, romwrite.ErrRange},
+		{"free range overlap", romwrite.Move{
+			Source: romwrite.Range{32, 48},
+			References: []romwrite.Reference{
 				{
 					Address: 4,
 				},
 			},
-			Available: []FreeRange{
+			Available: []romwrite.FreeRange{
 				{
-					Range:  Range{64, 96},
+					Range:  romwrite.Range{64, 96},
 					Source: "declared",
 				},
 				{
-					Range:  Range{80, 100},
+					Range:  romwrite.Range{80, 100},
 					Source: "declared",
 				},
 			},
-		}, ErrRange},
+		}, romwrite.ErrRange},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			for i := range tt.move.References {
-				tt.move.References[i].Owner = Owner{
+				tt.move.References[i].Owner = romwrite.Owner{
 					Resource: "resource",
 				}
 			}
-			builder := NewBuilder(data, relocationProtection())
+			builder := romwrite.NewBuilder(data, relocationProtection())
 			if _, err := builder.Relocate(tt.move); !errors.Is(err, tt.want) {
 				t.Fatalf("error %v, want %v", err, tt.want)
 			}
@@ -294,26 +295,26 @@ func TestFullROMRequiresDeclaredSpace(t *testing.T) {
 		0xFF,
 	}, rom.MaxSize)
 	binary.LittleEndian.PutUint32(data[4:], 0x08000020)
-	owner := Owner{
+	owner := romwrite.Owner{
 		Resource: "resource",
 	}
-	move := Move{
+	move := romwrite.Move{
 		Owner:  owner,
-		Source: Range{32, 48},
-		References: []Reference{
+		Source: romwrite.Range{32, 48},
+		References: []romwrite.Reference{
 			{
 				Owner:   owner,
 				Address: 4,
 			},
 		},
 	}
-	builder := NewBuilder(data, relocationProtection())
-	if _, err := builder.Relocate(move); !errors.Is(err, ErrCapacity) {
+	builder := romwrite.NewBuilder(data, relocationProtection())
+	if _, err := builder.Relocate(move); !errors.Is(err, romwrite.ErrCapacity) {
 		t.Fatalf("FF bytes treated as free space: %v", err)
 	}
-	move.Available = []FreeRange{
+	move.Available = []romwrite.FreeRange{
 		{
-			Range:  Range{rom.MaxSize - 16, rom.MaxSize},
+			Range:  romwrite.Range{rom.MaxSize - 16, rom.MaxSize},
 			Source: "declared interval",
 		},
 	}

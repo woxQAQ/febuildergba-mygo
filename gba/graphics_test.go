@@ -1,9 +1,11 @@
-package gba
+package gba_test
 
 import (
 	"bytes"
 	"errors"
 	"testing"
+
+	"github.com/woxQAQ/febuildergba-mygo/gba"
 )
 
 func TestLZ77Streams(t *testing.T) {
@@ -83,16 +85,16 @@ func TestLZ77Streams(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := DecompressLZ77(tt.data, len(tt.want))
+			got, err := gba.DecompressLZ77(tt.data, len(tt.want))
 			if err != nil || !bytes.Equal(got, tt.want) {
 				t.Fatalf("decoded %q, error %v; want %q", got, err, tt.want)
 			}
-			if _, err := DecompressLZ77(
+			if _, err := gba.DecompressLZ77(
 				tt.data,
 				len(tt.want)-1,
 			); !errors.Is(
 				err,
-				ErrGraphics,
+				gba.ErrGraphics,
 			) {
 				t.Fatalf("undersized output limit: %v", err)
 			}
@@ -114,8 +116,14 @@ func TestLZ77RejectsDamagedStreams(t *testing.T) {
 		{0x10, 4, 0, 0, 0x40, 'A', 0, 1}, // Distance two after one literal.
 		{0x10, 0xFF, 0xFF, 0xFF},
 	} {
-		if _, err := DecompressLZ77(data, 4096); !errors.Is(err, ErrGraphics) {
-			t.Errorf("stream %x: %v, want ErrGraphics", data, err)
+		if _, err := gba.DecompressLZ77(
+			data,
+			4096,
+		); !errors.Is(
+			err,
+			gba.ErrGraphics,
+		) {
+			t.Errorf("stream %x: %v, want gba.ErrGraphics", data, err)
 		}
 	}
 }
