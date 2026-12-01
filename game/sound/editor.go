@@ -259,6 +259,8 @@ type Plan struct {
 	copy *Duplication
 	// sample records an imported wave, which appends a record and repoints one row.
 	sample *SampleImport
+	// midi records an imported score, which replaces one track's stream.
+	midi *MIDIImport
 }
 
 // Sample reports the wave an import appends, or nil for another kind of plan.
@@ -267,6 +269,15 @@ func (p *Plan) Sample() *SampleImport {
 		return nil
 	}
 	value := *p.sample
+	return &value
+}
+
+// MIDI reports the score an import wrote, or nil for another kind of plan.
+func (p *Plan) MIDI() *MIDIImport {
+	if p == nil || p.midi == nil {
+		return nil
+	}
+	value := *p.midi
 	return &value
 }
 

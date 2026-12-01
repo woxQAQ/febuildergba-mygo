@@ -68,6 +68,7 @@ type Actions struct {
 	AuditionSong              func(string, []byte)
 	ExportSample              func(string, []byte)
 	ChooseSongSource          func(func([]byte, string, error))
+	ChooseMIDI                func(func([]byte, string, error))
 	ChooseSample              func(func([]byte, string, error))
 	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
@@ -243,6 +244,11 @@ func New() *Workspace {
 	w.songs.ChooseSource = func(done func([]byte, string, error)) {
 		if w.Actions.ChooseSongSource != nil {
 			w.Actions.ChooseSongSource(done)
+		}
+	}
+	w.songs.ChooseMIDI = func(done func([]byte, string, error)) {
+		if w.Actions.ChooseMIDI != nil {
+			w.Actions.ChooseMIDI(done)
 		}
 	}
 	w.songs.ChooseSample = func(done func([]byte, string, error)) {

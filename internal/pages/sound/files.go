@@ -93,6 +93,58 @@ func sampleReview(plan *sound.Plan) string {
 	)
 }
 
+// importMIDI replaces the selected track with the first scored track of a MIDI file. The
+// file is read off the UI thread; a result that arrives after the operator moved on is
+// dropped, like the other imports.
+func (p *Page) importMIDI(current *entry) {
+	if p.ChooseMIDI == nil || p.state.Busy {
+		return
+	}
+	session := p.state.Session
+	draft, song, track := current.draft, current.song, current.track
+	p.ChooseMIDI(func(file []byte, name string, err error) {
+		if p.state.Session != session || p.entry != current ||
+			current.draft != draft || current.song != song {
+			return
+		}
+		if err != nil || len(file) == 0 {
+			current.err = err
+			current.plan = nil
+			p.state.Report("editor.operation", err)
+			return
+		}
+		plan, _, planErr := p.state.Session.Songs.PlanMIDITrack(
+			draft,
+			song,
+			track,
+			file,
+		)
+		current.midiName = name
+		current.plan = plan
+		current.err = planErr
+		if planErr == nil {
+			p.applyAction.Focus()
+		}
+		p.state.Report("editor.operation", planErr)
+	})
+}
+
+// midiReview spells what an import replaces and how much music it brings, so the score
+// that lands on the selected track is read before it is written.
+func midiReview(plan *sound.Plan) string {
+	imported := plan.MIDI()
+	if imported == nil {
+		return ""
+	}
+	return locales.SongImportMidiReview(
+		imported.Source,
+		imported.Track,
+		imported.Notes,
+		imported.Commands,
+		imported.Ticks,
+	)
+}
+
 // chooseSource asks for another image and remembers it; the import itself is a plan the
 // operator applies like any other.
 func (p *Page) chooseSource(current *entry) {

@@ -130,3 +130,43 @@ func chooseSongSource(
 		})
 	}()
 }
+
+// chooseMIDI asks for a Standard MIDI File to import as a song track and reads it,
+// handing the bytes back on the UI thread. The dialog and the read happen off it.
+func chooseMIDI(
+	win *mygo.Window,
+	workspace *pages.Workspace,
+	done func([]byte, string, error),
+) {
+	if workspace.Editor.Busy {
+		return
+	}
+	workspace.Editor.SetBusy(true)
+	go func() {
+		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+			Parent: win,
+			Title:  locales.SongImportMidiTitle(),
+			Filters: []mygo.FileFilter{
+				{
+					Name:       "MIDI",
+					Extensions: []string{"mid", "midi"},
+				},
+			},
+		})
+		var file []byte
+		name := ""
+		if err == nil && len(paths) > 0 {
+			name = filepath.Base(paths[0])
+			file, err = os.ReadFile(paths[0])
+			err = fault.Wrap(
+				err,
+				"app.read_midi",
+				fault.Context{Path: name},
+			)
+		}
+		win.Update(func() {
+			workspace.Editor.SetBusy(false)
+			done(file, name, err)
+		})
+	}()
+}

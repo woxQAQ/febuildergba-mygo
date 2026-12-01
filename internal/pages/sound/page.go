@@ -55,6 +55,8 @@ type entry struct {
 	group    value
 	// importID is the song number to copy from the chosen image.
 	importID value
+	// midiName is the file an import was previewed from, so the review can name it.
+	midiName string
 }
 
 // shareCount includes the voice group addresses currently set in the draft.
@@ -122,6 +124,9 @@ type Page struct {
 	// ChooseSource asks the window for another image to import from. The bytes arrive on
 	// the UI thread; the dialog and the file read happen off it.
 	ChooseSource func(done func(source []byte, name string, err error))
+	// ChooseMIDI asks the window for a Standard MIDI File to import as the selected
+	// track, on the same hand-over as the other files.
+	ChooseMIDI func(done func(file []byte, name string, err error))
 	// source is the image the operator chose, kept until the page resets.
 	source     []byte
 	sourceName string
@@ -153,6 +158,7 @@ func (p *Page) Reset() {
 	fresh := New(p.state)
 	fresh.Export, fresh.ExportWave, fresh.ChooseSource = p.Export, p.ExportWave, p.ChooseSource
 	fresh.ChooseSample, fresh.Audition = p.ChooseSample, p.Audition
+	fresh.ChooseMIDI = p.ChooseMIDI
 	*p = *fresh
 }
 
@@ -581,6 +587,12 @@ func (p *Page) heading(
 					Chosen() {
 					p.chooseSource(current)
 				}
+				if menu.Item(locales.SongImportMidi()).
+					Tooltip(locales.SongImportMidiHint()).
+					Disabled(p.state.Busy || !readable || p.ChooseMIDI == nil).
+					Chosen() {
+					p.importMIDI(current)
+				}
 				if menu.Item(locales.SongDuplicate()).
 					Tooltip(locales.SongDuplicateHint()).
 					Disabled(p.state.Busy || !readable).
@@ -639,6 +651,15 @@ func (p *Page) review(c *ui.Context, current *entry) {
 					}
 					if sampled := sampleReview(current.plan); sampled != "" {
 						ui.Text(c, sampled).FontSize(components.FontCaption)
+					}
+					if scored := midiReview(current.plan); scored != "" {
+						ui.Text(c, scored).FontSize(components.FontCaption)
+					}
+					if current.midiName != "" && current.plan != nil &&
+						current.plan.MIDI() != nil {
+						ui.Text(c, current.midiName).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted)
 					}
 					for _, change := range changes(current.plan) {
 						ui.Text(c, changeText(change)).

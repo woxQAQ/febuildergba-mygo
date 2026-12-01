@@ -522,6 +522,37 @@ func (d *Draft) DeleteCommand(songID, track, command int) error {
 	return nil
 }
 
+// ReplaceTrack replaces a track's whole command sequence, which is how an imported
+// score becomes a stream. The end of the track is written after the commands: FINE is
+// what makes the stream's extent known.
+func (d *Draft) ReplaceTrack(
+	songID, track int,
+	values []CommandValue,
+) error {
+	edited, err := d.editableTrack(songID, track)
+	if err != nil {
+		return err
+	}
+	if len(values) == 0 {
+		return ErrTrackEdit
+	}
+	fresh := make([]editCommand, 0, len(values)+1)
+	for _, value := range values {
+		command, err := encodeValue(d.image, value)
+		if err != nil {
+			return err
+		}
+		fresh = append(fresh, command)
+	}
+	fresh = append(fresh, editCommand{
+		At: -1, Type: fine,
+		raw: []byte{fine},
+	})
+	edited.commands = fresh
+	edited.restructured = true
+	return nil
+}
+
 // ResetTrack drops the edits of one track, so the operator can start over without
 // closing the draft.
 func (d *Draft) ResetTrack(songID, track int) error {

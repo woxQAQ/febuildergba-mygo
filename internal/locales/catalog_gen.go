@@ -1466,6 +1466,48 @@ func (msgs Messages) SongImportId() string {
 	return Catalog.Format(msgs.locale, "song_import_id", nil)
 }
 
+// SongImportMidi says "Import MIDI track…"
+// in the language the app shows.
+func SongImportMidi() string { return In(i18n.Locale()).SongImportMidi() }
+
+// SongImportMidi says "Import MIDI track…"
+// in the language of msgs.
+func (msgs Messages) SongImportMidi() string {
+	return Catalog.Format(msgs.locale, "song_import_midi", nil)
+}
+
+// SongImportMidiHint says "Replaces the selected track with the first track of a MIDI file that holds notes. Notes, waits and the end of the tra…"
+// in the language the app shows.
+func SongImportMidiHint() string { return In(i18n.Locale()).SongImportMidiHint() }
+
+// SongImportMidiHint says "Replaces the selected track with the first track of a MIDI file that holds notes. Notes, waits and the end of the tra…"
+// in the language of msgs.
+func (msgs Messages) SongImportMidiHint() string {
+	return Catalog.Format(msgs.locale, "song_import_midi_hint", nil)
+}
+
+// SongImportMidiReview says "MIDI: file track {source} replaces song track {track} — {notes} notes, {commands} commands over {ticks} ticks."
+// in the language the app shows.
+func SongImportMidiReview(source int, track int, notes int, commands int, ticks int) string {
+	return In(i18n.Locale()).SongImportMidiReview(source, track, notes, commands, ticks)
+}
+
+// SongImportMidiReview says "MIDI: file track {source} replaces song track {track} — {notes} notes, {commands} commands over {ticks} ticks."
+// in the language of msgs.
+func (msgs Messages) SongImportMidiReview(source int, track int, notes int, commands int, ticks int) string {
+	return Catalog.Format(msgs.locale, "song_import_midi_review", map[string]any{"source": source, "track": track, "notes": notes, "commands": commands, "ticks": ticks})
+}
+
+// SongImportMidiTitle says "Choose a MIDI file"
+// in the language the app shows.
+func SongImportMidiTitle() string { return In(i18n.Locale()).SongImportMidiTitle() }
+
+// SongImportMidiTitle says "Choose a MIDI file"
+// in the language of msgs.
+func (msgs Messages) SongImportMidiTitle() string {
+	return Catalog.Format(msgs.locale, "song_import_midi_title", nil)
+}
+
 // SongImportSample says "Import sample…"
 // in the language the app shows.
 func SongImportSample() string { return In(i18n.Locale()).SongImportSample() }
