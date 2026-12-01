@@ -67,6 +67,7 @@ type Actions struct {
 	ExportMIDI                func(string, []byte)
 	ExportSample              func(string, []byte)
 	ChooseSongSource          func(func([]byte, string, error))
+	ChooseSample              func(func([]byte, string, error))
 	ImportPatchData           func(func([]byte, error))
 	MenuStateChanged          func()
 	SetAppearance             func(mygo.ThemeSource)
@@ -236,6 +237,11 @@ func New() *Workspace {
 	w.songs.ChooseSource = func(done func([]byte, string, error)) {
 		if w.Actions.ChooseSongSource != nil {
 			w.Actions.ChooseSongSource(done)
+		}
+	}
+	w.songs.ChooseSample = func(done func([]byte, string, error)) {
+		if w.Actions.ChooseSample != nil {
+			w.Actions.ChooseSample(done)
 		}
 	}
 	w.patches = patches.New(w.Editor, patches.Actions{

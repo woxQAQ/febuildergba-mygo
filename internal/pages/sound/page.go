@@ -80,6 +80,9 @@ type Page struct {
 	Export func(name string, content []byte)
 	// ExportWave hands a decoded sample to the same dialog.
 	ExportWave func(name string, content []byte)
+	// ChooseSample asks the window for a WAV file to import as a sample. The bytes
+	// arrive on the UI thread.
+	ChooseSample func(done func(file []byte, name string, err error))
 	// openSong is a row a reference asked for, applied once the table is read.
 	openSong int
 	// openGroup is a voice group address to reveal through the song that names it.
@@ -128,6 +131,7 @@ func (p *Page) OpenVoiceGroup(address int) {
 func (p *Page) Reset() {
 	fresh := New(p.state)
 	fresh.Export, fresh.ExportWave, fresh.ChooseSource = p.Export, p.ExportWave, p.ChooseSource
+	fresh.ChooseSample = p.ChooseSample
 	*p = *fresh
 }
 
@@ -605,6 +609,9 @@ func (p *Page) review(c *ui.Context, current *entry) {
 					}
 					if copied := copyReview(current.plan); copied != "" {
 						ui.Text(c, copied).FontSize(components.FontCaption)
+					}
+					if sampled := sampleReview(current.plan); sampled != "" {
+						ui.Text(c, sampled).FontSize(components.FontCaption)
 					}
 					for _, change := range changes(current.plan) {
 						ui.Text(c, changeText(change)).

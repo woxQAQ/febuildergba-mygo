@@ -174,13 +174,21 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 				p.toneField(c, current, tone, sound.ToneLength, &current.length)
 				p.toneField(c, current, tone, sound.TonePan, &current.pan)
 			}
-			if tone.Err == nil &&
+			if tone.At >= 0 &&
 				(tone.Kind == sound.ToneDirectSound || tone.Kind == sound.ToneWave) {
-				ui.Button(c, locales.SongExportSample()).Shrink(0).
-					Tooltip(locales.SongExportSampleHint()).
-					Disabled(p.state.Busy || p.ExportWave == nil).
+				if tone.Err == nil {
+					ui.Button(c, locales.SongExportSample()).Shrink(0).
+						Tooltip(locales.SongExportSampleHint()).
+						Disabled(p.state.Busy || p.ExportWave == nil).
+						OnClick(func() {
+							p.exportSample(tone)
+						})
+				}
+				ui.Button(c, locales.SongImportSample()).Shrink(0).
+					Tooltip(locales.SongImportSampleHint()).
+					Disabled(p.state.Busy || p.ChooseSample == nil).
 					OnClick(func() {
-						p.exportSample(tone)
+						p.importSample(current, tone)
 					})
 			}
 		})

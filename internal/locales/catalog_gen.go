@@ -1146,6 +1146,36 @@ func (msgs Messages) SongImportId() string {
 	return Catalog.Format(msgs.locale, "song_import_id", nil)
 }
 
+// SongImportSample says "Import sample…"
+// in the language the app shows.
+func SongImportSample() string { return In(i18n.Locale()).SongImportSample() }
+
+// SongImportSample says "Import sample…"
+// in the language of msgs.
+func (msgs Messages) SongImportSample() string {
+	return Catalog.Format(msgs.locale, "song_import_sample", nil)
+}
+
+// SongImportSampleHint says "Writes the chosen WAV as the selected tone's sample: the record is appended to the end of the image and the row is po…"
+// in the language the app shows.
+func SongImportSampleHint() string { return In(i18n.Locale()).SongImportSampleHint() }
+
+// SongImportSampleHint says "Writes the chosen WAV as the selected tone's sample: the record is appended to the end of the image and the row is po…"
+// in the language of msgs.
+func (msgs Messages) SongImportSampleHint() string {
+	return Catalog.Format(msgs.locale, "song_import_sample_hint", nil)
+}
+
+// SongImportSampleTitle says "Choose a WAV to import"
+// in the language the app shows.
+func SongImportSampleTitle() string { return In(i18n.Locale()).SongImportSampleTitle() }
+
+// SongImportSampleTitle says "Choose a WAV to import"
+// in the language of msgs.
+func (msgs Messages) SongImportSampleTitle() string {
+	return Catalog.Format(msgs.locale, "song_import_sample_title", nil)
+}
+
 // SongImportSource says "Source: {name}"
 // in the language the app shows.
 func SongImportSource(name string) string { return In(i18n.Locale()).SongImportSource(name) }
@@ -1254,6 +1284,18 @@ func SongReverbField() string { return In(i18n.Locale()).SongReverbField() }
 // in the language of msgs.
 func (msgs Messages) SongReverbField() string {
 	return Catalog.Format(msgs.locale, "song_reverb_field", nil)
+}
+
+// SongSampleImportReview says "Sample: appended record at offset 0x{record}, {length} bytes, {samples} frames at {rate} Hz; the row named 0x{previous}."
+// in the language the app shows.
+func SongSampleImportReview(record string, length string, samples string, rate string, previous string) string {
+	return In(i18n.Locale()).SongSampleImportReview(record, length, samples, rate, previous)
+}
+
+// SongSampleImportReview says "Sample: appended record at offset 0x{record}, {length} bytes, {samples} frames at {rate} Hz; the row named 0x{previous}."
+// in the language of msgs.
+func (msgs Messages) SongSampleImportReview(record string, length string, samples string, rate string, previous string) string {
+	return Catalog.Format(msgs.locale, "song_sample_import_review", map[string]any{"record": record, "length": length, "samples": samples, "rate": rate, "previous": previous})
 }
 
 // SongSampleUnavailable says "The selected tone names no wave this build can decode."

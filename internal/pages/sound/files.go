@@ -32,6 +32,58 @@ func (p *Page) exportSample(tone sound.Tone) {
 	p.ExportWave(fmt.Sprintf("tone %03d.wav", tone.Index), file)
 }
 
+// importSample asks for a WAV file and freezes it as the selected tone's sample: the
+// record is appended and the row is pointed at it, so the review names both before
+// any byte is written.
+func (p *Page) importSample(current *entry, tone sound.Tone) {
+	if p.ChooseSample == nil || p.state.Busy {
+		return
+	}
+	session := p.state.Session
+	song := current.song
+	p.ChooseSample(func(file []byte, name string, err error) {
+		// The dialog outlives the frame that opened it: a result that arrives after the
+		// operator moved to another song or another reading is not this row's plan.
+		if p.state.Session != session || p.entry != current ||
+			current.song != song {
+			return
+		}
+		if err != nil || len(file) == 0 {
+			current.err = err
+			p.state.Report("editor.operation", err)
+			return
+		}
+		plan, _, planErr := p.state.Session.Songs.PlanSampleImport(
+			current.draft,
+			song,
+			tone.Index,
+			file,
+		)
+		current.plan = plan
+		current.err = planErr
+		if planErr == nil {
+			p.applyAction.Focus()
+		}
+		p.state.Report("editor.operation", planErr)
+	})
+}
+
+// sampleReview spells what an import appends and the row it repoints, so the operator
+// sees the record it allocates before any byte is written.
+func sampleReview(plan *sound.Plan) string {
+	imported := plan.Sample()
+	if imported == nil {
+		return ""
+	}
+	return locales.SongSampleImportReview(
+		fmt.Sprintf("%08X", imported.Record),
+		strconv.Itoa(imported.Length),
+		strconv.Itoa(imported.Samples),
+		strconv.Itoa(imported.Rate),
+		fmt.Sprintf("%08X", imported.Previous),
+	)
+}
+
 // chooseSource asks for another image and remembers it; the import itself is a plan the
 // operator applies like any other.
 func (p *Page) chooseSource(current *entry) {

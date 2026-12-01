@@ -242,6 +242,17 @@ type Plan struct {
 	changes []Change
 	// copy records a duplication, which appends payloads rather than changing fields.
 	copy *Duplication
+	// sample records an imported wave, which appends a record and repoints one row.
+	sample *SampleImport
+}
+
+// Sample reports the wave an import appends, or nil for another kind of plan.
+func (p *Plan) Sample() *SampleImport {
+	if p == nil || p.sample == nil {
+		return nil
+	}
+	value := *p.sample
+	return &value
 }
 
 // Copy reports the duplication a plan performs, or nil for a field edit.
