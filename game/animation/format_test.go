@@ -1,0 +1,168 @@
+package animation_test
+
+import (
+	"encoding/binary"
+	"slices"
+	"testing"
+
+	"github.com/woxQAQ/febuildergba-mygo/game"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
+	"github.com/woxQAQ/febuildergba-mygo/internal/testutil"
+	"github.com/woxQAQ/febuildergba-mygo/romwrite"
+)
+
+func openAnimation(t *testing.T, version string) (*game.Session, animation.Format) {
+	t.Helper()
+	session := testutil.Open(t, testutil.NewAnimationFixture(version))
+	return session, session.AnimationFormat()
+}
+
+// TestAnimationListReadsRowsAndTheirPayloads covers the list as a page needs it: names,
+// the five payload offsets, and the compressed streams whose extents come from their own
+// headers rather than from a guess.
+func TestAnimationListReadsRowsAndTheirPayloads(t *testing.T) {
+	for _, version := range testutil.Games() {
+		t.Run(version.Name, func(t *testing.T) {
+			session, format := openAnimation(t, version.Name)
+			data := session.Document.Snapshot().Data
+			list, err := session.AnimationList(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The fixture writes two readable rows and leaves a row of zeroes after them.
+			if len(list.Records) != 2 {
+				t.Fatalf("rows = %d, want 2", len(list.Records))
+			}
+			first := list.Records[0]
+			if first.Name != "lorm_sp1" || first.Err != nil {
+				t.Fatalf("first row = %+v", first)
+			}
+			fixture := testutil.NewAnimationFixture(version.Name)
+			for name, want := range map[string][2]int{
+				"section": {first.Section, fixture.GetPosition("animation_section")},
+				"frame":   {first.Frame, fixture.GetPosition("animation_frame")},
+				"right":   {first.Right, fixture.GetPosition("animation_right")},
+				"left":    {first.Left, fixture.GetPosition("animation_left")},
+				"palette": {first.Palette, fixture.GetPosition("animation_palette")},
+			} {
+				if want[0] != want[1] {
+					t.Fatalf("%s = %#x, want %#x", name, want[0], want[1])
+				}
+			}
+			claims := format.Claims(data)
+			for _, stream := range []int{
+				first.Frame,
+				first.Right,
+				first.Left,
+				first.Palette,
+			} {
+				size, ok := animation.StreamSize(data, stream)
+				if !ok || size <= 4 {
+					t.Fatalf("stream %#x size = %d, %v", stream, size, ok)
+				}
+				if !coveredBy(claims, stream, stream+size) {
+					t.Fatalf("claims do not cover the stream at %#x", stream)
+				}
+			}
+			section := first.Section
+			if !coveredBy(
+				claims,
+				section,
+				section+animation.SectionSlots*4,
+			) {
+				t.Fatal("claims do not cover the section table")
+			}
+			if !coveredBy(claims, format.List, format.List+4) {
+				t.Fatal("claims do not cover the list slot")
+			}
+		})
+	}
+}
+
+func coveredBy(claims []romwrite.Claim, start, end int) bool {
+	return slices.ContainsFunc(claims, func(claim romwrite.Claim) bool {
+		return claim.Start <= start && end <= claim.End
+	})
+}
+
+// TestAnimationListStopsWhereARowDoesNotRead covers the end of the scan: the table has no
+// terminator, so the first row whose three required words do not resolve ends the list
+// rather than becoming a row of damage.
+func TestAnimationListStopsWhereARowDoesNotRead(t *testing.T) {
+	session, format := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	fixture := testutil.NewAnimationFixture("FE8U")
+	broken := append([]byte(nil), data...)
+	binary.LittleEndian.PutUint32(
+		broken[fixture.GetPosition("animation_rows")+32+animation.RightWord:],
+		0,
+	)
+	list, err := animation.Read(broken, format)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Records) != 1 {
+		t.Fatalf("rows = %d, want 1", len(list.Records))
+	}
+}
+
+// TestAnimationSPListNamesWhatAClassPlays covers the first step of the chain: a class word
+// reaches item-or-weapon rows, and each row names a one-based list number.
+func TestAnimationSPListNamesWhatAClassPlays(t *testing.T) {
+	session, _ := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	entries, err := animation.ReadSP(data, 0x081D8000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("entries = %+v", entries)
+	}
+	if entries[0].Value != 0x22 || entries[0].Selector != 0 ||
+		entries[0].Animation != 1 || entries[0].AnimationID() != 0 {
+		t.Fatalf("first entry = %+v", entries[0])
+	}
+	if entries[1].Value != 0x03 || entries[1].Selector != 1 ||
+		entries[1].AnimationID() != 1 {
+		t.Fatalf("second entry = %+v", entries[1])
+	}
+	// Class 1 names the list; class 0 names nothing.
+	first := session.AnimationUsers(data, 0)
+	if len(first) != 1 || first[0].Class != 1 || first[0].Entry.Selector != 0 {
+		t.Fatalf("users of animation 0 = %+v", first)
+	}
+	second := session.AnimationUsers(data, 1)
+	if len(second) != 1 || second[0].Entry.Selector != 1 {
+		t.Fatalf("users of animation 1 = %+v", second)
+	}
+	if none := session.AnimationUsers(data, 2); len(none) != 0 {
+		t.Fatalf("users of an unplayed animation = %+v", none)
+	}
+}
+
+// TestAnimationClaimsNameTheRowOwner covers sharing: a row and its payloads belong to the
+// animation, so another resource cannot write them without saying so.
+func TestAnimationClaimsNameTheRowOwner(t *testing.T) {
+	session, format := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	list, err := session.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims := format.Claims(data)
+	first := list.Records[0]
+	var owners []int
+	for _, claim := range claims {
+		if claim.Start <= first.At &&
+			first.At+animation.RecordSize <= claim.End &&
+			claim.Owner.Resource == "battle_animation" {
+			owners = append(owners, claim.Owner.ID)
+		}
+	}
+	if !slices.Contains(owners, 0) {
+		t.Fatalf("row 0 is not owned by animation 0: %v", owners)
+	}
+	if slices.Contains(owners, 1) {
+		t.Fatalf("row 0 is also owned by animation 1: %v", owners)
+	}
+}

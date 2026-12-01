@@ -29,6 +29,7 @@ const (
 	textsPage      workspacePage = "text_editor"
 	portraitsPage  workspacePage = "portrait_table"
 	songsPage      workspacePage = "sound_editor"
+	animationsPage workspacePage = "animation_table"
 	patchesPage    workspacePage = "patch_catalog"
 )
 
@@ -57,7 +58,7 @@ var workspaceGroups = [workspaceGroupCount][]workspacePage{
 		shopsPage,
 		quotesPage,
 	},
-	assetsGroup: {textsPage, portraitsPage, songsPage},
+	assetsGroup: {textsPage, portraitsPage, songsPage, animationsPage},
 	toolsGroup:  {patchesPage},
 }
 
@@ -202,6 +203,8 @@ func (w *Workspace) editorPage(c *ui.Context, recordTab int) {
 		w.arenas.View(c)
 	case songsPage:
 		w.songs.View(c)
+	case animationsPage:
+		w.animations.View(c)
 	case worldMapPage:
 		w.worldmap.View(c)
 	case patchesPage:

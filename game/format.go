@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/chapter"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
@@ -43,6 +44,7 @@ type format struct {
 	terrain          terrain.Format
 	sprites          sprite.Format
 	songs            sound.Format
+	animations       animation.Format
 	// classAnimationOffset is the class record's battle-animation pointer
 	// position, 48 in FE6 and 52 in the later generations.
 	classAnimationOffset int

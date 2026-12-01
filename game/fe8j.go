@@ -1,6 +1,7 @@
 package game
 
 import (
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/chapter"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
@@ -96,6 +97,13 @@ func fe8jFormat() format {
 			RoomSize: 16,
 			RoomSong: 0,
 			RoomName: 12,
+		},
+		// The pinned baseline reaches the animation list through a word the game
+		// code loads; the first of the references the pinned editor searches is
+		// this slot, and the other references hold the same word on every dump we
+		// checked.
+		animations: animation.Format{
+			List: 0x5a97c,
 		},
 		sprites: sprite.Format{
 			Standing: []int{

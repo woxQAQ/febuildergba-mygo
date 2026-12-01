@@ -5,6 +5,7 @@ package game
 
 import (
 	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
@@ -350,6 +351,61 @@ func (s *Session) worldmapSource() worldmap.Source {
 		ProtectRange:   s.protectRange,
 		ProtectPointer: s.protectPointer,
 	}
+}
+
+// AnimationList reads the battle animation list of the supplied image. Nothing here
+// writes it yet: the list is read so a page can name what a class plays and so claims
+// can declare the payloads.
+func (s *Session) AnimationList(data []byte) (animation.List, error) {
+	return animation.Read(data, s.format.animations)
+}
+
+// AnimationFormat reports where this version declares its animation list.
+func (s *Session) AnimationFormat() animation.Format {
+	return s.format.animations
+}
+
+// AnimationUser is one class row that selects an animation, with the row of its own list
+// that does it.
+type AnimationUser struct {
+	Class int
+	Name  string
+	Entry animation.SPEntry
+}
+
+// AnimationUsers lists the class rows whose item-or-weapon list selects the animation,
+// in class order. It answers "who would change if this record changed" before anything
+// is written: the animation list is shared, and two classes may name one row.
+func (s *Session) AnimationUsers(data []byte, id int) []AnimationUser {
+	var users []AnimationUser
+	inspection := s.Records.Inspect(data)
+	for _, table := range inspection.Tables {
+		if table.Kind != records.Classes || table.Err != nil {
+			continue
+		}
+		for _, row := range table.Rows {
+			site := row.Address + s.format.classAnimationOffset
+			address := int(gba.Uint32(data, site))
+			if address == 0 {
+				continue
+			}
+			entries, err := animation.ReadSP(data, address)
+			if err != nil {
+				continue
+			}
+			for _, entry := range entries {
+				if entry.AnimationID() != id {
+					continue
+				}
+				users = append(users, AnimationUser{
+					Class: row.ID,
+					Name:  row.Name,
+					Entry: entry,
+				})
+			}
+		}
+	}
+	return users
 }
 
 // SongTable reads the song table of the supplied image. Editing goes through

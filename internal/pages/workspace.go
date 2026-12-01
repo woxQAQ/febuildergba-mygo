@@ -20,6 +20,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+	"github.com/woxQAQ/febuildergba-mygo/internal/pages/animations"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/arenas"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/eventeditor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/patches"
@@ -76,24 +77,25 @@ type Actions struct {
 }
 
 type Workspace struct {
-	Editor    *editor.State
-	Actions   Actions
-	page      workspacePage
-	lastPage  [workspaceGroupCount]workspacePage
-	records   *recordspage.Page
-	texts     *texteditor.Page
-	scripts   *eventeditor.Page
-	portraits *portraits.Page
-	shops     *shops.Page
-	quotes    *quotes.Page
-	defeats   map[int]*quotes.Page
-	supports  *supports.Page
-	arenas    *arenas.Page
-	songs     *sound.Page
-	worldmap  *worldmaps.Page
-	patches   *patches.Page
-	zoomLevel int
-	menuState struct {
+	Editor     *editor.State
+	Actions    Actions
+	page       workspacePage
+	lastPage   [workspaceGroupCount]workspacePage
+	records    *recordspage.Page
+	texts      *texteditor.Page
+	scripts    *eventeditor.Page
+	portraits  *portraits.Page
+	shops      *shops.Page
+	quotes     *quotes.Page
+	defeats    map[int]*quotes.Page
+	supports   *supports.Page
+	arenas     *arenas.Page
+	songs      *sound.Page
+	animations *animations.Page
+	worldmap   *worldmaps.Page
+	patches    *patches.Page
+	zoomLevel  int
+	menuState  struct {
 		text    bool
 		draft   bool
 		undo    bool
@@ -225,6 +227,7 @@ func New() *Workspace {
 		},
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
+	w.animations = animations.New(w.Editor)
 	w.songs = sound.New(w.Editor)
 	w.songs.Export = func(name string, content []byte) {
 		if w.Actions.ExportMIDI != nil {
@@ -364,6 +367,7 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.supports.Reset()
 	w.arenas.Reset()
 	w.songs.Reset()
+	w.animations.Reset()
 	w.worldmap.Reset()
 	w.patches.Reset()
 	w.page = charactersPage

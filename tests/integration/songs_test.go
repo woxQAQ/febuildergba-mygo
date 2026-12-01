@@ -6,9 +6,11 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
@@ -328,4 +330,40 @@ func waveFile(samples []byte) []byte {
 	// #nosec G115 -- the body is this test's own bytes.
 	file = binary.LittleEndian.AppendUint32(file, uint32(len(samples)))
 	return append(file, samples...)
+}
+
+// readAnimationList covers the animation chain on the offered image: the list reads, the
+// first class that names a row is found through its own item-or-weapon list, and the
+// claims cover the rows and the payloads.
+func readAnimationList(t *testing.T, s *game.Session) {
+	data := s.Document.Snapshot().Data
+	list, err := s.AnimationList(data)
+	if err != nil {
+		t.Skipf("no animation list: %v", err)
+	}
+	if len(list.Records) < 2 {
+		t.Skipf("list holds %d rows", len(list.Records))
+	}
+	first := list.Records[0]
+	if first.Err != nil || first.Name == "" {
+		t.Fatalf("first row = %+v", first)
+	}
+	users := s.AnimationUsers(data, 0)
+	if len(users) == 0 {
+		t.Skip("no class names the first animation")
+	}
+	claims := s.AnimationFormat().Claims(data)
+	row := romwrite.Range{Start: first.At, End: first.At + animation.RecordSize}
+	if !slices.ContainsFunc(claims, func(claim romwrite.Claim) bool {
+		return claim.Start <= row.Start && row.End <= claim.End
+	}) {
+		t.Fatal("claims do not cover the first row")
+	}
+	t.Logf(
+		"rows=%d first=%q used-by-class=%d selector=%d",
+		len(list.Records),
+		first.Name,
+		users[0].Class,
+		users[0].Entry.Selector,
+	)
 }

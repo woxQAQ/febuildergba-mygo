@@ -34,6 +34,218 @@ type Messages struct{ locale string }
 // source language.
 func In(locale string) Messages { return Messages{locale} }
 
+// AnimationAddress says "Offset"
+// in the language the app shows.
+func AnimationAddress() string { return In(i18n.Locale()).AnimationAddress() }
+
+// AnimationAddress says "Offset"
+// in the language of msgs.
+func (msgs Messages) AnimationAddress() string {
+	return Catalog.Format(msgs.locale, "animation_address", nil)
+}
+
+// AnimationBytes says "Bytes"
+// in the language the app shows.
+func AnimationBytes() string { return In(i18n.Locale()).AnimationBytes() }
+
+// AnimationBytes says "Bytes"
+// in the language of msgs.
+func (msgs Messages) AnimationBytes() string {
+	return Catalog.Format(msgs.locale, "animation_bytes", nil)
+}
+
+// AnimationClass says "Class"
+// in the language the app shows.
+func AnimationClass() string { return In(i18n.Locale()).AnimationClass() }
+
+// AnimationClass says "Class"
+// in the language of msgs.
+func (msgs Messages) AnimationClass() string {
+	return Catalog.Format(msgs.locale, "animation_class", nil)
+}
+
+// AnimationFrame says "Frame data"
+// in the language the app shows.
+func AnimationFrame() string { return In(i18n.Locale()).AnimationFrame() }
+
+// AnimationFrame says "Frame data"
+// in the language of msgs.
+func (msgs Messages) AnimationFrame() string {
+	return Catalog.Format(msgs.locale, "animation_frame", nil)
+}
+
+// AnimationLeftOam says "Left-hand OAM"
+// in the language the app shows.
+func AnimationLeftOam() string { return In(i18n.Locale()).AnimationLeftOam() }
+
+// AnimationLeftOam says "Left-hand OAM"
+// in the language of msgs.
+func (msgs Messages) AnimationLeftOam() string {
+	return Catalog.Format(msgs.locale, "animation_left_oam", nil)
+}
+
+// AnimationNoList says "This image has no animation list the version declares."
+// in the language the app shows.
+func AnimationNoList() string { return In(i18n.Locale()).AnimationNoList() }
+
+// AnimationNoList says "This image has no animation list the version declares."
+// in the language of msgs.
+func (msgs Messages) AnimationNoList() string {
+	return Catalog.Format(msgs.locale, "animation_no_list", nil)
+}
+
+// AnimationNoMatch says "No animation matches the search."
+// in the language the app shows.
+func AnimationNoMatch() string { return In(i18n.Locale()).AnimationNoMatch() }
+
+// AnimationNoMatch says "No animation matches the search."
+// in the language of msgs.
+func (msgs Messages) AnimationNoMatch() string {
+	return Catalog.Format(msgs.locale, "animation_no_match", nil)
+}
+
+// AnimationNoUsers says "No class selects this animation."
+// in the language the app shows.
+func AnimationNoUsers() string { return In(i18n.Locale()).AnimationNoUsers() }
+
+// AnimationNoUsers says "No class selects this animation."
+// in the language of msgs.
+func (msgs Messages) AnimationNoUsers() string {
+	return Catalog.Format(msgs.locale, "animation_no_users", nil)
+}
+
+// AnimationPalette says "Palette"
+// in the language the app shows.
+func AnimationPalette() string { return In(i18n.Locale()).AnimationPalette() }
+
+// AnimationPalette says "Palette"
+// in the language of msgs.
+func (msgs Messages) AnimationPalette() string {
+	return Catalog.Format(msgs.locale, "animation_palette", nil)
+}
+
+// AnimationPayload says "Payload"
+// in the language the app shows.
+func AnimationPayload() string { return In(i18n.Locale()).AnimationPayload() }
+
+// AnimationPayload says "Payload"
+// in the language of msgs.
+func (msgs Messages) AnimationPayload() string {
+	return Catalog.Format(msgs.locale, "animation_payload", nil)
+}
+
+// AnimationReadOnly says "This page reads the list and who selects it. Editing and the frame preview are not implemented; the record layout and…"
+// in the language the app shows.
+func AnimationReadOnly() string { return In(i18n.Locale()).AnimationReadOnly() }
+
+// AnimationReadOnly says "This page reads the list and who selects it. Editing and the frame preview are not implemented; the record layout and…"
+// in the language of msgs.
+func (msgs Messages) AnimationReadOnly() string {
+	return Catalog.Format(msgs.locale, "animation_read_only", nil)
+}
+
+// AnimationRightOam says "Right-hand OAM"
+// in the language the app shows.
+func AnimationRightOam() string { return In(i18n.Locale()).AnimationRightOam() }
+
+// AnimationRightOam says "Right-hand OAM"
+// in the language of msgs.
+func (msgs Messages) AnimationRightOam() string {
+	return Catalog.Format(msgs.locale, "animation_right_oam", nil)
+}
+
+// AnimationSection says "Section table"
+// in the language the app shows.
+func AnimationSection() string { return In(i18n.Locale()).AnimationSection() }
+
+// AnimationSection says "Section table"
+// in the language of msgs.
+func (msgs Messages) AnimationSection() string {
+	return Catalog.Format(msgs.locale, "animation_section", nil)
+}
+
+// AnimationSelectItem says "Item {value}"
+// in the language the app shows.
+func AnimationSelectItem(value string) string { return In(i18n.Locale()).AnimationSelectItem(value) }
+
+// AnimationSelectItem says "Item {value}"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectItem(value string) string {
+	return Catalog.Format(msgs.locale, "animation_select_item", map[string]any{"value": value})
+}
+
+// AnimationSelectType says "Weapon type {value}"
+// in the language the app shows.
+func AnimationSelectType(value string) string { return In(i18n.Locale()).AnimationSelectType(value) }
+
+// AnimationSelectType says "Weapon type {value}"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectType(value string) string {
+	return Catalog.Format(msgs.locale, "animation_select_type", map[string]any{"value": value})
+}
+
+// AnimationSelectUnknown says "Selector {value}"
+// in the language the app shows.
+func AnimationSelectUnknown(value string) string {
+	return In(i18n.Locale()).AnimationSelectUnknown(value)
+}
+
+// AnimationSelectUnknown says "Selector {value}"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectUnknown(value string) string {
+	return Catalog.Format(msgs.locale, "animation_select_unknown", map[string]any{"value": value})
+}
+
+// AnimationSelector says "Selected by"
+// in the language the app shows.
+func AnimationSelector() string { return In(i18n.Locale()).AnimationSelector() }
+
+// AnimationSelector says "Selected by"
+// in the language of msgs.
+func (msgs Messages) AnimationSelector() string {
+	return Catalog.Format(msgs.locale, "animation_selector", nil)
+}
+
+// AnimationTable says "Animations"
+// in the language the app shows.
+func AnimationTable() string { return In(i18n.Locale()).AnimationTable() }
+
+// AnimationTable says "Animations"
+// in the language of msgs.
+func (msgs Messages) AnimationTable() string {
+	return Catalog.Format(msgs.locale, "animation_table", nil)
+}
+
+// AnimationUnnamed says "Unnamed animation"
+// in the language the app shows.
+func AnimationUnnamed() string { return In(i18n.Locale()).AnimationUnnamed() }
+
+// AnimationUnnamed says "Unnamed animation"
+// in the language of msgs.
+func (msgs Messages) AnimationUnnamed() string {
+	return Catalog.Format(msgs.locale, "animation_unnamed", nil)
+}
+
+// AnimationUsedBy says "Classes that select this animation"
+// in the language the app shows.
+func AnimationUsedBy() string { return In(i18n.Locale()).AnimationUsedBy() }
+
+// AnimationUsedBy says "Classes that select this animation"
+// in the language of msgs.
+func (msgs Messages) AnimationUsedBy() string {
+	return Catalog.Format(msgs.locale, "animation_used_by", nil)
+}
+
+// AnimationUsers says "Classes selecting this animation"
+// in the language the app shows.
+func AnimationUsers() string { return In(i18n.Locale()).AnimationUsers() }
+
+// AnimationUsers says "Classes selecting this animation"
+// in the language of msgs.
+func (msgs Messages) AnimationUsers() string {
+	return Catalog.Format(msgs.locale, "animation_users", nil)
+}
+
 // Arena says "Arena"
 // in the language the app shows.
 func Arena() string { return In(i18n.Locale()).Arena() }
