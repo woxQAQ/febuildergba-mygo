@@ -1,48 +1,95 @@
 {
   "animation_address": "Offset",
   "animation_apply": "Apply changes",
+  "animation_budget": "Decoded frame data {frame} bytes, OAM {oam} bytes",
+  "@animation_budget": { "placeholders": { "frame": { "type": "int" }, "oam": { "type": "int" } } },
   "animation_bytes": "Bytes",
   "animation_canvas": "Animation frame preview",
-  "animation_canvas_size": "248 × 160 canvas",
   "animation_class": "Class",
+  "animation_exchange_none": "None",
   "animation_frame": "Frame data",
   "animation_frame_index": "Frame",
+  "animation_frame_missing": "This mode holds no frame to draw:",
+  "animation_frame_over": "Frame data is {bytes} bytes, over the {limit} the engine holds.",
+  "@animation_frame_over": {
+    "placeholders": { "bytes": { "type": "int" }, "limit": { "type": "int" } }
+  },
+  "animation_hand": "OAM stream",
+  "animation_hand_left": "Far side",
+  "animation_hand_right": "Near side",
   "animation_independent": "Animation {id}: copied {payloads} payloads, {bytes} bytes, to new offsets.",
-  "@animation_independent": {"placeholders": {"id": {"type": "int"}, "payloads": {"type": "int"}, "bytes": {"type": "int"}}},
+  "@animation_independent": {
+    "placeholders": {
+      "id": { "type": "int" },
+      "payloads": { "type": "int" },
+      "bytes": { "type": "int" }
+    }
+  },
   "animation_left_oam": "Left-hand OAM",
   "animation_make_independent": "Make this record independent",
   "animation_make_independent_hint": "Copies the section table and the four streams to the end of the image and points only this record at the copies, so writing its payloads no longer changes the records that share them.",
   "animation_mode": "Mode",
   "animation_name": "Name",
   "animation_name_change": "Animation {id}: name {before} → {after}",
-  "@animation_name_change": {"placeholders": {"id": {"type": "String"}, "before": {"type": "String"}, "after": {"type": "String"}}},
+  "@animation_name_change": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
   "animation_no_list": "This image has no animation list the version declares.",
   "animation_no_match": "No animation matches the search.",
   "animation_no_users": "No class selects this animation.",
   "animation_number": "Animation",
+  "animation_oam_over": "OAM is {bytes} bytes, over the {limit} the engine holds.",
+  "@animation_oam_over": {
+    "placeholders": { "bytes": { "type": "int" }, "limit": { "type": "int" } }
+  },
+  "animation_over_sixteen": "The frame's sprites select {groups} palette groups, over sixteen colors.",
+  "@animation_over_sixteen": { "placeholders": { "groups": { "type": "int" } } },
   "animation_palette": "Palette",
+  "animation_palette_exchange": "Palette exchange",
   "animation_payload": "Payload",
   "animation_payload_change": "Animation {id}: payload {payload} 0x{before} → 0x{after}",
-  "@animation_payload_change": {"placeholders": {"id": {"type": "String"}, "payload": {"type": "String"}, "before": {"type": "String"}, "after": {"type": "String"}}},
+  "@animation_payload_change": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "payload": { "type": "String" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
+  "animation_play": "Play frames",
+  "animation_play_hint": "Steps through the section's frames at a fixed pace. The ROM stores no timing the pinned editor reads, so this shows the frames in order rather than the game's own speed.",
   "animation_preview": "Preview changes",
-  "animation_read_only": "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling, and the pinned 16-color and decoded-size warnings are not shown.",
+  "animation_read_only": "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling.",
   "animation_render_failed": "This frame does not draw:",
   "animation_right_oam": "Right-hand OAM",
   "animation_section": "Section table",
   "animation_select_item": "Item {value}",
-  "@animation_select_item": {"placeholders": {"value": {"type": "String"}}},
+  "@animation_select_item": { "placeholders": { "value": { "type": "String" } } },
   "animation_select_type": "Weapon type {value}",
-  "@animation_select_type": {"placeholders": {"value": {"type": "String"}}},
+  "@animation_select_type": { "placeholders": { "value": { "type": "String" } } },
   "animation_select_unknown": "Selector {value}",
-  "@animation_select_unknown": {"placeholders": {"value": {"type": "String"}}},
+  "@animation_select_unknown": { "placeholders": { "value": { "type": "String" } } },
   "animation_selector": "Selected by",
   "animation_sp_change": "Class {class}, row {row}: animation {before} → {after}{copied}",
-  "@animation_sp_change": {"placeholders": {"class": {"type": "int"}, "row": {"type": "int"}, "before": {"type": "int"}, "after": {"type": "int"}, "copied": {"type": "String"}}},
+  "@animation_sp_change": {
+    "placeholders": {
+      "class": { "type": "int" },
+      "row": { "type": "int" },
+      "before": { "type": "int" },
+      "after": { "type": "int" },
+      "copied": { "type": "String" }
+    }
+  },
   "animation_sp_copied": " (the list is copied: other classes keep the old one)",
   "animation_table": "Animations",
   "animation_unnamed": "Unnamed animation",
   "animation_used_by": "Classes that select this animation",
   "animation_users": "Classes selecting this animation",
+  "animation_zoom": "Canvas scale",
   "arena": "Arena",
   "chapter": "Chapter",
   "conditions": "Conditions",
@@ -191,7 +238,15 @@
   "song_import_midi": "Import MIDI track…",
   "song_import_midi_hint": "Replaces the selected track with the first track of a MIDI file that holds notes. Notes, waits and the end of the track are written; tempo, controllers and program changes are not. A chord, or a note that never ends, is refused.",
   "song_import_midi_review": "MIDI: file track {source} replaces song track {track} — {notes} notes, {commands} commands over {ticks} ticks.",
-  "@song_import_midi_review": {"placeholders": {"source": {"type": "int"}, "track": {"type": "int"}, "notes": {"type": "int"}, "commands": {"type": "int"}, "ticks": {"type": "int"}}},
+  "@song_import_midi_review": {
+    "placeholders": {
+      "source": { "type": "int" },
+      "track": { "type": "int" },
+      "notes": { "type": "int" },
+      "commands": { "type": "int" },
+      "ticks": { "type": "int" }
+    }
+  },
   "song_import_midi_title": "Choose a MIDI file",
   "song_import_sample": "Import sample…",
   "song_import_sample_hint": "Writes the chosen WAV as the selected tone's sample: the record is appended to the end of the image and the row is pointed at it. The file is mixed down to one channel, quantized to eight bits, and keeps its own rate.",

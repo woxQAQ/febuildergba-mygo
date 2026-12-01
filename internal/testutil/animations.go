@@ -76,7 +76,7 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 	writeStream(sheet, fixtureSheet())
 	writeStream(frame, fixtureFrameData(sheet))
 	writeStream(rightward, fixtureOAM())
-	writeStream(leftward, fixtureOAM())
+	writeStream(leftward, fixtureOAMLeft())
 	writeStream(palette, fixturePalette())
 
 	writeRow := func(index int, name string) {
@@ -141,29 +141,43 @@ func fixtureFrameData(sheetAt int) []byte {
 // ends with a record whose first byte is one.
 func fixtureOAM() []byte {
 	oam := make([]byte, spriteSize*4)
-	sprite := func(at, cell, group, x int) {
-		// #nosec G115 -- a fixture's own cell, group and position.
-		oam[at+4] = byte(cell)
-		// #nosec G115 -- a fixture's own cell, group and position.
-		oam[at+5] = byte(group << 4)
-		// #nosec G115 -- a fixture's own cell, group and position.
-		binary.LittleEndian.PutUint16(oam[at+6:], uint16(x-0x94))
-		// The stored Y is signed, so the origin is written as its two's complement.
-		binary.LittleEndian.PutUint16(oam[at+8:], 0xFFA8)
-	}
-	sprite(0, 0, 1, 0)
+	writeSprite(oam, 0, 0, 1, 0)
 	oam[spriteSize] = 1
-	sprite(spriteSize*2, 1, 0, 8)
+	writeSprite(oam, spriteSize*2, 1, 0, 8)
 	oam[spriteSize*3] = 1
 	return oam
 }
 
-// fixturePalette is four sixteen-color groups: group one draws color one in red, so a
-// test can see which group a sprite selected.
+// fixtureOAMLeft is the far side's stream: it draws tile one with group zero at the origin,
+// so a drawing that uses it differs from one that uses the other stream.
+func fixtureOAMLeft() []byte {
+	oam := make([]byte, spriteSize*2)
+	writeSprite(oam, 0, 1, 0, 0)
+	oam[spriteSize] = 1
+	return oam
+}
+
+// writeSprite writes one OAM record: a cell of the sheet, the palette group it draws with,
+// and its place on the canvas.
+func writeSprite(oam []byte, at, cell, group, x int) {
+	// #nosec G115 -- a fixture's own cell, group and position.
+	oam[at+4] = byte(cell)
+	// #nosec G115 -- a fixture's own cell, group and position.
+	oam[at+5] = byte(group << 4)
+	// #nosec G115 -- a fixture's own cell, group and position.
+	binary.LittleEndian.PutUint16(oam[at+6:], uint16(x-0x94))
+	// The stored Y is signed, so the origin is written as its two's complement.
+	binary.LittleEndian.PutUint16(oam[at+8:], 0xFFA8)
+}
+
+// fixturePalette is four sixteen-color groups. Group zero draws color one green and color two
+// blue, and group one draws color one red, so a test can read which group a sprite selected
+// and which group a palette exchange made it use.
 func fixturePalette() []byte {
 	palette := make([]byte, 128)
-	binary.LittleEndian.PutUint16(palette[32+2:], 0x001F) // group one, color one: red
+	binary.LittleEndian.PutUint16(palette[2:], 0x03E0)    // group zero, color one: green
 	binary.LittleEndian.PutUint16(palette[2*2:], 0x7C00)  // group zero, color two: blue
+	binary.LittleEndian.PutUint16(palette[32+2:], 0x001F) // group one, color one: red
 	return palette
 }
 

@@ -16,6 +16,12 @@ const (
 	// CanvasWidth and CanvasHeight are the pinned renderer's canvas in pixels.
 	CanvasWidth  = 248
 	CanvasHeight = 160
+	// FrameDataLimit is the decoded length of the frame stream the engine can hold. The
+	// pinned editor warns above it rather than refusing the drawing, because a larger
+	// animation may still run.
+	FrameDataLimit = 10200
+	// OAMDataLimit is the same limit for one decoded OAM stream.
+	OAMDataLimit = 22512
 	// sheetWidth and sheetHeight are the tile sheet a frame draws from.
 	sheetWidth  = 256
 	sheetHeight = 64
@@ -26,10 +32,10 @@ const (
 	spriteSize = 12
 	// maxSprites bounds one frame's list.
 	maxSprites = 128
-	// paletteGroups is how many sixteen-color groups an OAM entry can select.
-	paletteGroups = 4
+	// PaletteGroups is how many sixteen-color groups an OAM entry can select.
+	PaletteGroups = 4
 	// paletteLimit bounds a palette stream: four groups of sixteen colors.
-	paletteLimit = paletteGroups * 16 * 2
+	paletteLimit = PaletteGroups * 16 * 2
 )
 
 var ErrFrame = fault.Code{
@@ -52,6 +58,47 @@ type Frame struct {
 type Section struct {
 	Index  int
 	Frames []Frame
+}
+
+// Direction selects which of a record's two OAM streams a drawing uses. The pinned editor
+// switches to the left-hand one to show where the enemy's half of the exchange stands.
+type Direction uint8
+
+const (
+	// RightHand is the stream a record shows for the near side, stored at RightWord.
+	RightHand Direction = iota
+	// LeftHand is the far side's, stored at LeftWord.
+	LeftHand
+)
+
+// View is what one drawing shows: a mode and frame number, the OAM stream that places the
+// sprites, and whether the first palette group's colors are exchanged with another's.
+type View struct {
+	Mode  int
+	Frame int
+	Hand  Direction
+	// PaletteSwap, when not zero, draws every sprite of the first palette group with that
+	// group's colors and the sprites of that group with the first's, which is how the
+	// pinned editor's palette exchange shows one drawing under another palette.
+	PaletteSwap int
+}
+
+// Drawing is one drawn frame and what drawing it cost, so a page can report the sizes the
+// pinned editor warns about without decoding the payloads a second time.
+type Drawing struct {
+	Image *image.RGBA
+	// Groups is how many palette groups the frame's sprites select. More than one is what
+	// the pinned editor calls an animation over sixteen colors.
+	Groups int
+	// FrameBytes and OAMBytes are the decoded lengths of the streams the drawing read.
+	FrameBytes int
+	OAMBytes   int
+}
+
+// OverBudget reports a drawing whose decoded streams are larger than the engine holds. The
+// pinned editor warns about these rather than refusing them.
+func (d Drawing) OverBudget() bool {
+	return d.FrameBytes > FrameDataLimit || d.OAMBytes > OAMDataLimit
 }
 
 // Sections splits the frame data into the ranges the section table addresses. A section
@@ -155,63 +202,41 @@ func framesOf(frameData []byte, start, end int) []Frame {
 
 // sprite is one decoded OAM record.
 type sprite struct {
-	sheetX, sheetY int
-	width, height  int
-	x, y           int
-	palette        int
-	flipH, flipV   bool
+	sheetX  int
+	sheetY  int
+	width   int
+	height  int
+	x       int
+	y       int
+	palette int
+	flipH   bool
+	flipV   bool
 }
 
-// Render draws one frame of one mode onto a transparent canvas. Records are drawn last to
-// first, which is the order the pinned renderer uses; a rotation or scaling entry is drawn
-// untransformed, because the affine matrices are not part of this step.
-//
-// Modes 1 and 3 pair a body with the weapon table beside it: their image is laid over the
-// same-numbered frame of the next mode. An animation whose mode 0 says it has no weapon has
-// no such pair, and a weapon table that holds no frame with that number is drawn as no
-// pair either, which is how the pinned renderer treats both cases.
-func Render(data []byte, record Record, mode, frame int) (*image.RGBA, error) {
-	paint, err := newPainter(data, record)
-	if err != nil {
-		return nil, err
-	}
-	sections, err := paint.sections()
-	if err != nil {
-		return nil, err
-	}
-	body, err := paint.frame(sections, mode, frame)
-	if err != nil {
-		return nil, err
-	}
-	if !wholeStream(mode) || paint.weaponless() {
-		return body, nil
-	}
-	base, err := paint.frame(sections, mode+1, frame)
-	if err != nil {
-		return body, nil
-	}
-	compose(base, body)
-	return base, nil
-}
-
-// painter holds the payloads a render decodes once, so composing two modes does not decode
-// them twice.
-type painter struct {
+// Renderer draws frames of one record. It decodes the frame data, the mode table, the
+// palette, and the tile sheets a frame names once, so a page that moves between modes and
+// frames, or plays them, does not decompress the same streams again for every drawing.
+type Renderer struct {
 	data     []byte
 	record   Record
-	frameRaw []byte
+	frame    []byte
 	starts   []int
-	sheet    []byte
+	sections []Section
 	palette  []byte
-	oam      []byte
+	sheets   map[int][]byte
+	// hands holds the decoded OAM stream per direction; a direction is decoded when a
+	// drawing uses it, because a record may hold one stream the image cannot decode.
+	hands [2][]byte
 }
 
-func newPainter(data []byte, record Record) (*painter, error) {
+// NewRenderer decodes the payloads one record names. A record whose palette or frame data
+// does not decode is reported here rather than at the first drawing.
+func NewRenderer(data []byte, record Record) (*Renderer, error) {
 	if record.Section < 0 || record.Frame < 0 || record.Palette < 0 ||
 		record.Right < 0 {
 		return nil, ErrFrame
 	}
-	frameRaw, err := gba.DecompressLZ77(data[record.Frame:], payloadLimit)
+	frameData, err := gba.DecompressLZ77(data[record.Frame:], payloadLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -223,67 +248,152 @@ func newPainter(data []byte, record Record) (*painter, error) {
 	if err != nil {
 		return nil, err
 	}
-	oam, err := gba.DecompressLZ77(data[record.Right:], payloadLimit)
+	sections, err := record.Sections(data)
 	if err != nil {
 		return nil, err
 	}
-	return &painter{
+	return &Renderer{
 		data:     data,
 		record:   record,
-		frameRaw: frameRaw,
+		frame:    frameData,
 		starts:   starts,
+		sections: sections,
 		palette:  palette,
-		oam:      oam,
+		sheets:   make(map[int][]byte, 2),
 	}, nil
 }
 
-func (p *painter) sections() ([]Section, error) {
-	return p.record.Sections(p.data)
+// Sections reports the modes the record divides its frame data into.
+func (r *Renderer) Sections() []Section {
+	return slices.Clone(r.sections)
 }
 
-// frame draws one frame of one mode. A mode without that frame number is reported, so the
+// Draw renders one frame of one mode onto a transparent canvas. Records are drawn last to
+// first, which is the order the pinned renderer uses; a rotation or scaling entry is drawn
+// untransformed, because the affine matrices are not part of this step.
+//
+// Modes 1 and 3 pair a body with the weapon table beside it: their image is laid over the
+// same-numbered frame of the next mode. An animation whose mode 0 says it has no weapon has
+// no such pair, and a weapon table that holds no frame with that number is drawn as no
+// pair either, which is how the pinned renderer treats both cases.
+func (r *Renderer) Draw(view View) (*Drawing, error) {
+	if view.PaletteSwap < 0 || view.PaletteSwap >= PaletteGroups {
+		return nil, ErrFrame
+	}
+	if view.Hand != LeftHand && view.Hand != RightHand {
+		return nil, ErrFrame
+	}
+	body, err := r.layer(view)
+	if err != nil {
+		return nil, err
+	}
+	if !wholeStream(view.Mode) || r.weaponless() {
+		return body, nil
+	}
+	base, err := r.layer(View{
+		Mode:        view.Mode + 1,
+		Frame:       view.Frame,
+		Hand:        view.Hand,
+		PaletteSwap: view.PaletteSwap,
+	})
+	if err != nil {
+		return body, nil
+	}
+	compose(base.Image, body.Image)
+	base.Groups = max(base.Groups, body.Groups)
+	if base.OAMBytes < body.OAMBytes {
+		base.OAMBytes = body.OAMBytes
+	}
+	return base, nil
+}
+
+// layer draws one mode's own frame. A mode without that frame number is reported, so the
 // caller can tell "no pair" from "draws nothing".
-func (p *painter) frame(sections []Section, mode, frame int) (*image.RGBA, error) {
+func (r *Renderer) layer(view View) (*Drawing, error) {
 	var chosen *Section
-	for index := range sections {
-		if sections[index].Index == mode {
-			chosen = &sections[index]
+	for index := range r.sections {
+		if r.sections[index].Index == view.Mode {
+			chosen = &r.sections[index]
 			break
 		}
 	}
-	if chosen == nil || frame < 0 || frame >= len(chosen.Frames) {
+	if chosen == nil || view.Frame < 0 || view.Frame >= len(chosen.Frames) {
 		return nil, ErrFrame
 	}
-	entry := chosen.Frames[frame]
-	sheetAt, ok := resolve(p.data, entry.Graphics)
+	entry := chosen.Frames[view.Frame]
+	sheet, err := r.sheet(entry.Graphics)
+	if err != nil {
+		return nil, err
+	}
+	oam, err := r.hand(view.Hand)
+	if err != nil {
+		return nil, err
+	}
+	canvas := image.NewRGBA(image.Rect(0, 0, CanvasWidth, CanvasHeight))
+	sprites := parseSprites(oam, entry.OAM)
+	groups := make(map[int]bool, PaletteGroups)
+	for _, one := range sprites {
+		groups[one.palette] = true
+	}
+	for _, one := range slices.Backward(sprites) {
+		drawSprite(canvas, sheet, r.palette, one, view.PaletteSwap)
+	}
+	return &Drawing{
+		Image:      canvas,
+		Groups:     len(groups),
+		FrameBytes: len(r.frame),
+		OAMBytes:   len(oam),
+	}, nil
+}
+
+// sheet decodes one frame's tile sheet, reusing the decode when a later frame of the same
+// record names the same one.
+func (r *Renderer) sheet(address int) ([]byte, error) {
+	at, ok := resolve(r.data, address)
 	if !ok {
 		return nil, ErrFrame
 	}
-	if p.sheet == nil {
-		sheet, err := gba.DecompressLZ77(p.data[sheetAt:], payloadLimit)
-		if err != nil {
-			return nil, err
-		}
-		if len(sheet) < sheetWidth*sheetHeight/2 {
-			return nil, ErrFrame
-		}
-		p.sheet = sheet
+	if sheet, seen := r.sheets[at]; seen {
+		return sheet, nil
 	}
-	canvas := image.NewRGBA(image.Rect(0, 0, CanvasWidth, CanvasHeight))
-	sprites := parseSprites(p.oam, entry.OAM)
-	for _, one := range slices.Backward(sprites) {
-		drawSprite(canvas, p.sheet, p.palette, one)
+	sheet, err := gba.DecompressLZ77(r.data[at:], payloadLimit)
+	if err != nil {
+		return nil, err
 	}
-	return canvas, nil
+	if len(sheet) < sheetWidth*sheetHeight/2 {
+		return nil, ErrFrame
+	}
+	r.sheets[at] = sheet
+	return sheet, nil
+}
+
+// hand decodes one direction's OAM stream, keeping the decode for the next drawing.
+func (r *Renderer) hand(direction Direction) ([]byte, error) {
+	if r.hands[direction] != nil {
+		return r.hands[direction], nil
+	}
+	at := r.record.Right
+	if direction == LeftHand {
+		at = r.record.Left
+	}
+	if at < 0 {
+		return nil, ErrFrame
+	}
+	oam, err := gba.DecompressLZ77(r.data[at:], payloadLimit)
+	if err != nil {
+		return nil, err
+	}
+	r.hands[direction] = oam
+	return oam, nil
 }
 
 // weaponless reports the marker the pinned renderer reads from mode 0: a 0x85 record whose
 // first byte is 0x02 says the class attacks without a weapon, so modes 1 and 3 have no
 // weapon table to compose with.
-func (p *painter) weaponless() bool {
-	start, end := sectionRange(p.starts, 0, len(p.frameRaw))
-	for at := start; at+4 <= end && at+4 <= len(p.frameRaw); at += 4 {
-		if p.frameRaw[at+3] == 0x85 && p.frameRaw[at] == 0x02 {
+func (r *Renderer) weaponless() bool {
+	start, end := sectionRange(r.starts, 0, len(r.frame))
+	for at := start; at+4 <= end && at+4 <= len(r.frame); at += 4 {
+		if r.frame[at+3] == 0x85 && r.frame[at] == 0x02 {
 			return true
 		}
 	}
@@ -325,7 +435,7 @@ func parseSprites(oam []byte, start int) []sprite {
 			break
 		}
 		palette := int(oam[at+5] >> 4 & 0xF)
-		if palette >= paletteGroups {
+		if palette >= PaletteGroups {
 			// The pinned reader calls this a broken frame and draws nothing for the record.
 			continue
 		}
@@ -376,8 +486,13 @@ func spriteArea(align, area byte) (width, height int) {
 
 // drawSprite copies one sprite's pixels onto the canvas, skipping the transparent index
 // and clipping the parts that fall outside.
-func drawSprite(canvas *image.RGBA, sheet, palette []byte, s sprite) {
-	colors := paletteColors(palette, s.palette)
+func drawSprite(
+	canvas *image.RGBA,
+	sheet, palette []byte,
+	s sprite,
+	swap int,
+) {
+	colors := paletteColors(palette, exchanged(s.palette, swap))
 	for y := range s.height {
 		dy := s.y + y
 		if dy < 0 || dy >= CanvasHeight {
@@ -406,6 +521,19 @@ func drawSprite(canvas *image.RGBA, sheet, palette []byte, s sprite) {
 			}
 			canvas.SetRGBA(dx, dy, colors[index])
 		}
+	}
+}
+
+// exchanged is the palette group one sprite draws with when the first group's colors are
+// exchanged with another's: the two groups trade, and every other group keeps its own.
+func exchanged(group, swap int) int {
+	switch group {
+	case 0:
+		return swap
+	case swap:
+		return 0
+	default:
+		return group
 	}
 }
 

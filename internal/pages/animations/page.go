@@ -4,9 +4,9 @@ package animations
 
 import (
 	"fmt"
-	"image"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -25,25 +25,52 @@ type reading struct {
 	err      error
 }
 
-// preview is one rendered frame, kept for the row, mode and frame it was drawn from.
-type preview struct {
+// decoded is one record's payloads, kept for the row and revision they were decoded from so
+// moving between modes and frames, or playing them, decompresses nothing again.
+type decoded struct {
 	revision uint64
 	record   int
-	section  int
-	frame    int
-	image    *image.RGBA
+	renderer *animation.Renderer
 	err      error
-	sections []animation.Section
 }
+
+// drawn is one drawing, kept for the view it was drawn from.
+type drawn struct {
+	mode    int
+	frame   int
+	hand    animation.Direction
+	swap    int
+	drawing *animation.Drawing
+	err     error
+}
+
+// playbackInterval is how long one frame shows while the operator plays a section. The ROM
+// stores no timing the pinned editor reads, so this is a pace for looking at the frames in
+// order rather than the game's own speed.
+const playbackInterval = 120 * time.Millisecond
+
+// zoomLevels are the canvas scales the preview offers, in the order they are labeled.
+var zoomLevels = [...]string{"1×", "2×", "3×"}
 
 type Page struct {
 	state *editor.State
 	read  *reading
-	// section and frame are the selectors' text, and preview holds what they draw.
+	// section and frame are the selectors' text, and decoded and drawn hold what they draw.
 	section string
 	frame   string
-	preview *preview
-	split   components.Sidebar
+	decoded *decoded
+	drawn   *drawn
+	// hand is the OAM stream the preview uses, swap the palette group exchanged with the
+	// first, and zoom the index of the canvas scale.
+	hand int
+	swap int
+	zoom int
+	// playing, playedAt and playedFrom drive frame playback: the frame shown counts from the
+	// one the operator was looking at when playback started.
+	playing    bool
+	playedAt   time.Time
+	playedFrom int
+	split      components.Sidebar
 	// query filters the list; rows and picked hold its own selection and scroll.
 	query  string
 	rows   ui.ListState
@@ -75,7 +102,11 @@ type value struct {
 }
 
 func New(state *editor.State) *Page {
-	return &Page{state: state, openID: -1}
+	return &Page{
+		state:  state,
+		openID: -1,
+		zoom:   1,
+	}
 }
 
 // Open selects a row, so a claim on an animation lands where it can be read.
@@ -104,7 +135,14 @@ func (p *Page) draftNow() *animation.Draft {
 
 func (p *Page) Reset() {
 	p.read = nil
-	p.preview = nil
+	p.decoded = nil
+	p.drawn = nil
+	p.playing = false
+	p.playedAt = time.Time{}
+	p.playedFrom = 0
+	p.hand = 0
+	p.swap = 0
+	p.zoom = 1
 	p.openID = -1
 	p.picked = 0
 	p.record = 0
@@ -120,7 +158,10 @@ func (p *Page) reading() *reading {
 		return p.read
 	}
 	data := p.state.Session.Document.Snapshot().Data
-	read := &reading{revision: revision, users: make(map[int][]game.AnimationUser)}
+	read := &reading{
+		revision: revision,
+		users:    make(map[int][]game.AnimationUser),
+	}
 	read.list, read.err = p.state.Session.AnimationList(data)
 	for _, record := range read.list.Records {
 		read.users[record.ID] = p.state.Session.AnimationUsers(data, record.ID)
@@ -189,7 +230,9 @@ func (p *Page) index(c *ui.Context, read *reading) {
 		ui.List(c.Key("animation-rows"), &p.rows, len(visible)).
 			Grow(1).
 			MinHeight(0).
-			ItemKey(func(index int) any { return visible[index] }).
+			ItemKey(func(index int) any {
+				return visible[index]
+			}).
 			Rows(func(row ui.ListRow) {
 				record := records[visible[row.Index]]
 				ui.Row(c).Padding(2, 10).Gap(8).AlignItems(ui.Center).
@@ -385,12 +428,16 @@ func (p *Page) review(c *ui.Context) {
 			if modified {
 				ui.Button(c.Key("animation-preview"), locales.AnimationPreview()).
 					Disabled(p.state.Busy).
-					OnClick(func() { p.buildPlan() })
+					OnClick(func() {
+						p.buildPlan()
+					})
 			}
 			ui.PrimaryButton(c.Key("animation-apply"), locales.AnimationApply()).
 				Disabled(p.state.Busy || p.plan == nil ||
 					!p.plan.Current(p.state.Session.Animations)).
-				OnClick(func() { p.applyPlan() })
+				OnClick(func() {
+					p.applyPlan()
+				})
 		})
 	})
 }
@@ -454,9 +501,22 @@ func (p *Page) payloads(
 				})
 		})
 	ui.Table(c.Key("animation-payloads"), nil, []ui.TableColumn{
-		{ID: "payload", Title: locales.AnimationPayload(), MinWidth: 104},
-		{ID: "address", Title: locales.AnimationAddress(), Width: 116},
-		{ID: "bytes", Title: locales.AnimationBytes(), Width: 70, Align: ui.End},
+		{
+			ID:       "payload",
+			Title:    locales.AnimationPayload(),
+			MinWidth: 104,
+		},
+		{
+			ID:    "address",
+			Title: locales.AnimationAddress(),
+			Width: 116,
+		},
+		{
+			ID:    "bytes",
+			Title: locales.AnimationBytes(),
+			Width: 70,
+			Align: ui.End,
+		},
 	}, animation.PayloadCount, func(row, column int) {
 		// #nosec G115 -- the table has exactly as many rows as there are payloads.
 		payload := animation.Payload(row)
@@ -546,7 +606,9 @@ func (p *Page) loadPayloadValues(
 				at = values[payload]
 			}
 		}
-		p.payloadValues[payload] = value{text: fmt.Sprintf("0x%06X", at)}
+		p.payloadValues[payload] = value{
+			text: fmt.Sprintf("0x%06X", at),
+		}
 	}
 }
 
@@ -576,10 +638,26 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 		draft := p.draftNow()
 		p.loadUserValues(read, record, draft, users)
 		ui.Table(c.Key("animation-user-rows"), nil, []ui.TableColumn{
-			{ID: "class", Title: locales.AnimationClass(), MinWidth: 96},
-			{ID: "selector", Title: locales.AnimationSelector(), Width: 120},
-			{ID: "animation", Title: locales.AnimationNumber(), Width: 96},
-			{ID: "offset", Title: locales.AnimationAddress(), Width: 96},
+			{
+				ID:       "class",
+				Title:    locales.AnimationClass(),
+				MinWidth: 96,
+			},
+			{
+				ID:    "selector",
+				Title: locales.AnimationSelector(),
+				Width: 120,
+			},
+			{
+				ID:    "animation",
+				Title: locales.AnimationNumber(),
+				Width: 96,
+			},
+			{
+				ID:    "offset",
+				Title: locales.AnimationAddress(),
+				Width: 96,
+			},
 		}, len(users), func(row, column int) {
 			user := users[row]
 			switch column {
@@ -594,7 +672,9 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			case 2:
 				state := p.spValues[user.Class]
 				if state == nil {
-					state = &value{text: strconv.Itoa(user.Entry.Animation)}
+					state = &value{
+						text: strconv.Itoa(user.Entry.Animation),
+					}
 					p.spValues[user.Class] = state
 				}
 				input := ui.TextInput(c.Key(user.Class), &state.text).
@@ -630,113 +710,281 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 	})
 }
 
-// canvas draws the selected frame and offers the display modes and frames the row holds.
-// A row whose payloads do not decode says so instead of showing an empty canvas that looks
+// canvas draws the selected frame and offers what the record holds: the mode and frame, the
+// OAM stream, the palette group exchanged with the first, the canvas scale and playback. A
+// row whose payloads do not decode says so instead of showing an empty canvas that looks
 // like a real frame.
 func (p *Page) canvas(c *ui.Context, record animation.Record) {
-	drawn := p.draw(record)
-	if drawn.err != nil {
+	held := p.decode(record)
+	if held.err != nil {
 		ui.Column(c.Key("animation-canvas-error")).Shrink(0).Gap(4).Children(func() {
 			ui.Text(c, locales.AnimationRenderFailed()).
 				TextColor(c.Theme().TextMuted)
-			ui.Text(c, components.ErrorText(drawn.err)).
+			ui.Text(c, components.ErrorText(held.err)).
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().Danger)
 		})
 		return
 	}
-	modes := make([]string, 0, len(drawn.sections))
-	for _, section := range drawn.sections {
+	sections := held.renderer.Sections()
+	modes := make([]string, 0, len(sections))
+	for _, section := range sections {
 		modes = append(modes, strconv.Itoa(section.Index))
 	}
-	frames := make([]string, 0, 8)
-	if section, ok := sectionAt(drawn.sections, drawn.section); ok {
-		for _, frame := range section.Frames {
-			frames = append(frames, strconv.Itoa(frame.Index))
-		}
-	}
+	p.advance(c, framesOf(sections, selectedMode(p.section)))
+	view := p.view(sections)
+	snapshot := p.drawView(view)
 	ui.Column(c.Key("animation-canvas")).Shrink(0).Gap(6).Children(func() {
-		ui.Row(c).Gap(8).AlignItems(ui.End).Children(func() {
-			ui.Column(c.Key("animation-mode")).Width(120).Gap(3).
-				Children(func() {
-					ui.Text(c, locales.AnimationMode()).
-						FontSize(components.FontCaption).
-						SingleLine()
-					ui.Select(c.Key("animation-mode-select"), &p.section, modes).
-						Label(locales.AnimationMode())
-				})
-			ui.Column(c.Key("animation-frame")).Width(120).Gap(3).
-				Children(func() {
-					ui.Text(c, locales.AnimationFrameIndex()).
-						FontSize(components.FontCaption).
-						SingleLine()
-					ui.Select(c.Key("animation-frame-select"), &p.frame, frames).
-						Label(locales.AnimationFrameIndex())
-				})
-			ui.Text(c, locales.AnimationCanvasSize()).
-				FontSize(components.FontCaption).
+		p.controls(c, modes, framesOf(sections, view.Mode))
+		if snapshot.err != nil {
+			ui.Text(c, locales.AnimationFrameMissing()).
 				TextColor(c.Theme().TextMuted)
-		})
+			ui.Text(c, components.ErrorText(snapshot.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+			return
+		}
+		scale := float32(p.zoom + 1)
 		ui.ScrollHorizontal(c.Key("animation-viewport")).
 			MaxWidthPercent(100).
 			Shrink(0).
 			Children(func() {
 				ui.Image(
 					c.Key("animation-image"),
-					ui.NewBitmap(drawn.image).Pixelated(),
+					ui.NewBitmap(snapshot.drawing.Image).Pixelated(),
 				).
-					Size(animation.CanvasWidth*2, animation.CanvasHeight*2).
+					Size(animation.CanvasWidth*scale, animation.CanvasHeight*scale).
 					Shrink(0).
 					Label(locales.AnimationCanvas())
 			})
+		p.budget(c, snapshot.drawing)
 	})
 }
 
-// draw renders the selected frame, reusing the drawing while the row, mode, frame and
+// controls offers the selectors the drawing reads: the mode, the frame, which OAM stream
+// places the sprites, which palette group trades colors with the first, the canvas scale and
+// the playback switch.
+func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
+	labels := make([]string, 0, len(frames))
+	for _, frame := range frames {
+		labels = append(labels, strconv.Itoa(frame))
+	}
+	ui.Row(c.Key("animation-controls")).Wrap().Gap(10).AlignItems(ui.End).
+		Children(func() {
+			ui.Column(c.Key("animation-mode")).Width(96).Gap(3).
+				Children(func() {
+					ui.Text(c, locales.AnimationMode()).
+						FontSize(components.FontCaption).
+						SingleLine()
+					ui.Select(
+						c.Key("animation-mode-select"),
+						&p.section,
+						modes,
+					).
+						Label(locales.AnimationMode()).
+						Disabled(p.state.Busy)
+				})
+			ui.Column(c.Key("animation-frame")).Width(96).Gap(3).
+				Children(func() {
+					ui.Text(c, locales.AnimationFrameIndex()).
+						FontSize(components.FontCaption).
+						SingleLine()
+					ui.Select(
+						c.Key("animation-frame-select"),
+						&p.frame,
+						labels,
+					).
+						Label(locales.AnimationFrameIndex()).
+						Disabled(p.state.Busy || p.playing)
+				})
+			ui.Segmented(
+				c.Key("animation-hand"),
+				&p.hand,
+				locales.AnimationHandRight(),
+				locales.AnimationHandLeft(),
+			).
+				Label(locales.AnimationHand())
+			ui.Segmented(
+				c.Key("animation-swap"),
+				&p.swap,
+				locales.AnimationExchangeNone(),
+				"1",
+				"2",
+				"3",
+			).
+				Label(locales.AnimationPaletteExchange())
+			ui.Segmented(c.Key("animation-zoom"), &p.zoom, zoomLevels[:]...).
+				Label(locales.AnimationZoom())
+			ui.Column(c.Key("animation-play")).Gap(3).Children(func() {
+				ui.Toggle(c.Key("animation-play-toggle"), &p.playing, "").
+					Label(locales.AnimationPlay()).
+					Tooltip(locales.AnimationPlayHint()).
+					Disabled(p.state.Busy || len(frames) == 0).
+					OnChange(p.rewind)
+			})
+		})
+}
+
+// rewind makes playback continue from the frame on screen rather than replay it from the
+// section's first frame, which is what the switch should do when it is turned back on.
+func (p *Page) rewind() {
+	p.playedAt = time.Time{}
+	p.playedFrom = 0
+}
+
+// advance moves the frame selector while the operator plays a section, and asks for the next
+// frame so the drawing follows the clock rather than a click.
+func (p *Page) advance(c *ui.Context, frames []int) {
+	if !p.playing {
+		return
+	}
+	if len(frames) == 0 {
+		p.playing = false
+		return
+	}
+	if p.playedAt.IsZero() {
+		p.playedAt = time.Now()
+		p.playedFrom = frameAt(frames, selectedFrame(p.frame))
+	}
+	steps := int(time.Since(p.playedAt) / playbackInterval)
+	p.frame = strconv.Itoa(frames[(p.playedFrom+steps)%len(frames)])
+	c.Invalidate()
+}
+
+// frameAt is where one frame number sits in a mode's list, and zero when it is not there.
+func frameAt(frames []int, frame int) int {
+	for index, held := range frames {
+		if held == frame {
+			return index
+		}
+	}
+	return 0
+}
+
+// decode reads one record's payloads, keeping the decode while the row and the document
 // revision stay the same.
-func (p *Page) draw(record animation.Record) *preview {
+func (p *Page) decode(record animation.Record) *decoded {
 	revision := p.state.Session.Document.State().Revision
-	section, frame := selectedMode(p.section), selectedFrame(p.frame)
-	if kept := p.preview; kept != nil && kept.revision == revision &&
-		kept.record == record.ID && kept.section == section &&
-		kept.frame == frame {
+	if kept := p.decoded; kept != nil && kept.revision == revision &&
+		kept.record == record.ID {
 		return kept
 	}
 	data := p.state.Session.Document.Snapshot().Data
-	drawn := &preview{
+	renderer, err := animation.NewRenderer(data, record)
+	p.decoded = &decoded{
 		revision: revision,
 		record:   record.ID,
-		section:  section,
-		frame:    frame,
+		renderer: renderer,
+		err:      err,
 	}
-	drawn.sections, drawn.err = record.Sections(data)
-	if drawn.err == nil {
-		chosen, ok := sectionAt(drawn.sections, section)
-		if !ok {
-			if len(drawn.sections) == 0 {
-				drawn.err = animation.ErrFrame
-			} else {
-				chosen = drawn.sections[0]
-				drawn.section = chosen.Index
-				p.section = strconv.Itoa(chosen.Index)
+	p.drawn = nil
+	return p.decoded
+}
+
+// view turns the selectors into a drawing request, repairing a mode or frame the row does
+// not hold to one it does: the selectors only offer values the row has, so a stale one comes
+// from a row the operator moved away from.
+func (p *Page) view(sections []animation.Section) animation.View {
+	mode := selectedMode(p.section)
+	chosen, ok := sectionAt(sections, mode)
+	if !ok {
+		if len(sections) == 0 {
+			return animation.View{
+				Mode:        mode,
+				Hand:        p.handStream(),
+				PaletteSwap: p.swap,
 			}
 		}
-		if drawn.err == nil {
-			if frame >= len(chosen.Frames) {
-				frame = 0
-				drawn.frame = 0
-				p.frame = "0"
-			}
-			drawn.image, drawn.err = animation.Render(
-				data,
-				record,
-				chosen.Index,
-				frame,
-			)
-		}
+		chosen = sections[0]
+		mode = chosen.Index
+		p.section = strconv.Itoa(mode)
 	}
-	p.preview = drawn
-	return drawn
+	frame := selectedFrame(p.frame)
+	if frame >= len(chosen.Frames) {
+		frame = 0
+		p.frame = "0"
+	}
+	return animation.View{
+		Mode:        mode,
+		Frame:       frame,
+		Hand:        p.handStream(),
+		PaletteSwap: p.swap,
+	}
+}
+
+// handStream is the OAM stream the segmented control chooses. The control offers the two
+// streams, so anything else falls back to the near side rather than inventing a third.
+func (p *Page) handStream() animation.Direction {
+	if p.hand == int(animation.LeftHand) {
+		return animation.LeftHand
+	}
+	return animation.RightHand
+}
+
+// drawView draws one view, reusing the drawing while the view stays the same.
+func (p *Page) drawView(view animation.View) *drawn {
+	if kept := p.drawn; kept != nil && kept.mode == view.Mode &&
+		kept.frame == view.Frame && kept.hand == view.Hand &&
+		kept.swap == view.PaletteSwap {
+		return kept
+	}
+	snapshot := &drawn{
+		mode:  view.Mode,
+		frame: view.Frame,
+		hand:  view.Hand,
+		swap:  view.PaletteSwap,
+	}
+	if p.decoded == nil || p.decoded.renderer == nil {
+		snapshot.err = animation.ErrFrame
+	} else {
+		snapshot.drawing, snapshot.err = p.decoded.renderer.Draw(view)
+	}
+	p.drawn = snapshot
+	return snapshot
+}
+
+// budget reports what drawing the frame cost and the two limits the pinned editor warns
+// about, because an animation over either may not run in the game.
+func (p *Page) budget(c *ui.Context, d *animation.Drawing) {
+	ui.Column(c.Key("animation-budget")).Shrink(0).Gap(2).Children(func() {
+		ui.Text(c, locales.AnimationBudget(d.FrameBytes, d.OAMBytes)).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		if d.FrameBytes > animation.FrameDataLimit {
+			ui.Text(c, locales.AnimationFrameOver(
+				d.FrameBytes,
+				animation.FrameDataLimit,
+			)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Warning)
+		}
+		if d.OAMBytes > animation.OAMDataLimit {
+			ui.Text(c, locales.AnimationOamOver(
+				d.OAMBytes,
+				animation.OAMDataLimit,
+			)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Warning)
+		}
+		if d.Groups > 1 {
+			ui.Text(c, locales.AnimationOverSixteen(d.Groups)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Warning)
+		}
+	})
+}
+
+// framesOf lists the frame numbers one mode holds.
+func framesOf(sections []animation.Section, mode int) []int {
+	section, ok := sectionAt(sections, mode)
+	if !ok {
+		return nil
+	}
+	frames := make([]int, 0, len(section.Frames))
+	for _, frame := range section.Frames {
+		frames = append(frames, frame.Index)
+	}
+	return frames
 }
 
 // selectedMode and selectedFrame read the selector text, defaulting to zero when it does
@@ -794,7 +1042,9 @@ func (p *Page) loadUserValues(
 				}
 			}
 		}
-		p.spValues[user.Class] = &value{text: text}
+		p.spValues[user.Class] = &value{
+			text: text,
+		}
 	}
 }
 

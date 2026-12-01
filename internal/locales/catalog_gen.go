@@ -54,6 +54,16 @@ func (msgs Messages) AnimationApply() string {
 	return Catalog.Format(msgs.locale, "animation_apply", nil)
 }
 
+// AnimationBudget says "Decoded frame data {frame} bytes, OAM {oam} bytes"
+// in the language the app shows.
+func AnimationBudget(frame int, oam int) string { return In(i18n.Locale()).AnimationBudget(frame, oam) }
+
+// AnimationBudget says "Decoded frame data {frame} bytes, OAM {oam} bytes"
+// in the language of msgs.
+func (msgs Messages) AnimationBudget(frame int, oam int) string {
+	return Catalog.Format(msgs.locale, "animation_budget", map[string]any{"frame": frame, "oam": oam})
+}
+
 // AnimationBytes says "Bytes"
 // in the language the app shows.
 func AnimationBytes() string { return In(i18n.Locale()).AnimationBytes() }
@@ -74,16 +84,6 @@ func (msgs Messages) AnimationCanvas() string {
 	return Catalog.Format(msgs.locale, "animation_canvas", nil)
 }
 
-// AnimationCanvasSize says "248 × 160 canvas"
-// in the language the app shows.
-func AnimationCanvasSize() string { return In(i18n.Locale()).AnimationCanvasSize() }
-
-// AnimationCanvasSize says "248 × 160 canvas"
-// in the language of msgs.
-func (msgs Messages) AnimationCanvasSize() string {
-	return Catalog.Format(msgs.locale, "animation_canvas_size", nil)
-}
-
 // AnimationClass says "Class"
 // in the language the app shows.
 func AnimationClass() string { return In(i18n.Locale()).AnimationClass() }
@@ -92,6 +92,16 @@ func AnimationClass() string { return In(i18n.Locale()).AnimationClass() }
 // in the language of msgs.
 func (msgs Messages) AnimationClass() string {
 	return Catalog.Format(msgs.locale, "animation_class", nil)
+}
+
+// AnimationExchangeNone says "None"
+// in the language the app shows.
+func AnimationExchangeNone() string { return In(i18n.Locale()).AnimationExchangeNone() }
+
+// AnimationExchangeNone says "None"
+// in the language of msgs.
+func (msgs Messages) AnimationExchangeNone() string {
+	return Catalog.Format(msgs.locale, "animation_exchange_none", nil)
 }
 
 // AnimationFrame says "Frame data"
@@ -112,6 +122,58 @@ func AnimationFrameIndex() string { return In(i18n.Locale()).AnimationFrameIndex
 // in the language of msgs.
 func (msgs Messages) AnimationFrameIndex() string {
 	return Catalog.Format(msgs.locale, "animation_frame_index", nil)
+}
+
+// AnimationFrameMissing says "This mode holds no frame to draw:"
+// in the language the app shows.
+func AnimationFrameMissing() string { return In(i18n.Locale()).AnimationFrameMissing() }
+
+// AnimationFrameMissing says "This mode holds no frame to draw:"
+// in the language of msgs.
+func (msgs Messages) AnimationFrameMissing() string {
+	return Catalog.Format(msgs.locale, "animation_frame_missing", nil)
+}
+
+// AnimationFrameOver says "Frame data is {bytes} bytes, over the {limit} the engine holds."
+// in the language the app shows.
+func AnimationFrameOver(bytes int, limit int) string {
+	return In(i18n.Locale()).AnimationFrameOver(bytes, limit)
+}
+
+// AnimationFrameOver says "Frame data is {bytes} bytes, over the {limit} the engine holds."
+// in the language of msgs.
+func (msgs Messages) AnimationFrameOver(bytes int, limit int) string {
+	return Catalog.Format(msgs.locale, "animation_frame_over", map[string]any{"bytes": bytes, "limit": limit})
+}
+
+// AnimationHand says "OAM stream"
+// in the language the app shows.
+func AnimationHand() string { return In(i18n.Locale()).AnimationHand() }
+
+// AnimationHand says "OAM stream"
+// in the language of msgs.
+func (msgs Messages) AnimationHand() string {
+	return Catalog.Format(msgs.locale, "animation_hand", nil)
+}
+
+// AnimationHandLeft says "Far side"
+// in the language the app shows.
+func AnimationHandLeft() string { return In(i18n.Locale()).AnimationHandLeft() }
+
+// AnimationHandLeft says "Far side"
+// in the language of msgs.
+func (msgs Messages) AnimationHandLeft() string {
+	return Catalog.Format(msgs.locale, "animation_hand_left", nil)
+}
+
+// AnimationHandRight says "Near side"
+// in the language the app shows.
+func AnimationHandRight() string { return In(i18n.Locale()).AnimationHandRight() }
+
+// AnimationHandRight says "Near side"
+// in the language of msgs.
+func (msgs Messages) AnimationHandRight() string {
+	return Catalog.Format(msgs.locale, "animation_hand_right", nil)
 }
 
 // AnimationIndependent says "Animation {id}: copied {payloads} payloads, {bytes} bytes, to new offsets."
@@ -228,6 +290,28 @@ func (msgs Messages) AnimationNumber() string {
 	return Catalog.Format(msgs.locale, "animation_number", nil)
 }
 
+// AnimationOamOver says "OAM is {bytes} bytes, over the {limit} the engine holds."
+// in the language the app shows.
+func AnimationOamOver(bytes int, limit int) string {
+	return In(i18n.Locale()).AnimationOamOver(bytes, limit)
+}
+
+// AnimationOamOver says "OAM is {bytes} bytes, over the {limit} the engine holds."
+// in the language of msgs.
+func (msgs Messages) AnimationOamOver(bytes int, limit int) string {
+	return Catalog.Format(msgs.locale, "animation_oam_over", map[string]any{"bytes": bytes, "limit": limit})
+}
+
+// AnimationOverSixteen says "The frame's sprites select {groups} palette groups, over sixteen colors."
+// in the language the app shows.
+func AnimationOverSixteen(groups int) string { return In(i18n.Locale()).AnimationOverSixteen(groups) }
+
+// AnimationOverSixteen says "The frame's sprites select {groups} palette groups, over sixteen colors."
+// in the language of msgs.
+func (msgs Messages) AnimationOverSixteen(groups int) string {
+	return Catalog.Format(msgs.locale, "animation_over_sixteen", map[string]any{"groups": groups})
+}
+
 // AnimationPalette says "Palette"
 // in the language the app shows.
 func AnimationPalette() string { return In(i18n.Locale()).AnimationPalette() }
@@ -236,6 +320,16 @@ func AnimationPalette() string { return In(i18n.Locale()).AnimationPalette() }
 // in the language of msgs.
 func (msgs Messages) AnimationPalette() string {
 	return Catalog.Format(msgs.locale, "animation_palette", nil)
+}
+
+// AnimationPaletteExchange says "Palette exchange"
+// in the language the app shows.
+func AnimationPaletteExchange() string { return In(i18n.Locale()).AnimationPaletteExchange() }
+
+// AnimationPaletteExchange says "Palette exchange"
+// in the language of msgs.
+func (msgs Messages) AnimationPaletteExchange() string {
+	return Catalog.Format(msgs.locale, "animation_palette_exchange", nil)
 }
 
 // AnimationPayload says "Payload"
@@ -260,6 +354,26 @@ func (msgs Messages) AnimationPayloadChange(id string, payload string, before st
 	return Catalog.Format(msgs.locale, "animation_payload_change", map[string]any{"id": id, "payload": payload, "before": before, "after": after})
 }
 
+// AnimationPlay says "Play frames"
+// in the language the app shows.
+func AnimationPlay() string { return In(i18n.Locale()).AnimationPlay() }
+
+// AnimationPlay says "Play frames"
+// in the language of msgs.
+func (msgs Messages) AnimationPlay() string {
+	return Catalog.Format(msgs.locale, "animation_play", nil)
+}
+
+// AnimationPlayHint says "Steps through the section's frames at a fixed pace. The ROM stores no timing the pinned editor reads, so this shows t…"
+// in the language the app shows.
+func AnimationPlayHint() string { return In(i18n.Locale()).AnimationPlayHint() }
+
+// AnimationPlayHint says "Steps through the section's frames at a fixed pace. The ROM stores no timing the pinned editor reads, so this shows t…"
+// in the language of msgs.
+func (msgs Messages) AnimationPlayHint() string {
+	return Catalog.Format(msgs.locale, "animation_play_hint", nil)
+}
+
 // AnimationPreview says "Preview changes"
 // in the language the app shows.
 func AnimationPreview() string { return In(i18n.Locale()).AnimationPreview() }
@@ -270,11 +384,11 @@ func (msgs Messages) AnimationPreview() string {
 	return Catalog.Format(msgs.locale, "animation_preview", nil)
 }
 
-// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling, and th…"
+// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling."
 // in the language the app shows.
 func AnimationReadOnly() string { return In(i18n.Locale()).AnimationReadOnly() }
 
-// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling, and th…"
+// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling."
 // in the language of msgs.
 func (msgs Messages) AnimationReadOnly() string {
 	return Catalog.Format(msgs.locale, "animation_read_only", nil)
@@ -412,6 +526,16 @@ func AnimationUsers() string { return In(i18n.Locale()).AnimationUsers() }
 // in the language of msgs.
 func (msgs Messages) AnimationUsers() string {
 	return Catalog.Format(msgs.locale, "animation_users", nil)
+}
+
+// AnimationZoom says "Canvas scale"
+// in the language the app shows.
+func AnimationZoom() string { return In(i18n.Locale()).AnimationZoom() }
+
+// AnimationZoom says "Canvas scale"
+// in the language of msgs.
+func (msgs Messages) AnimationZoom() string {
+	return Catalog.Format(msgs.locale, "animation_zoom", nil)
 }
 
 // Arena says "Arena"
