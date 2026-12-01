@@ -3,6 +3,7 @@ package game
 
 import (
 	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/chapter"
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
@@ -38,6 +39,7 @@ type Session struct {
 	Images       *graphics.Editor
 	ItemIcons    *itemicon.Reader
 	Songs        *sound.Editor
+	Animations   *animation.Editor
 	Chapters     *chapter.Editor
 	Events       *event.Editor
 	Deployments  *deployment.Editor
@@ -245,6 +247,12 @@ func Open(path string) (session *Session, err error) {
 		spriteFormat.ItemIcons = format.icons.Pointer
 		s.Sprites = sprite.New(context, spriteFormat)
 		s.ItemIcons = itemicon.New(context, format.icons)
+		s.Animations = animation.New(context, format.animations, animation.Source{
+			ClassWords:     s.animationClassWords,
+			ClassOwner:     func(class int) romwrite.Owner { return recordOwner(records.Classes, class) },
+			ProtectRange:   s.protectRange,
+			ProtectPointer: s.protectPointer,
+		})
 		s.Songs = sound.New(context, format.songs, sound.Source{
 			ProtectRange:   s.protectRange,
 			ProtectPointer: s.protectPointer,

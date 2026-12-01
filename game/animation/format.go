@@ -322,6 +322,50 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 	return claims
 }
 
+// SPClaims declares what a class's animation word reaches: the word itself as a pointer
+// position owned by that class, and the list it names as that class's payload. A list two
+// classes name is claimed once, so writing it in place by the other class is refused rather
+// than changing both.
+func (f Format) SPClaims(
+	data []byte,
+	words []ClassWord,
+	owner func(int) romwrite.Owner,
+) []romwrite.Claim {
+	var claims []romwrite.Claim
+	seen := make(map[int]bool, len(words))
+	for _, word := range words {
+		who := owner(word.Class)
+		if word.WordAt >= 0xC0 && gba.Within(data, word.WordAt, 4) {
+			claims = append(claims, romwrite.Claim{
+				Start: word.WordAt,
+				End:   word.WordAt + 4,
+				Owner: who,
+				Host:  who,
+				Site:  true,
+			})
+		}
+		at, ok := resolve(data, word.Address)
+		if !ok || seen[at] {
+			continue
+		}
+		seen[at] = true
+		entries, err := ReadSP(data, word.Address)
+		if err != nil {
+			continue
+		}
+		length := (len(entries) + 1) * SPEntrySize
+		if !gba.Within(data, at, length) {
+			continue
+		}
+		claims = append(claims, romwrite.Claim{
+			Start: at,
+			End:   at + length,
+			Owner: who,
+		})
+	}
+	return claims
+}
+
 // StreamSize reports how many bytes a compressed payload occupies, so a caller can
 // report a row's footprints without decoding it.
 func StreamSize(data []byte, at int) (int, bool) {

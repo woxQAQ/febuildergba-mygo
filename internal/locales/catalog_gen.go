@@ -44,6 +44,16 @@ func (msgs Messages) AnimationAddress() string {
 	return Catalog.Format(msgs.locale, "animation_address", nil)
 }
 
+// AnimationApply says "Apply changes"
+// in the language the app shows.
+func AnimationApply() string { return In(i18n.Locale()).AnimationApply() }
+
+// AnimationApply says "Apply changes"
+// in the language of msgs.
+func (msgs Messages) AnimationApply() string {
+	return Catalog.Format(msgs.locale, "animation_apply", nil)
+}
+
 // AnimationBytes says "Bytes"
 // in the language the app shows.
 func AnimationBytes() string { return In(i18n.Locale()).AnimationBytes() }
@@ -124,6 +134,28 @@ func (msgs Messages) AnimationMode() string {
 	return Catalog.Format(msgs.locale, "animation_mode", nil)
 }
 
+// AnimationName says "Name"
+// in the language the app shows.
+func AnimationName() string { return In(i18n.Locale()).AnimationName() }
+
+// AnimationName says "Name"
+// in the language of msgs.
+func (msgs Messages) AnimationName() string {
+	return Catalog.Format(msgs.locale, "animation_name", nil)
+}
+
+// AnimationNameChange says "Animation {id}: name {before} → {after}"
+// in the language the app shows.
+func AnimationNameChange(id string, before string, after string) string {
+	return In(i18n.Locale()).AnimationNameChange(id, before, after)
+}
+
+// AnimationNameChange says "Animation {id}: name {before} → {after}"
+// in the language of msgs.
+func (msgs Messages) AnimationNameChange(id string, before string, after string) string {
+	return Catalog.Format(msgs.locale, "animation_name_change", map[string]any{"id": id, "before": before, "after": after})
+}
+
 // AnimationNoList says "This image has no animation list the version declares."
 // in the language the app shows.
 func AnimationNoList() string { return In(i18n.Locale()).AnimationNoList() }
@@ -154,6 +186,16 @@ func (msgs Messages) AnimationNoUsers() string {
 	return Catalog.Format(msgs.locale, "animation_no_users", nil)
 }
 
+// AnimationNumber says "Animation"
+// in the language the app shows.
+func AnimationNumber() string { return In(i18n.Locale()).AnimationNumber() }
+
+// AnimationNumber says "Animation"
+// in the language of msgs.
+func (msgs Messages) AnimationNumber() string {
+	return Catalog.Format(msgs.locale, "animation_number", nil)
+}
+
 // AnimationPalette says "Palette"
 // in the language the app shows.
 func AnimationPalette() string { return In(i18n.Locale()).AnimationPalette() }
@@ -174,11 +216,21 @@ func (msgs Messages) AnimationPayload() string {
 	return Catalog.Format(msgs.locale, "animation_payload", nil)
 }
 
-// AnimationReadOnly says "This page reads the list and who selects it. Editing and the frame preview are not implemented; the record layout and…"
+// AnimationPreview says "Preview changes"
+// in the language the app shows.
+func AnimationPreview() string { return In(i18n.Locale()).AnimationPreview() }
+
+// AnimationPreview says "Preview changes"
+// in the language of msgs.
+func (msgs Messages) AnimationPreview() string {
+	return Catalog.Format(msgs.locale, "animation_preview", nil)
+}
+
+// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling, and th…"
 // in the language the app shows.
 func AnimationReadOnly() string { return In(i18n.Locale()).AnimationReadOnly() }
 
-// AnimationReadOnly says "This page reads the list and who selects it. Editing and the frame preview are not implemented; the record layout and…"
+// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling, and th…"
 // in the language of msgs.
 func (msgs Messages) AnimationReadOnly() string {
 	return Catalog.Format(msgs.locale, "animation_read_only", nil)
@@ -254,6 +306,28 @@ func AnimationSelector() string { return In(i18n.Locale()).AnimationSelector() }
 // in the language of msgs.
 func (msgs Messages) AnimationSelector() string {
 	return Catalog.Format(msgs.locale, "animation_selector", nil)
+}
+
+// AnimationSpChange says "Class {class}, row {row}: animation {before} → {after}{copied}"
+// in the language the app shows.
+func AnimationSpChange(class int, row int, before int, after int, copied string) string {
+	return In(i18n.Locale()).AnimationSpChange(class, row, before, after, copied)
+}
+
+// AnimationSpChange says "Class {class}, row {row}: animation {before} → {after}{copied}"
+// in the language of msgs.
+func (msgs Messages) AnimationSpChange(class int, row int, before int, after int, copied string) string {
+	return Catalog.Format(msgs.locale, "animation_sp_change", map[string]any{"class": class, "row": row, "before": before, "after": after, "copied": copied})
+}
+
+// AnimationSpCopied says " (the list is copied: other classes keep the old one)"
+// in the language the app shows.
+func AnimationSpCopied() string { return In(i18n.Locale()).AnimationSpCopied() }
+
+// AnimationSpCopied says " (the list is copied: other classes keep the old one)"
+// in the language of msgs.
+func (msgs Messages) AnimationSpCopied() string {
+	return Catalog.Format(msgs.locale, "animation_sp_copied", nil)
 }
 
 // AnimationTable says "Animations"

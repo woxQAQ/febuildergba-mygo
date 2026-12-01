@@ -51,6 +51,23 @@ type Page struct {
 	record int
 	// openID is a row a reference asked for, applied once the list is read.
 	openID int
+	// draft, plan and err are the write path: the edits, the review built from them, and
+	// the failure a refused edit or plan left.
+	draft *animation.Draft
+	plan  *animation.Plan
+	err   error
+	// name is the heading's name field, and nameID records which row it was filled from.
+	name   string
+	nameID int
+	// spValues holds one animation number per class whose list is shown, keyed by class.
+	spValues map[int]*value
+	spKey    string
+}
+
+// value is one typed field: the text, and whether the draft refused it.
+type value struct {
+	text    string
+	invalid bool
 }
 
 func New(state *editor.State) *Page {
@@ -64,6 +81,23 @@ func (p *Page) Open(id int) {
 }
 
 // Reset forgets the reading, which the next frame reads again.
+// draftNow returns the draft the page writes through, reading one when the document moved on
+// and nothing is pending; a draft holding edits is kept so the operator does not lose work.
+func (p *Page) draftNow() *animation.Draft {
+	if p.draft != nil && !p.draft.Current(p.state.Session.Animations) &&
+		!p.draft.Modified() {
+		p.draft = nil
+		p.plan = nil
+	}
+	if p.draft == nil {
+		draft, err := p.state.Session.Animations.NewDraft()
+		p.draft, p.err = draft, err
+		p.spValues = make(map[int]*value)
+		p.nameID = -1
+	}
+	return p.draft
+}
+
 func (p *Page) Reset() {
 	p.read = nil
 	p.preview = nil
@@ -205,13 +239,8 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 	}
 	pane(c.Key("animation-detail")).Fill().MinWidth(0).MinHeight(0).
 		Padding(12, 16).Gap(10).Children(func() {
-		name := record.Name
-		if name == "" {
-			name = locales.AnimationUnnamed()
-		}
+		p.nameField(c, read, record)
 		ui.Column(c.Key("animation-heading")).Shrink(0).Gap(4).Children(func() {
-			ui.Text(c, name).FontSize(components.FontSectionTitle).Bold().
-				SingleLine().Tooltip(name)
 			ui.Row(c).Gap(12).Children(func() {
 				ui.Textf(c, "#%03d", record.ID).
 					FontSize(components.FontCaption).
@@ -227,10 +256,150 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 		p.payloads(c, record)
 		p.canvas(c, record)
 		p.users(c, read, record)
+		p.review(c)
+	})
+}
+
+// nameField edits the twelve-byte name the record holds. The draft is the authority: a name
+// the field cannot carry is shown as invalid rather than silently dropped.
+func (p *Page) nameField(
+	c *ui.Context,
+	read *reading,
+	record animation.Record,
+) {
+	draft := p.draftNow()
+	if draft == nil {
+		ui.Text(c, components.ErrorText(p.err)).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().Danger)
+		return
+	}
+	if p.nameID != record.ID {
+		p.nameID = record.ID
+		p.name = record.Name
+		for _, row := range draft.Records() {
+			if row.ID == record.ID {
+				p.name = row.Name
+				break
+			}
+		}
+	}
+	ui.Column(c.Key("animation-name")).Width(280).Gap(3).Children(func() {
+		ui.Text(c, locales.AnimationName()).
+			FontSize(components.FontCaption).
+			SingleLine()
+		input := ui.TextInput(c, &p.name).
+			Label(locales.AnimationName()).
+			Font("monospace").
+			Disabled(p.state.Busy)
+		invalid := p.nameInvalid()
+		if invalid {
+			input.TextColor(c.Theme().Danger)
+		}
+		input.OnChange(func() {
+			p.plan = nil
+			p.err = nil
+			if err := draft.SetName(record.ID, strings.TrimSpace(p.name)); err != nil {
+				p.err = err
+			}
+		})
+	})
+}
+
+// nameInvalid reports whether the typed name is one the draft refuses.
+func (p *Page) nameInvalid() bool {
+	if p.draft == nil || p.nameID < 0 {
+		return false
+	}
+	probe, err := p.state.Session.Animations.NewDraft()
+	if err != nil {
+		return false
+	}
+	return probe.SetName(p.nameID, strings.TrimSpace(p.name)) != nil
+}
+
+// review shows what the draft holds and offers the preview and apply steps.
+func (p *Page) review(c *ui.Context) {
+	draft := p.draft
+	if draft == nil {
+		return
+	}
+	modified := draft.Modified()
+	if !modified && p.plan == nil && p.err == nil {
 		ui.Text(c, locales.AnimationReadOnly()).
 			FontSize(components.FontCaption).
 			TextColor(c.Theme().TextMuted)
+		return
+	}
+	ui.Column(c.Key("animation-review")).Shrink(0).Gap(6).Children(func() {
+		if p.err != nil {
+			ui.Text(c, components.ErrorText(p.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+		if p.plan != nil {
+			for _, change := range p.plan.Changes() {
+				ui.Text(c, locales.AnimationNameChange(
+					strconv.Itoa(change.ID),
+					change.Before,
+					change.After,
+				)).FontSize(components.FontCaption)
+			}
+			for _, change := range p.plan.SPChanges() {
+				copied := ""
+				if change.Copied {
+					copied = locales.AnimationSpCopied()
+				}
+				ui.Text(c, locales.AnimationSpChange(
+					change.Class,
+					change.Index,
+					change.Before.Animation,
+					change.After.Animation,
+					copied,
+				)).FontSize(components.FontCaption)
+			}
+		}
+		ui.Row(c).Wrap().Gap(8).Justify(ui.End).Children(func() {
+			if modified {
+				ui.Button(c.Key("animation-preview"), locales.AnimationPreview()).
+					Disabled(p.state.Busy).
+					OnClick(func() { p.buildPlan() })
+			}
+			ui.PrimaryButton(c.Key("animation-apply"), locales.AnimationApply()).
+				Disabled(p.state.Busy || p.plan == nil ||
+					!p.plan.Current(p.state.Session.Animations)).
+				OnClick(func() { p.applyPlan() })
+		})
 	})
+}
+
+// buildPlan builds the plan the apply button commits.
+func (p *Page) buildPlan() {
+	p.plan, p.err = nil, nil
+	if p.draft == nil {
+		return
+	}
+	p.plan, p.err = p.state.Session.Animations.Plan(p.draft)
+	p.state.Report("editor.operation", p.err)
+}
+
+// applyPlan commits the plan and re-reads, keeping the selection.
+func (p *Page) applyPlan() {
+	plan, record := p.plan, p.record
+	p.err = nil
+	if err := p.state.Edit(func() error {
+		return p.state.Session.Animations.Apply(plan)
+	}); err != nil {
+		p.err = err
+		return
+	}
+	p.state.HistoryEpoch++
+	p.state.Session.Refresh()
+	p.draft, p.plan = nil, nil
+	p.read = nil
+	p.nameID = -1
+	p.record = record
+	p.openID = record
 }
 
 // payloads lists what the row names: the section table and the three compressed streams,
@@ -283,9 +452,12 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 				TextColor(c.Theme().TextMuted)
 			return
 		}
+		draft := p.draftNow()
+		p.loadUserValues(read, record, draft, users)
 		ui.Table(c.Key("animation-user-rows"), nil, []ui.TableColumn{
 			{ID: "class", Title: locales.AnimationClass(), MinWidth: 96},
 			{ID: "selector", Title: locales.AnimationSelector(), Width: 120},
+			{ID: "animation", Title: locales.AnimationNumber(), Width: 96},
 			{ID: "offset", Title: locales.AnimationAddress(), Width: 96},
 		}, len(users), func(row, column int) {
 			user := users[row]
@@ -299,6 +471,35 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			case 1:
 				components.TableCell(c, selectorText(user.Entry))
 			case 2:
+				state := p.spValues[user.Class]
+				if state == nil {
+					state = &value{text: strconv.Itoa(user.Entry.Animation)}
+					p.spValues[user.Class] = state
+				}
+				input := ui.TextInput(c.Key(user.Class), &state.text).
+					Label(locales.AnimationNumber()).
+					FontFeatures("tnum").
+					TextAlign(ui.End).
+					Disabled(p.state.Busy).
+					OnChange(func() {
+						p.plan, p.err = nil, nil
+						state.invalid = false
+						parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
+						if err != nil || draft == nil ||
+							draft.SetSPEntry(
+								user.Class,
+								p.entryIndex(draft, user),
+								user.Entry.Value,
+								user.Entry.Selector,
+								parsed,
+							) != nil {
+							state.invalid = true
+						}
+					})
+				if state.invalid {
+					input.TextColor(c.Theme().Danger)
+				}
+			case 3:
 				components.TableCell(
 					c,
 					fmt.Sprintf("0x%06X", user.Entry.At),
@@ -442,6 +643,55 @@ func sectionAt(sections []animation.Section, mode int) (animation.Section, bool)
 		}
 	}
 	return animation.Section{}, false
+}
+
+// loadUserValues fills one animation number per class the first time a row's users are shown,
+// taking the draft's value when the operator already changed it.
+func (p *Page) loadUserValues(
+	read *reading,
+	record animation.Record,
+	draft *animation.Draft,
+	users []game.AnimationUser,
+) {
+	if draft == nil {
+		return
+	}
+	key := fmt.Sprintf("%d/%d", read.revision, record.ID)
+	if p.spKey != key || p.spValues == nil {
+		p.spKey = key
+		p.spValues = make(map[int]*value)
+	}
+	for _, user := range users {
+		if _, ok := p.spValues[user.Class]; ok {
+			continue
+		}
+		text := strconv.Itoa(user.Entry.Animation)
+		if entries, err := draft.SPEntries(user.Class); err == nil {
+			for _, entry := range entries {
+				if entry.At == user.Entry.At {
+					text = strconv.Itoa(entry.Animation)
+				}
+			}
+		}
+		p.spValues[user.Class] = &value{text: text}
+	}
+}
+
+// entryIndex finds the row inside a class's list that the shown entry names.
+func (p *Page) entryIndex(
+	draft *animation.Draft,
+	user game.AnimationUser,
+) int {
+	entries, err := draft.SPEntries(user.Class)
+	if err != nil {
+		return -1
+	}
+	for index, entry := range entries {
+		if entry.At == user.Entry.At {
+			return index
+		}
+	}
+	return -1
 }
 
 // selectorText names what selects the animation: an item, a weapon type, or a byte the

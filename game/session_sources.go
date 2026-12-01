@@ -373,36 +373,63 @@ type AnimationUser struct {
 	Entry animation.SPEntry
 }
 
-// AnimationUsers lists the class rows whose item-or-weapon list selects the animation,
-// in class order. It answers "who would change if this record changed" before anything
-// is written: the animation list is shared, and two classes may name one row.
-func (s *Session) AnimationUsers(data []byte, id int) []AnimationUser {
-	var users []AnimationUser
-	inspection := s.Records.Inspect(data)
-	for _, table := range inspection.Tables {
+// animationClassWords lists where each class keeps its animation word and what the word
+// names, which is what tells a list one class uses from a list several share.
+func (s *Session) animationClassWords(data []byte) []animation.ClassWord {
+	var words []animation.ClassWord
+	for _, table := range s.Records.Inspect(data).Tables {
 		if table.Kind != records.Classes || table.Err != nil {
 			continue
 		}
 		for _, row := range table.Rows {
 			site := row.Address + s.format.classAnimationOffset
-			address := int(gba.Uint32(data, site))
-			if address == 0 {
+			if !gba.Within(data, site, 4) {
 				continue
 			}
-			entries, err := animation.ReadSP(data, address)
-			if err != nil {
+			words = append(
+				words,
+				animation.ClassWord{
+					Class:   row.ID,
+					WordAt:  site,
+					Address: int(gba.Uint32(data, site)),
+				},
+			)
+		}
+	}
+	return words
+}
+
+// AnimationUsers lists the class rows whose item-or-weapon list selects the animation,
+// in class order. It answers "who would change if this record changed" before anything
+// is written: the animation list is shared, and two classes may name one row.
+func (s *Session) AnimationUsers(data []byte, id int) []AnimationUser {
+	var users []AnimationUser
+	names := make(map[int]string)
+	for _, table := range s.Records.Inspect(data).Tables {
+		if table.Kind != records.Classes || table.Err != nil {
+			continue
+		}
+		for _, row := range table.Rows {
+			names[row.ID] = row.Name
+		}
+	}
+	for _, word := range s.animationClassWords(data) {
+		if word.Address == 0 {
+			continue
+		}
+		entries, err := animation.ReadSP(data, word.Address)
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			if entry.AnimationID() != id {
 				continue
 			}
-			for _, entry := range entries {
-				if entry.AnimationID() != id {
-					continue
-				}
-				users = append(users, AnimationUser{
-					Class: row.ID,
-					Name:  row.Name,
-					Entry: entry,
-				})
-			}
+			users = append(users, AnimationUser{
+				Class: word.Class,
+				Name:  names[word.Class],
+				Entry: entry,
+			})
 		}
 	}
 	return users

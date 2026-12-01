@@ -97,6 +97,10 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 	f.WriteU32(spList, 0x00010022)
 	f.WriteU32(spList+4, 0x00020103)
 	f.WriteU32(spList+8, 0)
+	f.MarkPosition("animation_class0", classBase)
+	f.MarkPosition("animation_class1", classBase+classStride)
+	f.MarkPosition("animation_class0_word", classBase+classWord)
+	f.MarkPosition("animation_class1_word", classBase+classStride+classWord)
 	// Class 1 reaches the list; class 0 names nothing.
 	f.WritePointer(classBase+classStride+classWord, spList)
 	return f
