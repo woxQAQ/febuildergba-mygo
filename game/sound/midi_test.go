@@ -80,7 +80,11 @@ func parseBody(t *testing.T, body []byte) []midiEvent {
 		case 0xC0, 0xD0:
 			events = append(
 				events,
-				midiEvent{Tick: tick, Status: status, Key: body[index]},
+				midiEvent{
+					Tick:   tick,
+					Status: status,
+					Key:    body[index],
+				},
 			)
 			index++
 		case 0xF0:
@@ -93,7 +97,11 @@ func parseBody(t *testing.T, body []byte) []midiEvent {
 			}
 			events = append(
 				events,
-				midiEvent{Tick: tick, Status: status, Key: kind},
+				midiEvent{
+					Tick:   tick,
+					Status: status,
+					Key:    kind,
+				},
 			)
 			index += size
 		default:

@@ -36,7 +36,9 @@ var (
 // one file and an edited song never plays the previous rendering.
 func audition(name string, content []byte) (err error) {
 	defer func() {
-		err = fault.Wrap(err, "app.audition", fault.Context{Path: name})
+		err = fault.Wrap(err, "app.audition", fault.Context{
+			Path: name,
+		})
 	}()
 	dir, err := auditionDir()
 	if err != nil {
@@ -65,12 +67,16 @@ func auditionInto(
 		),
 	)
 	if err := os.WriteFile(path, content, 0o600); err != nil {
-		return fault.Wrap(err, "app.write_audition", fault.Context{Path: path})
+		return fault.Wrap(err, "app.write_audition", fault.Context{
+			Path: path,
+		})
 	}
 	return fault.Wrap(
 		open(path),
 		"app.open_audition",
-		fault.Context{Path: path},
+		fault.Context{
+			Path: path,
+		},
 	)
 }
 
@@ -86,7 +92,9 @@ func auditionDir() (string, error) {
 		return "", fault.Wrap(
 			err,
 			"app.audition_cache",
-			fault.Context{Path: dir},
+			fault.Context{
+				Path: dir,
+			},
 		)
 	}
 	return dir, nil

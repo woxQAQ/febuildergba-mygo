@@ -236,12 +236,7 @@ func (p *Page) filter(entry *tableState) {
 		matches := query == "" ||
 			strings.Contains(strings.ToLower(p.caption(entry, i)), query) ||
 			idErr == nil && id == uint64(i)
-		for _, field := range []string{
-			quote.Unit,
-			quote.Opponent,
-			quote.Text,
-			quote.FinalText,
-		} {
+		for _, field := range []string{quote.Unit, quote.Opponent, quote.Text, quote.FinalText} {
 			value, err := entry.draft.Value(i, field)
 			matches = matches ||
 				idErr == nil && err == nil && uint64(value) == id
@@ -461,10 +456,7 @@ func (p *Page) structure(c *ui.Context, entry *tableState, disabled bool) {
 		if p.unit >= 0 && len(entry.filtered) < 2 {
 			return
 		}
-		for _, direction := range []int{
-			-1,
-			1,
-		} {
+		for _, direction := range []int{-1, 1} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, caption = icons.Lucide.ArrowDown(), locales.MoveDown()
@@ -858,9 +850,7 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 											entry.draft.Kind(),
 											key.field,
 										),
-										[]string{
-											key.field,
-										},
+										[]string{key.field},
 										p.dialog.MenuHandle(),
 									)
 								}

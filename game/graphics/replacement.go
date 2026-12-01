@@ -100,9 +100,7 @@ func (s *Editor) Plan(ref Ref, content []byte) (result *Plan, err error) {
 		}
 	}
 	plan := builder.Plan()
-	prospective := bytes.Repeat([]byte{
-		0xFF,
-	}, plan.Edit.Size)
+	prospective := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
 	copy(prospective, s.image.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)

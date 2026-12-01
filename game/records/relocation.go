@@ -94,9 +94,7 @@ func (s *Editor) PlanTableMove(
 	plan := builder.Plan()
 	// Re-run automatic interpretation against the prospective bytes before
 	// offering the move.
-	data := bytes.Repeat([]byte{
-		0xFF,
-	}, plan.Edit.Size)
+	data := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
 	copy(data, input.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(data[change.Offset:], change.Data)
@@ -240,9 +238,7 @@ func (s *Editor) PlanTableGrow(
 	plan := builder.Plan()
 	// Re-run automatic interpretation against the prospective bytes before
 	// offering the growth.
-	data := bytes.Repeat([]byte{
-		0xFF,
-	}, plan.Edit.Size)
+	data := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
 	copy(data, input.Data)
 	for _, change := range plan.Edit.Changes {
 		copy(data[change.Offset:], change.Data)

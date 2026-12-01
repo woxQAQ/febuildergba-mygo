@@ -299,26 +299,12 @@ func TestScriptTextUsagePartialDiscovery(t *testing.T) {
 			case "unknown boundary":
 				f.WriteAt(
 					f.GetPosition("text_call"),
-					[]byte{
-						0xFF,
-						0xFF,
-						0xFF,
-						0xFF,
-					},
+					[]byte{0xFF, 0xFF, 0xFF, 0xFF},
 				)
 			case "opaque ASM":
 				f.WriteAt(
 					f.GetPosition("text_call"),
-					[]byte{
-						0x40,
-						0x0D,
-						0,
-						0,
-						0,
-						0,
-						0,
-						2,
-					},
+					[]byte{0x40, 0x0D, 0, 0, 0, 0, 0, 2},
 				)
 			case "dynamic call":
 				f.WriteU32(f.GetPosition("text_call")+4, 0xFFFFFFFF)
@@ -332,12 +318,7 @@ func TestScriptTextUsagePartialDiscovery(t *testing.T) {
 			case "cycle":
 				f.WritePointer(f.GetPosition("text_call")+4, root)
 			case "instruction limit":
-				f.WriteAt(root, bytes.Repeat([]byte{
-					0x20,
-					0x1B,
-					1,
-					0,
-				}, 8192))
+				f.WriteAt(root, bytes.Repeat([]byte{0x20, 0x1B, 1, 0}, 8192))
 			}
 			s := testutil.Open(t, f)
 			before := s.Document.Snapshot()

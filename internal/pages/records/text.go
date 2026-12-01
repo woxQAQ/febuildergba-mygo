@@ -205,9 +205,7 @@ func (a *form) textReferenceField(
 					a.state.SetErr(a.state.Edit(func() error {
 						return a.state.Session.Records.Set(
 							kind,
-							[]int{
-								row.ID,
-							},
+							[]int{row.ID},
 							field.ID,
 							int64(id),
 						)

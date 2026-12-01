@@ -62,13 +62,8 @@ func fe8ControlDefinitions() []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op: op,
-				raw: []byte{
-					0x20 + sub,
-					code,
-					0,
-					0,
-				},
+				op:       op,
+				raw:      []byte{0x20 + sub, code, 0, 0},
 				fields:   fields,
 				help:     help,
 				terminal: op == ScriptEndAll,
@@ -76,11 +71,7 @@ func fe8ControlDefinitions() []scriptDefinition {
 		)
 	}
 	add(ScriptEndAll, 1, 1, "script_end_all_help")
-	for index, op := range []ScriptOp{
-		ScriptWaitSkippable,
-		ScriptWaitFast,
-		ScriptWaitSkippableFast,
-	} {
+	for index, op := range []ScriptOp{ScriptWaitSkippable, ScriptWaitFast, ScriptWaitSkippableFast} {
 		add(
 			op,
 			0x0E,
@@ -110,9 +101,7 @@ func fe8ControlDefinitions() []scriptDefinition {
 		ScriptCounterIncrement,
 		ScriptCounterDecrement,
 	} {
-		fields := []ScriptField{
-			scriptOperand(ScriptCounterID, 2, 1, 7),
-		}
+		fields := []ScriptField{scriptOperand(ScriptCounterID, 2, 1, 7)}
 		if op == ScriptCounterSet {
 			fields = append(fields, scriptOperand(ScriptCounterValue, 3, 1, 15))
 		}
@@ -175,21 +164,16 @@ func fe6ConditionDefinitions() []scriptDefinition {
 	character.Reference = records.Units
 	return []scriptDefinition{
 		{
-			op:  ScriptBranchSkipped,
-			raw: scriptWords(0x21, 0),
-			fields: []ScriptField{
-				label,
-			},
+			op:     ScriptBranchSkipped,
+			raw:    scriptWords(0x21, 0),
+			fields: []ScriptField{label},
 			branch: true,
 			help:   "script_branch_skipped_help",
 		},
 		{
-			op:  ScriptBranchActive,
-			raw: scriptWords(0x24, 0, 0),
-			fields: []ScriptField{
-				label,
-				character,
-			},
+			op:     ScriptBranchActive,
+			raw:    scriptWords(0x24, 0, 0),
+			fields: []ScriptField{label, character},
 			branch: true,
 			help:   "script_branch_active_help",
 		},
@@ -211,11 +195,9 @@ func fe7ConditionDefinitions(shift uint32) []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:  op,
-				raw: raw,
-				fields: append([]ScriptField{
-					label,
-				}, fields...),
+				op:     op,
+				raw:    raw,
+				fields: append([]ScriptField{label}, fields...),
 				branch: true,
 				help:   help,
 			},

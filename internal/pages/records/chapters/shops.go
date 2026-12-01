@@ -64,16 +64,8 @@ func (v *Page) shopKind(
 		value = &numberDraft{}
 		entry.inputs[key] = value
 	}
-	kinds := []event.ShopKind{
-		event.Armory,
-		event.Vendor,
-		event.SecretShop,
-	}
-	labels := []string{
-		locales.ShopArmory(),
-		locales.ShopVendor(),
-		locales.ShopSecret(),
-	}
+	kinds := []event.ShopKind{event.Armory, event.Vendor, event.SecretShop}
+	labels := []string{locales.ShopArmory(), locales.ShopVendor(), locales.ShopSecret()}
 	if value.value != int64(kind) || !slices.Contains(labels, value.text) {
 		value.text, value.value = labels[slices.Index(kinds, kind)], int64(kind)
 	}

@@ -28,51 +28,12 @@ func NewAreaFixture(version string) *FixtureBuilder {
 	f.MarkPosition("area_path", path)
 	f.WritePointer(f.GetPosition("deploy_header")+12, area)
 	f.MarkPosition("area_table", area)
-	f.WriteAt(area, []byte{
-		1,
-		0,
-		3,
-		0,
-		0xEF,
-		0xBE,
-		0xAD,
-		0xDE,
-		6,
-		0,
-		0,
-		0,
-	})
-	f.WriteAt(area+12, []byte{
-		11,
-		0,
-		0x2A,
-		0,
-		0,
-		0,
-		0,
-		0,
-		2,
-		3,
-		4,
-		6,
-	})
+	f.WriteAt(area, []byte{1, 0, 3, 0, 0xEF, 0xBE, 0xAD, 0xDE, 6, 0, 0, 0})
+	f.WriteAt(area+12, []byte{11, 0, 0x2A, 0, 0, 0, 0, 0, 2, 3, 4, 6})
 	f.WritePointer(area+16, script)
 	f.WriteAt(
 		area+24,
-		[]byte{
-			0x7F,
-			0,
-			0x88,
-			0x77,
-			0xEF,
-			0xBE,
-			0xAD,
-			0xDE,
-			0x11,
-			0x22,
-			0x33,
-			0x44,
-		},
+		[]byte{0x7F, 0, 0x88, 0x77, 0xEF, 0xBE, 0xAD, 0xDE, 0x11, 0x22, 0x33, 0x44},
 	)
 	f.WriteU32(area+36, 0)
 	return f

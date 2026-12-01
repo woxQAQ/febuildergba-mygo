@@ -53,10 +53,7 @@ func exportedGraphics(
 
 func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, slot := range []maps.GraphicsSlot{
-			maps.FirstGraphics,
-			maps.SecondGraphics,
-		} {
+		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
 			t.Run(fmt.Sprintf("%s/%d", version.Name, slot), func(t *testing.T) {
 				f := testutil.NewMapFixture(version.Name)
 				stride := 148
@@ -104,9 +101,7 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 					}) {
 					t.Fatal("fixed palette bank or opaque zero", bitmap.Palette)
 				}
-				want := bytes.Repeat([]byte{
-					0x55,
-				}, count*32)
+				want := bytes.Repeat([]byte{0x55}, count*32)
 				if slot == maps.FirstGraphics {
 					for index := range 32 {
 						want[index] = 0x11
@@ -239,12 +234,7 @@ func TestMapGraphicsPNGEditingAndHistory(t *testing.T) {
 }
 
 func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
-	for _, scenario := range []string{
-		"cross-chapter",
-		"same-entry",
-		"overlap",
-		"independent-overlap",
-	} {
+	for _, scenario := range []string{"cross-chapter", "same-entry", "overlap", "independent-overlap"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			chapter, list := f.GetPosition(
@@ -274,9 +264,7 @@ func TestMapGraphicsSharedLoadingRolesAndOverlay(t *testing.T) {
 				f.WriteU8(chapter+7, 10)
 			}
 			if scenario == "overlap" || scenario == "independent-overlap" {
-				pixels := bytes.Repeat([]byte{
-					0x11,
-				}, 513*32)
+				pixels := bytes.Repeat([]byte{0x11}, 513*32)
 				f.WriteAt(0x240000, literalMapLZ(pixels))
 				f.WritePointer(list+5*4, 0x240000)
 				f.WriteU8(chapter+4, 5)
@@ -534,9 +522,7 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 			case "cross-role-capacity":
 				f.WriteAt(
 					0x240000,
-					literalMapLZ(bytes.Repeat([]byte{
-						0x11,
-					}, 513*32)),
+					literalMapLZ(bytes.Repeat([]byte{0x11}, 513*32)),
 				)
 				f.WritePointer(list+4, 0x240000)
 				f.WriteU8(f.GetPosition("chapters")+148+5, 1)
@@ -653,9 +639,7 @@ func TestMapGraphicsPNGAndCommitFailuresAreAtomic(t *testing.T) {
 						case "revision":
 							err = s.Records.Set(
 								records.Units,
-								[]int{
-									1,
-								},
+								[]int{1},
 								"level",
 								9,
 							)
@@ -723,9 +707,7 @@ func TestMapGraphicsNativeSheetSizes(t *testing.T) {
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
-			pixels := bytes.Repeat([]byte{
-				0x11,
-			}, scenario.count*32)
+			pixels := bytes.Repeat([]byte{0x11}, scenario.count*32)
 			pixels[(scenario.count-1)*32] = 0x32
 			f.WriteAt(0x240000, literalMapLZ(pixels))
 			id := 1
@@ -764,9 +746,7 @@ func TestMapGraphicsNativeSheetSizes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.ChangedTiles(), []int{
-				scenario.count - 1,
-			}) {
+			if !slices.Equal(plan.ChangedTiles(), []int{scenario.count - 1}) {
 				t.Fatal("changed tile numbering", plan.ChangedTiles())
 			}
 			if err := s.Maps.ApplyGraphics(plan); err != nil {
@@ -801,14 +781,8 @@ func literalMapLZ(data []byte) []byte {
 
 func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, slot := range []maps.GraphicsSlot{
-			maps.FirstGraphics,
-			maps.SecondGraphics,
-		} {
-			for _, bank := range []int{
-				2,
-				7,
-			} {
+		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
+			for _, bank := range []int{2, 7} {
 				t.Run(
 					fmt.Sprintf("%s/%d/%d", version.Name, slot, bank),
 					func(t *testing.T) {
@@ -963,13 +937,9 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 							after.Data[graphicsAt:],
 							0x8000,
 						)
-						wantPixels := bytes.Repeat([]byte{
-							0x55,
-						}, count*32)
+						wantPixels := bytes.Repeat([]byte{0x55}, count*32)
 						if slot == maps.FirstGraphics {
-							copy(wantPixels, bytes.Repeat([]byte{
-								0x11,
-							}, 32))
+							copy(wantPixels, bytes.Repeat([]byte{0x11}, 32))
 							wantPixels[3], wantPixels[28], wantPixels[31] = 0x21, 0x13, 0x41
 						}
 						wantPixels[0] = 0x32
@@ -985,10 +955,7 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 							t.Fatal("fixed bytes/high bit", err)
 						}
 						preserved := bytes.Clone(after.Data[:len(before.Data)])
-						for _, site := range []int{
-							graphicsSite,
-							paletteSite,
-						} {
+						for _, site := range []int{graphicsSite, paletteSite} {
 							copy(
 								preserved[site:site+4],
 								before.Data[site:site+4],
@@ -1038,12 +1005,7 @@ func TestMapGraphicsAndPaletteJointImport(t *testing.T) {
 }
 
 func TestMapGraphicsJointImportPartialChanges(t *testing.T) {
-	for _, mode := range []string{
-		"pixels",
-		"colors",
-		"none",
-		"quantized-none",
-	} {
+	for _, mode := range []string{"pixels", "colors", "none", "quantized-none"} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -1194,11 +1156,7 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 				plan, planErr := s.Maps.PlanGraphics(draft)
 				err = planErr
 				if slices.Contains(
-					[]string{
-						"revision",
-						"layout",
-						"document",
-					},
+					[]string{"revision", "layout", "document"},
 					scenario,
 				) {
 					if err != nil {
@@ -1206,9 +1164,7 @@ func TestMapGraphicsJointImportRejectsUnsafeWrites(t *testing.T) {
 					}
 					switch scenario {
 					case "revision":
-						err = s.Records.Set(records.Units, []int{
-							1,
-						}, "level", 9)
+						err = s.Records.Set(records.Units, []int{1}, "level", 9)
 					case "layout":
 						table := s.Records.Table(records.Chapters)
 						err = s.Records.UseLayout(

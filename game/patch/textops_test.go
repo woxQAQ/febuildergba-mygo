@@ -186,11 +186,7 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t.Fatalf("grown table: %+v, %v", grown, err)
 			}
 			values := map[uint16]string{}
-			for _, id := range []uint16{
-				plainID,
-				treeID,
-				emptyID,
-			} {
+			for _, id := range []uint16{plainID, treeID, emptyID} {
 				value, err := texts.Read(id)
 				if err != nil {
 					t.Fatalf("read 0x%X: %v", id, err)
@@ -202,10 +198,7 @@ func TestTextInstallGrowthAndWrites(t *testing.T) {
 				t.Fatalf("installed texts: %v", values)
 			}
 			flags := map[uint16]uint32{}
-			for _, id := range []uint16{
-				plainID,
-				treeID,
-			} {
+			for _, id := range []uint16{plainID, treeID} {
 				word := after.Data[grown.Address+int(id)*4:]
 				flags[id] = uint32(word[0]) | uint32(word[1])<<8 |
 					uint32(word[2])<<16 | uint32(word[3])<<24

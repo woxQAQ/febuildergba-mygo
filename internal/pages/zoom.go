@@ -8,12 +8,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-var zoomLevels = [...]int{
-	75,
-	100,
-	125,
-	150,
-}
+var zoomLevels = [...]int{75, 100, 125, 150}
 
 // ZoomPercent is a window display preference, independent of map magnification.
 func (w *Workspace) ZoomPercent() int {

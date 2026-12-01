@@ -32,74 +32,55 @@ func fe6Format() format {
 			Guard:    "_FE6_",
 			Pointers: []patchPointer{
 				{
-					Name: "TextTable",
-					Slots: []int{
-						0x13B10,
-					},
+					Name:  "TextTable",
+					Slots: []int{0x13B10},
 				},
 				{
-					Name: "ItemTable",
-					Slots: []int{
-						0x16410,
-					},
+					Name:  "ItemTable",
+					Slots: []int{0x16410},
 				},
 				{
-					Name: "ItemImage",
-					Slots: []int{
-						0x4CEC,
-					},
+					Name:  "ItemImage",
+					Slots: []int{0x4CEC},
 				},
 				{
-					Name: "ItemPalette",
-					Slots: []int{
-						0x4AC4,
-					},
+					Name:  "ItemPalette",
+					Slots: []int{0x4AC4},
 				},
 				{
-					Name: "PortraitTable",
-					Slots: []int{
-						0x7FD8,
-					},
+					Name:  "PortraitTable",
+					Slots: []int{0x7FD8},
 				},
 			},
 		},
 		tables: []records.Rule{
 			{
-				Kind: records.Units,
-				Pointers: []int{
-					0x17680,
-				},
-				Stride:  48,
-				FirstID: 1,
-				Count:   226,
-				Probe:   0x2C,
-				Skip:    48,
-				Fields:  records.FE6UnitFields(),
+				Kind:     records.Units,
+				Pointers: []int{0x17680},
+				Stride:   48,
+				FirstID:  1,
+				Count:    226,
+				Probe:    0x2C,
+				Skip:     48,
+				Fields:   records.FE6UnitFields(),
 			},
 			{
-				Kind: records.Classes,
-				Pointers: []int{
-					0x176E0,
-				},
-				Stride: 72,
-				Count:  256,
-				Probe:  -1,
-				Fields: records.FE6ClassFields(),
+				Kind:     records.Classes,
+				Pointers: []int{0x176E0},
+				Stride:   72,
+				Count:    256,
+				Probe:    -1,
+				Fields:   records.FE6ClassFields(),
 			},
 			{
-				Kind: records.Items,
-				Pointers: []int{
-					0x16410,
-				},
-				Stride:  32,
-				Count:   256,
-				Probe:   -1,
-				GrowMax: 256,
-				PointerFields: []int{
-					12,
-					16,
-				},
-				Fields: records.FE6ItemFields(),
+				Kind:          records.Items,
+				Pointers:      []int{0x16410},
+				Stride:        32,
+				Count:         256,
+				Probe:         -1,
+				GrowMax:       256,
+				PointerFields: []int{12, 16},
+				Fields:        records.FE6ItemFields(),
 			},
 		},
 		// The song table and sound room locations follow the same ROMFE file.
@@ -111,9 +92,7 @@ func fe6Format() format {
 			RoomName: 4,
 		},
 		sprites: sprite.Format{
-			Standing: []int{
-				0x21C74,
-			},
+			Standing:      []int{0x21C74},
 			Palette:       0x100968,
 			Weapons:       0x750DC,
 			WeaponPalette: 0x750E4,
@@ -141,63 +120,43 @@ func fe6Format() format {
 			},
 		),
 		arena: arena.Format{
-			Classes: [3]int{
-				0x299FC,
-				0x29A08,
-				0x29A58,
-			},
-			BaseWeapons: []int{
-				0x29C44,
-			},
-			Upgrades: 0x29C64,
+			Classes:     [3]int{0x299FC, 0x29A08, 0x29A58},
+			BaseWeapons: []int{0x29C44},
+			Upgrades:    0x29C64,
 		},
 		supports: support.Format{
 			BonusPointer: 0x22DBC,
 			Layout:       support.FE6Layout(),
-			TalkPointers: []int{
-				0x6AFE0,
-			},
+			TalkPointers: []int{0x6AFE0},
 		},
 		quotes: quote.Format{
 			AnyChapter: 0x2D,
 			Rules: []quote.Rule{
 				{
-					Kind: quote.Battle,
-					Pointers: []int{
-						0x6B660,
-					},
+					Kind:      quote.Battle,
+					Pointers:  []int{0x6B660},
 					Stride:    12,
 					EndOffset: 1,
 					EndWidth:  1,
 					Fields:    quote.FE6BattleFields(),
 				},
 				{
-					Kind: quote.General,
-					Pointers: []int{
-						0x6B744,
-						0x6B7A4,
-					},
+					Kind:     quote.General,
+					Pointers: []int{0x6B744, 0x6B7A4},
 					Stride:   16,
 					EndWidth: 1,
 					Fields:   quote.FE6GeneralFields(),
 				},
 				{
-					Kind: quote.Triangle,
-					Pointers: []int{
-						0x6B748,
-						0x6B7DC,
-					},
+					Kind:     quote.Triangle,
+					Pointers: []int{0x6B748, 0x6B7DC},
 					Stride:   16,
 					EndWidth: 1,
 					Fields:   quote.FE6GeneralFields(),
 				},
 				{
-					Kind: quote.Death,
-					Pointers: []int{
-						0x6B7FC,
-						0x6B88C,
-						0x6D2BC,
-					},
+					Kind:     quote.Death,
+					Pointers: []int{0x6B7FC, 0x6B88C, 0x6D2BC},
 					Stride:   16,
 					EndWidth: 1,
 					Fields:   quote.FE6DeathFields(),
@@ -205,10 +164,8 @@ func fe6Format() format {
 			},
 		},
 		chapters: chapter.Format{
-			Layout: chapter.FE6Layout(),
-			Pointers: []int{
-				0x2BB20,
-			},
+			Layout:            chapter.FE6Layout(),
+			Pointers:          []int{0x2BB20},
 			StrideInstruction: 0x2BB12,
 		},
 		events: event.Format{
@@ -242,12 +199,7 @@ func fe6Format() format {
 			UnhuffmanSignatures: []text.Signature{
 				{
 					Address: 0x384C,
-					Bytes: []byte{
-						0x03,
-						0xB5,
-						0x02,
-						0xB0,
-					},
+					Bytes:   []byte{0x03, 0xB5, 0x02, 0xB0},
 				},
 			},
 		},

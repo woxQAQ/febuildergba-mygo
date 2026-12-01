@@ -141,7 +141,5 @@ func (s *Editor) SetRecordTrait(kind Kind, id, bit int, on bool) error {
 	} else {
 		flags &^= mask
 	}
-	return s.Set(kind, []int{
-		id,
-	}, "flags", flags)
+	return s.Set(kind, []int{id}, "flags", flags)
 }

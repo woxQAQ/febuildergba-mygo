@@ -132,13 +132,7 @@ func Open(path string) (session *Session, err error) {
 		return nil, err
 	}
 	image := doc.Snapshot()
-	for _, format := range []format{
-		fe8uFormat(),
-		fe8jFormat(),
-		fe7uFormat(),
-		fe7jFormat(),
-		fe6Format(),
-	} {
+	for _, format := range []format{fe8uFormat(), fe8jFormat(), fe7uFormat(), fe7jFormat(), fe6Format()} {
 		if !format.Match(image.Data) {
 			continue
 		}

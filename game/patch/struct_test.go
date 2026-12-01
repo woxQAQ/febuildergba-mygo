@@ -196,16 +196,7 @@ func TestStructDraftReadsAndWritesOneRecord(t *testing.T) {
 	record := after.Data[tableAt+2*tableSize:][:tableSize]
 	// The nibbles share the byte at offset 4: the high half holds 0x0B and the
 	// low half 0x0A.
-	want := []byte{
-		0x7F,
-		0x21,
-		0x22,
-		0x23,
-		0xBA,
-		0x25,
-		0x34,
-		0x12,
-	}
+	want := []byte{0x7F, 0x21, 0x22, 0x23, 0xBA, 0x25, 0x34, 0x12}
 	if !bytes.Equal(record, want) {
 		t.Fatalf("record: %X want %X", record, want)
 	}
@@ -318,9 +309,7 @@ func TestStructTableResolvesTheRecordCount(t *testing.T) {
 		[]rom.Change{
 			{
 				Offset: tableAt,
-				Data: []byte{
-					0x99,
-				},
+				Data:   []byte{0x99},
 			},
 		},
 	); err != nil {
@@ -435,9 +424,7 @@ func TestStructExpandMovesTheTableAndKeepsItsTerminator(t *testing.T) {
 	// The definition's terminator follows the records it now holds.
 	if !bytes.Equal(
 		grown_[8*tableSize:],
-		bytes.Repeat([]byte{
-			0xFF,
-		}, 8),
+		bytes.Repeat([]byte{0xFF}, 8),
 	) {
 		t.Fatalf("terminator: %X", grown_[8*tableSize:])
 	}
@@ -680,9 +667,7 @@ func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
 		[]rom.Change{
 			{
 				Offset: 0,
-				Data: []byte{
-					0x11,
-				},
+				Data:   []byte{0x11},
 			},
 		},
 	); err != nil {
@@ -694,12 +679,7 @@ func TestStructImportLeavesAChangedPointerAlone(t *testing.T) {
 		[]rom.Change{
 			{
 				Offset: 0x401000,
-				Data: []byte{
-					0x99,
-					0x99,
-					0x99,
-					0x99,
-				},
+				Data:   []byte{0x99, 0x99, 0x99, 0x99},
 			},
 		},
 	); err != nil {

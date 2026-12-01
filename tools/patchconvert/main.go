@@ -283,20 +283,13 @@ func parseLegacy(data []byte) [][2]string {
 			continue
 		}
 		index[key] = len(entries)
-		entries = append(entries, [2]string{
-			key,
-			value,
-		})
+		entries = append(entries, [2]string{key, value})
 	}
 	return entries
 }
 
 func clipComment(line string) string {
-	for _, marker := range []string{
-		"{J}",
-		"{U}",
-		"//",
-	} {
+	for _, marker := range []string{"{J}", "{U}", "//"} {
 		index := strings.Index(line, marker)
 		if index < 0 {
 			continue
@@ -441,11 +434,7 @@ func convertStruct(entries [][2]string) *install {
 		// A language suffix names the same field, so it comes off first; the
 		// kind follows the type letter and offset after a colon.
 		key, language := pair[0], "ja"
-		for _, candidate := range []string{
-			"en",
-			"zh",
-			"ja",
-		} {
+		for _, candidate := range []string{"en", "zh", "ja"} {
 			if rest, found := strings.CutSuffix(key, "."+candidate); found {
 				key, language = rest, candidate
 				break
@@ -601,10 +590,7 @@ func atoiValue(value string) int {
 
 // comboLangs lists the languages the tree localizes SWITCH labels in. The
 // keyword column is shared, so only labels differ between them.
-var comboLangs = []string{
-	"en",
-	"zh",
-}
+var comboLangs = []string{"en", "zh"}
 
 // convertSwitch maps a SWITCH definition to its presets. The legacy loader takes
 // labels from COMBO, the fixed bytes from `keyword:address` parameters, and

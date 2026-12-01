@@ -110,12 +110,7 @@ func romImage() []byte {
 	}
 	data[0x200], data[0x201] = 0x01, 0x02
 	data[0x204], data[0x205] = 0xAA, 0xBB
-	copy(data[0x300:], []byte{
-		0xDE,
-		0xAD,
-		0xBE,
-		0xEF,
-	})
+	copy(data[0x300:], []byte{0xDE, 0xAD, 0xBE, 0xEF})
 	return data
 }
 
@@ -173,59 +168,22 @@ func TestEvaluateConditions(t *testing.T) {
 		conditions []string
 		want       patch.Status
 	}{
-		{"installed", []string{
-			installed("0x200", "0x01 0x02"),
-		}, patch.StatusInstalled},
-		{"installed-gba-address", []string{
-			installed("0x08000204", "0xAA 0xBB"),
-		}, patch.StatusInstalled},
-		{"ready", []string{
-			installed("0x200", "0x01 0x03"),
-		}, patch.StatusReady},
-		{"prerequisite-ok", []string{
-			ifKind("0x200", "0x01 0x02"),
-			installed("0x200", "0x00"),
-		}, patch.StatusReady},
-		{"prerequisite-missing", []string{
-			ifKind("0x200", "0x02"),
-			installed("0x200", "0x01 0x02"),
-		}, patch.StatusMissing},
-		{"ifnot-violated", []string{
-			ifNot("0x200", "0x01 0x02"),
-		}, patch.StatusMissing},
-		{"ifnot-ok", []string{
-			ifNot("0x200", "0x00"),
-			installed("0x200", "0x02"),
-		}, patch.StatusReady},
-		{"installed-ifnot-requires-match", []string{
-			installedNot("0x200", "0x01 0x03"),
-			installed("0x200", "0x01 0x02"),
-		}, patch.StatusMissing},
-		{"installed-ifnot-match", []string{
-			installedNot("0x200", "0x01 0x02"),
-			installed("0x200", "0x01 0x02"),
-		}, patch.StatusInstalled},
-		{"conflict", []string{
-			conflict("0x200", "0x01 0x02"),
-			installed("0x200", "0x01 0x02"),
-		}, patch.StatusConflict},
-		{"no-detection", []string{
-			ifKind("0x200", "0x01 0x02"),
-		}, patch.StatusUnknown},
+		{"installed", []string{installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
+		{"installed-gba-address", []string{installed("0x08000204", "0xAA 0xBB")}, patch.StatusInstalled},
+		{"ready", []string{installed("0x200", "0x01 0x03")}, patch.StatusReady},
+		{"prerequisite-ok", []string{ifKind("0x200", "0x01 0x02"), installed("0x200", "0x00")}, patch.StatusReady},
+		{"prerequisite-missing", []string{ifKind("0x200", "0x02"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"ifnot-violated", []string{ifNot("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"ifnot-ok", []string{ifNot("0x200", "0x00"), installed("0x200", "0x02")}, patch.StatusReady},
+		{"installed-ifnot-requires-match", []string{installedNot("0x200", "0x01 0x03"), installed("0x200", "0x01 0x02")}, patch.StatusMissing},
+		{"installed-ifnot-match", []string{installedNot("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusInstalled},
+		{"conflict", []string{conflict("0x200", "0x01 0x02"), installed("0x200", "0x01 0x02")}, patch.StatusConflict},
+		{"no-detection", []string{ifKind("0x200", "0x01 0x02")}, patch.StatusUnknown},
 		{"no-conditions", nil, patch.StatusUnknown},
-		{"unsupported-address", []string{
-			ifKind("$FREEAREA", "0x01"),
-		}, patch.StatusMissing},
-		{"unsupported-detection", []string{
-			installed("$FREEAREA", "0x01"),
-		}, patch.StatusUnknown},
-		{"bad-patched-address", []string{
-			installed("0x99999999", "0x01"),
-		}, patch.StatusReady},
-		{"bad-if-address", []string{
-			installed("0x200", "0x00"),
-			ifKind("0x99999999", "0x01"),
-		}, patch.StatusMissing},
+		{"unsupported-address", []string{ifKind("$FREEAREA", "0x01")}, patch.StatusMissing},
+		{"unsupported-detection", []string{installed("$FREEAREA", "0x01")}, patch.StatusUnknown},
+		{"bad-patched-address", []string{installed("0x99999999", "0x01")}, patch.StatusReady},
+		{"bad-if-address", []string{installed("0x200", "0x00"), ifKind("0x99999999", "0x01")}, patch.StatusMissing},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := evaluate(t, data, tc.conditions...)
@@ -284,12 +242,7 @@ func TestEvaluateSearchExpressions(t *testing.T) {
 func TestEvaluateGrepFile(t *testing.T) {
 	files := fstest.MapFS{
 		"FE8U/dir/pattern.dmp": &fstest.MapFile{
-			Data: []byte{
-				0xDE,
-				0xAD,
-				0xBE,
-				0xEF,
-			},
+			Data: []byte{0xDE, 0xAD, 0xBE, 0xEF},
 		},
 	}
 	catalog := patch.Catalog{

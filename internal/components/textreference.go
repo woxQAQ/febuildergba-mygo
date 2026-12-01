@@ -56,9 +56,7 @@ func TextReference(
 ) ui.Element {
 	var control ui.Element
 	entries, err := state.Session.Texts.Entries()
-	labels := []string{
-		TextCaption(0, ""),
-	}
+	labels := []string{TextCaption(0, "")}
 	values := map[string]uint16{
 		labels[0]: 0,
 	}

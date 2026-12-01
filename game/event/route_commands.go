@@ -26,12 +26,10 @@ const (
 func fe6PartyDefinitions() []scriptDefinition {
 	return []scriptDefinition{
 		{
-			op:  ScriptLoadUnitsParty,
-			raw: scriptWords(0x13, 0),
-			fields: []ScriptField{
-				scriptOperand(ScriptUnitPointer, 4, 4, 0xFFFFFFFF),
-			},
-			help: "script_load_party_help",
+			op:     ScriptLoadUnitsParty,
+			raw:    scriptWords(0x13, 0),
+			fields: []ScriptField{scriptOperand(ScriptUnitPointer, 4, 4, 0xFFFFFFFF)},
+			help:   "script_load_party_help",
 		},
 	}
 }
@@ -49,12 +47,10 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:  entry.op,
-				raw: scriptWords(entry.code+shift, 0),
-				fields: []ScriptField{
-					scriptOperand(ScriptUnitPointer, 4, 4, 0xFFFFFFFF),
-				},
-				help: entry.help,
+				op:     entry.op,
+				raw:    scriptWords(entry.code+shift, 0),
+				fields: []ScriptField{scriptOperand(ScriptUnitPointer, 4, 4, 0xFFFFFFFF)},
+				help:   entry.help,
 			},
 		)
 	}
@@ -133,25 +129,20 @@ func fe7RouteDefinitions(shift uint32) []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op:  entry.op,
-				raw: scriptWords(entry.code, 1, 1),
-				fields: []ScriptField{
-					primary,
-					hector,
-				},
-				help: "script_text_route_help",
+				op:     entry.op,
+				raw:    scriptWords(entry.code, 1, 1),
+				fields: []ScriptField{primary, hector},
+				help:   "script_text_route_help",
 			},
 		)
 	}
 	return append(
 		result,
 		scriptDefinition{
-			op:  ScriptTextOpaque,
-			raw: scriptWords(0x0E, 1),
-			fields: []ScriptField{
-				scriptOperand(ScriptTextID, 4, 2, 0xFFFF),
-			},
-			help: "script_text_opaque_help",
+			op:     ScriptTextOpaque,
+			raw:    scriptWords(0x0E, 1),
+			fields: []ScriptField{scriptOperand(ScriptTextID, 4, 2, 0xFFFF)},
+			help:   "script_text_opaque_help",
 		},
 	)
 }

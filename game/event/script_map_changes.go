@@ -339,23 +339,13 @@ func fe8MapChangeDefinitions() []scriptDefinition {
 	}
 	add(
 		ScriptMapChange,
-		[]byte{
-			0x20,
-			0x27,
-			0,
-			0,
-		},
+		[]byte{0x20, 0x27, 0, 0},
 		"script_fe8_map_change_help",
 		id(2, 2, -3),
 	)
 	add(
 		ScriptMapRevert,
-		[]byte{
-			0x21,
-			0x27,
-			0,
-			0,
-		},
+		[]byte{0x21, 0x27, 0, 0},
 		"script_fe8_map_revert_help",
 		id(2, 2, -3),
 	)
@@ -436,9 +426,7 @@ func fe7MapChangeDefinitions(shift uint32) []scriptDefinition {
 		field := id(2, 2, 0)
 		// IDs occupy 0..127. Other low-half bits are not a new writable contract.
 		field.bits = 7
-		fields := []ScriptField{
-			field,
-		}
+		fields := []ScriptField{field}
 		if command.flag {
 			remove := sceneOperand(ScriptMapRemovePrevious, 2, 2, 0, 1)
 			remove.bits, remove.shift = 1, 15

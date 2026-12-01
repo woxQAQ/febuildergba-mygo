@@ -18,10 +18,7 @@ import (
 )
 
 func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, version)
 			s := testutil.Open(t, f)
@@ -32,9 +29,7 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 			if directory[44].Entry.EventID != 44 ||
 				directory[45].Entry.WorldMap ||
 				directory[46].Entry.WorldMap ||
-				!slices.Equal(directory[7].Chapters, []int{
-					0,
-				}) {
+				!slices.Equal(directory[7].Chapters, []int{0}) {
 				t.Fatal("directory roles or chapter association", directory[7])
 			}
 			entries, err := s.Events.ScriptEntries(0)
@@ -188,10 +183,7 @@ func TestFE7WorldMapNarrationAndHistory(t *testing.T) {
 }
 
 func TestFE7WorldMapRelocationAndEmptyEntry(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, version)
 			s := testutil.Open(t, f)
@@ -273,10 +265,7 @@ func TestFE7WorldMapRelocationAndEmptyEntry(t *testing.T) {
 }
 
 func TestFE7WorldMapDirectoryClaims(t *testing.T) {
-	for _, scenario := range []string{
-		"root-site",
-		"damaged-prefix",
-	} {
+	for _, scenario := range []string{"root-site", "damaged-prefix"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapFixture(t, "FE7U")
 			site := f.GetPosition("fe7_wm_root")
@@ -287,20 +276,7 @@ func TestFE7WorldMapDirectoryClaims(t *testing.T) {
 				f.WritePointer(site, at)
 				site = f.GetPosition("fe7_wm_ending")
 				f.WritePointer(site, at)
-				f.WriteAt(at, []byte{
-					0xB3,
-					0,
-					0,
-					0,
-					1,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-				})
+				f.WriteAt(at, []byte{0xB3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0})
 			}
 			s := testutil.Open(t, f)
 			d := worldMapScript(t, s, site)
@@ -427,9 +403,7 @@ func TestFE7WorldMapIndependentSourcesAndFailures(t *testing.T) {
 					[]rom.Change{
 						{
 							Offset: 0x28D800,
-							Data: []byte{
-								1,
-							},
+							Data:   []byte{1},
 						},
 					},
 				); err != nil {
@@ -481,10 +455,7 @@ func TestFE7WorldMapIndependentSourcesAndFailures(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)
@@ -640,10 +611,7 @@ func TestFE7WorldMapMarkersSharedEditAndHistory(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)
@@ -684,12 +652,7 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 				fresh.Instructions()[2].Op != event.ScriptWMFadeHighlights ||
 				!bytes.Equal(
 					fresh.Instructions()[4].Raw[4:],
-					[]byte{
-						0xDE,
-						0xC0,
-						0xAD,
-						0xDE,
-					},
+					[]byte{0xDE, 0xC0, 0xAD, 0xDE},
 				) {
 				t.Fatal("relocated native fade size or retained operand")
 			}
@@ -722,34 +685,11 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 			}
 			// Default words are independent of the command definitions.
 			words := []uint32{
-				0xB9,
-				0,
-				0,
-				0,
-				0xBA,
-				0,
-				0,
-				0xBB,
-				0xBC,
-				0,
-				0xBD,
-				0,
-				0,
-				0,
-				0,
-				0xBE,
-				0,
-				0,
+				0xB9, 0, 0, 0, 0xBA, 0, 0, 0xBB, 0xBC, 0, 0xBD, 0, 0, 0, 0, 0xBE,
+				0, 0,
 			}
 			if version == "FE7J" {
-				for _, index := range []int{
-					0,
-					4,
-					7,
-					8,
-					10,
-					15,
-				} {
+				for _, index := range []int{0, 4, 7, 8, 10, 15} {
 					words[index]++
 				}
 			}
@@ -784,10 +724,7 @@ func TestFE7WorldMapMarkersCreationAndRelocation(t *testing.T) {
 }
 
 func TestFE7WorldMapMarkersInvalidEditsAndConflicts(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewFE7WorldMapMarkersFixture(t, version)
 			s := testutil.Open(t, f)

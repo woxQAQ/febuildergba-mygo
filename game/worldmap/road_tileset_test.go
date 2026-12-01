@@ -39,10 +39,7 @@ func exportedRoadTiles(
 }
 
 func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapTilesetFixture(version)
 			s := testutil.Open(t, f)
@@ -103,9 +100,7 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err = road.Stroke(
-				[]image.Point{
-					image.Pt(5, 5),
-				},
+				[]image.Point{image.Pt(5, 5)},
 				worldmap.RoadCell{
 					Tile:    0,
 					Present: true,
@@ -138,11 +133,7 @@ func TestWorldMapRoadTilesetReplacementAndHistory(t *testing.T) {
 			}
 			after := s.Document.Snapshot()
 			want := bytes.Clone(before.Data)
-			for _, name := range []string{
-				"road_tiles",
-				"road_tiles_reload",
-				"road_palette",
-			} {
+			for _, name := range []string{"road_tiles", "road_tiles_reload", "road_palette"} {
 				site := f.GetPosition(name + "_pointer")
 				copy(want[site:site+4], after.Data[site:site+4])
 			}
@@ -361,9 +352,7 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{
-						1,
-					}, "level", 9)
+					err = s.Records.Set(records.Units, []int{1}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -399,10 +388,7 @@ func TestWorldMapRoadTilesetPlanFailures(t *testing.T) {
 }
 
 func TestWorldMapRoadTilesetIndependentSources(t *testing.T) {
-	for _, paletteOnly := range []bool{
-		false,
-		true,
-	} {
+	for _, paletteOnly := range []bool{false, true} {
 		t.Run(
 			map[bool]string{
 				false: "tiles",

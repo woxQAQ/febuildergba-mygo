@@ -71,9 +71,7 @@ func TestFreeRangesRefuseThreeKindsOfDoubt(t *testing.T) {
 	for i := range 0x40 {
 		fixture.WriteAt(
 			0x0F04000+i,
-			[]byte{
-				byte(i % 2),
-			},
+			[]byte{byte(i % 2)},
 		) // #nosec G115 -- 0 or 1
 	}
 	session := testutil.Open(t, fixture)
@@ -142,9 +140,7 @@ func TestProvenFreeRangeIsAReuseTarget(t *testing.T) {
 	table := session.Records.Table(records.Items)
 	move, err := session.Records.PlanTableMove(
 		records.Items,
-		[]romwrite.FreeRange{
-			free,
-		},
+		[]romwrite.FreeRange{free},
 	)
 	if err != nil {
 		t.Fatal(err)

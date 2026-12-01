@@ -84,19 +84,13 @@ func TestConvertSpellsReferencesLikeTheTree(t *testing.T) {
 			Data: []byte("text"),
 		},
 		"FE8J/skill/asm/Hook.BIN": &fstest.MapFile{
-			Data: []byte{
-				1,
-			},
+			Data: []byte{1},
 		},
 		"FE8J/Shared/payload.bin": &fstest.MapFile{
-			Data: []byte{
-				2,
-			},
+			Data: []byte{2},
 		},
 		"FE8U/other/elsewhere.bin": &fstest.MapFile{
-			Data: []byte{
-				3,
-			},
+			Data: []byte{3},
 		},
 	}
 	legacy := `TYPE=BIN
@@ -118,10 +112,7 @@ BIN:0x108=0x200
 	if got := def.Conditions[0].Address; got != "$FGREP4 asm/Hook.BIN" {
 		t.Fatalf("FGREP reference: %s", got)
 	}
-	want := []string{
-		"0x0EA8.txt",
-		"../Shared/payload.bin",
-	}
+	want := []string{"0x0EA8.txt", "../Shared/payload.bin"}
 	for i, expected := range want {
 		if got := def.Install.Operations[i].Value; got != expected {
 			t.Fatalf("payload %d: %s", i, got)

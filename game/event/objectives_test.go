@@ -71,9 +71,7 @@ func TestObjectiveWorkflow(t *testing.T) {
 			); err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(d.Events()[0].Texts, []uint16{
-				2,
-			}) ||
+			if !slices.Equal(d.Events()[0].Texts, []uint16{2}) ||
 				len(d.Events()[0].Groups) != 0 {
 				t.Fatal("draft script navigation remained stale")
 			}
@@ -93,10 +91,7 @@ func TestObjectiveWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{
-				0,
-				1,
-			}) || plan.Before() != 7 ||
+			if !slices.Equal(plan.Uses(), []int{0, 1}) || plan.Before() != 7 ||
 				plan.After() != 10 ||
 				plan.Length() != 124 {
 				t.Fatal("shared complete-list plan")
@@ -127,13 +122,7 @@ func TestObjectiveWorkflow(t *testing.T) {
 					result.Events[0].Raw,
 				)
 			}
-			for _, index := range []int{
-				2,
-				3,
-				4,
-				5,
-				6,
-			} {
+			for _, index := range []int{2, 3, 4, 5, 6} {
 				if !bytes.Equal(
 					native.Events[index].Raw,
 					result.Events[index].Raw,
@@ -144,16 +133,8 @@ func TestObjectiveWorkflow(t *testing.T) {
 			if result.Events[1].X1 != -2 {
 				t.Fatal("shared area edit omitted")
 			}
-			args := []uint32{
-				2,
-				6,
-				0x65,
-			}
-			kinds := []byte{
-				1,
-				1,
-				1,
-			}
+			args := []uint32{2, 6, 0x65}
+			kinds := []byte{1, 1, 1}
 			if width == 2 {
 				kinds[1], args[1] = 14, 0x08079FE9
 				if fixture.Name == "FE7J" {
@@ -165,20 +146,7 @@ func TestObjectiveWorkflow(t *testing.T) {
 			}
 			for i := range 3 {
 				e := result.Events[7+i]
-				want := []byte{
-					kinds[i],
-					0,
-					3,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-				}
+				want := []byte{kinds[i], 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 				script := f.GetPosition("objective_ending")
 				if i == 2 {
 					want[2], script = 0, f.GetPosition("objective_defeat")
@@ -289,9 +257,7 @@ func TestObjectiveDraftGuards(t *testing.T) {
 					[]rom.Change{
 						{
 							Offset: 0x180,
-							Data: []byte{
-								3,
-							},
+							Data:   []byte{3},
 						},
 					},
 				); err != nil {
@@ -367,9 +333,7 @@ func TestObjectiveChapterContexts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{
-				0,
-			}) {
+			if !slices.Equal(plan.Uses(), []int{0}) {
 				t.Fatal("independent pointer alias reported as shared")
 			}
 			if err := s.Events.ApplyConditions(plan); err != nil {

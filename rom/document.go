@@ -303,9 +303,7 @@ func (d *Document) resize(size int) {
 	if size < len(d.data) {
 		d.data = d.data[:size]
 	} else {
-		d.data = append(d.data, bytes.Repeat([]byte{
-			0xFF,
-		}, size-len(d.data))...)
+		d.data = append(d.data, bytes.Repeat([]byte{0xFF}, size-len(d.data))...)
 	}
 	d.dirtyBytes += differingBytes(d.data[start:], saved)
 }

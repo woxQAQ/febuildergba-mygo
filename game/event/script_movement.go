@@ -41,13 +41,10 @@ func wordMovementDefinitions(
 	character.Reference = records.Units
 	result := []scriptDefinition{
 		{
-			op:  ScriptMoveUnitPath,
-			raw: scriptWords(unit, 1, 0),
-			fields: []ScriptField{
-				character,
-				path(ScriptMovementPointer, 8),
-			},
-			help: "script_movement_help",
+			op:     ScriptMoveUnitPath,
+			raw:    scriptWords(unit, 1, 0),
+			fields: []ScriptField{character, path(ScriptMovementPointer, 8)},
+			help:   "script_movement_help",
 		},
 		{
 			op:  ScriptMovePositionPath,
@@ -153,9 +150,7 @@ func packScriptMovement(steps []ScriptMovementStep) ([]byte, error) {
 	}
 	return append(
 		raw,
-		bytes.Repeat([]byte{
-			4,
-		}, MaxScriptMovementBytes-len(raw))...), nil
+		bytes.Repeat([]byte{4}, MaxScriptMovementBytes-len(raw))...), nil
 }
 
 func (d *ScriptDraft) Movement(

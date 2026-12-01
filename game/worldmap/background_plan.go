@@ -70,9 +70,7 @@ func (e *Editor) PlanBackground(
 		if bytes.Equal(part.before, part.after) {
 			continue
 		}
-		sites := []int{
-			part.site,
-		}
+		sites := []int{part.site}
 		if part.site == e.format.Scene.paletteSite(d.source.tone) {
 			sites = d.source.paletteSites
 		}

@@ -43,7 +43,10 @@ func reclaimable(
 		pointedByAnotherWord(data, at, extent, own) {
 		return sampleReclaim{}, false
 	}
-	return sampleReclaim{At: at, Extent: extent}, true
+	return sampleReclaim{
+		At:     at,
+		Extent: extent,
+	}, true
 }
 
 // namedByAnotherTone reports a tone row other than own that names the record, including

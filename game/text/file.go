@@ -175,11 +175,7 @@ func (f *File) Import(content []byte) (*Import, error) {
 	if len(content) == 0 || len(content) > MaxFileSize {
 		return nil, ErrFileSize
 	}
-	content = bytes.TrimPrefix(content, []byte{
-		0xEF,
-		0xBB,
-		0xBF,
-	})
+	content = bytes.TrimPrefix(content, []byte{0xEF, 0xBB, 0xBF})
 	if !utf8.Valid(content) {
 		return nil, ErrFileSyntax
 	}
@@ -261,11 +257,7 @@ func (f *File) Import(content []byte) (*Import, error) {
 			continue
 		}
 		line := raw
-		for _, marker := range []string{
-			"{J}",
-			"{U}",
-			"//",
-		} {
+		for _, marker := range []string{"{J}", "{U}", "//"} {
 			at := strings.Index(line, marker)
 			if at == 0 {
 				line = ""

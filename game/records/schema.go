@@ -24,12 +24,7 @@ const (
 	Chapters Kind = "chapters"
 )
 
-var Kinds = []Kind{
-	Units,
-	Classes,
-	Items,
-	Chapters,
-}
+var Kinds = []Kind{Units, Classes, Items, Chapters}
 
 type Field struct {
 	ID        string

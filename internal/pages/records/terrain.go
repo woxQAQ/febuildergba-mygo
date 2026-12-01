@@ -223,9 +223,7 @@ func (a *form) profileTerrain(
 				Width(available).
 				MaxWidthPercent(100).
 				Children(func() {
-					tracks := []ui.Track{
-						ui.Fixed(154),
-					}
+					tracks := []ui.Track{ui.Fixed(154)}
 					for range tables {
 						tracks = append(tracks, ui.Fr(1))
 					}

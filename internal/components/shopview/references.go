@@ -26,11 +26,7 @@ func Caption(ref shop.Reference) string {
 	if ref.Key.Origin == shop.Preparation || ref.Key.Origin == shop.Default {
 		return OriginLabel(ref.Key.Origin)
 	}
-	kinds := []string{
-		locales.ShopArmory(),
-		locales.ShopVendor(),
-		locales.ShopSecret(),
-	}
+	kinds := []string{locales.ShopArmory(), locales.ShopVendor(), locales.ShopSecret()}
 	kind := "—"
 	if ref.Kind >= 0 && ref.Kind < len(kinds) {
 		kind = kinds[ref.Kind]

@@ -28,9 +28,9 @@ const (
 // waitTicks is the pinned engine's wait table: the byte is an index, not the tick
 // count, and the upper entries jump by more than one.
 var waitTicks = [waitEnd - waitStart + 1]int{
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-	16, 17, 18, 19, 20, 21, 22, 23, 24, 28, 30, 32, 36, 40, 42, 44,
-	48, 52, 54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84, 88, 90, 92, 96,
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+	24, 28, 30, 32, 36, 40, 42, 44, 48, 52, 54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84,
+	88, 90, 92, 96,
 }
 
 // oneByteOperands are the commands that take exactly one operand byte.
@@ -100,7 +100,12 @@ func (s Song) TrackList(data []byte) []Track {
 // ReadTrack walks the track a header's pointer word names. A stream that leaves the
 // image before a FINE command keeps the commands it read and reports ErrTrack.
 func ReadTrack(data []byte, index, slot int) Track {
-	track := Track{Index: index, Slot: slot, At: -1, End: -1}
+	track := Track{
+		Index: index,
+		Slot:  slot,
+		At:    -1,
+		End:   -1,
+	}
 	if !gba.Within(data, slot, 4) {
 		track.Err = ErrTrack
 		return track
@@ -128,7 +133,11 @@ func walk(data []byte, track *Track) {
 		case b == fine:
 			track.Commands = append(
 				track.Commands,
-				Command{At: at, Type: b, Wait: wait},
+				Command{
+					At:   at,
+					Type: b,
+					Wait: wait,
+				},
 			)
 			track.End = at + 1
 			track.Ticks = wait
@@ -159,7 +168,11 @@ func walk(data []byte, track *Track) {
 		case b == eot || b == tie:
 			track.Commands = append(
 				track.Commands,
-				Command{At: at, Type: b, Wait: wait},
+				Command{
+					At:   at,
+					Type: b,
+					Wait: wait,
+				},
 			)
 			at++
 			lastCommand = 0
@@ -188,21 +201,21 @@ func walk(data []byte, track *Track) {
 				return
 			}
 			track.Commands = append(track.Commands, Command{
-				At:   at,
-				Type: b,
-				Wait: wait,
-				Operands: []int{
-					int(data[at+1]),
-					int(data[at+2]),
-					int(data[at+3]),
-				},
+				At:       at,
+				Type:     b,
+				Wait:     wait,
+				Operands: []int{int(data[at+1]), int(data[at+2]), int(data[at+3])},
 			})
 			at += 4
 			lastCommand = 0
 		case b >= waitStart && b <= waitEnd:
 			track.Commands = append(
 				track.Commands,
-				Command{At: at, Type: b, Wait: wait},
+				Command{
+					At:   at,
+					Type: b,
+					Wait: wait,
+				},
 			)
 			wait += waitTicks[b-waitStart]
 			at++
@@ -260,7 +273,11 @@ func walk(data []byte, track *Track) {
 		default:
 			track.Commands = append(
 				track.Commands,
-				Command{At: at, Type: b, Wait: wait},
+				Command{
+					At:   at,
+					Type: b,
+					Wait: wait,
+				},
 			)
 			at++
 			lastCommand = 0

@@ -15,10 +15,7 @@ import (
 )
 
 func TestWorldMapSceneParametersAndHistory(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -131,110 +128,15 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 			}
 			want := bytes.Clone(before.Data)
 			copy(want[f.GetPosition("wm_scene"):], []byte{
-				0x20,
-				0xC0,
-				0x11,
-				0x22,
-				0x40,
-				0xAD,
-				0x33,
-				0x44,
-				5,
-				0,
-				0,
-				0,
-				0x20,
-				0xAE,
-				0x55,
-				0x66,
-				0x40,
-				0xAF,
-				0x77,
-				0x88,
-				90,
-				0,
-				2,
-				0,
-				0x20,
-				0xB1,
-				0x99,
-				0xAA,
-				0x40,
-				0xB2,
-				0xBB,
-				0xCC,
-				0,
-				0xAA,
-				0xBB,
-				0xCC,
-				0x20,
-				0xB3,
-				0xDD,
-				0xEE,
-				0x20,
-				0xC7,
-				0x12,
-				0x34,
-				0x60,
-				0xC4,
-				0x56,
-				0x78,
-				0,
-				0,
-				2,
-				0,
-				188,
-				0xE2,
-				3,
-				0,
-				0x40,
-				0xC6,
-				0x9A,
-				0xBC,
-				0,
-				0,
-				2,
-				0,
-				0x20,
-				0x1D,
-				0,
-				0,
-				0x40,
-				0xC5,
-				0,
-				0,
-				0x5B,
-				0xD2,
-				1,
-				0,
-				0x20,
-				0xC9,
-				0xDE,
-				0xF0,
-				0x20,
-				0xC1,
-				0x11,
-				0x22,
-				0x20,
-				0xC2,
-				0x33,
-				0x44,
-				0x20,
-				0x81,
-				0x55,
-				0x66,
-				0x20,
-				0x82,
-				0x77,
-				0x88,
-				0x20,
-				0x0E,
-				1,
-				0,
-				0x20,
-				1,
-				0,
-				0,
+				0x20, 0xC0, 0x11, 0x22, 0x40, 0xAD, 0x33, 0x44, 5, 0, 0, 0, 0x20,
+				0xAE, 0x55, 0x66, 0x40, 0xAF, 0x77, 0x88, 90, 0, 2, 0, 0x20, 0xB1,
+				0x99, 0xAA, 0x40, 0xB2, 0xBB, 0xCC, 0, 0xAA, 0xBB, 0xCC, 0x20,
+				0xB3, 0xDD, 0xEE, 0x20, 0xC7, 0x12, 0x34, 0x60, 0xC4, 0x56, 0x78,
+				0, 0, 2, 0, 188, 0xE2, 3, 0, 0x40, 0xC6, 0x9A, 0xBC, 0, 0, 2, 0,
+				0x20, 0x1D, 0, 0, 0x40, 0xC5, 0, 0, 0x5B, 0xD2, 1, 0, 0x20, 0xC9,
+				0xDE, 0xF0, 0x20, 0xC1, 0x11, 0x22, 0x20, 0xC2, 0x33, 0x44, 0x20,
+				0x81, 0x55, 0x66, 0x20, 0x82, 0x77, 0x88, 0x20, 0x0E, 1, 0, 0x20,
+				1, 0, 0,
 			})
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -266,10 +168,7 @@ func TestWorldMapSceneParametersAndHistory(t *testing.T) {
 }
 
 func TestWorldMapSceneRelocationKeepsAliases(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -391,62 +290,9 @@ func TestWorldMapSceneCreation(t *testing.T) {
 	want := bytes.Clone(before.Data)
 	binary.LittleEndian.PutUint32(want[site:], testutil.PointerWord(len(want)))
 	want = append(want, []byte{
-		0x20,
-		0xC0,
-		0,
-		0,
-		0x20,
-		0xC8,
-		0,
-		0,
-		0x60,
-		0xC4,
-		0,
-		0,
-		0,
-		0,
-		1,
-		0,
-		52,
-		5,
-		0,
-		0,
-		0x40,
-		0xC6,
-		0,
-		0,
-		1,
-		0,
-		0,
-		0,
-		0x20,
-		0x1D,
-		0,
-		0,
-		0x40,
-		0xC5,
-		0,
-		0,
-		0,
-		1,
-		0,
-		0,
-		0x20,
-		0xC9,
-		0,
-		0,
-		0x20,
-		0x81,
-		0,
-		0,
-		0x20,
-		0x82,
-		0,
-		0,
-		0x20,
-		1,
-		0,
-		0,
+		0x20, 0xC0, 0, 0, 0x20, 0xC8, 0, 0, 0x60, 0xC4, 0, 0, 0, 0, 1, 0, 52, 5, 0, 0,
+		0x40, 0xC6, 0, 0, 1, 0, 0, 0, 0x20, 0x1D, 0, 0, 0x40, 0xC5, 0, 0, 0, 1, 0, 0,
+		0x20, 0xC9, 0, 0, 0x20, 0x81, 0, 0, 0x20, 0x82, 0, 0, 0x20, 1, 0, 0,
 	}...)
 	if !bytes.Equal(want, s.Document.Snapshot().Data) {
 		t.Fatal("new scene defaults or unrelated data")
@@ -477,19 +323,9 @@ func TestWorldMapSceneReferencesAndOpaqueBytes(t *testing.T) {
 			case "unreadable-unchanged-portrait":
 				f.WriteU32(f.GetPosition("wm_portrait_root"), 0)
 			case "opaque-instruction":
-				f.WriteAt(at+24, []byte{
-					0x20,
-					0xD0,
-					0x99,
-					0xAA,
-				})
+				f.WriteAt(at+24, []byte{0x20, 0xD0, 0x99, 0xAA})
 			case "split-duplicate-bits":
-				f.WriteAt(at+60, []byte{
-					3,
-					0,
-					3,
-					0,
-				})
+				f.WriteAt(at+60, []byte{3, 0, 3, 0})
 			}
 			s := testutil.Open(t, f)
 			d := worldMapScript(t, s, f.GetPosition("wm_site"))

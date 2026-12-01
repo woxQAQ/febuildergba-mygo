@@ -18,13 +18,7 @@ import (
 )
 
 func TestSupportWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE6", "FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewSupportFixture(version)
 			s := testutil.Open(t, f)
@@ -114,10 +108,7 @@ func TestSupportWorkflow(t *testing.T) {
 					"changed old payload, independent pointer or unrelated bytes",
 				)
 			}
-			for _, id := range []int{
-				1,
-				2,
-			} {
+			for _, id := range []int{1, 2} {
 				saved, err := s.Supports.NewDraft(id)
 				if err != nil {
 					t.Fatal(err)
@@ -143,16 +134,8 @@ func TestSupportWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(talks) != 2 || talks[0].Texts != [3]uint32{
-				2,
-				1,
-				1,
-			} ||
-				talks[1].Texts != [3]uint32{
-					1,
-					1,
-					1,
-				} {
+			if len(talks) != 2 || talks[0].Texts != [3]uint32{2, 1, 1} ||
+				talks[1].Texts != [3]uint32{1, 1, 1} {
 				t.Fatal("dialog values or duplicate order")
 			}
 			expectedTalk := bytes.Clone(
@@ -204,13 +187,7 @@ func TestSupportWorkflow(t *testing.T) {
 }
 
 func TestSupportStructureAndSynchronization(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE6", "FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewSupportFixture(version))
 			d, err := s.Supports.NewDraft(4)
@@ -375,9 +352,7 @@ func TestSupportConflictsAreAtomic(t *testing.T) {
 			case "revision":
 				if err = s.Records.Set(
 					records.Units,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"level",
 					7,
 				); err != nil {
@@ -454,13 +429,7 @@ func TestSupportConflictsAreAtomic(t *testing.T) {
 }
 
 func TestIndependentSupportPanels(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewSupportFixture(version)
 			s := testutil.Open(t, f)
@@ -574,10 +543,7 @@ func TestIndependentSupportPanels(t *testing.T) {
 				t.Fatal(err)
 			}
 			saved := damaged.Document.Snapshot()
-			for _, name := range []string{
-				"support_1",
-				"support_2",
-			} {
+			for _, name := range []string{"support_1", "support_2"} {
 				at := f.GetPosition(name)
 				if !bytes.Equal(
 					original.Data[at:at+countOffset+2],
@@ -653,9 +619,7 @@ func TestSupportIndependentChangesAndStalePlans(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.Refresh()
-	if err = s.Records.Set(records.Units, []int{
-		1,
-	}, "level", 8); err != nil {
+	if err = s.Records.Set(records.Units, []int{1}, "level", 8); err != nil {
 		t.Fatal(err)
 	}
 	before = s.Document.Snapshot()
@@ -765,11 +729,7 @@ func TestSupportAmbiguousReverseAndOpaqueText(t *testing.T) {
 			t.Fatal("partial reverse write")
 		}
 	})
-	for _, version := range []string{
-		"FE6",
-		"FE7U",
-		"FE7J",
-	} {
+	for _, version := range []string{"FE6", "FE7U", "FE7J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewSupportFixture(version)
 			f.WriteU32(f.GetPosition("support_talks")+4, 0x12340001)
@@ -792,11 +752,7 @@ func TestSupportAmbiguousReverseAndOpaqueText(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if rows[0].Texts != [3]uint32{
-				0x12340001,
-				2,
-				1,
-			} {
+			if rows[0].Texts != [3]uint32{0x12340001, 2, 1} {
 				t.Fatal("unchanged wide value truncated")
 			}
 		})

@@ -95,7 +95,10 @@ func (e *Editor) PlanDuplicate(
 		Range: e.source.ProtectRange,
 	})
 	owner := e.format.owner(target.ID)
-	copy = Duplication{Source: source, Target: target.ID}
+	copy = Duplication{
+		Source: source,
+		Target: target.ID,
+	}
 	tracks := song.TrackList(image.Data)
 	newTracks := make([]int, 0, len(tracks))
 	for _, track := range tracks {
@@ -209,7 +212,11 @@ func (e *Editor) PlanImport(
 		Range: e.source.ProtectRange,
 	})
 	owner := e.format.owner(target.ID)
-	copy = Duplication{Source: id, Target: target.ID, Foreign: true}
+	copy = Duplication{
+		Source:  id,
+		Target:  target.ID,
+		Foreign: true,
+	}
 	newTracks := make([]int, 0, len(song.TrackSlots))
 	for _, track := range song.TrackList(source) {
 		if track.Err != nil || track.Length() <= 0 {

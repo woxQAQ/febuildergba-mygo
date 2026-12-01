@@ -99,9 +99,7 @@ func TestChapterShopWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(plan.Inventories()) != 3 ||
-				!slices.Equal(plan.Uses(), []int{
-					0,
-				}) {
+				!slices.Equal(plan.Uses(), []int{0}) {
 				t.Fatal("inventory preview or independent header scope")
 			}
 			wantUses := []shop.Key{
@@ -338,10 +336,7 @@ func TestShopCapacityAndDraftIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(plan.Uses(), []int{
-		0,
-		1,
-	}) {
+	if !slices.Equal(plan.Uses(), []int{0, 1}) {
 		t.Fatal("shared header scope")
 	}
 	if err := s.Events.ApplyConditions(plan); err != nil {
@@ -382,13 +377,7 @@ func TestShopCapacityAndDraftIsolation(t *testing.T) {
 }
 
 func TestShopInvalidResourcesRemainIsolated(t *testing.T) {
-	for _, scenario := range []string{
-		"null",
-		"ram",
-		"unaligned",
-		"short",
-		"unterminated",
-	} {
+	for _, scenario := range []string{"null", "ram", "unaligned", "short", "unterminated"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewShopFixture("FE8U")
 			site := f.GetPosition("location_table") + 6*12 + 4
@@ -404,10 +393,7 @@ func TestShopInvalidResourcesRemainIsolated(t *testing.T) {
 			case "unterminated":
 				f.WriteAt(
 					f.GetPosition("location_inventory"),
-					bytes.Repeat([]byte{
-						1,
-						0xA5,
-					}, 21),
+					bytes.Repeat([]byte{1, 0xA5}, 21),
 				)
 			}
 			s := testutil.Open(t, f)
@@ -473,9 +459,7 @@ func TestShopConflictAndStorageProtection(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"base.hp",
 					9,
 				); err != nil {

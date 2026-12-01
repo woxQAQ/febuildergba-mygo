@@ -147,10 +147,7 @@ func (view *View) Render(
 					changed()
 				}
 			})
-		for _, direction := range []int{
-			-1,
-			1,
-		} {
+		for _, direction := range []int{-1, 1} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, caption = icons.Lucide.ArrowDown(), locales.MoveDown()

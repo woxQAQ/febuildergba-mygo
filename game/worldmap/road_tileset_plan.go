@@ -69,9 +69,7 @@ func (e *Editor) PlanRoadTileset(
 		if bytes.Equal(part.before, part.after) {
 			continue
 		}
-		sites := []int{
-			part.site,
-		}
+		sites := []int{part.site}
 		if part.site == e.format.Scene.RoadTiles {
 			sites = d.source.tileSites
 		}

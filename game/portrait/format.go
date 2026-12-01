@@ -206,14 +206,7 @@ func (f Format) Preview(data []byte, id int) (graphics.Preview, error) {
 			blitPortrait(
 				face,
 				sheet,
-				[6]int{
-					x,
-					y,
-					16,
-					16,
-					224 + i*16,
-					16,
-				},
+				[6]int{x, y, 16, 16, 224 + i*16, 16},
 				draw.Over,
 			)
 		}

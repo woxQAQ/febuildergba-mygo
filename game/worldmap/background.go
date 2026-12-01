@@ -140,15 +140,10 @@ func (e *Editor) Background(tone BackgroundTone) (*Background, error) {
 		return nil, err
 	}
 	palette, _ := gba.Pointer(image.Data, e.format.Scene.paletteSite(tone))
-	sites := []int{
-		e.format.Scene.paletteSite(tone),
-	}
+	sites := []int{e.format.Scene.paletteSite(tone)}
 	var consumers []int
 	if tone == Daytime {
-		consumers = []int{
-			e.format.Scene.PaletteReload,
-			e.format.Scene.PaletteFade,
-		}
+		consumers = []int{e.format.Scene.PaletteReload, e.format.Scene.PaletteFade}
 	}
 	for _, site := range consumers {
 		if site == 0 {

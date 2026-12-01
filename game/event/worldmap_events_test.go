@@ -31,10 +31,7 @@ func worldMapScript(
 }
 
 func TestWorldMapEventNavigationAndAtomicParameters(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture(version)
 			s := testutil.Open(t, f)
@@ -258,12 +255,7 @@ func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
 				site = f.GetPosition("wm_ending_other")
 			}
 			if scenario == "incomplete" {
-				f.WriteAt(f.GetPosition("wm_script")+96, []byte{
-					0,
-					0,
-					0,
-					0,
-				})
+				f.WriteAt(f.GetPosition("wm_script")+96, []byte{0, 0, 0, 0})
 			}
 			s := testutil.Open(t, f)
 			if scenario == "record-overlap" || scenario == "pointer-overlap" {
@@ -325,9 +317,7 @@ func TestWorldMapEventFailuresKeepDocument(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{
-						1,
-					}, "level", 9)
+					err = s.Records.Set(records.Units, []int{1}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -362,16 +352,7 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 	t.Run("battle-map-context", func(t *testing.T) {
 		f := testutil.NewWorldMapEventFixture("FE8U")
 		at := f.GetPosition("wm_script")
-		f.WriteAt(at, []byte{
-			0x20,
-			0x27,
-			0,
-			0,
-			0x20,
-			1,
-			0,
-			0,
-		})
+		f.WriteAt(at, []byte{0x20, 0x27, 0, 0, 0x20, 1, 0, 0})
 		s := testutil.Open(t, f)
 		d, err := s.Events.NewScriptDraft(0, f.GetPosition("wm_site"))
 		if err != nil {
@@ -434,13 +415,7 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, position := range []string{
-		"wm_site",
-		"wm_script",
-		"wm_child",
-		"wm_beginning_root",
-		"wm_ending",
-	} {
+	for _, position := range []string{"wm_site", "wm_script", "wm_child", "wm_beginning_root", "wm_ending"} {
 		t.Run(position, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture("FE8U")
 			f.WritePointer(
@@ -524,10 +499,7 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, broken := range []string{
-		"directory",
-		"script",
-	} {
+	for _, broken := range []string{"directory", "script"} {
 		t.Run("damaged-"+broken, func(t *testing.T) {
 			f := testutil.NewWorldMapEventFixture("FE8U")
 			at := len(f.Bytes()) - 104
@@ -535,12 +507,7 @@ func TestWorldMapEventsIndependentContextAndClaims(t *testing.T) {
 				f.WritePointer(f.GetPosition("wm_intro_root"), at)
 			} else {
 				at = f.GetPosition("wm_script")
-				f.WriteAt(at, []byte{
-					0,
-					0,
-					0,
-					0,
-				})
+				f.WriteAt(at, []byte{0, 0, 0, 0})
 			}
 			f.WritePointer(f.GetPosition("worldmap_nodes_pointer"), at-28*32)
 			s := testutil.Open(t, f)

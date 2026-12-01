@@ -136,7 +136,7 @@ formatters:
     - gofumpt
     - goimports
     - gci
-    - golines
+    # - golines
   exclusions:
     paths:
       - FEBuilderGBA

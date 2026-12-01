@@ -17,13 +17,7 @@ import (
 )
 
 func TestMapChangesWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -134,11 +128,7 @@ func TestMapChangesWorkflow(t *testing.T) {
 			if len(after.Data) != at+plan.Length() {
 				t.Fatal("length not atomic")
 			}
-			if !bytes.Equal(after.Data[at+5:at+8], []byte{
-				0xCD,
-				0xAB,
-				0xEF,
-			}) ||
+			if !bytes.Equal(after.Data[at+5:at+8], []byte{0xCD, 0xAB, 0xEF}) ||
 				!bytes.Equal(
 					after.Data[at+36:at+48],
 					before.Data[0x238418:0x238424],
@@ -162,11 +152,7 @@ func TestMapChangesWorkflow(t *testing.T) {
 			if !bytes.Equal(preserved, before.Data) {
 				t.Fatal("old resources or scripts changed")
 			}
-			for _, chapter := range []int{
-				0,
-				1,
-				2,
-			} {
+			for _, chapter := range []int{0, 1, 2} {
 				next, e := s.Maps.NewChangesDraft(chapter)
 				if e != nil {
 					t.Fatal(e)
@@ -223,13 +209,7 @@ func TestMapChangesWorkflow(t *testing.T) {
 }
 
 func TestMapChangesGuardsAndReferences(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			s := testutil.Open(t, f)
@@ -313,9 +293,7 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 			}
 			if err = s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"weather",
 				2,
 			); err != nil {
@@ -331,13 +309,7 @@ func TestMapChangesGuardsAndReferences(t *testing.T) {
 }
 
 func TestMapChangesEmptyAndWriteSites(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapChangesFixture(version)
 			f.WriteU32(0x221000+9*4, 0)

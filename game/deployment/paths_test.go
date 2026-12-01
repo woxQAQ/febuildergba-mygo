@@ -17,10 +17,7 @@ import (
 )
 
 func TestMovementPathWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewPathFixture(version)
 			s := testutil.Open(t, f)
@@ -71,38 +68,9 @@ func TestMovementPathWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			expected := []byte{
-				0xC6,
-				0x01,
-				0xBD,
-				1,
-				0,
-				0,
-				60,
-				0,
-				0xC9,
-				0x20,
-				0xAD,
-				2,
-				0xFF,
-				0xFF,
-				15,
-				0,
-				0x44,
-				0xA1,
-				0xD6,
-				0,
-				0xFF,
-				0xFF,
-				0,
-				0x80,
-				0x44,
-				0x02,
-				0,
-				0,
-				0xFF,
-				0xFF,
-				0,
-				0,
+				0xC6, 0x01, 0xBD, 1, 0, 0, 60, 0, 0xC9, 0x20, 0xAD, 2, 0xFF, 0xFF,
+				15, 0, 0x44, 0xA1, 0xD6, 0, 0xFF, 0xFF, 0, 0x80, 0x44, 0x02, 0, 0,
+				0xFF, 0xFF, 0, 0,
 			}
 			var raw []byte
 			for _, step := range d.Path(0) {
@@ -229,25 +197,13 @@ func TestMovementPathWorkflow(t *testing.T) {
 }
 
 func TestMovementNativeLimits(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewPathFixture(version)
 			path := f.GetPosition("deploy_path")
 			f.WriteAt(
 				path,
-				bytes.Repeat([]byte{
-					1,
-					0,
-					0xA8,
-					0,
-					0xFF,
-					0xFF,
-					0,
-					0,
-				}, 17),
+				bytes.Repeat([]byte{1, 0, 0xA8, 0, 0xFF, 0xFF, 0, 0}, 17),
 			)
 			f.WriteU8(f.GetPosition("deploy_units")+7, 17)
 			s := testutil.Open(t, f)
@@ -333,11 +289,7 @@ func TestMovementNativeLimits(t *testing.T) {
 			}
 		})
 	}
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-		"FE6",
-	} {
+	for _, version := range []string{"FE7U", "FE7J", "FE6"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewDeploymentFixture(version)
 			s := testutil.Open(t, f)

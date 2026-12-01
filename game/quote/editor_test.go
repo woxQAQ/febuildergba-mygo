@@ -22,20 +22,12 @@ import (
 func TestQuoteTableWorkflow(t *testing.T) {
 	for _, fixture := range testutil.Games() {
 		t.Run(fixture.Name, func(t *testing.T) {
-			kinds := []quote.Kind{
-				quote.Battle,
-				quote.General,
-				quote.Triangle,
-				quote.Death,
-			}
+			kinds := []quote.Kind{quote.Battle, quote.General, quote.Triangle, quote.Death}
 			if fixture.Name == "FE7U" || fixture.Name == "FE7J" {
 				kinds = append(kinds, quote.DeathLyn, quote.DeathOther)
 			}
 			if fixture.Name == "FE8U" || fixture.Name == "FE8J" {
-				kinds = []quote.Kind{
-					quote.Battle,
-					quote.Death,
-				}
+				kinds = []quote.Kind{quote.Battle, quote.Death}
 			}
 			for _, kind := range kinds {
 				t.Run(string(kind), func(t *testing.T) {
@@ -184,9 +176,7 @@ func TestQuoteReferencesAndFields(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(plan.Shared(), []quote.Kind{
-			quote.Triangle,
-		}) {
+		if !slices.Equal(plan.Shared(), []quote.Kind{quote.Triangle}) {
 			t.Fatal("missing independent sharing")
 		}
 		if err = s.Quotes.Apply(plan); err != nil {
@@ -206,13 +196,7 @@ func TestQuoteReferencesAndFields(t *testing.T) {
 			}
 		}
 	})
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewQuoteFixture(version)
 			s := testutil.Open(t, f)
@@ -257,22 +241,8 @@ func TestQuoteReferencesAndFields(t *testing.T) {
 				if !bytes.Equal(
 					data[at:at+16],
 					[]byte{
-						1,
-						0,
-						0xB2,
-						0xC3,
-						2,
-						0,
-						0,
-						0,
-						0x65,
-						0,
-						0,
-						0,
-						2,
-						0,
-						0,
-						0,
+						1, 0, 0xB2, 0xC3, 2, 0, 0, 0, 0x65, 0, 0, 0, 2, 0,
+						0, 0,
 					},
 				) {
 					t.Fatal("FE6 defeat and final text layout")
@@ -280,16 +250,7 @@ func TestQuoteReferencesAndFields(t *testing.T) {
 			case "FE7U", "FE7J":
 				if !bytes.Equal(
 					data[at:at+8],
-					[]byte{
-						1,
-						0,
-						0xB2,
-						0xC3,
-						2,
-						0,
-						0,
-						0,
-					},
+					[]byte{1, 0, 0xB2, 0xC3, 2, 0, 0, 0},
 				) ||
 					gba.Uint32(data, at+12) != 0x65 ||
 					gba.Uint32(data, at+8) != 0x08251000 {
@@ -298,16 +259,7 @@ func TestQuoteReferencesAndFields(t *testing.T) {
 			default:
 				if !bytes.Equal(
 					data[at:at+8],
-					[]byte{
-						1,
-						0,
-						2,
-						0,
-						0x65,
-						0,
-						2,
-						0,
-					},
+					[]byte{1, 0, 2, 0, 0x65, 0, 2, 0},
 				) ||
 					gba.Uint32(data, at+8) != 0x08251000 {
 					t.Fatal("FE8 defeat layout")
@@ -415,9 +367,7 @@ func TestQuoteConflictAndFailureAtomicity(t *testing.T) {
 		}
 		if err = s.Records.Set(
 			records.Units,
-			[]int{
-				1,
-			},
+			[]int{1},
 			"base.hp",
 			9,
 		); err != nil {
@@ -458,13 +408,7 @@ func TestQuoteConflictAndFailureAtomicity(t *testing.T) {
 		}
 	})
 	t.Run("pointer-and-terminator", func(t *testing.T) {
-		for _, value := range []uint32{
-			0,
-			0x02000000,
-			0x08260001,
-			0x09000000,
-			0x08FFFFFC,
-		} {
+		for _, value := range []uint32{0, 0x02000000, 0x08260001, 0x09000000, 0x08FFFFFC} {
 			f := testutil.NewQuoteFixture("FE8U")
 			f.WriteU32(0x846AC, value)
 			s := testutil.Open(t, f)
@@ -509,12 +453,7 @@ func TestQuoteConflictAndFailureAtomicity(t *testing.T) {
 		if err = draft.Set(0, quote.Text, 1); err != nil {
 			t.Fatal(err)
 		}
-		for _, value := range []uint32{
-			0x02000000,
-			0x08000000,
-			0x08251001,
-			0x09FFFFFC,
-		} {
+		for _, value := range []uint32{0x02000000, 0x08000000, 0x08251001, 0x09FFFFFC} {
 			if err = draft.Set(0, quote.Script, value); err != nil {
 				t.Fatal(err)
 			}

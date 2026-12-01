@@ -184,7 +184,10 @@ func (d *Draft) Group(id int) (*Group, error) {
 	if err != nil {
 		return nil, err
 	}
-	draft := &groupDraft{group: group, original: slices.Clone(group.Tones)}
+	draft := &groupDraft{
+		group:    group,
+		original: slices.Clone(group.Tones),
+	}
 	d.groups[song.VoiceGroup] = draft
 	return &draft.group, nil
 }
@@ -357,10 +360,7 @@ func (p *Plan) patch(
 ) error {
 	owner := format.owner(after.ID)
 	if before.Priority != after.Priority || before.Reverb != after.Reverb {
-		content := []byte{
-			byte(after.Priority),
-			byte(after.Reverb),
-		} // #nosec G115 -- Set bounds both fields to one byte.
+		content := []byte{byte(after.Priority), byte(after.Reverb)} // #nosec G115 -- Set bounds both fields to one byte.
 		if err := builder.Patch(owner, after.HeaderAt+2, content); err != nil {
 			return err
 		}

@@ -436,10 +436,7 @@ func (p *Page) structure(
 					entry.plan = nil
 				}
 			})
-		for _, direction := range []int{
-			-1,
-			1,
-		} {
+		for _, direction := range []int{-1, 1} {
 			icon, help := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
 				icon, help = icons.Lucide.ArrowDown(), locales.MoveDown()
@@ -465,10 +462,7 @@ func (p *Page) captureReviewNames(entry *draftState) {
 	entry.reviewNames = make(map[arena.Kind]map[uint16]string)
 	for _, change := range entry.plan.Changes() {
 		names := make(map[uint16]string)
-		for _, values := range [][]uint16{
-			change.BeforeValues,
-			change.AfterValues,
-		} {
+		for _, values := range [][]uint16{change.BeforeValues, change.AfterValues} {
 			for _, value := range values {
 				names[value] = p.name(change.Kind, value)
 			}

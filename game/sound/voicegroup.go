@@ -111,7 +111,10 @@ var ErrTone = fault.Code{
 // ReadGroup reads the voice group a cartridge address names. A table that does not
 // fit is truncated to the rows that do, and each row keeps whatever was readable.
 func ReadGroup(data []byte, address int) (Group, error) {
-	group := Group{Address: address, At: -1}
+	group := Group{
+		Address: address,
+		At:      -1,
+	}
 	at, ok := resolve(data, address)
 	if !ok {
 		return group, ErrData

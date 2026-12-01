@@ -104,9 +104,7 @@ func (e *Editor) RoadTileset() (*RoadTileset, error) {
 	if err != nil {
 		return nil, err
 	}
-	sites := []int{
-		f.RoadTiles,
-	}
+	sites := []int{f.RoadTiles}
 	if f.RoadTilesReload != 0 {
 		if f.RoadTilesReload < 0xC0 || f.RoadTilesReload%4 != 0 ||
 			f.RoadTilesReload == f.RoadTiles ||

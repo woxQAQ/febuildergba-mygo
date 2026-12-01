@@ -64,12 +64,8 @@ func TestAddrInstallWorkflow(t *testing.T) {
 	}
 	moves := plan.Moves()
 	if len(moves) != 2 || moves[0].Address != 0x200 ||
-		!bytes.Equal(moves[0].Before, []byte{
-			0,
-		}) ||
-		!bytes.Equal(moves[0].After, []byte{
-			0x7F,
-		}) {
+		!bytes.Equal(moves[0].Before, []byte{0}) ||
+		!bytes.Equal(moves[0].After, []byte{0x7F}) {
 		t.Fatalf("moves: %+v", moves)
 	}
 	if err := editor.ApplyInstall(plan); err != nil {
@@ -231,12 +227,7 @@ func TestInstallPreviewBoundsLargePlans(t *testing.T) {
 	}
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{
-			Data: []byte{
-				1,
-				2,
-				3,
-				4,
-			},
+			Data: []byte{1, 2, 3, 4},
 		},
 	}, nil)
 	before := document.Snapshot()

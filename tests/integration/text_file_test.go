@@ -31,9 +31,7 @@ func editTextFile(t *testing.T, s *game.Session) {
 			len(entry.Content) > 1024 {
 			continue
 		}
-		encoded, err := file.Export([]uint16{
-			entry.ID,
-		})
+		encoded, err := file.Export([]uint16{entry.ID})
 		if err != nil {
 			t.Fatal(err)
 		}

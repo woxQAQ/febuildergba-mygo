@@ -580,9 +580,7 @@ func grow(data []byte, size int) []byte {
 		return data
 	}
 	return append(data, bytes.Repeat(
-		[]byte{
-			0xFF,
-		},
+		[]byte{0xFF},
 		size-len(data),
 	)...)
 }

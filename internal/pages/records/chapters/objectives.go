@@ -67,10 +67,7 @@ func (v *Page) objectiveSummary(
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, locales.ObjectiveDisplay()).
 			Tooltip(locales.ObjectiveDisplayHelp())
-		for _, field := range []string{
-			"objective_text_id",
-			"objective_detail_text_id",
-		} {
+		for _, field := range []string{"objective_text_id", "objective_detail_text_id"} {
 			value, err := state.Session.Records.Value(
 				records.Chapters,
 				row.ID,

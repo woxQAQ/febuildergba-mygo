@@ -304,89 +304,20 @@ func TestOpaqueScriptParameters(t *testing.T) {
 		t.Run(fixture.Name, func(t *testing.T) {
 			f := testutil.NewScriptFixture(fixture.Name)
 			root := f.GetPosition("script_root")
-			wait, opaque, end := []byte{
-				0x20,
-				0x0E,
-				5,
-				0,
-			}, []byte{
-				0x40,
-				0x0D,
-				0,
-				0,
-				1,
-				1,
-				0,
-				8,
-			}, []byte{
-				0x20,
-				1,
-				0,
-				0,
-			}
+			wait, opaque, end := []byte{0x20, 0x0E, 5, 0}, []byte{0x40, 0x0D, 0, 0, 1, 1, 0, 8}, []byte{0x20, 1, 0, 0}
 			offset := 2
 			switch fixture.Name {
 			case "FE7U", "FE7J":
-				wait = []byte{
-					2,
-					0,
-					5,
-					0,
-				}
-				opaque = []byte{
-					0x3C,
-					0,
-					0,
-					0,
-					1,
-					1,
-					0,
-					8,
-				}
+				wait = []byte{2, 0, 5, 0}
+				opaque = []byte{0x3C, 0, 0, 0, 1, 1, 0, 8}
 				if fixture.Name == "FE7U" {
 					opaque[0] = 0x3E
 				}
-				end = []byte{
-					0x0A,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-				}
+				end = []byte{0x0A, 0, 0, 0, 0, 0, 0, 0}
 			case "FE6":
-				wait = []byte{
-					2,
-					0,
-					0,
-					0,
-					5,
-					0,
-					0,
-					0,
-				}
-				opaque = []byte{
-					0x17,
-					0,
-					0,
-					0,
-					1,
-					1,
-					0,
-					8,
-				}
-				end = []byte{
-					6,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-				}
+				wait = []byte{2, 0, 0, 0, 5, 0, 0, 0}
+				opaque = []byte{0x17, 0, 0, 0, 1, 1, 0, 8}
+				end = []byte{6, 0, 0, 0, 0, 0, 0, 0}
 				offset = 4
 			}
 			raw := append(append(slices.Clone(wait), opaque...), end...)
@@ -446,12 +377,7 @@ func TestScriptGuards(t *testing.T) {
 			if scenario == "partial" {
 				f.WriteAt(
 					f.GetPosition("script_root"),
-					[]byte{
-						0xFF,
-						0xFF,
-						0xFF,
-						0xFF,
-					},
+					[]byte{0xFF, 0xFF, 0xFF, 0xFF},
 				)
 			}
 			s := testutil.Open(t, f)
@@ -492,9 +418,7 @@ func TestScriptGuards(t *testing.T) {
 			if scenario == "stale" {
 				if err := s.Records.Set(
 					records.Chapters,
-					[]int{
-						0,
-					},
+					[]int{0},
 					"weather",
 					2,
 				); err != nil {
@@ -643,12 +567,7 @@ func TestScriptEntryContexts(t *testing.T) {
 }
 
 func TestScriptResourceAndDynamicGuards(t *testing.T) {
-	for _, scenario := range []string{
-		"foreign preview",
-		"stale preview",
-		"layout preview",
-		"capacity",
-	} {
+	for _, scenario := range []string{"foreign preview", "stale preview", "layout preview", "capacity"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewScriptFixture("FE8U")
 			s := testutil.Open(t, f)
@@ -689,9 +608,7 @@ func TestScriptResourceAndDynamicGuards(t *testing.T) {
 			case "stale preview":
 				if err := s.Records.Set(
 					records.Chapters,
-					[]int{
-						0,
-					},
+					[]int{0},
 					"weather",
 					2,
 				); err != nil {
@@ -722,16 +639,7 @@ func TestScriptResourceAndDynamicGuards(t *testing.T) {
 	t.Run("deployment alias", func(t *testing.T) {
 		f := testutil.NewScriptFixture("FE8U")
 		units := f.GetPosition("objective_units")
-		f.WriteAt(units, []byte{
-			0x20,
-			0x0E,
-			5,
-			0,
-			0x20,
-			1,
-			0,
-			0,
-		})
+		f.WriteAt(units, []byte{0x20, 0x0E, 5, 0, 0x20, 1, 0, 0})
 		f.WritePointer(f.GetPosition("script_site"), units)
 		s := testutil.Open(t, f)
 		d, err := s.Events.NewScriptDraft(0, f.GetPosition("script_site"))

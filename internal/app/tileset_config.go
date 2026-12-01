@@ -37,10 +37,8 @@ func importTilesetConfig(
 			Title:  title,
 			Filters: []mygo.FileFilter{
 				{
-					Name: "mapchip_config",
-					Extensions: []string{
-						"mapchip_config",
-					},
+					Name:       "mapchip_config",
+					Extensions: []string{"mapchip_config"},
 				},
 			},
 		})

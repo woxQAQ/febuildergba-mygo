@@ -34,12 +34,7 @@ const (
 	LocationEvents
 )
 
-var eventTables = [...]Table{
-	TurnEvents,
-	TalkEvents,
-	LocationEvents,
-	AlwaysEvents,
-}
+var eventTables = [...]Table{TurnEvents, TalkEvents, LocationEvents, AlwaysEvents}
 
 func (table Table) offset() int {
 	switch table {

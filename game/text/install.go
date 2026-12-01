@@ -221,9 +221,7 @@ func (i *Installer) mirror(destination int, content []byte) {
 	if size := destination + len(content); size > len(i.image) {
 		i.image = append(
 			i.image,
-			bytes.Repeat([]byte{
-				0xFF,
-			}, size-len(i.image))...)
+			bytes.Repeat([]byte{0xFF}, size-len(i.image))...)
 	}
 	copy(i.image[destination:], content)
 }

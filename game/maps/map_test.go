@@ -17,13 +17,7 @@ import (
 )
 
 func TestChapterMapWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-		"FE7U",
-		"FE7J",
-		"FE6",
-	} {
+	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewMapFixture(version)
 			s := testutil.Open(t, f)
@@ -99,9 +93,7 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"map_palette_id",
 				7,
 			); err != nil {
@@ -125,9 +117,7 @@ func TestChapterMapWorkflow(t *testing.T) {
 			s.Refresh()
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"map_id",
 				6,
 			); err != nil {
@@ -144,10 +134,7 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-					1,
-				},
+				[]int{0, 1},
 				"map_object_id",
 				5,
 			); err != nil {
@@ -158,10 +145,7 @@ func TestChapterMapWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-					1,
-				},
+				[]int{0, 1},
 				"map_object_alt_id",
 				8,
 			); err != nil {
@@ -317,9 +301,7 @@ func TestChapterMapRejectsDamagedResources(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"weather",
 				2,
 			); err != nil {

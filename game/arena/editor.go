@@ -65,9 +65,7 @@ func (e *Editor) NewDraft(group Kind) (draft *Draft, err error) {
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, err
 	}
-	kinds := []Kind{
-		group,
-	}
+	kinds := []Kind{group}
 	if group == BaseWeapons {
 		kinds = append(kinds, Upgrades)
 	}

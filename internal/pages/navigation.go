@@ -139,7 +139,9 @@ func workspaceGroupControl(c *ui.Context, selected *int) {
 					item.Background(t.SurfaceHover)
 				}
 				item.Children(
-					func() { components.ActionLabel(c, option.icon, option.label) },
+					func() {
+						components.ActionLabel(c, option.icon, option.label)
+					},
 				)
 			}
 		})

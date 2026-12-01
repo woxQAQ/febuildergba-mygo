@@ -474,10 +474,7 @@ func mapUses(
 	scope string,
 	jump func(records.Kind, int),
 ) {
-	for _, updated := range []bool{
-		true,
-		false,
-	} {
+	for _, updated := range []bool{true, false} {
 		label := locales.MapUsesChanged()
 		if !updated {
 			label = locales.MapUsesRetained()

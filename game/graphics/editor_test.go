@@ -149,24 +149,15 @@ func TestAssetReplacementWorkflows(t *testing.T) {
 						t.Fatal("applied image review retained its old binding")
 					}
 					preserved := bytes.Clone(after.Data[:len(before.Data)])
-					allowed := []int{
-						format.IconPointer,
-					}
+					allowed := []int{format.IconPointer}
 					if ref.Kind == graphics.Portrait {
 						at := testutil.ImageTable + ref.ID*format.PortraitStride
-						allowed = []int{
-							at,
-							at + 4,
-							at + 8,
-						}
+						allowed = []int{at, at + 4, at + 8}
 						if index != 4 {
 							allowed = append(allowed, at+12)
 						}
 						if ref.ID == 3 {
-							allowed = []int{
-								at + format.CardOffset,
-								at + 8,
-							}
+							allowed = []int{at + format.CardOffset, at + 8}
 						}
 					}
 					for _, address := range allowed {
@@ -393,10 +384,7 @@ func TestAssetImportRejections(t *testing.T) {
 }
 
 func TestItemIconReplacementKeepsForeignClaims(t *testing.T) {
-	for _, foreign := range []bool{
-		false,
-		true,
-	} {
+	for _, foreign := range []bool{false, true} {
 		name := "normal-root-only"
 		if foreign {
 			name = "foreign-plist-site"

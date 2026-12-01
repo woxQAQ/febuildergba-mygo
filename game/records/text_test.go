@@ -20,11 +20,7 @@ import (
 )
 
 func TestSharedNameEdits(t *testing.T) {
-	for _, kind := range []records.Kind{
-		records.Units,
-		records.Classes,
-		records.Items,
-	} {
+	for _, kind := range []records.Kind{records.Units, records.Classes, records.Items} {
 		t.Run(string(kind), func(t *testing.T) {
 			s := testutil.Open(t, testutil.NameFixture())
 			before := s.Document.Snapshot()
@@ -47,13 +43,7 @@ func TestSharedNameEdits(t *testing.T) {
 				t.Fatal(err)
 			}
 			after := s.Document.Snapshot()
-			want := []byte{
-				0xEE,
-				1,
-				0,
-				0,
-				0,
-			}
+			want := []byte{0xEE, 1, 0, 0, 0}
 			if edit.Length() != len(want) ||
 				edit.Size() != len(before.Data)+len(want) ||
 				!bytes.Equal(after.Data[edit.Destination():], want) {
@@ -126,11 +116,7 @@ func TestSharedNameEdits(t *testing.T) {
 				reopened.Records.Table(kind).Rows[0].Name != "B" ||
 				!bytes.Equal(
 					continued[len(after.Data):next.Destination()],
-					[]byte{
-						0xFF,
-						0xFF,
-						0xFF,
-					},
+					[]byte{0xFF, 0xFF, 0xFF},
 				) ||
 				!bytes.Equal(continued[edit.Destination():edit.Size()], want) {
 				t.Fatal(
@@ -147,39 +133,11 @@ func TestNameEncodingSamples(t *testing.T) {
 		name string
 		want []byte
 	}{
-		{"A", []byte{
-			0x1E,
-			0,
-			0,
-			0,
-		}},
-		{"AB", []byte{
-			0x7B,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{"ABA", []byte{
-			0xF3,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{"ABC", []byte{
-			0xEE,
-			1,
-			0,
-			0,
-			0,
-		}},
-		{"", []byte{
-			0x0F,
-			0,
-			0,
-			0,
-		}},
+		{"A", []byte{0x1E, 0, 0, 0}},
+		{"AB", []byte{0x7B, 0, 0, 0, 0}},
+		{"ABA", []byte{0xF3, 0, 0, 0, 0}},
+		{"ABC", []byte{0xEE, 1, 0, 0, 0}},
+		{"", []byte{0x0F, 0, 0, 0}},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			edit, err := s.Records.PlanTextEdit(
@@ -240,10 +198,7 @@ func TestNameEditRejectsInvalidInput(t *testing.T) {
 			f.WriteU32(testutil.NameRoot, 0xFFFFFFFF)
 		}, text.ErrText},
 		{"cycle-in-unused-branch", "A", func(f *testutil.FixtureBuilder) {
-			f.WriteAt(testutil.NameStream, []byte{
-				0x1E,
-				0,
-			}) // The readable old name A avoids the broken AB branch.
+			f.WriteAt(testutil.NameStream, []byte{0x1E, 0}) // The readable old name A avoids the broken AB branch.
 			f.WriteU32(testutil.NameTree+20, 0x00050005)
 		}, text.ErrText},
 		{"missing-end-symbol", "A", func(f *testutil.FixtureBuilder) {
@@ -252,10 +207,7 @@ func TestNameEditRejectsInvalidInput(t *testing.T) {
 		}, text.ErrText},
 		{"table-overlap", "A", func(f *testutil.FixtureBuilder) {
 			f.WritePointer(0xA2A0, f.GetPosition("units")+0x28)
-			f.WriteAt(0x300000, []byte{
-				0x7B,
-				0,
-			})
+			f.WriteAt(0x300000, []byte{0x7B, 0})
 		}, edit.ErrLayout},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
@@ -300,9 +252,7 @@ func TestNameEditBindsDocumentRevisionAndLayouts(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Units,
-		[]int{
-			1,
-		},
+		[]int{1},
 		"base.hp",
 		17,
 	); err != nil {
@@ -334,10 +284,7 @@ func TestNameEditBindsDocumentRevisionAndLayouts(t *testing.T) {
 }
 
 func TestNameEditCapacity(t *testing.T) {
-	for _, size := range []int{
-		rom.MaxSize - 5,
-		rom.MaxSize,
-	} {
+	for _, size := range []int{rom.MaxSize - 5, rom.MaxSize} {
 		s := testutil.Open(t, testutil.NameFixture())
 		if err := s.Document.ApplyEdit(
 			0,
@@ -423,10 +370,7 @@ func TestNameEditReplacesAntiHuffmanEntryWithCompressedText(t *testing.T) {
 		s.Records.Table(records.Items).Rows[1].Name != "ABC" ||
 		!bytes.Equal(
 			data[testutil.NameRaw:testutil.NameRaw+2],
-			[]byte{
-				'B',
-				0,
-			},
+			[]byte{'B', 0},
 		) {
 		t.Fatal(
 			"did not preserve the raw source and write a normal compressed pointer",
@@ -435,10 +379,7 @@ func TestNameEditReplacesAntiHuffmanEntryWithCompressedText(t *testing.T) {
 }
 
 func TestNativeNamePadding(t *testing.T) {
-	for _, word := range []uint32{
-		0x80001F41,
-		0x8000411F,
-	} {
+	for _, word := range []uint32{0x80001F41, 0x8000411F} {
 		f := testutil.NameFixture()
 		f.WriteU32(testutil.NameTree+4, word)
 		s := testutil.Open(t, f)
@@ -452,12 +393,7 @@ func TestNativeNamePadding(t *testing.T) {
 		if s.Records.Table(records.Units).Rows[0].Name != "A" ||
 			!bytes.Equal(
 				s.Document.Snapshot().Data[edit.Destination():],
-				[]byte{
-					0x1E,
-					0,
-					0,
-					0,
-				},
+				[]byte{0x1E, 0, 0, 0},
 			) {
 			t.Fatal("native padding code did not preserve the visible name")
 		}
@@ -493,53 +429,9 @@ func TestCompactNameWrites(t *testing.T) {
 		glyphs  []uint16
 		want    []byte
 	}{
-		{testutil.TextVersions[1], []uint16{
-			0x7084,
-			0x7184,
-			0x7284,
-			0x7384,
-		}, []byte{
-			0xA0,
-			0x1C,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{testutil.TextVersions[3], []uint16{
-			0x4087,
-			0x4187,
-			0x4287,
-			0x4387,
-			0x4487,
-			0x4587,
-			0x4687,
-		}, []byte{
-			0xA0,
-			0x9C,
-			0xEE,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{testutil.TextVersions[4], []uint16{
-			0x4A87,
-			0x4B87,
-			0x4C87,
-			0x4D87,
-			0x4E87,
-			0x4F87,
-			0x5087,
-		}, []byte{
-			0xA0,
-			0x9C,
-			0xEE,
-			0,
-			0,
-			0,
-			0,
-		}},
+		{testutil.TextVersions[1], []uint16{0x7084, 0x7184, 0x7284, 0x7384}, []byte{0xA0, 0x1C, 0, 0, 0, 0}},
+		{testutil.TextVersions[3], []uint16{0x4087, 0x4187, 0x4287, 0x4387, 0x4487, 0x4587, 0x4687}, []byte{0xA0, 0x9C, 0xEE, 0, 0, 0, 0}},
+		{testutil.TextVersions[4], []uint16{0x4A87, 0x4B87, 0x4C87, 0x4D87, 0x4E87, 0x4F87, 0x5087}, []byte{0xA0, 0x9C, 0xEE, 0, 0, 0, 0}},
 	} {
 		t.Run(sample.version.ID, func(t *testing.T) {
 			f := testutil.NameFixtureFor(sample.version)
@@ -559,10 +451,7 @@ func TestCompactNameWrites(t *testing.T) {
 			}
 			f.WriteAt(
 				testutil.NameStream,
-				[]byte{
-					7,
-					0,
-				},
+				[]byte{7, 0},
 			) // An end leaf keeps existing names readable.
 			s := testutil.Open(t, f)
 			const name = "(ﾄﾞﾗｺﾞﾝﾏｽﾀｰ)"
@@ -617,13 +506,7 @@ func TestJapaneseNameCharacters(t *testing.T) {
 			if s.Records.Table(records.Units).Rows[0].Name != "リAｱ" ||
 				!bytes.Equal(
 					s.Document.Snapshot().Data[edit.Destination():],
-					[]byte{
-						0xDA,
-						3,
-						0,
-						0,
-						0,
-					},
+					[]byte{0xDA, 3, 0, 0, 0},
 				) {
 				t.Fatal(
 					"mixed Shift-JIS, ASCII and half-width characters did not round-trip",
@@ -635,9 +518,7 @@ func TestJapaneseNameCharacters(t *testing.T) {
 				"¥",
 				"リ\x00A",
 				" リ",
-				string([]byte{
-					0xFF,
-				}),
+				string([]byte{0xFF}),
 				strings.Repeat("リ", 2049),
 			} {
 				if _, err := s.Records.PlanTextEdit(
@@ -696,37 +577,14 @@ func TestVersionNameEdits(t *testing.T) {
 		t.Run(version.ID, func(t *testing.T) {
 			f := testutil.NameFixtureFor(version)
 			name, nextName := "ABC", "A"
-			want := []byte{
-				0xEE,
-				1,
-				0,
-				0,
-				0,
-			}
-			nextWant := []byte{
-				0x1E,
-				0,
-				0,
-				0,
-			}
+			want := []byte{0xEE, 1, 0, 0, 0}
+			nextWant := []byte{0x1E, 0, 0, 0}
 			if version.Japanese {
 				f.WriteU32(testutil.NameTree+4, 0x80008A83)  // リ in Shift-JIS.
 				f.WriteU32(testutil.NameTree+12, 0x80009383) // ン in Shift-JIS.
 				name, nextName = "リン", "リ"
-				want = []byte{
-					0x7A,
-					0,
-					0,
-					0,
-					0,
-				}
-				nextWant = []byte{
-					0x1E,
-					0,
-					0,
-					0,
-					0,
-				} // Eight end bits require the second stream byte.
+				want = []byte{0x7A, 0, 0, 0, 0}
+				nextWant = []byte{0x1E, 0, 0, 0, 0} // Eight end bits require the second stream byte.
 			}
 			s := testutil.Open(t, f)
 			before := s.Document.Snapshot()
@@ -812,13 +670,7 @@ func TestDescriptionEdits(t *testing.T) {
 				!original.Editable ||
 				!slices.Equal(
 					original.ControlCodes(),
-					[]uint16{
-						0x80,
-						0x21,
-						0x10,
-						0x0141,
-						0x1F,
-					},
+					[]uint16{0x80, 0x21, 0x10, 0x0141, 0x1F},
 				) {
 				t.Fatalf(
 					"control boundaries were lost while reading: %+v, %v",
@@ -877,16 +729,7 @@ func TestDescriptionEdits(t *testing.T) {
 			}
 			if !bytes.Equal(
 				s.Document.Snapshot().Data[edit.Destination():],
-				[]byte{
-					0x2C,
-					0xE6,
-					0x91,
-					0xA8,
-					0,
-					0,
-					0,
-					0,
-				},
+				[]byte{0x2C, 0xE6, 0x91, 0xA8, 0, 0, 0, 0},
 			) {
 				t.Fatal(
 					"description did not match the independent fixed bitstream",
@@ -1097,9 +940,7 @@ func TestRawDescriptionAndLiteralEscapes(t *testing.T) {
 	}
 	value, err = s.Records.Text(records.Items, 1, "use_description_id")
 	if err != nil || value.Content != content ||
-		!slices.Equal(value.ControlCodes(), []uint16{
-			0x1F,
-		}) ||
+		!slices.Equal(value.ControlCodes(), []uint16{0x1F}) ||
 		gba.Uint32(
 			s.Document.Snapshot().Data,
 			testutil.NameTable+24,
@@ -1141,16 +982,7 @@ func TestDescriptionVersions(t *testing.T) {
 		t.Run(version.ID, func(t *testing.T) {
 			f := testutil.DescriptionFixtureFor(version)
 			originalContent, content := testutil.OriginalDescription, testutil.EditedDescription
-			want := []byte{
-				0x2C,
-				0xE6,
-				0x91,
-				0xA8,
-				0,
-				0,
-				0,
-				0,
-			}
+			want := []byte{0x2C, 0xE6, 0x91, 0xA8, 0, 0, 0, 0}
 			if version.Japanese {
 				f.WriteU32(testutil.NameTree+16*4, 0x80008A83) // リ.
 				f.WriteU32(
@@ -1163,17 +995,7 @@ func TestDescriptionVersions(t *testing.T) {
 				) // A portrait argument that also forms the glyph ア.
 				originalContent = "リ\n[ToggleRed][LoadFace][0x4183]ム[.]"
 				content = "リリム\n[ToggleRed][LoadFace][0x4183]リ[.]"
-				want = []byte{
-					0x88,
-					0x24,
-					0xE6,
-					0x91,
-					0xA8,
-					0,
-					0,
-					0,
-					0,
-				}
+				want = []byte{0x88, 0x24, 0xE6, 0x91, 0xA8, 0, 0, 0, 0}
 			}
 			s := testutil.Open(t, f)
 			original, err := s.Records.Text(records.Units, 1, "description_id")
@@ -1258,16 +1080,7 @@ func TestJapaneseDescriptionCharacters(t *testing.T) {
 			f.WriteU32(testutil.NameTree+28*4, 0x800000B1) // Half-width ｱ.
 			f.WriteAt(
 				testutil.NameRaw+16,
-				[]byte{
-					0x83,
-					0x8A,
-					0x80,
-					0x21,
-					0x83,
-					0x80,
-					0x1F,
-					0,
-				},
+				[]byte{0x83, 0x8A, 0x80, 0x21, 0x83, 0x80, 0x1F, 0},
 			)
 			s := testutil.Open(t, f)
 			original, err := s.Records.Text(
@@ -1312,9 +1125,7 @@ func TestJapaneseDescriptionCharacters(t *testing.T) {
 				strings.Replace(content, "リ", "🙂", 1),
 				strings.Replace(content, "リ", "¥", 1),
 				strings.Replace(content, "[ToggleRed]", "[Item]", 1),
-				content + string([]byte{
-					0xFF,
-				}),
+				content + string([]byte{0xFF}),
 				content + "\t",
 				content + strings.Repeat("リ", 2049),
 			} {
@@ -1385,53 +1196,9 @@ func TestJapaneseDescriptionCompactGlyphs(t *testing.T) {
 		glyphs  []uint16
 		want    []byte
 	}{
-		{testutil.TextVersions[1], []uint16{
-			0x7084,
-			0x7184,
-			0x7284,
-			0x7384,
-		}, []byte{
-			0xA0,
-			0x1C,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{testutil.TextVersions[3], []uint16{
-			0x4087,
-			0x4187,
-			0x4287,
-			0x4387,
-			0x4487,
-			0x4587,
-			0x4687,
-		}, []byte{
-			0xA0,
-			0x9C,
-			0xEE,
-			0,
-			0,
-			0,
-			0,
-		}},
-		{testutil.TextVersions[4], []uint16{
-			0x4A87,
-			0x4B87,
-			0x4C87,
-			0x4D87,
-			0x4E87,
-			0x4F87,
-			0x5087,
-		}, []byte{
-			0xA0,
-			0x9C,
-			0xEE,
-			0,
-			0,
-			0,
-			0,
-		}},
+		{testutil.TextVersions[1], []uint16{0x7084, 0x7184, 0x7284, 0x7384}, []byte{0xA0, 0x1C, 0, 0, 0, 0}},
+		{testutil.TextVersions[3], []uint16{0x4087, 0x4187, 0x4287, 0x4387, 0x4487, 0x4587, 0x4687}, []byte{0xA0, 0x9C, 0xEE, 0, 0, 0, 0}},
+		{testutil.TextVersions[4], []uint16{0x4A87, 0x4B87, 0x4C87, 0x4D87, 0x4E87, 0x4F87, 0x5087}, []byte{0xA0, 0x9C, 0xEE, 0, 0, 0, 0}},
 	} {
 		t.Run(sample.version.ID, func(t *testing.T) {
 			f := testutil.DescriptionFixtureFor(sample.version)
@@ -1448,10 +1215,7 @@ func TestJapaneseDescriptionCompactGlyphs(t *testing.T) {
 			}
 			f.WriteAt(
 				testutil.DescriptionStream,
-				[]byte{
-					7,
-					0,
-				},
+				[]byte{7, 0},
 			) // An end leaf makes the existing description empty.
 			s := testutil.Open(t, f)
 			const content = "(ﾄﾞﾗｺﾞﾝﾏｽﾀｰ)"

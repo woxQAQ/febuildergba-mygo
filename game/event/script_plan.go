@@ -137,9 +137,7 @@ func (s *Editor) PlanScriptEdit(
 		return nil, err
 	}
 	write := builder.Plan()
-	prospective := bytes.Repeat([]byte{
-		0xFF,
-	}, write.Edit.Size)
+	prospective := bytes.Repeat([]byte{0xFF}, write.Edit.Size)
 	copy(prospective, s.image.Data)
 	for _, change := range write.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)

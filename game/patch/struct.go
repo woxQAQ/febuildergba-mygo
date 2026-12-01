@@ -438,13 +438,9 @@ func readStructField(record []byte, field StructField) uint32 {
 func structFieldBytes(record []byte, field StructField, value uint32) []byte {
 	switch field.Type {
 	case "l":
-		return []byte{
-			record[field.Offset]&0xF0 | byte(value&0x0F),
-		} // #nosec G115 -- four bits.
+		return []byte{record[field.Offset]&0xF0 | byte(value&0x0F)} // #nosec G115 -- four bits.
 	case "h":
-		return []byte{
-			record[field.Offset]&0x0F | byte(value&0x0F)<<4,
-		} // #nosec G115 -- four bits.
+		return []byte{record[field.Offset]&0x0F | byte(value&0x0F)<<4} // #nosec G115 -- four bits.
 	}
 	content := make([]byte, field.Width)
 	for index := range field.Width {
@@ -711,11 +707,7 @@ func (c Catalog) ComboOptions(
 // clipLegacyComment drops a trailing comment the way the pinned file reader does: only
 // a `//` that follows whitespace starts one.
 func clipLegacyComment(line string) string {
-	for _, marker := range []string{
-		"{J}",
-		"{U}",
-		"//",
-	} {
+	for _, marker := range []string{"{J}", "{U}", "//"} {
 		index := strings.Index(line, marker)
 		if index <= 0 {
 			continue

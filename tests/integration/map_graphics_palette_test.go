@@ -20,10 +20,7 @@ func importMapGraphicsAndPalette(t *testing.T, s *game.Session) {
 	t.Helper()
 	chapters := requireTable(t, s, records.Chapters)
 	for _, row := range chapters.Rows {
-		for _, slot := range []maps.GraphicsSlot{
-			maps.FirstGraphics,
-			maps.SecondGraphics,
-		} {
+		for _, slot := range []maps.GraphicsSlot{maps.FirstGraphics, maps.SecondGraphics} {
 			source, err := s.Maps.Graphics(row.ID, slot)
 			if err != nil || source.PaletteCount() != 10 {
 				continue

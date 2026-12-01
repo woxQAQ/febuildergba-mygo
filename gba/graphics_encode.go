@@ -152,11 +152,7 @@ func CompressLZ77(data []byte) ([]byte, error) {
 				out = append(out, data[at])
 			}
 			for i := at; i < at+consumed && i+2 < len(data); i++ {
-				key := [3]byte{
-					data[i],
-					data[i+1],
-					data[i+2],
-				}
+				key := [3]byte{data[i], data[i+1], data[i+2]}
 				list := positions[key]
 				first := 0
 				for first < len(list) && i-list[first] > 4096 {
@@ -177,11 +173,7 @@ func lzMatch(data []byte, at int, positions map[[3]byte][]int) (int, int) {
 	if at+2 >= len(data) {
 		return 0, 0
 	}
-	list := positions[[3]byte{
-		data[at],
-		data[at+1],
-		data[at+2],
-	}]
+	list := positions[[3]byte{data[at], data[at+1], data[at+2]}]
 	best, distance := 0, 0
 	for i := len(list) - 1; i >= 0 && at-list[i] <= 4096; i-- {
 		start := list[i]

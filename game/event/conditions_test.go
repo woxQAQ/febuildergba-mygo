@@ -134,10 +134,7 @@ func TestAreaReinforcementWorkflow(t *testing.T) {
 				result.Events[1].Area() != image.Rect(-3, 4, 7, 9) {
 				t.Fatal("signed bounds or immutable preview")
 			}
-			for _, i := range []int{
-				0,
-				2,
-			} {
+			for _, i := range []int{0, 2} {
 				if !bytes.Equal(native.Events[i].Raw, result.Events[i].Raw) {
 					t.Fatal("non-area condition changed")
 				}
@@ -275,9 +272,7 @@ func TestAreaDraftIsolation(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"base.hp",
 					9,
 				); err != nil {
@@ -445,20 +440,7 @@ func TestAreaResourceRecovery(t *testing.T) {
 				for i := range 257 {
 					f.WriteAt(
 						at+i*12,
-						[]byte{
-							11,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							3,
-							4,
-						},
+						[]byte{11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4},
 					)
 				}
 			case "unresolved script":
@@ -532,10 +514,7 @@ func TestAreaResourceRecovery(t *testing.T) {
 }
 
 func TestReinforcementPathPlan(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewAreaFixture(version))
 			d, err := s.Events.NewConditions(0, event.TurnEvents)
@@ -738,91 +717,23 @@ func TestTurnReinforcementWorkflow(t *testing.T) {
 			switch fixture.Name {
 			case "FE8U", "FE8J":
 				expectedScript = []byte{
-					0x40,
-					0x2C,
-					1,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0x20,
-					0x30,
-					0,
-					0,
-					0x20,
-					1,
-					0,
-					0,
+					0x40, 0x2C, 1, 0, 0, 0, 0, 0, 0x20, 0x30, 0, 0, 0x20, 1,
+					0, 0,
 				}
 			case "FE7U":
 				expectedScript = []byte{
-					0x32,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0x3B,
-					0,
-					0,
-					0,
-					0x0A,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
+					0x32, 0, 0, 0, 0, 0, 0, 0, 0x3B, 0, 0, 0, 0x0A, 0, 0, 0,
+					0, 0, 0, 0,
 				}
 			case "FE7J":
 				expectedScript = []byte{
-					0x30,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0x39,
-					0,
-					0,
-					0,
-					0x0A,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
+					0x30, 0, 0, 0, 0, 0, 0, 0, 0x39, 0, 0, 0, 0x0A, 0, 0, 0,
+					0, 0, 0, 0,
 				}
 			default:
 				expectedScript = []byte{
-					0x12,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0x14,
-					0,
-					0,
-					0,
-					0x06,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
-					0,
+					0x12, 0, 0, 0, 0, 0, 0, 0, 0x14, 0, 0, 0, 0x06, 0, 0, 0,
+					0, 0, 0, 0,
 				}
 			}
 			binary.LittleEndian.PutUint32(
@@ -949,9 +860,7 @@ func TestTurnDraftIsolation(t *testing.T) {
 			case "revision":
 				if err := s.Records.Set(
 					records.Units,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"base.hp",
 					9,
 				); err != nil {
@@ -1148,20 +1057,7 @@ func TestTurnResourceRecovery(t *testing.T) {
 				for i := range 257 {
 					f.WriteAt(
 						f.GetPosition("deploy_turns")+i*12,
-						[]byte{
-							2,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							3,
-							0,
-							0x80,
-							0,
-						},
+						[]byte{2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0x80, 0},
 					)
 				}
 			case "unresolved script":
@@ -1238,12 +1134,7 @@ func TestTurnResourceRecovery(t *testing.T) {
 				)
 			}
 			if name == "unresolved script" &&
-				(!bytes.Equal(result.Events[0].Raw[4:8], []byte{
-					0xEF,
-					0xBE,
-					0xAD,
-					0xDE,
-				}) || result.Events[0].Start != 7) {
+				(!bytes.Equal(result.Events[0].Raw[4:8], []byte{0xEF, 0xBE, 0xAD, 0xDE}) || result.Events[0].Start != 7) {
 				t.Fatal(
 					"unresolved script was rewritten or hid editable conditions",
 				)

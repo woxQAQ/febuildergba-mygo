@@ -18,13 +18,7 @@ import (
 )
 
 func TestClassTerrainWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE6", "FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewTerrainFixture(version)
 			s := testutil.Open(t, f)
@@ -40,13 +34,7 @@ func TestClassTerrainWorkflow(t *testing.T) {
 			}
 			if !slices.Equal(
 				table(t, d, terrain.Normal).Values[:5],
-				[]int{
-					-1,
-					1,
-					0,
-					-128,
-					-2,
-				},
+				[]int{-1, 1, 0, -128, -2},
 			) {
 				t.Fatal("signed or special values lost")
 			}
@@ -301,9 +289,7 @@ func TestTerrainDraftConflictsAndLayouts(t *testing.T) {
 		t.Fatal("cross-document draft", err)
 	}
 	unchanged(t, other, before)
-	if err := s.Records.Set(records.Units, []int{
-		1,
-	}, "level", 9); err != nil {
+	if err := s.Records.Set(records.Units, []int{1}, "level", 9); err != nil {
 		t.Fatal(err)
 	}
 	before = s.Document.Snapshot()

@@ -42,9 +42,7 @@ func editWorldMapRoad(t *testing.T, s *game.Session) {
 				}
 			}
 		}
-		if err = road.Stroke([]image.Point{
-			point,
-		}, brush); err != nil {
+		if err = road.Stroke([]image.Point{point}, brush); err != nil {
 			t.Fatal(err)
 		}
 		before := s.Document.Snapshot()

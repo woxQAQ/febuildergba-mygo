@@ -88,11 +88,7 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 				if v.zoom == "" {
 					v.zoom = "100%"
 				}
-				ui.Select(c.Key("zoom"), &v.zoom, []string{
-					"50%",
-					"100%",
-					"200%",
-				}).
+				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
 					Label(locales.MapZoom()).
 					Width(115)
 				ui.Tabs(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
@@ -180,10 +176,7 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 				canvas.DrawOver(func(painter *ui.Painter, bounds ui.Rect) {
 					painter.Clip(bounds, 0, func() {
 						// Paint the selection last so overlapping nodes remain visible.
-						for _, active := range []bool{
-							false,
-							true,
-						} {
+						for _, active := range []bool{false, true} {
 							for _, node := range nodes {
 								if (node.ID == selected) != active {
 									continue

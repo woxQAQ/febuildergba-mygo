@@ -319,10 +319,7 @@ func (a *form) profileDetails(
 	table := a.state.Session.Records.Table(kind)
 	if kind == records.Classes {
 		a.profileEnum(c, kind, row, "movement_speed",
-			[]string{
-				"record_walk_standard",
-				"record_walk_slow",
-			}).
+			[]string{"record_walk_standard", "record_walk_slow"}).
 			Width(160).MinWidth(0).MaxWidthPercent(100)
 	}
 	for _, field := range table.Fields {

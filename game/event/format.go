@@ -41,9 +41,7 @@ func FE8Layout() Layout {
 			routKind:      1,
 			routFlag:      6,
 			reversedArea:  true,
-			talkRequired: []int{
-				9,
-			},
+			talkRequired:  []int{9},
 		},
 		locations: locationLayout{
 			visit:          0x10,
@@ -87,9 +85,7 @@ func fe7Layout(scripts *scriptSet) Layout {
 			talkModeWidth: 1,
 			triggerWidth:  2,
 			routKind:      14,
-			talkRequired: []int{
-				9,
-			},
+			talkRequired:  []int{9},
 		},
 		locations: wordLocations(0x76),
 		scripts:   scripts,
@@ -127,10 +123,7 @@ func FE6Layout() Layout {
 			turnStride:   12,
 			triggerWidth: 2,
 			routKind:     13,
-			talkRequired: []int{
-				8,
-				9,
-			},
+			talkRequired: []int{8, 9},
 		},
 		locations: wordLocations(0x6F),
 		scripts:   fe6Scripts(),

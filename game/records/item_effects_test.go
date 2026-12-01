@@ -23,16 +23,7 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 			fixture.WriteU32(address+8, 0xA0401001)
 			fixture.WriteAt(
 				address+12,
-				[]byte{
-					0xDE,
-					0xAD,
-					0x11,
-					0x08,
-					0xFF,
-					0x12,
-					0x34,
-					0x08,
-				},
+				[]byte{0xDE, 0xAD, 0x11, 0x08, 0xFF, 0x12, 0x34, 0x08},
 			)
 			session := testutil.Open(t, fixture)
 			before := session.Document.Snapshot()
@@ -153,9 +144,7 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				if err := session.Records.Set(
 					records.Items,
-					[]int{
-						0,
-					},
+					[]int{0},
 					change.field,
 					int64(change.value),
 				); err != nil {
@@ -185,15 +174,10 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 				}
 				session.Refresh()
 			}
-			for _, value := range []int64{
-				-1,
-				256,
-			} {
+			for _, value := range []int64{-1, 256} {
 				if err := session.Records.Set(
 					records.Items,
-					[]int{
-						0,
-					},
+					[]int{0},
 					"use_effect",
 					value,
 				); !errors.Is(
@@ -208,9 +192,7 @@ func TestItemEffectEditingWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"use_effect",
 				int64(heal),
 			); err != nil {

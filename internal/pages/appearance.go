@@ -43,7 +43,9 @@ func (w *Workspace) appearanceControl(c *ui.Context) {
 		button = ui.Button(c.Key("interface-appearance"), "").
 			Label(label).
 			Tooltip(label).
-			Children(func() { components.ActionLabel(c, icon, label) })
+			Children(func() {
+				components.ActionLabel(c, icon, label)
+			})
 	}
 	button.Value(value).PopoverMenuButton(func(menu *ui.Menu) {
 		for _, option := range options {

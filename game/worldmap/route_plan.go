@@ -179,16 +179,7 @@ func (e *Editor) PlanRoute(d *RouteDraft) (plan *RoutePlan, err error) {
 			}
 			end := r.terminator
 			if r.Movement == 0 {
-				end = [8]byte{
-					0xFF,
-					0xFF,
-					0xFF,
-					0xFF,
-					0,
-					0,
-					0,
-					0,
-				}
+				end = [8]byte{0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0}
 			}
 			payload = append(payload, end[:]...)
 			plan.after.Movement, err = builder.Replace(payload, pointer)

@@ -39,121 +39,38 @@ func NewDeploymentFixture(version string) *FixtureBuilder {
 		f.WriteAt(
 			units,
 			[]byte{
-				1,
-				2,
-				3,
-				0x6D,
-				0x81,
-				0xD0,
-				0xA7,
-				2,
-				0,
-				0,
-				0,
-				0,
-				0x11,
-				0x22,
-				0x33,
-				0x44,
-				0x55,
-				0x66,
-				0x77,
-				0x88,
+				1, 2, 3, 0x6D, 0x81, 0xD0, 0xA7, 2, 0, 0, 0, 0, 0x11, 0x22, 0x33,
+				0x44, 0x55, 0x66, 0x77, 0x88,
 			},
 		)
 		f.WritePointer(units+8, path)
 		f.WriteAt(
 			path,
 			[]byte{
-				1,
-				0xA1,
-				0x40,
-				0,
-				0xDE,
-				0xAD,
-				0x34,
-				0x12,
-				4,
-				0xB2,
-				0x50,
-				0,
-				0xBE,
-				0xEF,
-				0x78,
-				0x56,
+				1, 0xA1, 0x40, 0, 0xDE, 0xAD, 0x34, 0x12, 4, 0xB2, 0x50, 0, 0xBE,
+				0xEF, 0x78, 0x56,
 			},
 		)
 		f.WriteAt(
 			units+stride,
-			[]byte{
-				2,
-				0,
-				1,
-				8,
-				0,
-				0,
-				0xB9,
-				0,
-				0x78,
-				0x56,
-				0x34,
-				0x12,
-			},
+			[]byte{2, 0, 1, 8, 0, 0, 0xB9, 0, 0x78, 0x56, 0x34, 0x12},
 		)
 	} else {
 		f.WriteAt(
 			units,
 			[]byte{
-				1,
-				2,
-				3,
-				0x6D,
-				1,
-				2,
-				4,
-				8,
-				0x11,
-				0x22,
-				0x33,
-				0x44,
-				0x55,
-				0x66,
-				0x77,
+				1, 2, 3, 0x6D, 1, 2, 4, 8, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
 				0x88,
 			},
 		)
-		f.WriteAt(units+stride, []byte{
-			2,
-			0,
-			1,
-			8,
-			0,
-			0,
-			0,
-			0,
-		})
+		f.WriteAt(units+stride, []byte{2, 0, 1, 8, 0, 0, 0, 0})
 	}
-	f.WriteAt(units+2*stride, []byte{
-		0,
-		0xD1,
-		0xE2,
-		0xF3,
-	})
+	f.WriteAt(units+2*stride, []byte{0, 0xD1, 0xE2, 0xF3})
 	switch {
 	case stride == 20:
-		f.WriteAt(script, []byte{
-			0x40,
-			0x2C,
-			1,
-			0,
-		})
+		f.WriteAt(script, []byte{0x40, 0x2C, 1, 0})
 		f.WritePointer(script+4, units)
-		f.WriteAt(script+8, []byte{
-			0x20,
-			1,
-			0,
-			0,
-		})
+		f.WriteAt(script+8, []byte{0x20, 1, 0, 0})
 	case opening >= 0:
 		op := uint32(0x30)
 		if eventOffset == 120 {
@@ -169,12 +86,7 @@ func NewDeploymentFixture(version string) *FixtureBuilder {
 		f.WritePointer(header, turns)
 		f.WriteU32(turns, 2)
 		f.WritePointer(turns+4, script)
-		f.WriteAt(turns+8, []byte{
-			1,
-			1,
-			0,
-			0,
-		})
+		f.WriteAt(turns+8, []byte{1, 1, 0, 0})
 	}
 	if opening >= 0 {
 		f.WritePointer(header+opening, script)

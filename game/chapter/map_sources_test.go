@@ -18,19 +18,7 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 	// Both chapters can display tile zero; only the first has graphics for tile four.
 	f.WriteAt(
 		f.GetPosition("map_layout"),
-		[]byte{
-			0x10,
-			6,
-			0,
-			0,
-			0,
-			2,
-			1,
-			0,
-			0,
-			0,
-			0,
-		},
+		[]byte{0x10, 6, 0, 0, 0, 2, 1, 0, 0, 0, 0},
 	)
 	f.WriteU8(f.GetPosition("chapters")+148+8, 4)
 	f.WriteU8(f.GetPosition("chapters")+148+4, 5)
@@ -80,13 +68,7 @@ func TestMapSharedTilesetValidation(t *testing.T) {
 }
 
 func TestMapRelocatedAndManualChapters(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7J",
-		"FE7U",
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewMapFixture(version))
 			move, err := s.Records.PlanTableMove(records.Chapters, nil)

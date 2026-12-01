@@ -67,12 +67,8 @@ func (f Format) Nodes(data []byte) ([]Node, error) {
 			ID:      i,
 			Address: address,
 			Name:    gba.Uint16(data, address+28),
-			Shops: [3]int{
-				address + 12,
-				address + 16,
-				address + 20,
-			},
-			raw: [NodeSize]byte(data[address : address+NodeSize]),
+			Shops:   [3]int{address + 12, address + 16, address + 20},
+			raw:     [NodeSize]byte(data[address : address+NodeSize]),
 		}
 	}
 	return nodes, nil

@@ -129,22 +129,7 @@ TWICE(4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []byte{
-		0x11,
-		0x02,
-		0x50,
-		0x03,
-		0x50,
-		0x00,
-		0x08,
-		0x11,
-		0x04,
-		0x50,
-		0x05,
-		0x50,
-		0x00,
-		0x08,
-	}
+	want := []byte{0x11, 0x02, 0x50, 0x03, 0x50, 0x00, 0x08, 0x11, 0x04, 0x50, 0x05, 0x50, 0x00, 0x08}
 	if got := joined(program); !bytes.Equal(got, want) {
 		t.Fatalf("bytes: %X", got)
 	}
@@ -174,9 +159,7 @@ BYTE 0x03
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(defined); !bytes.Equal(got, []byte{
-		0x02,
-	}) ||
+	if got := joined(defined); !bytes.Equal(got, []byte{0x02}) ||
 		defined.Writes[0].Offset != 0x6000 {
 		t.Fatalf("defined: %+v", defined)
 	}
@@ -187,9 +170,7 @@ BYTE 0x03
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(undefined); !bytes.Equal(got, []byte{
-		0x03,
-	}) ||
+	if got := joined(undefined); !bytes.Equal(got, []byte{0x03}) ||
 		undefined.Writes[0].Offset != 0x4000 {
 		t.Fatalf("undefined: %+v", undefined)
 	}
@@ -209,9 +190,7 @@ BYTE 0x03
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(extra); !bytes.Equal(got, []byte{
-		0x01,
-	}) {
+	if got := joined(extra); !bytes.Equal(got, []byte{0x01}) {
 		t.Fatalf("extra: %+v", extra)
 	}
 }
@@ -246,14 +225,7 @@ BYTE 0xEE
 		program,
 	); !bytes.Equal(
 		got,
-		[]byte{
-			0x04,
-			0x70,
-			0x00,
-			0x08,
-			0xEE,
-			0xFF,
-		},
+		[]byte{0x04, 0x70, 0x00, 0x08, 0xEE, 0xFF},
 	) {
 		t.Fatalf("bytes: %X", got)
 	}
@@ -272,23 +244,14 @@ BYTE 0xFF
 `),
 		},
 		"pack/sub/blob.bin": &fstest.MapFile{
-			Data: []byte{
-				1,
-				2,
-				3,
-			},
+			Data: []byte{1, 2, 3},
 		},
 	}
 	program, err := ea.Assemble(fsys, "", "pack/install.event", ea.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := joined(program); !bytes.Equal(got, []byte{
-		1,
-		2,
-		3,
-		0xFF,
-	}) {
+	if got := joined(program); !bytes.Equal(got, []byte{1, 2, 3, 0xFF}) {
 		t.Fatalf("bytes: %X", got)
 	}
 }
@@ -457,12 +420,7 @@ BYTE 0xEE
 		writes[1].Offset != 0x2000 {
 		t.Fatalf("writes: %+v", writes)
 	}
-	want := []byte{
-		0x00,
-		0x20,
-		0x00,
-		0x08,
-	}
+	want := []byte{0x00, 0x20, 0x00, 0x08}
 	if !bytes.Equal(writes[0].Data, want) {
 		t.Fatalf("pointer: %X", writes[0].Data)
 	}
@@ -747,9 +705,7 @@ BYTE 0x01
 		t.Fatal(err)
 	}
 	if len(program.Writes) != 1 ||
-		!bytes.Equal(program.Writes[0].Data, []byte{
-			1,
-		}) {
+		!bytes.Equal(program.Writes[0].Data, []byte{1}) {
 		t.Fatalf("writes: %+v", program.Writes)
 	}
 	_, err = assemble(t, map[string]string{

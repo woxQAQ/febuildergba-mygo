@@ -213,9 +213,7 @@ func (d *Draft) Stroke(samples []image.Point, tile uint16) error {
 }
 
 func mapStrokePoints(samples []image.Point) []image.Point {
-	points := []image.Point{
-		samples[0],
-	}
+	points := []image.Point{samples[0]}
 	for i := 1; i < len(samples); i++ {
 		p, end := samples[i-1], samples[i]
 		dx, dy := max(end.X-p.X, p.X-end.X), -max(end.Y-p.Y, p.Y-end.Y)

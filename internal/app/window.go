@@ -125,7 +125,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			win,
 			a,
 			"app.audition",
-			func() error { return audition(name, content) },
+			func() error {
+				return audition(name, content)
+			},
 			nil,
 		)
 	}
@@ -267,14 +269,10 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 		go func() {
 			res, err := mygo.Dialog.Message(
 				mygo.MessageOptions{
-					Parent:  win,
-					Type:    mygo.MessageQuestion,
-					Message: question,
-					Buttons: []string{
-						save,
-						discard,
-						cancel,
-					},
+					Parent:       win,
+					Type:         mygo.MessageQuestion,
+					Message:      question,
+					Buttons:      []string{save, discard, cancel},
 					CancelButton: 2,
 				},
 			)

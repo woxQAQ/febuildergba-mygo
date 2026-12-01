@@ -69,12 +69,7 @@ func (k Kind) ClassList() bool {
 }
 
 func (f Format) Groups() []Kind {
-	groups := []Kind{
-		Melee,
-		Ranged,
-		Magic,
-		BaseWeapons,
-	}
+	groups := []Kind{Melee, Ranged, Magic, BaseWeapons}
 	if f.LinkUnits != 0 {
 		groups = append(groups, LinkUnits)
 	}
@@ -84,19 +79,13 @@ func (f Format) Groups() []Kind {
 func (f Format) pointers(kind Kind) []int {
 	switch {
 	case kind.ClassList():
-		return []int{
-			f.Classes[kind],
-		}
+		return []int{f.Classes[kind]}
 	case kind == BaseWeapons:
 		return slices.Clone(f.BaseWeapons)
 	case kind == Upgrades:
-		return []int{
-			f.Upgrades,
-		}
+		return []int{f.Upgrades}
 	case kind == LinkUnits && f.LinkUnits != 0:
-		return []int{
-			f.LinkUnits,
-		}
+		return []int{f.LinkUnits}
 	default:
 		return nil
 	}

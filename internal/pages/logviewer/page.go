@@ -148,13 +148,7 @@ func (viewer *Page) View(c *ui.Context) {
 					MinWidth(220).
 					Label(locales.LogSearch()).
 					Placeholder(locales.LogSearch())
-				ui.Select(c.Key("level"), &viewer.level, []string{
-					all,
-					"DEBUG",
-					"INFO",
-					"WARN",
-					"ERROR",
-				}).
+				ui.Select(c.Key("level"), &viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
 					Width(128).
 					Label(locales.LogMinimumLevel())
 				viewer.actions(c)

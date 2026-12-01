@@ -370,9 +370,7 @@ func (a *Page) iconTargetActions(
 				if err := a.state.Edit(func() error {
 					return a.state.Session.Records.Set(
 						records.Items,
-						[]int{
-							target.item,
-						},
+						[]int{target.item},
 						"icon_id",
 						int64(id),
 					)

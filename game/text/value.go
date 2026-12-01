@@ -96,18 +96,12 @@ func (f Format) descriptionGlyph(
 	word := stream.words[at]
 	lo, hi := word&0xFF, word>>8
 	if hi == 0 && at+1 < len(stream.words) && stream.words[at+1] <= 0xFF &&
-		shiftJISPair([]byte{
-			byte(lo),
-			byte(stream.words[at+1]),
-		}) {
+		shiftJISPair([]byte{byte(lo), byte(stream.words[at+1])}) {
 		word |= stream.words[at+1] << 8
 		hi = word >> 8
 		at++
 	}
-	return word, at, shiftJISPair([]byte{
-		byte(lo),
-		byte(hi),
-	})
+	return word, at, shiftJISPair([]byte{byte(lo), byte(hi)})
 }
 
 func (f Format) descriptionValue(stream textStream) Value {
@@ -166,10 +160,7 @@ func (f Format) descriptionValue(stream textStream) Value {
 			}
 			continue
 		}
-		for _, code := range []uint16{
-			lo,
-			hi,
-		} {
+		for _, code := range []uint16{lo, hi} {
 			if code == 0 {
 				continue
 			}

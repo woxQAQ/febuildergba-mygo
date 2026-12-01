@@ -26,9 +26,7 @@ func (g Format) plan(
 		return romwrite.WritePlan{}, err
 	}
 	item.encoded, item.expected = encoded, expected
-	return g.planReplacements(data, []replacement{
-		item,
-	})
+	return g.planReplacements(data, []replacement{item})
 }
 
 type replacement struct {
@@ -87,9 +85,7 @@ func (g Format) planReplacements(
 		}
 	}
 	plan := builder.Plan()
-	prospective := bytes.Repeat([]byte{
-		0xFF,
-	}, plan.Edit.Size)
+	prospective := bytes.Repeat([]byte{0xFF}, plan.Edit.Size)
 	copy(prospective, data)
 	for _, change := range plan.Edit.Changes {
 		copy(prospective[change.Offset:], change.Data)
@@ -264,11 +260,7 @@ func (f Format) entry(
 			return 0, edit.ErrLayout
 		}
 	}
-	protected := []int{
-		f.Pointer,
-		f.TreePointer,
-		f.RootPointer,
-	}
+	protected := []int{f.Pointer, f.TreePointer, f.RootPointer}
 	protected = append(protected, references.Sites...)
 	for _, at := range protected {
 		if entry < at+4 && at < entry+4 {

@@ -51,13 +51,7 @@ func TestDiagnoseReadsTheSameInterpretationAsThePages(t *testing.T) {
 // pointer there. Synthetic layouts exercise the condition lists, deployment
 // scripts and world-map directories that used to declare junk positions.
 func TestDiagnoseFindsNoStrayPointerPositions(t *testing.T) {
-	versions := []string{
-		"FE8U",
-		"FE8J",
-		"FE7U",
-		"FE7J",
-		"FE6",
-	}
+	versions := []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"}
 	for _, version := range versions {
 		t.Run(version, func(t *testing.T) {
 			session := testutil.Open(t, testutil.NewScriptTextFixture(version))

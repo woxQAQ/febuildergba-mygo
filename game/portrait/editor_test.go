@@ -24,30 +24,19 @@ func TestPortraitEditingWorkflow(t *testing.T) {
 		t.Run(fixture.Name, func(t *testing.T) {
 			f := testutil.ImageFixture(t, index)
 			g := testutil.ImageLayouts[index]
-			raw := bytes.Repeat([]byte{
-				0x11,
-			}, 4096)
+			raw := bytes.Repeat([]byte{0x11}, 4096)
 			if index == 4 {
-				raw = append(raw, bytes.Repeat([]byte{
-					0x11,
-				}, 256)...)
+				raw = append(raw, bytes.Repeat([]byte{0x11}, 256)...)
 			}
-			copy(raw[768:800], bytes.Repeat([]byte{
-				0x22,
-			}, 32))
-			copy(raw[2816:2848], bytes.Repeat([]byte{
-				0x33,
-			}, 32))
+			copy(raw[768:800], bytes.Repeat([]byte{0x22}, 32))
+			copy(raw[2816:2848], bytes.Repeat([]byte{0x33}, 32))
 			compressed, err := gba.CompressLZ77(raw)
 			if err != nil {
 				t.Fatal(err)
 			}
 			f.WriteAt(testutil.ImageFace, compressed)
 			at := testutil.ImageTable + g.PortraitStride
-			f.WriteAt(at+g.PortraitStride-2, []byte{
-				0xA5,
-				0x5A,
-			})
+			f.WriteAt(at+g.PortraitStride-2, []byte{0xA5, 0x5A})
 			s := testutil.Open(t, f)
 			baseline := s.Document.Snapshot()
 			p, err := s.Portraits.Read(1)
@@ -351,9 +340,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 				f.WritePointer(genericTable+id*4, testutil.ImageMini+0x400)
 				f.WritePointer(genericTable+32+id*4, testutil.ImagePalette)
 			}
-			f.WriteAt(testutil.ImageMini+0x400, bytes.Repeat([]byte{
-				0x33,
-			}, 512))
+			f.WriteAt(testutil.ImageMini+0x400, bytes.Repeat([]byte{0x33}, 512))
 			s := testutil.Open(t, f)
 			r, err := recordPortrait(s, records.Units, 1)
 			if err != nil || r.Ref.ID != 1 || r.Inherited ||
@@ -362,9 +349,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"portrait_id",
 				0,
 			); err != nil {
@@ -376,9 +361,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"mini_portrait",
 				1,
 			); err != nil {
@@ -395,9 +378,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"mini_portrait",
 				255,
 			); err != nil {
@@ -415,12 +396,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 				[]rom.Change{
 					{
 						Offset: at + 4,
-						Data: []byte{
-							0xFF,
-							0xFF,
-							0xFF,
-							0xFF,
-						},
+						Data:   []byte{0xFF, 0xFF, 0xFF, 0xFF},
 					},
 				},
 			); err != nil {
@@ -453,12 +429,7 @@ func TestPortraitPartsAndReferences(t *testing.T) {
 					[]rom.Change{
 						{
 							Offset: at + 12,
-							Data: []byte{
-								0,
-								0,
-								0,
-								0,
-							},
+							Data:   []byte{0, 0, 0, 0},
 						},
 					},
 				); err != nil {

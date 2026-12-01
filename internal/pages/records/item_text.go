@@ -143,9 +143,7 @@ func (a *form) chooseItemText(c *ui.Context) {
 			if err := a.state.Edit(func() error {
 				return a.state.Session.Records.Set(
 					choice.key.Kind,
-					[]int{
-						choice.key.Record,
-					},
+					[]int{choice.key.Record},
 					choice.key.Field,
 					int64(id),
 				)

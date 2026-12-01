@@ -80,22 +80,10 @@ func common() []Field {
 	name.Text = text.Name
 	description := NumericField("description_id", GroupGeneral, 2, 2)
 	description.Text = text.Description
-	return []Field{
-		name,
-		description,
-	}
+	return []Field{name, description}
 }
 
-var WeaponNames = []string{
-	"sword",
-	"lance",
-	"axe",
-	"bow",
-	"staff",
-	"anima",
-	"light",
-	"dark",
-}
+var WeaponNames = []string{"sword", "lance", "axe", "bow", "staff", "anima", "light", "dark"}
 
 // unitFieldsBase is the shared character record layout; the generations
 // append their own trailing fields.
@@ -274,14 +262,7 @@ func itemBaseFields() []Field {
 		stats(
 			GroupCombat,
 			20,
-			[]string{
-				"uses",
-				"might",
-				"hit",
-				"weight",
-				"critical",
-				"range",
-			},
+			[]string{"uses", "might", "hit", "weight", "critical", "range"},
 			false,
 		)...)
 	f = append(

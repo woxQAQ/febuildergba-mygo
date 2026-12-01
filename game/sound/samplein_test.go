@@ -71,11 +71,27 @@ func TestSampleImportAppendsARecordAndRepointsTheRow(t *testing.T) {
 	data := session.Document.Snapshot().Data
 	at := imported.Record
 	want := []byte{
-		0x00, 0x00, 0x00, 0x00, // no loop, not delta-coded
-		0x00, 0x00, 0x7D, 0x00, // 8000 << 10
-		0x00, 0x00, 0x00, 0x00, // the word the pinned writer leaves zero
-		0x04, 0x00, 0x00, 0x00, // four samples declared
-		0xC0, 0x00, 0x40, 0x7F, 0x00, // frames two onwards, then the zero
+		0x00,
+		0x00,
+		0x00,
+		0x00, // no loop, not delta-coded
+		0x00,
+		0x00,
+		0x7D,
+		0x00, // 8000 << 10
+		0x00,
+		0x00,
+		0x00,
+		0x00, // the word the pinned writer leaves zero
+		0x04,
+		0x00,
+		0x00,
+		0x00, // four samples declared
+		0xC0,
+		0x00,
+		0x40,
+		0x7F,
+		0x00, // frames two onwards, then the zero
 	}
 	if string(data[at:at+len(want)]) != string(want) {
 		t.Fatalf("record = % x", data[at:at+len(want)])
@@ -115,10 +131,22 @@ func TestSampleImportMixesAndQuantizesSixteenBitStereo(t *testing.T) {
 	}
 	// Two frames per sample, left then right, as little-endian pairs.
 	frames := []byte{
-		0x00, 0x40, 0x00, 0xC0, // 16384 and -16384 average to 0
-		0x00, 0x01, 0x00, 0x01, // 256 and 256 average to 1
-		0x00, 0xFF, 0x00, 0xFF, // -256 and -256 average to -1
-		0x00, 0x7F, 0x00, 0x7F, // 32512 averages to 127
+		0x00,
+		0x40,
+		0x00,
+		0xC0, // 16384 and -16384 average to 0
+		0x00,
+		0x01,
+		0x00,
+		0x01, // 256 and 256 average to 1
+		0x00,
+		0xFF,
+		0x00,
+		0xFF, // -256 and -256 average to -1
+		0x00,
+		0x7F,
+		0x00,
+		0x7F, // 32512 averages to 127
 	}
 	plan, imported, err := session.Songs.PlanSampleImport(
 		draft,

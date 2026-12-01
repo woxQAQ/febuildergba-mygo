@@ -31,73 +31,54 @@ func fe7jFormat() format {
 			Guard:    "_FE7_",
 			Pointers: []patchPointer{
 				{
-					Name: "TextTable",
-					Slots: []int{
-						0x13370,
-					},
+					Name:  "TextTable",
+					Slots: []int{0x13370},
 				},
 				{
-					Name: "ItemTable",
-					Slots: []int{
-						0x164DC,
-					},
+					Name:  "ItemTable",
+					Slots: []int{0x164DC},
 				},
 				{
-					Name: "ItemImage",
-					Slots: []int{
-						0x4CFC,
-					},
+					Name:  "ItemImage",
+					Slots: []int{0x4CFC},
 				},
 				{
-					Name: "ItemPalette",
-					Slots: []int{
-						0x4C1C,
-					},
+					Name:  "ItemPalette",
+					Slots: []int{0x4C1C},
 				},
 				{
-					Name: "PortraitTable",
-					Slots: []int{
-						0x69C0,
-					},
+					Name:  "PortraitTable",
+					Slots: []int{0x69C0},
 				},
 			},
 		},
 		tables: []records.Rule{
 			{
-				Kind: records.Units,
-				Pointers: []int{
-					0x9AC50,
-				},
-				Stride:  52,
-				FirstID: 1,
-				Count:   253,
-				Probe:   0x2C,
-				Fields:  records.FE7UnitFields(),
+				Kind:     records.Units,
+				Pointers: []int{0x9AC50},
+				Stride:   52,
+				FirstID:  1,
+				Count:    253,
+				Probe:    0x2C,
+				Fields:   records.FE7UnitFields(),
 			},
 			{
-				Kind: records.Classes,
-				Pointers: []int{
-					0x17CE0,
-				},
-				Stride: 84,
-				Count:  256,
-				Probe:  0x88,
-				Fields: records.FE7ClassFields(),
+				Kind:     records.Classes,
+				Pointers: []int{0x17CE0},
+				Stride:   84,
+				Count:    256,
+				Probe:    0x88,
+				Fields:   records.FE7ClassFields(),
 			},
 			{
-				Kind: records.Items,
-				Pointers: []int{
-					0x164DC,
-				},
-				Stride:  36,
-				Count:   256,
-				Probe:   -1,
-				GrowMax: 256,
-				PointerFields: []int{
-					12,
-					16,
-				},
-				Fields: records.FE7ItemFields(),
+				Kind:          records.Items,
+				Pointers:      []int{0x164DC},
+				Stride:        36,
+				Count:         256,
+				Probe:         -1,
+				GrowMax:       256,
+				PointerFields: []int{12, 16},
+				Fields:        records.FE7ItemFields(),
 			},
 		},
 		// The song table and sound room locations follow the same ROMFE file.
@@ -109,9 +90,7 @@ func fe7jFormat() format {
 			RoomName: 12,
 		},
 		sprites: sprite.Format{
-			Standing: []int{
-				0x2522C,
-			},
+			Standing:      []int{0x2522C},
 			Palette:       0x1900E8,
 			Weapons:       0x96D78,
 			WeaponPalette: 0x90E70,
@@ -143,30 +122,16 @@ func fe7jFormat() format {
 			},
 		),
 		arena: arena.Format{
-			Classes: [3]int{
-				0x2F024,
-				0x2F030,
-				0x2F080,
-			},
-			BaseWeapons: []int{
-				0x2F288,
-				0x2F68C,
-			},
-			Upgrades: 0x2F2A8,
+			Classes:     [3]int{0x2F024, 0x2F030, 0x2F080},
+			BaseWeapons: []int{0x2F288, 0x2F68C},
+			Upgrades:    0x2F2A8,
 		},
 		supports: support.Format{
 			BonusPointer: 0x26E24,
 			Layout:       support.FE7Layout(),
 			TalkPointers: []int{
-				0x79264,
-				0x792D4,
-				0x79334,
-				0x9BB38,
-				0x9BB60,
-				0x9F668,
-				0x9F730,
-				0x9F83C,
-				0x9F8AC,
+				0x79264, 0x792D4, 0x79334, 0x9BB38, 0x9BB60, 0x9F668, 0x9F730,
+				0x9F83C, 0x9F8AC,
 			},
 		},
 		// Addresses follow ROMFE7JP, not a derived delta.
@@ -175,61 +140,44 @@ func fe7jFormat() format {
 			FlagBlocksFallback: true,
 			Rules: []quote.Rule{
 				{
-					Kind: quote.Battle,
-					Pointers: []int{
-						0x79AB0,
-					},
+					Kind:      quote.Battle,
+					Pointers:  []int{0x79AB0},
 					Stride:    16,
 					EndOffset: 1,
 					EndWidth:  1,
 					Fields:    quote.FE7BattleFields(),
 				},
 				{
-					Kind: quote.General,
-					Pointers: []int{
-						0x79C24,
-						0x79CAC,
-					},
+					Kind:     quote.General,
+					Pointers: []int{0x79C24, 0x79CAC},
 					Stride:   12,
 					EndWidth: 1,
 					Fields:   quote.FE7GeneralFields(),
 				},
 				{
-					Kind: quote.Triangle,
-					Pointers: []int{
-						0x79C28,
-						0x79CE0,
-					},
+					Kind:     quote.Triangle,
+					Pointers: []int{0x79C28, 0x79CE0},
 					Stride:   12,
 					EndWidth: 1,
 					Fields:   quote.FE7GeneralFields(),
 				},
 				{
-					Kind: quote.Death,
-					Pointers: []int{
-						0x79D20,
-						0x79E84,
-					},
+					Kind:     quote.Death,
+					Pointers: []int{0x79D20, 0x79E84},
 					Stride:   16,
 					EndWidth: 1,
 					Fields:   quote.FE7DeathFields(),
 				},
 				{
-					Kind: quote.DeathLyn,
-					Pointers: []int{
-						0x79D2C,
-						0x79E4C,
-					},
+					Kind:     quote.DeathLyn,
+					Pointers: []int{0x79D2C, 0x79E4C},
 					Stride:   12,
 					EndWidth: 1,
 					Fields:   quote.FE7FallbackFields(),
 				},
 				{
-					Kind: quote.DeathOther,
-					Pointers: []int{
-						0x79D28,
-						0x79E48,
-					},
+					Kind:     quote.DeathOther,
+					Pointers: []int{0x79D28, 0x79E48},
 					Stride:   12,
 					EndWidth: 1,
 					Fields:   quote.FE7FallbackFields(),
@@ -237,10 +185,8 @@ func fe7jFormat() format {
 			},
 		},
 		chapters: chapter.Format{
-			Layout: chapter.FE7Layout(),
-			Pointers: []int{
-				0x31A6C,
-			},
+			Layout:   chapter.FE7Layout(),
+			Pointers: []int{0x31A6C},
 		},
 		events: event.Format{
 			Layout: event.FE7JLayout(),
@@ -289,12 +235,7 @@ func fe7jFormat() format {
 			UnhuffmanSignatures: []text.Signature{
 				{
 					Address: 0x13324,
-					Bytes: []byte{
-						0x02,
-						0x49,
-						0x28,
-						0x1C,
-					},
+					Bytes:   []byte{0x02, 0x49, 0x28, 0x1C},
 				},
 			},
 		},

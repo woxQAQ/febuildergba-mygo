@@ -69,10 +69,7 @@ func TestChapterEditingWorkflow(t *testing.T) {
 			before := s.Document.Snapshot()
 			if err := s.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-					1,
-				},
+				[]int{0, 1},
 				"fog_level",
 				4,
 			); err != nil {
@@ -107,9 +104,7 @@ func TestChapterEditingWorkflow(t *testing.T) {
 			} {
 				if err := s.Records.Set(
 					records.Chapters,
-					[]int{
-						1,
-					},
+					[]int{1},
 					edit.field,
 					edit.value,
 				); err != nil {
@@ -131,16 +126,9 @@ func TestChapterEditingWorkflow(t *testing.T) {
 				field string
 				value int64
 			}{
-				{[]int{
-					0,
-					256,
-				}, "fog_level", 6},
-				{[]int{
-					0,
-				}, "weather", 256},
-				{[]int{
-					0,
-				}, "player_music_id", 1 << (version.musicWidth * 8)},
+				{[]int{0, 256}, "fog_level", 6},
+				{[]int{0}, "weather", 256},
+				{[]int{0}, "player_music_id", 1 << (version.musicWidth * 8)},
 			} {
 				if err := s.Records.Set(
 					records.Chapters,
@@ -224,9 +212,7 @@ func TestChapterEditingWorkflow(t *testing.T) {
 			}
 			if err := reopened.Records.Set(
 				records.Chapters,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"fog_level",
 				5,
 			); err != nil {
@@ -259,19 +245,9 @@ func TestChapterFallbackAndIsolation(t *testing.T) {
 				offset int
 				data   []byte
 			}{
-				{version.boundary, []byte{
-					0xE,
-				}},
-				{4, []byte{
-					0,
-					0,
-					0,
-					0,
-				}},
-				{version.objective, []byte{
-					0xFF,
-					0x7F,
-				}},
+				{version.boundary, []byte{0xE}},
+				{4, []byte{0, 0, 0, 0}},
+				{version.objective, []byte{0xFF, 0x7F}},
 			} {
 				broken := chapterFixture(index)
 				for i := range 2 {
@@ -305,9 +281,7 @@ func TestChapterFallbackAndIsolation(t *testing.T) {
 			before := bad.Document.Snapshot()
 			if err := bad.Records.Set(
 				records.Chapters,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"fog_level",
 				2,
 			); !errors.Is(
@@ -326,16 +300,9 @@ func TestFE6ChapterStrideAndManualLayout(t *testing.T) {
 	base := f.GetPosition("chapters")
 	first := bytes.Clone(f.Bytes()[base : base+68])
 	second := bytes.Clone(f.Bytes()[base+68 : base+136])
-	f.WriteAt(base, bytes.Repeat([]byte{
-		0,
-	}, 216))
+	f.WriteAt(base, bytes.Repeat([]byte{0}, 216))
 	f.WriteAt(base, first)
-	f.WriteAt(base+68, []byte{
-		0xDE,
-		0xAD,
-		0xBE,
-		0xEF,
-	})
+	f.WriteAt(base+68, []byte{0xDE, 0xAD, 0xBE, 0xEF})
 	f.WriteAt(base+72, second)
 	f.WriteU16(0x2BB12, 0x2048)
 	s := testutil.Open(t, f)
@@ -348,9 +315,7 @@ func TestFE6ChapterStrideAndManualLayout(t *testing.T) {
 	before := s.Document.Snapshot()
 	if err := s.Records.Set(
 		records.Chapters,
-		[]int{
-			1,
-		},
+		[]int{1},
 		"player_music_id",
 		0x45,
 	); err != nil {
@@ -391,9 +356,7 @@ func TestFE6ChapterStrideAndManualLayout(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Chapters,
-		[]int{
-			1,
-		},
+		[]int{1},
 		"fog_level",
 		7,
 	); err != nil {

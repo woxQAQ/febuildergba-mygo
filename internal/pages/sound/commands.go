@@ -235,11 +235,8 @@ func (p *Page) commandForm(
 						songID,
 						insertion,
 						sound.CommandValue{
-							Type: 0xD0,
-							Operands: []int{
-								0x3C,
-								0x64,
-							},
+							Type:     0xD0,
+							Operands: []int{0x3C, 0x64},
 						},
 					)
 				})

@@ -364,10 +364,7 @@ func (p *Page) routeDetail(c *ui.Context) {
 
 func (p *Page) routeEndpoints(c *ui.Context, s *routeState, disabled bool) {
 	ui.Row(c.Key("endpoints")).Wrap().Gap(12).Children(func() {
-		for i, label := range []string{
-			locales.WorldmapRouteStart(),
-			locales.WorldmapRouteEnd(),
-		} {
+		for i, label := range []string{locales.WorldmapRouteStart(), locales.WorldmapRouteEnd()} {
 			ui.Column(c.Key(i)).
 				Width(230).
 				MaxWidthPercent(100).

@@ -120,9 +120,7 @@ func TestTableMoves(t *testing.T) {
 				}
 				if err := reopened.Records.Set(
 					kind,
-					[]int{
-						table.FirstID,
-					},
+					[]int{table.FirstID},
 					field,
 					23,
 				); err != nil {
@@ -156,9 +154,7 @@ func TestTableMoveRejectsStaleOrForeignPreview(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Items,
-		[]int{
-			0,
-		},
+		[]int{0},
 		"combat.might",
 		12,
 	); err != nil {
@@ -244,10 +240,7 @@ func TestTableMoveUsesDeclaredSpace(t *testing.T) {
 func TestTableMoveInterpretationLifecycle(t *testing.T) {
 	for _, version := range testutil.Games() {
 		t.Run(version.Name, func(t *testing.T) {
-			for _, reuse := range []bool{
-				false,
-				true,
-			} {
+			for _, reuse := range []bool{false, true} {
 				name := "append-other-layout"
 				var free []romwrite.FreeRange
 				if reuse {
@@ -344,9 +337,7 @@ func TestTableMoveInterpretationLifecycle(t *testing.T) {
 				}
 				if err := s.Records.Set(
 					records.Items,
-					[]int{
-						0,
-					},
+					[]int{0},
 					"combat.might",
 					42,
 				); err != nil {
@@ -376,10 +367,7 @@ func TestTableMoveInterpretationLifecycle(t *testing.T) {
 
 func TestTableGrows(t *testing.T) {
 	for _, fixture := range testutil.Games() {
-		for _, kind := range []records.Kind{
-			records.Items,
-			records.Chapters,
-		} {
+		for _, kind := range []records.Kind{records.Items, records.Chapters} {
 			t.Run(fixture.Name+"/"+string(kind), func(t *testing.T) {
 				f := fixture.Build()
 				tableBase := f.GetPosition(string(kind) + "_base")
@@ -551,9 +539,7 @@ func TestTableGrows(t *testing.T) {
 				}
 				if err := reopened.Records.Set(
 					kind,
-					[]int{
-						target - 1,
-					},
+					[]int{target - 1},
 					field,
 					23,
 				); err != nil {
@@ -586,9 +572,7 @@ func TestTableGrowRejectsStaleOrForeignPreview(t *testing.T) {
 	}
 	if err := s.Records.Set(
 		records.Items,
-		[]int{
-			0,
-		},
+		[]int{0},
 		"combat.might",
 		12,
 	); err != nil {
@@ -640,10 +624,7 @@ func TestTableGrowLimits(t *testing.T) {
 			t.Fatalf("grow limit %s: %d, want %d", kind, got, want)
 		}
 	}
-	for _, kind := range []records.Kind{
-		records.Units,
-		records.Classes,
-	} {
+	for _, kind := range []records.Kind{records.Units, records.Classes} {
 		if _, err := s.Records.PlanTableGrow(kind, 10); !errors.Is(
 			err,
 			records.ErrGrowUnsupported,

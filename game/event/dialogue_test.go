@@ -37,9 +37,7 @@ func TestTalkEditingWorkflow(t *testing.T) {
 				condition.Kind != kind ||
 				condition.Initiator != 1 ||
 				condition.Target != 2 ||
-				!slices.Equal(condition.Texts, []uint16{
-					1,
-				}) ||
+				!slices.Equal(condition.Texts, []uint16{1}) ||
 				len(condition.Groups) != 1 ||
 				len(condition.Warnings) != 0 {
 				t.Fatalf("fixed talk condition: %+v", native)
@@ -93,10 +91,7 @@ func TestTalkEditingWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			if plan.Before() != 3 || plan.After() != 4 ||
-				!slices.Equal(plan.Uses(), []int{
-					0,
-					1,
-				}) {
+				!slices.Equal(plan.Uses(), []int{0, 1}) {
 				t.Fatal("shared talk preview")
 			}
 			if err := d.SetDialogue(added, 1); err != nil {
@@ -128,19 +123,14 @@ func TestTalkEditingWorkflow(t *testing.T) {
 					result.Events[1].Raw,
 				)
 			}
-			for _, i := range []int{
-				0,
-				2,
-			} {
+			for _, i := range []int{0, 2} {
 				if !bytes.Equal(native.Events[i].Raw, result.Events[i].Raw) {
 					t.Fatal("unrelated condition changed")
 				}
 			}
 			created := result.Events[added]
 			if created.Kind != kind || created.Flag != 0x62 ||
-				!slices.Equal(created.Texts, []uint16{
-					2,
-				}) ||
+				!slices.Equal(created.Texts, []uint16{2}) ||
 				len(created.Groups) != 0 ||
 				len(created.Warnings) != 0 {
 				t.Fatalf("new ordinary dialog: %+v", created)
@@ -191,9 +181,7 @@ func TestTalkEditingWorkflow(t *testing.T) {
 			again, err := reopened.Events.Conditions(0, event.TalkEvents)
 			if err != nil ||
 				!bytes.Equal(again.Events[added].Raw, created.Raw) ||
-				!slices.Equal(again.Events[added].Texts, []uint16{
-					2,
-				}) {
+				!slices.Equal(again.Events[added].Texts, []uint16{2}) {
 				t.Fatal("talk did not survive save/reopen")
 			}
 			textEdit, err := reopened.Texts.PlanID(1, "AA")
@@ -333,9 +321,7 @@ func TestTalkDraftGuards(t *testing.T) {
 				case "revision":
 					if err := s.Records.Set(
 						records.Units,
-						[]int{
-							1,
-						},
+						[]int{1},
 						"base.hp",
 						9,
 					); err != nil {
@@ -409,9 +395,7 @@ func TestTalkChapterContexts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(plan.Uses(), []int{
-				0,
-			}) {
+			if !slices.Equal(plan.Uses(), []int{0}) {
 				t.Fatal("independent talk pointer included in shared preview")
 			}
 			if err := s.Events.ApplyConditions(plan); err != nil {
@@ -483,21 +467,7 @@ func TestTalkRecoveryAndOwnership(t *testing.T) {
 					f.WriteAt(
 						at+i*16,
 						[]byte{
-							3,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							1,
-							2,
-							0,
-							0,
-							0,
-							0,
-							0,
+							3, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0,
 							0,
 						},
 					)
@@ -561,12 +531,7 @@ func TestTalkRecoveryAndOwnership(t *testing.T) {
 			if name == "unresolved script" &&
 				!bytes.Equal(
 					result.Events[1].Raw[4:8],
-					[]byte{
-						0xEF,
-						0xBE,
-						0xAD,
-						0xDE,
-					},
+					[]byte{0xEF, 0xBE, 0xAD, 0xDE},
 				) {
 				t.Fatal("unresolved script pointer changed")
 			}
@@ -594,86 +559,25 @@ func TestTalkTextDiscovery(t *testing.T) {
 				f.WriteAt(
 					script,
 					[]byte{
-						0x40,
-						0x05,
-						2,
-						0,
-						2,
-						0,
-						0,
-						0,
-						0x40,
-						0x0A,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0x20,
-						1,
-						0,
-						0,
+						0x40, 0x05, 2, 0, 2, 0, 0, 0, 0x40, 0x0A, 0, 0, 0,
+						0, 0, 0, 0x20, 1, 0, 0,
 					},
 				)
 				f.WritePointer(script+12, child)
 				f.WriteAt(
 					child,
 					[]byte{
-						0x20,
-						0x1A,
-						0,
-						0,
-						0x20,
-						0x1B,
-						0xFF,
-						0xFF,
-						0x20,
-						0x1D,
-						0,
-						0,
-						0x22,
-						0x1B,
-						0,
-						0,
-						0x20,
-						1,
-						0,
-						0,
+						0x20, 0x1A, 0, 0, 0x20, 0x1B, 0xFF, 0xFF, 0x20,
+						0x1D, 0, 0, 0x22, 0x1B, 0, 0, 0x20, 1, 0, 0,
 					},
 				)
 				if name == "slot changed by ASM" {
 					f.WriteAt(
 						script,
 						[]byte{
-							0x40,
-							0x05,
-							2,
-							0,
-							2,
-							0,
-							0,
-							0,
-							0x40,
-							0x0D,
-							0,
-							0,
-							1,
-							1,
-							0,
-							8,
-							0x40,
-							0x0A,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0,
-							0x20,
-							1,
-							0,
-							0,
+							0x40, 0x05, 2, 0, 2, 0, 0, 0, 0x40, 0x0D, 0,
+							0, 1, 1, 0, 8, 0x40, 0x0A, 0, 0, 0, 0, 0, 0,
+							0x20, 1, 0, 0,
 						},
 					)
 					f.WritePointer(script+20, child)
@@ -685,26 +589,8 @@ func TestTalkTextDiscovery(t *testing.T) {
 				f.WriteAt(
 					script,
 					[]byte{
-						0x0F,
-						0,
-						0,
-						0,
-						1,
-						0,
-						0,
-						0,
-						2,
-						0,
-						0,
-						0,
-						0x0A,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
+						0x0F, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0x0A, 0, 0,
+						0, 0, 0, 0, 0,
 					},
 				)
 			}
@@ -714,14 +600,9 @@ func TestTalkTextDiscovery(t *testing.T) {
 				t.Fatal(err)
 			}
 			event := events.Events[1]
-			want := []uint16{
-				2,
-			}
+			want := []uint16{2}
 			if name == "route text alternatives" {
-				want = []uint16{
-					1,
-					2,
-				}
+				want = []uint16{1, 2}
 			}
 			if name == "unknown slot" || name == "slot changed by ASM" {
 				want = nil

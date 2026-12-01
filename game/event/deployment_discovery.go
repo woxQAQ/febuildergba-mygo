@@ -247,9 +247,7 @@ func (s *deploymentScanner) sizedInstruction(
 	case op == 0x0A && header == 0x40 && command.length == 8:
 		command.call = at + 4
 	case op == 0x2C && command.length == 8 && header >= 0x40 && header <= 0x42:
-		command.loads = []int{
-			at + 4,
-		}
+		command.loads = []int{at + 4}
 	case op == 0x25 && command.length == 4:
 		value := gba.Uint16(s.data, at+2)
 		if value == 0xFFFF {
@@ -424,10 +422,7 @@ func (s *deploymentScanner) loadHelper(
 	// These native LOAD helpers receive pointers in slots 2 and 3. The value
 	// 1 means to reuse an existing group and is not a pointer site to rewrite.
 	if mapID == s.chapter {
-		for _, slot := range []int{
-			2,
-			3,
-		} {
+		for _, slot := range []int{2, 3} {
 			if site := slots.slots[slot]; site != 0 {
 				if _, valid := gba.Pointer(s.data, site); valid {
 					s.add(site, source)

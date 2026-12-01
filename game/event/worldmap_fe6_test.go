@@ -25,10 +25,7 @@ func TestFE6WorldMapNarrationAndHistory(t *testing.T) {
 	if err != nil || len(directory) != 4 {
 		t.Fatal("chapter-selected entries", directory, err)
 	}
-	if !slices.Equal(directory[0].Chapters, []int{
-		0,
-		1,
-	}) ||
+	if !slices.Equal(directory[0].Chapters, []int{0, 1}) ||
 		directory[1].Entry.EventID != 9 ||
 		directory[2].Entry.EventID != 0 ||
 		directory[3].Entry.EventID != 255 {
@@ -265,29 +262,13 @@ func TestFE6WorldMapSharedSiteRelocationAndCreation(t *testing.T) {
 }
 
 func TestFE6WorldMapProtectsMapWrites(t *testing.T) {
-	for _, mode := range []string{
-		"shared-site",
-		"script-payload",
-	} {
+	for _, mode := range []string{"shared-site", "script-payload"} {
 		t.Run(mode, func(t *testing.T) {
 			f := testutil.NewMapFixture("FE6")
 			f.WritePointer(0x9310C, 0x289000)
 			f.WriteU8(f.GetPosition("chapters")+59, 7)
 			f.WritePointer(0x289000+7*4, 0x28A000)
-			f.WriteAt(0x28A000, []byte{
-				0x4D,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-			})
+			f.WriteAt(0x28A000, []byte{0x4D, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
 			if mode == "shared-site" {
 				f.WritePointer(0x9310C, f.GetPosition("map_layout_list"))
 				f.WriteU8(f.GetPosition("chapters")+59, 4)
@@ -437,9 +418,7 @@ func TestFE6WorldMapBoundsAndFailures(t *testing.T) {
 					[]rom.Change{
 						{
 							Offset: 0x28E000,
-							Data: []byte{
-								1,
-							},
+							Data:   []byte{1},
 						},
 					},
 				); err != nil {

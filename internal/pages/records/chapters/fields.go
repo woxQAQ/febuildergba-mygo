@@ -37,12 +37,7 @@ func (v *Page) fields(
 		Gap(16).
 		AlignItems(ui.Start).
 		Children(func() {
-			for _, group := range []string{
-				records.GroupGeneral,
-				"deploy_position",
-				"items",
-				"deploy_ai",
-			} {
+			for _, group := range []string{records.GroupGeneral, "deploy_position", "items", "deploy_ai"} {
 				var fields []deployment.Field
 				for _, field := range entry.data.Fields() {
 					if field.Group == group ||
@@ -451,32 +446,13 @@ func (v *Page) eventChoice(
 	if entry.inputs == nil {
 		entry.inputs = make(map[inputKey]*numberDraft)
 	}
-	values := []int64{
-		0,
-		0x40,
-		0x80,
-	}
-	labels := []string{
-		locales.TurnPhasePlayer(),
-		locales.TurnPhaseAlly(),
-		locales.TurnPhaseEnemy(),
-	}
+	values := []int64{0, 0x40, 0x80}
+	labels := []string{locales.TurnPhasePlayer(), locales.TurnPhaseAlly(), locales.TurnPhaseEnemy()}
 	if field.ID == event.TalkMode {
-		values = []int64{
-			0,
-			3,
-		}
-		labels = []string{
-			locales.TalkModeNone(),
-			locales.TalkModeFlag(),
-		}
+		values = []int64{0, 3}
+		labels = []string{locales.TalkModeNone(), locales.TalkModeFlag()}
 		if field.Width == 1 {
-			values = []int64{
-				0,
-				1,
-				2,
-				3,
-			}
+			values = []int64{0, 1, 2, 3}
 			labels = []string{
 				locales.TalkModeNone(),
 				locales.TurnRouteEliwood(),
@@ -486,14 +462,7 @@ func (v *Page) eventChoice(
 		}
 	}
 	if field.ID == event.TurnRoute {
-		values = []int64{
-			0,
-			1,
-			2,
-			3,
-			4,
-			5,
-		}
+		values = []int64{0, 1, 2, 3, 4, 5}
 		labels = []string{
 			locales.TurnRouteAny(),
 			locales.TurnRouteEliwood(),

@@ -473,12 +473,7 @@ func (st *installState) reset() {
 // own name second, and the type and offset when the definition carries neither.
 func structFieldLabel(field patch.StructField, position int) string {
 	locale := i18n.Locale()
-	for _, candidate := range []string{
-		locale,
-		"en",
-		"ja",
-		"zh",
-	} {
+	for _, candidate := range []string{locale, "en", "ja", "zh"} {
 		if label := field.Labels[candidate]; label != "" {
 			return label
 		}

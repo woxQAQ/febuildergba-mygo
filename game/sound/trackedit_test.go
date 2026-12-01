@@ -15,13 +15,7 @@ import (
 
 // firstTrack is the stream NewSongFixture writes for song 0's first track: a note
 // with a seven-bit velocity, a wait, and the end of the track.
-var firstTrack = []byte{
-	0xD2,
-	0x30,
-	0x64,
-	0x80,
-	0xB1,
-}
+var firstTrack = []byte{0xD2, 0x30, 0x64, 0x80, 0xB1}
 
 func trackDraft(t *testing.T, session *game.Session) *sound.Draft {
 	t.Helper()
@@ -84,10 +78,7 @@ func TestTrackOperandEditPatchesOnlyTheBytesItChanges(t *testing.T) {
 			}
 			if moved := differing(after, before); !slices.Equal(
 				moved,
-				[]int{
-					at,
-					at + 1,
-				},
+				[]int{at, at + 1},
 			) {
 				t.Fatalf("bytes changed outside the note: %v", moved)
 			}
@@ -254,14 +245,7 @@ func TestTrackInsertMovesTheStreamAndKeepsTheOldBytes(t *testing.T) {
 				t.Fatal(err)
 			}
 			moved := table.Songs[0].TrackList(after)
-			want := []byte{
-				0xD2,
-				0x30,
-				0x64,
-				0x85,
-				0x80,
-				0xB1,
-			}
+			want := []byte{0xD2, 0x30, 0x64, 0x85, 0x80, 0xB1}
 			if moved[0].Length() != len(want) ||
 				!bytes.Equal(after[moved[0].At:moved[0].End], want) {
 				t.Fatalf("moved stream = %x", after[moved[0].At:moved[0].End])
@@ -301,13 +285,7 @@ func TestTrackInsertRefusesAStreamThatWouldReadBackDifferently(t *testing.T) {
 	f := testutil.NewSongFixture("FE8U")
 	// A volume, then a one-byte repeat of it: the pinned reader only accepts the second
 	// byte as a repeat because the volume command came first.
-	f.WriteAt(0x187000, []byte{
-		0xBE,
-		0x50,
-		0x40,
-		0x90,
-		0xB1,
-	})
+	f.WriteAt(0x187000, []byte{0xBE, 0x50, 0x40, 0x90, 0xB1})
 	session := testutil.Open(t, f)
 	draft := trackDraft(t, session)
 	tracks, err := draft.Tracks(0)
@@ -356,14 +334,7 @@ func TestTrackInsertRefusesAStreamThatWouldReadBackDifferently(t *testing.T) {
 // would no longer be the stream the other track plays.
 func TestTrackStructureRefusesCrossTrackJumps(t *testing.T) {
 	f := testutil.NewSongFixture("FE8U")
-	loop := []byte{
-		0xB3,
-		0x00,
-		0x80,
-		0x18,
-		0x08,
-		0xB1,
-	}
+	loop := []byte{0xB3, 0x00, 0x80, 0x18, 0x08, 0xB1}
 	f.WriteAt(0x187000, loop)
 	session := testutil.Open(t, f)
 	draft := trackDraft(t, session)
@@ -441,17 +412,7 @@ func TestTrackLoopTargetEditKeepsTheStreamInsideIt(t *testing.T) {
 	// A loop to the note at the start of the same track.
 	f.WriteAt(
 		0x187000,
-		[]byte{
-			0xD2,
-			0x30,
-			0x64,
-			0xB2,
-			0x00,
-			0x70,
-			0x18,
-			0x08,
-			0xB1,
-		},
+		[]byte{0xD2, 0x30, 0x64, 0xB2, 0x00, 0x70, 0x18, 0x08, 0xB1},
 	)
 	session := testutil.Open(t, f)
 	draft := trackDraft(t, session)
@@ -499,11 +460,8 @@ func TestTrackResetKeepsTheDraftButDropsTheEdit(t *testing.T) {
 	session := testutil.Open(t, f)
 	draft := trackDraft(t, session)
 	if err := draft.InsertCommand(0, 0, 0, sound.CommandValue{
-		Type: 0xD0,
-		Operands: []int{
-			0x30,
-			0x60,
-		},
+		Type:     0xD0,
+		Operands: []int{0x30, 0x60},
 	}); err != nil {
 		t.Fatal(err)
 	}

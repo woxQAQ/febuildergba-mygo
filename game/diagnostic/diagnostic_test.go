@@ -136,18 +136,14 @@ func textInput(value uint16, count int) diagnostic.Input {
 				Text:   text.Name,
 			},
 		},
-		Rows: []records.Row{
-			row,
-		},
+		Rows: []records.Row{row},
 	}
 	data := make([]byte, 0x400)
 	data[0x300] = byte(value & 0xFF)
 	data[0x301] = byte(value >> 8)
 	return diagnostic.Input{
-		Data: data,
-		Tables: []records.Table{
-			table,
-		},
+		Data:   data,
+		Tables: []records.Table{table},
 		Texts: text.Table{
 			Address: 0x200,
 			Count:   count,
@@ -174,10 +170,7 @@ func TestInspectReportsTextReferencesBeyondTheTable(t *testing.T) {
 		finding.Where != 0x300 || finding.Value != 5 || finding.Limit != 3 {
 		t.Fatalf("finding: %+v", finding)
 	}
-	for _, value := range []uint16{
-		0,
-		2,
-	} {
+	for _, value := range []uint16{0, 2} {
 		if got := len(
 			diagnostic.Inspect(textInput(value, 3)).Findings,
 		); got != 0 {
@@ -203,10 +196,8 @@ func TestInspectReportsUnreadableTables(t *testing.T) {
 		Err:     edit.ErrLayout,
 	}
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data: make([]byte, 0x400),
-		Tables: []records.Table{
-			table,
-		},
+		Data:   make([]byte, 0x400),
+		Tables: []records.Table{table},
 	})
 	findings := report.Severe(diagnostic.Error)
 	if len(findings) != 1 {
@@ -353,12 +344,9 @@ func TestInspectCollapsesOneOperandReachedTwice(t *testing.T) {
 	second.Scope = 2
 	data := make([]byte, 0x1000)
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data:  data,
-		Graph: references.New(data, nil, nil),
-		Scripts: []event.ScriptOperand{
-			operand,
-			second,
-		},
+		Data:    data,
+		Graph:   references.New(data, nil, nil),
+		Scripts: []event.ScriptOperand{operand, second},
 	})
 	if len(report.Findings) != 1 {
 		t.Fatalf("findings: %+v", report.Findings)
@@ -382,16 +370,30 @@ func TestInspectChecksImagePayloads(t *testing.T) {
 		image diagnostic.Image
 		want  bool
 	}{
-		{"plain fits", diagnostic.Image{At: 0x200, Size: 4}, false},
-		{"plain past end", diagnostic.Image{At: 0x3FE, Size: 4}, true},
+		{"plain fits", diagnostic.Image{
+			At:   0x200,
+			Size: 4,
+		}, false},
+		{"plain past end", diagnostic.Image{
+			At:   0x3FE,
+			Size: 4,
+		}, true},
 		{
 			"stream fits",
-			diagnostic.Image{At: 0x300, Size: 0x40, Compressed: true},
+			diagnostic.Image{
+				At:         0x300,
+				Size:       0x40,
+				Compressed: true,
+			},
 			false,
 		},
 		{
 			"stream too small",
-			diagnostic.Image{At: 0x300, Size: 0x80, Compressed: true},
+			diagnostic.Image{
+				At:         0x300,
+				Size:       0x80,
+				Compressed: true,
+			},
 			true,
 		},
 	}
@@ -411,12 +413,16 @@ func TestInspectChecksImagePayloads(t *testing.T) {
 	}
 	finding := diagnostic.Inspect(diagnostic.Input{
 		Data: data,
-		Images: []diagnostic.Image{{
-			Owner:      romwrite.Owner{Resource: "itemicon"},
-			At:         0x300,
-			Size:       0x80,
-			Compressed: true,
-		}},
+		Images: []diagnostic.Image{
+			{
+				Owner: romwrite.Owner{
+					Resource: "itemicon",
+				},
+				At:         0x300,
+				Size:       0x80,
+				Compressed: true,
+			},
+		},
 	}).Findings[0]
 	if finding.Where != 0x300 || finding.Limit != 0x80 || finding.Value == 0 {
 		t.Fatalf("finding: %+v", finding)
@@ -429,13 +435,19 @@ func TestInspectChecksImagePayloads(t *testing.T) {
 // this build does not carry.
 func TestInspectChecksConditionTexts(t *testing.T) {
 	condition := diagnostic.Condition{
-		Owner:   romwrite.Owner{Resource: "event.conditions", ID: 1},
+		Owner: romwrite.Owner{
+			Resource: "event.conditions",
+			ID:       1,
+		},
 		Address: 0x180,
 		Texts:   []uint16{1, 7},
 	}
 	report := diagnostic.Inspect(diagnostic.Input{
-		Data:       make([]byte, 0x400),
-		Texts:      text.Table{Address: 0x200, Count: 4},
+		Data: make([]byte, 0x400),
+		Texts: text.Table{
+			Address: 0x200,
+			Count:   4,
+		},
 		Conditions: []diagnostic.Condition{condition},
 	})
 	findings := report.Severe(diagnostic.Error)

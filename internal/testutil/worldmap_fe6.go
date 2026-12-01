@@ -19,13 +19,7 @@ func NewFE6WorldMapFixture(t *testing.T) *FixtureBuilder {
 	f.WritePointer(list+8*4, child)
 	chapters := f.GetPosition("chapters")
 	first := f.Bytes()[chapters : chapters+68]
-	for i, id := range []byte{
-		7,
-		7,
-		9,
-		0,
-		255,
-	} {
+	for i, id := range []byte{7, 7, 9, 0, 255} {
 		f.WriteAt(chapters+i*68, first)
 		f.WriteU8(chapters+i*68+59, id)
 	}
@@ -57,24 +51,7 @@ func NewFE6WorldMapFixture(t *testing.T) *FixtureBuilder {
 	emit("end", 6, 0)
 	f.WriteAt(
 		child,
-		[]byte{
-			0x58,
-			0,
-			0,
-			0,
-			0x57,
-			0,
-			0,
-			0,
-			6,
-			0,
-			0,
-			0,
-			0,
-			0,
-			0,
-			0,
-		},
+		[]byte{0x58, 0, 0, 0, 0x57, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0},
 	)
 	for name, pos := range map[string]int{
 		"root":       0x9310C,

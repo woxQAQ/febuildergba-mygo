@@ -155,9 +155,7 @@ func (a *form) setProfilePortrait(
 	return a.state.Edit(func() error {
 		return a.state.Session.Records.Set(
 			kind,
-			[]int{
-				id,
-			},
+			[]int{id},
 			"portrait_id",
 			int64(value),
 		)

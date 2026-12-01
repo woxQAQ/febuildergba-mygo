@@ -89,10 +89,8 @@ func (m *application) exportResourceContent(
 			DefaultPath: defaultPath,
 			Filters: []mygo.FileFilter{
 				{
-					Name: strings.ToUpper(file.extension),
-					Extensions: []string{
-						file.extension,
-					},
+					Name:       strings.ToUpper(file.extension),
+					Extensions: []string{file.extension},
 				},
 			},
 		})
@@ -111,14 +109,11 @@ func (m *application) exportResourceContent(
 				}
 			}
 			answer, dialogErr := mygo.Dialog.Message(mygo.MessageOptions{
-				Parent:  win,
-				Type:    mygo.MessageQuestion,
-				Message: question,
-				Detail:  path,
-				Buttons: []string{
-					replace,
-					cancel,
-				},
+				Parent:       win,
+				Type:         mygo.MessageQuestion,
+				Message:      question,
+				Detail:       path,
+				Buttons:      []string{replace, cancel},
 				CancelButton: 1,
 			})
 			if dialogErr != nil || answer.Button != 0 {

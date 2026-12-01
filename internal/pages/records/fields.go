@@ -96,9 +96,7 @@ func (a *form) numberField(
 		if err := a.state.Edit(func() error {
 			return a.state.Session.Records.Set(
 				kind,
-				[]int{
-					row.ID,
-				},
+				[]int{row.ID},
 				f.ID,
 				next,
 			)
@@ -192,9 +190,7 @@ func (a *form) nudgeField(key fieldKey, f records.Field, delta int64) {
 		err = a.state.Edit(func() error {
 			return a.state.Session.Records.Set(
 				key.Kind,
-				[]int{
-					key.Record,
-				},
+				[]int{key.Record},
 				key.Field,
 				value+delta,
 			)
@@ -234,11 +230,7 @@ func (a *form) recordFields(
 		sections[group] = append(sections[group], field)
 	}
 	groups := append(
-		[]string{
-			records.GroupCombat,
-			records.GroupWeapon,
-			records.GroupGeneral,
-		},
+		[]string{records.GroupCombat, records.GroupWeapon, records.GroupGeneral},
 		extra...)
 	groups = append(groups, records.GroupAdvanced)
 	ui.Column(c.Key("field-groups")).Gap(24).Children(func() {

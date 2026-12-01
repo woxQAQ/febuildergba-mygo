@@ -22,11 +22,7 @@ import (
 func TestNativeShopWorkflow(t *testing.T) {
 	for _, fixture := range testutil.Games() {
 		t.Run(fixture.Name, func(t *testing.T) {
-			for _, origin := range []shop.Origin{
-				shop.Default,
-				shop.Preparation,
-				shop.WorldMap,
-			} {
+			for _, origin := range []shop.Origin{shop.Default, shop.Preparation, shop.WorldMap} {
 				if origin != shop.Default && fixture.Name != "FE8U" &&
 					fixture.Name != "FE8J" {
 					continue
@@ -216,10 +212,7 @@ func TestNativeShopWorkflow(t *testing.T) {
 }
 
 func TestWorldMapShopInitializationAndClosing(t *testing.T) {
-	for _, version := range []string{
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			s := testutil.Open(t, testutil.NewNativeShopFixture(version))
 			key := shop.Key{
@@ -334,9 +327,7 @@ func TestNativeShopConflictsAndOwnerProtection(t *testing.T) {
 		}
 		if err := s.Records.Set(
 			records.Units,
-			[]int{
-				1,
-			},
+			[]int{1},
 			"base.hp",
 			9,
 		); err != nil {

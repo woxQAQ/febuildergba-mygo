@@ -353,9 +353,7 @@ func (s *imagePlan) writePalette(
 		if err := s.write(site, palette); err != nil {
 			return nil, err
 		}
-		return []InstallMove{
-			move,
-		}, nil
+		return []InstallMove{move}, nil
 	}
 	return s.appendPart(palette, spec.Palette)
 }

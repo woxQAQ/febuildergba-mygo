@@ -78,11 +78,7 @@ func (p *Page) OpenTalk(index int, field string) {
 	p.OpenPair(0, 0)
 	p.rank = max(
 		0,
-		slices.Index([]string{
-			"support_c",
-			"support_b",
-			"support_a",
-		}, field),
+		slices.Index([]string{"support_c", "support_b", "support_a"}, field),
 	)
 	p.query = fmt.Sprintf("#%03X", index)
 }
@@ -271,10 +267,7 @@ func (p *Page) detail(
 ) {
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Textf(c, "%03X", row.Index).TextColor(c.Theme().TextMuted)
-		for _, id := range []uint16{
-			row.Unit,
-			row.Partner,
-		} {
+		for _, id := range []uint16{row.Unit, row.Partner} {
 			ui.Button(c, fmt.Sprintf("%02X %s", id, p.name(int(id)))).
 				Tooltip(locales.SupportOpenUnit()).
 				Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).

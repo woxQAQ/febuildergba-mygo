@@ -12,13 +12,7 @@ import (
 )
 
 func TestRecordSpriteWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE6",
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE6", "FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewQuoteFixture(version)
 			testutil.AddSpriteResources(f, version)
@@ -88,11 +82,7 @@ func TestRecordSpriteWorkflow(t *testing.T) {
 				empty.Image != nil {
 				t.Fatal("absent affinity has an icon or error")
 			}
-			for _, id := range []int{
-				-1,
-				8,
-				255,
-			} {
+			for _, id := range []int{-1, 8, 255} {
 				if unknown := s.Sprites.Affinity(
 					id,
 				); unknown.Err == nil ||
@@ -119,10 +109,7 @@ func TestRecordSpriteWorkflow(t *testing.T) {
 				[]rom.Change{
 					{
 						Offset: at,
-						Data: []byte{
-							0xE0,
-							3,
-						},
+						Data:   []byte{0xE0, 3},
 					},
 				},
 			); err != nil {
@@ -173,54 +160,29 @@ func TestRecordSpriteWorkflow(t *testing.T) {
 			for _, change := range []rom.Change{
 				{
 					Offset: f.GetPosition("standing_table") + 2,
-					Data: []byte{
-						3,
-						0,
-					},
+					Data:   []byte{3, 0},
 				},
 				{
 					Offset: f.GetPosition("standing_table") + 4,
-					Data: []byte{
-						0,
-						0,
-						0,
-						3,
-					},
+					Data:   []byte{0, 0, 0, 3},
 				},
 				{
 					Offset: f.GetPosition("weapon_data"),
-					Data: []byte{
-						0x10,
-						0xFF,
-						0xFF,
-						0x7F,
-					},
+					Data:   []byte{0x10, 0xFF, 0xFF, 0x7F},
 				},
 				{
 					Offset: f.GetPosition("affinity_pointer"),
-					Data: []byte{
-						0,
-						0,
-						0,
-						3,
-					},
+					Data:   []byte{0, 0, 0, 3},
 				},
 				{
 					Offset: f.GetPosition("affinity_pointer"),
-					Data: []byte{
-						0xE0,
-						0xFF,
-						0xFF,
-						8,
-					},
+					Data:   []byte{0xE0, 0xFF, 0xFF, 8},
 				},
 			} {
 				if err := s.Document.Apply(
 					s.Document.State().Revision,
 					"damage",
-					[]rom.Change{
-						change,
-					},
+					[]rom.Change{change},
 				); err != nil {
 					t.Fatal(err)
 				}
@@ -243,18 +205,12 @@ func TestRecordSpriteWorkflow(t *testing.T) {
 				}
 				s.Document.Undo()
 			}
-			for _, id := range []int{
-				-1,
-				256,
-			} {
+			for _, id := range []int{-1, 256} {
 				if s.Sprites.Standing(id).Err == nil {
 					t.Fatal("invalid sprite ID accepted")
 				}
 			}
-			for _, id := range []int{
-				-1,
-				8,
-			} {
+			for _, id := range []int{-1, 8} {
 				if s.Sprites.Weapon(id).Err == nil {
 					t.Fatal("invalid weapon ID accepted")
 				}

@@ -65,11 +65,7 @@ func run(directory, out string) (err error) {
 		err = errors.Join(err, root.Close())
 	}()
 	var entries []entry
-	for _, collect := range []func(*os.Root) ([]entry, error){
-		sourceEntries,
-		commandEntries,
-		configEntries,
-	} {
+	for _, collect := range []func(*os.Root) ([]entry, error){sourceEntries, commandEntries, configEntries} {
 		items, collectErr := collect(root)
 		if collectErr != nil {
 			return collectErr

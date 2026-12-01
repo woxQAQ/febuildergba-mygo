@@ -14,10 +14,7 @@ func (v *View) regions(
 	accent ui.Color,
 	regions []Region,
 ) {
-	for _, selected := range []bool{
-		false,
-		true,
-	} {
+	for _, selected := range []bool{false, true} {
 		for _, region := range regions {
 			if region.Selected != selected {
 				continue

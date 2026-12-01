@@ -397,10 +397,7 @@ func (v *Page) graphicsReview(
 		if len(uses) > 0 {
 			ui.Text(c, locales.MapGraphicsSource()).Bold()
 		}
-		for _, updated := range []bool{
-			true,
-			false,
-		} {
+		for _, updated := range []bool{true, false} {
 			var selected []maps.GraphicsUse
 			for _, use := range uses {
 				if use.Updated == updated {

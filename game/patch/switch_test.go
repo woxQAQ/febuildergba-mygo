@@ -134,10 +134,7 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 			},
 		},
 	)
-	document, editor := newSwitchSession(t, []byte{
-		0xC0,
-		0x0B,
-	}, nil)
+	document, editor := newSwitchSession(t, []byte{0xC0, 0x0B}, nil)
 	draft, err := editor.NewSwitchDraft(definition)
 	if err != nil {
 		t.Fatal(err)
@@ -166,14 +163,8 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 	}
 	moves := plan.Moves()
 	if len(moves) != 1 || moves[0].Address != switchTarget ||
-		!bytes.Equal(moves[0].Before, []byte{
-			0xC0,
-			0x0B,
-		}) ||
-		!bytes.Equal(moves[0].After, []byte{
-			0x00,
-			0x0C,
-		}) {
+		!bytes.Equal(moves[0].Before, []byte{0xC0, 0x0B}) ||
+		!bytes.Equal(moves[0].After, []byte{0x00, 0x0C}) {
 		t.Fatalf("moves: %+v", moves)
 	}
 	if err := editor.ApplyInstall(plan); err != nil {
@@ -182,10 +173,7 @@ func TestSwitchDraftMarksInstalledPreset(t *testing.T) {
 	after := document.Snapshot()
 	if !bytes.Equal(
 		after.Data[switchTarget:switchTarget+2],
-		[]byte{
-			0x00,
-			0x0C,
-		},
+		[]byte{0x00, 0x0C},
 	) {
 		t.Fatal("selected preset was not written")
 	}
@@ -228,10 +216,7 @@ func TestSwitchDeterminationDecidesSelection(t *testing.T) {
 			},
 		}
 	}
-	seed := []byte{
-		0x01,
-		0x02,
-	}
+	seed := []byte{0x01, 0x02}
 	_, editor := newSwitchSession(t, seed, nil)
 	// The seeded ROM holds OFF's second write, so all of OFF's writes match and
 	// FIX does not.
@@ -312,10 +297,7 @@ func TestSwitchPlanRequiresAuthorization(t *testing.T) {
 	after := document.Snapshot()
 	if !bytes.Equal(
 		after.Data[switchTarget:switchTarget+2],
-		[]byte{
-			0xC0,
-			0x0B,
-		},
+		[]byte{0xC0, 0x0B},
 	) {
 		t.Fatal("authorized apply did not write the preset")
 	}
@@ -342,10 +324,7 @@ func TestSwitchPresetWithoutWritesCannotInstall(t *testing.T) {
 	)
 	// The seeded ROM already holds FIX, so the empty preset becomes a selectable
 	// change that cannot be installed.
-	_, editor := newSwitchSession(t, []byte{
-		0x71,
-		0x49,
-	}, nil)
+	_, editor := newSwitchSession(t, []byte{0x71, 0x49}, nil)
 	draft, err := editor.NewSwitchDraft(definition)
 	if err != nil {
 		t.Fatal(err)

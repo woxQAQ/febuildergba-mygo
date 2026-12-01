@@ -286,14 +286,9 @@ func fe8WorldMapDefinitions() []scriptDefinition {
 		12,
 		"script_wm_position_help",
 		append(
-			[]ScriptField{
-				unit(4, 2, false),
-			},
+			[]ScriptField{unit(4, 2, false)},
 			coords(ScriptWMX, ScriptWMY, 8)...)...)
-	free := []ScriptField{
-		unit(4, 2, false),
-		wmOperand(ScriptWMAcceleration, 6, 2, 0, 255),
-	}
+	free := []ScriptField{unit(4, 2, false), wmOperand(ScriptWMAcceleration, 6, 2, 0, 255)}
 	free = append(free, coords(ScriptWMStartX, ScriptWMStartY, 8)...)
 	free = append(free, coords(ScriptWMEndX, ScriptWMEndY, 12)...)
 	free = append(
@@ -451,13 +446,7 @@ func (s *Editor) validateWorldMapMovement(
 	}
 	from, to := int(values[ScriptWMFromNode]), int(values[ScriptWMToNode])
 	for _, route := range routes {
-		if route.Nodes == [2]int{
-			from,
-			to,
-		} || route.Nodes == [2]int{
-			to,
-			from,
-		} {
+		if route.Nodes == [2]int{from, to} || route.Nodes == [2]int{to, from} {
 			return route.MovementErr
 		}
 	}

@@ -50,9 +50,7 @@ func editRecords(t *testing.T, s *game.Session) {
 			}
 			if err := reopened.Records.Set(
 				kind,
-				[]int{
-					row.ID,
-				},
+				[]int{row.ID},
 				field.ID,
 				value,
 			); err != nil {
@@ -88,9 +86,7 @@ func writableScalar(
 			}
 			err = s.Records.Set(
 				table.Kind,
-				[]int{
-					row.ID,
-				},
+				[]int{row.ID},
 				field.ID,
 				value^1,
 			)
@@ -157,10 +153,7 @@ func relocateRecords(t *testing.T, s *game.Session) {
 
 func growRecords(t *testing.T, s *game.Session) {
 	source := s.Document.Snapshot().Data
-	for _, kind := range []records.Kind{
-		records.Items,
-		records.Chapters,
-	} {
+	for _, kind := range []records.Kind{records.Items, records.Chapters} {
 		t.Run(string(kind), func(t *testing.T) {
 			s := openCopy(t, source)
 			table := requireTable(t, s, kind)

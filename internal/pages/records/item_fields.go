@@ -117,9 +117,7 @@ func (a *form) itemOptionField(
 						a.state.SetErr(a.state.Edit(func() error {
 							return a.state.Session.Records.Set(
 								records.Items,
-								[]int{
-									row.ID,
-								},
+								[]int{row.ID},
 								field.ID,
 								next,
 							)

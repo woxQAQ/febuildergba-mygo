@@ -26,25 +26,15 @@ func TestHistoryRoundTrip(t *testing.T) {
 		Moves: []patch.InstallMove{
 			{
 				Address: 0x200,
-				Before: []byte{
-					1,
-					2,
-					3,
-					4,
-				},
-				After: []byte{
-					9,
-					9,
-				},
-				Size: 2,
+				Before:  []byte{1, 2, 3, 4},
+				After:   []byte{9, 9},
+				Size:    2,
 			},
 			{
 				Address:  0x800,
 				Appended: true,
-				After: []byte{
-					7,
-				},
-				Size: 1,
+				After:    []byte{7},
+				Size:     1,
 			},
 		},
 	}

@@ -151,14 +151,28 @@ func (c Command) Limits() []OperandLimit {
 			}
 		}
 		if len(limits) > 2 {
-			limits[2] = OperandLimit{Min: 1, Max: 3, Kind: OperandGate}
+			limits[2] = OperandLimit{
+				Min:  1,
+				Max:  3,
+				Kind: OperandGate,
+			}
 		}
 		return limits
 	case CommandParameter:
-		return []OperandLimit{{Min: 0, Max: 0xFF, Kind: OperandValue}}
+		return []OperandLimit{
+			{
+				Min:  0,
+				Max:  0xFF,
+				Kind: OperandValue,
+			},
+		}
 	case CommandLoop, CommandCall:
 		// A target is bounded by the image, so it reports no byte range.
-		return []OperandLimit{{Kind: OperandTarget}}
+		return []OperandLimit{
+			{
+				Kind: OperandTarget,
+			},
+		}
 	default:
 		return make([]OperandLimit, len(c.Operands))
 	}
@@ -178,9 +192,17 @@ func boundOf(wide bool, wideMax, narrowMax int) int {
 func (c Command) TypeLimit() OperandLimit {
 	switch c.Kind() {
 	case CommandNote:
-		return OperandLimit{Min: noteStart, Max: noteEnd, Kind: OperandLength}
+		return OperandLimit{
+			Min:  noteStart,
+			Max:  noteEnd,
+			Kind: OperandLength,
+		}
 	case CommandWait:
-		return OperandLimit{Min: waitStart, Max: waitEnd, Kind: OperandWait}
+		return OperandLimit{
+			Min:  waitStart,
+			Max:  waitEnd,
+			Kind: OperandWait,
+		}
 	default:
 		return OperandLimit{}
 	}
@@ -545,7 +567,10 @@ func cloneCommand(command Command) Command {
 // the reader does not interpret, would be an invitation to write bytes nothing here
 // can read back.
 func encodeValue(image []byte, value CommandValue) (editCommand, error) {
-	command := Command{At: -1, Type: value.Type}
+	command := Command{
+		At:   -1,
+		Type: value.Type,
+	}
 	command.Operands = slices.Clone(value.Operands)
 	switch command.Kind() {
 	case CommandNote:
@@ -556,10 +581,7 @@ func encodeValue(image []byte, value CommandValue) (editCommand, error) {
 		if key < 0 || key > 0xFF {
 			return editCommand{}, ErrTrackEdit
 		}
-		raw := []byte{
-			value.Type,
-			byte(key),
-		} // #nosec G115 -- bounded above.
+		raw := []byte{value.Type, byte(key)} // #nosec G115 -- bounded above.
 		if key > 127 {
 			// A key above 127 ends the command, so it cannot carry a velocity.
 			if len(value.Operands) > 1 {
@@ -602,9 +624,7 @@ func encodeValue(image []byte, value CommandValue) (editCommand, error) {
 		}
 		return editCommand{
 			Command: command,
-			raw: []byte{
-				value.Type,
-			},
+			raw:     []byte{value.Type},
 		}, nil
 	case CommandLoop, CommandCall:
 		if len(value.Operands) != 1 {
@@ -614,9 +634,7 @@ func encodeValue(image []byte, value CommandValue) (editCommand, error) {
 		if !gba.Within(image, target, 1) {
 			return editCommand{}, ErrTrackTarget
 		}
-		raw := append([]byte{
-			value.Type,
-		}, pointerWord(target)...)
+		raw := append([]byte{value.Type}, pointerWord(target)...)
 		return editCommand{
 			Command: command,
 			raw:     raw,
@@ -627,10 +645,7 @@ func encodeValue(image []byte, value CommandValue) (editCommand, error) {
 			value.Operands[0] > 0xFF {
 			return editCommand{}, ErrTrackEdit
 		}
-		raw := []byte{
-			value.Type,
-			byte(value.Operands[0]),
-		} // #nosec G115 -- bounded above.
+		raw := []byte{value.Type, byte(value.Operands[0])} // #nosec G115 -- bounded above.
 		return editCommand{
 			Command: command,
 			raw:     raw,

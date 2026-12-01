@@ -42,9 +42,7 @@ func TestPortraitTableWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"portrait_id",
 				3,
 			); err != nil {
@@ -118,9 +116,7 @@ func TestPortraitTableWorkflow(t *testing.T) {
 			}
 			if err := reopened.Records.Set(
 				records.Classes,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"portrait_id",
 				3,
 			); err != nil {

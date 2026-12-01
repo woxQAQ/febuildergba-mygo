@@ -18,10 +18,7 @@ import (
 )
 
 func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapRoadFixture(version)
 			s := testutil.Open(t, f)
@@ -66,18 +63,13 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				Present: true,
 			}
 			if err = road.Stroke(
-				[]image.Point{
-					image.Pt(6, 1),
-					image.Pt(8, 1),
-				},
+				[]image.Point{image.Pt(6, 1), image.Pt(8, 1)},
 				brush,
 			); err != nil {
 				t.Fatal(err)
 			}
 			if err = road.Stroke(
-				[]image.Point{
-					image.Pt(3, 1),
-				},
+				[]image.Point{image.Pt(3, 1)},
 				worldmap.RoadCell{},
 			); err != nil {
 				t.Fatal(err)
@@ -102,9 +94,7 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(plan.RoadChanges()) != 4 || len(plan.RoadShared()) != 31 ||
-				!slices.Equal(plan.Shared(), []int{
-					1,
-				}) {
+				!slices.Equal(plan.Shared(), []int{1}) {
 				t.Fatal("plan changes/sharing")
 			}
 			if !bytes.Equal(before.Data, s.Document.Snapshot().Data) ||
@@ -132,62 +122,10 @@ func TestRoadRouteCommitPreservesSharedSources(t *testing.T) {
 			)
 			want[at+5] = 5
 			want = append(want, []byte{
-				1,
-				1,
-				2,
-				1,
-				0,
-				0,
-				0,
-				0,
-				4,
-				1,
-				1,
-				1,
-				1,
-				12,
-				6,
-				1,
-				3,
-				1,
-				1,
-				12,
-				1,
-				12,
-				1,
-				12,
-				59,
-				2,
-				1,
-				1,
-				1,
-				0,
-				0,
-				3,
-				1,
-				1,
-				1,
-				4,
-				0xFF,
-				0,
-				0,
-				0,
-				0,
-				8,
-				0,
-				0,
-				0xFF,
-				0xFF,
-				55,
-				0,
-				0xFE,
-				0xFF,
-				0xFF,
-				0xFF,
-				0x91,
-				0xA2,
-				0xB3,
-				0xC4,
+				1, 1, 2, 1, 0, 0, 0, 0, 4, 1, 1, 1, 1, 12, 6, 1, 3, 1, 1, 12, 1,
+				12, 1, 12, 59, 2, 1, 1, 1, 0, 0, 3, 1, 1, 1, 4, 0xFF, 0, 0, 0, 0,
+				8, 0, 0, 0xFF, 0xFF, 55, 0, 0xFE, 0xFF, 0xFF, 0xFF, 0x91, 0xA2,
+				0xB3, 0xC4,
 			}...)
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -241,20 +179,12 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		Present: true,
 	}
 	if err = road.Stroke(
-		[]image.Point{
-			image.Pt(5, 5),
-			image.Pt(8, 8),
-		},
+		[]image.Point{image.Pt(5, 5), image.Pt(8, 8)},
 		brush,
 	); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []image.Point{
-		image.Pt(5, 5),
-		image.Pt(6, 6),
-		image.Pt(7, 7),
-		image.Pt(8, 8),
-	} {
+	for _, p := range []image.Point{image.Pt(5, 5), image.Pt(6, 6), image.Pt(7, 7), image.Pt(8, 8)} {
 		if cell, _ := road.Cell(p.X, p.Y); cell != brush {
 			t.Fatal("hole in stroke", p)
 		}
@@ -274,9 +204,7 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		}
 	}
 	if err = road.Stroke(
-		[]image.Point{
-			image.Pt(1, 1),
-		},
+		[]image.Point{image.Pt(1, 1)},
 		worldmap.RoadCell{
 			Tile:    road.TileCount(),
 			Present: true,
@@ -300,9 +228,7 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 	// Painting an explicit tile zero into a gap is a change, and erasing it
 	// removes the cell rather than replacing it with another transparent tile.
 	if err = road.Stroke(
-		[]image.Point{
-			image.Pt(0, 0),
-		},
+		[]image.Point{image.Pt(0, 0)},
 		worldmap.RoadCell{
 			Present: true,
 		},
@@ -316,9 +242,7 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 		t.Fatal("explicit tile zero omitted")
 	}
 	if err = road.Stroke(
-		[]image.Point{
-			image.Pt(0, 0),
-		},
+		[]image.Point{image.Pt(0, 0)},
 		worldmap.RoadCell{},
 	); err != nil ||
 		road.Modified() {
@@ -348,12 +272,7 @@ func TestRoadStrokeHistoryAndEmptyLayout(t *testing.T) {
 	}
 	after := s.Document.Snapshot()
 	if len(after.Data) != len(before.Data)+4 ||
-		!bytes.Equal(after.Data[len(before.Data):], []byte{
-			0xFF,
-			0,
-			0,
-			0,
-		}) ||
+		!bytes.Equal(after.Data[len(before.Data):], []byte{0xFF, 0, 0, 0}) ||
 		plan.After().Road == 0 ||
 		plan.After().Movement != 0 {
 		t.Fatal(
@@ -381,9 +300,7 @@ func TestRoadEditingWithUnreadableBackground(t *testing.T) {
 		t.Fatal("background blocked roads", err)
 	}
 	if err = road.Stroke(
-		[]image.Point{
-			image.Pt(5, 5),
-		},
+		[]image.Point{image.Pt(5, 5)},
 		worldmap.RoadCell{
 			Tile:    1,
 			Present: true,
@@ -489,9 +406,7 @@ func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
 				return
 			}
 			if err = road.Stroke(
-				[]image.Point{
-					image.Pt(5, 5),
-				},
+				[]image.Point{image.Pt(5, 5)},
 				worldmap.RoadCell{
 					Tile:    1,
 					Present: true,
@@ -526,9 +441,7 @@ func TestRoadPlanFailuresAndIndependentFields(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{
-						1,
-					}, "level", 9)
+					err = s.Records.Set(records.Units, []int{1}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(

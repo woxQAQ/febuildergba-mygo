@@ -21,12 +21,7 @@ func NewFE7WorldMapFixture(t *testing.T, version string) *FixtureBuilder {
 	const table, scene, child, opaque, alias = 0x289000, 0x28A000, 0x28B000, 0x28C000, 0x28D000
 	f.WritePointer(root, table)
 	f.WriteAt(table, make([]byte, 45*4))
-	for _, site := range []int{
-		table + 7*4,
-		table + 9*4,
-		ending,
-		alias,
-	} {
+	for _, site := range []int{table + 7*4, table + 9*4, ending, alias} {
 		f.WritePointer(site, scene)
 	}
 	f.WritePointer(other, opaque)
@@ -56,20 +51,7 @@ func NewFE7WorldMapFixture(t *testing.T, version string) *FixtureBuilder {
 	emit("fe7_wm_end_scene", 0xAE+shift)
 	emit("fe7_wm_call", call, 0x08000000+child)
 	emit("", 0x00070002, 0x0A, 0)
-	f.WriteAt(child, []byte{
-		2,
-		0,
-		3,
-		0,
-		0x0A,
-		0,
-		0,
-		0,
-		0,
-		0,
-		0,
-		0,
-	})
+	f.WriteAt(child, []byte{2, 0, 3, 0, 0x0A, 0, 0, 0, 0, 0, 0, 0})
 	f.WriteAt(
 		opaque,
 		[]byte{
@@ -135,40 +117,13 @@ func NewFE7WorldMapMarkersFixture(
 		name  string
 		words []uint32
 	}{
-		{"highlight", []uint32{
-			0xA1B200B9 + shift,
-			3,
-			8,
-			0xFFFFFFFE,
-		}},
-		{"clear_highlight", []uint32{
-			0x334400BA + shift,
-			2,
-			7,
-		}},
-		{"clear_highlights", []uint32{
-			0x556600BB + shift,
-		}},
-		{"fade_highlights", []uint32{
-			0x778800BC + shift,
-			0xDEADC0DE,
-		}},
-		{"dot", []uint32{
-			0x99AA00BD + shift,
-			4,
-			0x7FFFFFFF,
-			0xAABBCCD2,
-			0xFFFFFFFF,
-		}},
-		{"clear_dot", []uint32{
-			0xBBCC00BE + shift,
-			1,
-		}},
-		{"after_markers", []uint32{
-			0x00070002,
-			0x0A,
-			0,
-		}},
+		{"highlight", []uint32{0xA1B200B9 + shift, 3, 8, 0xFFFFFFFE}},
+		{"clear_highlight", []uint32{0x334400BA + shift, 2, 7}},
+		{"clear_highlights", []uint32{0x556600BB + shift}},
+		{"fade_highlights", []uint32{0x778800BC + shift, 0xDEADC0DE}},
+		{"dot", []uint32{0x99AA00BD + shift, 4, 0x7FFFFFFF, 0xAABBCCD2, 0xFFFFFFFF}},
+		{"clear_dot", []uint32{0xBBCC00BE + shift, 1}},
+		{"after_markers", []uint32{0x00070002, 0x0A, 0}},
 	} {
 		f.MarkPosition("fe7_wm_"+command.name, at)
 		for _, word := range command.words {

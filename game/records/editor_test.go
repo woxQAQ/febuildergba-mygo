@@ -103,11 +103,7 @@ func TestRecordAbilityWorkflow(t *testing.T) {
 				) {
 				t.Fatal("signed class growth or absent base")
 			}
-			for _, target := range []int{
-				2,
-				256,
-				-1,
-			} {
+			for _, target := range []int{2, 256, -1} {
 				if _, err := s.Records.ReferenceAbilities(
 					records.Units,
 					1,
@@ -139,9 +135,7 @@ func TestRecordAbilityWorkflow(t *testing.T) {
 			} {
 				if err := s.Records.Set(
 					change.kind,
-					[]int{
-						1,
-					},
+					[]int{1},
 					change.field,
 					change.value,
 				); err != nil {
@@ -159,9 +153,7 @@ func TestRecordAbilityWorkflow(t *testing.T) {
 			case "FE6":
 				if err := s.Records.Set(
 					records.Classes,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"promotion.hp",
 					200,
 				); !errors.Is(
@@ -181,9 +173,7 @@ func TestRecordAbilityWorkflow(t *testing.T) {
 				}
 				if err := s.Records.Set(
 					records.Classes,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"promotion.hp",
 					255,
 				); err != nil {
@@ -197,9 +187,7 @@ func TestRecordAbilityWorkflow(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"class_id",
 				2,
 			); err != nil {
@@ -305,9 +293,7 @@ func TestRecordTraitsAndWeapons(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"weapon.sword",
 				41,
 			); err != nil {
@@ -360,9 +346,7 @@ func TestRecordTraitsAndWeapons(t *testing.T) {
 			}
 			if err := s.Records.Set(
 				records.Units,
-				[]int{
-					1,
-				},
+				[]int{1},
 				"class_id",
 				255,
 			); err != nil {
@@ -497,13 +481,8 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 		name string
 		ids  []int
 	}{
-		{"foreign-payload", []int{
-			1,
-		}},
-		{"batch-keeps-safe-first-record", []int{
-			0,
-			1,
-		}},
+		{"foreign-payload", []int{1}},
+		{"batch-keeps-safe-first-record", []int{0, 1}},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			f := testutil.NewMinimalFE8U()
@@ -564,9 +543,7 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 		// selections still undergo the document's overlap validation.
 		if err := s.Records.Set(
 			records.Items,
-			[]int{
-				1,
-			},
+			[]int{1},
 			"combat.might",
 			6,
 		); err != nil {
@@ -574,10 +551,7 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 		}
 		if err := s.Records.Set(
 			records.Items,
-			[]int{
-				1,
-				1,
-			},
+			[]int{1, 1},
 			"combat.might",
 			6,
 		); !errors.Is(
@@ -591,9 +565,7 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 		}
 		if err := s.Records.Set(
 			records.Items,
-			[]int{
-				1,
-			},
+			[]int{1},
 			"weapon_type",
 			3,
 		); err != nil {
@@ -611,10 +583,7 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 
 	for _, version := range testutil.Games() {
 		t.Run(version.Name, func(t *testing.T) {
-			for _, overlap := range []bool{
-				true,
-				false,
-			} {
+			for _, overlap := range []bool{true, false} {
 				name := "independent-manual-layout"
 				if overlap {
 					name = "overlapping-record-owner"
@@ -644,9 +613,7 @@ func TestRecordFieldClaimWorkflow(t *testing.T) {
 					before, state := s.Document.Snapshot(), s.Document.State()
 					err := s.Records.Set(
 						records.Items,
-						[]int{
-							0,
-						},
+						[]int{0},
 						"weapon_type",
 						3,
 					)

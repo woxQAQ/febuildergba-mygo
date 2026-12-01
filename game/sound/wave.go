@@ -23,9 +23,7 @@ const (
 
 // dpcmSteps maps a four-bit delta index onto the step it adds, the magnitude table the
 // pinned decoder uses.
-var dpcmSteps = [16]int{
-	0, 1, 4, 9, 16, 25, 36, 49, -64, -49, -36, -25, -16, -9, -4, -1,
-}
+var dpcmSteps = [16]int{0, 1, 4, 9, 16, 25, 36, 49, -64, -49, -36, -25, -16, -9, -4, -1}
 
 var ErrWave = fault.Code{
 	ID:   "game.wave_unreadable",

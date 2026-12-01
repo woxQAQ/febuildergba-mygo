@@ -119,11 +119,7 @@ func marker(tick, order int, text string) midiEvent {
 		tick:  tick,
 		order: order,
 		data: append(
-			[]byte{
-				0xFF,
-				0x06,
-				byte(len(text) & 0x7F),
-			}, // #nosec G115 -- the markers are literals.
+			[]byte{0xFF, 0x06, byte(len(text) & 0x7F)}, // #nosec G115 -- the markers are literals.
 			text...,
 		),
 	}
@@ -207,11 +203,7 @@ func engineTrack(track Track, index, reverb int) []byte {
 			events = append(events, midiEvent{
 				tick:  command.Wait + shift,
 				order: order,
-				data: []byte{
-					0xB0 | channel,
-					0x0A,
-					byte(command.Operands[0] & 0x7F),
-				},
+				data:  []byte{0xB0 | channel, 0x0A, byte(command.Operands[0] & 0x7F)},
 			})
 			order++
 		case command.Type == 0xC0 && len(command.Operands) == 1:
@@ -429,7 +421,9 @@ func tempoEvent(tempo int) []byte {
 		tempo = 0
 	}
 	return []byte{
-		0xFF, 0x51, 0x03,
+		0xFF,
+		0x51,
+		0x03,
 		byte((tempo >> 16) & 0xFF), // #nosec G115 -- masked to one byte.
 		byte((tempo >> 8) & 0xFF),  // #nosec G115 -- masked to one byte.
 		byte(tempo & 0xFF),         // #nosec G115 -- masked to one byte.

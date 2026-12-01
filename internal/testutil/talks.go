@@ -23,11 +23,7 @@ func NewTalkFixture(version string) *FixtureBuilder {
 	default:
 		panic("unknown talk fixture: " + version)
 	}
-	for i, word := range []uint32{
-		0x00020001,
-		0x80000041,
-		0x80000000,
-	} {
+	for i, word := range []uint32{0x00020001, 0x80000041, 0x80000000} {
 		f.WriteU32(tree+i*4, word)
 	}
 	f.WritePointer(treeRoot, tree)
@@ -39,16 +35,8 @@ func NewTalkFixture(version string) *FixtureBuilder {
 	f.WriteU32(textTable+8, 0x88000000|plain)
 	f.WriteU32(textTable+12, 0x02000000)
 	f.WriteU32(textTable+16, 0)
-	f.WriteAt(stream, []byte{
-		2,
-		0,
-		0,
-		0,
-	}) // A=0, end=1.
-	f.WriteAt(plain, []byte{
-		'B',
-		0,
-	})
+	f.WriteAt(stream, []byte{2, 0, 0, 0}) // A=0, end=1.
+	f.WriteAt(plain, []byte{'B', 0})
 	f.MarkPosition("talk_text_root", textRoot)
 	f.MarkPosition("talk_text_table", textTable)
 
@@ -62,66 +50,18 @@ func NewTalkFixture(version string) *FixtureBuilder {
 		f.WriteAt(
 			script,
 			[]byte{
-				0x20,
-				0x1A,
-				0,
-				0,
-				0x20,
-				0x1B,
-				1,
-				0,
-				0x20,
-				0x1D,
-				0,
-				0,
-				0x22,
-				0x1B,
-				0,
-				0,
-				0x40,
-				0x2C,
-				1,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0x20,
-				0x30,
-				0,
-				0,
-				0x20,
-				1,
-				0,
-				0,
+				0x20, 0x1A, 0, 0, 0x20, 0x1B, 1, 0, 0x20, 0x1D, 0, 0, 0x22, 0x1B, 0,
+				0, 0x40, 0x2C, 1, 0, 0, 0, 0, 0, 0x20, 0x30, 0, 0, 0x20, 1, 0, 0,
 			},
 		)
 		f.WritePointer(script+20, units)
 	} else {
-		words := []uint32{
-			0x0D,
-			1,
-			0x09,
-			0x30,
-			0,
-			0x39,
-			0x0A,
-			0,
-		}
+		words := []uint32{0x0D, 1, 0x09, 0x30, 0, 0x39, 0x0A, 0}
 		if version == versionFE7U {
 			words[3], words[5] = 0x32, 0x3B
 		}
 		if version == versionFE6 {
-			words = []uint32{
-				0x07,
-				1,
-				0x05,
-				0x12,
-				0,
-				0x14,
-				0x06,
-				0,
-			}
+			words = []uint32{0x07, 1, 0x05, 0x12, 0, 0x14, 0x06, 0}
 		}
 		for i, word := range words {
 			f.WriteU32(script+i*4, word)
@@ -129,26 +69,9 @@ func NewTalkFixture(version string) *FixtureBuilder {
 		f.WritePointer(script+16, units)
 	}
 	f.WritePointer(f.GetPosition("deploy_header")+4, table)
-	for i, k := range []byte{
-		asmKind,
-		kind,
-		0x7F,
-	} {
+	for i, k := range []byte{asmKind, kind, 0x7F} {
 		at := table + i*stride
-		f.WriteAt(at, []byte{
-			k,
-			0,
-			0x55,
-			0,
-			0,
-			0,
-			0,
-			0,
-			1,
-			2,
-			0xA6,
-			0xB7,
-		})
+		f.WriteAt(at, []byte{k, 0, 0x55, 0, 0, 0, 0, 0, 1, 2, 0xA6, 0xB7})
 		f.WritePointer(at+4, script)
 		if stride == 16 {
 			f.WriteU32(at+12, 0x002A0003)

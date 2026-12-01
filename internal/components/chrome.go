@@ -118,8 +118,12 @@ func Header(
 							label := locales.Save()
 							parts.Button.Label(label).
 								Disabled(!dirty).
-								OnClick(func() { save(false) }).
-								Children(func() { ActionLabel(c, icons.Lucide.Save(), label) })
+								OnClick(func() {
+									save(false)
+								}).
+								Children(func() {
+									ActionLabel(c, icons.Lucide.Save(), label)
+								})
 							saveAs := locales.SaveAs()
 							parts.Arrow.Label(saveAs).Tooltip(saveAs).
 								PopoverMenuButton(func(menu *ui.Menu) {
@@ -140,7 +144,13 @@ func Header(
 								Tooltip(locales.Run()).
 								Disabled(state.Busy).
 								OnClick(run).
-								Children(func() { ActionLabel(c, icons.Lucide.Gamepad2(), label) })
+								Children(func() {
+									ActionLabel(
+										c,
+										icons.Lucide.Gamepad2(),
+										label,
+									)
+								})
 						}
 					})
 			}
@@ -156,7 +166,9 @@ func Header(
 					}
 					ui.Button(c.Key("interface-language"), language).
 						FontSize(FontCaption).
-						OnClick(func() { mygo.App.SetLocale(tag) })
+						OnClick(func() {
+							mygo.App.SetLocale(tag)
+						})
 				})
 		})
 }
@@ -220,7 +232,9 @@ func Footer(c *ui.Context) ui.Element {
 
 // DocumentStatus is used by the byte editor, which has its own system title bar.
 func DocumentStatus(c *ui.Context, state *editor.State) {
-	Footer(c).Children(func() { documentMetadata(c, state) })
+	Footer(c).Children(func() {
+		documentMetadata(c, state)
+	})
 }
 
 func documentMetadata(c *ui.Context, state *editor.State) {

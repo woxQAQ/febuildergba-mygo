@@ -27,11 +27,7 @@ type dialogueTextNavigation struct {
 }
 
 func rankLabel(rank int) string {
-	return []string{
-		locales.SupportC(),
-		locales.SupportB(),
-		locales.SupportA(),
-	}[rank]
+	return []string{locales.SupportC(), locales.SupportB(), locales.SupportA()}[rank]
 }
 
 func (p *Page) targetText(target dialogueTextTarget) (uint32, error) {

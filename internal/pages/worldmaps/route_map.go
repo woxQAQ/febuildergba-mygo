@@ -85,11 +85,7 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 			Gap(8).
 			AlignItems(ui.Center).
 			Children(func() {
-				ui.Select(c.Key("zoom"), &v.zoom, []string{
-					"50%",
-					"100%",
-					"200%",
-				}).
+				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
 					Label(locales.MapZoom()).
 					Width(115)
 				ui.Text(c, locales.WorldmapControlLines()).

@@ -216,9 +216,7 @@ func (page *Page) expressionControls(
 			})
 		}
 		if p.MouthFrames() > 0 {
-			labels := []string{
-				locales.Label("portrait_original"),
-			}
+			labels := []string{locales.Label("portrait_original")}
 			for frame := 1; frame <= p.MouthFrames(); frame++ {
 				labels = append(labels, fmt.Sprint(frame))
 			}

@@ -25,12 +25,10 @@ func Assemble(
 ) (*Program, error) {
 	prelude := lowerNames(options.prelude())
 	p := &preprocessor{
-		fsys:   fsys,
-		macros: make(map[string]macro),
-		values: prelude,
-		history: []map[string]string{
-			prelude,
-		},
+		fsys:    fsys,
+		macros:  make(map[string]macro),
+		values:  prelude,
+		history: []map[string]string{prelude},
 	}
 	if err := p.readText("ea prelude", preludeSource, 0); err != nil {
 		return nil, err

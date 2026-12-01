@@ -16,10 +16,7 @@ import (
 )
 
 func TestNativeNodeEditingAndHistory(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapFixture(version)
 			s := testutil.Open(t, f)
@@ -91,33 +88,11 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 			at := f.GetPosition("worldmap_nodes")
 			copy(
 				want[at:at+12],
-				[]byte{
-					1,
-					3,
-					16,
-					6,
-					1,
-					0,
-					0x89,
-					0,
-					0xFF,
-					28,
-					0,
-					1,
-				},
+				[]byte{1, 3, 16, 6, 1, 0, 0x89, 0, 0xFF, 28, 0, 1},
 			)
 			copy(
 				want[at+24:at+32],
-				[]byte{
-					0,
-					0x80,
-					0xFF,
-					0x7F,
-					0,
-					0,
-					0xA5,
-					0xD7,
-				},
+				[]byte{0, 0x80, 0xFF, 0x7F, 0, 0, 0xA5, 0xD7},
 			)
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
@@ -167,10 +142,7 @@ func TestNativeNodeEditingAndHistory(t *testing.T) {
 }
 
 func TestNodePositionEditingWithIndependentGraphics(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewWorldMapBackgroundFixture(version)
 			// The node map must not depend on a readable route table.
@@ -215,12 +187,7 @@ func TestNodePositionEditingWithIndependentGraphics(t *testing.T) {
 			}
 			want := bytes.Clone(before.Data)
 			at := f.GetPosition("worldmap_nodes") + 24
-			copy(want[at:at+4], []byte{
-				0xDF,
-				1,
-				0x3F,
-				1,
-			})
+			copy(want[at:at+4], []byte{0xDF, 1, 0x3F, 1})
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal("position changed other node fields, shops or graphics")
 			}
@@ -338,9 +305,7 @@ func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
 			}
 			switch scenario {
 			case "revision":
-				err = s.Records.Set(records.Units, []int{
-					1,
-				}, "level", 9)
+				err = s.Records.Set(records.Units, []int{1}, "level", 9)
 			case "layout":
 				table := s.Records.Table(records.Chapters)
 				err = s.Records.UseLayout(
@@ -378,10 +343,7 @@ func TestNodeConflictAndReferenceFailuresAreAtomic(t *testing.T) {
 }
 
 func TestNodeAndShopDraftIsolation(t *testing.T) {
-	for _, shopFirst := range []bool{
-		false,
-		true,
-	} {
+	for _, shopFirst := range []bool{false, true} {
 		f := testutil.NewWorldMapFixture("FE8J")
 		s := testutil.Open(t, f)
 		d, err := s.WorldMap.NewDraft(0)
@@ -514,12 +476,7 @@ func TestNodeBoundsAndUnreadableInputs(t *testing.T) {
 			if err := s.WorldMap.Apply(plan); err != nil {
 				t.Fatal(err)
 			}
-			for _, pointer := range []int{
-				0,
-				0x80,
-				len(f.Bytes()) - 4,
-				f.GetPosition("worldmap_nodes") + 1,
-			} {
+			for _, pointer := range []int{0, 0x80, len(f.Bytes()) - 4, f.GetPosition("worldmap_nodes") + 1} {
 				f.WritePointer(f.GetPosition("worldmap_nodes_pointer"), pointer)
 				broken := testutil.Open(t, f)
 				if _, err := broken.WorldMap.NewDraft(
@@ -532,9 +489,7 @@ func TestNodeBoundsAndUnreadableInputs(t *testing.T) {
 				}
 				if err := broken.Records.Set(
 					records.Units,
-					[]int{
-						1,
-					},
+					[]int{1},
 					"level",
 					9,
 				); err != nil {

@@ -15,19 +15,8 @@ import (
 )
 
 func TestCapturedCommitLifecycle(t *testing.T) {
-	data := bytes.Repeat([]byte{
-		0xCC,
-	}, 129)
-	copy(data[4:12], []byte{
-		0x20,
-		0,
-		0,
-		8,
-		0x20,
-		0,
-		0,
-		8,
-	})
+	data := bytes.Repeat([]byte{0xCC}, 129)
+	copy(data[4:12], []byte{0x20, 0, 0, 8, 0x20, 0, 0, 8})
 	doc, context := capturedDocument(t, data)
 	context.Interpret("automatic")
 	input := context.Capture()
@@ -107,12 +96,7 @@ func TestCapturedCommitLifecycle(t *testing.T) {
 		0xA3,
 		0xA4,
 	)
-	copy(want[4:8], []byte{
-		0x84,
-		0,
-		0,
-		8,
-	})
+	copy(want[4:8], []byte{0x84, 0, 0, 8})
 	if !bytes.Equal(doc.Snapshot().Data, want) ||
 		!bytes.Equal(input.Data, data) {
 		t.Fatal("frozen write, independent reference or captured input differs")
@@ -143,9 +127,7 @@ func TestCapturedCommitLifecycle(t *testing.T) {
 }
 
 func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
-	data := bytes.Repeat([]byte{
-		0xCC,
-	}, 64)
+	data := bytes.Repeat([]byte{0xCC}, 64)
 	doc, context := capturedDocument(t, data)
 	context.Interpret("first")
 	interpreted := context.Capture()
@@ -168,10 +150,7 @@ func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
 		Changes: []rom.Change{
 			{
 				Offset: 20,
-				Data: []byte{
-					1,
-					2,
-				},
+				Data:   []byte{1, 2},
 			},
 		},
 	})
@@ -181,10 +160,7 @@ func TestCapturedRawEditIgnoresOnlyInterpretation(t *testing.T) {
 	before := doc.State()
 	if err := editor.Apply(
 		region,
-		[]byte{
-			3,
-			4,
-		},
+		[]byte{3, 4},
 	); !errors.Is(err, rom.ErrStale) ||
 		doc.State() != before {
 		t.Fatalf("raw draft ignored a byte revision change: %v", err)

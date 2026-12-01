@@ -48,10 +48,7 @@ func relocationProtection() romwrite.Protection {
 }
 
 func TestResourceMove(t *testing.T) {
-	for _, reuse := range []bool{
-		false,
-		true,
-	} {
+	for _, reuse := range []bool{false, true} {
 		t.Run(
 			map[bool]string{
 				false: "append",
@@ -136,11 +133,7 @@ func TestResourceMove(t *testing.T) {
 					t.Fatal("resource or selected references differ")
 				}
 				if !reuse &&
-					!bytes.Equal(after[129:132], []byte{
-						0xFF,
-						0xFF,
-						0xFF,
-					}) {
+					!bytes.Equal(after[129:132], []byte{0xFF, 0xFF, 0xFF}) {
 					t.Fatal("alignment gap was not filled with FF")
 				}
 				if !doc.Undo() || !bytes.Equal(data, doc.Snapshot().Data) ||
@@ -291,9 +284,7 @@ func TestMoveRejectsConflicts(t *testing.T) {
 }
 
 func TestFullROMRequiresDeclaredSpace(t *testing.T) {
-	data := bytes.Repeat([]byte{
-		0xFF,
-	}, rom.MaxSize)
+	data := bytes.Repeat([]byte{0xFF}, rom.MaxSize)
 	binary.LittleEndian.PutUint32(data[4:], 0x08000020)
 	owner := romwrite.Owner{
 		Resource: "resource",

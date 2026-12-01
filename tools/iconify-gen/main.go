@@ -96,10 +96,7 @@ func iconifySets(path string) ([]string, error) {
 	}
 	seen := map[string]bool{}
 	var sets []string
-	for _, deps := range []map[string]string{
-		manifest.Dependencies,
-		manifest.DevDependencies,
-	} {
+	for _, deps := range []map[string]string{manifest.Dependencies, manifest.DevDependencies} {
 		for name := range deps {
 			set, ok := strings.CutPrefix(name, "@iconify-json/")
 			if ok && !seen[set] {

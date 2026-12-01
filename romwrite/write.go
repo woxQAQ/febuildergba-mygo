@@ -136,9 +136,7 @@ func (b *Builder) Relocate(move Move) (result Range, err error) {
 	if len(move.References) == 0 {
 		return Range{}, ErrReference
 	}
-	reserved := append([]Range{
-		move.Source,
-	}, move.Reserved...)
+	reserved := append([]Range{move.Source}, move.Reserved...)
 	for _, region := range reserved {
 		if !region.valid(len(data)) {
 			return Range{}, ErrRange

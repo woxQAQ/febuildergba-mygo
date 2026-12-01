@@ -77,7 +77,9 @@ func chooseSample(
 			err = fault.Wrap(
 				err,
 				"app.read_sample",
-				fault.Context{Path: name},
+				fault.Context{
+					Path: name,
+				},
 			)
 		}
 		win.Update(func() {
@@ -117,7 +119,9 @@ func chooseSongSource(
 			err = fault.Wrap(
 				err,
 				"app.read_song_source",
-				fault.Context{Path: name},
+				fault.Context{
+					Path: name,
+				},
 			)
 		}
 		win.Update(func() {

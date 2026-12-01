@@ -185,13 +185,8 @@ func fe8SlotDefinitions() []scriptDefinition {
 		result = append(
 			result,
 			scriptDefinition{
-				op: op,
-				raw: []byte{
-					0x20 + byte(index),
-					6,
-					0x1C,
-					2,
-				},
+				op:     op,
+				raw:    []byte{0x20 + byte(index), 6, 0x1C, 2},
 				fields: fields,
 				help:   "script_slot_operation_help",
 			},

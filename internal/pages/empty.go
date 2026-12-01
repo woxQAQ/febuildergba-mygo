@@ -49,7 +49,13 @@ func (w *Workspace) empty(c *ui.Context) {
 								Label(label).
 								Disabled(w.Editor.Busy || w.Actions.Open == nil).
 								OnClick(w.Actions.Open).
-								Children(func() { components.ActionLabel(c, icons.Lucide.FolderOpen(), label) })
+								Children(func() {
+									components.ActionLabel(
+										c,
+										icons.Lucide.FolderOpen(),
+										label,
+									)
+								})
 						})
 				})
 		})

@@ -493,9 +493,7 @@ func (s *Editor) Set(p *Portrait, values map[string]int64) error {
 			changes,
 			rom.Change{
 				Offset: address,
-				Data: []byte{
-					byte(value),
-				},
+				Data:   []byte{byte(value)},
 			},
 		)
 	}

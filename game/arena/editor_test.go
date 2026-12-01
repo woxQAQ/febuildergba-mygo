@@ -54,18 +54,9 @@ func TestArenaNativeWorkflows(t *testing.T) {
 					expected := make(map[arena.Kind][]byte)
 					switch {
 					case group.ClassList():
-						original := []byte{
-							1,
-							2,
-							1,
-							0,
-						}
+						original := []byte{1, 2, 1, 0}
 						if group == arena.Magic {
-							original = []byte{
-								2,
-								1,
-								0,
-							}
+							original = []byte{2, 1, 0}
 						}
 						if !bytes.Equal(d.Raw(group), original) {
 							t.Fatal(
@@ -88,19 +79,9 @@ func TestArenaNativeWorkflows(t *testing.T) {
 							if err = d.Insert(group, 2, 2); err != nil {
 								t.Fatal(err)
 							}
-							expected[group] = []byte{
-								3,
-								1,
-								2,
-								0,
-							}
+							expected[group] = []byte{3, 1, 2, 0}
 						} else {
-							expected[group] = []byte{
-								3,
-								2,
-								1,
-								0,
-							}
+							expected[group] = []byte{3, 2, 1, 0}
 						}
 						if d.Rows(group)[1].Key != keys[1].Key {
 							t.Fatal("row identity changed")
@@ -115,43 +96,10 @@ func TestArenaNativeWorkflows(t *testing.T) {
 						if err = d.Set(arena.Upgrades, 0, 9); err != nil {
 							t.Fatal(err)
 						}
-						expected[arena.BaseWeapons] = []byte{
-							9,
-							2,
-							3,
-							4,
-							0,
-							5,
-							6,
-							7,
-						}
+						expected[arena.BaseWeapons] = []byte{9, 2, 3, 4, 0, 5, 6, 7}
 						expected[arena.Upgrades] = []byte{
-							9,
-							8,
-							9,
-							0,
-							2,
-							8,
-							9,
-							0,
-							3,
-							8,
-							9,
-							0,
-							4,
-							8,
-							9,
-							0,
-							5,
-							8,
-							9,
-							0,
-							6,
-							8,
-							0,
-							7,
-							0,
-							0xFF,
+							9, 8, 9, 0, 2, 8, 9, 0, 3, 8, 9, 0, 4, 8,
+							9, 0, 5, 8, 9, 0, 6, 8, 0, 7, 0, 0xFF,
 						}
 					case group == arena.LinkUnits:
 						rows := d.Rows(group)
@@ -164,28 +112,8 @@ func TestArenaNativeWorkflows(t *testing.T) {
 							t.Fatal(err)
 						}
 						expected[group] = []byte{
-							1,
-							0,
-							0,
-							0,
-							2,
-							0,
-							0x34,
-							0x12,
-							3,
-							0,
-							4,
-							0,
-							5,
-							0,
-							6,
-							0,
-							7,
-							0,
-							8,
-							0,
-							0,
-							0,
+							1, 0, 0, 0, 2, 0, 0x34, 0x12, 3, 0, 4, 0,
+							5, 0, 6, 0, 7, 0, 8, 0, 0, 0,
 						}
 					}
 					plan, err := s.Arena.Plan(d)
@@ -354,9 +282,7 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 			}
 			switch scenario {
 			case "revision":
-				err = s.Records.Set(records.Units, []int{
-					1,
-				}, "level", 9)
+				err = s.Records.Set(records.Units, []int{1}, "level", 9)
 			case "layout":
 				table := s.Records.Table(records.Classes)
 				err = s.Records.UseLayout(
@@ -422,13 +348,7 @@ func TestArenaRejectsUnsafeChangesWithoutWriting(t *testing.T) {
 }
 
 func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
-	for _, scenario := range []string{
-		"split",
-		"unterminated",
-		"truncated",
-		"upgrade-end",
-		"claims",
-	} {
+	for _, scenario := range []string{"split", "unterminated", "truncated", "upgrade-end", "claims"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewArenaFixture("FE8U")
 			switch scenario {
@@ -437,9 +357,7 @@ func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
 			case "unterminated":
 				f.WriteAt(
 					f.GetPosition("arena_melee"),
-					bytes.Repeat([]byte{
-						1,
-					}, 257),
+					bytes.Repeat([]byte{1}, 257),
 				)
 			case "truncated":
 				f.WritePointer(
@@ -454,24 +372,7 @@ func TestArenaReadIsolationAndResourceClaims(t *testing.T) {
 				f.WritePointer(0x28534, 0x290400)
 				f.WriteAt(
 					0x290400,
-					[]byte{
-						1,
-						1,
-						2,
-						3,
-						4,
-						5,
-						6,
-						0xA9,
-						0,
-						1,
-						2,
-						3,
-						4,
-						5,
-						6,
-						7,
-					},
+					[]byte{1, 1, 2, 3, 4, 5, 6, 0xA9, 0, 1, 2, 3, 4, 5, 6, 7},
 				)
 				f.WritePointer(f.TablePointers("arena_melee")[0], 0x28534)
 			}

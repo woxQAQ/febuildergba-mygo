@@ -21,10 +21,7 @@ func TestItemIconTableWorkflow(t *testing.T) {
 				stride = 32
 			}
 			data := fixture.Bytes()
-			for _, id := range []uint8{
-				2,
-				3,
-			} {
+			for _, id := range []uint8{2, 3} {
 				fixture.WriteAt(
 					address+int(id)*stride,
 					data[address+stride:address+2*stride],
@@ -91,9 +88,7 @@ func TestItemIconTableWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{
-					3,
-				},
+				[]int{3},
 				"icon_id",
 				1,
 			); err != nil {
@@ -118,9 +113,7 @@ func TestItemIconTableWorkflow(t *testing.T) {
 			session.Refresh()
 			if err := session.Records.Set(
 				records.Items,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"icon_id",
 				1,
 			); err != nil {
@@ -181,9 +174,7 @@ func TestOriginalIconTableBounds(t *testing.T) {
 			)
 			fixture.WriteAt(
 				original.address,
-				bytes.Repeat([]byte{
-					0x11,
-				}, original.count*128),
+				bytes.Repeat([]byte{0x11}, original.count*128),
 			)
 			session := testutil.Open(t, fixture)
 			table := session.ItemIcons.Table()

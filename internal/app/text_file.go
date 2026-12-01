@@ -40,10 +40,8 @@ func importTextFile(
 			Title:  title,
 			Filters: []mygo.FileFilter{
 				{
-					Name: "TXT",
-					Extensions: []string{
-						"txt",
-					},
+					Name:       "TXT",
+					Extensions: []string{"txt"},
 				},
 			},
 		})

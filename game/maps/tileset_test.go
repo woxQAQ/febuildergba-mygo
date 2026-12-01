@@ -51,16 +51,7 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 			// An unused invalid definition and unknown terrain ID are retained.
 			copy(
 				original[0x1FF8:],
-				[]byte{
-					0xFF,
-					0xFF,
-					0xEF,
-					0xBE,
-					0xAA,
-					0x55,
-					0x23,
-					0x81,
-				},
+				[]byte{0xFF, 0xFF, 0xEF, 0xBE, 0xAA, 0x55, 0x23, 0x81},
 			)
 			original[0x23FF] = 0xE7
 			compressed, err := gba.CompressLZ77(original)
@@ -259,16 +250,7 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 			}
 			decoded, err := gba.DecompressLZ77(after.Data[at:], 0x2400)
 			want := bytes.Clone(original)
-			copy(want[:8], []byte{
-				1,
-				0,
-				0,
-				0x18,
-				0,
-				0x24,
-				1,
-				0x4C,
-			})
+			copy(want[:8], []byte{1, 0, 0, 0x18, 0, 0x24, 1, 0x4C})
 			want[0x2000] = 0x7F
 			if err != nil || !bytes.Equal(want, decoded) {
 				t.Fatal(
@@ -286,11 +268,7 @@ func TestTilesetDefinitionEditingWorkflow(t *testing.T) {
 					"old payload, graphics, palette, layouts or independent entries changed",
 				)
 			}
-			for _, chapter := range []int{
-				0,
-				1,
-				2,
-			} {
+			for _, chapter := range []int{0, 1, 2} {
 				next, err := s.Maps.NewTilesetDraft(chapter)
 				if err != nil {
 					t.Fatal(err)
@@ -407,9 +385,7 @@ func TestTilesetSharedGraphicsAndWriteFailuresAreAtomic(t *testing.T) {
 				}
 				switch scenario {
 				case "revision":
-					err = s.Records.Set(records.Units, []int{
-						1,
-					}, "level", 9)
+					err = s.Records.Set(records.Units, []int{1}, "level", 9)
 				case "layout":
 					table := s.Records.Table(records.Chapters)
 					err = s.Records.UseLayout(
@@ -607,38 +583,12 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 			original := make([]byte, 0x2400)
 			copy(
 				original,
-				[]byte{
-					0,
-					0,
-					0,
-					0x14,
-					0,
-					0x28,
-					0,
-					0x3C,
-					1,
-					0,
-					1,
-					0,
-					1,
-					0,
-					1,
-					0,
-				},
+				[]byte{0, 0, 0, 0x14, 0, 0x28, 0, 0x3C, 1, 0, 1, 0, 1, 0, 1, 0},
 			)
 			original[0x2000], original[0x2001] = 1, 0x21
 			copy(
 				original[0x1FF8:],
-				[]byte{
-					0xFF,
-					0xFF,
-					0xEF,
-					0xBE,
-					0xAA,
-					0x55,
-					0x23,
-					0x81,
-				},
+				[]byte{0xFF, 0xFF, 0xEF, 0xBE, 0xAA, 0x55, 0x23, 0x81},
 			)
 			original[0x23FF] = 0xE7
 			compressed, err := gba.CompressLZ77(original)
@@ -690,16 +640,7 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 				t.Fatal("file snapshot aliases exported bytes or live draft")
 			}
 			content := bytes.Clone(original)
-			copy(content[:8], []byte{
-				1,
-				0,
-				0,
-				0x18,
-				0,
-				0x24,
-				1,
-				0x4C,
-			})
+			copy(content[:8], []byte{1, 0, 0, 0x18, 0, 0x24, 1, 0x4C})
 			content[0x2000] = 0x7F
 			path := filepath.Join(t.TempDir(), "tiles.mapchip_config")
 			if err := os.WriteFile(path, content, 0o600); err != nil {
@@ -787,11 +728,7 @@ func TestTilesetConfigFileWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, id := range []int{
-				0,
-				1,
-				2,
-			} {
+			for _, id := range []int{0, 1, 2} {
 				next, err := reopened.Maps.NewTilesetDraft(id)
 				if err != nil {
 					t.Fatal(err)
@@ -817,24 +754,7 @@ func TestTilesetConfigImportRejectsInvalidFilesWithoutChangingDrafts(
 	config := make([]byte, 0x2003)
 	copy(
 		config,
-		[]byte{
-			0,
-			0,
-			0,
-			0x14,
-			0,
-			0x28,
-			0,
-			0x3C,
-			1,
-			0,
-			1,
-			0,
-			1,
-			0,
-			1,
-			0,
-		},
+		[]byte{0, 0, 0, 0x14, 0, 0x28, 0, 0x3C, 1, 0, 1, 0, 1, 0, 1, 0},
 	)
 	config[0x2000], config[0x2001] = 1, 0x21
 	config[17] = 0xF0

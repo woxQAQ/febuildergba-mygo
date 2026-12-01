@@ -53,9 +53,7 @@ func (d *ConditionDraft) Events() []Condition {
 		if record.message != nil {
 			event.Texts = nil
 			if *record.message > 0 {
-				event.Texts = []uint16{
-					*record.message,
-				}
+				event.Texts = []uint16{*record.message}
 			}
 		}
 		events[i] = event

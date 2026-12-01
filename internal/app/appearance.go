@@ -47,7 +47,9 @@ func (m *application) restoreAppearance() func() {
 				fault.Wrap(
 					err,
 					"app.save_appearance",
-					fault.Context{Path: path},
+					fault.Context{
+						Path: path,
+					},
 				),
 			)
 		}

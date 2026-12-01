@@ -310,9 +310,7 @@ func (p *Page) roadInput(
 		if roadTool(r.tool) == roadErase {
 			cell = worldmap.RoadCell{}
 		}
-		s.err = road.Stroke([]image.Point{
-			r.selection,
-		}, cell)
+		s.err = road.Stroke([]image.Point{r.selection}, cell)
 		s.plan = nil
 	})
 	x, y, over := canvas.PointerPosition()

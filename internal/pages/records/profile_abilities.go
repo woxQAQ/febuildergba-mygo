@@ -116,9 +116,7 @@ func (a *form) profileAbilities(
 			Width(available).
 			MaxWidthPercent(100).
 			Children(func() {
-				tracks := []ui.Track{
-					ui.Fixed(92),
-				}
+				tracks := []ui.Track{ui.Fixed(92)}
 				for range matrix.stats {
 					tracks = append(tracks, ui.Fr(1))
 				}

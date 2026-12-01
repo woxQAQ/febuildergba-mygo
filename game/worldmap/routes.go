@@ -246,10 +246,7 @@ func validateConnections(routes []Route, id int, nodes [2]int) error {
 	for _, r := range routes {
 		if r.ID == id {
 			r.Nodes = nodes
-		} else if r.Nodes == nodes || r.Nodes == [2]int{
-			nodes[1],
-			nodes[0],
-		} {
+		} else if r.Nodes == nodes || r.Nodes == [2]int{nodes[1], nodes[0]} {
 			return ErrConnections
 		}
 		for _, n := range r.Nodes {

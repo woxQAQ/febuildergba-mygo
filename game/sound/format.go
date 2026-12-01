@@ -129,7 +129,9 @@ func (f Format) owner(id int) romwrite.Owner {
 // does not resolve is reported rather than returned empty: the declaration is
 // wrong, which is not the same as a ROM without songs.
 func Read(data []byte, format Format) (Table, error) {
-	table := Table{Start: -1}
+	table := Table{
+		Start: -1,
+	}
 	start, ok := gba.Pointer(data, format.Table)
 	if !ok {
 		return table, ErrData

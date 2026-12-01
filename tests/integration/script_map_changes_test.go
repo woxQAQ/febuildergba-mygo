@@ -77,9 +77,7 @@ func linkMapChange(t *testing.T, s *game.Session) {
 						before := s.Document.Snapshot()
 						if err = draft.Stroke(
 							index,
-							[]image.Point{
-								point,
-							},
+							[]image.Point{point},
 							replacement,
 						); err != nil {
 							t.Fatal(err)

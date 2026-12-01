@@ -51,11 +51,7 @@ func exportedPalette(
 
 func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 	for _, version := range testutil.Games() {
-		for _, section := range []maps.PaletteSection{
-			maps.NormalPalette,
-			maps.FogPalette,
-			maps.AllPalettes,
-		} {
+		for _, section := range []maps.PaletteSection{maps.NormalPalette, maps.FogPalette, maps.AllPalettes} {
 			t.Run(
 				fmt.Sprintf("%s/%d", version.Name, section),
 				func(t *testing.T) {
@@ -83,10 +79,7 @@ func TestMapPalettePNGEditingAndHistory(t *testing.T) {
 					)
 					f.WriteU16(palette+2, 0x801F)
 					f.WriteU16(palette+162, 0xFC00)
-					f.WriteAt(palette+320, bytes.Repeat([]byte{
-						0xA5,
-						0xD7,
-					}, 96))
+					f.WriteAt(palette+320, bytes.Repeat([]byte{0xA5, 0xD7}, 96))
 					s := testutil.Open(t, f)
 					before := s.Document.Snapshot()
 					source, err := s.Maps.Palette(0)
@@ -478,9 +471,7 @@ func TestMapPalettePNGAndCommitFailuresAreAtomic(t *testing.T) {
 					}
 					switch scenario {
 					case "revision":
-						err = s.Records.Set(records.Units, []int{
-							1,
-						}, "level", 9)
+						err = s.Records.Set(records.Units, []int{1}, "level", 9)
 					case "layout":
 						table := s.Records.Table(records.Chapters)
 						err = s.Records.UseLayout(

@@ -266,13 +266,9 @@ func (f Format) TextUses(data []byte, id uint16) []text.Use {
 				result = append(
 					result,
 					text.Use{
-						Kind: TalkUse,
-						ID:   row.Index,
-						Field: []string{
-							"support_c",
-							"support_b",
-							"support_a",
-						}[rank],
+						Kind:  TalkUse,
+						ID:    row.Index,
+						Field: []string{"support_c", "support_b", "support_a"}[rank],
 					},
 				)
 			}

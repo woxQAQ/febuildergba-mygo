@@ -310,9 +310,7 @@ func (s *Editor) WorldMapUses(
 	var result []WorldMapEvent
 	complete := !index.partial
 	for _, entry := range entries {
-		pending := []int{
-			entry.Entry.Address,
-		}
+		pending := []int{entry.Entry.Address}
 		seen := map[int]bool{}
 		matched := false
 		if entry.Entry.Err != nil {

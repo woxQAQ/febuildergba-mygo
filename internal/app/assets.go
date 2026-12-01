@@ -39,10 +39,8 @@ func importPNG(
 				Title:  title,
 				Filters: []mygo.FileFilter{
 					{
-						Name: "PNG",
-						Extensions: []string{
-							"png",
-						},
+						Name:       "PNG",
+						Extensions: []string{"png"},
 					},
 				},
 			},

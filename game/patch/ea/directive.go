@@ -87,11 +87,9 @@ func (p *preprocessor) directive(line string, pos Pos) error {
 			return err
 		}
 		p.out = append(p.out, p.instr(instr{
-			op: "INCBIN",
-			args: []string{
-				resolved,
-			},
-			pos: pos,
+			op:   "INCBIN",
+			args: []string{resolved},
+			pos:  pos,
 		}))
 		return nil
 	}
@@ -238,10 +236,7 @@ func (p *preprocessor) skippingAbove() bool {
 // libraryIncludes names the Event Assembler extension files this package stands
 // in for. Nothing in the tree carries them, and a definition that includes one
 // expects the macros the prelude provides.
-var libraryIncludes = []string{
-	"eastdlib.event",
-	"extensions/hack installation.txt",
-}
+var libraryIncludes = []string{"eastdlib.event", "extensions/hack installation.txt"}
 
 // libraryInclude reports whether name is one of those files.
 func libraryInclude(name string) bool {

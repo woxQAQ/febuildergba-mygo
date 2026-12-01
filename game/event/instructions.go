@@ -211,142 +211,59 @@ func (result *coreDefinitions) add(
 func fe8CoreDefinitions() []scriptDefinition {
 	var result coreDefinitions
 	add := result.add
-	add(ScriptEnd, []byte{
-		0x20,
-		1,
-		0,
-		0,
-	})
+	add(ScriptEnd, []byte{0x20, 1, 0, 0})
 	add(
 		ScriptWait,
-		[]byte{
-			0x20,
-			0x0E,
-			1,
-			0,
-		},
+		[]byte{0x20, 0x0E, 1, 0},
 		sceneOperand(ScriptFrames, 2, 2, 1, 0x7FFF),
 	)
-	add(ScriptTextStart, []byte{
-		0x20,
-		0x1A,
-		0,
-		0,
-	})
+	add(ScriptTextStart, []byte{0x20, 0x1A, 0, 0})
 	add(
 		ScriptText,
-		[]byte{
-			0x20,
-			0x1B,
-			1,
-			0,
-		},
+		[]byte{0x20, 0x1B, 1, 0},
 		scriptOperand(ScriptTextID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptMoreText,
-		[]byte{
-			0x21,
-			0x1B,
-			1,
-			0,
-		},
+		[]byte{0x21, 0x1B, 1, 0},
 		scriptOperand(ScriptTextID, 2, 2, 0xFFFF),
 	)
-	add(ScriptTextWait, []byte{
-		0x20,
-		0x1D,
-		0,
-		0,
-	})
-	add(ScriptTextClear, []byte{
-		0x22,
-		0x1B,
-		0,
-		0,
-	})
-	add(ScriptWaitUnits, []byte{
-		0x20,
-		0x30,
-		0,
-		0,
-	})
+	add(ScriptTextWait, []byte{0x20, 0x1D, 0, 0})
+	add(ScriptTextClear, []byte{0x22, 0x1B, 0, 0})
+	add(ScriptWaitUnits, []byte{0x20, 0x30, 0, 0})
 	add(
 		ScriptFlagOn,
-		[]byte{
-			0x29,
-			2,
-			0,
-			0,
-		},
+		[]byte{0x29, 2, 0, 0},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptFlagOff,
-		[]byte{
-			0x21,
-			2,
-			0,
-			0,
-		},
+		[]byte{0x21, 2, 0, 0},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptCheckFlag,
-		[]byte{
-			0x21,
-			3,
-			0,
-			0,
-		},
+		[]byte{0x21, 3, 0, 0},
 		scriptOperand(ScriptFlagID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptLabel,
-		[]byte{
-			0x20,
-			8,
-			0,
-			0,
-		},
+		[]byte{0x20, 8, 0, 0},
 		scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptGoto,
-		[]byte{
-			0x20,
-			9,
-			0,
-			0,
-		},
+		[]byte{0x20, 9, 0, 0},
 		scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 	)
 	add(
 		ScriptCall,
-		[]byte{
-			0x40,
-			0x0A,
-			0,
-			0,
-			0,
-			0,
-			0,
-			0,
-		},
+		[]byte{0x40, 0x0A, 0, 0, 0, 0, 0, 0},
 		scriptOperand(ScriptPointer, 4, 4, 0xFFFFFFFF),
 	)
 	add(
 		ScriptSetSlot,
-		[]byte{
-			0x40,
-			5,
-			0,
-			0,
-			0,
-			0,
-			0,
-			0,
-		},
+		[]byte{0x40, 5, 0, 0, 0, 0, 0, 0},
 		scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1),
 		scriptOperand(ScriptSlotValue, 4, 4, 0xFFFFFFFF),
 	)
@@ -361,16 +278,7 @@ func fe8CoreDefinitions() []scriptDefinition {
 	} {
 		add(
 			op,
-			[]byte{
-				0x40 + byte(sub),
-				0x0C,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-			},
+			[]byte{0x40 + byte(sub), 0x0C, 0, 0, 0, 0, 0, 0},
 			scriptOperand(ScriptLabelID, 2, 2, 0xFFFF),
 			scriptOperand(ScriptSlotA, 4, 2, eventSlotCount-1),
 			scriptOperand(ScriptSlotB, 6, 2, eventSlotCount-1),

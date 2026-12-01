@@ -362,10 +362,7 @@ func TestImageInstallRefusesWrongGeometry(t *testing.T) {
 // tile map: the import writes the map its own tile order needs, so the picture
 // reads back unchanged.
 func TestImageInstallWritesItsTileMap(t *testing.T) {
-	for _, compressed := range []bool{
-		false,
-		true,
-	} {
+	for _, compressed := range []bool{false, true} {
 		name := "plain"
 		if compressed {
 			name = "compressed"
@@ -412,16 +409,7 @@ func TestImageInstallWritesItsTileMap(t *testing.T) {
 				)
 			}
 			if !compressed {
-				want := []byte{
-					0,
-					0,
-					1,
-					0,
-					2,
-					0,
-					3,
-					0,
-				}
+				want := []byte{0, 0, 1, 0, 2, 0, 3, 0}
 				if !bytes.Equal(after.Data[mapAt:mapAt+len(want)], want) {
 					t.Fatalf(
 						"tile map: %X want %X",
@@ -455,12 +443,7 @@ func TestCurrentImageNeedsAPointerSlot(t *testing.T) {
 		[]rom.Change{
 			{
 				Offset: imageSlot,
-				Data: []byte{
-					0x12,
-					0x34,
-					0x56,
-					0x78,
-				},
+				Data:   []byte{0x12, 0x34, 0x56, 0x78},
 			},
 		},
 	); err != nil {

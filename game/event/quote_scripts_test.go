@@ -34,12 +34,7 @@ func quoteScriptUses(uses []text.Use) []text.Use {
 }
 
 func TestQuoteScriptBrowsingWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewQuoteScriptFixture(version)
 			s := testutil.Open(t, f)
@@ -369,58 +364,22 @@ func TestQuoteScriptPartialDiscovery(t *testing.T) {
 			case "invalid table":
 				f.WriteU32(f.TablePointers("quote_battle")[0], 0)
 			case "unknown boundary":
-				f.WriteAt(call, []byte{
-					0xFF,
-					0xFF,
-					0xFF,
-					0xFF,
-				})
+				f.WriteAt(call, []byte{0xFF, 0xFF, 0xFF, 0xFF})
 			case "opaque ASM":
-				f.WriteAt(call, []byte{
-					0x40,
-					0x0D,
-					0,
-					0,
-					0,
-					0,
-					0,
-					2,
-				})
+				f.WriteAt(call, []byte{0x40, 0x0D, 0, 0, 0, 0, 0, 2})
 			case "dynamic call":
 				f.WriteU32(call+4, 0xFFFFFFFF)
 			case "cycle":
 				f.WritePointer(call+4, root)
 			case "instruction limit":
-				f.WriteAt(root, bytes.Repeat([]byte{
-					0x20,
-					0x1B,
-					1,
-					0,
-				}, 8192))
+				f.WriteAt(root, bytes.Repeat([]byte{0x20, 0x1B, 1, 0}, 8192))
 			case "entry limit":
 				at := f.GetPosition("quote_battle")
 				raw := f.Bytes()[at : at+16]
 				f.WriteAt(at, bytes.Repeat(raw, 513))
 				f.WriteAt(
 					at+513*16,
-					[]byte{
-						0xFF,
-						0xFF,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-						0,
-					},
+					[]byte{0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 				)
 			case "damaged chapters":
 				for _, site := range f.TablePointers("chapters") {
@@ -450,10 +409,7 @@ func TestQuoteScriptPartialDiscovery(t *testing.T) {
 }
 
 func TestQuoteScriptSplitConsumersAndRoles(t *testing.T) {
-	for _, scenario := range []string{
-		"split consumer",
-		"shared role",
-	} {
+	for _, scenario := range []string{"split consumer", "shared role"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewQuoteScriptFixture("FE7U")
 			if scenario == "split consumer" {
@@ -482,10 +438,7 @@ func TestQuoteScriptSplitConsumersAndRoles(t *testing.T) {
 					t.Fatal("independent split table records omitted", uses)
 				}
 			} else {
-				for _, kind := range []quote.Kind{
-					quote.DeathLyn,
-					quote.DeathOther,
-				} {
+				for _, kind := range []quote.Kind{quote.DeathLyn, quote.DeathOther} {
 					if !slices.ContainsFunc(uses, func(use text.Use) bool {
 						return use.Source == string(kind) &&
 							use.Pointer == f.GetPosition("quote_death_lyn")+4 &&
@@ -513,12 +466,7 @@ func TestQuoteScriptSplitConsumersAndRoles(t *testing.T) {
 }
 
 func TestQuoteScriptEditingWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE7U",
-		"FE7J",
-		"FE8U",
-		"FE8J",
-	} {
+	for _, version := range []string{"FE7U", "FE7J", "FE8U", "FE8J"} {
 		t.Run(version, func(t *testing.T) {
 			f := testutil.NewQuoteScriptFixture(version)
 			s := testutil.Open(t, f)

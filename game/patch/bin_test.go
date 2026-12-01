@@ -67,18 +67,8 @@ func binDefinition(operations ...patch.Operation) *patch.Definition {
 }
 
 func TestBinInstallFixedAndFreeArea(t *testing.T) {
-	fixed := []byte{
-		0xAA,
-		0xBB,
-		0xCC,
-	}
-	free := []byte{
-		1,
-		2,
-		3,
-		4,
-		5,
-	}
+	fixed := []byte{0xAA, 0xBB, 0xCC}
+	free := []byte{1, 2, 3, 4, 5}
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/fixed.bin": &fstest.MapFile{
 			Data: fixed,
@@ -112,11 +102,7 @@ func TestBinInstallFixedAndFreeArea(t *testing.T) {
 	fixedMove := moves[0]
 	if fixedMove.Appended || fixedMove.Address != 0x300000 ||
 		fixedMove.Size != len(fixed) ||
-		!bytes.Equal(fixedMove.Before, []byte{
-			0,
-			0,
-			0,
-		}) ||
+		!bytes.Equal(fixedMove.Before, []byte{0, 0, 0}) ||
 		!bytes.Equal(fixedMove.After, fixed) {
 		t.Fatalf("fixed move: %+v", fixedMove)
 	}
@@ -223,16 +209,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x0BB180,
-			want: []byte{
-				0x00,
-				0x4C,
-				0xA7,
-				0x46,
-				0x50,
-				0xFD,
-				0xE4,
-				0x08,
-			},
+			want:    []byte{0x00, 0x4C, 0xA7, 0x46, 0x50, 0xFD, 0xE4, 0x08},
 		},
 		{
 			name: "unaligned register hook",
@@ -247,18 +224,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x0BB182,
-			want: []byte{
-				0x00,
-				0x00,
-				0x00,
-				0x4C,
-				0xA7,
-				0x46,
-				0x50,
-				0xFD,
-				0xE4,
-				0x08,
-			},
+			want:    []byte{0x00, 0x00, 0x00, 0x4C, 0xA7, 0x46, 0x50, 0xFD, 0xE4, 0x08},
 		},
 		{
 			name: "default register",
@@ -273,16 +239,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x0BB180,
-			want: []byte{
-				0x00,
-				0x48,
-				0x87,
-				0x46,
-				0x50,
-				0xFD,
-				0xE4,
-				0x08,
-			},
+			want:    []byte{0x00, 0x48, 0x87, 0x46, 0x50, 0xFD, 0xE4, 0x08},
 		},
 		{
 			name: "literal pointer",
@@ -297,12 +254,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x300100,
-			want: []byte{
-				0x01,
-				0x00,
-				0x30,
-				0x08,
-			},
+			want:    []byte{0x01, 0x00, 0x30, 0x08},
 		},
 		{
 			name: "branch",
@@ -313,10 +265,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x2694,
-			want: []byte{
-				0x06,
-				0xE0,
-			},
+			want:    []byte{0x06, 0xE0},
 		},
 		{
 			name: "branch link",
@@ -327,12 +276,7 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x4520,
-			want: []byte{
-				0xD2,
-				0xF0,
-				0x4E,
-				0xF8,
-			},
+			want:    []byte{0xD2, 0xF0, 0x4E, 0xF8},
 		},
 		{
 			name: "gba address literal",
@@ -343,20 +287,14 @@ func TestBinJumpInstall(t *testing.T) {
 				},
 			},
 			address: 0x2694,
-			want: []byte{
-				0x06,
-				0xE0,
-			},
+			want:    []byte{0x06, 0xE0},
 		},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
 			document, editor := newBinSession(t, fstest.MapFS{
 				"FE8U/test/payload.bin": &fstest.MapFile{
-					Data: []byte{
-						0x70,
-						0x47,
-					},
+					Data: []byte{0x70, 0x47},
 				},
 			}, nil)
 			before := document.Snapshot()
@@ -393,12 +331,7 @@ func TestBinJumpInstall(t *testing.T) {
 // TestBinClearAndCopy covers the raw BINP/BINAP aliases, a copy that reads an
 // earlier write in the same install, and a zero fill. All share one history.
 func TestBinClearAndCopy(t *testing.T) {
-	payload := []byte{
-		1,
-		2,
-		3,
-		4,
-	}
+	payload := []byte{1, 2, 3, 4}
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{
 			Data: payload,
@@ -441,53 +374,26 @@ func TestBinClearAndCopy(t *testing.T) {
 	}
 	if !bytes.Equal(
 		moves[3].After,
-		[]byte{
-			1,
-			2,
-			3,
-			4,
-			0,
-			0,
-		},
+		[]byte{1, 2, 3, 4, 0, 0},
 	) {
 		t.Fatalf("copy move: % X", moves[3].After)
 	}
-	if !bytes.Equal(moves[4].After, []byte{
-		0,
-		0,
-		0,
-		0,
-	}) {
+	if !bytes.Equal(moves[4].After, []byte{0, 0, 0, 0}) {
 		t.Fatalf("clear move: % X", moves[4].After)
 	}
 	if err := editor.ApplyInstall(plan); err != nil {
 		t.Fatal(err)
 	}
 	after := document.Snapshot()
-	for _, at := range []int{
-		0x300800,
-		0x300900,
-	} {
+	for _, at := range []int{0x300800, 0x300900} {
 		if !bytes.Equal(after.Data[at:at+len(payload)], payload) {
 			t.Fatalf("alias write at 0x%X missing", at)
 		}
 	}
-	if !bytes.Equal(after.Data[0x300600:0x300606], []byte{
-		1,
-		2,
-		3,
-		4,
-		0,
-		0,
-	}) {
+	if !bytes.Equal(after.Data[0x300600:0x300606], []byte{1, 2, 3, 4, 0, 0}) {
 		t.Fatal("copy did not read the earlier write")
 	}
-	if !bytes.Equal(after.Data[0x300700:0x300704], []byte{
-		0,
-		0,
-		0,
-		0,
-	}) {
+	if !bytes.Equal(after.Data[0x300700:0x300704], []byte{0, 0, 0, 0}) {
 		t.Fatal("clear did not zero the target")
 	}
 	if !document.Undo() ||
@@ -592,14 +498,10 @@ func TestBinRelocation(t *testing.T) {
 func TestBinInstallUnsupportedOperations(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{
-			Data: []byte{
-				0x90,
-			},
+			Data: []byte{0x90},
 		},
 		"secret.bin": &fstest.MapFile{
-			Data: []byte{
-				0x91,
-			},
+			Data: []byte{0x91},
 		},
 	}, nil)
 	before := document.Snapshot()
@@ -835,11 +737,7 @@ func TestBinInstallUnsupportedOperations(t *testing.T) {
 }
 
 func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
-	payload := []byte{
-		1,
-		2,
-		3,
-	}
+	payload := []byte{1, 2, 3}
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{
 			Data: payload,
@@ -925,12 +823,7 @@ func TestBinInstallClaimsStaleAndOverlap(t *testing.T) {
 	}
 	if layered := document.Snapshot().Data[0x300000:0x300004]; !bytes.Equal(
 		layered,
-		[]byte{
-			1,
-			1,
-			2,
-			3,
-		},
+		[]byte{1, 1, 2, 3},
 	) {
 		t.Fatalf("layered bytes: % X", layered)
 	}
@@ -1028,12 +921,7 @@ func TestBinInstallSlidesRegion(t *testing.T) {
 func TestUninstallRevertsARecordedInstall(t *testing.T) {
 	document, editor := newBinSession(t, fstest.MapFS{
 		"FE8U/test/payload.bin": &fstest.MapFile{
-			Data: []byte{
-				0x11,
-				0x22,
-				0x33,
-				0x44,
-			},
+			Data: []byte{0x11, 0x22, 0x33, 0x44},
 		},
 	}, nil)
 	before := document.Snapshot()
@@ -1130,12 +1018,7 @@ func TestBinInstallRestoresFromTheReferenceImage(t *testing.T) {
 		[]rom.Change{
 			{
 				Offset: 0xA0,
-				Data: []byte{
-					0xEE,
-					0xEE,
-					0xEE,
-					0xEE,
-				},
+				Data:   []byte{0xEE, 0xEE, 0xEE, 0xEE},
 			},
 		},
 	); err != nil {

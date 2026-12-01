@@ -205,7 +205,9 @@ func (e *Editor) PlanSampleImport(
 			result.Record = reuse.At
 			result.Reused = true
 			result.PreviousLength = reuse.Extent
-			plan = &Plan{sample: &result}
+			plan = &Plan{
+				sample: &result,
+			}
 			plan.commit = edit.NewCommit(
 				d.binding,
 				"voicegroup",
@@ -224,7 +226,9 @@ func (e *Editor) PlanSampleImport(
 		return nil, result, err
 	}
 	result.Record = at
-	plan = &Plan{sample: &result}
+	plan = &Plan{
+		sample: &result,
+	}
 	plan.commit = edit.NewCommit(d.binding, "voicegroup", builder.Plan().Edit)
 	return plan, result, nil
 }

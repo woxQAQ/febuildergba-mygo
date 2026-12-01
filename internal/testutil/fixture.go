@@ -205,20 +205,10 @@ func gameFixture(
 	skip := layout.skip
 	f := NewFixture(id, size)
 	const unitBase, classBase, itemBase, chapterBase = 0x200000, 0x204000, 0x208000, 0x20C000
-	for i, name := range []string{
-		"units",
-		"classes",
-		"items",
-		"chapters",
-	} {
+	for i, name := range []string{"units", "classes", "items", "chapters"} {
 		f.tablePointers[name] = slices.Clone(pointers[i])
 	}
-	for i, base := range []int{
-		unitBase,
-		classBase,
-		itemBase,
-		chapterBase,
-	} {
+	for i, base := range []int{unitBase, classBase, itemBase, chapterBase} {
 		for _, address := range pointers[i] {
 			f.WritePointer(address, base)
 		}

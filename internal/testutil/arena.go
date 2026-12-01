@@ -85,14 +85,7 @@ func NewArenaFixture(version string) *FixtureBuilder {
 		"arena_upgrades",
 		"arena_link",
 	}
-	addresses := []int{
-		0x290001,
-		0x290001,
-		0x290002,
-		0x290100,
-		0x290120,
-		0x290160,
-	}
+	addresses := []int{0x290001, 0x290001, 0x290002, 0x290100, 0x290120, 0x290160}
 	for i, sites := range pointers {
 		for _, site := range sites {
 			f.WritePointer(site, addresses[i])
@@ -100,87 +93,21 @@ func NewArenaFixture(version string) *FixtureBuilder {
 		f.MarkPosition(names[i], addresses[i])
 		f.tablePointers[names[i]] = sites
 	}
-	f.WriteAt(addresses[0], []byte{
-		1,
-		2,
-		1,
-		0,
-		0xA5,
-		0xA6,
-	})
-	f.WriteAt(addresses[3], []byte{
-		1,
-		2,
-		3,
-		4,
-		0,
-		5,
-		6,
-		7,
-		0xB5,
-		0xB6,
-	})
+	f.WriteAt(addresses[0], []byte{1, 2, 1, 0, 0xA5, 0xA6})
+	f.WriteAt(addresses[3], []byte{1, 2, 3, 4, 0, 5, 6, 7, 0xB5, 0xB6})
 	f.WriteAt(
 		addresses[4],
 		[]byte{
-			1,
-			8,
-			9,
-			0,
-			2,
-			8,
-			9,
-			0,
-			3,
-			8,
-			9,
-			0,
-			4,
-			8,
-			9,
-			0,
-			5,
-			8,
-			9,
-			0,
-			6,
-			8,
-			0,
-			7,
-			0,
-			0xFF,
-			0xC5,
-			0xC6,
+			1, 8, 9, 0, 2, 8, 9, 0, 3, 8, 9, 0, 4, 8, 9, 0, 5, 8, 9, 0, 6, 8, 0, 7, 0,
+			0xFF, 0xC5, 0xC6,
 		},
 	)
 	if len(pointers) == 6 {
 		f.WriteAt(
 			addresses[5],
 			[]byte{
-				1,
-				0,
-				0,
-				0,
-				2,
-				0,
-				0x34,
-				0x12,
-				3,
-				0,
-				4,
-				0,
-				5,
-				0,
-				6,
-				0,
-				7,
-				0,
-				8,
-				0,
-				9,
-				0,
-				0xD5,
-				0xD6,
+				1, 0, 0, 0, 2, 0, 0x34, 0x12, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 8, 0, 9,
+				0, 0xD5, 0xD6,
 			},
 		)
 	}

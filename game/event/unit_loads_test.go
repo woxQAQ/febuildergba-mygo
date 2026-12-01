@@ -48,10 +48,7 @@ func loadSceneFixture(
 }
 
 func TestScriptLoadSceneWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE8J",
-		"FE8U",
-	} {
+	for _, version := range []string{"FE8J", "FE8U"} {
 		t.Run(version, func(t *testing.T) {
 			f, raw := loadSceneFixture(t, version)
 			s := testutil.Open(t, f)
@@ -95,10 +92,7 @@ func TestScriptLoadSceneWorkflow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, source := range []int{
-				root + 12,
-				root + 24,
-			} {
+			for _, source := range []int{root + 12, root + 24} {
 				found := false
 				for _, group := range groups.Groups {
 					if group.Pointer == source {
@@ -178,32 +172,13 @@ func TestScriptLoadSceneWorkflow(t *testing.T) {
 				t.Fatal(err)
 			}
 			packed := append(
-				[]byte{
-					0x20,
-					0x0E,
-					3,
-					0,
-				},
+				[]byte{0x20, 0x0E, 3, 0},
 				changed[:len(changed)-4]...)
 			packed = append(
 				packed,
 				[]byte{
-					0x42,
-					0x2C,
-					0,
-					0,
-					0,
-					0x90,
-					0x25,
-					8,
-					0x20,
-					0x30,
-					0,
-					0,
-					0x20,
-					1,
-					0,
-					0,
+					0x42, 0x2C, 0, 0, 0, 0x90, 0x25, 8, 0x20, 0x30, 0, 0, 0x20,
+					1, 0, 0,
 				}...)
 			after := s.Document.Snapshot()
 			if !plan.Relocated() ||
@@ -371,9 +346,7 @@ func TestScriptLoadSourceChanges(t *testing.T) {
 					Changes: []rom.Change{
 						{
 							Offset: 0x100,
-							Data: []byte{
-								0x55,
-							},
+							Data:   []byte{0x55},
 						},
 					},
 				},
@@ -486,12 +459,7 @@ func TestScriptLoadUnprovenSources(t *testing.T) {
 				t.Fatal(err)
 			}
 			want := bytes.Clone(before.Data)
-			copy(want[root+len(raw)-8:], []byte{
-				0,
-				0x80,
-				0x25,
-				8,
-			})
+			copy(want[root+len(raw)-8:], []byte{0, 0x80, 0x25, 8})
 			if !bytes.Equal(want, s.Document.Snapshot().Data) {
 				t.Fatal(
 					"explicit load choice changed its source or unrelated bytes",

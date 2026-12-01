@@ -132,13 +132,7 @@ func (entry *mapChangesState) pending() bool {
 		return false
 	}
 	row := rows[entry.selected]
-	original := [5]int{
-		row.ID,
-		row.Bounds.Min.X,
-		row.Bounds.Min.Y,
-		row.Bounds.Dx(),
-		row.Bounds.Dy(),
-	}
+	original := [5]int{row.ID, row.Bounds.Min.X, row.Bounds.Min.Y, row.Bounds.Dx(), row.Bounds.Dy()}
 	for index, text := range entry.fields {
 		value, err := input.ParseInteger(text)
 		if err != nil || value != int64(original[index]) {

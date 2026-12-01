@@ -35,61 +35,30 @@ func fe8LoadDefinitions() []scriptDefinition {
 			argument = 0
 		}
 		result = append(result, scriptDefinition{
-			op: entry.op,
-			raw: []byte{
-				0x40 + byte(index),
-				0x2C,
-				argument,
-				0,
-				0,
-				0,
-				0,
-				0,
-			},
-			fields: []ScriptField{
-				policy,
-				pointer,
-			},
-			help: entry.help,
+			op:     entry.op,
+			raw:    []byte{0x40 + byte(index), 0x2C, argument, 0, 0, 0, 0, 0},
+			fields: []ScriptField{policy, pointer},
+			help:   entry.help,
 		})
 	}
 	return append(
 		result,
 		scriptDefinition{
-			op: ScriptEnqueueSlot,
-			raw: []byte{
-				0x20,
-				7,
-				1,
-				0,
-			},
-			fields: []ScriptField{
-				scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1),
-			},
-			help: "script_queue_push_help",
+			op:     ScriptEnqueueSlot,
+			raw:    []byte{0x20, 7, 1, 0},
+			fields: []ScriptField{scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1)},
+			help:   "script_queue_push_help",
 		},
 		scriptDefinition{
-			op: ScriptEnqueueSlot1,
-			raw: []byte{
-				0x21,
-				7,
-				0,
-				0,
-			},
+			op:   ScriptEnqueueSlot1,
+			raw:  []byte{0x21, 7, 0, 0},
 			help: "script_queue_push1_help",
 		},
 		scriptDefinition{
-			op: ScriptDequeueSlot,
-			raw: []byte{
-				0x22,
-				7,
-				2,
-				0,
-			},
-			fields: []ScriptField{
-				scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1),
-			},
-			help: "script_queue_pop_help",
+			op:     ScriptDequeueSlot,
+			raw:    []byte{0x22, 7, 2, 0},
+			fields: []ScriptField{scriptOperand(ScriptSlot, 2, 2, eventSlotCount-1)},
+			help:   "script_queue_pop_help",
 		},
 	)
 }

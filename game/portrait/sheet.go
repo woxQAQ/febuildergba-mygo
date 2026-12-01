@@ -116,9 +116,7 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 			{0, 0, 80, height, 0, 0},
 		}
 		sheet.image = image.NewRGBA(image.Rect(0, 0, 80, height))
-		sheet.parts = []assetPart{
-			part,
-		}
+		sheet.parts = []assetPart{part}
 		return sheet, sheet.render()
 	}
 	if f.Mode != nil && f.Mode(data) != Standard {
@@ -141,21 +139,11 @@ func (f Format) sheet(data []byte, id int) (assetSheet, error) {
 		return sheet, err
 	}
 	sheet.image = image.NewRGBA(image.Rect(0, 0, 128, 112))
-	sheet.parts = []assetPart{
-		main,
-		mini,
-	}
+	sheet.parts = []assetPart{main, mini}
 	if f.MouthTilesOffset >= 0 {
 		mouthPieces := make([][6]int, 6)
 		for i := range mouthPieces {
-			mouthPieces[i] = [6]int{
-				(i % 3) * 32,
-				80 + (i/3)*16,
-				32,
-				16,
-				0,
-				i * 16,
-			}
+			mouthPieces[i] = [6]int{(i % 3) * 32, 80 + (i/3)*16, 32, 16, 0, i * 16}
 		}
 		mouth, readErr := readAssetPart(data, assetPart{
 			pointer: at + f.MouthTilesOffset,

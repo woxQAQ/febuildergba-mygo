@@ -16,11 +16,7 @@ import (
 )
 
 func globalKinds(version string) []terrain.Kind {
-	kinds := []terrain.Kind{
-		terrain.Recovery,
-		terrain.StatusRecovery,
-		terrain.InfoDisplay,
-	}
+	kinds := []terrain.Kind{terrain.Recovery, terrain.StatusRecovery, terrain.InfoDisplay}
 	if version != "FE6" {
 		kinds = append(kinds, terrain.Ballista)
 	}
@@ -57,13 +53,7 @@ func globalPositions(
 }
 
 func TestSharedTerrainTableWorkflow(t *testing.T) {
-	for _, version := range []string{
-		"FE8U",
-		"FE8J",
-		"FE7U",
-		"FE7J",
-		"FE6",
-	} {
+	for _, version := range []string{"FE8U", "FE8J", "FE7U", "FE7J", "FE6"} {
 		for _, kind := range globalKinds(version) {
 			t.Run(version+"/"+string(kind), func(t *testing.T) {
 				f := testutil.NewTerrainGlobalsFixture(version)
@@ -216,10 +206,7 @@ func TestSharedTerrainTableRejectsUnavailableAndStale(t *testing.T) {
 }
 
 func TestSharedTerrainTableEmptyAndDamaged(t *testing.T) {
-	for _, scenario := range []string{
-		"empty",
-		"damaged",
-	} {
+	for _, scenario := range []string{"empty", "damaged"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := testutil.NewTerrainGlobalsFixture("FE8U")
 			site := f.GetPosition("terrain_recovery_site")

@@ -46,16 +46,9 @@ func NewTerrainGlobalsFixture(version string) *FixtureBuilder {
 	f.MarkPosition("terrain_info_site", v.info)
 	f.MarkPosition("terrain_ballista_site", v.ballista)
 	write := func(site, at int, fill byte) {
-		raw := bytes.Repeat([]byte{
-			fill,
-		}, count+4)
+		raw := bytes.Repeat([]byte{fill}, count+4)
 		raw[0], raw[2], raw[count-1] = 0xFF, 0xFE, 0x80
-		copy(raw[count:], []byte{
-			0xA1,
-			0xB2,
-			0xC3,
-			0xD4,
-		})
+		copy(raw[count:], []byte{0xA1, 0xB2, 0xC3, 0xD4})
 		f.WriteAt(at, raw)
 		if site != 0 {
 			f.WritePointer(site, at)
@@ -105,33 +98,16 @@ func NewTerrainFixture(version string) *FixtureBuilder {
 	const movement, bonus = 0x320001, 0x321001
 	f.MarkPosition("terrain_movement", movement)
 	f.MarkPosition("terrain_bonus", bonus)
-	raw := bytes.Repeat([]byte{
-		7,
-	}, count+4)
+	raw := bytes.Repeat([]byte{7}, count+4)
 	raw[0], raw[1], raw[2], raw[3], raw[4], raw[12] = 0xFF, 1, 0, 0x80, 0xFE, 2
-	copy(raw[count:], []byte{
-		0xA1,
-		0xB2,
-		0xC3,
-		0xD4,
-	})
+	copy(raw[count:], []byte{0xA1, 0xB2, 0xC3, 0xD4})
 	f.WriteAt(movement, raw)
-	raw = bytes.Repeat([]byte{
-		0,
-	}, count+4)
+	raw = bytes.Repeat([]byte{0}, count+4)
 	raw[0], raw[12], raw[31] = 0xFE, 20, 30
-	copy(raw[count:], []byte{
-		0xE1,
-		0xF2,
-		0xA3,
-		0xB4,
-	})
+	copy(raw[count:], []byte{0xE1, 0xF2, 0xA3, 0xB4})
 	f.WriteAt(bonus, raw)
 	f.WritePointer(base+normal, movement+1)
-	for _, id := range []int{
-		1,
-		2,
-	} {
+	for _, id := range []int{1, 2} {
 		class := base + id*stride
 		f.WritePointer(class+normal, movement)
 		f.WritePointer(class+avoid, bonus)

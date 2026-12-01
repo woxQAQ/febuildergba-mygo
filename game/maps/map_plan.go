@@ -260,10 +260,7 @@ func (s *Editor) mapWriteSite(
 				mapChangesOverlap(s.image.Data, binding.Root, id, overlap) {
 				return edit.ErrLayout
 			}
-			key := [2]int{
-				address,
-				binding.CompressedLimit,
-			}
+			key := [2]int{address, binding.CompressedLimit}
 			length := binding.Length
 			if binding.CompressedLimit > 0 {
 				if seen[key] {

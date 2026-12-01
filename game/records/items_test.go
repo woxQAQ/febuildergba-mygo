@@ -22,16 +22,7 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 			fixture.WriteU32(address+8, 0x80801001)
 			fixture.WriteAt(
 				address+12,
-				[]byte{
-					0xDE,
-					0xAD,
-					0x11,
-					0x08,
-					0xFF,
-					0x12,
-					0x34,
-					0x08,
-				},
+				[]byte{0xDE, 0xAD, 0x11, 0x08, 0xFF, 0x12, 0x34, 0x08},
 			)
 			session := testutil.Open(t, fixture)
 			before := session.Document.Snapshot()
@@ -75,9 +66,7 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 				}
 				if err := session.Records.Set(
 					records.Items,
-					[]int{
-						0,
-					},
+					[]int{0},
 					change.field,
 					options[index].Value,
 				); err != nil {
@@ -109,9 +98,7 @@ func TestItemPresetEditingWorkflow(t *testing.T) {
 			}
 			if err := session.Records.Set(
 				records.Items,
-				[]int{
-					0,
-				},
+				[]int{0},
 				"combat.range",
 				0x12,
 			); err != nil {

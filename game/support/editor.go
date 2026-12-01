@@ -238,11 +238,7 @@ func (d *Draft) Remove(index int) error {
 	if index < 0 || index >= count {
 		return edit.ErrValue
 	}
-	for _, base := range []int{
-		0,
-		n,
-		2 * n,
-	} {
+	for _, base := range []int{0, n, 2 * n} {
 		copy(d.raw[base+index:base+count-1], d.raw[base+index+1:base+count])
 		d.raw[base+count-1] = 0
 	}
@@ -437,11 +433,9 @@ func (e *Editor) plan(
 		}
 		r := e.format.Read(image.Data, unit)
 		move := Move{
-			Unit:   unit.ID,
-			Before: r.Address,
-			Pointers: []int{
-				unit.Pointer,
-			},
+			Unit:     unit.ID,
+			Before:   r.Address,
+			Pointers: []int{unit.Pointer},
 		}
 		for _, other := range units {
 			if _, changed := pending[other.ID]; changed {

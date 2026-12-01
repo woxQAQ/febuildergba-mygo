@@ -33,10 +33,8 @@ func chooseReference(
 			Title:  title,
 			Filters: []mygo.FileFilter{
 				{
-					Name: "GBA",
-					Extensions: []string{
-						"gba",
-					},
+					Name:       "GBA",
+					Extensions: []string{"gba"},
 				},
 			},
 		})
@@ -88,10 +86,8 @@ func exportPatchData(
 			DefaultPath: name,
 			Filters: []mygo.FileFilter{
 				{
-					Name: "Text",
-					Extensions: []string{
-						"txt",
-					},
+					Name:       "Text",
+					Extensions: []string{"txt"},
 				},
 			},
 		})
@@ -128,10 +124,8 @@ func importPatchData(
 			Title:  locales.PatchesImportRecords(),
 			Filters: []mygo.FileFilter{
 				{
-					Name: "Text",
-					Extensions: []string{
-						"txt",
-					},
+					Name:       "Text",
+					Extensions: []string{"txt"},
 				},
 			},
 		})

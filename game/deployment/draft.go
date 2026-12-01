@@ -128,12 +128,7 @@ func deploymentFields(stride int) []Field {
 			},
 		)
 	} else {
-		for i, id := range []string{
-			"deploy_start_x",
-			"deploy_start_y",
-			"deploy_end_x",
-			"deploy_end_y",
-		} {
+		for i, id := range []string{"deploy_start_x", "deploy_start_y", "deploy_end_x", "deploy_end_y"} {
 			fields = append(
 				fields,
 				Field{
@@ -146,12 +141,7 @@ func deploymentFields(stride int) []Field {
 			)
 		}
 	}
-	for i, id := range []string{
-		"deploy_item_1",
-		"deploy_item_2",
-		"deploy_item_3",
-		"deploy_item_4",
-	} {
+	for i, id := range []string{"deploy_item_1", "deploy_item_2", "deploy_item_3", "deploy_item_4"} {
 		fields = append(
 			fields,
 			Field{
@@ -163,12 +153,7 @@ func deploymentFields(stride int) []Field {
 			},
 		)
 	}
-	for i, id := range []string{
-		"deploy_ai_1",
-		"deploy_ai_2",
-		"deploy_ai_3",
-		"deploy_ai_4",
-	} {
+	for i, id := range []string{"deploy_ai_1", "deploy_ai_2", "deploy_ai_3", "deploy_ai_4"} {
 		fields = append(
 			fields,
 			Field{
