@@ -59,12 +59,10 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 	// Two display modes address the decoded frame data: mode 0 holds two frames and mode 1
 	// holds one, so a test can state where a range begins and ends.
 	for mode := range 12 {
-		start := 0
-		switch {
-		case mode == 1:
-			start = 40
-		case mode > 1:
-			start = 64
+		starts := []int{0, 40, 64, 96}
+		start := 96
+		if mode < len(starts) {
+			start = starts[mode]
 		}
 		f.WriteU32(section+mode*4, uint32(start)) // #nosec G115 -- a fixture's own offset.
 	}
@@ -115,37 +113,44 @@ func fixtureSheet() []byte {
 	return sheet
 }
 
-// fixtureFrameData holds three frame records: two inside mode 0's range and one inside
-// mode 1's. Each names the sheet and the start of its sprites.
+// fixtureFrameData holds four frame records: two inside mode 0's range, one in mode 1's and
+// one in mode 2's. The last names a different sprite list, so composition is visible.
 func fixtureFrameData(sheetAt int) []byte {
-	data := make([]byte, 64)
-	write := func(at int) {
+	data := make([]byte, 128)
+	write := func(at, oam int) {
 		data[at+3] = 0x86
 		// #nosec G115 -- a fixture's own offsets.
 		binary.LittleEndian.PutUint32(data[at+4:], uint32(0x08000000+sheetAt))
-		binary.LittleEndian.PutUint32(data[at+8:], 0)
+		// #nosec G115 -- a fixture's own offsets.
+		binary.LittleEndian.PutUint32(data[at+8:], uint32(oam))
 	}
-	write(4)
-	write(20)
-	write(44)
-	data[0] = 0x00
-	data[1] = 0x00
-	data[2] = 0x00
+	write(4, 0)
+	write(20, 0)
+	write(44, 0)
+	write(68, 24)
 	data[3] = 0x85
 	return data
 }
 
-// fixtureOAM is one sprite at the canvas origin, drawing tile zero with palette group one,
-// followed by the end of the list.
+// fixtureOAM holds two sprite lists: the first draws tile zero with palette group one at the
+// canvas origin, the second tile one with group zero eight pixels to the right. Each list
+// ends with a record whose first byte is one.
 func fixtureOAM() []byte {
-	oam := make([]byte, spriteSize*2)
-	oam[1] = 0x00                                          // square, no rotation
-	oam[3] = 0x00                                          // one tile, no flip
-	oam[4] = 0x00                                          // sheet cell 0,0
-	oam[5] = 0x10                                          // palette group one
-	binary.LittleEndian.PutUint16(oam[6:], uint16(0xFF6C)) // -0x94: the canvas origin
-	binary.LittleEndian.PutUint16(oam[8:], uint16(0xFFA8)) // -0x58
+	oam := make([]byte, spriteSize*4)
+	sprite := func(at, cell, group, x int) {
+		// #nosec G115 -- a fixture's own cell, group and position.
+		oam[at+4] = byte(cell)
+		// #nosec G115 -- a fixture's own cell, group and position.
+		oam[at+5] = byte(group << 4)
+		// #nosec G115 -- a fixture's own cell, group and position.
+		binary.LittleEndian.PutUint16(oam[at+6:], uint16(x-0x94))
+		// The stored Y is signed, so the origin is written as its two's complement.
+		binary.LittleEndian.PutUint16(oam[at+8:], 0xFFA8)
+	}
+	sprite(0, 0, 1, 0)
 	oam[spriteSize] = 1
+	sprite(spriteSize*2, 1, 0, 8)
+	oam[spriteSize*3] = 1
 	return oam
 }
 
@@ -153,8 +158,8 @@ func fixtureOAM() []byte {
 // test can see which group a sprite selected.
 func fixturePalette() []byte {
 	palette := make([]byte, 128)
-	binary.LittleEndian.PutUint16(palette[32+2:], 0x001F)
-	binary.LittleEndian.PutUint16(palette[2:], 0x03E0)
+	binary.LittleEndian.PutUint16(palette[32+2:], 0x001F) // group one, color one: red
+	binary.LittleEndian.PutUint16(palette[2*2:], 0x7C00)  // group zero, color two: blue
 	return palette
 }
 

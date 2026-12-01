@@ -23,23 +23,64 @@ func TestAnimationSectionsSplitTheFrameData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(sections) != 2 {
-		t.Fatalf("sections = %+v", sections)
+	byMode := make(map[int][]animation.Frame, len(sections))
+	for _, section := range sections {
+		byMode[section.Index] = section.Frames
 	}
-	if sections[0].Index != 0 || len(sections[0].Frames) != 2 {
-		t.Fatalf("mode 0 = %+v", sections[0])
+	// Mode 0 addresses its own range, mode 2 addresses the one beside it, and modes 1 and 3
+	// count frames over the whole stream because their pairs live in two ranges.
+	if len(byMode[0]) != 2 || len(byMode[2]) != 1 {
+		t.Fatalf("own ranges = %v", byMode)
 	}
-	if sections[1].Index != 1 || len(sections[1].Frames) != 1 {
-		t.Fatalf("mode 1 = %+v", sections[1])
+	if len(byMode[1]) != 4 || len(byMode[3]) != 4 {
+		t.Fatalf("paired modes = %v", byMode)
 	}
-	first := sections[0].Frames[0]
+	first := byMode[0][0]
 	fixture := testutil.NewAnimationFixture("FE8U")
 	if first.At != 4 ||
 		first.Graphics != 0x08000000+fixture.GetPosition("animation_sheet") {
 		t.Fatalf("first frame = %+v", first)
 	}
-	if sections[0].Frames[1].At != 20 {
-		t.Fatalf("second frame = %+v", sections[0].Frames[1])
+	if byMode[0][1].At != 20 {
+		t.Fatalf("second frame = %+v", byMode[0][1])
+	}
+	if byMode[2][0].At != 68 || byMode[2][0].OAM != 24 {
+		t.Fatalf("paired frame = %+v", byMode[2][0])
+	}
+}
+
+// TestAnimationRenderComposesAModeWithItsWeaponTable covers the pairing: modes 1 and 3 draw
+// their own image over the same-numbered frame of the next mode, so a body and its weapon
+// both show. A mode that addresses its own range draws only that.
+func TestAnimationRenderComposesAModeWithItsWeaponTable(t *testing.T) {
+	session, _ := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	list, err := session.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := list.Records[0]
+	composed, err := animation.Render(data, record, 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The body's sprite sits at the origin, the weapon table's eight pixels to the right.
+	if got := composed.RGBAAt(0, 0); got != (color.RGBA{R: 0xF8, A: 0xFF}) {
+		t.Fatalf("body pixel = %+v", got)
+	}
+	if got := composed.RGBAAt(8, 0); got != (color.RGBA{B: 0xF8, A: 0xFF}) {
+		t.Fatalf("weapon pixel = %+v", got)
+	}
+	// Mode 2 draws only its own frame, and mode 0 only its own.
+	own, err := animation.Render(data, record, 2, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := own.RGBAAt(0, 0); got.A != 0 {
+		t.Fatalf("mode 2 drew the body: %+v", got)
+	}
+	if got := own.RGBAAt(8, 0); got != (color.RGBA{B: 0xF8, A: 0xFF}) {
+		t.Fatalf("mode 2 weapon pixel = %+v", got)
 	}
 }
 

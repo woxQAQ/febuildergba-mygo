@@ -75,20 +75,43 @@ func (r Record) Sections(data []byte) ([]Section, error) {
 	}
 	sections := make([]Section, 0, len(starts))
 	for index := range starts {
-		start, end := starts[index], len(frameData)
-		if index+1 < len(starts) {
-			end = starts[index+1]
-		}
-		if start == 0 {
-			end = starts[1]
-		}
-		if end == 0 || end > len(frameData) || start >= end {
+		start, end := sectionRange(starts, index, len(frameData))
+		if start >= end {
 			continue
 		}
-		frames := framesOf(frameData, start, end)
-		sections = append(sections, Section{Index: index, Frames: frames})
+		sections = append(sections, Section{
+			Index:  index,
+			Frames: framesOf(frameData, start, end),
+		})
 	}
 	return sections, nil
+}
+
+// wholeStream reports the modes whose frame numbers count over the whole decoded stream.
+// The pinned renderer treats modes 1 and 3 that way: their frames are the ones the body and
+// weapon tables interleave, so a number cannot be read off their own range alone.
+func wholeStream(mode int) bool {
+	return mode == 1 || mode == 3 || mode >= SectionSlots
+}
+
+// sectionRange is one mode's range inside the decoded frame data, repaired the way the
+// pinned reader repairs it: a zero start falls back to the second entry's start, a zero end
+// runs to the end of the stream, and modes 1 and 3 address the whole stream.
+func sectionRange(starts []int, index, length int) (start, end int) {
+	if wholeStream(index) {
+		return 0, length
+	}
+	start, end = starts[index], length
+	if index+1 < len(starts) {
+		end = starts[index+1]
+	}
+	if start == 0 {
+		end = starts[1]
+	}
+	if end == 0 || end > length {
+		end = length
+	}
+	return start, end
 }
 
 // sectionStarts reads the mode table: one offset per display mode, each a position in
@@ -139,17 +162,91 @@ type sprite struct {
 	flipH, flipV   bool
 }
 
-// Render draws one frame of one section onto a transparent canvas. Records are drawn last
-// to first, which is the order the pinned renderer uses; a rotation or scaling entry is
-// drawn untransformed, because the affine matrices are not part of this step.
-func Render(data []byte, record Record, section, frame int) (*image.RGBA, error) {
-	sections, err := record.Sections(data)
+// Render draws one frame of one mode onto a transparent canvas. Records are drawn last to
+// first, which is the order the pinned renderer uses; a rotation or scaling entry is drawn
+// untransformed, because the affine matrices are not part of this step.
+//
+// Modes 1 and 3 pair a body with the weapon table beside it: their image is laid over the
+// same-numbered frame of the next mode. An animation whose mode 0 says it has no weapon has
+// no such pair, and a weapon table that holds no frame with that number is drawn as no
+// pair either, which is how the pinned renderer treats both cases.
+func Render(data []byte, record Record, mode, frame int) (*image.RGBA, error) {
+	paint, err := newPainter(data, record)
 	if err != nil {
 		return nil, err
 	}
+	sections, err := paint.sections()
+	if err != nil {
+		return nil, err
+	}
+	body, err := paint.frame(sections, mode, frame)
+	if err != nil {
+		return nil, err
+	}
+	if !wholeStream(mode) || paint.weaponless() {
+		return body, nil
+	}
+	base, err := paint.frame(sections, mode+1, frame)
+	if err != nil {
+		return body, nil
+	}
+	compose(base, body)
+	return base, nil
+}
+
+// painter holds the payloads a render decodes once, so composing two modes does not decode
+// them twice.
+type painter struct {
+	data     []byte
+	record   Record
+	frameRaw []byte
+	starts   []int
+	sheet    []byte
+	palette  []byte
+	oam      []byte
+}
+
+func newPainter(data []byte, record Record) (*painter, error) {
+	if record.Section < 0 || record.Frame < 0 || record.Palette < 0 ||
+		record.Right < 0 {
+		return nil, ErrFrame
+	}
+	frameRaw, err := gba.DecompressLZ77(data[record.Frame:], payloadLimit)
+	if err != nil {
+		return nil, err
+	}
+	starts, err := sectionStarts(data, record.Section)
+	if err != nil {
+		return nil, err
+	}
+	palette, err := gba.DecompressLZ77(data[record.Palette:], paletteLimit)
+	if err != nil {
+		return nil, err
+	}
+	oam, err := gba.DecompressLZ77(data[record.Right:], payloadLimit)
+	if err != nil {
+		return nil, err
+	}
+	return &painter{
+		data:     data,
+		record:   record,
+		frameRaw: frameRaw,
+		starts:   starts,
+		palette:  palette,
+		oam:      oam,
+	}, nil
+}
+
+func (p *painter) sections() ([]Section, error) {
+	return p.record.Sections(p.data)
+}
+
+// frame draws one frame of one mode. A mode without that frame number is reported, so the
+// caller can tell "no pair" from "draws nothing".
+func (p *painter) frame(sections []Section, mode, frame int) (*image.RGBA, error) {
 	var chosen *Section
 	for index := range sections {
-		if sections[index].Index == section {
+		if sections[index].Index == mode {
 			chosen = &sections[index]
 			break
 		}
@@ -158,37 +255,52 @@ func Render(data []byte, record Record, section, frame int) (*image.RGBA, error)
 		return nil, ErrFrame
 	}
 	entry := chosen.Frames[frame]
-	sheetAt, ok := resolve(data, entry.Graphics)
+	sheetAt, ok := resolve(p.data, entry.Graphics)
 	if !ok {
 		return nil, ErrFrame
 	}
-	sheet, err := gba.DecompressLZ77(data[sheetAt:], payloadLimit)
-	if err != nil {
-		return nil, err
+	if p.sheet == nil {
+		sheet, err := gba.DecompressLZ77(p.data[sheetAt:], payloadLimit)
+		if err != nil {
+			return nil, err
+		}
+		if len(sheet) < sheetWidth*sheetHeight/2 {
+			return nil, ErrFrame
+		}
+		p.sheet = sheet
 	}
-	if len(sheet) < sheetWidth*sheetHeight/2 {
-		return nil, ErrFrame
-	}
-	if record.Palette < 0 {
-		return nil, ErrFrame
-	}
-	palette, err := gba.DecompressLZ77(data[record.Palette:], paletteLimit)
-	if err != nil {
-		return nil, err
-	}
-	if record.Right < 0 {
-		return nil, ErrFrame
-	}
-	oam, err := gba.DecompressLZ77(data[record.Right:], payloadLimit)
-	if err != nil {
-		return nil, err
-	}
-	sprites := parseSprites(oam, entry.OAM)
 	canvas := image.NewRGBA(image.Rect(0, 0, CanvasWidth, CanvasHeight))
-	for _, sprite := range slices.Backward(sprites) {
-		drawSprite(canvas, sheet, palette, sprite)
+	sprites := parseSprites(p.oam, entry.OAM)
+	for _, one := range slices.Backward(sprites) {
+		drawSprite(canvas, p.sheet, p.palette, one)
 	}
 	return canvas, nil
+}
+
+// weaponless reports the marker the pinned renderer reads from mode 0: a 0x85 record whose
+// first byte is 0x02 says the class attacks without a weapon, so modes 1 and 3 have no
+// weapon table to compose with.
+func (p *painter) weaponless() bool {
+	start, end := sectionRange(p.starts, 0, len(p.frameRaw))
+	for at := start; at+4 <= end && at+4 <= len(p.frameRaw); at += 4 {
+		if p.frameRaw[at+3] == 0x85 && p.frameRaw[at] == 0x02 {
+			return true
+		}
+	}
+	return false
+}
+
+// compose draws overlay onto base, skipping the transparent index.
+func compose(base, overlay *image.RGBA) {
+	for y := range CanvasHeight {
+		for x := range CanvasWidth {
+			pixel := overlay.RGBAAt(x, y)
+			if pixel.A == 0 {
+				continue
+			}
+			base.SetRGBA(x, y, pixel)
+		}
+	}
 }
 
 // parseSprites decodes the records starting at one offset. A record whose first byte is
