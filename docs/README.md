@@ -37,6 +37,7 @@
 | 补丁目录与状态        | [目录、定义格式、条件与状态判定](reference/patches.md)                        | [补丁操作](user-guide.md#补丁)                                                                    |
 | 支援                  | [人物关系、数值同步、对话、属性加成与消费者](reference/supports.md)           | [支援操作](user-guide.md#支援)                                                                    |
 | 歌曲与音色            | [歌曲表、歌曲头、名称来源与可写字段](reference/audio.md)                      | [音乐操作](user-guide.md#音乐)                                                                    |
+| 战斗动画（盘点中）    | [链路、动画记录、段／帧／OAM 与旧版操作](reference/animations.md)             | 尚无新版入口，缺口见[覆盖矩阵](coverage.md#战斗动画)                                               |
 
 ## 暂缓设计与历史
 
