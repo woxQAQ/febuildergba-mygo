@@ -2,7 +2,7 @@
   <img src="resources/icon.png" alt="FEBuilderGBA 图标" width="112">
 </p>
 
-# FEBuilderGBA
+# FEBuilderGBA-MYGO
 
 用 Go 与 [MyGo](https://github.com/egoist/mygo) 原生重写的 Fire Emblem GBA ROM 编辑器。界面与领域逻辑脱离旧版 C#／.NET 运行环境，一份 ROM 一个窗口，编辑直接落在内存文档上。
 
