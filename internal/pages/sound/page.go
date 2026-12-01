@@ -96,6 +96,9 @@ type Page struct {
 	importSong  ui.Handle
 	// Export hands the rendered file to the window, which owns the save dialog.
 	Export func(name string, content []byte)
+	// Audition hands a rendering to the window, which writes it to the cache and asks
+	// the desktop to play it.
+	Audition func(name string, content []byte)
 	// ExportWave hands a decoded sample to the same dialog.
 	ExportWave func(name string, content []byte)
 	// ChooseSample asks the window for a WAV file to import as a sample. The bytes
@@ -149,7 +152,7 @@ func (p *Page) OpenVoiceGroup(address int) {
 func (p *Page) Reset() {
 	fresh := New(p.state)
 	fresh.Export, fresh.ExportWave, fresh.ChooseSource = p.Export, p.ExportWave, p.ChooseSource
-	fresh.ChooseSample = p.ChooseSample
+	fresh.ChooseSample, fresh.Audition = p.ChooseSample, p.Audition
 	*p = *fresh
 }
 
@@ -560,6 +563,12 @@ func (p *Page) heading(
 				})
 			})
 			ui.PopoverMenuButton(c.Key("song-actions"), locales.SongActions(), func(menu *ui.Menu) {
+				if menu.Item(locales.SongAudition()).
+					Tooltip(locales.SongAuditionHint()).
+					Disabled(p.state.Busy || !readable || p.Audition == nil).
+					Chosen() {
+					p.audition(song)
+				}
 				if menu.Item(locales.SongExportMidi()).
 					Tooltip(locales.SongExportHint()).
 					Disabled(p.state.Busy || !readable || p.Export == nil).

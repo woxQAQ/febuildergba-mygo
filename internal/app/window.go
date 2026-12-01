@@ -120,6 +120,15 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.ExportMIDI = func(name string, content []byte) {
 		exportMIDI(win, a, name, content)
 	}
+	a.Actions.AuditionSong = func(name string, content []byte) {
+		background(
+			win,
+			a,
+			"app.audition",
+			func() error { return audition(name, content) },
+			nil,
+		)
+	}
 	a.Actions.ExportPatchData = func(name string, content []byte) {
 		exportPatchData(win, a, name, content)
 	}

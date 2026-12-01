@@ -91,6 +91,8 @@
   "open_reference": "Open {target}",
   "song_actions": "Song actions",
   "song_apply": "Apply changes",
+  "song_audition": "Audition (system MIDI player)",
+  "song_audition_hint": "Renders the song to a MIDI file in the cache directory and opens it with the desktop's player. Notes, tempo and loop points come from the ROM; the instruments are the player's, so this is not the ROM's own mix.",
   "song_change": "Song {id}: priority {p0}→{p1}, reverb {r0}→{r1}, voice group {v0}→{v1}",
   "song_command_add_note": "Add note",
   "song_command_add_note_hint": "Inserts a note after the selected command with placeholder values and moves the whole stream to a new offset. Its operands are editable afterwards.",

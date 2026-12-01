@@ -932,6 +932,26 @@ func (msgs Messages) SongApply() string {
 	return Catalog.Format(msgs.locale, "song_apply", nil)
 }
 
+// SongAudition says "Audition (system MIDI player)"
+// in the language the app shows.
+func SongAudition() string { return In(i18n.Locale()).SongAudition() }
+
+// SongAudition says "Audition (system MIDI player)"
+// in the language of msgs.
+func (msgs Messages) SongAudition() string {
+	return Catalog.Format(msgs.locale, "song_audition", nil)
+}
+
+// SongAuditionHint says "Renders the song to a MIDI file in the cache directory and opens it with the desktop's player. Notes, tempo and loop …"
+// in the language the app shows.
+func SongAuditionHint() string { return In(i18n.Locale()).SongAuditionHint() }
+
+// SongAuditionHint says "Renders the song to a MIDI file in the cache directory and opens it with the desktop's player. Notes, tempo and loop …"
+// in the language of msgs.
+func (msgs Messages) SongAuditionHint() string {
+	return Catalog.Format(msgs.locale, "song_audition_hint", nil)
+}
+
 // SongChange says "Song {id}: priority {p0}→{p1}, reverb {r0}→{r1}, voice group {v0}→{v1}"
 // in the language the app shows.
 func SongChange(id string, p0 string, p1 string, r0 string, r1 string, v0 string, v1 string) string {

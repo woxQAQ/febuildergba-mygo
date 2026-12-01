@@ -65,6 +65,7 @@ type Actions struct {
 	ChooseReference           func(func(error))
 	ExportPatchData           func(string, []byte)
 	ExportMIDI                func(string, []byte)
+	AuditionSong              func(string, []byte)
 	ExportSample              func(string, []byte)
 	ChooseSongSource          func(func([]byte, string, error))
 	ChooseSample              func(func([]byte, string, error))
@@ -227,6 +228,11 @@ func New() *Workspace {
 	w.songs.Export = func(name string, content []byte) {
 		if w.Actions.ExportMIDI != nil {
 			w.Actions.ExportMIDI(name, content)
+		}
+	}
+	w.songs.Audition = func(name string, content []byte) {
+		if w.Actions.AuditionSong != nil {
+			w.Actions.AuditionSong(name, content)
 		}
 	}
 	w.songs.ExportWave = func(name string, content []byte) {

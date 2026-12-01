@@ -88,6 +88,8 @@
   "open_reference": "打开{target}",
   "song_actions": "曲目操作",
   "song_apply": "应用修改",
+  "song_audition": "试听（系统 MIDI 播放器）",
+  "song_audition_hint": "把当前歌曲渲染成 MIDI 写到缓存目录，并交给系统默认播放器。音符、速度与循环点来自 ROM，乐器由播放器决定，因此不是 ROM 原声混音。",
   "song_change": "歌曲 {id}：优先级 {p0}→{p1}，混响 {r0}→{r1}，音色组 {v0}→{v1}",
   "song_command_add_note": "新增音符",
   "song_command_add_note_hint": "在选中指令后插入一个带占位值的音符，并把整条轨道搬到新地址；插入后可改它的参数。",

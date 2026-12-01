@@ -206,14 +206,33 @@ func copyReview(plan *sound.Plan) string {
 	)
 }
 
+// audition renders the selected song and hands it to the window, which writes it to the
+// cache and asks the desktop to play it. The rendering is the same MIDI file the export
+// writes; the instruments are the desktop player's, not the ROM's.
+func (p *Page) audition(song sound.Song) {
+	if p.Audition == nil || p.state.Busy {
+		return
+	}
+	file, err := renderSong(p.state.Session.Document.Snapshot().Data, song)
+	if err != nil {
+		p.state.Report("editor.operation", err)
+		return
+	}
+	p.Audition(fmt.Sprintf("song %03d.mid", song.ID), file)
+}
+
+// renderSong is the MIDI rendering both the export and the audition hand out.
+func renderSong(data []byte, song sound.Song) ([]byte, error) {
+	return sound.ExportMIDI(data, song)
+}
+
 // export renders the selected song and hands the bytes to the window. The render reads
 // the current snapshot, so a draft with pending edits is not what lands in the file.
 func (p *Page) export(song sound.Song) {
 	if p.Export == nil || p.state.Busy {
 		return
 	}
-	data := p.state.Session.Document.Snapshot().Data
-	file, err := sound.ExportMIDI(data, song)
+	file, err := renderSong(p.state.Session.Document.Snapshot().Data, song)
 	if err != nil {
 		p.state.Report("editor.operation", err)
 		return
