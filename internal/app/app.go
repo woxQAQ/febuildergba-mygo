@@ -12,6 +12,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/internal/applog"
+	"github.com/woxQAQ/febuildergba-mygo/internal/appstate"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -22,7 +23,7 @@ type application struct {
 	hexWindows map[*mygo.Window]*hexEditorWindow
 	// diagnosticWindows holds one scan window per ROM.
 	diagnosticWindows map[*mygo.Window]*diagnosticWindow
-	development       *developmentSession
+	development       *appstate.Session
 	logBuffer         *applog.RingBuffer
 	logWindow         *mygo.Window
 	appearanceUpdates chan mygo.ThemeSource
@@ -54,7 +55,7 @@ func Run(paths []string) (err error) {
 		if err != nil {
 			applog.RecordError("app.dev_cache", err)
 		} else {
-			m.development = newDevelopmentSession(
+			m.development = appstate.New(
 				filepath.Join(
 					directory,
 					"febuildergba-mygo",
@@ -64,8 +65,8 @@ func Run(paths []string) (err error) {
 			)
 		}
 	}
-	defer m.development.close()
-	remembered, err := m.development.startupPaths(paths)
+	defer m.development.Close()
+	remembered, err := m.development.StartupPaths(paths)
 	applog.RecordError("app.restore_dev_session", err)
 	if err == nil {
 		paths = remembered

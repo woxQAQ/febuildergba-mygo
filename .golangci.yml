@@ -25,6 +25,15 @@ linters:
             - $gostd
             - github.com/woxQAQ/febuildergba-mygo/fault$
             - github.com/woxQAQ/febuildergba-mygo/internal/applog$
+        appstate:
+          files:
+            - "${config-path}/internal/appstate/**.go"
+          list-mode: strict
+          allow:
+            - $gostd
+            - github.com/woxQAQ/febuildergba-mygo/fault$
+            - github.com/woxQAQ/febuildergba-mygo/internal/applog$
+            - github.com/woxQAQ/febuildergba-mygo/internal/appstate$
         no-applog:
           files:
             - "${config-path}/{game,rom,romwrite,gba,fault}/**.go"

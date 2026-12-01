@@ -74,8 +74,12 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.Open = func() {
 		m.openDialog(win, a)
 	}
-	a.Actions.OpenDiagnostics = func() { m.openDiagnostic(win) }
-	a.Actions.OpenHexEditor = func() { m.openHexEditor(win) }
+	a.Actions.OpenDiagnostics = func() {
+		m.openDiagnostic(win)
+	}
+	a.Actions.OpenHexEditor = func() {
+		m.openHexEditor(win)
+	}
 	a.Actions.OpenLog = m.openLogViewer
 	a.Actions.OpenHex = func(address, length int) {
 		if tool := m.openHexEditor(win); tool != nil {
@@ -307,6 +311,18 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	m.setMenu()
 	m.rememberROMs()
 	return win
+}
+
+// rememberROMs hands the open ROM paths to the developer cache. It runs after a
+// window opens or closes, so a rebuild restores the same set.
+func (m *application) rememberROMs() {
+	var paths []string
+	for _, page := range m.windows {
+		if page.Editor.Session != nil {
+			paths = append(paths, page.Editor.Session.Document.State().Path)
+		}
+	}
+	m.development.Remember(paths)
 }
 
 func checkExternal(win *mygo.Window, a *pages.Workspace) {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/internal/applog"
+	"github.com/woxQAQ/febuildergba-mygo/internal/appstate"
 )
 
 // restoreAppearance applies the saved source before the first window opens.
@@ -40,7 +41,7 @@ func (m *application) restoreAppearance() func() {
 	go func() {
 		defer close(done)
 		for source := range updates {
-			err := writeStateFile(path, []byte(string(source)+"\n"))
+			err := appstate.Write(path, []byte(string(source)+"\n"))
 			applog.RecordError(
 				"app.save_appearance",
 				fault.Wrap(

@@ -1,10 +1,12 @@
-package app
+package appstate_test
 
 import (
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/woxQAQ/febuildergba-mygo/internal/appstate"
 )
 
 func TestDeveloperROMRestoreWorkflow(t *testing.T) {
@@ -24,8 +26,8 @@ func TestDeveloperROMRestoreWorkflow(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	session := newDevelopmentSession(cache, true)
-	if paths, err := session.startupPaths(nil); err != nil || len(paths) != 0 {
+	session := appstate.New(cache, true)
+	if paths, err := session.StartupPaths(nil); err != nil || len(paths) != 0 {
 		t.Fatal("first launch restore", paths, err)
 	}
 	snapshot := []string{
@@ -33,11 +35,11 @@ func TestDeveloperROMRestoreWorkflow(t *testing.T) {
 		first,
 		first,
 	}
-	session.remember(snapshot)
+	session.Remember(snapshot)
 	snapshot[0] = "changed caller slice"
-	session.close()
-	reopened := newDevelopmentSession(cache, true)
-	paths, err := reopened.startupPaths(nil)
+	session.Close()
+	reopened := appstate.New(cache, true)
+	paths, err := reopened.StartupPaths(nil)
 	if err != nil || !slices.Equal(paths, []string{
 		first,
 		second,
@@ -47,27 +49,27 @@ func TestDeveloperROMRestoreWorkflow(t *testing.T) {
 	explicit := []string{
 		second,
 	}
-	chosen, err := reopened.startupPaths(explicit)
+	chosen, err := reopened.StartupPaths(explicit)
 	if err != nil || !slices.Equal(chosen, explicit) {
 		t.Fatal("explicit ROM did not override restore")
 	}
 	for range 30 {
-		reopened.remember([]string{
+		reopened.Remember([]string{
 			first,
 		})
 	}
-	reopened.remember([]string{
+	reopened.Remember([]string{
 		second,
 	})
-	reopened.close()
-	latest := newDevelopmentSession(cache, true)
-	paths, err = latest.startupPaths(nil)
+	reopened.Close()
+	latest := appstate.New(cache, true)
+	paths, err = latest.StartupPaths(nil)
 	if err != nil || !slices.Equal(paths, []string{
 		second,
 	}) {
 		t.Fatal("writer did not retain latest snapshot", paths, err)
 	}
-	latest.close()
+	latest.Close()
 	for _, path := range []string{
 		first,
 		second,
@@ -78,20 +80,20 @@ func TestDeveloperROMRestoreWorkflow(t *testing.T) {
 		}
 	}
 	productionPath := filepath.Join(root, "production", "dev-session.json")
-	disabled := newDevelopmentSession(productionPath, false)
-	disabled.remember([]string{
+	disabled := appstate.New(productionPath, false)
+	disabled.Remember([]string{
 		first,
 	})
-	if paths, err := disabled.startupPaths(nil); err != nil || len(paths) != 0 {
+	if paths, err := disabled.StartupPaths(nil); err != nil || len(paths) != 0 {
 		t.Fatal("production restored dev state")
 	}
-	if paths, err := disabled.startupPaths(
+	if paths, err := disabled.StartupPaths(
 		explicit,
 	); err != nil ||
 		!slices.Equal(paths, explicit) {
 		t.Fatal("production explicit paths")
 	}
-	disabled.close()
+	disabled.Close()
 	if _, err := os.Stat(productionPath); !os.IsNotExist(err) {
 		t.Fatal("production wrote developer cache")
 	}
@@ -102,21 +104,21 @@ func TestDeveloperROMRestoreWorkflow(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	damaged := newDevelopmentSession(cache, true)
-	if _, err := damaged.startupPaths(nil); err == nil {
+	damaged := appstate.New(cache, true)
+	if _, err := damaged.StartupPaths(nil); err == nil {
 		t.Fatal("damaged session silently accepted")
 	}
-	if paths, err := damaged.startupPaths(
+	if paths, err := damaged.StartupPaths(
 		explicit,
 	); err != nil ||
 		!slices.Equal(paths, explicit) {
 		t.Fatal("damaged cache prevented explicit open")
 	}
-	damaged.remember(explicit)
-	damaged.close()
-	recovered := newDevelopmentSession(cache, true)
-	paths, err = recovered.startupPaths(nil)
-	recovered.close()
+	damaged.Remember(explicit)
+	damaged.Close()
+	recovered := appstate.New(cache, true)
+	paths, err = recovered.StartupPaths(nil)
+	recovered.Close()
 	if err != nil || !slices.Equal(paths, explicit) {
 		t.Fatal("successful open did not replace damaged cache")
 	}

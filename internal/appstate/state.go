@@ -1,12 +1,16 @@
-package app
+// Package appstate persists application-owned state: preference and cache files
+// that outlive a window but never describe ROM contents.
+package appstate
 
 import (
 	"os"
 	"path/filepath"
 )
 
-// writeStateFile replaces application-owned state after the contents are written.
-func writeStateFile(path string, content []byte) error {
+// Write replaces one state file after the new contents are written. Each file is
+// staged in its own directory and renamed, so a failed write cannot truncate the
+// previous contents.
+func Write(path string, content []byte) error {
 	directory := filepath.Dir(path)
 	err := os.MkdirAll(directory, 0o700)
 	if err != nil {
