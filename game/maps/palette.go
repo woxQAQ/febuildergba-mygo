@@ -6,13 +6,11 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"slices"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/gba"
-	"github.com/woxQAQ/febuildergba-mygo/rom"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
 
@@ -190,11 +188,6 @@ func (p *Palette) PNG(section PaletteSection) ([]byte, error) {
 
 // PaletteDraft replaces only the chosen slots. The opposite tone, unused color
 // bits and every source byte outside the 320-byte native palette remain intact.
-type PaletteDraft struct {
-	source  *Palette
-	section PaletteSection
-	content []byte
-}
 
 func (p *Palette) ImportPNG(
 	section PaletteSection,
@@ -307,44 +300,6 @@ func paletteChanges(before, after []byte) []PaletteChange {
 	return changes
 }
 
-func (s *Editor) paletteUses(p *Palette) ([]Use, error) {
-	uses, err := s.mapResourceUses(s.format, PaletteField, p.pointer, p.address)
-	if err != nil {
-		return nil, err
-	}
-	if !slices.ContainsFunc(
-		uses,
-		func(use Use) bool {
-			return use.Updated && use.Chapter == p.chapter
-		},
-	) {
-		return nil, rom.ErrStale
-	}
-	return uses, nil
-}
-
-func (d *PaletteDraft) Current(
-	s *Editor,
-) bool {
-	return d != nil && d.source.Current(s)
-}
-
-func (d *PaletteDraft) Section() PaletteSection {
-	return d.section
-}
-
-func (d *PaletteDraft) Image(section PaletteSection) (*image.Paletted, error) {
-	return paletteChart(d.content, section)
-}
-
-// PalettePreview separates unreadable graphics or layouts from valid colors.
-type PalettePreview struct {
-	Map        Preview
-	Tileset    Preview
-	MapErr     error
-	TilesetErr error
-}
-
 func (p *Palette) preview(data []byte, section PaletteSection) PalettePreview {
 	if section != NormalPalette && section != FogPalette {
 		return PalettePreview{
@@ -377,16 +332,6 @@ func (p *Palette) Preview(section PaletteSection) PalettePreview {
 	return p.preview(p.original, section)
 }
 
-func (d *PaletteDraft) Preview(section PaletteSection) PalettePreview {
-	return d.source.preview(d.content, section)
-}
-
-type PaletteChange struct {
-	Index  int
-	Before color.RGBA
-	After  color.RGBA
-}
-
 type PalettePlan struct {
 	commit  *edit.Commit
 	plan    romwrite.WritePlan
@@ -394,102 +339,4 @@ type PalettePlan struct {
 	pointer int
 	changes []PaletteChange
 	uses    []Use
-}
-
-func (p *PalettePlan) Current(
-	s *Editor,
-) bool {
-	return p != nil && p.commit.Current(s.context)
-}
-
-func (p *PalettePlan) Source() int {
-	return p.source
-}
-
-func (p *PalettePlan) Pointer() int {
-	return p.pointer
-}
-
-func (p *PalettePlan) Destination() int {
-	return p.plan.Destination.Start
-}
-
-func (p *PalettePlan) Length() int {
-	return p.plan.Destination.End - p.plan.Destination.Start
-}
-
-func (p *PalettePlan) Changes() []PaletteChange {
-	return slices.Clone(p.changes)
-}
-
-func (p *PalettePlan) Uses() []Use {
-	return slices.Clone(p.uses)
-}
-
-func (s *Editor) PlanPalette(
-	draft *PaletteDraft,
-) (result *PalettePlan, err error) {
-	defer func() {
-		err = fault.Wrap(err, "game.plan_map_palette", fault.Context{
-			Resource: PaletteField,
-		})
-	}()
-	s.Refresh()
-	if draft == nil || draft.source == nil {
-		return nil, rom.ErrStale
-	}
-	if err := draft.source.binding.Check(s.context); err != nil {
-		return nil, err
-	}
-	if bytes.Equal(draft.source.original, draft.content) {
-		return nil, edit.ErrValue
-	}
-	uses, err := s.paletteUses(draft.source)
-	if err != nil {
-		return nil, err
-	}
-	changes := paletteChanges(draft.source.original, draft.content)
-	builder := romwrite.NewBuilder(
-		s.image.Data,
-		romwrite.Protection{
-			Pointer: func(_ []byte, _ romwrite.Owner, site int) error {
-				return s.mapWriteSite(s.format, site, PaletteField)
-			},
-		},
-	)
-	if _, err := builder.Replace(
-		draft.content,
-		romwrite.PointerSite{
-			Owner:        resourceOwner(PaletteField, draft.source.pointer),
-			Address:      draft.source.pointer,
-			ExpectedWord: gba.Uint32(s.image.Data, draft.source.pointer),
-		},
-	); err != nil {
-		return nil, err
-	}
-	plan := builder.Plan()
-	return &PalettePlan{
-		commit:  edit.NewCommit(draft.source.binding, PaletteField, plan.Edit),
-		plan:    plan,
-		source:  draft.source.address,
-		pointer: draft.source.pointer,
-		changes: changes,
-		uses:    uses,
-	}, nil
-}
-
-func (s *Editor) ApplyPalette(plan *PalettePlan) (err error) {
-	defer func() {
-		err = fault.Wrap(err, "game.apply_map_palette", fault.Context{
-			Resource: PaletteField,
-		})
-	}()
-	if plan == nil {
-		return rom.ErrStale
-	}
-	if err := plan.commit.Apply(s.context); err != nil {
-		return err
-	}
-	s.Refresh()
-	return nil
 }
