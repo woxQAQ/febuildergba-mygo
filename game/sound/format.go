@@ -343,6 +343,7 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				Start: song.VoiceGroupAt,
 				End:   song.VoiceGroupAt + 4,
 				Owner: owner,
+				Host:  owner,
 				Site:  true,
 			})
 		}
@@ -355,7 +356,10 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				Start: site,
 				End:   site + 4,
 				Owner: owner,
-				Site:  true,
+				// The header is the record this word sits in, so the song may
+				// redirect its own track without asking the header's owner.
+				Host: owner,
+				Site: true,
 			})
 			// A walked track has an extent, so the word can be a pointer position
 			// without reporting a dangling reference: what it names is claimed.

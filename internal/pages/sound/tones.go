@@ -1,7 +1,6 @@
 package sound
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 
@@ -11,67 +10,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
-
-// tracks lists what each declared track reaches: the walk is the only way to know a
-// track's extent, so the list is read only and reports a stream that does not end.
-func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
-	data := p.state.Session.Document.Snapshot().Data
-	tracks := song.TrackList(data)
-	columns := []ui.TableColumn{
-		{
-			ID:    "track",
-			Title: locales.SongTrackIndex(),
-			Width: 58,
-			Align: ui.End,
-		},
-		{
-			ID:    "notes",
-			Title: locales.SongTrackNotes(),
-			Width: 64,
-			Align: ui.End,
-		},
-		{
-			ID:    "ticks",
-			Title: locales.SongTrackTicks(),
-			Width: 72,
-			Align: ui.End,
-		},
-		{
-			ID:    "bytes",
-			Title: locales.SongTrackBytes(),
-			Width: 68,
-			Align: ui.End,
-		},
-		{
-			ID:       "address",
-			Title:    locales.SongTrackAddress(),
-			MinWidth: 102,
-		},
-	}
-	ui.Table(c.Key("track-rows"), &current.trackList, columns, len(tracks),
-		func(row, column int) {
-			track := tracks[row]
-			switch column {
-			case 0:
-				ui.Textf(c, "%d", track.Index).FontFeatures("tnum")
-			case 1:
-				ui.Textf(c, "%d", track.Notes).FontFeatures("tnum")
-			case 2:
-				ui.Textf(c, "%d", track.Ticks).FontFeatures("tnum")
-			case 3:
-				ui.Textf(c, "%d", track.Length()).FontFeatures("tnum")
-			case 4:
-				element := components.TableCell(
-					c,
-					fmt.Sprintf("0x%08X", track.Address),
-				).Font("monospace")
-				if track.Err != nil {
-					element.TextColor(c.Theme().Danger).
-						Tooltip(locales.SongTrackUnreadable())
-				}
-			}
-		}).Grow(1).Height(0).MinHeight(96)
-}
 
 // tones shows the voice group the selected song names. The type byte decides what
 // the rest of the row means, so only the three parameter bytes are editable.

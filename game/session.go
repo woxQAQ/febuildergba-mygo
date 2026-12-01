@@ -252,7 +252,8 @@ func Open(path string) (session *Session, err error) {
 		s.Sprites = sprite.New(context, spriteFormat)
 		s.ItemIcons = itemicon.New(context, format.icons)
 		s.Songs = sound.New(context, format.songs, sound.Source{
-			ProtectRange: s.protectRange,
+			ProtectRange:   s.protectRange,
+			ProtectPointer: s.protectPointer,
 		})
 		s.Images = graphics.New(context, map[graphics.Kind]graphics.Backend{
 			graphics.Portrait: format.portraits,

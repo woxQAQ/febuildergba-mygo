@@ -944,6 +944,306 @@ func (msgs Messages) SongChange(id string, p0 string, p1 string, r0 string, r1 s
 	return Catalog.Format(msgs.locale, "song_change", map[string]any{"id": id, "p0": p0, "p1": p1, "r0": r0, "r1": r1, "v0": v0, "v1": v1})
 }
 
+// SongCommandAddNote says "Add note"
+// in the language the app shows.
+func SongCommandAddNote() string { return In(i18n.Locale()).SongCommandAddNote() }
+
+// SongCommandAddNote says "Add note"
+// in the language of msgs.
+func (msgs Messages) SongCommandAddNote() string {
+	return Catalog.Format(msgs.locale, "song_command_add_note", nil)
+}
+
+// SongCommandAddNoteHint says "Inserts a note after the selected command with placeholder values and moves the whole stream to a new offset. Its ope…"
+// in the language the app shows.
+func SongCommandAddNoteHint() string { return In(i18n.Locale()).SongCommandAddNoteHint() }
+
+// SongCommandAddNoteHint says "Inserts a note after the selected command with placeholder values and moves the whole stream to a new offset. Its ope…"
+// in the language of msgs.
+func (msgs Messages) SongCommandAddNoteHint() string {
+	return Catalog.Format(msgs.locale, "song_command_add_note_hint", nil)
+}
+
+// SongCommandAddWait says "Add wait"
+// in the language the app shows.
+func SongCommandAddWait() string { return In(i18n.Locale()).SongCommandAddWait() }
+
+// SongCommandAddWait says "Add wait"
+// in the language of msgs.
+func (msgs Messages) SongCommandAddWait() string {
+	return Catalog.Format(msgs.locale, "song_command_add_wait", nil)
+}
+
+// SongCommandAddWaitHint says "Inserts a wait of 24 ticks (one quarter note) after the selected command."
+// in the language the app shows.
+func SongCommandAddWaitHint() string { return In(i18n.Locale()).SongCommandAddWaitHint() }
+
+// SongCommandAddWaitHint says "Inserts a wait of 24 ticks (one quarter note) after the selected command."
+// in the language of msgs.
+func (msgs Messages) SongCommandAddWaitHint() string {
+	return Catalog.Format(msgs.locale, "song_command_add_wait_hint", nil)
+}
+
+// SongCommandCall says "Call"
+// in the language the app shows.
+func SongCommandCall() string { return In(i18n.Locale()).SongCommandCall() }
+
+// SongCommandCall says "Call"
+// in the language of msgs.
+func (msgs Messages) SongCommandCall() string {
+	return Catalog.Format(msgs.locale, "song_command_call", nil)
+}
+
+// SongCommandDelete says "Delete command"
+// in the language the app shows.
+func SongCommandDelete() string { return In(i18n.Locale()).SongCommandDelete() }
+
+// SongCommandDelete says "Delete command"
+// in the language of msgs.
+func (msgs Messages) SongCommandDelete() string {
+	return Catalog.Format(msgs.locale, "song_command_delete", nil)
+}
+
+// SongCommandDeleteHint says "Removes the selected command. The end of the track stays, and a stream that would no longer read back the same is ref…"
+// in the language the app shows.
+func SongCommandDeleteHint() string { return In(i18n.Locale()).SongCommandDeleteHint() }
+
+// SongCommandDeleteHint says "Removes the selected command. The end of the track stays, and a stream that would no longer read back the same is ref…"
+// in the language of msgs.
+func (msgs Messages) SongCommandDeleteHint() string {
+	return Catalog.Format(msgs.locale, "song_command_delete_hint", nil)
+}
+
+// SongCommandEnd says "End"
+// in the language the app shows.
+func SongCommandEnd() string { return In(i18n.Locale()).SongCommandEnd() }
+
+// SongCommandEnd says "End"
+// in the language of msgs.
+func (msgs Messages) SongCommandEnd() string {
+	return Catalog.Format(msgs.locale, "song_command_end", nil)
+}
+
+// SongCommandEot says "Sustain end"
+// in the language the app shows.
+func SongCommandEot() string { return In(i18n.Locale()).SongCommandEot() }
+
+// SongCommandEot says "Sustain end"
+// in the language of msgs.
+func (msgs Messages) SongCommandEot() string {
+	return Catalog.Format(msgs.locale, "song_command_eot", nil)
+}
+
+// SongCommandGate says "Gate"
+// in the language the app shows.
+func SongCommandGate() string { return In(i18n.Locale()).SongCommandGate() }
+
+// SongCommandGate says "Gate"
+// in the language of msgs.
+func (msgs Messages) SongCommandGate() string {
+	return Catalog.Format(msgs.locale, "song_command_gate", nil)
+}
+
+// SongCommandKey says "Key"
+// in the language the app shows.
+func SongCommandKey() string { return In(i18n.Locale()).SongCommandKey() }
+
+// SongCommandKey says "Key"
+// in the language of msgs.
+func (msgs Messages) SongCommandKey() string {
+	return Catalog.Format(msgs.locale, "song_command_key", nil)
+}
+
+// SongCommandKind says "Command"
+// in the language the app shows.
+func SongCommandKind() string { return In(i18n.Locale()).SongCommandKind() }
+
+// SongCommandKind says "Command"
+// in the language of msgs.
+func (msgs Messages) SongCommandKind() string {
+	return Catalog.Format(msgs.locale, "song_command_kind", nil)
+}
+
+// SongCommandLength says "Length"
+// in the language the app shows.
+func SongCommandLength() string { return In(i18n.Locale()).SongCommandLength() }
+
+// SongCommandLength says "Length"
+// in the language of msgs.
+func (msgs Messages) SongCommandLength() string {
+	return Catalog.Format(msgs.locale, "song_command_length", nil)
+}
+
+// SongCommandLoop says "Loop"
+// in the language the app shows.
+func SongCommandLoop() string { return In(i18n.Locale()).SongCommandLoop() }
+
+// SongCommandLoop says "Loop"
+// in the language of msgs.
+func (msgs Messages) SongCommandLoop() string {
+	return Catalog.Format(msgs.locale, "song_command_loop", nil)
+}
+
+// SongCommandMemory says "Engine memory"
+// in the language the app shows.
+func SongCommandMemory() string { return In(i18n.Locale()).SongCommandMemory() }
+
+// SongCommandMemory says "Engine memory"
+// in the language of msgs.
+func (msgs Messages) SongCommandMemory() string {
+	return Catalog.Format(msgs.locale, "song_command_memory", nil)
+}
+
+// SongCommandNote says "Note"
+// in the language the app shows.
+func SongCommandNote() string { return In(i18n.Locale()).SongCommandNote() }
+
+// SongCommandNote says "Note"
+// in the language of msgs.
+func (msgs Messages) SongCommandNote() string {
+	return Catalog.Format(msgs.locale, "song_command_note", nil)
+}
+
+// SongCommandOffset says "Offset"
+// in the language the app shows.
+func SongCommandOffset() string { return In(i18n.Locale()).SongCommandOffset() }
+
+// SongCommandOffset says "Offset"
+// in the language of msgs.
+func (msgs Messages) SongCommandOffset() string {
+	return Catalog.Format(msgs.locale, "song_command_offset", nil)
+}
+
+// SongCommandOperands says "Operands"
+// in the language the app shows.
+func SongCommandOperands() string { return In(i18n.Locale()).SongCommandOperands() }
+
+// SongCommandOperands says "Operands"
+// in the language of msgs.
+func (msgs Messages) SongCommandOperands() string {
+	return Catalog.Format(msgs.locale, "song_command_operands", nil)
+}
+
+// SongCommandParameter says "Parameter"
+// in the language the app shows.
+func SongCommandParameter() string { return In(i18n.Locale()).SongCommandParameter() }
+
+// SongCommandParameter says "Parameter"
+// in the language of msgs.
+func (msgs Messages) SongCommandParameter() string {
+	return Catalog.Format(msgs.locale, "song_command_parameter", nil)
+}
+
+// SongCommandPending says "pending"
+// in the language the app shows.
+func SongCommandPending() string { return In(i18n.Locale()).SongCommandPending() }
+
+// SongCommandPending says "pending"
+// in the language of msgs.
+func (msgs Messages) SongCommandPending() string {
+	return Catalog.Format(msgs.locale, "song_command_pending", nil)
+}
+
+// SongCommandReset says "Reset track"
+// in the language the app shows.
+func SongCommandReset() string { return In(i18n.Locale()).SongCommandReset() }
+
+// SongCommandReset says "Reset track"
+// in the language of msgs.
+func (msgs Messages) SongCommandReset() string {
+	return Catalog.Format(msgs.locale, "song_command_reset", nil)
+}
+
+// SongCommandResetHint says "Drops this track's edits and keeps the rest of the draft."
+// in the language the app shows.
+func SongCommandResetHint() string { return In(i18n.Locale()).SongCommandResetHint() }
+
+// SongCommandResetHint says "Drops this track's edits and keeps the rest of the draft."
+// in the language of msgs.
+func (msgs Messages) SongCommandResetHint() string {
+	return Catalog.Format(msgs.locale, "song_command_reset_hint", nil)
+}
+
+// SongCommandTarget says "Target"
+// in the language the app shows.
+func SongCommandTarget() string { return In(i18n.Locale()).SongCommandTarget() }
+
+// SongCommandTarget says "Target"
+// in the language of msgs.
+func (msgs Messages) SongCommandTarget() string {
+	return Catalog.Format(msgs.locale, "song_command_target", nil)
+}
+
+// SongCommandTie says "Tie"
+// in the language the app shows.
+func SongCommandTie() string { return In(i18n.Locale()).SongCommandTie() }
+
+// SongCommandTie says "Tie"
+// in the language of msgs.
+func (msgs Messages) SongCommandTie() string {
+	return Catalog.Format(msgs.locale, "song_command_tie", nil)
+}
+
+// SongCommandUnknown says "Unknown"
+// in the language the app shows.
+func SongCommandUnknown() string { return In(i18n.Locale()).SongCommandUnknown() }
+
+// SongCommandUnknown says "Unknown"
+// in the language of msgs.
+func (msgs Messages) SongCommandUnknown() string {
+	return Catalog.Format(msgs.locale, "song_command_unknown", nil)
+}
+
+// SongCommandValue says "Value"
+// in the language the app shows.
+func SongCommandValue() string { return In(i18n.Locale()).SongCommandValue() }
+
+// SongCommandValue says "Value"
+// in the language of msgs.
+func (msgs Messages) SongCommandValue() string {
+	return Catalog.Format(msgs.locale, "song_command_value", nil)
+}
+
+// SongCommandVelocity says "Velocity"
+// in the language the app shows.
+func SongCommandVelocity() string { return In(i18n.Locale()).SongCommandVelocity() }
+
+// SongCommandVelocity says "Velocity"
+// in the language of msgs.
+func (msgs Messages) SongCommandVelocity() string {
+	return Catalog.Format(msgs.locale, "song_command_velocity", nil)
+}
+
+// SongCommandWait says "Ticks before"
+// in the language the app shows.
+func SongCommandWait() string { return In(i18n.Locale()).SongCommandWait() }
+
+// SongCommandWait says "Ticks before"
+// in the language of msgs.
+func (msgs Messages) SongCommandWait() string {
+	return Catalog.Format(msgs.locale, "song_command_wait", nil)
+}
+
+// SongCommandWaitIndex says "Wait index"
+// in the language the app shows.
+func SongCommandWaitIndex() string { return In(i18n.Locale()).SongCommandWaitIndex() }
+
+// SongCommandWaitIndex says "Wait index"
+// in the language of msgs.
+func (msgs Messages) SongCommandWaitIndex() string {
+	return Catalog.Format(msgs.locale, "song_command_wait_index", nil)
+}
+
+// SongCommandWaitKind says "Wait"
+// in the language the app shows.
+func SongCommandWaitKind() string { return In(i18n.Locale()).SongCommandWaitKind() }
+
+// SongCommandWaitKind says "Wait"
+// in the language of msgs.
+func (msgs Messages) SongCommandWaitKind() string {
+	return Catalog.Format(msgs.locale, "song_command_wait_kind", nil)
+}
+
 // SongDetailTones says "Tones"
 // in the language the app shows.
 func SongDetailTones() string { return In(i18n.Locale()).SongDetailTones() }
@@ -1520,6 +1820,16 @@ func (msgs Messages) SongTrackBytes() string {
 	return Catalog.Format(msgs.locale, "song_track_bytes", nil)
 }
 
+// SongTrackEdited says "Edited: applying moves this stream to a new offset."
+// in the language the app shows.
+func SongTrackEdited() string { return In(i18n.Locale()).SongTrackEdited() }
+
+// SongTrackEdited says "Edited: applying moves this stream to a new offset."
+// in the language of msgs.
+func (msgs Messages) SongTrackEdited() string {
+	return Catalog.Format(msgs.locale, "song_track_edited", nil)
+}
+
 // SongTrackIndex says "Track"
 // in the language the app shows.
 func SongTrackIndex() string { return In(i18n.Locale()).SongTrackIndex() }
@@ -1530,6 +1840,16 @@ func (msgs Messages) SongTrackIndex() string {
 	return Catalog.Format(msgs.locale, "song_track_index", nil)
 }
 
+// SongTrackNone says "This song names no readable track."
+// in the language the app shows.
+func SongTrackNone() string { return In(i18n.Locale()).SongTrackNone() }
+
+// SongTrackNone says "This song names no readable track."
+// in the language of msgs.
+func (msgs Messages) SongTrackNone() string {
+	return Catalog.Format(msgs.locale, "song_track_none", nil)
+}
+
 // SongTrackNotes says "Notes"
 // in the language the app shows.
 func SongTrackNotes() string { return In(i18n.Locale()).SongTrackNotes() }
@@ -1538,6 +1858,28 @@ func SongTrackNotes() string { return In(i18n.Locale()).SongTrackNotes() }
 // in the language of msgs.
 func (msgs Messages) SongTrackNotes() string {
 	return Catalog.Format(msgs.locale, "song_track_notes", nil)
+}
+
+// SongTrackReadOnly says "A stream that does not reach its end is not editable."
+// in the language the app shows.
+func SongTrackReadOnly() string { return In(i18n.Locale()).SongTrackReadOnly() }
+
+// SongTrackReadOnly says "A stream that does not reach its end is not editable."
+// in the language of msgs.
+func (msgs Messages) SongTrackReadOnly() string {
+	return Catalog.Format(msgs.locale, "song_track_read_only", nil)
+}
+
+// SongTrackRelocated says "Track {index} moves to a new offset: {before} → {after} commands."
+// in the language the app shows.
+func SongTrackRelocated(index int, before int, after int) string {
+	return In(i18n.Locale()).SongTrackRelocated(index, before, after)
+}
+
+// SongTrackRelocated says "Track {index} moves to a new offset: {before} → {after} commands."
+// in the language of msgs.
+func (msgs Messages) SongTrackRelocated(index int, before int, after int) string {
+	return Catalog.Format(msgs.locale, "song_track_relocated", map[string]any{"index": index, "before": before, "after": after})
 }
 
 // SongTrackTicks says "Ticks"
@@ -1558,6 +1900,18 @@ func SongTrackUnreadable() string { return In(i18n.Locale()).SongTrackUnreadable
 // in the language of msgs.
 func (msgs Messages) SongTrackUnreadable() string {
 	return Catalog.Format(msgs.locale, "song_track_unreadable", nil)
+}
+
+// SongTrackValues says "Track {index}: {before} → {after} commands in place."
+// in the language the app shows.
+func SongTrackValues(index int, before int, after int) string {
+	return In(i18n.Locale()).SongTrackValues(index, before, after)
+}
+
+// SongTrackValues says "Track {index}: {before} → {after} commands in place."
+// in the language of msgs.
+func (msgs Messages) SongTrackValues(index int, before int, after int) string {
+	return Catalog.Format(msgs.locale, "song_track_values", map[string]any{"index": index, "before": before, "after": after})
 }
 
 // SongTracks says "Tracks"

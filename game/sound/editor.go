@@ -11,9 +11,11 @@ import (
 )
 
 // Source supplies what the domain cannot derive from the image: authorization
-// for the header bytes a draft replaces.
+// for the header bytes a draft replaces, and for the track word a rewritten
+// stream redirects.
 type Source struct {
-	ProtectRange func([]byte, romwrite.Owner, romwrite.Range) error
+	ProtectRange   func([]byte, romwrite.Owner, romwrite.Range) error
+	ProtectPointer func([]byte, romwrite.Owner, int) error
 }
 
 type Editor struct {
@@ -26,9 +28,9 @@ func New(context *edit.Context, format Format, source Source) *Editor {
 	return &Editor{context, format, source}
 }
 
-// Field names the part of a header a draft can change. The track count and the
-// track pointers stay read-only: changing them moves the pointers that follow
-// and needs a song-level plan we do not have.
+// Field names the part of a header a draft can change. The track count stays
+// read-only: changing it moves the pointers that follow and needs a song-level plan
+// of its own. A track's commands are edited through the track draft, not here.
 type Field uint8
 
 const (
@@ -48,6 +50,8 @@ type Draft struct {
 	// this draft has read, with their values at that time.
 	owners map[int]romwrite.Owner
 	groups map[int]*groupDraft
+	// tracks holds the command streams this draft has edited or displayed.
+	tracks map[trackKey]*trackDraft
 }
 
 // ToneField names a tone parameter byte a draft can change. The bytes after them
@@ -87,6 +91,7 @@ func (e *Editor) NewDraft() (draft *Draft, err error) {
 		original: slices.Clone(table.Songs),
 		owners:   e.format.voiceOwners(table.Songs),
 		groups:   make(map[int]*groupDraft),
+		tracks:   make(map[trackKey]*trackDraft),
 	}, nil
 }
 
@@ -108,6 +113,11 @@ func (d *Draft) Modified() bool {
 	}
 	for _, group := range d.groups {
 		if d.groupModified(group) {
+			return true
+		}
+	}
+	for _, track := range d.tracks {
+		if track.modified() {
 			return true
 		}
 	}
@@ -240,6 +250,8 @@ type Change struct {
 type Plan struct {
 	commit  *edit.Commit
 	changes []Change
+	// tracks records the command streams the plan writes, as a review sees them.
+	tracks []TrackChange
 	// copy records a duplication, which appends payloads rather than changing fields.
 	copy *Duplication
 	// sample records an imported wave, which appends a record and repoints one row.
@@ -303,7 +315,8 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 		return nil, err
 	}
 	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
-		Range: e.source.ProtectRange,
+		Range:   e.source.ProtectRange,
+		Pointer: e.source.ProtectPointer,
 	})
 	plan = &Plan{}
 	for index, song := range d.table.Songs {
@@ -327,6 +340,9 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 		if err = plan.patchGroup(builder, d, group); err != nil {
 			return nil, err
 		}
+	}
+	if err = e.planTracks(plan, builder, d, image.Data); err != nil {
+		return nil, err
 	}
 	plan.commit = edit.NewCommit(d.binding, d.label(), builder.Plan().Edit)
 	return plan, nil
@@ -366,8 +382,13 @@ func (p *Plan) patch(
 }
 
 // label names the commit by what it wrote, so the history reads as the resource the
-// operator edited rather than as the song table both paths share.
+// operator edited rather than as the song table every path shares.
 func (d *Draft) label() string {
+	for _, track := range d.tracks {
+		if track.modified() {
+			return "track"
+		}
+	}
 	if len(d.groups) > 0 {
 		return "voicegroup"
 	}

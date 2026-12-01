@@ -35,7 +35,16 @@ type entry struct {
 	toneLoaded  int
 	toneAddress int
 	tones       ui.ListState
-	// detail switches the lower pane between the read-only track list and the tone
+	// track is the selected command stream, command the selected command in it, and
+	// commandLoaded records which command the fields were filled from.
+	track         int
+	command       int
+	commandList   ui.ListState
+	commandTrack  int
+	commandLoaded int
+	commandType   value
+	operands      []value
+	// detail switches the lower pane between the command streams and the tone
 	// table.
 	detail   int
 	key      value
@@ -64,8 +73,17 @@ func shareCount(songs []sound.Song, song sound.Song) int {
 }
 
 func (e *entry) invalid() bool {
-	return e.priority.invalid || e.reverb.invalid || e.group.invalid ||
-		e.key.invalid || e.length.invalid || e.pan.invalid
+	if e.priority.invalid || e.reverb.invalid || e.group.invalid ||
+		e.key.invalid || e.length.invalid || e.pan.invalid ||
+		e.commandType.invalid {
+		return true
+	}
+	for _, operand := range e.operands {
+		if operand.invalid {
+			return true
+		}
+	}
+	return false
 }
 
 type Page struct {
@@ -617,6 +635,10 @@ func (p *Page) review(c *ui.Context, current *entry) {
 						ui.Text(c, changeText(change)).
 							FontSize(components.FontCaption)
 					}
+					for _, change := range trackChanges(current.plan) {
+						ui.Text(c, trackReview(change)).
+							FontSize(components.FontCaption)
+					}
 				})
 		}
 		if modified || current.plan != nil {
@@ -719,6 +741,13 @@ func changes(plan *sound.Plan) []sound.Change {
 	return plan.Changes()
 }
 
+func trackChanges(plan *sound.Plan) []sound.TrackChange {
+	if plan == nil {
+		return nil
+	}
+	return plan.TrackChanges()
+}
+
 func changeText(change sound.Change) string {
 	return locales.SongChange(
 		strconv.Itoa(change.ID),
@@ -756,6 +785,8 @@ func (p *Page) apply(current *entry, plan *sound.Plan) {
 		fresh.song = min(selected, len(fresh.draft.Songs())-1)
 		fresh.detail = current.detail
 		fresh.tone = current.tone
+		fresh.track = current.track
+		fresh.command = current.command
 		p.songActions.Focus()
 	}
 }
