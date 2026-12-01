@@ -114,6 +114,18 @@ func (msgs Messages) AnimationFrameIndex() string {
 	return Catalog.Format(msgs.locale, "animation_frame_index", nil)
 }
 
+// AnimationIndependent says "Animation {id}: copied {payloads} payloads, {bytes} bytes, to new offsets."
+// in the language the app shows.
+func AnimationIndependent(id int, payloads int, bytes int) string {
+	return In(i18n.Locale()).AnimationIndependent(id, payloads, bytes)
+}
+
+// AnimationIndependent says "Animation {id}: copied {payloads} payloads, {bytes} bytes, to new offsets."
+// in the language of msgs.
+func (msgs Messages) AnimationIndependent(id int, payloads int, bytes int) string {
+	return Catalog.Format(msgs.locale, "animation_independent", map[string]any{"id": id, "payloads": payloads, "bytes": bytes})
+}
+
 // AnimationLeftOam says "Left-hand OAM"
 // in the language the app shows.
 func AnimationLeftOam() string { return In(i18n.Locale()).AnimationLeftOam() }
@@ -122,6 +134,26 @@ func AnimationLeftOam() string { return In(i18n.Locale()).AnimationLeftOam() }
 // in the language of msgs.
 func (msgs Messages) AnimationLeftOam() string {
 	return Catalog.Format(msgs.locale, "animation_left_oam", nil)
+}
+
+// AnimationMakeIndependent says "Make this record independent"
+// in the language the app shows.
+func AnimationMakeIndependent() string { return In(i18n.Locale()).AnimationMakeIndependent() }
+
+// AnimationMakeIndependent says "Make this record independent"
+// in the language of msgs.
+func (msgs Messages) AnimationMakeIndependent() string {
+	return Catalog.Format(msgs.locale, "animation_make_independent", nil)
+}
+
+// AnimationMakeIndependentHint says "Copies the section table and the four streams to the end of the image and points only this record at the copies, so w…"
+// in the language the app shows.
+func AnimationMakeIndependentHint() string { return In(i18n.Locale()).AnimationMakeIndependentHint() }
+
+// AnimationMakeIndependentHint says "Copies the section table and the four streams to the end of the image and points only this record at the copies, so w…"
+// in the language of msgs.
+func (msgs Messages) AnimationMakeIndependentHint() string {
+	return Catalog.Format(msgs.locale, "animation_make_independent_hint", nil)
 }
 
 // AnimationMode says "Mode"
@@ -214,6 +246,18 @@ func AnimationPayload() string { return In(i18n.Locale()).AnimationPayload() }
 // in the language of msgs.
 func (msgs Messages) AnimationPayload() string {
 	return Catalog.Format(msgs.locale, "animation_payload", nil)
+}
+
+// AnimationPayloadChange says "Animation {id}: payload {payload} 0x{before} → 0x{after}"
+// in the language the app shows.
+func AnimationPayloadChange(id string, payload string, before string, after string) string {
+	return In(i18n.Locale()).AnimationPayloadChange(id, payload, before, after)
+}
+
+// AnimationPayloadChange says "Animation {id}: payload {payload} 0x{before} → 0x{after}"
+// in the language of msgs.
+func (msgs Messages) AnimationPayloadChange(id string, payload string, before string, after string) string {
+	return Catalog.Format(msgs.locale, "animation_payload_change", map[string]any{"id": id, "payload": payload, "before": before, "after": after})
 }
 
 // AnimationPreview says "Preview changes"

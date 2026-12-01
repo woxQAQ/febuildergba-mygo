@@ -231,3 +231,182 @@ func TestAnimationEditRefusesWhatItCannotExpress(t *testing.T) {
 		t.Fatal("a refused edit changed the draft")
 	}
 }
+
+// TestAnimationPayloadCopyMakesTheRecordItsOwn covers independence: the section table and the
+// four streams are appended and the record is pointed at them, so later writes to its payloads
+// no longer reach the record that shared the same bytes.
+func TestAnimationPayloadCopyMakesTheRecordItsOwn(t *testing.T) {
+	f := testutil.NewAnimationFixture("FE8U")
+	session := testutil.Open(t, f)
+	before := bytes.Clone(session.Document.Snapshot().Data)
+	draft := editorDraft(t, session)
+	if err := draft.Independent(0); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := session.Animations.Plan(draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copies := plan.Copies()
+	if len(copies) != 1 || copies[0].ID != 0 || copies[0].Payloads != 5 ||
+		copies[0].Bytes <= 0 {
+		t.Fatalf("copies = %+v", copies)
+	}
+	if changes := plan.PayloadChanges(); len(changes) != 5 {
+		t.Fatalf("payload changes = %+v", changes)
+	}
+	if err := session.Animations.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := session.Document.Snapshot().Data
+	if len(after) <= len(before) {
+		t.Fatal("the copy did not grow the image")
+	}
+	list, err := session.AnimationList(after)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := list.Records[0]
+	if first.Err != nil {
+		t.Fatalf("copied record = %+v", first)
+	}
+	// Each payload moved to an appended offset and holds the source's bytes.
+	old := []int{
+		f.GetPosition("animation_section"),
+		f.GetPosition("animation_frame"),
+		f.GetPosition("animation_right"),
+		f.GetPosition("animation_left"),
+		f.GetPosition("animation_palette"),
+	}
+	moved := []int{
+		first.Section,
+		first.Frame,
+		first.Right,
+		first.Left,
+		first.Palette,
+	}
+	sizes := []int{
+		animation.SectionSlots * 4,
+		streamLength(t, before, old[1]),
+		streamLength(t, before, old[2]),
+		streamLength(t, before, old[3]),
+		streamLength(t, before, old[4]),
+	}
+	for index := range moved {
+		if moved[index] < len(before) {
+			t.Fatalf("payload %d stayed at %#x", index, moved[index])
+		}
+		if !bytes.Equal(
+			after[moved[index]:moved[index]+sizes[index]],
+			before[old[index]:old[index]+sizes[index]],
+		) {
+			t.Fatalf("payload %d does not hold the source's bytes", index)
+		}
+		if !bytes.Equal(
+			after[old[index]:old[index]+sizes[index]],
+			before[old[index]:old[index]+sizes[index]],
+		) {
+			t.Fatalf("payload %d's old bytes changed", index)
+		}
+	}
+	if !session.Document.Undo() {
+		t.Fatal("the copy is not undoable")
+	}
+	if len(session.Document.Snapshot().Data) != len(before) {
+		t.Fatal("undo left the copies behind")
+	}
+}
+
+// streamLength reports how many bytes one compressed payload occupies in the given image.
+func streamLength(t *testing.T, data []byte, at int) int {
+	t.Helper()
+	size, ok := animation.StreamSize(data, at)
+	if !ok {
+		t.Fatalf("stream at %#x does not decode", at)
+	}
+	return size
+}
+
+// TestAnimationPayloadWordPointsAtAnotherStream covers the other write: a word is pointed at a
+// payload that decodes, and the old payload stays where it was for whoever else names it.
+func TestAnimationPayloadWordPointsAtAnotherStream(t *testing.T) {
+	f := testutil.NewAnimationFixture("FE8U")
+	session := testutil.Open(t, f)
+	before := bytes.Clone(session.Document.Snapshot().Data)
+	draft := editorDraft(t, session)
+	target := 0x08000000 + f.GetPosition("animation_palette")
+	if err := draft.SetPayload(0, animation.FramePayload, target); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := session.Animations.Plan(draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changes := plan.PayloadChanges()
+	if len(changes) != 1 || changes[0].Payload != animation.FramePayload ||
+		changes[0].After != f.GetPosition("animation_palette") ||
+		changes[0].Before != f.GetPosition("animation_frame") {
+		t.Fatalf("changes = %+v", changes)
+	}
+	if err := session.Animations.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	after := session.Document.Snapshot().Data
+	if len(after) != len(before) {
+		t.Fatal("a pointer edit grew the image")
+	}
+	list, err := session.AnimationList(after)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := list.Records[0].Frame; got != f.GetPosition("animation_palette") {
+		t.Fatalf("frame word = %#x", got)
+	}
+	// The section table, the two OAM streams and the palette word are untouched.
+	for _, at := range []int{
+		f.GetPosition("animation_section"),
+		f.GetPosition("animation_right"),
+		f.GetPosition("animation_left"),
+	} {
+		if !bytes.Equal(
+			after[at:at+4],
+			before[at:at+4],
+		) {
+			t.Fatalf("word at %#x changed", at)
+		}
+	}
+}
+
+// TestAnimationPayloadEditRefusesWhatItCannotDraw covers the refusals: a target that does not
+// decode, a section table that does not fit, and a record whose pointers already moved cannot
+// be copied as well.
+func TestAnimationPayloadEditRefusesWhatItCannotDraw(t *testing.T) {
+	f := testutil.NewAnimationFixture("FE8U")
+	session := testutil.Open(t, f)
+	draft := editorDraft(t, session)
+	// A zeroed word is not a stream.
+	if err := draft.SetPayload(0, animation.FramePayload, 0x08000000); !errors.Is(
+		err,
+		animation.ErrFrame,
+	) {
+		t.Fatalf("a word that names no stream = %v", err)
+	}
+	// An address near the end cannot hold a section table.
+	tail := len(session.Document.Snapshot().Data) - 8
+	if err := draft.SetPayload(0, animation.SectionPayload, 0x08000000+tail); !errors.Is(
+		err,
+		animation.ErrFrame,
+	) {
+		t.Fatalf("a section table that does not fit = %v", err)
+	}
+	if err := draft.SetPayload(
+		0,
+		animation.FramePayload,
+		0x08000000+f.GetPosition("animation_palette"),
+	); err != nil {
+		t.Fatal(err)
+	}
+	if err := draft.Independent(0); !errors.Is(err, animation.ErrFrame) {
+		t.Fatalf("copying a record whose pointers moved = %v", err)
+	}
+}

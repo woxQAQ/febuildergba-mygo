@@ -118,6 +118,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"patch-struct", editStructPatch},
 				{"patch-revert", revertPatchInstall},
 				{"animations", readAnimationList},
+				{"animation-edits", editAnimation},
 				{"tracks", editTrack},
 				{"track-midi", importMIDITrack},
 				{"samples", importSample},

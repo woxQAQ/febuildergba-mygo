@@ -85,6 +85,8 @@ type Draft struct {
 	// names holds the records whose name the draft changed, with the name they had.
 	names    map[int]string
 	original map[int]string
+	// payloads holds the records whose payload words the draft changed or marked for a copy.
+	payloads map[int]*payloadDraft
 }
 
 func (e *Editor) NewDraft() (draft *Draft, err error) {
@@ -109,6 +111,7 @@ func (e *Editor) NewDraft() (draft *Draft, err error) {
 		lists:      make(map[int]*spDraft),
 		names:      make(map[int]string),
 		original:   make(map[int]string),
+		payloads:   make(map[int]*payloadDraft),
 	}, nil
 }
 
@@ -130,6 +133,16 @@ func (d *Draft) Modified() bool {
 	for id, name := range d.names {
 		if d.original[id] != name {
 			return true
+		}
+	}
+	for _, draft := range d.payloads {
+		if draft.copy {
+			return true
+		}
+		for index := range PayloadCount {
+			if draft.values[index] != payloadOf(draft.record, Payload(index)) {
+				return true
+			}
 		}
 	}
 	return false
@@ -231,6 +244,180 @@ func (d *Draft) SetName(id int, name string) error {
 	return nil
 }
 
+// Payload names one of the five words a record carries after its name.
+type Payload uint8
+
+const (
+	SectionPayload Payload = iota
+	FramePayload
+	RightPayload
+	LeftPayload
+	PalettePayload
+)
+
+// PayloadCount is how many payload words a record carries.
+const PayloadCount = 5
+
+// payloadDraft is one record's pointers as the draft holds them.
+type payloadDraft struct {
+	record Record
+	values [PayloadCount]int
+	// copy marks a record whose payloads the plan copies, which is how a record stops
+	// sharing the bytes other records also name.
+	copy bool
+}
+
+// Payloads reads one record's payload pointers as the draft holds them.
+func (d *Draft) Payloads(id int) (Record, bool) {
+	if draft := d.payloads[id]; draft != nil {
+		record := draft.record
+		return record, true
+	}
+	record, ok := d.table.Record(id)
+	return record, ok
+}
+
+// PayloadValues reports the pointers a record has in the draft, in the order Section, Frame,
+// Right, Left, Palette.
+func (d *Draft) PayloadValues(id int) ([PayloadCount]int, bool) {
+	if draft := d.payloads[id]; draft != nil {
+		return draft.values, true
+	}
+	record, ok := d.table.Record(id)
+	if !ok {
+		return [PayloadCount]int{}, false
+	}
+	return [PayloadCount]int{
+		record.Section,
+		record.Frame,
+		record.Right,
+		record.Left,
+		record.Palette,
+	}, true
+}
+
+// payloadDraftFor reads one record's pointers the first time the draft needs them.
+func (d *Draft) payloadDraftFor(id int) (*payloadDraft, error) {
+	if draft := d.payloads[id]; draft != nil {
+		return draft, nil
+	}
+	record, ok := d.table.Record(id)
+	if !ok || record.At < 0 {
+		return nil, ErrFrame
+	}
+	draft := &payloadDraft{
+		record: record,
+		values: [PayloadCount]int{
+			record.Section,
+			record.Frame,
+			record.Right,
+			record.Left,
+			record.Palette,
+		},
+	}
+	d.payloads[id] = draft
+	return draft, nil
+}
+
+// SetPayload points one of a record's payload words at another offset in the image. The
+// target has to be usable for the word it is written to: a section table has to fit, and a
+// stream has to decode, because a word that names nothing draws nothing.
+func (d *Draft) SetPayload(id int, payload Payload, address int) error {
+	if payload >= PayloadCount {
+		return ErrFrame
+	}
+	draft, err := d.payloadDraftFor(id)
+	if err != nil {
+		return err
+	}
+	at, ok := resolve(d.image, address)
+	if !ok {
+		return ErrFrame
+	}
+	if payload == SectionPayload {
+		if !gba.Within(d.image, at, sectionSize) {
+			return ErrFrame
+		}
+	} else if _, ok := StreamSize(d.image, at); !ok {
+		return ErrFrame
+	}
+	if _, ok := d.names[id]; !ok {
+		d.originalName(id)
+	}
+	draft.values[payload] = at
+	// A record whose pointers move takes its payload pointers as they are; copying it as
+	// well would allocate bytes nothing names.
+	draft.copy = false
+	return nil
+}
+
+// Independent marks one record for a payload copy: the plan appends the section table and
+// the four streams and points this record at the copies, so later writes to them no longer
+// reach the records that named the same bytes.
+func (d *Draft) Independent(id int) error {
+	draft, err := d.payloadDraftFor(id)
+	if err != nil {
+		return err
+	}
+	for index := range PayloadCount {
+		if draft.values[index] != payloadOf(draft.record, Payload(index)) {
+			return ErrFrame
+		}
+	}
+	draft.copy = true
+	return nil
+}
+
+// payloadOf reads one payload word as the record holds it.
+func payloadOf(record Record, payload Payload) int {
+	switch payload {
+	case SectionPayload:
+		return record.Section
+	case FramePayload:
+		return record.Frame
+	case RightPayload:
+		return record.Right
+	case LeftPayload:
+		return record.Left
+	default:
+		return record.Palette
+	}
+}
+
+// payloadWord reports the position of one payload word in the image.
+func payloadWord(record Record, payload Payload) int {
+	switch payload {
+	case SectionPayload:
+		return record.SectionAt
+	case FramePayload:
+		return record.FrameAt
+	case RightPayload:
+		return record.RightAt
+	case LeftPayload:
+		return record.LeftAt
+	default:
+		return record.PaletteAt
+	}
+}
+
+// originalName records the name a record had before the draft touched it, so a review can
+// state what changed even when only its pointers moved.
+func (d *Draft) originalName(id int) {
+	if _, seen := d.original[id]; seen {
+		return
+	}
+	if record, ok := d.table.Record(id); ok {
+		d.original[id] = record.Name
+	}
+}
+
+// Copy is one record whose payloads a plan appended.
+type Copy struct {
+	ID       int
+	Payloads int
+	Bytes    int
+}
+
 // Change is one record before and after, so a review can name what moves.
 type Change struct {
 	ID     int
@@ -248,10 +435,35 @@ type SPChange struct {
 	Copied bool
 }
 
+// PayloadChange is one payload word before and after, and whether the payload was copied.
+type PayloadChange struct {
+	ID      int
+	Payload Payload
+	Before  int
+	After   int
+	Copied  bool
+}
+
 type Plan struct {
-	commit  *edit.Commit
-	changes []Change
-	lists   []SPChange
+	commit   *edit.Commit
+	changes  []Change
+	lists    []SPChange
+	payloads []PayloadChange
+	copies   []Copy
+}
+
+func (p *Plan) PayloadChanges() []PayloadChange {
+	if p == nil {
+		return nil
+	}
+	return slices.Clone(p.payloads)
+}
+
+func (p *Plan) Copies() []Copy {
+	if p == nil {
+		return nil
+	}
+	return slices.Clone(p.copies)
 }
 
 func (p *Plan) Changes() []Change {
@@ -311,6 +523,9 @@ func (e *Editor) Plan(d *Draft) (plan *Plan, err error) {
 		return nil, err
 	}
 	if err = e.planLists(plan, builder, d, image.Data); err != nil {
+		return nil, err
+	}
+	if err = e.planPayloads(plan, builder, d, image.Data); err != nil {
 		return nil, err
 	}
 	plan.commit = edit.NewCommit(d.binding, "battle_animation", builder.Plan().Edit)
@@ -513,4 +728,160 @@ func (e *Editor) Apply(plan *Plan) error {
 	return fault.Wrap(plan.commit.Apply(e.context), "animation.apply", fault.Context{
 		Resource: "battle_animation",
 	})
+}
+
+// planPayloads writes the payload words a draft changed, and copies the payloads of a record
+// the operator made independent. The copy is appended first and the words are pointed at it
+// afterwards; the bytes are read back from a prospective image before anything is scheduled.
+func (e *Editor) planPayloads(
+	plan *Plan,
+	builder *romwrite.Builder,
+	d *Draft,
+	image []byte,
+) error {
+	ids := make([]int, 0, len(d.payloads))
+	for id, draft := range d.payloads {
+		if draft.copy || draft.moved() {
+			ids = append(ids, id)
+		}
+	}
+	slices.Sort(ids)
+	for _, id := range ids {
+		draft := d.payloads[id]
+		owner := e.format.owner(id)
+		if draft.copy {
+			if err := e.copyPayloads(plan, builder, draft, owner, image); err != nil {
+				return err
+			}
+			continue
+		}
+		for payload := range PayloadCount {
+			before := payloadOf(draft.record, Payload(payload))
+			after := draft.values[payload]
+			if before == after {
+				continue
+			}
+			if err := builder.Patch(
+				owner,
+				payloadWord(draft.record, Payload(payload)),
+				pointerBytes(after),
+			); err != nil {
+				return err
+			}
+			plan.payloads = append(plan.payloads, PayloadChange{
+				ID:      id,
+				Payload: Payload(payload),
+				Before:  before,
+				After:   after,
+			})
+		}
+	}
+	return nil
+}
+
+// moved reports whether any payload word the draft holds differs from the record.
+func (d *payloadDraft) moved() bool {
+	for index := range PayloadCount {
+		if d.values[index] != payloadOf(d.record, Payload(index)) {
+			return true
+		}
+	}
+	return false
+}
+
+// copyPayloads appends the section table and the four streams and points the record at the
+// copies, which is what makes the record's bytes its own.
+func (e *Editor) copyPayloads(
+	plan *Plan,
+	builder *romwrite.Builder,
+	draft *payloadDraft,
+	owner romwrite.Owner,
+	image []byte,
+) error {
+	sources := make([][]byte, PayloadCount)
+	offsets := make([]int, PayloadCount)
+	lengths := make([]int, PayloadCount)
+	for payload := range PayloadCount {
+		at := payloadOf(draft.record, Payload(payload))
+		length := 0
+		switch Payload(payload) {
+		case SectionPayload:
+			if !gba.Within(image, at, sectionSize) {
+				return ErrFrame
+			}
+			length = sectionSize
+		default:
+			size, ok := StreamSize(image, at)
+			if !ok {
+				return ErrFrame
+			}
+			length = size
+		}
+		sources[payload] = image[at : at+length]
+		lengths[payload] = length
+	}
+	for payload := range PayloadCount {
+		at, err := builder.Append(sources[payload])
+		if err != nil {
+			return err
+		}
+		offsets[payload] = at
+	}
+	// The copies are read back from a prospective image: each payload must decode or hold a
+	// section table, and its bytes must equal the source's.
+	prospective := make([]byte, len(image))
+	copy(prospective, image)
+	for payload := range PayloadCount {
+		at := offsets[payload]
+		if at+lengths[payload] > len(prospective) {
+			grown := make([]byte, at+lengths[payload])
+			copy(grown, prospective)
+			prospective = grown
+		}
+		copy(prospective[at:], sources[payload])
+	}
+	for payload := range PayloadCount {
+		at := offsets[payload]
+		if Payload(payload) != SectionPayload {
+			if _, ok := StreamSize(prospective, at); !ok {
+				return ErrFrame
+			}
+		}
+		if !gba.Within(prospective, at, lengths[payload]) ||
+			!slices.Equal(prospective[at:at+lengths[payload]], sources[payload]) {
+			return ErrFrame
+		}
+	}
+	for payload := range PayloadCount {
+		if err := builder.Patch(
+			owner,
+			payloadWord(draft.record, Payload(payload)),
+			pointerBytes(offsets[payload]),
+		); err != nil {
+			return err
+		}
+		plan.payloads = append(plan.payloads, PayloadChange{
+			ID:      draft.record.ID,
+			Payload: Payload(payload),
+			Before:  payloadOf(draft.record, Payload(payload)),
+			After:   offsets[payload],
+			Copied:  true,
+		})
+	}
+	total := 0
+	for _, length := range lengths {
+		total += length
+	}
+	plan.copies = append(plan.copies, Copy{
+		ID:       draft.record.ID,
+		Payloads: PayloadCount,
+		Bytes:    total,
+	})
+	return nil
+}
+
+// pointerBytes encodes a file offset as the cartridge address a pointer word stores.
+func pointerBytes(offset int) []byte {
+	// #nosec G115 -- the offset came from the image or from an append inside it.
+	return binaryWord(uint32(0x08000000 + offset))
 }

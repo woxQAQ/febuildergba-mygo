@@ -59,6 +59,10 @@ type Page struct {
 	// name is the heading's name field, and nameID records which row it was filled from.
 	name   string
 	nameID int
+	// payloadValues holds the five payload addresses of the row shown, and payloadID records
+	// which row they were filled from.
+	payloadValues [animation.PayloadCount]value
+	payloadID     int
 	// spValues holds one animation number per class whose list is shown, keyed by class.
 	spValues map[int]*value
 	spKey    string
@@ -253,7 +257,7 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 					TextColor(c.Theme().TextMuted)
 			})
 		})
-		p.payloads(c, record)
+		p.payloads(c, read, record)
 		p.canvas(c, record)
 		p.users(c, read, record)
 		p.review(c)
@@ -338,6 +342,24 @@ func (p *Page) review(c *ui.Context) {
 				TextColor(c.Theme().Danger)
 		}
 		if p.plan != nil {
+			for _, copied := range p.plan.Copies() {
+				ui.Text(c, locales.AnimationIndependent(
+					copied.ID,
+					copied.Payloads,
+					copied.Bytes,
+				)).FontSize(components.FontCaption)
+			}
+			for _, change := range p.plan.PayloadChanges() {
+				if change.Copied {
+					continue
+				}
+				ui.Text(c, locales.AnimationPayloadChange(
+					strconv.Itoa(change.ID),
+					strconv.Itoa(int(change.Payload)),
+					fmt.Sprintf("0x%06X", change.Before),
+					fmt.Sprintf("0x%06X", change.After),
+				)).FontSize(components.FontCaption)
+			}
 			for _, change := range p.plan.Changes() {
 				ui.Text(c, locales.AnimationNameChange(
 					strconv.Itoa(change.ID),
@@ -403,40 +425,139 @@ func (p *Page) applyPlan() {
 }
 
 // payloads lists what the row names: the section table and the three compressed streams,
-// each with the bytes it occupies in the image.
-func (p *Page) payloads(c *ui.Context, record animation.Record) {
+// each with the bytes it occupies and an address the operator can point elsewhere.
+func (p *Page) payloads(
+	c *ui.Context,
+	read *reading,
+	record animation.Record,
+) {
 	data := p.state.Session.Document.Snapshot().Data
-	rows := []struct {
-		label string
-		at    int
-		size  int
-	}{
-		{locales.AnimationSection(), record.Section, animation.SectionSlots * 4},
-		{locales.AnimationFrame(), record.Frame, streamSize(data, record.Frame)},
-		{locales.AnimationRightOam(), record.Right, streamSize(data, record.Right)},
-		{locales.AnimationLeftOam(), record.Left, streamSize(data, record.Left)},
-		{locales.AnimationPalette(), record.Palette, streamSize(data, record.Palette)},
+	draft := p.draftNow()
+	p.loadPayloadValues(draft, record)
+	labels := [animation.PayloadCount]string{
+		locales.AnimationSection(),
+		locales.AnimationFrame(),
+		locales.AnimationRightOam(),
+		locales.AnimationLeftOam(),
+		locales.AnimationPalette(),
 	}
+	ui.Row(c.Key("animation-payload-actions")).Wrap().Gap(8).AlignItems(ui.End).
+		Children(func() {
+			ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
+				Tooltip(locales.AnimationMakeIndependentHint()).
+				Disabled(p.state.Busy || draft == nil).
+				OnClick(func() {
+					p.plan, p.err = nil, nil
+					if err := draft.Independent(record.ID); err != nil {
+						p.err = err
+					}
+				})
+		})
 	ui.Table(c.Key("animation-payloads"), nil, []ui.TableColumn{
-		{ID: "payload", Title: locales.AnimationPayload(), MinWidth: 120},
-		{ID: "address", Title: locales.AnimationAddress(), Width: 104},
-		{ID: "bytes", Title: locales.AnimationBytes(), Width: 76, Align: ui.End},
-	}, len(rows), func(row, column int) {
-		entry := rows[row]
+		{ID: "payload", Title: locales.AnimationPayload(), MinWidth: 104},
+		{ID: "address", Title: locales.AnimationAddress(), Width: 116},
+		{ID: "bytes", Title: locales.AnimationBytes(), Width: 70, Align: ui.End},
+	}, animation.PayloadCount, func(row, column int) {
+		// #nosec G115 -- the table has exactly as many rows as there are payloads.
+		payload := animation.Payload(row)
+		entry := payloadValue(record, payload)
 		switch column {
 		case 0:
-			components.TableCell(c, entry.label)
+			components.TableCell(c, labels[row])
 		case 1:
-			cell := components.TableCell(c, fmt.Sprintf("0x%06X", entry.at)).
-				Font("monospace")
-			if entry.at < 0 || entry.size <= 0 {
-				cell.TextColor(c.Theme().Danger)
+			state := &p.payloadValues[row]
+			address := entry
+			if value, ok := draftValues(draft, record.ID, payload); ok {
+				address = value
 			}
+			size := streamSize(data, address)
+			if payload == animation.SectionPayload {
+				size = animation.SectionSlots * 4
+			}
+			input := ui.TextInput(c.Key(row), &state.text).
+				Label(locales.AnimationAddress()).
+				Font("monospace").
+				Disabled(p.state.Busy)
+			if address < 0 || size <= 0 {
+				input.TextColor(c.Theme().Danger)
+			}
+			input.OnChange(func() {
+				p.plan, p.err = nil, nil
+				state.invalid = false
+				parsed, err := parseAddress(state.text)
+				if err != nil || draft == nil ||
+					draft.SetPayload(record.ID, payload, parsed) != nil {
+					state.invalid = true
+				}
+			})
 		case 2:
-			components.TableCellNumber(c, strconv.Itoa(entry.size))
+			components.TableCellNumber(c, strconv.Itoa(streamSize(data, entry)))
 		}
 	}).Shrink(0).
-		Height(float32(min(220, (len(rows)+1)*30)))
+		Height(float32((animation.PayloadCount + 1) * 30))
+	_ = read
+}
+
+// payloadValue reads one payload offset a record holds.
+func payloadValue(record animation.Record, payload animation.Payload) int {
+	switch payload {
+	case animation.SectionPayload:
+		return record.Section
+	case animation.FramePayload:
+		return record.Frame
+	case animation.RightPayload:
+		return record.Right
+	case animation.LeftPayload:
+		return record.Left
+	default:
+		return record.Palette
+	}
+}
+
+// draftValues reports the payload offset the draft holds, when it differs from the reading.
+func draftValues(
+	draft *animation.Draft,
+	id int,
+	payload animation.Payload,
+) (int, bool) {
+	if draft == nil {
+		return 0, false
+	}
+	values, ok := draft.PayloadValues(id)
+	if !ok {
+		return 0, false
+	}
+	return values[payload], true
+}
+
+// loadPayloadValues fills the address fields when the shown row changes.
+func (p *Page) loadPayloadValues(
+	draft *animation.Draft,
+	record animation.Record,
+) {
+	if p.payloadID == record.ID {
+		return
+	}
+	p.payloadID = record.ID
+	for payload := range animation.PayloadCount {
+		at := payloadValue(record, animation.Payload(payload))
+		if draft != nil {
+			if values, ok := draft.PayloadValues(record.ID); ok {
+				at = values[payload]
+			}
+		}
+		p.payloadValues[payload] = value{text: fmt.Sprintf("0x%06X", at)}
+	}
+}
+
+// parseAddress reads a hexadecimal address with or without the 0x prefix.
+func parseAddress(text string) (int, error) {
+	digits := strings.TrimPrefix(
+		strings.TrimPrefix(strings.TrimSpace(text), "0x"),
+		"0X",
+	)
+	value, err := strconv.ParseUint(digits, 16, 32)
+	return int(value), err
 }
 
 // users lists the class rows that select this animation, with what selects it.
