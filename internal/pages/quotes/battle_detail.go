@@ -165,7 +165,7 @@ func (p *Page) battleFields(
 						value, _ := entry.draft.Value(index, field.ID)
 						if value != 0 && value <= 255 {
 							portrait := p.thumbnails.Portrait(
-								p.state.Session,
+								thumbnailSources(p.state),
 								int(value),
 							)
 							if portrait.Available() {

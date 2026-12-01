@@ -5,15 +5,23 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/woxQAQ/febuildergba-mygo/game"
+	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/sprite"
 )
 
+// ThumbnailSources names the editors a thumbnail reads. A page passes the current
+// session's editors, so the component never holds the assembled session.
+type ThumbnailSources struct {
+	Records   *records.Editor
+	Portraits *portrait.Editor
+	Sprites   *sprite.Reader
+}
+
 // Thumbnails caches decoded images, never build-scoped UI elements. Resource
 // stamps invalidate both successful and failed reads after document/layout edits.
 type Thumbnails struct {
-	session    *game.Session
+	sources    ThumbnailSources
 	portraits  map[int]portraitThumbnail
 	standing   map[int]spriteThumbnail
 	weapons    map[int]spriteThumbnail
@@ -47,10 +55,10 @@ func thumbnail(bitmap *image.RGBA, err error) Thumbnail {
 	return result
 }
 
-func (t *Thumbnails) prepare(session *game.Session) {
-	if t.session != session {
+func (t *Thumbnails) prepare(sources ThumbnailSources) {
+	if t.sources != sources {
 		*t = Thumbnails{
-			session:    session,
+			sources:    sources,
 			portraits:  make(map[int]portraitThumbnail),
 			standing:   make(map[int]spriteThumbnail),
 			weapons:    make(map[int]spriteThumbnail),
@@ -59,16 +67,16 @@ func (t *Thumbnails) prepare(session *game.Session) {
 	}
 }
 
-func (t *Thumbnails) Portrait(session *game.Session, id int) Thumbnail {
-	t.prepare(session)
+func (t *Thumbnails) Portrait(sources ThumbnailSources, id int) Thumbnail {
+	t.prepare(sources)
 	if cached, ok := t.portraits[id]; ok &&
-		cached.selection.Current(session.Records) {
+		cached.selection.Current(sources.Records) {
 		return cached.thumbnail
 	}
-	selection, err := session.Records.Portrait(records.Units, id)
+	selection, err := sources.Records.Portrait(records.Units, id)
 	var bitmap *image.RGBA
 	if err == nil && !selection.Inherited && selection.Ref.ID != 0 {
-		preview, previewErr := session.Portraits.Preview(selection)
+		preview, previewErr := sources.Portraits.Preview(selection)
 		err = previewErr
 		if err == nil {
 			bitmap, err = preview.Mini.Image, preview.MiniErr
@@ -82,14 +90,14 @@ func (t *Thumbnails) Portrait(session *game.Session, id int) Thumbnail {
 	return result
 }
 
-func (t *Thumbnails) Standing(session *game.Session, id int) Thumbnail {
-	t.prepare(session)
+func (t *Thumbnails) Standing(sources ThumbnailSources, id int) Thumbnail {
+	t.prepare(sources)
 	if cached, ok := t.standing[id]; ok &&
-		cached.source.Current(session.Sprites) {
+		cached.source.Current(sources.Sprites) {
 		return cached.thumbnail
 	}
-	value, err := session.Records.Value(records.Classes, id, "map_sprite")
-	source := session.Sprites.Standing(int(value))
+	value, err := sources.Records.Value(records.Classes, id, "map_sprite")
+	source := sources.Sprites.Standing(int(value))
 	if err != nil {
 		source.Image = nil
 		source.Err = err
@@ -99,25 +107,25 @@ func (t *Thumbnails) Standing(session *game.Session, id int) Thumbnail {
 	return result
 }
 
-func (t *Thumbnails) Weapon(session *game.Session, id int) Thumbnail {
-	t.prepare(session)
+func (t *Thumbnails) Weapon(sources ThumbnailSources, id int) Thumbnail {
+	t.prepare(sources)
 	if cached, ok := t.weapons[id]; ok &&
-		cached.source.Current(session.Sprites) {
+		cached.source.Current(sources.Sprites) {
 		return cached.thumbnail
 	}
-	source := session.Sprites.Weapon(id)
+	source := sources.Sprites.Weapon(id)
 	result := thumbnail(source.Image, source.Err)
 	t.weapons[id] = spriteThumbnail{source, result}
 	return result
 }
 
-func (t *Thumbnails) Affinity(session *game.Session, id int) Thumbnail {
-	t.prepare(session)
+func (t *Thumbnails) Affinity(sources ThumbnailSources, id int) Thumbnail {
+	t.prepare(sources)
 	if cached, ok := t.affinities[id]; ok &&
-		cached.source.Current(session.Sprites) {
+		cached.source.Current(sources.Sprites) {
 		return cached.thumbnail
 	}
-	source := session.Sprites.Affinity(id)
+	source := sources.Sprites.Affinity(id)
 	result := thumbnail(source.Image, source.Err)
 	t.affinities[id] = spriteThumbnail{source, result}
 	return result

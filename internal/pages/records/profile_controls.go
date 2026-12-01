@@ -76,7 +76,7 @@ func (a *form) profileClass(
 			Tooltip(help)
 		ui.Row(c).Gap(0).AlignItems(ui.Center).Children(func() {
 			if target >= 0 {
-				icon := a.thumbnails.Standing(a.state.Session, target)
+				icon := a.thumbnails.Standing(thumbnailSources(a.state), target)
 				if icon.Available() {
 					ui.Row(c.Key("class-icon")).
 						Padding(0, 6, 0, 0).
@@ -155,7 +155,7 @@ func (a *form) profileEnum(
 		ui.Text(c, locales.Label(id)).FontSize(components.FontCaption)
 		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 			if id == "affinity" {
-				a.thumbnails.Affinity(a.state.Session, int(value)).
+				a.thumbnails.Affinity(thumbnailSources(a.state), int(value)).
 					Inline(c, 16, caption)
 			}
 			ui.Select(c, &draft.text, labels).
@@ -262,7 +262,7 @@ func (a *form) profileRank(
 	control.Children(func() {
 		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 			icon := a.thumbnails.Weapon(
-				a.state.Session,
+				thumbnailSources(a.state),
 				slices.Index(records.WeaponNames, weapon.Weapon),
 			)
 			if icon.Available() {

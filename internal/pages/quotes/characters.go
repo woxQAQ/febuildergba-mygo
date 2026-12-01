@@ -123,7 +123,10 @@ func (p *Page) person(c *ui.Context, id uint32) {
 		AlignItems(ui.Center).
 		Children(func() {
 			if id != 0 && id <= 255 {
-				portrait := p.thumbnails.Portrait(p.state.Session, int(id))
+				portrait := p.thumbnails.Portrait(
+					thumbnailSources(p.state),
+					int(id),
+				)
 				portrait.Inline(c, 24, name)
 			}
 			ui.Text(c, name).

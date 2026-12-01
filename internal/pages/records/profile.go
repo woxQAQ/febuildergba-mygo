@@ -341,7 +341,7 @@ func (a *form) profileDetails(
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 					a.profileNumber(c, kind, row, field.ID, 64)
 					if kind == records.Classes && field.ID == "map_sprite" {
-						a.thumbnails.Standing(a.state.Session, row.ID).
+						a.thumbnails.Standing(thumbnailSources(a.state), row.ID).
 							View(c, 26, locales.Label(field.ID))
 					}
 				})

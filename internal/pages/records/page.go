@@ -57,6 +57,19 @@ func New(
 	return a
 }
 
+// thumbnailSources names the editors a thumbnail row reads. The component holds
+// no session, so each call passes the current one.
+func thumbnailSources(state *editor.State) components.ThumbnailSources {
+	if state.Session == nil {
+		return components.ThumbnailSources{}
+	}
+	return components.ThumbnailSources{
+		Records:   state.Session.Records,
+		Portraits: state.Session.Portraits,
+		Sprites:   state.Session.Sprites,
+	}
+}
+
 func (a *Page) SetMapTilesetActions(
 	importConfig func(*maps.TilesetConfig, func(*maps.TilesetDraft, error)),
 	exportConfig func(*maps.TilesetConfig),
@@ -260,14 +273,14 @@ func (a *Page) records(c *ui.Context) {
 					switch kind {
 					case records.Units:
 						portrait := a.thumbnails.Portrait(
-							a.state.Session,
+							thumbnailSources(a.state),
 							rows[row].ID,
 						)
 						if portrait.Available() {
 							portrait.View(c, 32, rows[row].Name)
 						}
 					case records.Classes:
-						a.thumbnails.Standing(a.state.Session, rows[row].ID).
+						a.thumbnails.Standing(thumbnailSources(a.state), rows[row].ID).
 							Inline(c, 22, rows[row].Name)
 					}
 					ui.Text(c, rows[row].Name).SingleLine().Grow(1).MinWidth(0)

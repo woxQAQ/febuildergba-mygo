@@ -7,7 +7,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -30,8 +29,10 @@ type assetImport struct {
 
 // AssetEditor retains a completed review across revisions. Changing its target
 // clears the old review; leaving the page only invalidates in-flight imports.
+// The reviewed editor identifies the owning session, so the component needs no
+// assembled session of its own.
 type AssetEditor struct {
-	session  *game.Session
+	images   *graphics.Editor
 	ref      graphics.Ref
 	edit     *graphics.Plan
 	imported *ui.Bitmap
@@ -40,9 +41,13 @@ type AssetEditor struct {
 }
 
 func (view *AssetEditor) SetTarget(state *editor.State, ref graphics.Ref) {
-	if view.session != state.Session || view.ref != ref {
+	if state.Session == nil {
+		return
+	}
+	images := state.Session.Images
+	if view.images != images || view.ref != ref {
 		view.Deactivate()
-		view.session, view.ref = state.Session, ref
+		view.images, view.ref = images, ref
 		view.edit, view.imported = nil, nil
 	}
 }
@@ -84,10 +89,11 @@ func (view *AssetEditor) RenderButtons(
 
 func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 	plan := view.edit
-	if plan == nil || state.Session == nil || view.session != state.Session {
+	if plan == nil || state.Session == nil ||
+		view.images != state.Session.Images {
 		return
 	}
-	stale := !plan.Current(state.Session.Images)
+	stale := !plan.Current(view.images)
 	ui.Column(c).Gap(8).Children(func() {
 		if stale {
 			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
@@ -114,8 +120,9 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 						Disabled(state.Busy || stale).
 						OnClick(func() {
 							if state.Busy || view.edit != plan ||
-								view.session != state.Session ||
-								!plan.Current(state.Session.Images) {
+								state.Session == nil ||
+								view.images != state.Session.Images ||
+								!plan.Current(view.images) {
 								state.SetErr(rom.ErrStale)
 								return
 							}
@@ -143,11 +150,12 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 }
 
 func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
-	if state.Busy || actions.Import == nil || state.Session != view.session {
+	if state.Busy || actions.Import == nil || state.Session == nil ||
+		state.Session.Images != view.images {
 		return
 	}
-	session, ref := view.session, view.ref
-	source, err := session.Images.Preview(ref)
+	images, ref := view.images, view.ref
+	source, err := images.Preview(ref)
 	if err != nil {
 		state.SetErr(err)
 		return
@@ -157,13 +165,14 @@ func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
 	}
 	view.request = request
 	actions.Import(func(content []byte, err error) {
-		if view.request != request || state.Session != session ||
-			view.session != session ||
+		if view.request != request || state.Session == nil ||
+			state.Session.Images != images ||
+			view.images != images ||
 			view.ref != ref {
 			return
 		}
 		view.request = nil
-		if !request.source.Current(session.Images) {
+		if !request.source.Current(images) {
 			return
 		}
 		if err != nil {
@@ -173,7 +182,7 @@ func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
 		if len(content) == 0 {
 			return
 		}
-		plan, err := session.Images.Plan(ref, content)
+		plan, err := images.Plan(ref, content)
 		if errors.Is(err, edit.ErrValue) {
 			state.SetErr(nil)
 			return

@@ -98,6 +98,19 @@ func New(
 	}
 }
 
+// thumbnailSources names the editors a thumbnail row reads. The component holds
+// no session, so each call passes the current one.
+func thumbnailSources(state *editor.State) components.ThumbnailSources {
+	if state.Session == nil {
+		return components.ThumbnailSources{}
+	}
+	return components.ThumbnailSources{
+		Records:   state.Session.Records,
+		Portraits: state.Session.Portraits,
+		Sprites:   state.Session.Sprites,
+	}
+}
+
 func (p *Page) Reset() {
 	state, record, text, script, sidebar, unit := p.state, p.openRecord, p.openText, p.openScript, p.sidebar, p.unit
 	*p = *New(state, record, text, script)
