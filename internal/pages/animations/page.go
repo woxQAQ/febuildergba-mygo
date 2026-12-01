@@ -4,6 +4,7 @@ package animations
 
 import (
 	"fmt"
+	"image"
 	"strconv"
 	"strings"
 
@@ -24,10 +25,25 @@ type reading struct {
 	err      error
 }
 
+// preview is one rendered frame, kept for the row, mode and frame it was drawn from.
+type preview struct {
+	revision uint64
+	record   int
+	section  int
+	frame    int
+	image    *image.RGBA
+	err      error
+	sections []animation.Section
+}
+
 type Page struct {
 	state *editor.State
 	read  *reading
-	split components.Sidebar
+	// section and frame are the selectors' text, and preview holds what they draw.
+	section string
+	frame   string
+	preview *preview
+	split   components.Sidebar
 	// query filters the list; rows and picked hold its own selection and scroll.
 	query  string
 	rows   ui.ListState
@@ -50,9 +66,12 @@ func (p *Page) Open(id int) {
 // Reset forgets the reading, which the next frame reads again.
 func (p *Page) Reset() {
 	p.read = nil
+	p.preview = nil
 	p.openID = -1
 	p.picked = 0
 	p.record = 0
+	p.section = ""
+	p.frame = ""
 	p.query = ""
 }
 
@@ -206,6 +225,7 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 			})
 		})
 		p.payloads(c, record)
+		p.canvas(c, record)
 		p.users(c, read, record)
 		ui.Text(c, locales.AnimationReadOnly()).
 			FontSize(components.FontCaption).
@@ -286,6 +306,142 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			}
 		}).Shrink(0).Height(float32(min(220, (len(users)+1)*30)))
 	})
+}
+
+// canvas draws the selected frame and offers the display modes and frames the row holds.
+// A row whose payloads do not decode says so instead of showing an empty canvas that looks
+// like a real frame.
+func (p *Page) canvas(c *ui.Context, record animation.Record) {
+	drawn := p.draw(record)
+	if drawn.err != nil {
+		ui.Column(c.Key("animation-canvas-error")).Shrink(0).Gap(4).Children(func() {
+			ui.Text(c, locales.AnimationRenderFailed()).
+				TextColor(c.Theme().TextMuted)
+			ui.Text(c, components.ErrorText(drawn.err)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		})
+		return
+	}
+	modes := make([]string, 0, len(drawn.sections))
+	for _, section := range drawn.sections {
+		modes = append(modes, strconv.Itoa(section.Index))
+	}
+	frames := make([]string, 0, 8)
+	if section, ok := sectionAt(drawn.sections, drawn.section); ok {
+		for _, frame := range section.Frames {
+			frames = append(frames, strconv.Itoa(frame.Index))
+		}
+	}
+	ui.Column(c.Key("animation-canvas")).Shrink(0).Gap(6).Children(func() {
+		ui.Row(c).Gap(8).AlignItems(ui.End).Children(func() {
+			ui.Column(c.Key("animation-mode")).Width(120).Gap(3).
+				Children(func() {
+					ui.Text(c, locales.AnimationMode()).
+						FontSize(components.FontCaption).
+						SingleLine()
+					ui.Select(c.Key("animation-mode-select"), &p.section, modes).
+						Label(locales.AnimationMode())
+				})
+			ui.Column(c.Key("animation-frame")).Width(120).Gap(3).
+				Children(func() {
+					ui.Text(c, locales.AnimationFrameIndex()).
+						FontSize(components.FontCaption).
+						SingleLine()
+					ui.Select(c.Key("animation-frame-select"), &p.frame, frames).
+						Label(locales.AnimationFrameIndex())
+				})
+			ui.Text(c, locales.AnimationCanvasSize()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+		})
+		ui.ScrollHorizontal(c.Key("animation-viewport")).
+			MaxWidthPercent(100).
+			Shrink(0).
+			Children(func() {
+				ui.Image(
+					c.Key("animation-image"),
+					ui.NewBitmap(drawn.image).Pixelated(),
+				).
+					Size(animation.CanvasWidth*2, animation.CanvasHeight*2).
+					Shrink(0).
+					Label(locales.AnimationCanvas())
+			})
+	})
+}
+
+// draw renders the selected frame, reusing the drawing while the row, mode, frame and
+// revision stay the same.
+func (p *Page) draw(record animation.Record) *preview {
+	revision := p.state.Session.Document.State().Revision
+	section, frame := selectedMode(p.section), selectedFrame(p.frame)
+	if kept := p.preview; kept != nil && kept.revision == revision &&
+		kept.record == record.ID && kept.section == section &&
+		kept.frame == frame {
+		return kept
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	drawn := &preview{
+		revision: revision,
+		record:   record.ID,
+		section:  section,
+		frame:    frame,
+	}
+	drawn.sections, drawn.err = record.Sections(data)
+	if drawn.err == nil {
+		chosen, ok := sectionAt(drawn.sections, section)
+		if !ok {
+			if len(drawn.sections) == 0 {
+				drawn.err = animation.ErrFrame
+			} else {
+				chosen = drawn.sections[0]
+				drawn.section = chosen.Index
+				p.section = strconv.Itoa(chosen.Index)
+			}
+		}
+		if drawn.err == nil {
+			if frame >= len(chosen.Frames) {
+				frame = 0
+				drawn.frame = 0
+				p.frame = "0"
+			}
+			drawn.image, drawn.err = animation.Render(
+				data,
+				record,
+				chosen.Index,
+				frame,
+			)
+		}
+	}
+	p.preview = drawn
+	return drawn
+}
+
+// selectedMode and selectedFrame read the selector text, defaulting to zero when it does
+// not parse: the selectors only offer values the row holds.
+func selectedMode(text string) int {
+	value, err := strconv.Atoi(strings.TrimSpace(text))
+	if err != nil || value < 0 {
+		return 0
+	}
+	return value
+}
+
+func selectedFrame(text string) int {
+	value, err := strconv.Atoi(strings.TrimSpace(text))
+	if err != nil || value < 0 {
+		return 0
+	}
+	return value
+}
+
+func sectionAt(sections []animation.Section, mode int) (animation.Section, bool) {
+	for _, section := range sections {
+		if section.Index == mode && len(section.Frames) > 0 {
+			return section, true
+		}
+	}
+	return animation.Section{}, false
 }
 
 // selectorText names what selects the animation: an item, a weapon type, or a byte the

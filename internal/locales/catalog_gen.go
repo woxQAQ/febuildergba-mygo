@@ -54,6 +54,26 @@ func (msgs Messages) AnimationBytes() string {
 	return Catalog.Format(msgs.locale, "animation_bytes", nil)
 }
 
+// AnimationCanvas says "Animation frame preview"
+// in the language the app shows.
+func AnimationCanvas() string { return In(i18n.Locale()).AnimationCanvas() }
+
+// AnimationCanvas says "Animation frame preview"
+// in the language of msgs.
+func (msgs Messages) AnimationCanvas() string {
+	return Catalog.Format(msgs.locale, "animation_canvas", nil)
+}
+
+// AnimationCanvasSize says "248 × 160 canvas"
+// in the language the app shows.
+func AnimationCanvasSize() string { return In(i18n.Locale()).AnimationCanvasSize() }
+
+// AnimationCanvasSize says "248 × 160 canvas"
+// in the language of msgs.
+func (msgs Messages) AnimationCanvasSize() string {
+	return Catalog.Format(msgs.locale, "animation_canvas_size", nil)
+}
+
 // AnimationClass says "Class"
 // in the language the app shows.
 func AnimationClass() string { return In(i18n.Locale()).AnimationClass() }
@@ -74,6 +94,16 @@ func (msgs Messages) AnimationFrame() string {
 	return Catalog.Format(msgs.locale, "animation_frame", nil)
 }
 
+// AnimationFrameIndex says "Frame"
+// in the language the app shows.
+func AnimationFrameIndex() string { return In(i18n.Locale()).AnimationFrameIndex() }
+
+// AnimationFrameIndex says "Frame"
+// in the language of msgs.
+func (msgs Messages) AnimationFrameIndex() string {
+	return Catalog.Format(msgs.locale, "animation_frame_index", nil)
+}
+
 // AnimationLeftOam says "Left-hand OAM"
 // in the language the app shows.
 func AnimationLeftOam() string { return In(i18n.Locale()).AnimationLeftOam() }
@@ -82,6 +112,16 @@ func AnimationLeftOam() string { return In(i18n.Locale()).AnimationLeftOam() }
 // in the language of msgs.
 func (msgs Messages) AnimationLeftOam() string {
 	return Catalog.Format(msgs.locale, "animation_left_oam", nil)
+}
+
+// AnimationMode says "Mode"
+// in the language the app shows.
+func AnimationMode() string { return In(i18n.Locale()).AnimationMode() }
+
+// AnimationMode says "Mode"
+// in the language of msgs.
+func (msgs Messages) AnimationMode() string {
+	return Catalog.Format(msgs.locale, "animation_mode", nil)
 }
 
 // AnimationNoList says "This image has no animation list the version declares."
@@ -142,6 +182,16 @@ func AnimationReadOnly() string { return In(i18n.Locale()).AnimationReadOnly() }
 // in the language of msgs.
 func (msgs Messages) AnimationReadOnly() string {
 	return Catalog.Format(msgs.locale, "animation_read_only", nil)
+}
+
+// AnimationRenderFailed says "This frame does not draw:"
+// in the language the app shows.
+func AnimationRenderFailed() string { return In(i18n.Locale()).AnimationRenderFailed() }
+
+// AnimationRenderFailed says "This frame does not draw:"
+// in the language of msgs.
+func (msgs Messages) AnimationRenderFailed() string {
+	return Catalog.Format(msgs.locale, "animation_render_failed", nil)
 }
 
 // AnimationRightOam says "Right-hand OAM"

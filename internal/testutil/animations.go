@@ -1,6 +1,8 @@
 package testutil
 
 import (
+	"encoding/binary"
+
 	"github.com/woxQAQ/febuildergba-mygo/gba"
 )
 
@@ -40,6 +42,7 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 		leftward  = 0x1D4000
 		palette   = 0x1D5000
 		spList    = 0x1D8000
+		sheet     = 0x1D9000
 		classBase = 0x204000
 	)
 	f.MarkPosition("animation_list", slot)
@@ -50,12 +53,20 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 	f.MarkPosition("animation_left", leftward)
 	f.MarkPosition("animation_palette", palette)
 	f.MarkPosition("animation_sp", spList)
+	f.MarkPosition("animation_sheet", sheet)
 	f.WritePointer(slot, table)
 
-	// The section table addresses the decoded frame data by mode; the values only have to
-	// be offsets inside it.
+	// Two display modes address the decoded frame data: mode 0 holds two frames and mode 1
+	// holds one, so a test can state where a range begins and ends.
 	for mode := range 12 {
-		f.WriteU32(section+mode*4, uint32(mode*16)) // #nosec G115 -- a fixture's own offset.
+		start := 0
+		switch {
+		case mode == 1:
+			start = 40
+		case mode > 1:
+			start = 64
+		}
+		f.WriteU32(section+mode*4, uint32(start)) // #nosec G115 -- a fixture's own offset.
 	}
 	writeStream := func(at int, payload []byte) {
 		encoded, err := gba.CompressLZ77(payload)
@@ -64,10 +75,11 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 		}
 		f.WriteAt(at, encoded)
 	}
-	writeStream(frame, make([]byte, 0x40))
-	writeStream(rightward, []byte{0x01, 0x02, 0x03, 0x04})
-	writeStream(leftward, []byte{0x05, 0x06, 0x07, 0x08})
-	writeStream(palette, make([]byte, 32))
+	writeStream(sheet, fixtureSheet())
+	writeStream(frame, fixtureFrameData(sheet))
+	writeStream(rightward, fixtureOAM())
+	writeStream(leftward, fixtureOAM())
+	writeStream(palette, fixturePalette())
 
 	writeRow := func(index int, name string) {
 		at := table + index*32
@@ -91,3 +103,60 @@ func NewAnimationFixture(version string) *FixtureBuilder {
 	f.WritePointer(classBase+classStride+classWord, spList)
 	return f
 }
+
+// fixtureSheet is a 256×64 four-bit tile sheet: tile zero is color one, tile one is color
+// two, and the rest is transparent, so a test can say which tile a sprite drew.
+func fixtureSheet() []byte {
+	sheet := make([]byte, 256*64/2)
+	for at := range 32 {
+		sheet[at] = 0x11
+		sheet[32+at] = 0x22
+	}
+	return sheet
+}
+
+// fixtureFrameData holds three frame records: two inside mode 0's range and one inside
+// mode 1's. Each names the sheet and the start of its sprites.
+func fixtureFrameData(sheetAt int) []byte {
+	data := make([]byte, 64)
+	write := func(at int) {
+		data[at+3] = 0x86
+		// #nosec G115 -- a fixture's own offsets.
+		binary.LittleEndian.PutUint32(data[at+4:], uint32(0x08000000+sheetAt))
+		binary.LittleEndian.PutUint32(data[at+8:], 0)
+	}
+	write(4)
+	write(20)
+	write(44)
+	data[0] = 0x00
+	data[1] = 0x00
+	data[2] = 0x00
+	data[3] = 0x85
+	return data
+}
+
+// fixtureOAM is one sprite at the canvas origin, drawing tile zero with palette group one,
+// followed by the end of the list.
+func fixtureOAM() []byte {
+	oam := make([]byte, spriteSize*2)
+	oam[1] = 0x00                                          // square, no rotation
+	oam[3] = 0x00                                          // one tile, no flip
+	oam[4] = 0x00                                          // sheet cell 0,0
+	oam[5] = 0x10                                          // palette group one
+	binary.LittleEndian.PutUint16(oam[6:], uint16(0xFF6C)) // -0x94: the canvas origin
+	binary.LittleEndian.PutUint16(oam[8:], uint16(0xFFA8)) // -0x58
+	oam[spriteSize] = 1
+	return oam
+}
+
+// fixturePalette is four sixteen-color groups: group one draws color one in red, so a
+// test can see which group a sprite selected.
+func fixturePalette() []byte {
+	palette := make([]byte, 128)
+	binary.LittleEndian.PutUint16(palette[32+2:], 0x001F)
+	binary.LittleEndian.PutUint16(palette[2:], 0x03E0)
+	return palette
+}
+
+// spriteSize is one OAM record, restated here because the fixture writes it by field.
+const spriteSize = 12
