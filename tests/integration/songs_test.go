@@ -359,11 +359,27 @@ func readAnimationList(t *testing.T, s *game.Session) {
 	}) {
 		t.Fatal("claims do not cover the first row")
 	}
+	// Sharing names the bytes another record also uses. Every entry has to name at least one
+	// other row and to point inside the image; a record naming its own bytes alone is wrong.
+	sharing := list.Sharing(data)
+	shared := 0
+	for id, entries := range sharing {
+		for _, entry := range entries {
+			if len(entry.Records) == 0 || entry.At < 0 || entry.At >= len(data) {
+				t.Fatalf("record %d shares %+v", id, entry)
+			}
+			if slices.Contains(entry.Records, id) {
+				t.Fatalf("record %d shares with itself: %+v", id, entry)
+			}
+			shared++
+		}
+	}
 	t.Logf(
-		"rows=%d first=%q used-by-class=%d selector=%d",
+		"rows=%d first=%q used-by-class=%d selector=%d shared-payloads=%d",
 		len(list.Records),
 		first.Name,
 		users[0].Class,
 		users[0].Entry.Selector,
+		shared,
 	)
 }

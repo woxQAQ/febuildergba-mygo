@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -240,7 +241,7 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 		entry := rows[row]
 		switch column {
 		case 0:
-			components.TableCellNumber(c, strconv.Itoa(entry.ID))
+			components.TableCell(c, p.className(entry.Class))
 		case 1:
 			state := current.field(current.rows.feet, entry.ID, entry.Address)
 			if !strings.HasPrefix(state.text, "0x") {
@@ -262,6 +263,19 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 				Font("monospace")
 		}
 	}).Shrink(0).Height(float32((len(rows) + 1) * 30))
+}
+
+// className reads one class's name, so a footstep row names a class rather than a number.
+func (p *Page) className(id int) string {
+	table := p.state.Session.Records.Table(records.Classes)
+	if table != nil {
+		for _, row := range table.Rows {
+			if row.ID == id && row.Name != "" {
+				return row.Name
+			}
+		}
+	}
+	return fmt.Sprintf("#%03d", id)
 }
 
 // listMissing says which state a table is in: a slot the version does not declare, a slot this

@@ -27,11 +27,15 @@ func editAnimation(t *testing.T, s *game.Session) {
 		if record.Err != nil {
 			continue
 		}
-		drawn, renderErr := animation.Render(initial.Data, record, 0, 0)
+		renderer, renderErr := animation.NewRenderer(initial.Data, record)
 		if renderErr != nil {
 			continue
 		}
-		chosen, baseline = record, drawn
+		drawn, renderErr := renderer.Draw(animation.View{})
+		if renderErr != nil {
+			continue
+		}
+		chosen, baseline = record, drawn.Image
 		break
 	}
 	if baseline == nil {
@@ -96,11 +100,15 @@ func editAnimation(t *testing.T, s *game.Session) {
 			t.Fatal("the old payload's bytes changed")
 		}
 	}
-	redrawn, err := animation.Render(after.Data, moved, 0, 0)
+	renderer, err := animation.NewRenderer(after.Data, moved)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(redrawn.Pix, baseline.Pix) {
+	redrawn, err := renderer.Draw(animation.View{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(redrawn.Image.Pix, baseline.Pix) {
 		t.Fatal("the copied record draws another frame")
 	}
 	reopened := historyAndReopen(t, s, before)

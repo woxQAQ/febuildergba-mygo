@@ -2708,31 +2708,31 @@ func (msgs Messages) SoundListCharacter() string {
 	return Catalog.Format(msgs.locale, "sound_list_character", nil)
 }
 
-// SoundListGroupAddress says "Group address"
+// SoundListGroupAddress says "Pointer address"
 // in the language the app shows.
 func SoundListGroupAddress() string { return In(i18n.Locale()).SoundListGroupAddress() }
 
-// SoundListGroupAddress says "Group address"
+// SoundListGroupAddress says "Pointer address"
 // in the language of msgs.
 func (msgs Messages) SoundListGroupAddress() string {
 	return Catalog.Format(msgs.locale, "sound_list_group_address", nil)
 }
 
-// SoundListFootStepsHint says "Rows are classes in list order; the class ID a row belongs to comes from the footstep patch's own base, which this re…"
+// SoundListFootStepsHint says "Row zero is the class the switch statement starts at, so the rows are that class and the ones after it. Each row is a…"
 // in the language the app shows.
 func SoundListFootStepsHint() string { return In(i18n.Locale()).SoundListFootStepsHint() }
 
-// SoundListFootStepsHint says "Rows are classes in list order; the class ID a row belongs to comes from the footstep patch's own base, which this re…"
+// SoundListFootStepsHint says "Row zero is the class the switch statement starts at, so the rows are that class and the ones after it. Each row is a…"
 // in the language of msgs.
 func (msgs Messages) SoundListFootStepsHint() string {
 	return Catalog.Format(msgs.locale, "sound_list_foot_steps_hint", nil)
 }
 
-// SoundListFootStepsMissing says "The class footstep patch is not installed in this image, so there is no list to edit."
+// SoundListFootStepsMissing says "The switch statement this list hangs from is not at the slot this version declares, so there is no list to edit."
 // in the language the app shows.
 func SoundListFootStepsMissing() string { return In(i18n.Locale()).SoundListFootStepsMissing() }
 
-// SoundListFootStepsMissing says "The class footstep patch is not installed in this image, so there is no list to edit."
+// SoundListFootStepsMissing says "The switch statement this list hangs from is not at the slot this version declares, so there is no list to edit."
 // in the language of msgs.
 func (msgs Messages) SoundListFootStepsMissing() string {
 	return Catalog.Format(msgs.locale, "sound_list_foot_steps_missing", nil)
@@ -2778,11 +2778,11 @@ func (msgs Messages) SoundListSongId() string {
 	return Catalog.Format(msgs.locale, "sound_list_song_id", nil)
 }
 
-// SoundListSteps says "Steps"
+// SoundListSteps says "Pointer"
 // in the language the app shows.
 func SoundListSteps() string { return In(i18n.Locale()).SoundListSteps() }
 
-// SoundListSteps says "Steps"
+// SoundListSteps says "Pointer"
 // in the language of msgs.
 func (msgs Messages) SoundListSteps() string {
 	return Catalog.Format(msgs.locale, "sound_list_steps", nil)

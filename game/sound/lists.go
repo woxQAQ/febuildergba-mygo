@@ -63,11 +63,13 @@ type SoundRoomCG struct {
 	CG int
 }
 
-// FootSteps is one row of the class footstep list. Class IDs run from the table's base, so a
-// row's ID is its place, and Address is the cartridge address of that class's steps.
+// FootSteps is one row of the class footstep list. Row zero is the class the patch's switch
+// statement starts at, so Class is that base plus the row, and Address is the cartridge address
+// of that class's steps.
 type FootSteps struct {
-	ID int
-	At int
+	ID    int
+	At    int
+	Class int
 	// Address is the footstep group the row names, zero for a row that names none.
 	Address int
 }
@@ -138,21 +140,21 @@ func (f Format) SoundRoomCGs(data []byte) ([]SoundRoomCG, error) {
 }
 
 // FootStepRows reads the class footstep list. The table exists only where the class footstep
-// patch is installed: the patch writes its row count into the switch slot, and the list has one
-// more row than that count, so an image without the patch reports that it has no list rather
-// than reading the engine's own bytes as one.
+// patch is installed, and a retail image already holds a pointer and a byte that look like one at
+// those slots, so the patch is recognized by the Thumb shape it writes: a SUB immediate on a
+// class ID followed by a CMP immediate that gives the last ID. Row zero is the SUB operand, the
+// row count is one more than the CMP operand.
 func (f Format) FootStepRows(data []byte) ([]FootSteps, error) {
-	if f.FootSteps == 0 || f.Switch2 == 0 ||
-		!gba.Within(data, f.Switch2, 3) {
+	if f.FootSteps == 0 {
 		return nil, ErrList
 	}
-	count := int(data[f.Switch2+2]) + 1
+	base, count, ok := switch2Rows(data, f.Switch2)
+	if !ok {
+		return nil, ErrList
+	}
 	start, err := f.listStart(data, f.FootSteps)
 	if err != nil {
 		return nil, err
-	}
-	if count <= 1 {
-		return nil, ErrList
 	}
 	rows := make([]FootSteps, 0, count)
 	for id := range min(count, ListLimit) {
@@ -160,7 +162,7 @@ func (f Format) FootStepRows(data []byte) ([]FootSteps, error) {
 		if !gba.Within(data, at, FootStepRowSize) {
 			break
 		}
-		row := FootSteps{ID: id, At: at}
+		row := FootSteps{ID: id, At: at, Class: base + id}
 		if address := gba.Uint32(data, at); address != 0 {
 			row.Address = int(address)
 		}
@@ -170,6 +172,30 @@ func (f Format) FootStepRows(data []byte) ([]FootSteps, error) {
 		return nil, ErrList
 	}
 	return rows, nil
+}
+
+// switch2Rows reads the switch statement the footstep patch rewrote: the class it starts at, and
+// how many rows the statement covers. An older compiler puts a `ldr r2, [sp]` between the two
+// comparisons, which moves them two bytes apart, so the shape is read at both spacings. The
+// pinned expansion writes the row count at the second spacing, and the pinned reader does not
+// account for it; this follows the expansion.
+func switch2Rows(data []byte, slot int) (base, count int, ok bool) {
+	if slot == 0 || !gba.Within(data, slot, 6) {
+		return 0, 0, false
+	}
+	extra := 0
+	if gba.Uint16(data, slot+2) == 0x9A00 {
+		extra = 2
+	}
+	// SUB immediate on a register, then CMP immediate: both opcodes are in the ranges the
+	// compiler emits for `sub r0, #x` and `cmp r0, #y`.
+	if op := data[slot+1]; op < 0x38 || op > 0x3D {
+		return 0, 0, false
+	}
+	if op := data[slot+3+extra]; op < 0x28 || op > 0x2D {
+		return 0, 0, false
+	}
+	return int(data[slot]), int(data[slot+2+extra]) + 1, true
 }
 
 // listStart resolves the pointer one slot holds.

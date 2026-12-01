@@ -63,6 +63,10 @@ func TestSoundListsReadTheRowsTheVersionDeclares(t *testing.T) {
 			if len(feet) != 3 {
 				t.Fatalf("footstep rows = %+v", feet)
 			}
+			// Row zero is the class the patch's switch statement starts at.
+			if feet[0].Class != 25 || feet[2].Class != 27 {
+				t.Fatalf("footstep classes = %+v", feet)
+			}
 			first := 0x08000000 +
 				testutil.NewSoundListFixture(version.Name).
 					GetPosition("sound_foot_first")

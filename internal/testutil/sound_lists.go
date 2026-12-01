@@ -35,6 +35,7 @@ func NewSoundListFixture(version string) *FixtureBuilder {
 		footFirst  = 0x193000
 		footSecond = 0x194000
 		footCount  = 3
+		footBase   = 25
 	)
 	f.MarkPosition("sound_boss_slot", boss)
 	f.MarkPosition("sound_boss_rows", bossRows)
@@ -62,8 +63,12 @@ func NewSoundListFixture(version string) *FixtureBuilder {
 		f.WriteU32(roomCGRows+8, 0xFFFFFFFF)
 	}
 	if footSteps != 0 && switch2 != 0 {
-		// The patch writes one less than the row count into the switch's third byte.
+		// The patch rewrites the switch statement: `sub r0, #base` then `cmp r0, #count-1`, which
+		// is what an image with the patch holds and what an image without it does not.
+		f.WriteU8(switch2, footBase)
+		f.WriteU8(switch2+1, 0x38)
 		f.WriteU8(switch2+2, footCount-1)
+		f.WriteU8(switch2+3, 0x28)
 		f.WritePointer(footSteps, footRows)
 		f.WritePointer(footRows, footFirst)
 		f.WritePointer(footRows+4, footSecond)
