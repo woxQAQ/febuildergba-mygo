@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "main": "./cmd/app",
   "out": "build",
+  "icon": "resources/icon.png",
   "i18n": {
     "dir": "internal/locales",
     "source": "en"
