@@ -178,12 +178,24 @@ func (p *Page) duplicate(current *entry, song sound.Song) {
 	p.state.Report("editor.operation", err)
 }
 
-// copyReview spells what a duplication plan allocates, so the operator sees the row it
-// fills before any byte is written.
+// copyReview spells what a plan allocates, so the operator sees the row it fills before
+// any byte is written. A cross-image import carried its samples, so it reports those
+// instead of the words that still name the source.
 func copyReview(plan *sound.Plan) string {
 	copied := plan.Copy()
 	if copied == nil {
 		return ""
+	}
+	if copied.Foreign {
+		return locales.SongImportReview(
+			strconv.Itoa(copied.Target),
+			fmt.Sprintf("%08X", copied.Header),
+			strconv.Itoa(len(copied.Tracks)),
+			fmt.Sprintf("%08X", copied.VoiceGroup),
+			strconv.Itoa(copied.Samples),
+			strconv.Itoa(copied.SampleBytes),
+			strconv.Itoa(copied.SharedSamples),
+		)
 	}
 	return locales.SongDuplicateReview(
 		strconv.Itoa(copied.Target),

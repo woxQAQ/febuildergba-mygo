@@ -23,8 +23,10 @@ var (
 		ID:   "game.song_not_copyable",
 		Kind: fault.InvalidInput,
 	}
-	// ErrShared reports a voice group whose samples this image does not hold: the copy
-	// would name bytes that are not here, which plays as silence or noise.
+	// ErrShared reports a voice group whose sample this import cannot carry: a record
+	// whose extent the header does not establish, or a drum set or keysplit whose table
+	// names further rows this copy does not interpret, and whose bytes are not already
+	// here. The copy would name bytes that are not here, which plays as silence or noise.
 	ErrShared = fault.Code{
 		ID:   "game.song_samples_missing",
 		Kind: fault.Conflict,
@@ -36,14 +38,23 @@ var (
 type Duplication struct {
 	Source int
 	Target int
+	// Foreign marks a copy taken from another image: the samples it names were carried
+	// or matched here, rather than shared by construction as a same-image copy does.
+	Foreign bool
 	// Header is the new header's offset; Tracks and VoiceGroup are the payloads it
 	// names, in track order.
 	Header     int
 	Tracks     []int
 	VoiceGroup int
-	// VoiceGroupPtrs are the pointer words the copied voice group still holds: they
-	// name data this copy does not move, so they keep pointing where they did.
+	// VoiceGroupPtrs are the pointer words a same-image copy still holds: they name data
+	// the copy does not move, so they keep pointing where they did. An import carries
+	// its samples, so it reports Samples instead.
 	VoiceGroupPtrs int
+	// Samples counts the records an import appended and SampleBytes their bytes;
+	// SharedSamples counts the rows whose sample this image already held, byte for byte.
+	Samples       int
+	SampleBytes   int
+	SharedSamples int
 }
 
 // PlanDuplicate copies a song into the table's first reserved row: the header, the
@@ -155,10 +166,10 @@ func (e *Editor) PlanDuplicate(
 	return plan, copy, nil
 }
 
-// PlanImport copies a song from another image of the same version. Only the song's own
-// payloads move: the samples its voice group names must already be present, byte for
-// byte, because the copy refers to them by address and this build does not yet carry
-// sample data across images.
+// PlanImport copies a song from another image of the same version: the header, the tracks
+// and the voice group, then every sample the group names that this image does not already
+// hold byte for byte. A record is appended once however many rows name it, and the copy's
+// own rows are pointed at it, so the imported song plays what it played in its image.
 func (e *Editor) PlanImport(
 	d *Draft,
 	source []byte,
@@ -194,14 +205,11 @@ func (e *Editor) PlanImport(
 	if err = e.context.Validate(image.Data); err != nil {
 		return nil, copy, err
 	}
-	if err = sharedSamples(image.Data, source, song); err != nil {
-		return nil, copy, err
-	}
 	builder := romwrite.NewBuilder(image.Data, romwrite.Protection{
 		Range: e.source.ProtectRange,
 	})
 	owner := e.format.owner(target.ID)
-	copy = Duplication{Source: id, Target: target.ID}
+	copy = Duplication{Source: id, Target: target.ID, Foreign: true}
 	newTracks := make([]int, 0, len(song.TrackSlots))
 	for _, track := range song.TrackList(source) {
 		if track.Err != nil || track.Length() <= 0 {
@@ -223,8 +231,8 @@ func (e *Editor) PlanImport(
 		}
 	}
 	copy.Tracks = newTracks
-	if group, groupErr := ReadGroup(source, song.VoiceGroup); groupErr == nil &&
-		group.At >= 0 {
+	group, groupErr := ReadGroup(source, song.VoiceGroup)
+	if groupErr == nil && group.At >= 0 {
 		length := ToneSize * MaxTones
 		if !gba.Within(source, group.At, length) {
 			length = (len(source) - group.At) / ToneSize * ToneSize
@@ -234,7 +242,17 @@ func (e *Editor) PlanImport(
 			return nil, copy, appendErr
 		}
 		copy.VoiceGroup = at
-		copy.VoiceGroupPtrs = countPointers(source[group.At : group.At+length])
+		if carryErr := carrySamples(
+			builder,
+			owner,
+			image.Data,
+			source,
+			group,
+			at,
+			&copy,
+		); carryErr != nil {
+			return nil, copy, carryErr
+		}
 	}
 	header, headerErr := headerBytes(source, song, newTracks, copy.VoiceGroup)
 	if headerErr != nil {
@@ -259,37 +277,87 @@ func (e *Editor) PlanImport(
 	return plan, copy, nil
 }
 
-// sharedSamples checks every sample the voice group names: each must resolve in this
-// image and hold the same bytes as in the source. A sample that differs or is missing is
-// reported before any space is allocated, because the copy would otherwise play whatever
-// happens to sit at that address here.
-func sharedSamples(image, source []byte, song Song) error {
-	group, err := ReadGroup(source, song.VoiceGroup)
-	if err != nil || group.At < 0 {
-		return nil
-	}
+// carrySamples points the copied voice group's rows at records this image holds: a record
+// the image already holds byte for byte is reused where it is, and one it lacks is
+// appended once. A drum set or a keysplit names a table of further rows, which this import
+// does not interpret, so its table must already be here unchanged.
+func carrySamples(
+	builder *romwrite.Builder,
+	owner romwrite.Owner,
+	image, source []byte,
+	group Group,
+	copyAt int,
+	copy *Duplication,
+) error {
+	carried := make(map[string]int)
 	for _, tone := range group.Tones {
 		if len(tone.Pointers) == 0 || tone.Err != nil {
 			continue
 		}
 		at, ok := gba.Pointer(source, tone.At+toneWords)
 		if !ok {
+			// A row that names nothing keeps its word: there is no data to carry.
 			continue
 		}
-		length, ok := sampleLength(source, at)
-		if !ok {
-			return ErrShared
+		length, sized := sampleLength(source, at)
+		if !sized {
+			return sampleError(tone)
 		}
-		here, ok := gba.Pointer(image, tone.At+toneWords)
-		if !ok || !bytes.Equal(source[at:at+length], image[here:here+length]) {
-			index := tone.Index
-			return fault.Wrap(ErrShared, "song.check_sample", fault.Context{
-				Resource:   "song",
-				ResourceID: &index,
-			})
+		record := source[at : at+length]
+		here := sameSample(image, tone.At+toneWords, record)
+		if tone.Kind != ToneDirectSound && tone.Kind != ToneWave {
+			// A drum set or a keysplit names a table of further rows, which this
+			// import does not interpret: its bytes must already be here unchanged.
+			if !here {
+				return sampleError(tone)
+			}
+			copy.SharedSamples++
+			continue
+		}
+		if here {
+			copy.SharedSamples++
+			continue
+		}
+		destination, appended := carried[string(record)]
+		if !appended {
+			var err error
+			destination, err = builder.Append(record)
+			if err != nil {
+				return err
+			}
+			carried[string(record)] = destination
+			copy.Samples++
+			copy.SampleBytes += len(record)
+		}
+		if err := builder.Patch(
+			owner,
+			copyAt+(tone.At-group.At)+toneWords,
+			pointerWord(destination),
+		); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+// sampleError names the row an import cannot carry, so the operator knows which tone to
+// look at rather than which song failed.
+func sampleError(tone Tone) error {
+	index := tone.Index
+	return fault.Wrap(ErrShared, "song.check_sample", fault.Context{
+		Resource:   "song",
+		ResourceID: &index,
+	})
+}
+
+// sameSample reports whether this image already holds the record under the address the
+// row names. A record that runs past the image here is not the record.
+func sameSample(image []byte, wordAt int, record []byte) bool {
+	here, ok := gba.Pointer(image, wordAt)
+	if !ok || here+len(record) > len(image) {
+		return false
+	}
+	return bytes.Equal(image[here:here+len(record)], record)
 }
 
 // sampleLength is the extent a wave header declares: the sample's own byte count, which

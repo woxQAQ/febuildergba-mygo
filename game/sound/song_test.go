@@ -703,22 +703,207 @@ func TestImportCopiesFromAnotherImage(t *testing.T) {
 	}
 }
 
-// TestImportRefusesSamplesTheImageDoesNotHold covers the guard: a voice group word that
-// names different bytes here would play whatever happens to sit at that address.
-func TestImportRefusesSamplesTheImageDoesNotHold(t *testing.T) {
-	foreign := testutil.NewSongFixture("FE8U").Bytes()
+// TestImportCarriesSamplesTheImageDoesNotHold covers the cross-image case with different
+// sample data: the record the source names is appended and the copy's own row is pointed
+// at it, while the bytes this image held under that address stay as they were.
+func TestImportCarriesSamplesTheImageDoesNotHold(t *testing.T) {
+	source := testutil.NewSongFixture("FE8U")
+	record := []byte{
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x40, 0x1F, 0x00, // 8000 << 10
+		0x00, 0x00, 0x00, 0x00,
+		0x04, 0x00, 0x00, 0x00, // four samples declared
+		0x11, 0x22, 0x33, 0x44,
+	}
+	source.WriteAt(0x18B000, record)
+	foreign := source.Bytes()
 	target := testutil.NewSongFixture("FE8U")
-	// The first tone names a wave at 0x18B000; write different bytes there.
 	target.WriteAt(0x18B000, []byte{0x01, 0x02, 0x03, 0x04})
 	session := testutil.Open(t, target)
 	draft, err := session.Songs.NewDraft()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := session.Songs.PlanImport(draft, foreign, 0); !errors.Is(
+	sizeBefore := len(session.Document.Snapshot().Data)
+	plan, copy, err := session.Songs.PlanImport(draft, foreign, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The direct sound row is carried; the keysplit and drum rows already hold zero bytes
+	// here, which is what their tables happen to be in this fixture.
+	if !copy.Foreign || copy.Samples != 1 || copy.SampleBytes != len(record) ||
+		copy.SharedSamples != 2 {
+		t.Fatalf("copy = %+v", copy)
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	data := session.Document.Snapshot().Data
+	table, err := session.SongTable(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imported := table.Songs[copy.Target]
+	group, err := sound.ReadGroup(data, imported.VoiceGroup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	carried := int(group.Tones[0].Words[0])
+	if carried == 0x0818B000 || carried < 0x08000000+sizeBefore-4 {
+		t.Fatalf("tone 0 names %#x", carried)
+	}
+	at, ok := sound.Resolves(data, carried)
+	if !ok || string(data[at:at+len(record)]) != string(record) {
+		t.Fatal("the carried record is not the source's bytes")
+	}
+	if string(
+		data[0x18B000:0x18B004],
+	) != string(
+		[]byte{0x01, 0x02, 0x03, 0x04},
+	) {
+		t.Fatal("the import overwrote the record this image held")
+	}
+	if !session.Document.Undo() {
+		t.Fatal("the import is not undoable")
+	}
+	if len(session.Document.Snapshot().Data) != sizeBefore {
+		t.Fatal("undo left the carried record behind")
+	}
+}
+
+// TestImportSharesSamplesTheImageAlreadyHolds covers the cheap case: a record this image
+// holds byte for byte stays where it is, so the copy costs one group and one header.
+func TestImportSharesSamplesTheImageAlreadyHolds(t *testing.T) {
+	source := testutil.NewSongFixture("FE8U")
+	record := []byte{
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x40, 0x1F, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x02, 0x00, 0x00, 0x00,
+		0x11, 0x22,
+	}
+	source.WriteAt(0x18B000, record)
+	target := testutil.NewSongFixture("FE8U")
+	target.WriteAt(0x18B000, record)
+	session := testutil.Open(t, target)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, copy, err := session.Songs.PlanImport(draft, source.Bytes(), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Three rows name records this image holds: the direct sound one and the two tables.
+	if copy.Samples != 0 || copy.SampleBytes != 0 || copy.SharedSamples != 3 {
+		t.Fatalf("copy = %+v", copy)
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	data := session.Document.Snapshot().Data
+	table, err := session.SongTable(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	group, err := sound.ReadGroup(data, table.Songs[copy.Target].VoiceGroup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if group.Tones[0].Words[0] != 0x0818B000 {
+		t.Fatalf("tone 0 names %#x", group.Tones[0].Words[0])
+	}
+}
+
+// TestImportCarriesOneRecordForRowsThatNameIt covers the sharing inside one image: two
+// rows naming the same record cost one copy, and both rows end up naming it.
+func TestImportCarriesOneRecordForRowsThatNameIt(t *testing.T) {
+	source := testutil.NewSongFixture("FE8U")
+	record := []byte{
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x40, 0x1F, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x01, 0x00, 0x00, 0x00,
+		0x7F,
+	}
+	source.WriteAt(0x18B000, record)
+	// The second row becomes another direct sound row naming the same record.
+	source.WriteU8(0x18600C, 0x00)
+	source.WritePointer(0x186010, 0x18B000)
+	target := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, target)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, copy, err := session.Songs.PlanImport(draft, source.Bytes(), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copy.Samples != 1 || copy.SampleBytes != len(record) {
+		t.Fatalf("copy = %+v", copy)
+	}
+	if err := session.Songs.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	data := session.Document.Snapshot().Data
+	table, err := session.SongTable(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	group, err := sound.ReadGroup(data, table.Songs[copy.Target].VoiceGroup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, second := group.Tones[0].Words[0], group.Tones[1].Words[0]
+	if first != second || first == 0x0818B000 {
+		t.Fatalf("rows name %#x and %#x", first, second)
+	}
+}
+
+// TestImportRefusesASampleItCannotSize covers the record whose header does not establish
+// its extent: nothing is planned, so the image keeps every byte it had.
+func TestImportRefusesASampleItCannotSize(t *testing.T) {
+	source := testutil.NewSongFixture("FE8U")
+	// A declared count that runs past the end of the image.
+	source.WriteAt(
+		0x18B000,
+		[]byte{
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0x40,
+			0x1F,
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0x00,
+			0xE8,
+			0x00,
+		},
+	)
+	target := testutil.NewSongFixture("FE8U")
+	session := testutil.Open(t, target)
+	draft, err := session.Songs.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := session.Songs.PlanImport(
+		draft,
+		source.Bytes(),
+		0,
+	); !errors.Is(
 		err,
 		sound.ErrShared,
 	) {
-		t.Fatalf("import with a foreign sample: %v", err)
+		t.Fatalf("import with an unsized sample: %v", err)
+	}
+	if len(session.Document.Snapshot().Data) != len(target.Bytes()) {
+		t.Fatal("a refused import changed the image")
 	}
 }

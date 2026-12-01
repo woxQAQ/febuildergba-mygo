@@ -1126,11 +1126,11 @@ func (msgs Messages) SongImportGo() string {
 	return Catalog.Format(msgs.locale, "song_import_go", nil)
 }
 
-// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row. The sa…"
+// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row, carryi…"
 // in the language the app shows.
 func SongImportHint() string { return In(i18n.Locale()).SongImportHint() }
 
-// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row. The sa…"
+// SongImportHint says "Copies a song's header, tracks and voice group from another image of the same version into the first free row, carryi…"
 // in the language of msgs.
 func (msgs Messages) SongImportHint() string {
 	return Catalog.Format(msgs.locale, "song_import_hint", nil)
@@ -1174,6 +1174,18 @@ func SongImportSampleTitle() string { return In(i18n.Locale()).SongImportSampleT
 // in the language of msgs.
 func (msgs Messages) SongImportSampleTitle() string {
 	return Catalog.Format(msgs.locale, "song_import_sample_title", nil)
+}
+
+// SongImportReview says "Copy into row {row}: new header 0x{header}, {tracks} tracks, voice group 0x{group}; carried {samples} samples ({bytes…"
+// in the language the app shows.
+func SongImportReview(row string, header string, tracks string, group string, samples string, bytes string, shared string) string {
+	return In(i18n.Locale()).SongImportReview(row, header, tracks, group, samples, bytes, shared)
+}
+
+// SongImportReview says "Copy into row {row}: new header 0x{header}, {tracks} tracks, voice group 0x{group}; carried {samples} samples ({bytes…"
+// in the language of msgs.
+func (msgs Messages) SongImportReview(row string, header string, tracks string, group string, samples string, bytes string, shared string) string {
+	return Catalog.Format(msgs.locale, "song_import_review", map[string]any{"row": row, "header": header, "tracks": tracks, "group": group, "samples": samples, "bytes": bytes, "shared": shared})
 }
 
 // SongImportSource says "Source: {name}"
