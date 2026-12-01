@@ -4,6 +4,7 @@ package animations
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/animation"
+	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -90,9 +92,10 @@ type Page struct {
 	// which row they were filled from.
 	payloadValues [animation.PayloadCount]value
 	payloadID     int
-	// spValues holds one animation number per class whose list is shown, keyed by class.
-	spValues map[int]*value
-	spKey    string
+	// spRows holds one editable row per class list row shown, keyed by class and offset, and
+	// spKey names the reading the rows were filled from.
+	spRows map[string]*spRow
+	spKey  string
 }
 
 // value is one typed field: the text, and whether the draft refused it.
@@ -127,7 +130,7 @@ func (p *Page) draftNow() *animation.Draft {
 	if p.draft == nil {
 		draft, err := p.state.Session.Animations.NewDraft()
 		p.draft, p.err = draft, err
-		p.spValues = make(map[int]*value)
+		p.spRows = make(map[string]*spRow)
 		p.nameID = -1
 	}
 	return p.draft
@@ -280,11 +283,10 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 	if !ok {
 		return
 	}
-	pane := ui.Column
-	if _, height := c.Size(); height < 520 {
-		pane = ui.Scroll
-	}
-	pane(c.Key("animation-detail")).Fill().MinWidth(0).MinHeight(0).
+	// The detail holds a name field, the payloads, the canvas, the classes that select the
+	// animation and the review, which is taller than a short window: scrolling keeps the
+	// review reachable rather than clipping it.
+	ui.Scroll(c.Key("animation-detail")).Fill().MinWidth(0).MinHeight(0).
 		Padding(12, 16).Gap(10).Children(func() {
 		p.nameField(c, read, record)
 		ui.Column(c.Key("animation-heading")).Shrink(0).Gap(4).Children(func() {
@@ -421,6 +423,16 @@ func (p *Page) review(c *ui.Context) {
 					change.Before.Animation,
 					change.After.Animation,
 					copied,
+				)).FontSize(components.FontCaption)
+				if change.Before.Value == change.After.Value &&
+					change.Before.Selector == change.After.Selector {
+					continue
+				}
+				ui.Text(c, locales.AnimationSpSelectChange(
+					change.Class,
+					change.Index,
+					p.selectorLabel(change.Before),
+					p.selectorLabel(change.After),
 				)).FontSize(components.FontCaption)
 			}
 		}
@@ -622,7 +634,19 @@ func parseAddress(text string) (int, error) {
 	return int(value), err
 }
 
-// users lists the class rows that select this animation, with what selects it.
+// spRow is one list row as the operator edits it: what selects the animation, the value
+// that selector is read as, and which animation it selects. A field the draft refused stays
+// as typed and is marked, so a slip is visible rather than silently dropped.
+type spRow struct {
+	selector  string
+	value     string
+	animation string
+	// bad marks the fields the input or the draft refused.
+	bad [3]bool
+}
+
+// users lists the class rows that select this animation, with what selects it and which
+// fields of those rows the draft can change.
 func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 	users := read.users[record.ID]
 	ui.Column(c.Key("animation-users")).Shrink(0).Gap(4).Children(func() {
@@ -636,22 +660,27 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			return
 		}
 		draft := p.draftNow()
-		p.loadUserValues(read, record, draft, users)
+		p.loadUserValues(read, record)
 		ui.Table(c.Key("animation-user-rows"), nil, []ui.TableColumn{
 			{
 				ID:       "class",
 				Title:    locales.AnimationClass(),
-				MinWidth: 96,
+				MinWidth: 88,
 			},
 			{
 				ID:    "selector",
-				Title: locales.AnimationSelector(),
-				Width: 120,
+				Title: locales.AnimationSelection(),
+				Width: 132,
+			},
+			{
+				ID:       "value",
+				Title:    locales.AnimationSelectedValue(),
+				MinWidth: 120,
 			},
 			{
 				ID:    "animation",
 				Title: locales.AnimationNumber(),
-				Width: 96,
+				Width: 84,
 			},
 			{
 				ID:    "offset",
@@ -660,6 +689,7 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			},
 		}, len(users), func(row, column int) {
 			user := users[row]
+			state := p.rowFor(user)
 			switch column {
 			case 0:
 				name := user.Name
@@ -668,39 +698,23 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 				}
 				components.TableCell(c, name)
 			case 1:
-				components.TableCell(c, selectorText(user.Entry))
+				p.selectorCell(c, draft, user, state)
 			case 2:
-				state := p.spValues[user.Class]
-				if state == nil {
-					state = &value{
-						text: strconv.Itoa(user.Entry.Animation),
-					}
-					p.spValues[user.Class] = state
-				}
-				input := ui.TextInput(c.Key(user.Class), &state.text).
+				p.valueCell(c, draft, user, state)
+			case 3:
+				input := ui.TextInput(
+					c.Key("animation-number"),
+					&state.animation,
+				).
 					Label(locales.AnimationNumber()).
 					FontFeatures("tnum").
 					TextAlign(ui.End).
 					Disabled(p.state.Busy).
-					OnChange(func() {
-						p.plan, p.err = nil, nil
-						state.invalid = false
-						parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
-						if err != nil || draft == nil ||
-							draft.SetSPEntry(
-								user.Class,
-								p.entryIndex(draft, user),
-								user.Entry.Value,
-								user.Entry.Selector,
-								parsed,
-							) != nil {
-							state.invalid = true
-						}
-					})
-				if state.invalid {
+					OnChange(func() { p.applyRow(draft, user, state) })
+				if state.bad[2] {
 					input.TextColor(c.Theme().Danger)
 				}
-			case 3:
+			case 4:
 				components.TableCell(
 					c,
 					fmt.Sprintf("0x%06X", user.Entry.At),
@@ -708,6 +722,127 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 			}
 		}).Shrink(0).Height(float32(min(220, (len(users)+1)*30)))
 	})
+}
+
+// selectorCell offers the two selectors the engine reads: an item, or a weapon type. A row
+// holding any other byte keeps it in the list, so choosing again is a deliberate act.
+func (p *Page) selectorCell(
+	c *ui.Context,
+	draft *animation.Draft,
+	user game.AnimationUser,
+	state *spRow,
+) {
+	labels := []string{
+		locales.AnimationSelectorItem(),
+		locales.WeaponType(),
+	}
+	if user.Entry.Selector != 0 && user.Entry.Selector != 1 {
+		labels = append(
+			labels,
+			locales.AnimationSelectUnknown(
+				strconv.Itoa(user.Entry.Selector),
+			),
+		)
+	}
+	ui.Select(c.Key("animation-selector"), &state.selector, labels).
+		Label(locales.AnimationSelector()).
+		Height(26).
+		Disabled(p.state.Busy).
+		OnChange(func() {
+			// The choice is positional: the third option is whatever byte the row held.
+			index := slices.Index(labels, state.selector)
+			if index < 0 {
+				return
+			}
+			if index > 1 {
+				state.selector = strconv.Itoa(user.Entry.Selector)
+				return
+			}
+			state.selector = strconv.Itoa(index)
+			p.applyRow(draft, user, state)
+		})
+}
+
+// valueCell edits the item or weapon type the selector reads, and names it when the image
+// holds that entry.
+func (p *Page) valueCell(
+	c *ui.Context,
+	draft *animation.Draft,
+	user game.AnimationUser,
+	state *spRow,
+) {
+	ui.Column(c.Key("animation-value")).Gap(2).Children(func() {
+		input := ui.TextInput(c.Key("animation-value-input"), &state.value).
+			Label(locales.AnimationSelectedValueField()).
+			FontFeatures("tnum").
+			TextAlign(ui.End).
+			Disabled(p.state.Busy).
+			OnChange(func() { p.applyRow(draft, user, state) })
+		if state.bad[1] {
+			input.TextColor(c.Theme().Danger)
+		}
+		name := p.selectorName(user.Entry.Selector, user.Entry.Value)
+		if name == "" {
+			return
+		}
+		ui.Text(c, name).FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted).
+			SingleLine()
+	})
+}
+
+// applyRow writes the three fields of one row. A field the operator mistyped keeps the value
+// the row holds, so the rest of the typing still reaches the draft.
+func (p *Page) applyRow(
+	draft *animation.Draft,
+	user game.AnimationUser,
+	state *spRow,
+) {
+	p.plan, p.err = nil, nil
+	state.bad = [3]bool{}
+	selector, selectorOK := parseByte(state.selector)
+	value, valueOK := parseByte(state.value)
+	animation, animationOK := parseAnimation(state.animation)
+	state.bad[0] = !selectorOK
+	state.bad[1] = !valueOK
+	state.bad[2] = !animationOK
+	held := user.Entry
+	if !selectorOK {
+		selector = held.Selector
+	}
+	if !valueOK {
+		value = held.Value
+	}
+	if !animationOK {
+		animation = held.Animation
+	}
+	if draft == nil {
+		return
+	}
+	index := p.entryIndex(draft, user)
+	if index < 0 || draft.SetSPEntry(
+		user.Class,
+		index,
+		value,
+		selector,
+		animation,
+	) != nil {
+		state.bad = [3]bool{true, true, true}
+	}
+}
+
+// parseByte reads one byte-wide field.
+func parseByte(text string) (int, bool) {
+	value, err := strconv.ParseUint(strings.TrimSpace(text), 10, 8)
+	// #nosec G115 -- eight bits fit an int.
+	return int(value), err == nil
+}
+
+// parseAnimation reads one row's animation number, which the list stores in a halfword.
+func parseAnimation(text string) (int, bool) {
+	value, err := strconv.ParseUint(strings.TrimSpace(text), 10, 16)
+	// #nosec G115 -- sixteen bits fit an int.
+	return int(value), err == nil
 }
 
 // canvas draws the selected frame and offers what the record holds: the mode and frame, the
@@ -1014,38 +1149,67 @@ func sectionAt(sections []animation.Section, mode int) (animation.Section, bool)
 	return animation.Section{}, false
 }
 
-// loadUserValues fills one animation number per class the first time a row's users are shown,
-// taking the draft's value when the operator already changed it.
-func (p *Page) loadUserValues(
-	read *reading,
-	record animation.Record,
-	draft *animation.Draft,
-	users []game.AnimationUser,
-) {
-	if draft == nil {
-		return
+// rowFor reads one list row's editable fields the first time it is shown, taking what the
+// draft holds when the operator already changed it.
+func (p *Page) rowFor(user game.AnimationUser) *spRow {
+	key := fmt.Sprintf("%d/%d", user.Class, user.Entry.At)
+	if state, ok := p.spRows[key]; ok {
+		return state
 	}
+	state := &spRow{
+		selector:  strconv.Itoa(user.Entry.Selector),
+		value:     strconv.Itoa(user.Entry.Value),
+		animation: strconv.Itoa(user.Entry.Animation),
+	}
+	p.spRows[key] = state
+	return state
+}
+
+// loadUserValues drops the row state when the reading or the shown record changes, so a field
+// never shows a value the list it came from does not hold.
+func (p *Page) loadUserValues(read *reading, record animation.Record) {
 	key := fmt.Sprintf("%d/%d", read.revision, record.ID)
-	if p.spKey != key || p.spValues == nil {
+	if p.spKey != key || p.spRows == nil {
 		p.spKey = key
-		p.spValues = make(map[int]*value)
+		p.spRows = make(map[string]*spRow)
 	}
-	for _, user := range users {
-		if _, ok := p.spValues[user.Class]; ok {
-			continue
+}
+
+// selectorName names the item or weapon type a row selects, when the image holds that entry.
+// A byte the engine does not read has no name, and neither does one past the table.
+func (p *Page) selectorName(selector, value int) string {
+	switch selector {
+	case 0:
+		return p.itemName(value)
+	case 1:
+		choices, err := p.state.Session.Records.ItemChoices("weapon_type")
+		if err != nil {
+			return ""
 		}
-		text := strconv.Itoa(user.Entry.Animation)
-		if entries, err := draft.SPEntries(user.Class); err == nil {
-			for _, entry := range entries {
-				if entry.At == user.Entry.At {
-					text = strconv.Itoa(entry.Animation)
-				}
+		for _, choice := range choices {
+			if int(choice.Value) == value {
+				return locales.Label(choice.Name)
 			}
 		}
-		p.spValues[user.Class] = &value{
-			text: text,
+		return ""
+	default:
+		return ""
+	}
+}
+
+// itemName reads one item's name from the image's item table, which is the table the pinned
+// editor's item selector shows.
+func (p *Page) itemName(id int) string {
+	table := p.state.Session.Records.Table(records.Items)
+	if table == nil {
+		return ""
+	}
+	for _, row := range table.Rows {
+		if row.ID == id {
+			return row.Name
 		}
 	}
+	return ""
 }
 
 // entryIndex finds the row inside a class's list that the shown entry names.
@@ -1076,6 +1240,16 @@ func selectorText(entry animation.SPEntry) string {
 	default:
 		return locales.AnimationSelectUnknown(strconv.Itoa(entry.Selector))
 	}
+}
+
+// selectorLabel is the same row with the name the image gives the item or weapon type, which
+// is what makes a review line readable rather than three numbers.
+func (p *Page) selectorLabel(entry animation.SPEntry) string {
+	text := selectorText(entry)
+	if name := p.selectorName(entry.Selector, entry.Value); name != "" {
+		return fmt.Sprintf("%s · %s", text, name)
+	}
+	return text
 }
 
 // streamSize reports how many bytes a compressed payload occupies, and zero when it does

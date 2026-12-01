@@ -87,8 +87,9 @@ func TestAnimationSPRowIsPatchedWhenOneClassNamesTheList(t *testing.T) {
 	if len(entries) != 2 || entries[0].Animation != 1 {
 		t.Fatalf("entries = %+v", entries)
 	}
-	// Select the second animation for item 0x22.
-	if err := draft.SetSPEntry(1, 0, 0x22, 0, 2); err != nil {
+	// Select the second animation for weapon type five, so both the value and the selector
+	// move: the row stores what selects the animation as well as which one it selects.
+	if err := draft.SetSPEntry(1, 0, 0x05, 1, 2); err != nil {
 		t.Fatal(err)
 	}
 	plan, err := session.Animations.Plan(draft)
@@ -96,7 +97,8 @@ func TestAnimationSPRowIsPatchedWhenOneClassNamesTheList(t *testing.T) {
 		t.Fatal(err)
 	}
 	changes := plan.SPChanges()
-	if len(changes) != 1 || changes[0].Copied || changes[0].After.Animation != 2 {
+	if len(changes) != 1 || changes[0].Copied || changes[0].After.Animation != 2 ||
+		changes[0].After.Value != 0x05 || changes[0].After.Selector != 1 {
 		t.Fatalf("changes = %+v", changes)
 	}
 	if err := session.Animations.Apply(plan); err != nil {
@@ -106,6 +108,10 @@ func TestAnimationSPRowIsPatchedWhenOneClassNamesTheList(t *testing.T) {
 	if len(after) != sizeBefore {
 		t.Fatal("an in-place row edit grew the image")
 	}
+	// value 5, selector 1, animation 2, and nothing after the row changed.
+	if got := binary.LittleEndian.Uint32(after[entries[0].At:]); got != 0x00020105 {
+		t.Fatalf("row word = %#08x", got)
+	}
 	read, err := session.Animations.NewDraft()
 	if err != nil {
 		t.Fatal(err)
@@ -114,7 +120,8 @@ func TestAnimationSPRowIsPatchedWhenOneClassNamesTheList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got[0].Animation != 2 || got[0].Value != 0x22 || got[1].Animation != 2 {
+	if got[0].Animation != 2 || got[0].Value != 0x05 || got[0].Selector != 1 ||
+		got[1].Animation != 2 {
 		t.Fatalf("list after the edit = %+v", got)
 	}
 }

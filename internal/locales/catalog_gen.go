@@ -456,6 +456,36 @@ func (msgs Messages) AnimationSelectUnknown(value string) string {
 	return Catalog.Format(msgs.locale, "animation_select_unknown", map[string]any{"value": value})
 }
 
+// AnimationSelectedValue says "Item or type"
+// in the language the app shows.
+func AnimationSelectedValue() string { return In(i18n.Locale()).AnimationSelectedValue() }
+
+// AnimationSelectedValue says "Item or type"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectedValue() string {
+	return Catalog.Format(msgs.locale, "animation_selected_value", nil)
+}
+
+// AnimationSelectedValueField says "Value"
+// in the language the app shows.
+func AnimationSelectedValueField() string { return In(i18n.Locale()).AnimationSelectedValueField() }
+
+// AnimationSelectedValueField says "Value"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectedValueField() string {
+	return Catalog.Format(msgs.locale, "animation_selected_value_field", nil)
+}
+
+// AnimationSelection says "Selection"
+// in the language the app shows.
+func AnimationSelection() string { return In(i18n.Locale()).AnimationSelection() }
+
+// AnimationSelection says "Selection"
+// in the language of msgs.
+func (msgs Messages) AnimationSelection() string {
+	return Catalog.Format(msgs.locale, "animation_selection", nil)
+}
+
 // AnimationSelector says "Selected by"
 // in the language the app shows.
 func AnimationSelector() string { return In(i18n.Locale()).AnimationSelector() }
@@ -464,6 +494,28 @@ func AnimationSelector() string { return In(i18n.Locale()).AnimationSelector() }
 // in the language of msgs.
 func (msgs Messages) AnimationSelector() string {
 	return Catalog.Format(msgs.locale, "animation_selector", nil)
+}
+
+// AnimationSelectorItem says "Item"
+// in the language the app shows.
+func AnimationSelectorItem() string { return In(i18n.Locale()).AnimationSelectorItem() }
+
+// AnimationSelectorItem says "Item"
+// in the language of msgs.
+func (msgs Messages) AnimationSelectorItem() string {
+	return Catalog.Format(msgs.locale, "animation_selector_item", nil)
+}
+
+// AnimationSpSelectChange says "Class {class}, row {row}: {before} → {after}"
+// in the language the app shows.
+func AnimationSpSelectChange(class int, row int, before string, after string) string {
+	return In(i18n.Locale()).AnimationSpSelectChange(class, row, before, after)
+}
+
+// AnimationSpSelectChange says "Class {class}, row {row}: {before} → {after}"
+// in the language of msgs.
+func (msgs Messages) AnimationSpSelectChange(class int, row int, before string, after string) string {
+	return Catalog.Format(msgs.locale, "animation_sp_select_change", map[string]any{"class": class, "row": row, "before": before, "after": after})
 }
 
 // AnimationSpChange says "Class {class}, row {row}: animation {before} → {after}{copied}"

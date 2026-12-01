@@ -73,7 +73,13 @@
   "@animation_select_type": { "placeholders": { "value": { "type": "String" } } },
   "animation_select_unknown": "Selector {value}",
   "@animation_select_unknown": { "placeholders": { "value": { "type": "String" } } },
+  "animation_selected_value": "Item or type",
+  "animation_selected_value_field": "Value",
+  "animation_selection": "Selection",
   "animation_selector": "Selected by",
+  "animation_selector_item": "Item",
+  "animation_sp_select_change": "Class {class}, row {row}: {before} → {after}",
+  "@animation_sp_select_change": { "placeholders": { "class": { "type": "int" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
   "animation_sp_change": "Class {class}, row {row}: animation {before} → {after}{copied}",
   "@animation_sp_change": {
     "placeholders": {
