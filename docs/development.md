@@ -59,7 +59,7 @@ UI 复核的触发条件、临时性和停止规则见 [AGENTS](../AGENTS.md#命
 
 开发模式会记住成功打开的 ROM 路径。没有显式路径参数时，热重编译或重启后自动恢复；显式参数优先，另存为后更新记录。
 
-`internal/app/dev_session.go` 将路径原子写入 `os.UserCacheDir()/febuildergba-mygo/dev-session.json`。生产构建及 `MYGO_ENV=production` 不读写它。该记录只保存路径，未保存的内存修改不会自动写入 ROM。`just dev` 下 MyGo v0.10.0 会按窗口创建顺序另存控件状态。它用每个进程独立的种子计算字符串键，热重启后的控件可能取不到原来的滚动位置。macOS 双窗口复核中，两份 ROM 正常恢复，人物详情回到了顶部。[控件缓存](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/devstate.go) · [键的计算](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/context.go#L267-L311)
+`internal/appstate/session.go` 将路径原子写入 `os.UserCacheDir()/febuildergba-mygo/dev-session.json`。生产构建及 `MYGO_ENV=production` 不读写它。该记录只保存路径，未保存的内存修改不会自动写入 ROM。`just dev` 下 MyGo v0.10.0 会按窗口创建顺序另存控件状态。它用每个进程独立的种子计算字符串键，热重启后的控件可能取不到原来的滚动位置。macOS 双窗口复核中，两份 ROM 正常恢复，人物详情回到了顶部。[控件缓存](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/devstate.go) · [键的计算](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/context.go#L267-L311)
 
 ## 日志与诊断
 

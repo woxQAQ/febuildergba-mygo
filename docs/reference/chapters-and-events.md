@@ -4,7 +4,7 @@
 
 当前入口：章节布局（`game/chapter/format.go`）、资源协调（`game/chapter/editor.go`）、部署草稿（`game/deployment/draft.go`）、事件条件（`game/event/conditions.go`）、条件编辑（`game/event/conditions_edit.go`）和脚本读取（`game/event/script.go`）。
 
-`event.Table` 区分回合、常驻、对话和地点表，`event.Condition` 保留原生条件并区分脚本、奖励及其他资源；`event.ConditionDraft`／`event.ConditionPlan` 管理草稿和不可变写入计划。UI 位于 `internal/pages/chapters` 和 `internal/pages/eventeditor`。
+`event.Table` 区分回合、常驻、对话和地点表，`event.Condition` 保留原生条件并区分脚本、奖励及其他资源；`event.ConditionDraft`／`event.ConditionPlan` 管理草稿和不可变写入计划。UI 位于 `internal/pages/records/chapters`（记录页的章节工作区）和 `internal/pages/eventeditor`。
 
 全局战斗对话、死亡对话及死亡标志使用独立原生表，见[战斗与死亡对话](battle-and-defeat-dialogue.md)；不套用本页章节普通对话的方向或结束规则。
 
