@@ -1,0 +1,158 @@
+package sound
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/woxQAQ/febuildergba-mygo/game/sound"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+)
+
+// exportSample decodes the tone's wave and hands the file to the window. A tone whose
+// word names no decodable header reports the domain error instead of writing a file.
+func (p *Page) exportSample(tone sound.Tone) {
+	if p.ExportWave == nil || len(tone.Pointers) == 0 {
+		return
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	wave, err := sound.ReadWave(data, int(tone.Words[0]))
+	if err != nil {
+		p.state.Report("editor.operation", err)
+		return
+	}
+	file := wave.WAV()
+	if len(file) == 0 {
+		p.state.Report("editor.operation", sound.ErrWave)
+		return
+	}
+	p.ExportWave(fmt.Sprintf("tone %03d.wav", tone.Index), file)
+}
+
+// chooseSource asks for another image and remembers it; the import itself is a plan the
+// operator applies like any other.
+func (p *Page) chooseSource(current *entry) {
+	if p.ChooseSource == nil || p.state.Busy {
+		return
+	}
+	session := p.state.Session
+	p.ChooseSource(func(source []byte, name string, err error) {
+		if p.state.Session != session || p.entry != current {
+			return
+		}
+		if err != nil || len(source) == 0 {
+			current.err = err
+			p.state.Report("editor.operation", err)
+			return
+		}
+		p.source, p.sourceName = source, name
+		p.importSong.Focus()
+		p.state.Report("editor.operation", nil)
+	})
+}
+
+// importForm asks which song of the chosen image to copy.
+func (p *Page) importForm(c *ui.Context, current *entry) {
+	ui.Column(c.Key("song-import")).Gap(4).Shrink(0).Children(func() {
+		source := locales.SongImportSource(p.sourceName)
+		ui.Text(c, source).
+			FontSize(components.FontCaption).
+			SingleLine().
+			Tooltip(source)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
+			label := locales.SongImportId()
+			ui.Column(c.Key("song-import-field")).
+				Width(100).
+				Gap(3).
+				Children(func() {
+					ui.Text(c, label).FontSize(components.FontCaption)
+					input := ui.TextInput(c, &current.importID.text).
+						Bind(&p.importSong).
+						Label(label).
+						FontFeatures("tnum").
+						TextAlign(ui.End).
+						Disabled(p.state.Busy)
+					if current.importID.invalid {
+						input.TextColor(c.Theme().Danger)
+					}
+				})
+			ui.Button(c.Key("song-import-preview"), locales.SongImportGo()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					id, err := strconv.Atoi(
+						strings.TrimSpace(current.importID.text),
+					)
+					if err != nil {
+						current.importID.invalid = true
+						return
+					}
+					current.importID.invalid = false
+					plan, _, planErr := p.state.Session.Songs.PlanImport(
+						current.draft,
+						p.source,
+						id,
+					)
+					current.plan = plan
+					current.err = planErr
+					if planErr == nil {
+						p.source, p.sourceName = nil, ""
+						current.importID = value{}
+						p.applyAction.Focus()
+					}
+					p.state.Report("editor.operation", planErr)
+				})
+			ui.Button(c.Key("song-import-cancel"), locales.Cancel()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					p.source, p.sourceName = nil, ""
+					current.importID = value{}
+					p.songActions.Focus()
+				})
+		})
+	})
+}
+
+// duplicate plans a copy of the selected song into the first reserved row.
+func (p *Page) duplicate(current *entry, song sound.Song) {
+	plan, _, err := p.state.Session.Songs.PlanDuplicate(current.draft, song.ID)
+	current.plan = plan
+	current.err = err
+	if plan != nil {
+		p.applyAction.Focus()
+	}
+	p.state.Report("editor.operation", err)
+}
+
+// copyReview spells what a duplication plan allocates, so the operator sees the row it
+// fills before any byte is written.
+func copyReview(plan *sound.Plan) string {
+	copied := plan.Copy()
+	if copied == nil {
+		return ""
+	}
+	return locales.SongDuplicateReview(
+		strconv.Itoa(copied.Target),
+		fmt.Sprintf("%08X", copied.Header),
+		strconv.Itoa(len(copied.Tracks)),
+		fmt.Sprintf("%08X", copied.VoiceGroup),
+		strconv.Itoa(copied.VoiceGroupPtrs),
+	)
+}
+
+// export renders the selected song and hands the bytes to the window. The render reads
+// the current snapshot, so a draft with pending edits is not what lands in the file.
+func (p *Page) export(song sound.Song) {
+	if p.Export == nil || p.state.Busy {
+		return
+	}
+	data := p.state.Session.Document.Snapshot().Data
+	file, err := sound.ExportMIDI(data, song)
+	if err != nil {
+		p.state.Report("editor.operation", err)
+		return
+	}
+	p.Export(fmt.Sprintf("song %03d.mid", song.ID), file)
+}
