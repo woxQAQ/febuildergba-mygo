@@ -98,11 +98,14 @@ func fe8uFormat() format {
 		},
 		// The song table and sound room locations follow the same ROMFE file.
 		songs: sound.Format{
-			Table:    0x28bc,
-			Room:     0x1bc14,
-			RoomSize: 16,
-			RoomSong: 0,
-			RoomName: 12,
+			Table:     0x28bc,
+			Room:      0x1bc14,
+			RoomSize:  16,
+			RoomSong:  0,
+			RoomName:  12,
+			Boss:      0x72908,
+			FootSteps: 0x78DD4,
+			Switch2:   0x78DC2,
 		},
 		// The pinned baseline reaches the animation list through a word the game
 		// code loads; the first of the references the pinned editor searches is

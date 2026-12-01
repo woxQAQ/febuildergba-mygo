@@ -66,6 +66,15 @@ type Format struct {
 	RoomSize int
 	RoomSong int
 	RoomName int
+	// Boss, RoomCG and FootSteps are the slots of the three lists beside the song
+	// table: the boss music table, the sound room background list, and the class
+	// footstep list. Zero means the version has no such table.
+	Boss      int
+	RoomCG    int
+	FootSteps int
+	// Switch2 is the slot the class footstep patch keeps its row count in, so the
+	// list's length can be read only where the patch wrote it.
+	Switch2 int
 }
 
 // Song is one table row and the header it names. A header that cannot be read

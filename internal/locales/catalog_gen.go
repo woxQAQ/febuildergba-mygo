@@ -2636,6 +2636,16 @@ func (msgs Messages) SongVoiceGroupField() string {
 	return Catalog.Format(msgs.locale, "song_voice_group_field", nil)
 }
 
+// SoundBossMusic says "Boss music"
+// in the language the app shows.
+func SoundBossMusic() string { return In(i18n.Locale()).SoundBossMusic() }
+
+// SoundBossMusic says "Boss music"
+// in the language of msgs.
+func (msgs Messages) SoundBossMusic() string {
+	return Catalog.Format(msgs.locale, "sound_boss_music", nil)
+}
+
 // SoundEditor says "Songs"
 // in the language the app shows.
 func SoundEditor() string { return In(i18n.Locale()).SoundEditor() }
@@ -2644,6 +2654,158 @@ func SoundEditor() string { return In(i18n.Locale()).SoundEditor() }
 // in the language of msgs.
 func (msgs Messages) SoundEditor() string {
 	return Catalog.Format(msgs.locale, "sound_editor", nil)
+}
+
+// SoundFootSteps says "Class footsteps"
+// in the language the app shows.
+func SoundFootSteps() string { return In(i18n.Locale()).SoundFootSteps() }
+
+// SoundFootSteps says "Class footsteps"
+// in the language of msgs.
+func (msgs Messages) SoundFootSteps() string {
+	return Catalog.Format(msgs.locale, "sound_foot_steps", nil)
+}
+
+// SoundListBackground says "Background"
+// in the language the app shows.
+func SoundListBackground() string { return In(i18n.Locale()).SoundListBackground() }
+
+// SoundListBackground says "Background"
+// in the language of msgs.
+func (msgs Messages) SoundListBackground() string {
+	return Catalog.Format(msgs.locale, "sound_list_background", nil)
+}
+
+// SoundListChange says "{table} row {row}: {before} → {after}"
+// in the language the app shows.
+func SoundListChange(table string, row int, before string, after string) string {
+	return In(i18n.Locale()).SoundListChange(table, row, before, after)
+}
+
+// SoundListChange says "{table} row {row}: {before} → {after}"
+// in the language of msgs.
+func (msgs Messages) SoundListChange(table string, row int, before string, after string) string {
+	return Catalog.Format(msgs.locale, "sound_list_change", map[string]any{"table": table, "row": row, "before": before, "after": after})
+}
+
+// SoundListCgId says "CG ID"
+// in the language the app shows.
+func SoundListCgId() string { return In(i18n.Locale()).SoundListCgId() }
+
+// SoundListCgId says "CG ID"
+// in the language of msgs.
+func (msgs Messages) SoundListCgId() string {
+	return Catalog.Format(msgs.locale, "sound_list_cg_id", nil)
+}
+
+// SoundListCharacter says "Character"
+// in the language the app shows.
+func SoundListCharacter() string { return In(i18n.Locale()).SoundListCharacter() }
+
+// SoundListCharacter says "Character"
+// in the language of msgs.
+func (msgs Messages) SoundListCharacter() string {
+	return Catalog.Format(msgs.locale, "sound_list_character", nil)
+}
+
+// SoundListGroupAddress says "Group address"
+// in the language the app shows.
+func SoundListGroupAddress() string { return In(i18n.Locale()).SoundListGroupAddress() }
+
+// SoundListGroupAddress says "Group address"
+// in the language of msgs.
+func (msgs Messages) SoundListGroupAddress() string {
+	return Catalog.Format(msgs.locale, "sound_list_group_address", nil)
+}
+
+// SoundListFootStepsHint says "Rows are classes in list order; the class ID a row belongs to comes from the footstep patch's own base, which this re…"
+// in the language the app shows.
+func SoundListFootStepsHint() string { return In(i18n.Locale()).SoundListFootStepsHint() }
+
+// SoundListFootStepsHint says "Rows are classes in list order; the class ID a row belongs to comes from the footstep patch's own base, which this re…"
+// in the language of msgs.
+func (msgs Messages) SoundListFootStepsHint() string {
+	return Catalog.Format(msgs.locale, "sound_list_foot_steps_hint", nil)
+}
+
+// SoundListFootStepsMissing says "The class footstep patch is not installed in this image, so there is no list to edit."
+// in the language the app shows.
+func SoundListFootStepsMissing() string { return In(i18n.Locale()).SoundListFootStepsMissing() }
+
+// SoundListFootStepsMissing says "The class footstep patch is not installed in this image, so there is no list to edit."
+// in the language of msgs.
+func (msgs Messages) SoundListFootStepsMissing() string {
+	return Catalog.Format(msgs.locale, "sound_list_foot_steps_missing", nil)
+}
+
+// SoundListOffset says "Offset"
+// in the language the app shows.
+func SoundListOffset() string { return In(i18n.Locale()).SoundListOffset() }
+
+// SoundListOffset says "Offset"
+// in the language of msgs.
+func (msgs Messages) SoundListOffset() string {
+	return Catalog.Format(msgs.locale, "sound_list_offset", nil)
+}
+
+// SoundListRow says "Row"
+// in the language the app shows.
+func SoundListRow() string { return In(i18n.Locale()).SoundListRow() }
+
+// SoundListRow says "Row"
+// in the language of msgs.
+func (msgs Messages) SoundListRow() string {
+	return Catalog.Format(msgs.locale, "sound_list_row", nil)
+}
+
+// SoundListSong says "Song"
+// in the language the app shows.
+func SoundListSong() string { return In(i18n.Locale()).SoundListSong() }
+
+// SoundListSong says "Song"
+// in the language of msgs.
+func (msgs Messages) SoundListSong() string {
+	return Catalog.Format(msgs.locale, "sound_list_song", nil)
+}
+
+// SoundListSongId says "Song ID"
+// in the language the app shows.
+func SoundListSongId() string { return In(i18n.Locale()).SoundListSongId() }
+
+// SoundListSongId says "Song ID"
+// in the language of msgs.
+func (msgs Messages) SoundListSongId() string {
+	return Catalog.Format(msgs.locale, "sound_list_song_id", nil)
+}
+
+// SoundListSteps says "Steps"
+// in the language the app shows.
+func SoundListSteps() string { return In(i18n.Locale()).SoundListSteps() }
+
+// SoundListSteps says "Steps"
+// in the language of msgs.
+func (msgs Messages) SoundListSteps() string {
+	return Catalog.Format(msgs.locale, "sound_list_steps", nil)
+}
+
+// SoundListUnreadable says "This table's slot names nothing in this image."
+// in the language the app shows.
+func SoundListUnreadable() string { return In(i18n.Locale()).SoundListUnreadable() }
+
+// SoundListUnreadable says "This table's slot names nothing in this image."
+// in the language of msgs.
+func (msgs Messages) SoundListUnreadable() string {
+	return Catalog.Format(msgs.locale, "sound_list_unreadable", nil)
+}
+
+// SoundRoomCgs says "Sound room backgrounds"
+// in the language the app shows.
+func SoundRoomCgs() string { return In(i18n.Locale()).SoundRoomCgs() }
+
+// SoundRoomCgs says "Sound room backgrounds"
+// in the language of msgs.
+func (msgs Messages) SoundRoomCgs() string {
+	return Catalog.Format(msgs.locale, "sound_room_cgs", nil)
 }
 
 // Support says "Supports"

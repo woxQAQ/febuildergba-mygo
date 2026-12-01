@@ -39,6 +39,7 @@ type Session struct {
 	Images       *graphics.Editor
 	ItemIcons    *itemicon.Reader
 	Songs        *sound.Editor
+	SoundLists   *sound.Lists
 	Animations   *animation.Editor
 	Chapters     *chapter.Editor
 	Events       *event.Editor
@@ -254,6 +255,10 @@ func Open(path string) (session *Session, err error) {
 			ProtectPointer: s.protectPointer,
 		})
 		s.Songs = sound.New(context, format.songs, sound.Source{
+			ProtectRange:   s.protectRange,
+			ProtectPointer: s.protectPointer,
+		})
+		s.SoundLists = sound.NewLists(context, format.songs, sound.Source{
 			ProtectRange:   s.protectRange,
 			ProtectPointer: s.protectPointer,
 		})

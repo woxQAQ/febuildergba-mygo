@@ -88,6 +88,8 @@ func fe7uFormat() format {
 			RoomSize: 16,
 			RoomSong: 0,
 			RoomName: 12,
+			Boss:     0x68148,
+			RoomCG:   0xAB4C0,
 		},
 		// The pinned baseline reaches the animation list through a word the game
 		// code loads; the first of the references the pinned editor searches is

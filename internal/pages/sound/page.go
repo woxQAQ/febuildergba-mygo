@@ -130,6 +130,10 @@ type Page struct {
 	// source is the image the operator chose, kept until the page resets.
 	source     []byte
 	sourceName string
+	// section is the table the page shows, and lists holds the draft of the three ID
+	// lists beside the song table.
+	section int
+	lists   *listsEntry
 }
 
 func New(state *editor.State) *Page {
@@ -184,6 +188,37 @@ func (p *Page) draft() *entry {
 }
 
 func (p *Page) View(c *ui.Context) {
+	ui.Column(c).Fill().MinHeight(0).Children(func() {
+		sections := p.sections()
+		labels := make([]string, 0, len(sections))
+		for _, section := range sections {
+			labels = append(labels, sectionLabel(section))
+		}
+		index := sectionsOf(sections, p.section)
+		ui.Tabs(c.Key("sound-sections"), &index, labels...).Shrink(0)
+		p.section = sections[index]
+		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
+			if p.section == sectionSongs {
+				p.songs(c)
+				return
+			}
+			p.listsView(c, p.draft())
+		})
+	})
+}
+
+// sectionsOf is the tab the shown section sits at, and zero when the version dropped it.
+func sectionsOf(sections []int, section int) int {
+	for index, held := range sections {
+		if held == section {
+			return index
+		}
+	}
+	return 0
+}
+
+// songs is the song table and its detail pane.
+func (p *Page) songs(c *ui.Context) {
 	ui.Column(c).Fill().MinHeight(0).Children(func() {
 		current := p.draft()
 		if current.draft == nil {

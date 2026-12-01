@@ -89,6 +89,8 @@ func fe7jFormat() format {
 			RoomSize: 16,
 			RoomSong: 0,
 			RoomName: 12,
+			Boss:     0x68934,
+			RoomCG:   0xAC3A4,
 		},
 		// The pinned baseline reaches the animation list through a word the game
 		// code loads; the first of the references the pinned editor searches is
