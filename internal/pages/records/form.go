@@ -10,7 +10,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
-	"github.com/woxQAQ/febuildergba-mygo/internal/pages/chapters"
+	"github.com/woxQAQ/febuildergba-mygo/internal/pages/records/chapters"
 )
 
 type form struct {
@@ -185,8 +185,16 @@ func (a *form) View(
 								Tooltip(locales.ScriptChapterOpen()).
 								Disabled(a.state.Busy).
 								Shrink(0).
-								OnClick(func() { a.openScript(row.ID, 0) }).
-								Children(func() { components.ActionLabel(c, icons.Lucide.ScrollText(), label) })
+								OnClick(func() {
+									a.openScript(row.ID, 0)
+								}).
+								Children(func() {
+									components.ActionLabel(
+										c,
+										icons.Lucide.ScrollText(),
+										label,
+									)
+								})
 						}
 					})
 					if preview != nil && preview.err != nil {
