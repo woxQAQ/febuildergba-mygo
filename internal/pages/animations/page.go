@@ -24,7 +24,10 @@ type reading struct {
 	revision uint64
 	list     animation.List
 	users    map[int][]game.AnimationUser
-	err      error
+	// sharing names, per record, the bytes other records also name. It costs one walk over
+	// the list, so it is read with the list rather than on each build.
+	sharing map[int][]animation.SharedPayload
+	err     error
 }
 
 // decoded is one record's payloads, kept for the row and revision they were decoded from so
@@ -169,6 +172,7 @@ func (p *Page) reading() *reading {
 	for _, record := range read.list.Records {
 		read.users[record.ID] = p.state.Session.AnimationUsers(data, record.ID)
 	}
+	read.sharing = read.list.Sharing(data)
 	p.read = read
 	return read
 }
@@ -500,6 +504,7 @@ func (p *Page) payloads(
 		locales.AnimationLeftOam(),
 		locales.AnimationPalette(),
 	}
+	p.sharing(c, read, record, labels)
 	ui.Row(c.Key("animation-payload-actions")).Wrap().Gap(8).AlignItems(ui.End).
 		Children(func() {
 			ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
@@ -568,6 +573,49 @@ func (p *Page) payloads(
 	}).Shrink(0).
 		Height(float32((animation.PayloadCount + 1) * 30))
 	_ = read
+}
+
+// sharing reports which of the row's bytes another record also names, which is the state the
+// independence step changes and the reason a write to them is refused. A record alone keeps one
+// muted line, so the answer is never a blank space.
+func (p *Page) sharing(
+	c *ui.Context,
+	read *reading,
+	record animation.Record,
+	labels [animation.PayloadCount]string,
+) {
+	shared := read.sharing[record.ID]
+	if len(shared) == 0 {
+		ui.Text(c, locales.AnimationNoSharing()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		return
+	}
+	ui.Column(c.Key("animation-sharing")).Shrink(0).Gap(2).Children(func() {
+		ui.Text(c, locales.AnimationSharedPayloads()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		for _, one := range shared {
+			name := locales.AnimationTileSheet()
+			if !one.Sheet {
+				name = labels[one.Payload]
+			}
+			ui.Text(c, locales.AnimationSharedLine(
+				name,
+				fmt.Sprintf("0x%06X", one.At),
+				recordList(one.Records),
+			)).FontSize(components.FontCaption)
+		}
+	})
+}
+
+// recordList names the rows that share one payload, as the numbered cells the list shows.
+func recordList(records []int) string {
+	names := make([]string, 0, len(records))
+	for _, record := range records {
+		names = append(names, fmt.Sprintf("#%03d", record))
+	}
+	return strings.Join(names, ", ")
 }
 
 // payloadValue reads one payload offset a record holds.

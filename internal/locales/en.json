@@ -27,7 +27,7 @@
   },
   "animation_left_oam": "Left-hand OAM",
   "animation_make_independent": "Make this record independent",
-  "animation_make_independent_hint": "Copies the section table and the four streams to the end of the image and points only this record at the copies, so writing its payloads no longer changes the records that share them.",
+  "animation_make_independent_hint": "Copies the section table and the four streams to the end of the image and points only this record at the copies, so writing those payloads no longer changes the records that share them. The tile sheets its frames address live inside the compressed frame stream and are not copied.",
   "animation_mode": "Mode",
   "animation_name": "Name",
   "animation_name_change": "Animation {id}: name {before} → {after}",
@@ -40,6 +40,7 @@
   },
   "animation_no_list": "This image has no animation list the version declares.",
   "animation_no_match": "No animation matches the search.",
+  "animation_no_sharing": "No other record names this row's bytes.",
   "animation_no_users": "No class selects this animation.",
   "animation_number": "Animation",
   "animation_oam_over": "OAM is {bytes} bytes, over the {limit} the engine holds.",
@@ -80,6 +81,10 @@
   "animation_selector_item": "Item",
   "animation_sp_select_change": "Class {class}, row {row}: {before} → {after}",
   "@animation_sp_select_change": { "placeholders": { "class": { "type": "int" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
+  "animation_shared_line": "{payload} {address} · records {records}",
+  "@animation_shared_line": { "placeholders": { "payload": { "type": "String" }, "address": { "type": "String" }, "records": { "type": "String" } } },
+  "animation_shared_payloads": "Other records also name these bytes:",
+  "animation_tile_sheet": "Tile sheet",
   "animation_sp_change": "Class {class}, row {row}: animation {before} → {after}{copied}",
   "@animation_sp_change": {
     "placeholders": {

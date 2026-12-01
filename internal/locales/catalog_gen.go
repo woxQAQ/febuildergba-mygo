@@ -270,6 +270,16 @@ func (msgs Messages) AnimationNoMatch() string {
 	return Catalog.Format(msgs.locale, "animation_no_match", nil)
 }
 
+// AnimationNoSharing says "No other record names this row's bytes."
+// in the language the app shows.
+func AnimationNoSharing() string { return In(i18n.Locale()).AnimationNoSharing() }
+
+// AnimationNoSharing says "No other record names this row's bytes."
+// in the language of msgs.
+func (msgs Messages) AnimationNoSharing() string {
+	return Catalog.Format(msgs.locale, "animation_no_sharing", nil)
+}
+
 // AnimationNoUsers says "No class selects this animation."
 // in the language the app shows.
 func AnimationNoUsers() string { return In(i18n.Locale()).AnimationNoUsers() }
@@ -516,6 +526,38 @@ func AnimationSpSelectChange(class int, row int, before string, after string) st
 // in the language of msgs.
 func (msgs Messages) AnimationSpSelectChange(class int, row int, before string, after string) string {
 	return Catalog.Format(msgs.locale, "animation_sp_select_change", map[string]any{"class": class, "row": row, "before": before, "after": after})
+}
+
+// AnimationSharedLine says "{payload} {address} · records {records}"
+// in the language the app shows.
+func AnimationSharedLine(payload string, address string, records string) string {
+	return In(i18n.Locale()).AnimationSharedLine(payload, address, records)
+}
+
+// AnimationSharedLine says "{payload} {address} · records {records}"
+// in the language of msgs.
+func (msgs Messages) AnimationSharedLine(payload string, address string, records string) string {
+	return Catalog.Format(msgs.locale, "animation_shared_line", map[string]any{"payload": payload, "address": address, "records": records})
+}
+
+// AnimationSharedPayloads says "Other records also name these bytes:"
+// in the language the app shows.
+func AnimationSharedPayloads() string { return In(i18n.Locale()).AnimationSharedPayloads() }
+
+// AnimationSharedPayloads says "Other records also name these bytes:"
+// in the language of msgs.
+func (msgs Messages) AnimationSharedPayloads() string {
+	return Catalog.Format(msgs.locale, "animation_shared_payloads", nil)
+}
+
+// AnimationTileSheet says "Tile sheet"
+// in the language the app shows.
+func AnimationTileSheet() string { return In(i18n.Locale()).AnimationTileSheet() }
+
+// AnimationTileSheet says "Tile sheet"
+// in the language of msgs.
+func (msgs Messages) AnimationTileSheet() string {
+	return Catalog.Format(msgs.locale, "animation_tile_sheet", nil)
 }
 
 // AnimationSpChange says "Class {class}, row {row}: animation {before} → {after}{copied}"

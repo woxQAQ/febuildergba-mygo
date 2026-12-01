@@ -166,3 +166,58 @@ func TestAnimationClaimsNameTheRowOwner(t *testing.T) {
 		t.Fatalf("row 0 is also owned by animation 1: %v", owners)
 	}
 }
+
+// TestAnimationSharingNamesTheBytesAnotherRecordAlsoUses covers what a write through one
+// record would change elsewhere: the fixture's two rows name the same five payloads and the
+// same tile sheet, so everything is shared until the record is made independent.
+func TestAnimationSharingNamesTheBytesAnotherRecordAlsoUses(t *testing.T) {
+	session, _ := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	list, err := session.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := list.Sharing(data)[0]
+	if len(shared) != animation.PayloadCount+1 {
+		t.Fatalf("record 0 shares %d payloads: %+v", len(shared), shared)
+	}
+	sheets := 0
+	for _, one := range shared {
+		if !slices.Contains(one.Records, 1) {
+			t.Fatalf("record 0 shares %+v without record 1", one)
+		}
+		if one.Sheet {
+			sheets++
+		}
+	}
+	if sheets != 1 {
+		t.Fatalf("shared tile sheets = %d", sheets)
+	}
+	// Making the record independent copies the section table and the four streams, so those
+	// words stop being shared. The tile sheet is named from inside the compressed frame
+	// stream and is not copied, which is what the remaining entry says.
+	draft, err := session.Animations.NewDraft()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := draft.Independent(0); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := session.Animations.Plan(draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.Animations.Apply(plan); err != nil {
+		t.Fatal(err)
+	}
+	data = session.Document.Snapshot().Data
+	list, err = session.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	left := list.Sharing(data)[0]
+	if len(left) != 1 || !left[0].Sheet ||
+		!slices.Equal(left[0].Records, []int{1}) {
+		t.Fatalf("after independence record 0 shares %+v", left)
+	}
+}
