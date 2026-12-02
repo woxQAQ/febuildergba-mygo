@@ -161,6 +161,81 @@ func chooseAnimationStream(
 	}()
 }
 
+// chooseAnimationText asks the operator for a text-form animation and reads the images beside it. The
+// script names them, but the window does not parse the format: it hands every image in the same
+// directory over, bounded, and the page decides which ones the script uses.
+func chooseAnimationText(
+	win *mygo.Window,
+	workspace *pages.Workspace,
+	done func([]byte, map[string][]byte, string, error),
+) {
+	if workspace.Editor.Busy || done == nil {
+		return
+	}
+	workspace.Editor.SetBusy(true)
+	title := locales.AnimationImportScript()
+	go func() {
+		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+			Parent: win,
+			Title:  title,
+			Filters: []mygo.FileFilter{
+				{Name: "TXT", Extensions: []string{"txt"}},
+			},
+		})
+		var content []byte
+		var images map[string][]byte
+		var name string
+		if err == nil && len(paths) > 0 {
+			name = filepath.Base(paths[0])
+			content, images, err = readAnimationText(paths[0])
+		}
+		win.Update(func() {
+			workspace.Editor.SetBusy(false)
+			if err != nil {
+				workspace.Editor.Report("app.import_animation_text", err)
+				done(nil, nil, "", err)
+				return
+			}
+			if name != "" {
+				done(content, images, name, nil)
+			}
+		})
+	}()
+}
+
+// readAnimationText reads one script and every image beside it, which is what the text form refers to
+// by name. The image count and each file are bounded, so a directory that is not one of these stops
+// the reading instead of filling memory.
+func readAnimationText(path string) ([]byte, map[string][]byte, error) {
+	content, err := readResourceFile(path, maxAnimationFile, ErrAnimationFile)
+	if err != nil {
+		return nil, nil, err
+	}
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil {
+		return nil, nil, err
+	}
+	images := make(map[string][]byte, len(entries))
+	for _, entry := range entries {
+		if entry.IsDir() || len(images) >= maxAnimationSheets {
+			continue
+		}
+		if !strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
+			continue
+		}
+		picture, err := readResourceFile(
+			filepath.Join(filepath.Dir(path), entry.Name()),
+			maxAnimationFile,
+			ErrAnimationFile,
+		)
+		if err != nil {
+			return nil, nil, err
+		}
+		images[entry.Name()] = picture
+	}
+	return content, images, nil
+}
+
 // readAnimationStream reads one serialized animation: the stream, the frame dump beside it, and the
 // sheet images the dump indexes.
 func readAnimationStream(path string) (animation.SerializedFile, error) {

@@ -95,6 +95,7 @@ type Actions struct {
 	ExportSample              func(string, []byte)
 	ExportAnimationFiles      func(string, func(string) ([]byte, []NamedFile, error))
 	ChooseAnimationStream     func(func(animation.SerializedFile, string, error))
+	ChooseAnimationText       func(func([]byte, map[string][]byte, string, error))
 	ChooseSongSource          func(func([]byte, string, error))
 	ChooseMIDI                func(func([]byte, string, error))
 	ChooseSample              func(func([]byte, string, error))
@@ -276,6 +277,13 @@ func New() *Workspace {
 	) {
 		if w.Actions.ChooseAnimationStream != nil {
 			w.Actions.ChooseAnimationStream(done)
+		}
+	}
+	w.animations.ChooseText = func(
+		done func([]byte, map[string][]byte, string, error),
+	) {
+		if w.Actions.ChooseAnimationText != nil {
+			w.Actions.ChooseAnimationText(done)
 		}
 	}
 	w.songs = sound.New(w.Editor)

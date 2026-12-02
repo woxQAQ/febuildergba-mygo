@@ -899,6 +899,61 @@ func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err 
 			Resource: "battle_animation",
 		})
 	}()
+	payloads, err := ReadSerialize(file.Stream, file.FrameData, file.Sheets)
+	if err != nil {
+		return nil, err
+	}
+	return e.importPayloads(id, payloadSet{
+		Section:   payloads.Section,
+		FrameData: payloads.FrameData,
+		Right:     payloads.Right,
+		Left:      payloads.Left,
+		Palette:   payloads.Palette,
+		Sheets:    payloads.Sheets,
+	})
+}
+
+// ImportText rebuilds one record's payloads from a text-form animation: the composited frame images
+// are split back into a tile sheet and sprite lists, and everything is appended beside the record's
+// current payloads rather than over them.
+func (e *Editor) ImportText(id int, file TextFile) (plan *Plan, err error) {
+	defer func() {
+		err = fault.Wrap(err, "animation.import_text", fault.Context{
+			Resource: "battle_animation",
+		})
+	}()
+	payloads, err := ImportText(file)
+	if err != nil {
+		return nil, err
+	}
+	return e.importPayloads(id, payloadSet{
+		Section:   payloads.Section,
+		FrameData: payloads.FrameData,
+		Right:     payloads.Right,
+		Left:      payloads.Left,
+		Palette:   payloads.Palette,
+		Sheets:    payloads.Sheets,
+	})
+}
+
+// payloadSet is the payload bytes one import appends: the section table, the frame stream with the
+// sheets' indices still in it, the two OAM streams, the palette, and the tile sheets those indices
+// name.
+type payloadSet struct {
+	Section   []byte
+	FrameData []byte
+	Right     []byte
+	Left      []byte
+	Palette   []byte
+	Sheets    [][]byte
+}
+
+// importPayloads appends one payload set and points the record's five words at it. The sheets go in
+// first because the frame stream has to name them by address.
+func (e *Editor) importPayloads(
+	id int,
+	set payloadSet,
+) (plan *Plan, err error) {
 	snapshot := e.context.Capture()
 	if err = e.context.Validate(snapshot.Data); err != nil {
 		return nil, err
@@ -911,10 +966,6 @@ func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err 
 	if !ok || record.At < 0 {
 		return nil, ErrFrame
 	}
-	payloads, err := ReadSerialize(file.Stream, file.FrameData, file.Sheets)
-	if err != nil {
-		return nil, err
-	}
 	if e.source.ProtectRange == nil || e.source.ProtectPointer == nil {
 		return nil, edit.ErrLayout
 	}
@@ -923,8 +974,8 @@ func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err 
 		Pointer: e.source.ProtectPointer,
 	})
 	// The sheets go in first, because the frame dump has to name them by address.
-	addresses := make([]int, 0, len(payloads.Sheets))
-	for _, sheet := range payloads.Sheets {
+	addresses := make([]int, 0, len(set.Sheets))
+	for _, sheet := range set.Sheets {
 		encoded, err := gba.CompressLZ77(sheet)
 		if err != nil {
 			return nil, err
@@ -935,18 +986,18 @@ func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err 
 		}
 		addresses = append(addresses, at)
 	}
-	frame, err := addressFrames(payloads.FrameData, addresses)
+	frame, err := addressFrames(set.FrameData, addresses)
 	if err != nil {
 		return nil, err
 	}
 	targets := make(map[Payload]int, PayloadCount)
 	content := make(map[Payload][]byte, PayloadCount)
-	content[SectionPayload] = payloads.Section
+	content[SectionPayload] = set.Section
 	for payload, stream := range map[Payload][]byte{
 		FramePayload:   frame,
-		RightPayload:   payloads.Right,
-		LeftPayload:    payloads.Left,
-		PalettePayload: payloads.Palette,
+		RightPayload:   set.Right,
+		LeftPayload:    set.Left,
+		PalettePayload: set.Palette,
 	} {
 		encoded, err := gba.CompressLZ77(stream)
 		if err != nil {
@@ -967,7 +1018,7 @@ func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err 
 		}
 		targets[payload] = at
 	}
-	if err := readBack(snapshot.Data, targets, content, payloads); err != nil {
+	if err := readBack(snapshot.Data, targets, content, set); err != nil {
 		return nil, err
 	}
 	plan = &Plan{}
@@ -1034,7 +1085,7 @@ func readBack(
 	image []byte,
 	targets map[Payload]int,
 	content map[Payload][]byte,
-	payloads *SerializedPayloads,
+	set payloadSet,
 ) error {
 	prospective := slices.Clone(image)
 	for payload, at := range targets {
@@ -1064,13 +1115,13 @@ func readBack(
 		var want []byte
 		switch payload {
 		case FramePayload:
-			want = payloads.FrameData
+			want = set.FrameData
 		case RightPayload:
-			want = payloads.Right
+			want = set.Right
 		case LeftPayload:
-			want = payloads.Left
+			want = set.Left
 		default:
-			want = payloads.Palette
+			want = set.Palette
 		}
 		if payload == FramePayload {
 			// The dump the import writes names the sheets by address, so only its shape is compared

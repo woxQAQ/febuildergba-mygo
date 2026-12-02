@@ -290,3 +290,83 @@ func exchangeSerializedAnimation(t *testing.T, s *game.Session) {
 	t.Logf("record %d imported %d sheets, image grew by %d bytes",
 		source.ID+1, len(source.Name), len(after.Data)-len(initial.Data))
 }
+
+// exchangeTextAnimation exports one record as a script with its wide images and imports it into
+// another record, which is the text form's round trip: the pictures are rebuilt into a new sheet.
+func exchangeTextAnimation(t *testing.T, s *game.Session) {
+	initial := s.Document.Snapshot()
+	list, err := s.AnimationList(initial.Data)
+	if err != nil {
+		t.Skipf("no animation list: %v", err)
+	}
+	var source animation.Record
+	var baseline []uint8
+	for _, record := range list.Records {
+		if record.Err != nil || record.ID+1 >= len(list.Records) {
+			continue
+		}
+		exported, exportErr := animation.ExportText(initial.Data, record, "itest")
+		if exportErr != nil {
+			continue
+		}
+		images := make(map[string][]byte, len(exported.Frames))
+		for _, frame := range exported.Frames {
+			images[frame.Name] = frame.PNG
+		}
+		script, parseErr := animation.ParseText(exported.Script)
+		if parseErr != nil {
+			continue
+		}
+		renderer, renderErr := animation.NewRenderer(initial.Data, record)
+		if renderErr != nil {
+			continue
+		}
+		drawn, renderErr := renderer.Draw(animation.View{})
+		if renderErr != nil {
+			continue
+		}
+		plan, planErr := s.Animations.ImportText(record.ID+1, animation.TextFile{
+			Script: script,
+			Images: images,
+		})
+		if planErr != nil {
+			continue
+		}
+		source, baseline = record, drawn.Indices
+		checkPlan(t, s, initial, nil)
+		if err := s.Animations.Apply(plan); err != nil {
+			t.Fatal(err)
+		}
+		break
+	}
+	if baseline == nil {
+		t.Skip("no record survives the text form")
+	}
+	after := s.Document.Snapshot()
+	if len(after.Data) <= len(initial.Data) {
+		t.Fatal("the import did not append its payloads")
+	}
+	moved, err := s.AnimationList(after.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer, err := animation.NewRenderer(after.Data, moved.Records[source.ID+1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := renderer.Draw(animation.View{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(drawn.Indices, baseline) {
+		t.Fatal("the imported record draws other palette indices")
+	}
+	if !s.Document.Undo() {
+		t.Fatal("the import is not undoable")
+	}
+	if !bytes.Equal(initial.Data, s.Document.Snapshot().Data) {
+		t.Fatal("undo did not restore the image")
+	}
+	t.Logf("record %d rebuilt %d frames, image grew by %d bytes",
+		source.ID+1, len(drawn.Indices), len(after.Data)-len(initial.Data))
+}

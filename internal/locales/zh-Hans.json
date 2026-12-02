@@ -11,6 +11,8 @@
   "animation_import_cancel": "取消导入",
   "animation_import_review": "从 {file} 导入：这些载荷将追加到镜像末尾，五个指针改指过去。",
   "@animation_import_review": { "placeholders": { "file": { "type": "String" } } },
+  "animation_import_script": "从 FEditor 脚本导入…",
+  "animation_import_script_hint": "读取文本形式的动画与它旁边的图片。帧会按“每个 8×8 方块、每个调色板组一条精灵”重建，画面保留而精灵布局是重建出来的；武器层遮住的那几列身体像素无法还原，因为文本形式把两层画在同一张图上。",
   "animation_import_stream": "从 FEditor 序列化导入…",
   "animation_import_stream_hint": "读取一个流文件，以及旁边的帧数据与图块表图片。图块表必须是索引图，因为图块里存的是调色板索引而不是颜色。",
   "animation_export_script": "导出为 FEditor 脚本…",

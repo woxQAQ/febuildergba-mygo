@@ -134,6 +134,26 @@ func (msgs Messages) AnimationImportReview(file string) string {
 	return Catalog.Format(msgs.locale, "animation_import_review", map[string]any{"file": file})
 }
 
+// AnimationImportScript says "Import a FEditor script…"
+// in the language the app shows.
+func AnimationImportScript() string { return In(i18n.Locale()).AnimationImportScript() }
+
+// AnimationImportScript says "Import a FEditor script…"
+// in the language of msgs.
+func (msgs Messages) AnimationImportScript() string {
+	return Catalog.Format(msgs.locale, "animation_import_script", nil)
+}
+
+// AnimationImportScriptHint says "Reads a text-form animation and the images beside it. Frames come back as one sprite per eight-pixel block per palett…"
+// in the language the app shows.
+func AnimationImportScriptHint() string { return In(i18n.Locale()).AnimationImportScriptHint() }
+
+// AnimationImportScriptHint says "Reads a text-form animation and the images beside it. Frames come back as one sprite per eight-pixel block per palett…"
+// in the language of msgs.
+func (msgs Messages) AnimationImportScriptHint() string {
+	return Catalog.Format(msgs.locale, "animation_import_script_hint", nil)
+}
+
 // AnimationImportStream says "Import a FEditor serialized stream…"
 // in the language the app shows.
 func AnimationImportStream() string { return In(i18n.Locale()).AnimationImportStream() }

@@ -135,6 +135,11 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	) {
 		chooseAnimationStream(win, a, done)
 	}
+	a.Actions.ChooseAnimationText = func(
+		done func([]byte, map[string][]byte, string, error),
+	) {
+		chooseAnimationText(win, a, done)
+	}
 	a.Actions.AuditionSong = func(name string, content []byte) {
 		background(
 			win,

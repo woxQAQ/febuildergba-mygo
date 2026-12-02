@@ -184,23 +184,32 @@ func ExportText(data []byte, record Record, base string) (*Exported, error) {
 	return exported, nil
 }
 
-// encodeFrame draws one frame as a wide image: the body where it is drawn, and its weapon layer
-// eight pixels before the body's right edge, which is the layout the pinned importer folds back.
+// encodeFrame draws one frame as a wide indexed image: the body where it is drawn, and its weapon
+// layer eight pixels before the body's right edge, which is the layout the pinned importer folds
+// back. The index of each pixel is the palette group in the high nibble and the color in the low
+// one, which is how the pinned format keeps both; the file's palette holds the four groups.
 func encodeFrame(renderer *Renderer, block Block, frame int) ([]byte, error) {
 	body, err := renderer.Layer(View{Mode: block.Mode, Frame: frame})
 	if err != nil {
 		return nil, err
 	}
-	wide := image.NewRGBA(image.Rect(0, 0, WideWidth, CanvasHeight))
-	blit(wide, 0, 0, body.Image)
+	wide := make([]uint8, WideWidth*CanvasHeight)
+	blit(wide, 0, 0, body.Indices)
 	if block.Partner >= 0 {
 		partner, err := renderer.Layer(View{Mode: block.Partner, Frame: frame})
 		if err == nil {
-			blit(wide, partnerX, 0, partner.Image)
+			blit(wide, partnerX, 0, partner.Indices)
 		}
 	}
+	picture := image.NewPaletted(
+		image.Rect(0, 0, WideWidth, CanvasHeight),
+		sheetPalette(renderer.palette),
+	)
+	for at, index := range wide {
+		picture.SetColorIndex(at%WideWidth, at/WideWidth, index)
+	}
 	var out bytes.Buffer
-	if err := png.Encode(&out, wide); err != nil {
+	if err := png.Encode(&out, picture); err != nil {
 		return nil, fault.Wrap(err, "animation.encode_frame", fault.Context{})
 	}
 	return out.Bytes(), nil
@@ -216,24 +225,23 @@ func (r *Renderer) section(mode int) Section {
 	return Section{Index: mode}
 }
 
-// blit copies one image onto the canvas at an offset, skipping the transparent index.
-func blit(canvas *image.RGBA, x, y int, source *image.RGBA) {
-	bounds := source.Bounds()
-	for row := range bounds.Dy() {
+// blit copies one index canvas onto the wide image at an offset, skipping the pixels nothing drew.
+func blit(canvas []uint8, x, y int, source []uint8) {
+	for row := range CanvasHeight {
 		dy := y + row
 		if dy < 0 || dy >= CanvasHeight {
 			continue
 		}
-		for column := range bounds.Dx() {
+		for column := range CanvasWidth {
 			dx := x + column
 			if dx < 0 || dx >= WideWidth {
 				continue
 			}
-			pixel := source.RGBAAt(column, row)
-			if pixel.A == 0 {
+			index := source[row*CanvasWidth+column]
+			if index == 0 {
 				continue
 			}
-			canvas.SetRGBA(dx, dy, pixel)
+			canvas[dy*WideWidth+dx] = index
 		}
 	}
 }

@@ -70,9 +70,10 @@ type Page struct {
 	// writes the file together with the ones that go beside it.
 	ExportScript    func(string, func(string) ([]byte, []NamedFile, error))
 	ExportSerialize func(string, func(string) ([]byte, []NamedFile, error))
-	// ChooseStream asks the window for a serialized animation and the files it names. The reading
-	// arrives on the UI thread, where it becomes a review.
+	// ChooseStream and ChooseText ask the window for an animation in one of the two forms, together
+	// with the files it names. The reading arrives on the UI thread, where it becomes a review.
 	ChooseStream func(func(animation.SerializedFile, string, error))
+	ChooseText   func(func([]byte, map[string][]byte, string, error))
 	// importPlan is the review a chosen serialized animation produced, and importName the file it
 	// came from.
 	importPlan *animation.Plan
@@ -539,6 +540,10 @@ func (p *Page) payloads(
 				Tooltip(locales.AnimationImportStreamHint()).
 				Disabled(p.state.Busy || p.ChooseStream == nil).
 				OnClick(func() { p.chooseStream(record) })
+			ui.Button(c.Key("animation-import-script"), locales.AnimationImportScript()).
+				Tooltip(locales.AnimationImportScriptHint()).
+				Disabled(p.state.Busy || p.ChooseText == nil).
+				OnClick(func() { p.chooseText(record) })
 			ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
 				Tooltip(locales.AnimationMakeIndependentHint()).
 				Disabled(p.state.Busy || draft == nil).
@@ -728,6 +733,32 @@ func (p *Page) chooseStream(record animation.Record) {
 		p.importPlan, p.importErr = p.state.Session.Animations.ImportSerialized(
 			record.ID,
 			file,
+		)
+		p.state.Report("editor.operation", p.importErr)
+	})
+}
+
+// chooseText asks the window for a text-form animation and turns what it read into a review. The
+// script is parsed here rather than in the window: the format is the domain's.
+func (p *Page) chooseText(record animation.Record) {
+	if p.ChooseText == nil {
+		return
+	}
+	p.importPlan, p.importErr, p.importName = nil, nil, ""
+	p.ChooseText(func(content []byte, images map[string][]byte, name string, err error) {
+		p.importName = name
+		if err != nil {
+			p.importErr = err
+			return
+		}
+		script, err := animation.ParseText(content)
+		if err != nil {
+			p.importErr = err
+			return
+		}
+		p.importPlan, p.importErr = p.state.Session.Animations.ImportText(
+			record.ID,
+			animation.TextFile{Script: script, Images: images},
 		)
 		p.state.Report("editor.operation", p.importErr)
 	})

@@ -11,6 +11,8 @@
   "animation_import_cancel": "Cancel import",
   "animation_import_review": "Import {file}: these payloads will be appended and the five words pointed at them.",
   "@animation_import_review": { "placeholders": { "file": { "type": "String" } } },
+  "animation_import_script": "Import a FEditor script…",
+  "animation_import_script_hint": "Reads a text-form animation and the images beside it. Frames come back as one sprite per eight-pixel block per palette group, so the picture is kept and the sprite layout is rebuilt; the body's pixels where the weapon layer overlaps cannot be recovered, because the text form draws one over the other.",
   "animation_import_stream": "Import a FEditor serialized stream…",
   "animation_import_stream_hint": "Reads a stream and the frame dump and sheets beside it. A sheet has to be an indexed image, because a tile stores palette indices rather than colours.",
   "animation_export_script": "Export as a FEditor script…",

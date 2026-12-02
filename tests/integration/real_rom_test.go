@@ -120,6 +120,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"animations", readAnimationList},
 				{"animation-edits", editAnimation},
 				{"animation-serialize", exchangeSerializedAnimation},
+				{"animation-text", exchangeTextAnimation},
 				{"sound-lists", editSoundLists},
 				{"tracks", editTrack},
 				{"track-midi", importMIDITrack},

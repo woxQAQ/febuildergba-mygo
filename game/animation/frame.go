@@ -90,6 +90,10 @@ type View struct {
 // pinned editor warns about without decoding the payloads a second time.
 type Drawing struct {
 	Image *image.RGBA
+	// Indices is the drawing as the engine holds it: one byte per canvas pixel, zero where
+	// nothing was drawn, and otherwise the palette group in the high nibble and the color index in
+	// the low one. An export writes it as an indexed image, which keeps the group a sprite selected.
+	Indices []uint8
 	// Groups is how many palette groups the frame's sprites select. More than one is what
 	// the pinned editor calls an animation over sixteen colors.
 	Groups int
@@ -303,7 +307,8 @@ func (r *Renderer) Draw(view View) (*Drawing, error) {
 	if err != nil {
 		return body, nil
 	}
-	compose(base.Image, body.Image)
+	base.Indices = compose(base.Indices, body.Indices)
+	base.Image = paint(base.Indices, r.palette)
 	base.Groups = max(base.Groups, body.Groups)
 	if base.OAMBytes < body.OAMBytes {
 		base.OAMBytes = body.OAMBytes
@@ -349,17 +354,18 @@ func (r *Renderer) layer(view View) (*Drawing, error) {
 	if err != nil {
 		return nil, err
 	}
-	canvas := image.NewRGBA(image.Rect(0, 0, CanvasWidth, CanvasHeight))
+	indices := make([]uint8, CanvasWidth*CanvasHeight)
 	sprites := parseSprites(oam, entry.OAM)
 	groups := make(map[int]bool, PaletteGroups)
 	for _, one := range sprites {
 		groups[one.palette] = true
 	}
 	for _, one := range slices.Backward(sprites) {
-		drawSprite(canvas, sheet, r.palette, one, view.PaletteSwap)
+		drawSprite(indices, sheet, one, view.PaletteSwap)
 	}
 	return &Drawing{
-		Image:      canvas,
+		Image:      paint(indices, r.palette),
+		Indices:    indices,
 		Groups:     len(groups),
 		FrameBytes: len(r.frame),
 		OAMBytes:   len(oam),
@@ -420,17 +426,36 @@ func (r *Renderer) weaponless() bool {
 	return false
 }
 
-// compose draws overlay onto base, skipping the transparent index.
-func compose(base, overlay *image.RGBA) {
-	for y := range CanvasHeight {
-		for x := range CanvasWidth {
-			pixel := overlay.RGBAAt(x, y)
-			if pixel.A == 0 {
-				continue
-			}
-			base.SetRGBA(x, y, pixel)
+// compose draws overlay onto base, skipping the pixels nothing drew.
+func compose(base, overlay []uint8) []uint8 {
+	for at, index := range overlay {
+		if index == 0 {
+			continue
 		}
+		base[at] = index
 	}
+	return base
+}
+
+// paint turns one index canvas into the picture the palette makes of it.
+func paint(indices []uint8, palette []byte) *image.RGBA {
+	canvas := image.NewRGBA(image.Rect(0, 0, CanvasWidth, CanvasHeight))
+	colors := make([]color.RGBA, PaletteGroups*16)
+	for group := range PaletteGroups {
+		groupColors := paletteColors(palette, group)
+		copy(colors[group*16:], groupColors[:])
+	}
+	for at, index := range indices {
+		if index == 0 {
+			continue
+		}
+		entry := int(index>>4&0x0F)*16 + int(index&0x0F)
+		if entry >= len(colors) {
+			continue
+		}
+		canvas.SetRGBA(at%CanvasWidth, at/CanvasWidth, colors[entry])
+	}
+	return canvas
 }
 
 // parseSprites decodes the records starting at one offset. A record whose first byte is
@@ -504,15 +529,11 @@ func spriteArea(align, area byte) (width, height int) {
 	return factor[0] * multiplier, factor[1] * multiplier
 }
 
-// drawSprite copies one sprite's pixels onto the canvas, skipping the transparent index
-// and clipping the parts that fall outside.
-func drawSprite(
-	canvas *image.RGBA,
-	sheet, palette []byte,
-	s sprite,
-	swap int,
-) {
-	colors := paletteColors(palette, exchanged(s.palette, swap))
+// drawSprite copies one sprite's indices onto the canvas, skipping the transparent index and
+// clipping the parts that fall outside. Each written byte is the group the color belongs to and the
+// colour's slot inside it, which is what makes a later export keep the group.
+func drawSprite(indices []uint8, sheet []byte, s sprite, swap int) {
+	group := exchanged(s.palette, swap)
 	for y := range s.height {
 		dy := s.y + y
 		if dy < 0 || dy >= CanvasHeight {
@@ -539,7 +560,8 @@ func drawSprite(
 			if index == 0 {
 				continue
 			}
-			canvas.SetRGBA(dx, dy, colors[index])
+			// #nosec G115 -- the group and the slot are both four-bit values.
+			indices[dy*CanvasWidth+dx] = uint8(group<<4 | index)
 		}
 	}
 }
