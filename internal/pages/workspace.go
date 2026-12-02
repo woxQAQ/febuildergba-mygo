@@ -264,6 +264,22 @@ func New() *Workspace {
 			w.Actions.ExportAnimationFiles(name, animationFileRenderer(render))
 		}
 	}
+	w.animations.ExportGIF = func(
+		name string,
+		render func(string) ([]byte, []animations.NamedFile, error),
+	) {
+		if w.Actions.ExportAnimationFiles != nil {
+			w.Actions.ExportAnimationFiles(name, animationFileRenderer(render))
+		}
+	}
+	w.animations.ExportDump = func(
+		name string,
+		render func(string) ([]byte, []animations.NamedFile, error),
+	) {
+		if w.Actions.ExportAnimationFiles != nil {
+			w.Actions.ExportAnimationFiles(name, animationFileRenderer(render))
+		}
+	}
 	w.animations.ExportSerialize = func(
 		name string,
 		render func(string) ([]byte, []animations.NamedFile, error),

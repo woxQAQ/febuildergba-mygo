@@ -174,6 +174,46 @@ func (msgs Messages) AnimationImportStreamHint() string {
 	return Catalog.Format(msgs.locale, "animation_import_stream_hint", nil)
 }
 
+// AnimationExportDump says "Export every form at once…"
+// in the language the app shows.
+func AnimationExportDump() string { return In(i18n.Locale()).AnimationExportDump() }
+
+// AnimationExportDump says "Export every form at once…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportDump() string {
+	return Catalog.Format(msgs.locale, "animation_export_dump", nil)
+}
+
+// AnimationExportDumpHint says "Writes the GIF, the serialized stream with its frame dump and sheets, and the text form into one directory. The pinne…"
+// in the language the app shows.
+func AnimationExportDumpHint() string { return In(i18n.Locale()).AnimationExportDumpHint() }
+
+// AnimationExportDumpHint says "Writes the GIF, the serialized stream with its frame dump and sheets, and the text form into one directory. The pinne…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportDumpHint() string {
+	return Catalog.Format(msgs.locale, "animation_export_dump_hint", nil)
+}
+
+// AnimationExportGif says "Export an animated GIF…"
+// in the language the app shows.
+func AnimationExportGif() string { return In(i18n.Locale()).AnimationExportGif() }
+
+// AnimationExportGif says "Export an animated GIF…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportGif() string {
+	return Catalog.Format(msgs.locale, "animation_export_gif", nil)
+}
+
+// AnimationExportGifHint says "Writes every section's frames in playing order, each held for the wait its record stores plus the pauses the pinned e…"
+// in the language the app shows.
+func AnimationExportGifHint() string { return In(i18n.Locale()).AnimationExportGifHint() }
+
+// AnimationExportGifHint says "Writes every section's frames in playing order, each held for the wait its record stores plus the pauses the pinned e…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportGifHint() string {
+	return Catalog.Format(msgs.locale, "animation_export_gif_hint", nil)
+}
+
 // AnimationExportScript says "Export as a FEditor script…"
 // in the language the app shows.
 func AnimationExportScript() string { return In(i18n.Locale()).AnimationExportScript() }

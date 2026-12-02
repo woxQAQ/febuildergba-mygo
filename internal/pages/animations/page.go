@@ -70,6 +70,8 @@ type Page struct {
 	// writes the file together with the ones that go beside it.
 	ExportScript    func(string, func(string) ([]byte, []NamedFile, error))
 	ExportSerialize func(string, func(string) ([]byte, []NamedFile, error))
+	ExportGIF       func(string, func(string) ([]byte, []NamedFile, error))
+	ExportDump      func(string, func(string) ([]byte, []NamedFile, error))
 	// ChooseStream and ChooseText ask the window for an animation in one of the two forms, together
 	// with the files it names. The reading arrives on the UI thread, where it becomes a review.
 	ChooseStream func(func(animation.SerializedFile, string, error))
@@ -540,6 +542,14 @@ func (p *Page) payloads(
 				Tooltip(locales.AnimationImportStreamHint()).
 				Disabled(p.state.Busy || p.ChooseStream == nil).
 				OnClick(func() { p.chooseStream(record) })
+			ui.Button(c.Key("animation-export-gif"), locales.AnimationExportGif()).
+				Tooltip(locales.AnimationExportGifHint()).
+				Disabled(p.state.Busy || p.ExportGIF == nil).
+				OnClick(func() { p.exportGIF(record) })
+			ui.Button(c.Key("animation-export-dump"), locales.AnimationExportDump()).
+				Tooltip(locales.AnimationExportDumpHint()).
+				Disabled(p.state.Busy || p.ExportDump == nil).
+				OnClick(func() { p.exportDump(record) })
 			ui.Button(c.Key("animation-import-script"), locales.AnimationImportScript()).
 				Tooltip(locales.AnimationImportScriptHint()).
 				Disabled(p.state.Busy || p.ChooseText == nil).
@@ -662,11 +672,7 @@ func (p *Page) exportScript(record animation.Record) {
 	if p.ExportScript == nil {
 		return
 	}
-	base := strings.TrimSpace(record.Name)
-	if base == "" {
-		base = fmt.Sprintf("animation_%03d", record.ID)
-	}
-	p.ExportScript(base+".txt", func(chosen string) ([]byte, []NamedFile, error) {
+	p.ExportScript(p.exportName(record)+".txt", func(chosen string) ([]byte, []NamedFile, error) {
 		data := p.state.Session.Document.Snapshot().Data
 		exported, err := animation.ExportText(data, record, chosen)
 		if err != nil {
@@ -691,11 +697,7 @@ func (p *Page) exportSerialize(record animation.Record) {
 	if p.ExportSerialize == nil {
 		return
 	}
-	base := strings.TrimSpace(record.Name)
-	if base == "" {
-		base = fmt.Sprintf("animation_%03d", record.ID)
-	}
-	p.ExportSerialize(base+".bin", func(chosen string) ([]byte, []NamedFile, error) {
+	p.ExportSerialize(p.exportName(record)+".bin", func(chosen string) ([]byte, []NamedFile, error) {
 		data := p.state.Session.Document.Snapshot().Data
 		exported, err := animation.ExportSerialize(data, record, chosen)
 		if err != nil {
@@ -715,6 +717,63 @@ func (p *Page) exportSerialize(record animation.Record) {
 		}
 		return exported.Stream, files, nil
 	})
+}
+
+// exportGIF writes one record as an animated GIF of every section, which is how the pinned editor
+// shows an animation outside the ROM.
+func (p *Page) exportGIF(record animation.Record) {
+	if p.ExportGIF == nil {
+		return
+	}
+	p.ExportGIF(p.exportName(record)+".gif", func(string) ([]byte, []NamedFile, error) {
+		data := p.state.Session.Document.Snapshot().Data
+		encoded, err := animation.ExportGIF(data, record)
+		return encoded, nil, err
+	})
+}
+
+// exportDump writes one record in every form the pinned editor offers at once: the GIF, the
+// serialized set, and the text form. The pinned editor writes two text files, one with its comments
+// and one without; this exporter never writes comments, so there is one.
+func (p *Page) exportDump(record animation.Record) {
+	if p.ExportDump == nil {
+		return
+	}
+	p.ExportDump(p.exportName(record)+".gif", func(chosen string) ([]byte, []NamedFile, error) {
+		data := p.state.Session.Document.Snapshot().Data
+		base := strings.TrimSuffix(chosen, ".gif")
+		pictures, err := animation.ExportGIF(data, record)
+		if err != nil {
+			return nil, nil, err
+		}
+		serialized, err := animation.ExportSerialize(data, record, base)
+		if err != nil {
+			return nil, nil, err
+		}
+		text, err := animation.ExportText(data, record, base)
+		if err != nil {
+			return nil, nil, err
+		}
+		files := []NamedFile{
+			{Name: base + " Frame Data.dmp", Content: serialized.FrameData},
+			{Name: base + ".bin", Content: serialized.Stream},
+			{Name: base + ".txt", Content: text.Script},
+		}
+		for _, sheet := range serialized.Sheets {
+			files = append(files, NamedFile{Name: sheet.Name, Content: sheet.PNG})
+		}
+		files = append(files, namedImages(text.Frames)...)
+		return pictures, files, nil
+	})
+}
+
+// exportName is the base name the exports suggest: the record's own name when it has one.
+func (p *Page) exportName(record animation.Record) string {
+	base := strings.TrimSpace(record.Name)
+	if base == "" {
+		return fmt.Sprintf("animation_%03d", record.ID)
+	}
+	return base
 }
 
 // chooseStream asks the window for a serialized animation and turns what it read into a review. The
