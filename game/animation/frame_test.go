@@ -282,3 +282,80 @@ func TestAnimationRenderRefusesWhatItCannotDraw(t *testing.T) {
 		t.Fatalf("the near side still draws: %v", err)
 	}
 }
+
+// TestAnimationRenderAppliesTheAffineMatrix covers rotated and scaled sprites: the matrix maps each
+// pixel of the record's area back into the tile, so a quarter turn moves the colors and a scale
+// spreads them, and a sample outside the tile draws nothing.
+func TestAnimationRenderAppliesTheAffineMatrix(t *testing.T) {
+	cases := []struct {
+		name   string
+		matrix [4]int16
+		double bool
+		colors map[[2]int]uint8
+		blank  [][2]int
+	}{
+		{
+			// The identity leaves the sprite where the plain path draws it.
+			name:   "identity",
+			matrix: [4]int16{256, 0, 0, 256},
+			colors: map[[2]int]uint8{
+				{0, 0}: 0x01, {7, 0}: 0x02, {3, 0}: 0x01, {4, 0}: 0x02,
+			},
+		},
+		{
+			// A quarter turn: the tile's left half becomes the area's top half, so the colors run
+			// down the canvas instead of across it.
+			name:   "quarter turn",
+			matrix: [4]int16{0, 256, -256, 0},
+			colors: map[[2]int]uint8{
+				{4, 0}: 0x01, {4, 3}: 0x01, {4, 4}: 0x02, {4, 7}: 0x02,
+			},
+			// The turned tile's own corners leave the area: the two on the left of the record's box
+			// sample past its edge.
+			blank: [][2]int{{0, 0}, {0, 7}},
+		},
+		{
+			// Half the parameters with a double-sized area draw the sprite twice as large: the whole
+			// sixteen-pixel area is covered.
+			name:   "two times",
+			matrix: [4]int16{128, 0, 0, 128},
+			double: true,
+			colors: map[[2]int]uint8{
+				{0, 0}: 0x01, {7, 0}: 0x01, {8, 0}: 0x02, {15, 0}: 0x02,
+				{0, 15}: 0x01, {15, 15}: 0x02,
+			},
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			session := testutil.Open(t, testutil.NewAnimationMatrixFixture(
+				"FE8U",
+				test.matrix,
+				test.double,
+			))
+			data := session.Document.Snapshot().Data
+			list, err := session.AnimationList(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			renderer, err := animation.NewRenderer(data, list.Records[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			drawn, err := renderer.Draw(animation.View{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for at, want := range test.colors {
+				if got := drawn.Indices[at[1]*animation.CanvasWidth+at[0]]; got != want {
+					t.Fatalf("pixel %v = %#02x, want %#02x", at, got, want)
+				}
+			}
+			for _, at := range test.blank {
+				if got := drawn.Indices[at[1]*animation.CanvasWidth+at[0]]; got != 0 {
+					t.Fatalf("pixel %v drew %#02x", at, got)
+				}
+			}
+		})
+	}
+}

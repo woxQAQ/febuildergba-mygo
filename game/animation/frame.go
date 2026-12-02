@@ -219,6 +219,21 @@ type sprite struct {
 	palette int
 	flipH   bool
 	flipV   bool
+	// rotation and double come from the record's own flags: a rotated sprite is drawn through the
+	// affine matrix its index names, and a double-sized one draws it inside twice the area.
+	rotation bool
+	double   bool
+	affine   int
+}
+
+// matrices is the affine parameter set one OAM stream declares: four 8.8 fixed-point values per
+// index, which is the engine's own numbering.
+type matrices [32][4]int
+
+// identity reports whether one matrix leaves a sprite where it is, which is what an untouched index
+// holds.
+func identity(m [4]int) bool {
+	return m[0] == 256 && m[1] == 0 && m[2] == 0 && m[3] == 256
 }
 
 // Renderer draws frames of one record. It decodes the frame data, the mode table, the
@@ -355,13 +370,13 @@ func (r *Renderer) layer(view View) (*Drawing, error) {
 		return nil, err
 	}
 	indices := make([]uint8, CanvasWidth*CanvasHeight)
-	sprites := parseSprites(oam, entry.OAM)
+	sprites, affine := parseSprites(oam, entry.OAM)
 	groups := make(map[int]bool, PaletteGroups)
 	for _, one := range sprites {
 		groups[one.palette] = true
 	}
 	for _, one := range slices.Backward(sprites) {
-		drawSprite(indices, sheet, one, view.PaletteSwap)
+		drawSprite(indices, sheet, one, view.PaletteSwap, affine)
 	}
 	return &Drawing{
 		Image:      paint(indices, r.palette),
@@ -462,8 +477,12 @@ func paint(indices []uint8, palette []byte) *image.RGBA {
 // one ends the list; a pair of FF bytes in the last two of the first four marks an
 // affine matrix, which is skipped here; anything else stops the walk rather than being
 // guessed at.
-func parseSprites(oam []byte, start int) []sprite {
+func parseSprites(oam []byte, start int) ([]sprite, *matrices) {
 	sprites := make([]sprite, 0, 8)
+	affine := &matrices{}
+	for index := range affine {
+		affine[index] = [4]int{256, 0, 0, 256}
+	}
 	for index := range maxSprites {
 		at := start + index*spriteSize
 		if !gba.Within(oam, at, spriteSize) {
@@ -473,7 +492,17 @@ func parseSprites(oam []byte, start int) []sprite {
 			break
 		}
 		if oam[at+2] == 0xFF && oam[at+3] == 0xFF {
-			// An affine matrix record: the walk stays in step, the transform is dropped.
+			// An affine matrix record: it carries the four parameters for the slot it names, one
+			// higher than the slot itself, and the walk stays in step because it occupies one record
+			// like a sprite. The numbering is the one every local dump agrees on; see the notes in
+			// docs/reference/animations.md.
+			slot := max(0, int(oam[at]&0x1F)-1)
+			affine[slot] = [4]int{
+				int(int16(gba.Uint16(oam, at+4))),  // #nosec G115 -- 8.8 fixed point.
+				int(int16(gba.Uint16(oam, at+6))),  // #nosec G115 -- 8.8 fixed point.
+				int(int16(gba.Uint16(oam, at+8))),  // #nosec G115 -- 8.8 fixed point.
+				int(int16(gba.Uint16(oam, at+10))), // #nosec G115 -- 8.8 fixed point.
+			}
 			continue
 		}
 		if oam[at] != 0 {
@@ -489,18 +518,23 @@ func parseSprites(oam []byte, start int) []sprite {
 			continue
 		}
 		sprites = append(sprites, sprite{
-			sheetX:  int(oam[at+4] & 0x1F),
-			sheetY:  int(oam[at+4] >> 5 & 0x07),
-			width:   width * 8,
-			height:  height * 8,
-			x:       int(int16(gba.Uint16(oam, at+6))) + originX, // #nosec G115 -- the stored position is signed.
-			y:       int(int16(gba.Uint16(oam, at+8))) + originY, // #nosec G115 -- the stored position is signed.
-			palette: palette,
-			flipV:   oam[at+3]&0x10 != 0,
-			flipH:   oam[at+3]&0x20 != 0,
+			sheetX:   int(oam[at+4] & 0x1F),
+			sheetY:   int(oam[at+4] >> 5 & 0x07),
+			width:    width * 8,
+			height:   height * 8,
+			x:        int(int16(gba.Uint16(oam, at+6))) + originX, // #nosec G115 -- the stored position is signed.
+			y:        int(int16(gba.Uint16(oam, at+8))) + originY, // #nosec G115 -- the stored position is signed.
+			palette:  palette,
+			flipV:    oam[at+3]&0x10 != 0,
+			flipH:    oam[at+3]&0x20 != 0,
+			rotation: oam[at+1]&0x01 != 0,
+			double:   oam[at+1]&0x02 != 0,
+			// A sprite names its matrix with the record's low bits shifted left by one, which is
+			// what makes the numbering match the matrix records on every dump we checked.
+			affine: int(oam[at+3]&0x1F) / 2,
 		})
 	}
-	return sprites
+	return sprites, affine
 }
 
 // spriteArea decodes a sprite's size in tiles. The two bytes hold the GBA shape and size
@@ -532,8 +566,18 @@ func spriteArea(align, area byte) (width, height int) {
 // drawSprite copies one sprite's indices onto the canvas, skipping the transparent index and
 // clipping the parts that fall outside. Each written byte is the group the color belongs to and the
 // colour's slot inside it, which is what makes a later export keep the group.
-func drawSprite(indices []uint8, sheet []byte, s sprite, swap int) {
+func drawSprite(
+	indices []uint8,
+	sheet []byte,
+	s sprite,
+	swap int,
+	affine *matrices,
+) {
 	group := exchanged(s.palette, swap)
+	if s.rotation && !identity(affine[s.affine]) {
+		drawAffine(indices, sheet, s, group, affine[s.affine])
+		return
+	}
 	for y := range s.height {
 		dy := s.y + y
 		if dy < 0 || dy >= CanvasHeight {
@@ -551,6 +595,48 @@ func drawSprite(indices []uint8, sheet []byte, s sprite, swap int) {
 			sourceX := x
 			if s.flipH {
 				sourceX = s.width - 1 - x
+			}
+			index := sheetIndex(
+				sheet,
+				s.sheetX*8+sourceX,
+				s.sheetY*8+sourceY,
+			)
+			if index == 0 {
+				continue
+			}
+			// #nosec G115 -- the group and the slot are both four-bit values.
+			indices[dy*CanvasWidth+dx] = uint8(group<<4 | index)
+		}
+	}
+}
+
+// drawAffine draws one sprite through its matrix. The engine's rule is the inverse mapping: each
+// pixel of the bounding box is transformed back into the sprite's own eight-pixel area, the box being
+// the sprite's size or twice it when the record asks for that, and every sample outside the area is
+// transparent.
+func drawAffine(indices []uint8, sheet []byte, s sprite, group int, m [4]int) {
+	width, height := s.width, s.height
+	boxWidth, boxHeight := width, height
+	if s.double {
+		boxWidth, boxHeight = width*2, height*2
+	}
+	for y := range boxHeight {
+		dy := s.y + y
+		if dy < 0 || dy >= CanvasHeight {
+			continue
+		}
+		// The box is centered on the sprite's middle, so the transform turns around that point.
+		relativeY := y - boxHeight/2
+		for x := range boxWidth {
+			dx := s.x + x
+			if dx < 0 || dx >= CanvasWidth {
+				continue
+			}
+			relativeX := x - boxWidth/2
+			sourceX := (m[0]*relativeX+m[1]*relativeY)>>8 + width/2
+			sourceY := (m[2]*relativeX+m[3]*relativeY)>>8 + height/2
+			if sourceX < 0 || sourceY < 0 || sourceX >= width || sourceY >= height {
+				continue
 			}
 			index := sheetIndex(
 				sheet,

@@ -183,3 +183,52 @@ func fixturePalette() []byte {
 
 // spriteSize is one OAM record, restated here because the fixture writes it by field.
 const spriteSize = 12
+
+// NewAnimationMatrixFixture writes an animation whose one frame draws one eight-pixel sprite through
+// an affine matrix, so a test can check what a rotation or a scale does to the picture. The sheet's
+// first tile is split down the middle: its left half is color one and its right half color two,
+// which is what makes a rotation visible.
+func NewAnimationMatrixFixture(version string, matrix [4]int16, double bool) *FixtureBuilder {
+	f := NewAnimationFixture(version)
+	sheet := 0x1D9000
+	// A full sheet: tile zero is split down the middle, its left half color one and its right half
+	// color two, and every other tile is empty.
+	tiles := make([]byte, 256*64/2)
+	for row := range 8 {
+		tiles[row*4+0] = 0x11
+		tiles[row*4+1] = 0x11
+		tiles[row*4+2] = 0x22
+		tiles[row*4+3] = 0x22
+	}
+	encoded, err := gba.CompressLZ77(tiles)
+	if err != nil {
+		panic("matrix fixture sheet: " + err.Error())
+	}
+	f.WriteAt(sheet, encoded)
+
+	oam := make([]byte, spriteSize*3)
+	// One matrix record: slot one is written as the number after it, then the four parameters in the
+	// engine's 8.8 fixed point.
+	oam[0] = 2
+	oam[2], oam[3] = 0xFF, 0xFF
+	// The four parameters are stored as the two's complement words the engine reads.
+	binary.LittleEndian.PutUint16(oam[4:], uint16(matrix[0]))  // #nosec G115 -- fixed point.
+	binary.LittleEndian.PutUint16(oam[6:], uint16(matrix[1]))  // #nosec G115 -- fixed point.
+	binary.LittleEndian.PutUint16(oam[8:], uint16(matrix[2]))  // #nosec G115 -- fixed point.
+	binary.LittleEndian.PutUint16(oam[10:], uint16(matrix[3])) // #nosec G115 -- fixed point.
+	// One sprite that uses it: square, rotation flag, and the matrix index in the last byte.
+	// The sprite names that slot the way the records do: the slot shifted left by one.
+	sprite := []byte{0, 0x01, 0, 2, 0, 0, 0x6C, 0xFF, 0xA8, 0xFF, 0, 0}
+	if double {
+		sprite[1] |= 0x02
+	}
+	copy(oam[spriteSize:], sprite)
+	oam[spriteSize*2] = 1
+	encoded, err = gba.CompressLZ77(oam)
+	if err != nil {
+		panic("matrix fixture oam: " + err.Error())
+	}
+	f.WriteAt(0x1D3000, encoded)
+	f.WriteAt(0x1D4000, encoded)
+	return f
+}
