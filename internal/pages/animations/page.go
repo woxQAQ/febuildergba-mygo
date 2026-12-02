@@ -59,7 +59,14 @@ var zoomLevels = [...]string{"1×", "2×", "3×"}
 
 type Page struct {
 	state *editor.State
-	read  *reading
+	// ExportScript writes one record as the pinned editor's text format: the window asks for the
+	// file name, renders under that base name on this thread, and writes the script and its frame
+	// images.
+	ExportScript func(
+		name string,
+		render func(base string) ([]byte, []animation.FrameImage, error),
+	)
+	read *reading
 	// section and frame are the selectors' text, and decoded and drawn hold what they draw.
 	section string
 	frame   string
@@ -507,6 +514,10 @@ func (p *Page) payloads(
 	p.sharing(c, read, record, labels)
 	ui.Row(c.Key("animation-payload-actions")).Wrap().Gap(8).AlignItems(ui.End).
 		Children(func() {
+			ui.Button(c.Key("animation-export-script"), locales.AnimationExportScript()).
+				Tooltip(locales.AnimationExportScriptHint()).
+				Disabled(p.state.Busy || p.ExportScript == nil).
+				OnClick(func() { p.exportScript(record) })
 			ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
 				Tooltip(locales.AnimationMakeIndependentHint()).
 				Disabled(p.state.Busy || draft == nil).
@@ -616,6 +627,27 @@ func recordList(records []int) string {
 		names = append(names, fmt.Sprintf("#%03d", record))
 	}
 	return strings.Join(names, ", ")
+}
+
+// exportScript hands one record to the window as the pinned editor's text format. Rendering
+// happens on this thread, inside the callback the window calls once it knows the base name; the
+// images have to carry that name because the script refers to them by it.
+func (p *Page) exportScript(record animation.Record) {
+	if p.ExportScript == nil {
+		return
+	}
+	base := strings.TrimSpace(record.Name)
+	if base == "" {
+		base = fmt.Sprintf("animation_%03d", record.ID)
+	}
+	p.ExportScript(base+".txt", func(chosen string) ([]byte, []animation.FrameImage, error) {
+		data := p.state.Session.Document.Snapshot().Data
+		exported, err := animation.ExportText(data, record, chosen)
+		if err != nil {
+			return nil, nil, err
+		}
+		return exported.Script, exported.Frames, nil
+	})
 }
 
 // payloadValue reads one payload offset a record holds.

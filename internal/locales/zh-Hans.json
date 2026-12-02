@@ -6,6 +6,8 @@
   "animation_bytes": "字节",
   "animation_canvas": "动画帧预览",
   "animation_class": "职业",
+  "animation_export_script": "导出为 FEditor 脚本…",
+  "animation_export_script_hint": "把这段动画写成旧版的文本形式：每个模式一节、它绘制的帧行，以及脚本旁的宽幅帧图。读回这种形式的导入器尚未实现。",
   "animation_exchange_none": "不交换",
   "animation_frame": "帧数据",
   "animation_frame_index": "帧",

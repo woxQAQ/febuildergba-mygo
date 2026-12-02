@@ -3,6 +3,7 @@ package animation_test
 import (
 	"encoding/binary"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -219,5 +220,135 @@ func TestAnimationSharingNamesTheBytesAnotherRecordAlsoUses(t *testing.T) {
 	if len(left) != 1 || !left[0].Sheet ||
 		!slices.Equal(left[0].Records, []int{1}) {
 		t.Fatalf("after independence record 0 shares %+v", left)
+	}
+}
+
+// TestAnimationScriptExportsThePinnedSyntax covers the text export: one section per mode, the body
+// and weapon blocks paired, the frame lines naming the images the export wrote, and the command
+// records written as their own letters.
+func TestAnimationScriptExportsThePinnedSyntax(t *testing.T) {
+	session, _ := openAnimation(t, "FE8U")
+	data := session.Document.Snapshot().Data
+	list, err := session.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := list.Records[0]
+	exported, err := animation.ExportText(data, record, "lorm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(exported.Script)
+	if !strings.Contains(text, "/// - Mode 1") ||
+		!strings.Contains(text, "/// - End of animation") {
+		t.Fatalf("script = %q", text)
+	}
+	// Modes 2 and 4 never head a section: their frames belong to 1 and 3.
+	if strings.Contains(text, "/// - Mode 2") ||
+		strings.Contains(text, "/// - Mode 4") {
+		t.Fatalf("script names a partner mode: %q", text)
+	}
+	// The fixture draws the same two frames in its first section, so one image line per frame.
+	if len(exported.Frames) == 0 {
+		t.Fatal("the export wrote no images")
+	}
+	first := exported.Frames[0]
+	if first.Name != "lorm_000.png" || len(first.PNG) == 0 {
+		t.Fatalf("first image = %+v", first)
+	}
+	// Every image line names an image the export wrote.
+	for line := range strings.SplitSeq(text, "\n") {
+		_, after, ok := strings.Cut(line, " p- ")
+		if !ok {
+			continue
+		}
+		name := strings.TrimSpace(after)
+		found := false
+		for _, frame := range exported.Frames {
+			if frame.Name == name {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("line names an image the export did not write: %q", line)
+		}
+	}
+	parsed, err := animation.ParseText(exported.Script)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer, err := animation.NewRenderer(data, record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocks := renderer.Blocks()
+	if len(parsed.Blocks) != len(blocks) {
+		t.Fatalf("blocks = %d, want %d", len(parsed.Blocks), len(blocks))
+	}
+	for index, block := range blocks {
+		got := parsed.Blocks[index]
+		if got.Mode != index {
+			t.Fatalf("block %d has mode %d", index, got.Mode)
+		}
+		if len(got.Lines) != len(block.Steps) {
+			t.Fatalf("block %d holds %d lines, want %d",
+				index, len(got.Lines), len(block.Steps))
+		}
+		for step, line := range got.Lines {
+			want := block.Steps[step]
+			if line.Draws != want.Draws {
+				t.Fatalf("block %d line %d draws = %v", index, step, line.Draws)
+			}
+			if line.Draws {
+				if line.Wait != want.Wait || line.Image == "" {
+					t.Fatalf("block %d frame %d = %+v", index, step, line)
+				}
+				continue
+			}
+			if line.Command != 0x85000000|want.Command&0xFFFFFF {
+				t.Fatalf("block %d command %d = %#08x, want %#08x",
+					index, step, line.Command, want.Command)
+			}
+		}
+	}
+}
+
+// TestAnimationScriptRefusesWhatItCannotPlace covers the parse boundaries: a line whose shape is
+// unknown, an unclosed loop, and a file with no sections.
+func TestAnimationScriptRefusesWhatItCannotPlace(t *testing.T) {
+	for name, content := range map[string]string{
+		"unknown line":    "/// - Mode 1\nhello\n~~~\n",
+		"frame no name":   "/// - Mode 1\n4 p-\n~~~\n",
+		"unclosed loop":   "/// - Mode 1\nL\n4 p- a.png\n~~~\n",
+		"bad command":     "/// - Mode 1\nCzz\n~~~\n",
+		"nothing to read": "/// - End of animation\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := animation.ParseText([]byte(content)); err == nil {
+				t.Fatalf("%q was accepted", content)
+			}
+		})
+	}
+	// A script whose comment carries the pinned file's headers still parses.
+	parsed, err := animation.ParseText([]byte(
+		"#######################################################\n" +
+			"#001 lorm_sp1\n" +
+			"/// - Mode 1\n" +
+			"4 p- a.png\n" +
+			"S1A\n" +
+			"C05\n" +
+			"~~~\n",
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(parsed.Blocks) != 1 || len(parsed.Blocks[0].Lines) != 3 {
+		t.Fatalf("parsed = %+v", parsed.Blocks)
+	}
+	if !parsed.Blocks[0].Lines[0].Draws {
+		t.Fatal("the frame line was not read as a frame")
+	}
+	if song := parsed.Blocks[0].Lines[1].Command; song != 0x85000000|0x1A<<8|0x48 {
+		t.Fatalf("music command = %#08x", song)
 	}
 }

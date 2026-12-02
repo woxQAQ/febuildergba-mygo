@@ -6,6 +6,8 @@
   "animation_bytes": "Bytes",
   "animation_canvas": "Animation frame preview",
   "animation_class": "Class",
+  "animation_export_script": "Export as a FEditor script…",
+  "animation_export_script_hint": "Writes the pinned editor's text form of this animation: one section per mode, the frame lines it draws, and the wide frame images beside the script. The importer that reads this form back is not implemented yet.",
   "animation_exchange_none": "None",
   "animation_frame": "Frame data",
   "animation_frame_index": "Frame",

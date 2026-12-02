@@ -94,6 +94,26 @@ func (msgs Messages) AnimationClass() string {
 	return Catalog.Format(msgs.locale, "animation_class", nil)
 }
 
+// AnimationExportScript says "Export as a FEditor script…"
+// in the language the app shows.
+func AnimationExportScript() string { return In(i18n.Locale()).AnimationExportScript() }
+
+// AnimationExportScript says "Export as a FEditor script…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportScript() string {
+	return Catalog.Format(msgs.locale, "animation_export_script", nil)
+}
+
+// AnimationExportScriptHint says "Writes the pinned editor's text form of this animation: one section per mode, the frame lines it draws, and the wide …"
+// in the language the app shows.
+func AnimationExportScriptHint() string { return In(i18n.Locale()).AnimationExportScriptHint() }
+
+// AnimationExportScriptHint says "Writes the pinned editor's text form of this animation: one section per mode, the frame lines it draws, and the wide …"
+// in the language of msgs.
+func (msgs Messages) AnimationExportScriptHint() string {
+	return Catalog.Format(msgs.locale, "animation_export_script_hint", nil)
+}
+
 // AnimationExchangeNone says "None"
 // in the language the app shows.
 func AnimationExchangeNone() string { return In(i18n.Locale()).AnimationExchangeNone() }

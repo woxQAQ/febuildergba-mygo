@@ -52,6 +52,9 @@ type Frame struct {
 	At       int
 	Graphics int
 	OAM      int
+	// Wait is the halfword the record holds before its command byte: how long the engine keeps
+	// this frame, which the exported script writes as the number before "p-".
+	Wait int
 }
 
 // Section is one display mode's range of frames.
@@ -194,6 +197,7 @@ func framesOf(frameData []byte, start, end int) []Frame {
 			At:       at,
 			Graphics: int(gba.Uint32(frameData, at+4)),
 			OAM:      int(gba.Uint32(frameData, at+8)),
+			Wait:     int(gba.Uint16(frameData, at)),
 		})
 		at += 8
 	}
@@ -305,6 +309,22 @@ func (r *Renderer) Draw(view View) (*Drawing, error) {
 		base.OAMBytes = body.OAMBytes
 	}
 	return base, nil
+}
+
+// Layer draws one mode's own frame, without composing the mode beside it, which is what an
+// export needs: the text format keeps the body and its weapon layer as separate images.
+func (r *Renderer) Layer(view View) (*Drawing, error) {
+	if view.PaletteSwap < 0 || view.PaletteSwap >= PaletteGroups ||
+		(view.Hand != LeftHand && view.Hand != RightHand) {
+		return nil, ErrFrame
+	}
+	return r.layer(view)
+}
+
+// Weaponless reports the marker the pinned renderer reads from mode 0: a 0x85 record whose first
+// byte is 0x02 says the class attacks without a weapon, so modes 1 and 3 have no weapon layer.
+func (r *Renderer) Weaponless() bool {
+	return r.weaponless()
 }
 
 // layer draws one mode's own frame. A mode without that frame number is reported, so the

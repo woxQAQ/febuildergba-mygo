@@ -10,6 +10,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
@@ -122,6 +123,12 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	}
 	a.Actions.ExportMIDI = func(name string, content []byte) {
 		exportMIDI(win, a, name, content)
+	}
+	a.Actions.ExportAnimationScript = func(
+		name string,
+		render func(string) ([]byte, []animation.FrameImage, error),
+	) {
+		exportAnimationScript(win, a, name, render)
 	}
 	a.Actions.AuditionSong = func(name string, content []byte) {
 		background(

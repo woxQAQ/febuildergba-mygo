@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
+	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
@@ -68,6 +69,7 @@ type Actions struct {
 	ExportMIDI                func(string, []byte)
 	AuditionSong              func(string, []byte)
 	ExportSample              func(string, []byte)
+	ExportAnimationScript     func(string, func(string) ([]byte, []animation.FrameImage, error))
 	ChooseSongSource          func(func([]byte, string, error))
 	ChooseMIDI                func(func([]byte, string, error))
 	ChooseSample              func(func([]byte, string, error))
@@ -228,6 +230,14 @@ func New() *Workspace {
 	)
 	w.arenas = arenas.New(w.Editor, w.records.Open)
 	w.animations = animations.New(w.Editor)
+	w.animations.ExportScript = func(
+		name string,
+		render func(string) ([]byte, []animation.FrameImage, error),
+	) {
+		if w.Actions.ExportAnimationScript != nil {
+			w.Actions.ExportAnimationScript(name, render)
+		}
+	}
 	w.songs = sound.New(w.Editor)
 	w.songs.Export = func(name string, content []byte) {
 		if w.Actions.ExportMIDI != nil {
