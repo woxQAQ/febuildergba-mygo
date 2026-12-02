@@ -232,3 +232,40 @@ func NewAnimationMatrixFixture(version string, matrix [4]int16, double bool) *Fi
 	f.WriteAt(0x1D4000, encoded)
 	return f
 }
+
+// NewAnimationCastFixture writes an animation whose indirect attack motion holds a cast command, which
+// is what the pinned editor reads to tell that a class can show a thrown or magic attack.
+func NewAnimationCastFixture(version string) *FixtureBuilder {
+	f := NewAnimationFixture(version)
+	// Mode 5 gets a range of its own in the section table: the base fixture ends every mode from the
+	// fifth onwards at the same offset, which leaves them empty.
+	starts := []int{0, 40, 64, 96, 96, 112}
+	for mode := range 12 {
+		start := 112
+		if mode < len(starts) {
+			start = starts[mode]
+		}
+		f.WriteU32(0x1D1000+mode*4, uint32(start)) // #nosec G115 -- a fixture offset.
+	}
+	// Mode 5's range is then offsets 96 to 112, where a command record carries the cast byte.
+	data := make([]byte, 128)
+	write := func(at, oam int) {
+		data[at+3] = 0x86
+		binary.LittleEndian.PutUint32(data[at+4:], uint32(0x08000000+0x1D9000)) // #nosec G115 -- a fixture offset.
+		binary.LittleEndian.PutUint32(data[at+8:], uint32(oam))                 // #nosec G115 -- a fixture offset.
+	}
+	write(4, 0)
+	write(20, 0)
+	write(44, 0)
+	write(68, 24)
+	// The cast command the check looks for, inside mode 5's range.
+	data[96], data[99] = 0x05, 0x85
+	data[100] = 0x01
+	data[103] = 0x80
+	encoded, err := gba.CompressLZ77(data)
+	if err != nil {
+		panic("cast fixture frame data: " + err.Error())
+	}
+	f.WriteAt(0x1D2000, encoded)
+	return f
+}

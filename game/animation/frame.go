@@ -34,6 +34,11 @@ const (
 	maxSprites = 128
 	// PaletteGroups is how many sixteen-color groups an OAM entry can select.
 	PaletteGroups = 4
+	// magicMotionMode is the mode whose records say whether the animation draws a cast: the pinned
+	// editor reads the indirect attack motion there.
+	magicMotionMode = 4
+	// castCommand is the command byte a cast record carries.
+	castCommand = 0x05
 	// paletteLimit bounds a palette stream: four groups of sixteen colors.
 	paletteLimit = PaletteGroups * 16 * 2
 )
@@ -339,6 +344,18 @@ func (r *Renderer) Layer(view View) (*Drawing, error) {
 		return nil, ErrFrame
 	}
 	return r.layer(view)
+}
+
+// MagicMotion reports the command the pinned editor reads from mode 5: an indirect attack motion holds
+// a cast command, which is what makes an animation able to show a thrown-weapon or magic attack. It is
+// not a magic animation; see docs/reference/magic-animations.md.
+func (r *Renderer) MagicMotion() bool {
+	for _, step := range r.Steps(magicMotionMode) {
+		if !step.Draws && step.Command&0xFF == castCommand {
+			return true
+		}
+	}
+	return false
 }
 
 // Weaponless reports the marker the pinned renderer reads from mode 0: a 0x85 record whose first

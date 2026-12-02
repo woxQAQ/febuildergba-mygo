@@ -84,6 +84,26 @@ func (msgs Messages) AnimationCanvas() string {
 	return Catalog.Format(msgs.locale, "animation_canvas", nil)
 }
 
+// AnimationCastMotion says "This animation holds a cast command in its indirect attack motion."
+// in the language the app shows.
+func AnimationCastMotion() string { return In(i18n.Locale()).AnimationCastMotion() }
+
+// AnimationCastMotion says "This animation holds a cast command in its indirect attack motion."
+// in the language of msgs.
+func (msgs Messages) AnimationCastMotion() string {
+	return Catalog.Format(msgs.locale, "animation_cast_motion", nil)
+}
+
+// AnimationCastMotionHint says "The pinned editor reads it as \"the class can show a thrown or magic attack\" and uses it in a lint check."
+// in the language the app shows.
+func AnimationCastMotionHint() string { return In(i18n.Locale()).AnimationCastMotionHint() }
+
+// AnimationCastMotionHint says "The pinned editor reads it as \"the class can show a thrown or magic attack\" and uses it in a lint check."
+// in the language of msgs.
+func (msgs Messages) AnimationCastMotionHint() string {
+	return Catalog.Format(msgs.locale, "animation_cast_motion_hint", nil)
+}
+
 // AnimationClass says "Class"
 // in the language the app shows.
 func AnimationClass() string { return In(i18n.Locale()).AnimationClass() }

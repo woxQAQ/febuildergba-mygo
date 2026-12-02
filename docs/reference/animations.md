@@ -229,7 +229,7 @@ OAM 记录 12 字节，第一字节为 `0` 才是精灵，为 `1` 是列表结�
 | 解压尺寸与 16 色提示                                                  | `UpdateLZ77Info`                                                                                        | 已实现                                                                                                                      |
 | 导入／导出：FEditor 序列化 `.bin`、带／不带注释 `.txt`、GIF、Dump All | `ExportBattleAnime`、`ImportBattleAnime`、`ExportBattleAnimeOnFEditorSerialize`、`ExportBattleAnimeGIF` | 已实现：序列化与文本两种形式双向互通，另有整条动画的 GIF 与一次写出全部形式；文本只有不带注释的一份，GIF 的重叠列按预览合成 |
 | 同一动画被多个职业引用时独立化、旧动画空间回收                        | `IndependencePanel`、`RecycleOldAnime`                                                                  | 部分实现：两种独立化与共用字节报告已接入；导入时把旧载荷区间作为写入目标未接入（依赖外部导入）                              |
-| 魔法动作检测（`0x85 0x05`，用于手斧投掷的 FELint 检查）               | `HasMagicMotion`                                                                                        | 待实现：读模式 5 的范围找魔法发动命令；魔法动画本身见[魔法动画](magic-animations.md)                                        |
+| 魔法动作检测（`0x85 0x05`）                                           | `HasMagicMotion`                                                                                        | 已实现：读模式 5 的范围找发动命令，页面提示这段动画带发动动作；消费它的 FELint 手斧检查未接入，见 diagnostic.lint           |
 | 动画载荷检查                                                          | `MakeCheckError`（FELint）                                                                              | 待盘点                                                                                                                      |
 
 动画记录是**共享资源**：多个职业的 SP 列表可以指向同一个动画 ID，所以写入前要先确认使用者；旧版的独立化按钮就是为这件事存在。这条与[ROM 参考](rom-editing.md#改版识别与写入判定)的写入判定一致：未选定的独立引用保留，冲突停止自动写入。

@@ -5,6 +5,8 @@
   "@animation_budget": { "placeholders": { "frame": { "type": "int" }, "oam": { "type": "int" } } },
   "animation_bytes": "Bytes",
   "animation_canvas": "Animation frame preview",
+  "animation_cast_motion": "This animation holds a cast command in its indirect attack motion.",
+  "animation_cast_motion_hint": "The pinned editor reads it as \"the class can show a thrown or magic attack\" and uses it in a lint check.",
   "animation_class": "Class",
   "animation_export_stream": "Export as a FEditor serialized stream…",
   "animation_export_stream_hint": "Writes the pinned editor's serialized form: the stream the operator names, and the frame dump and sheet images beside it. Importing that form appends the payloads, so the bytes this record names now stay where they are.",

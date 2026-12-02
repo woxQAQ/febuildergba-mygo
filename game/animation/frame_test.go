@@ -359,3 +359,34 @@ func TestAnimationRenderAppliesTheAffineMatrix(t *testing.T) {
 		})
 	}
 }
+
+// TestAnimationMagicMotionReadsTheCastCommand covers the marker the pinned editor uses for "this
+// animation can show a cast": a command in the indirect attack motion's range.
+func TestAnimationMagicMotionReadsTheCastCommand(t *testing.T) {
+	plain := testutil.Open(t, testutil.NewAnimationFixture("FE8U"))
+	data := plain.Document.Snapshot().Data
+	list, err := plain.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer, err := animation.NewRenderer(data, list.Records[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if renderer.MagicMotion() {
+		t.Fatal("a fixture without a cast command reports one")
+	}
+	casting := testutil.Open(t, testutil.NewAnimationCastFixture("FE8U"))
+	data = casting.Document.Snapshot().Data
+	list, err = casting.AnimationList(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer, err = animation.NewRenderer(data, list.Records[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !renderer.MagicMotion() {
+		t.Fatal("the cast command was not read")
+	}
+}

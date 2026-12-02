@@ -1409,6 +1409,12 @@ func (p *Page) budget(c *ui.Context, d *animation.Drawing) {
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().Warning)
 		}
+		if p.decoded != nil && p.decoded.renderer != nil &&
+			p.decoded.renderer.MagicMotion() {
+			ui.Text(c, locales.AnimationCastMotion()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+		}
 		if d.Groups > 1 {
 			ui.Text(c, locales.AnimationOverSixteen(d.Groups)).
 				FontSize(components.FontCaption).

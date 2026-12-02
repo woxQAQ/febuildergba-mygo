@@ -5,6 +5,8 @@
   "@animation_budget": { "placeholders": { "frame": { "type": "int" }, "oam": { "type": "int" } } },
   "animation_bytes": "字节",
   "animation_canvas": "动画帧预览",
+  "animation_cast_motion": "这段动画的间接攻击动作里有魔法发动命令。",
+  "animation_cast_motion_hint": "旧版据此判断“这个职业能演出投掷或魔法攻击”，用在一条诊断里。",
   "animation_class": "职业",
   "animation_export_stream": "导出为 FEditor 序列化…",
   "animation_export_stream_hint": "把这段动画写成旧版的序列化形式：操作者命名的流文件，以及旁边的帧数据与图块表图片。导入这种形式会把载荷追加到镜像末尾，因此这条记录现在用的字节不会被覆盖。",
