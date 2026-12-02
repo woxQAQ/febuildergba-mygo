@@ -213,3 +213,80 @@ func streamSizeAt(t *testing.T, data []byte, at int) int {
 	}
 	return size
 }
+
+// exchangeSerializedAnimation exports one record in the pinned serialized form and imports it into
+// another record, which is the byte-mapped exchange: the payloads move, the picture stays.
+func exchangeSerializedAnimation(t *testing.T, s *game.Session) {
+	initial := s.Document.Snapshot()
+	list, err := s.AnimationList(initial.Data)
+	if err != nil {
+		t.Skipf("no animation list: %v", err)
+	}
+	var source animation.Record
+	var baseline []byte
+	for _, record := range list.Records {
+		if record.Err != nil || record.ID+1 >= len(list.Records) {
+			continue
+		}
+		exported, exportErr := animation.ExportSerialize(initial.Data, record, "itest")
+		if exportErr != nil {
+			continue
+		}
+		renderer, renderErr := animation.NewRenderer(initial.Data, record)
+		if renderErr != nil {
+			continue
+		}
+		drawn, renderErr := renderer.Draw(animation.View{})
+		if renderErr != nil {
+			continue
+		}
+		sheets := make([][]byte, 0, len(exported.Sheets))
+		for _, sheet := range exported.Sheets {
+			sheets = append(sheets, sheet.PNG)
+		}
+		plan, planErr := s.Animations.ImportSerialized(record.ID+1, animation.SerializedFile{
+			Stream:    exported.Stream,
+			FrameData: exported.FrameData,
+			Sheets:    sheets,
+		})
+		if planErr != nil {
+			continue
+		}
+		source, baseline = record, drawn.Image.Pix
+		checkPlan(t, s, initial, nil)
+		if err := s.Animations.Apply(plan); err != nil {
+			t.Fatal(err)
+		}
+		break
+	}
+	if baseline == nil {
+		t.Skip("no record exports and imports")
+	}
+	after := s.Document.Snapshot()
+	if len(after.Data) <= len(initial.Data) {
+		t.Fatal("the import did not append its payloads")
+	}
+	moved, err := s.AnimationList(after.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer, err := animation.NewRenderer(after.Data, moved.Records[source.ID+1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := renderer.Draw(animation.View{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(drawn.Image.Pix, baseline) {
+		t.Fatal("the imported record draws another frame")
+	}
+	if !s.Document.Undo() {
+		t.Fatal("the import is not undoable")
+	}
+	if !bytes.Equal(initial.Data, s.Document.Snapshot().Data) {
+		t.Fatal("undo did not restore the image")
+	}
+	t.Logf("record %d imported %d sheets, image grew by %d bytes",
+		source.ID+1, len(source.Name), len(after.Data)-len(initial.Data))
+}

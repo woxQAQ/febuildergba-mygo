@@ -57,16 +57,28 @@ const playbackInterval = 120 * time.Millisecond
 // zoomLevels are the canvas scales the preview offers, in the order they are labeled.
 var zoomLevels = [...]string{"1×", "2×", "3×"}
 
+// NamedFile is one file an export writes beside the file the operator named it under.
+type NamedFile struct {
+	Name    string
+	Content []byte
+}
+
 type Page struct {
 	state *editor.State
-	// ExportScript writes one record as the pinned editor's text format: the window asks for the
-	// file name, renders under that base name on this thread, and writes the script and its frame
-	// images.
-	ExportScript func(
-		name string,
-		render func(base string) ([]byte, []animation.FrameImage, error),
-	)
-	read *reading
+	// ExportScript and ExportSerialize write one record as the pinned editor's text and serialized
+	// forms: the window asks for the file name, renders under that base name on this thread, and
+	// writes the file together with the ones that go beside it.
+	ExportScript    func(string, func(string) ([]byte, []NamedFile, error))
+	ExportSerialize func(string, func(string) ([]byte, []NamedFile, error))
+	// ChooseStream asks the window for a serialized animation and the files it names. The reading
+	// arrives on the UI thread, where it becomes a review.
+	ChooseStream func(func(animation.SerializedFile, string, error))
+	// importPlan is the review a chosen serialized animation produced, and importName the file it
+	// came from.
+	importPlan *animation.Plan
+	importName string
+	importErr  error
+	read       *reading
 	// section and frame are the selectors' text, and decoded and drawn hold what they draw.
 	section string
 	frame   string
@@ -316,6 +328,7 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 		p.payloads(c, read, record)
 		p.canvas(c, record)
 		p.users(c, read, record)
+		p.importReview(c)
 		p.review(c)
 	})
 }
@@ -518,6 +531,14 @@ func (p *Page) payloads(
 				Tooltip(locales.AnimationExportScriptHint()).
 				Disabled(p.state.Busy || p.ExportScript == nil).
 				OnClick(func() { p.exportScript(record) })
+			ui.Button(c.Key("animation-export-stream"), locales.AnimationExportStream()).
+				Tooltip(locales.AnimationExportStreamHint()).
+				Disabled(p.state.Busy || p.ExportSerialize == nil).
+				OnClick(func() { p.exportSerialize(record) })
+			ui.Button(c.Key("animation-import-stream"), locales.AnimationImportStream()).
+				Tooltip(locales.AnimationImportStreamHint()).
+				Disabled(p.state.Busy || p.ChooseStream == nil).
+				OnClick(func() { p.chooseStream(record) })
 			ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
 				Tooltip(locales.AnimationMakeIndependentHint()).
 				Disabled(p.state.Busy || draft == nil).
@@ -640,14 +661,131 @@ func (p *Page) exportScript(record animation.Record) {
 	if base == "" {
 		base = fmt.Sprintf("animation_%03d", record.ID)
 	}
-	p.ExportScript(base+".txt", func(chosen string) ([]byte, []animation.FrameImage, error) {
+	p.ExportScript(base+".txt", func(chosen string) ([]byte, []NamedFile, error) {
 		data := p.state.Session.Document.Snapshot().Data
 		exported, err := animation.ExportText(data, record, chosen)
 		if err != nil {
 			return nil, nil, err
 		}
-		return exported.Script, exported.Frames, nil
+		return exported.Script, namedImages(exported.Frames), nil
 	})
+}
+
+// namedImages turns the images an export wrote into the files that go beside it.
+func namedImages(images []animation.FrameImage) []NamedFile {
+	files := make([]NamedFile, 0, len(images))
+	for _, image := range images {
+		files = append(files, NamedFile{Name: image.Name, Content: image.PNG})
+	}
+	return files
+}
+
+// exportSerialize writes one record as the pinned editor's serialized form: the stream the operator
+// names, and the frame dump and sheets beside it.
+func (p *Page) exportSerialize(record animation.Record) {
+	if p.ExportSerialize == nil {
+		return
+	}
+	base := strings.TrimSpace(record.Name)
+	if base == "" {
+		base = fmt.Sprintf("animation_%03d", record.ID)
+	}
+	p.ExportSerialize(base+".bin", func(chosen string) ([]byte, []NamedFile, error) {
+		data := p.state.Session.Document.Snapshot().Data
+		exported, err := animation.ExportSerialize(data, record, chosen)
+		if err != nil {
+			return nil, nil, err
+		}
+		files := []NamedFile{
+			{
+				Name:    chosen + " Frame Data.dmp",
+				Content: exported.FrameData,
+			},
+		}
+		for _, sheet := range exported.Sheets {
+			files = append(files, NamedFile{
+				Name:    sheet.Name,
+				Content: sheet.PNG,
+			})
+		}
+		return exported.Stream, files, nil
+	})
+}
+
+// chooseStream asks the window for a serialized animation and turns what it read into a review. The
+// import appends its payloads, so nothing the record names now is overwritten.
+func (p *Page) chooseStream(record animation.Record) {
+	if p.ChooseStream == nil {
+		return
+	}
+	p.importPlan, p.importErr, p.importName = nil, nil, ""
+	p.ChooseStream(func(file animation.SerializedFile, name string, err error) {
+		p.importName = name
+		if err != nil {
+			p.importErr = err
+			return
+		}
+		p.importPlan, p.importErr = p.state.Session.Animations.ImportSerialized(
+			record.ID,
+			file,
+		)
+		p.state.Report("editor.operation", p.importErr)
+	})
+}
+
+// importReview shows what a chosen serialized animation would write and offers the apply step.
+func (p *Page) importReview(c *ui.Context) {
+	if p.importPlan == nil && p.importErr == nil {
+		return
+	}
+	ui.Column(c.Key("animation-import-review")).Shrink(0).Gap(6).Children(func() {
+		ui.Text(c, locales.AnimationImportReview(p.importName)).
+			FontSize(components.FontCaption)
+		if p.importErr != nil {
+			ui.Text(c, components.ErrorText(p.importErr)).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Danger)
+		}
+		for _, change := range p.importPlan.PayloadChanges() {
+			ui.Text(c, locales.AnimationPayloadChange(
+				strconv.Itoa(change.ID),
+				strconv.Itoa(int(change.Payload)),
+				fmt.Sprintf("0x%06X", change.Before),
+				fmt.Sprintf("0x%06X", change.After),
+			)).FontSize(components.FontCaption)
+		}
+		ui.Row(c).Wrap().Gap(8).Justify(ui.End).Children(func() {
+			ui.Button(c.Key("animation-import-cancel"), locales.AnimationImportCancel()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					p.importPlan, p.importErr, p.importName = nil, nil, ""
+				})
+			ui.PrimaryButton(c.Key("animation-import-apply"), locales.AnimationApply()).
+				Disabled(p.state.Busy || p.importPlan == nil ||
+					!p.importPlan.Current(p.state.Session.Animations)).
+				OnClick(func() { p.applyImport() })
+		})
+	})
+}
+
+// applyImport commits the reviewed import as one history entry.
+func (p *Page) applyImport() {
+	plan, record := p.importPlan, p.record
+	p.importErr = nil
+	if err := p.state.Edit(func() error {
+		return p.state.Session.Animations.Apply(plan)
+	}); err != nil {
+		p.importErr = err
+		return
+	}
+	p.state.HistoryEpoch++
+	p.state.Session.Refresh()
+	p.importPlan, p.importName = nil, ""
+	p.draft, p.plan = nil, nil
+	p.read = nil
+	p.nameID = -1
+	p.record = record
+	p.openID = record
 }
 
 // payloadValue reads one payload offset a record holds.

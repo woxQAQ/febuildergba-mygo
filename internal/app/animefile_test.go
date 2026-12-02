@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/woxQAQ/febuildergba-mygo/game/animation"
+	"github.com/woxQAQ/febuildergba-mygo/internal/pages"
 )
 
 // TestWriteAnimationFilesWritesTheScriptAndItsImages covers the export's file step: the script goes
@@ -14,9 +14,9 @@ import (
 func TestWriteAnimationFilesWritesTheScriptAndItsImages(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "lorm.txt")
-	err := writeAnimationFiles(path, []byte("0 p- lorm_000.png\n"), []animation.FrameImage{
-		{Name: "lorm_000.png", PNG: []byte("png-one")},
-		{Name: "lorm_001.png", PNG: []byte("png-two")},
+	err := writeAnimationFiles(path, []byte("0 p- lorm_000.png\n"), []pages.NamedFile{
+		{Name: "lorm_000.png", Content: []byte("png-one")},
+		{Name: "lorm_001.png", Content: []byte("png-two")},
 	})
 	if err != nil {
 		t.Fatal(err)

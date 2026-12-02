@@ -124,11 +124,16 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.ExportMIDI = func(name string, content []byte) {
 		exportMIDI(win, a, name, content)
 	}
-	a.Actions.ExportAnimationScript = func(
+	a.Actions.ExportAnimationFiles = func(
 		name string,
-		render func(string) ([]byte, []animation.FrameImage, error),
+		render func(string) ([]byte, []pages.NamedFile, error),
 	) {
-		exportAnimationScript(win, a, name, render)
+		exportAnimationFiles(win, a, name, render)
+	}
+	a.Actions.ChooseAnimationStream = func(
+		done func(animation.SerializedFile, string, error),
+	) {
+		chooseAnimationStream(win, a, done)
 	}
 	a.Actions.AuditionSong = func(name string, content []byte) {
 		background(

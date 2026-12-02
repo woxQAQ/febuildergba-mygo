@@ -40,6 +40,30 @@ import (
 const HeaderHeight = components.HeaderHeight
 
 // Actions connects page intent to the owning desktop window.
+// animationFileRenderer turns the files an animation export wrote into the shape the window writes,
+// so the page's own type stays out of the window's interface.
+func animationFileRenderer(
+	render func(string) ([]byte, []animations.NamedFile, error),
+) func(string) ([]byte, []NamedFile, error) {
+	return func(base string) ([]byte, []NamedFile, error) {
+		main, files, err := render(base)
+		if err != nil {
+			return nil, nil, err
+		}
+		named := make([]NamedFile, 0, len(files))
+		for _, file := range files {
+			named = append(named, NamedFile{Name: file.Name, Content: file.Content})
+		}
+		return main, named, nil
+	}
+}
+
+// NamedFile is one file a page hands the window to write beside the file the operator named.
+type NamedFile struct {
+	Name    string
+	Content []byte
+}
+
 type Actions struct {
 	Open                      func()
 	Save                      func(bool)
@@ -69,7 +93,8 @@ type Actions struct {
 	ExportMIDI                func(string, []byte)
 	AuditionSong              func(string, []byte)
 	ExportSample              func(string, []byte)
-	ExportAnimationScript     func(string, func(string) ([]byte, []animation.FrameImage, error))
+	ExportAnimationFiles      func(string, func(string) ([]byte, []NamedFile, error))
+	ChooseAnimationStream     func(func(animation.SerializedFile, string, error))
 	ChooseSongSource          func(func([]byte, string, error))
 	ChooseMIDI                func(func([]byte, string, error))
 	ChooseSample              func(func([]byte, string, error))
@@ -232,10 +257,25 @@ func New() *Workspace {
 	w.animations = animations.New(w.Editor)
 	w.animations.ExportScript = func(
 		name string,
-		render func(string) ([]byte, []animation.FrameImage, error),
+		render func(string) ([]byte, []animations.NamedFile, error),
 	) {
-		if w.Actions.ExportAnimationScript != nil {
-			w.Actions.ExportAnimationScript(name, render)
+		if w.Actions.ExportAnimationFiles != nil {
+			w.Actions.ExportAnimationFiles(name, animationFileRenderer(render))
+		}
+	}
+	w.animations.ExportSerialize = func(
+		name string,
+		render func(string) ([]byte, []animations.NamedFile, error),
+	) {
+		if w.Actions.ExportAnimationFiles != nil {
+			w.Actions.ExportAnimationFiles(name, animationFileRenderer(render))
+		}
+	}
+	w.animations.ChooseStream = func(
+		done func(animation.SerializedFile, string, error),
+	) {
+		if w.Actions.ChooseAnimationStream != nil {
+			w.Actions.ChooseAnimationStream(done)
 		}
 	}
 	w.songs = sound.New(w.Editor)

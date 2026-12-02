@@ -94,6 +94,66 @@ func (msgs Messages) AnimationClass() string {
 	return Catalog.Format(msgs.locale, "animation_class", nil)
 }
 
+// AnimationExportStream says "Export as a FEditor serialized stream…"
+// in the language the app shows.
+func AnimationExportStream() string { return In(i18n.Locale()).AnimationExportStream() }
+
+// AnimationExportStream says "Export as a FEditor serialized stream…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportStream() string {
+	return Catalog.Format(msgs.locale, "animation_export_stream", nil)
+}
+
+// AnimationExportStreamHint says "Writes the pinned editor's serialized form: the stream the operator names, and the frame dump and sheet images beside…"
+// in the language the app shows.
+func AnimationExportStreamHint() string { return In(i18n.Locale()).AnimationExportStreamHint() }
+
+// AnimationExportStreamHint says "Writes the pinned editor's serialized form: the stream the operator names, and the frame dump and sheet images beside…"
+// in the language of msgs.
+func (msgs Messages) AnimationExportStreamHint() string {
+	return Catalog.Format(msgs.locale, "animation_export_stream_hint", nil)
+}
+
+// AnimationImportCancel says "Cancel import"
+// in the language the app shows.
+func AnimationImportCancel() string { return In(i18n.Locale()).AnimationImportCancel() }
+
+// AnimationImportCancel says "Cancel import"
+// in the language of msgs.
+func (msgs Messages) AnimationImportCancel() string {
+	return Catalog.Format(msgs.locale, "animation_import_cancel", nil)
+}
+
+// AnimationImportReview says "Import {file}: these payloads will be appended and the five words pointed at them."
+// in the language the app shows.
+func AnimationImportReview(file string) string { return In(i18n.Locale()).AnimationImportReview(file) }
+
+// AnimationImportReview says "Import {file}: these payloads will be appended and the five words pointed at them."
+// in the language of msgs.
+func (msgs Messages) AnimationImportReview(file string) string {
+	return Catalog.Format(msgs.locale, "animation_import_review", map[string]any{"file": file})
+}
+
+// AnimationImportStream says "Import a FEditor serialized stream…"
+// in the language the app shows.
+func AnimationImportStream() string { return In(i18n.Locale()).AnimationImportStream() }
+
+// AnimationImportStream says "Import a FEditor serialized stream…"
+// in the language of msgs.
+func (msgs Messages) AnimationImportStream() string {
+	return Catalog.Format(msgs.locale, "animation_import_stream", nil)
+}
+
+// AnimationImportStreamHint says "Reads a stream and the frame dump and sheets beside it. A sheet has to be an indexed image, because a tile stores pal…"
+// in the language the app shows.
+func AnimationImportStreamHint() string { return In(i18n.Locale()).AnimationImportStreamHint() }
+
+// AnimationImportStreamHint says "Reads a stream and the frame dump and sheets beside it. A sheet has to be an indexed image, because a tile stores pal…"
+// in the language of msgs.
+func (msgs Messages) AnimationImportStreamHint() string {
+	return Catalog.Format(msgs.locale, "animation_import_stream_hint", nil)
+}
+
 // AnimationExportScript says "Export as a FEditor script…"
 // in the language the app shows.
 func AnimationExportScript() string { return In(i18n.Locale()).AnimationExportScript() }

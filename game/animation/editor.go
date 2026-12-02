@@ -880,6 +880,222 @@ func (e *Editor) copyPayloads(
 	return nil
 }
 
+// SerializedFile is what a serialized animation holds, once its files are read: the stream, the
+// frame dump it names, and the sheet PNGs in the order the dump indexes them.
+type SerializedFile struct {
+	Stream    []byte
+	FrameData []byte
+	Sheets    [][]byte
+}
+
+// ImportSerialized replaces one record's payloads with those a serialized animation holds. Every
+// payload is appended and the five words are pointed at the new bytes together, so nothing the
+// record named before is overwritten: those bytes may still be read by something this editor does
+// not know about, and clearing them is not the same as proving them unused. See the write decision in
+// docs/reference/animations.md.
+func (e *Editor) ImportSerialized(id int, file SerializedFile) (plan *Plan, err error) {
+	defer func() {
+		err = fault.Wrap(err, "animation.import_serialized", fault.Context{
+			Resource: "battle_animation",
+		})
+	}()
+	snapshot := e.context.Capture()
+	if err = e.context.Validate(snapshot.Data); err != nil {
+		return nil, err
+	}
+	table, readErr := Read(snapshot.Data, e.format)
+	if readErr != nil {
+		return nil, readErr
+	}
+	record, ok := table.Record(id)
+	if !ok || record.At < 0 {
+		return nil, ErrFrame
+	}
+	payloads, err := ReadSerialize(file.Stream, file.FrameData, file.Sheets)
+	if err != nil {
+		return nil, err
+	}
+	if e.source.ProtectRange == nil || e.source.ProtectPointer == nil {
+		return nil, edit.ErrLayout
+	}
+	builder := romwrite.NewBuilder(snapshot.Data, romwrite.Protection{
+		Range:   e.source.ProtectRange,
+		Pointer: e.source.ProtectPointer,
+	})
+	// The sheets go in first, because the frame dump has to name them by address.
+	addresses := make([]int, 0, len(payloads.Sheets))
+	for _, sheet := range payloads.Sheets {
+		encoded, err := gba.CompressLZ77(sheet)
+		if err != nil {
+			return nil, err
+		}
+		at, err := builder.Append(encoded)
+		if err != nil {
+			return nil, err
+		}
+		addresses = append(addresses, at)
+	}
+	frame, err := addressFrames(payloads.FrameData, addresses)
+	if err != nil {
+		return nil, err
+	}
+	targets := make(map[Payload]int, PayloadCount)
+	content := make(map[Payload][]byte, PayloadCount)
+	content[SectionPayload] = payloads.Section
+	for payload, stream := range map[Payload][]byte{
+		FramePayload:   frame,
+		RightPayload:   payloads.Right,
+		LeftPayload:    payloads.Left,
+		PalettePayload: payloads.Palette,
+	} {
+		encoded, err := gba.CompressLZ77(stream)
+		if err != nil {
+			return nil, err
+		}
+		content[payload] = encoded
+	}
+	for _, payload := range []Payload{
+		SectionPayload,
+		FramePayload,
+		RightPayload,
+		LeftPayload,
+		PalettePayload,
+	} {
+		at, err := builder.Append(content[payload])
+		if err != nil {
+			return nil, err
+		}
+		targets[payload] = at
+	}
+	if err := readBack(snapshot.Data, targets, content, payloads); err != nil {
+		return nil, err
+	}
+	plan = &Plan{}
+	owner := e.format.owner(id)
+	for _, payload := range []Payload{
+		SectionPayload,
+		FramePayload,
+		RightPayload,
+		LeftPayload,
+		PalettePayload,
+	} {
+		before := payloadOf(record, payload)
+		after := targets[payload]
+		if err := builder.Patch(
+			owner,
+			payloadWord(record, payload),
+			pointerBytes(after),
+		); err != nil {
+			return nil, err
+		}
+		plan.payloads = append(plan.payloads, PayloadChange{
+			ID:      id,
+			Payload: payload,
+			Before:  before,
+			After:   after,
+		})
+	}
+	plan.copies = append(plan.copies, Copy{
+		ID:       id,
+		Payloads: PayloadCount,
+		Bytes:    appendedBytes(content),
+	})
+	plan.commit = edit.NewCommit(
+		snapshot.Stamp(),
+		"battle_animation",
+		builder.Plan().Edit,
+	)
+	return plan, nil
+}
+
+// addressFrames replaces each frame record's sheet index with that sheet's address, which is what a
+// frame dump imported into an image has to hold.
+func addressFrames(frameData []byte, addresses []int) ([]byte, error) {
+	frame := slices.Clone(frameData)
+	for at := 0; at+12 <= len(frame); {
+		if frame[at+3] != frameMark {
+			at += 4
+			continue
+		}
+		index := int(gba.Uint32(frame, at+4))
+		if index < 0 || index >= len(addresses) {
+			return nil, ErrSerialized
+		}
+		// #nosec G115 -- the address is inside the image the append produced.
+		putUint32(frame, at+4, uint32(0x08000000+addresses[index]))
+		at += 12
+	}
+	return frame, nil
+}
+
+// readBack decodes what the plan appended inside a prospective image, so an import that would write
+// a stream the engine cannot read stops before anything is scheduled.
+func readBack(
+	image []byte,
+	targets map[Payload]int,
+	content map[Payload][]byte,
+	payloads *SerializedPayloads,
+) error {
+	prospective := slices.Clone(image)
+	for payload, at := range targets {
+		end := at + len(content[payload])
+		if end > len(prospective) {
+			prospective = append(prospective, make([]byte, end-len(prospective))...)
+		}
+		copy(prospective[at:], content[payload])
+	}
+	if !slices.Equal(
+		prospective[targets[SectionPayload]:targets[SectionPayload]+len(content[SectionPayload])],
+		content[SectionPayload],
+	) {
+		return ErrSerialized
+	}
+	for _, payload := range []Payload{
+		FramePayload,
+		RightPayload,
+		LeftPayload,
+		PalettePayload,
+	} {
+		at := targets[payload]
+		decoded, err := gba.DecompressLZ77(prospective[at:], payloadLimit)
+		if err != nil {
+			return err
+		}
+		var want []byte
+		switch payload {
+		case FramePayload:
+			want = payloads.FrameData
+		case RightPayload:
+			want = payloads.Right
+		case LeftPayload:
+			want = payloads.Left
+		default:
+			want = payloads.Palette
+		}
+		if payload == FramePayload {
+			// The dump the import writes names the sheets by address, so only its shape is compared
+			// here; the frames themselves are checked by drawing the record afterwards.
+			if len(decoded) != len(want) {
+				return ErrSerialized
+			}
+			continue
+		}
+		if !slices.Equal(decoded, want) {
+			return ErrSerialized
+		}
+	}
+	return nil
+}
+
+// appendedBytes is how many bytes the import appended.
+func appendedBytes(content map[Payload][]byte) int {
+	total := 0
+	for _, payload := range content {
+		total += len(payload)
+	}
+	return total
+}
+
 // pointerBytes encodes a file offset as the cartridge address a pointer word stores.
 func pointerBytes(offset int) []byte {
 	// #nosec G115 -- the offset came from the image or from an append inside it.
