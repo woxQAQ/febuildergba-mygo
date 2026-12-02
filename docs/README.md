@@ -25,19 +25,20 @@
 
 ## 格式与行为参考
 
-| 领域                  | 格式与规则                                                                       | 操作入口                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ROM、版本、记录、空间 | [布局、字段、引用、分配与搬迁](reference/rom-editing.md)                         | [人物、职业与道具](user-guide.md#人物职业与道具)、[定位与搬迁](user-guide.md#高级操作)            |
-| 文本与静态图像        | [编码、控制码、文件、PNG 与调色板](reference/text-and-images.md)                 | [名称与文本](user-guide.md#名称与文本)、[头像与 PNG](user-guide.md#头像与-png)                    |
-| 章节、地图与事件      | [配置、地图、部署、REDA、条件、商店与指令](reference/chapters-and-events.md)     | [章节与地图](guides/chapters.md)、[事件脚本](guides/event-scripts.md)、[商店](user-guide.md#商店) |
-| 世界地图              | [据点、路线、道路、素材与各版演出](reference/worldmap.md)                        | [世界地图操作](guides/worldmap.md)                                                                |
-| 战斗与死亡对话        | [原生表、匹配、标志、消费者与重定位](reference/battle-and-defeat-dialogue.md)    | [对话操作](user-guide.md#战斗与死亡对话)                                                          |
-| 职业移动与地形        | [移动消耗、地形加成、共享与写入](reference/terrain.md)                           | [地形操作](user-guide.md#职业移动与地形)                                                          |
-| 斗技场                | [对手职业、基础／升级武器与联机名单](reference/arena.md)                         | [斗技场操作](user-guide.md#斗技场)                                                                |
-| 补丁目录与状态        | [目录、定义格式、条件与状态判定](reference/patches.md)                           | [补丁操作](user-guide.md#补丁)                                                                    |
-| 支援                  | [人物关系、数值同步、对话、属性加成与消费者](reference/supports.md)              | [支援操作](user-guide.md#支援)                                                                    |
-| 歌曲与音色            | [歌曲表、歌曲头、名称来源与可写字段](reference/audio.md)                         | [音乐操作](user-guide.md#音乐)                                                                    |
-| 战斗动画              | [链路、动画记录、段／帧／OAM、声明、外部格式与旧版操作](reference/animations.md) | [动画浏览、编辑与导入导出](user-guide.md#战斗动画)；缺口见[覆盖矩阵](coverage.md#战斗动画)        |
+| 领域                  | 格式与规则                                                                            | 操作入口                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ROM、版本、记录、空间 | [布局、字段、引用、分配与搬迁](reference/rom-editing.md)                              | [人物、职业与道具](user-guide.md#人物职业与道具)、[定位与搬迁](user-guide.md#高级操作)            |
+| 文本与静态图像        | [编码、控制码、文件、PNG 与调色板](reference/text-and-images.md)                      | [名称与文本](user-guide.md#名称与文本)、[头像与 PNG](user-guide.md#头像与-png)                    |
+| 章节、地图与事件      | [配置、地图、部署、REDA、条件、商店与指令](reference/chapters-and-events.md)          | [章节与地图](guides/chapters.md)、[事件脚本](guides/event-scripts.md)、[商店](user-guide.md#商店) |
+| 世界地图              | [据点、路线、道路、素材与各版演出](reference/worldmap.md)                             | [世界地图操作](guides/worldmap.md)                                                                |
+| 战斗与死亡对话        | [原生表、匹配、标志、消费者与重定位](reference/battle-and-defeat-dialogue.md)         | [对话操作](user-guide.md#战斗与死亡对话)                                                          |
+| 职业移动与地形        | [移动消耗、地形加成、共享与写入](reference/terrain.md)                                | [地形操作](user-guide.md#职业移动与地形)                                                          |
+| 斗技场                | [对手职业、基础／升级武器与联机名单](reference/arena.md)                              | [斗技场操作](user-guide.md#斗技场)                                                                |
+| 补丁目录与状态        | [目录、定义格式、条件与状态判定](reference/patches.md)                                | [补丁操作](user-guide.md#补丁)                                                                    |
+| 支援                  | [人物关系、数值同步、对话、属性加成与消费者](reference/supports.md)                   | [支援操作](user-guide.md#支援)                                                                    |
+| 歌曲与音色            | [歌曲表、歌曲头、名称来源与可写字段](reference/audio.md)                              | [音乐操作](user-guide.md#音乐)                                                                    |
+| 战斗动画              | [链路、动画记录、段／帧／OAM、声明、外部格式与旧版操作](reference/animations.md)      | [动画浏览、编辑与导入导出](user-guide.md#战斗动画)；缺口见[覆盖矩阵](coverage.md#战斗动画)        |
+| 魔法动画（待实现）    | [补丁签名、效果表、记录布局、每帧自带图块表与文本形式](reference/magic-animations.md) | 缺口见[覆盖矩阵](coverage.md#魔法动画)；与战斗动画的分界见该文                                    |
 
 ## 暂缓设计与历史
 
