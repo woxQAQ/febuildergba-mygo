@@ -206,9 +206,7 @@ func (a *form) profileTarget(
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, label).
 			FontSize(components.FontCaption).
-			OnClick(func() {
-				entry.targetInput.Focus()
-			})
+			TextColor(c.Theme().TextMuted)
 		input := components.TextDraft(
 			a.state,
 			ui.TextInput(c, &entry.target).

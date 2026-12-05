@@ -81,9 +81,23 @@ func (p *Page) ViewDefeat(c *ui.Context, available float32) {
 			if stale && entry.draft != nil {
 				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
 			}
-			p.defeatVariantChoice(c, variants, entry)
 			index := entry.index()
 			if index >= 0 {
+				ui.Row(c.Key("defeat-toolbar")).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+					p.defeatVariantChoice(c, variants, entry)
+					if p.canAddDefeat(entry) {
+						ui.Button(c.Key("add-special"), locales.DefeatAddSpecial()).
+							Disabled(disabled).
+							OnClick(func() {
+								p.startDefeatAddition(
+									entry,
+									index,
+									true,
+									p.dialog.MenuHandle(),
+								)
+							})
+					}
+				})
 				ui.Column(c.Key(struct {
 					table *tableState
 					row   uint64

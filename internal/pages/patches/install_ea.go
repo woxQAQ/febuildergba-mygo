@@ -19,6 +19,7 @@ func (p *Page) installEA(
 	ui.Column(c.Key("install")).Gap(8).Children(func() {
 		ui.Text(c, locales.PatchesInstall()).Bold()
 		ui.Button(c, locales.PatchesPreviewInstall()).
+			AlignSelf(ui.Start).
 			Disabled(p.state.Busy).
 			OnClick(func() {
 				st.plan, st.err = editor.PlanEAInstall(definition)
@@ -35,6 +36,8 @@ func (p *Page) installEA(
 				if st.err == nil {
 					st.plan = nil
 				}
+			}, func() {
+				st.plan = nil
 			})
 		}
 	})

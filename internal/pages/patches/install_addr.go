@@ -41,27 +41,32 @@ func (p *Page) installAddr(
 		}
 		draft := st.draft
 		current := draft.Current(editor)
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			components.TextDraft(
-				p.state,
-				ui.TextInput(c, &st.input).
-					Width(90).
-					Height(26).
-					Padding(3, 6).
-					FontFeatures("tnum").TextAlign(ui.End).
-					Label(locales.PatchesInstallValue()).
-					Tooltip(locales.PatchesInstallValueHelp()).
-					Disabled(p.state.Busy || !current).
-					OnChange(func() {
-						st.plan = nil
-						value, err := input.ParseInteger(st.input)
-						if err != nil {
-							st.err = err
-							return
-						}
-						st.err = draft.Set(value)
-					}),
-			)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
+			ui.Column(c).Gap(3).Children(func() {
+				ui.Text(c, locales.PatchesInstallValue()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				components.TextDraft(
+					p.state,
+					ui.TextInput(c, &st.input).
+						Width(110).
+						Height(26).
+						Padding(3, 6).
+						FontFeatures("tnum").TextAlign(ui.End).
+						Label(locales.PatchesInstallValue()).
+						Tooltip(locales.PatchesInstallValueHelp()).
+						Disabled(p.state.Busy || !current).
+						OnChange(func() {
+							st.plan = nil
+							value, err := input.ParseInteger(st.input)
+							if err != nil {
+								st.err = err
+								return
+							}
+							st.err = draft.Set(value)
+						}),
+				)
+			})
 			if draft.ValueType() != "" {
 				ui.Text(c, draft.ValueType()).
 					FontSize(components.FontCaption).
@@ -75,6 +80,13 @@ func (p *Page) installAddr(
 				OnClick(func() {
 					st.plan, st.err = editor.PlanAddrInstall(draft)
 				})
+			if draft.Modified() || !current {
+				ui.Button(c, locales.DeployReload()).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						st.draft, st.plan, st.err, st.input = nil, nil, nil, ""
+					})
+			}
 		})
 		if st.err != nil {
 			ui.Text(c, components.ErrorText(st.err)).
@@ -92,6 +104,8 @@ func (p *Page) installAddr(
 				if st.err == nil {
 					st.draft, st.plan, st.input = nil, nil, ""
 				}
+			}, func() {
+				st.plan = nil
 			})
 		}
 	})

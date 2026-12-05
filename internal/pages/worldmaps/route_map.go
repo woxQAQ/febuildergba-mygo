@@ -121,6 +121,9 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 					Label(locales.WorldmapRouteCanvas())
 				if s.placing && !disabled {
 					canvas.Cursor(ui.CursorCrosshair)
+					c.OnShortcut(0, ui.KeyEscape, func() {
+						s.placing = false
+					})
 				}
 				nodes, _ := p.state.Session.WorldMap.Nodes()
 				points := route.Points()

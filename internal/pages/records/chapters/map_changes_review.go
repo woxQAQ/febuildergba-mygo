@@ -50,7 +50,7 @@ func (v *Page) changeReview(
 		})
 		ui.Column(c.Key("apply")).Gap(6).Children(func() {
 			ui.Row(c).Wrap().Gap(8).Children(func() {
-				ui.Button(c, locales.MapChangesApply()).
+				ui.PrimaryButton(c, locales.MapChangesApply()).
 					Disabled(state.Busy || !entry.data.Current(state.Session.Maps) || !plan.Applicable()).
 					OnClick(func() {
 						state.SetErr(

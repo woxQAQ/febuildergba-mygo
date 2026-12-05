@@ -463,6 +463,13 @@ func (entry *mapChangesState) properties(
 				OnClick(entry.refresh)
 		}
 	})
+	if entry.pending() {
+		components.NoticeBanner(
+			c.Key("pending-notice"),
+			c.Theme().Warning,
+			locales.MapChangesPendingNotice(),
+		)
+	}
 }
 
 func (entry *mapChangesState) drawing(

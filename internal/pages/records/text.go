@@ -116,34 +116,45 @@ func (a *form) textPreview(
 		return
 	}
 	uses := edit.Uses()
-	ui.Text(
-		c,
-		locales.TextEditSummary(
-			fmt.Sprintf("0x%04X", edit.TextID()),
-			len(uses),
-		),
-	)
-	components.TextUses(
-		c.Key("text-uses"),
-		a.state,
-		uses,
-		edit.UsesComplete(),
-		nil,
-	)
-	ui.Button(c, label).Disabled(a.state.Busy || unavailable).OnClick(func() {
-		if err := a.state.Edit(func() error {
-			if err := a.checkTextDraft(key, draft); err != nil {
-				return err
-			}
-			if draft.preview != edit {
-				return rom.ErrStale
-			}
-			return a.state.Session.Texts.Apply(edit)
-		}); err != nil {
-			draft.err, draft.preview = err, nil
-			return
-		}
-		delete(a.texts, key)
+	components.ReviewSurface(c.Key("text-preview")).Children(func() {
+		ui.Text(
+			c,
+			locales.TextEditSummary(
+				fmt.Sprintf("0x%04X", edit.TextID()),
+				len(uses),
+			),
+		).FontSize(components.FontCaption)
+		components.TextUses(
+			c.Key("text-uses"),
+			a.state,
+			uses,
+			edit.UsesComplete(),
+			nil,
+		)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, label).
+				Disabled(a.state.Busy || unavailable).
+				OnClick(func() {
+					if err := a.state.Edit(func() error {
+						if err := a.checkTextDraft(key, draft); err != nil {
+							return err
+						}
+						if draft.preview != edit {
+							return rom.ErrStale
+						}
+						return a.state.Session.Texts.Apply(edit)
+					}); err != nil {
+						draft.err, draft.preview = err, nil
+						return
+					}
+					delete(a.texts, key)
+				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(a.state.Busy).
+				OnClick(func() {
+					draft.preview = nil
+				})
+		})
 	})
 }
 
@@ -181,10 +192,10 @@ func (a *form) textReferenceField(
 			(field.ID == "objective_text_id" || field.ID == "objective_detail_text_id") {
 			help += "\n" + locales.ChapterObjectiveHelp()
 		}
-		ui.Text(c, label).Tooltip(help).
-			OnClick(func() {
-				a.focusField(key)
-			})
+		ui.Text(c, label).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted).
+			Tooltip(help)
 		if err != nil {
 			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
 			return
@@ -282,6 +293,10 @@ func (a *form) descriptionEditor(
 			})
 		} else if height > 64 {
 			ui.Text(c, label).Bold()
+		} else {
+			ui.Text(c, label).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 		}
 		components.TextDraft(
 			a.state,

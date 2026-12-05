@@ -44,6 +44,19 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 					}
 				}
 			})
+		components.ActionButton(c.Key("insert-below"), icons.Lucide.ListPlus(), locales.EventInsertBelow()).
+			Disabled(disabled).
+			OnClick(func() {
+				if index := slices.Index(labels, draft.command); index >= 0 {
+					pos := min(draft.selected+1, len(draft.data.Instructions()))
+					page.state.SetErr(
+						draft.data.Insert(pos, ops[index]),
+					)
+					if page.state.Err == nil {
+						draft.structuralChanged(pos)
+					}
+				}
+			})
 		for _, action := range []struct {
 			icon     *ui.SVG
 			label    string
@@ -476,52 +489,62 @@ func (page *Page) actions(c *ui.Context, draft *draftState) {
 		return
 	}
 	preview := draft.preview
-	ui.Textf(c, "%d → %d · 0x%08X · %d B", preview.Before(), preview.After(), preview.Destination(), preview.Length()).
-		Selectable().
-		FontFeatures("tnum")
-	scope := locales.ScriptPatchScope()
-	if preview.MovementCount() > 0 {
-		ui.Textf(c, locales.Label("script_movement_preview"), preview.MovementCount()).
+	components.ReviewSurface(c.Key("script-preview")).Children(func() {
+		ui.Textf(c, "%d → %d · 0x%08X · %d B", preview.Before(), preview.After(), preview.Destination(), preview.Length()).
+			Selectable().
+			Font("monospace").
 			FontSize(components.FontCaption)
-	}
-	if preview.Relocated() {
-		scope = locales.ScriptRelocateScope()
-	}
-	ui.Text(c, scope).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
-	ui.Scroll(c).MaxHeight(120).Children(func() {
-		for _, use := range preview.Uses() {
-			caption := entryCaption(
-				event.ScriptEntry{
-					Source:   use.Source,
-					WorldMap: use.WorldMap,
-					EventID:  use.EventID,
-				},
-			)
-			if use.Chapter >= 0 {
-				caption = fmt.Sprintf("%02X · %s", use.Chapter, caption)
-			}
-			ui.Textf(c, "%s · 0x%08X", caption, use.Pointer).
-				FontSize(components.FontCaption).
-				FontFeatures("tnum")
+		scope := locales.ScriptPatchScope()
+		if preview.MovementCount() > 0 {
+			ui.Textf(c, locales.Label("script_movement_preview"), preview.MovementCount()).
+				FontSize(components.FontCaption)
 		}
-	})
-	ui.Button(c, locales.ScriptApply()).
-		Disabled(page.state.Busy || stale || draft.invalid()).
-		OnClick(func() {
-			page.state.SetErr(
-				page.state.Edit(
-					func() error {
-						return page.state.Session.Events.ApplyScriptEdit(
-							preview,
-						)
+		if preview.Relocated() {
+			scope = locales.ScriptRelocateScope()
+		}
+		ui.Text(c, scope).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		ui.Scroll(c).MaxHeight(120).Children(func() {
+			for _, use := range preview.Uses() {
+				caption := entryCaption(
+					event.ScriptEntry{
+						Source:   use.Source,
+						WorldMap: use.WorldMap,
+						EventID:  use.EventID,
 					},
-				),
-			)
-			if page.state.Err == nil {
-				delete(page.drafts, draft.key)
-				page.state.HistoryEpoch++
+				)
+				if use.Chapter >= 0 {
+					caption = fmt.Sprintf("%02X · %s", use.Chapter, caption)
+				}
+				ui.Textf(c, "%s · 0x%08X", caption, use.Pointer).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum")
 			}
 		})
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, locales.ScriptApply()).
+				Disabled(page.state.Busy || stale || draft.invalid()).
+				OnClick(func() {
+					page.state.SetErr(
+						page.state.Edit(
+							func() error {
+								return page.state.Session.Events.ApplyScriptEdit(
+									preview,
+								)
+							},
+						),
+					)
+					if page.state.Err == nil {
+						delete(page.drafts, draft.key)
+						page.state.HistoryEpoch++
+					}
+				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(page.state.Busy).
+				OnClick(func() {
+					draft.preview = nil
+				})
+		})
+	})
 }

@@ -127,12 +127,12 @@ func (p *Page) talkCaption(row support.Talk) string {
 }
 
 func (p *Page) View(c *ui.Context) {
-	ui.Column(c).Grow(1).Children(func() {
+	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 		ui.Tabs(c.Key("support-section"), &p.section, locales.SupportDialogues(), locales.SupportBonuses()).
 			Bind(&p.sections).
 			Shrink(0).
 			Disabled(p.state.Busy)
-		ui.Column(c.Key(p.section)).Grow(1).Children(func() {
+		ui.Column(c.Key(p.section)).Grow(1).MinHeight(0).Children(func() {
 			if p.section == 1 {
 				p.bonusView(c)
 			} else {
@@ -198,9 +198,12 @@ func (p *Page) dialogView(c *ui.Context) {
 	stale := !entry.draft.Current(p.state.Session.Supports)
 	p.sidebar.Render(c, p.state, 280, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-			ui.SearchField(c.Key("search"), &p.query).
-				Label(locales.SupportSearch()).
-				Placeholder(locales.SupportSearch()).Disabled(p.state.Busy)
+			components.TextDraft(
+				p.state,
+				ui.SearchField(c.Key("search"), &p.query).
+					Label(locales.SupportSearch()).
+					Placeholder(locales.SupportSearch()).Disabled(p.state.Busy),
+			)
 			if p.unit != 0 {
 				caption := fmt.Sprintf("%02X %s", p.unit, p.name(p.unit))
 				if p.partner != 0 {
@@ -231,24 +234,29 @@ func (p *Page) dialogView(c *ui.Context) {
 				if r.Texts != entry.original[r.Index].Texts {
 					caption += " *"
 				}
-				ui.Text(c, caption).SingleLine()
+				ui.Text(c, caption).SingleLine().Tooltip(caption)
 			}).
 				Grow(1).
 				Disabled(p.state.Busy)
+			components.RecordCount(c, len(p.rows))
 		})
 	}, func() {
+		if p.selected < 0 || p.selected >= len(p.rows) {
+			components.EmptyPane(c, locales.SupportNoDialogue())
+			return
+		}
 		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
 			if stale {
-				ui.Text(c, locales.SupportStale()).TextColor(c.Theme().Danger)
+				components.NoticeBanner(
+					c.Key("stale"),
+					c.Theme().Danger,
+					locales.SupportStale(),
+				)
 			}
-			if p.selected < 0 || p.selected >= len(p.rows) {
-				ui.Text(c, locales.SupportNoDialogue())
-			} else {
-				row := p.rows[p.selected]
-				ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
-					p.detail(c, entry, row, stale)
-				})
-			}
+			row := p.rows[p.selected]
+			ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
+				p.detail(c, entry, row, stale)
+			})
 			if entry.err != nil {
 				ui.Text(c, components.ErrorText(entry.err)).
 					TextColor(c.Theme().Danger)
@@ -265,20 +273,42 @@ func (p *Page) detail(
 	row support.Talk,
 	stale bool,
 ) {
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Textf(c, "%03X", row.Index).TextColor(c.Theme().TextMuted)
-		for _, id := range []uint16{row.Unit, row.Partner} {
-			ui.Button(c, fmt.Sprintf("%02X %s", id, p.name(int(id)))).
-				Tooltip(locales.SupportOpenUnit()).
-				Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
-				OnClick(func() {
-					p.openSupport(int(id))
-				})
-		}
-	})
-	ui.Text(c, locales.SupportDialogueHelp()).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
+	t := c.Theme()
+	ui.Column(c.Key("support-header")).
+		Gap(6).
+		Padding(0, 0, 10, 0).
+		BorderWidth(0, 0, 1, 0).
+		BorderColor(t.Border).
+		Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Textf(c, "#%03X", row.Index).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
+					TextColor(t.TextMuted)
+				ui.Textf(
+					c,
+					"%s / %s",
+					p.name(int(row.Unit)),
+					p.name(int(row.Partner)),
+				).
+					FontSize(components.FontSectionTitle).
+					Bold().
+					Role(ui.RoleHeading).
+					Level(1)
+				ui.Box(c).Grow(1)
+				for _, id := range []uint16{row.Unit, row.Partner} {
+					ui.Button(c.Key(id), fmt.Sprintf("%02X %s ↗", id, p.name(int(id)))).
+						Tooltip(locales.SupportOpenUnit()).
+						Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
+						OnClick(func() {
+							p.openSupport(int(id))
+						})
+				}
+			})
+			ui.Text(c, locales.SupportDialogueHelp()).
+				FontSize(components.FontCaption).
+				TextColor(t.TextMuted)
+		})
 	ui.Tabs(c.Key("rank"), &p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
 		Disabled(p.state.Busy)
 	target := dialogueTextTarget{
@@ -337,37 +367,33 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 	if entry.plan == nil {
 		return
 	}
-	ui.Column(c.Key("preview")).
-		Gap(8).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
-		Children(func() {
-			for _, row := range entry.draft.Talks() {
-				if row.Texts == entry.original[row.Index].Texts {
-					continue
-				}
-				ui.Text(c, p.talkCaption(row)).Bold()
-				for rank, id := range row.Texts {
-					before := entry.original[row.Index].Texts[rank]
-					if before != id {
-						ui.Textf(c, "%s: %04X → %04X", []string{
-							locales.SupportC(),
-							locales.SupportB(),
-							locales.SupportA(),
-						}[rank], before, id).
-							FontSize(components.FontCaption)
-					}
+	components.ReviewSurface(c.Key("preview")).Children(func() {
+		for _, row := range entry.draft.Talks() {
+			if row.Texts == entry.original[row.Index].Texts {
+				continue
+			}
+			ui.Text(c, p.talkCaption(row)).Bold()
+			for rank, id := range row.Texts {
+				before := entry.original[row.Index].Texts[rank]
+				if before != id {
+					ui.Textf(c, "%s: %04X → %04X", []string{
+						locales.SupportC(),
+						locales.SupportB(),
+						locales.SupportA(),
+					}[rank], before, id).
+						FontSize(components.FontCaption)
 				}
 			}
-			ui.Text(c, locales.SupportTalkApplyHelp()).
-				FontSize(components.FontCaption)
-			label := locales.SupportApply()
-			if entry.editText != nil {
-				label = locales.QuoteApplyAndEdit()
-			}
+		}
+		ui.Text(c, locales.SupportTalkApplyHelp()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		label := locales.SupportApply()
+		if entry.editText != nil {
+			label = locales.QuoteApplyAndEdit()
+		}
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.PrimaryButton(c, label).
-				AlignSelf(ui.Start).
 				Disabled(p.state.Busy || stale || !entry.plan.Current(p.state.Session.Supports)).
 				OnClick(func() {
 					next := entry.editText
@@ -385,5 +411,11 @@ func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
 						}
 					}
 				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					entry.plan, entry.editText = nil, nil
+				})
 		})
+	})
 }

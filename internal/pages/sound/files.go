@@ -182,12 +182,15 @@ func (p *Page) importForm(c *ui.Context, current *entry) {
 				Gap(3).
 				Children(func() {
 					ui.Text(c, label).FontSize(components.FontCaption)
-					input := ui.TextInput(c, &current.importID.text).
-						Bind(&p.importSong).
-						Label(label).
-						FontFeatures("tnum").
-						TextAlign(ui.End).
-						Disabled(p.state.Busy)
+					input := components.TextDraft(
+						p.state,
+						ui.TextInput(c, &current.importID.text).
+							Bind(&p.importSong).
+							Label(label).
+							FontFeatures("tnum").
+							TextAlign(ui.End).
+							Disabled(p.state.Busy),
+					)
 					if current.importID.invalid {
 						input.TextColor(c.Theme().Danger)
 					}

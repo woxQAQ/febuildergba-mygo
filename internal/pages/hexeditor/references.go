@@ -90,12 +90,16 @@ func (a *Page) referencesSection(c *ui.Context) {
 				node.End-1,
 				components.OwnerLabel(node.Owner),
 			)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).
-					Font("monospace").
-					OnClick(func() {
+			ui.Row(c.Key(fmt.Sprintf("covered-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
+				components.LinkButton(
+					c,
+					label,
+					true,
+					a.state.Busy,
+					func() {
 						a.jump(node.Start)
-					})
+					},
+				)
 			})
 		}
 		ui.Text(c, locales.HexUses()).TextColor(muted)
@@ -108,11 +112,16 @@ func (a *Page) referencesSection(c *ui.Context) {
 					TextColor(muted)
 				break
 			}
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, useLabel(use)).Font("monospace").
-					OnClick(func() {
+			ui.Row(c.Key(fmt.Sprintf("use-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
+				components.LinkButton(
+					c,
+					useLabel(use),
+					true,
+					a.state.Busy,
+					func() {
 						a.jump(use.Address)
-					})
+					},
+				)
 			})
 		}
 		ui.Text(c, locales.HexCandidates()).TextColor(muted)
@@ -157,11 +166,10 @@ func (a *Page) reuseNote(c *ui.Context) {
 
 // useLabel spells where a reference sits and what holds it.
 func useLabel(use references.Use) string {
-	site := fmt.Sprintf(
-		"0x%08X → %s",
-		use.Address,
-		components.OwnerLabel(use.Owner),
-	)
+	site := fmt.Sprintf("0x%08X", use.Address)
+	if owner := components.OwnerLabel(use.Owner); owner != "" {
+		site += " → " + owner
+	}
 	if host := components.OwnerLabel(use.Host); host != "" {
 		site += " · " + host
 	}

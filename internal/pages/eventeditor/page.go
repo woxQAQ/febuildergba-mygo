@@ -97,6 +97,7 @@ type Page struct {
 	openWorldMap   func(event.ScriptTarget, int)
 	openPortrait   func(int)
 	openQuote      func(string, int, int)
+	openChapter    func(int)
 	portrait       portraitPreview
 	chapter        int
 	chapterChoice  string
@@ -148,8 +149,12 @@ func (page *Page) SetQuoteOpener(
 	page.openQuote = open
 }
 
+func (page *Page) SetChapterOpener(open func(int)) {
+	page.openChapter = open
+}
+
 func (page *Page) Reset() {
-	mapChange, worldMap, face, quote := page.openMapChange, page.openWorldMap, page.openPortrait, page.openQuote
+	mapChange, worldMap, face, quote, chapter := page.openMapChange, page.openWorldMap, page.openPortrait, page.openQuote, page.openChapter
 	state, hex, text, units, sidebar := page.state, page.openHex, page.openText, page.openDeployment, page.sidebar
 	*page = *New(state, hex, text, units)
 	page.sidebar = sidebar
@@ -157,6 +162,7 @@ func (page *Page) Reset() {
 	page.openWorldMap = worldMap
 	page.openPortrait = face
 	page.openQuote = quote
+	page.openChapter = chapter
 }
 
 func (page *Page) refresh() {
@@ -436,18 +442,40 @@ func (page *Page) editor(c *ui.Context) {
 		Padding(16).
 		Gap(12).
 		Children(func() {
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, entryCaption(entry)).
-					FontSize(components.FontTitle).
-					Grow(1)
-			})
-			ui.Textf(c, "0x%08X → 0x%08X", entry.Pointer, entry.Address).
-				Selectable().
-				Font("monospace").
-				FontSize(components.FontCaption).
-				Tooltip(locales.ScriptScope())
+			ui.Column(c.Key("script-header")).
+				Gap(4).
+				Padding(0, 0, 10, 0).
+				BorderWidth(0, 0, 1, 0).
+				BorderColor(c.Theme().Border).
+				Children(func() {
+					ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).Children(func() {
+						ui.Text(c, entryCaption(entry)).
+							FontSize(components.FontSectionTitle).
+							Bold().
+							Role(ui.RoleHeading).
+							Level(1).
+							Grow(1)
+						if page.chapter >= 0 && page.openChapter != nil {
+							ui.Button(c.Key("open-chapter"), locales.EventOpenChapter()).
+								Disabled(page.state.Busy).
+								OnClick(func() {
+									page.openChapter(page.chapter)
+								})
+						}
+					})
+					ui.Textf(c, "0x%08X → 0x%08X", entry.Pointer, entry.Address).
+						Selectable().
+						Font("monospace").
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted).
+						Tooltip(locales.ScriptScope())
+				})
 			if !draft.data.Current(page.state.Session.Events) {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				components.NoticeBanner(
+					c.Key("stale"),
+					c.Theme().Danger,
+					locales.DeployStale(),
+				)
 			}
 			if entry.Record >= 0 && page.openQuote != nil {
 				ui.Button(c, locales.ScriptOpenQuote()).

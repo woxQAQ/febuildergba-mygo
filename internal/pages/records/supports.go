@@ -436,7 +436,7 @@ func (a *form) supportPreview(
 				ui.Textf(c, "%s: %02X %s", locales.SupportMissingReverse(), unit.ID, unit.Name).
 					FontSize(components.FontCaption)
 			}
-			ui.Button(c, locales.SupportApply()).
+			ui.PrimaryButton(c, locales.SupportApply()).
 				AlignSelf(ui.Start).
 				Disabled(disabled || v.invalid() || !v.plan.Current(a.state.Session.Supports)).
 				OnClick(func() {

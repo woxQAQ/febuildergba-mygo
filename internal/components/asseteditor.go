@@ -129,7 +129,7 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 							FontSize(FontCaption).
 							TextColor(t.TextMuted)
 					}
-					assetUses(c, plan)
+					assetUses(c, state, plan)
 					ui.Row(c).Wrap().Gap(8).Children(func() {
 						ui.PrimaryButton(c, locales.ApplyImage()).
 							Disabled(state.Busy || stale).
@@ -214,22 +214,38 @@ func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
 	})
 }
 
-func assetUses(c *ui.Context, plan *graphics.Plan) {
+func assetUses(c *ui.Context, state *editor.State, plan *graphics.Plan) {
 	uses := plan.Uses()
 	ui.Text(c, locales.AssetEditSummary(len(uses))).FontSize(FontCaption)
 	for _, kind := range records.Kinds {
+		var names map[int]string
+		if state != nil && state.Session != nil {
+			if table := state.Session.Records.Table(kind); table != nil {
+				names = make(map[int]string, len(table.Rows))
+				for _, row := range table.Rows {
+					if row.Name != "" {
+						names[row.ID] = row.Name
+					}
+				}
+			}
+		}
 		var fields []string
 		for _, use := range uses {
 			if use.Kind == string(kind) {
+				entry := fmt.Sprintf("%02X", use.ID)
+				if name := names[use.ID]; name != "" {
+					entry += " " + name
+				}
 				fields = append(
 					fields,
-					fmt.Sprintf("%02X (%s)", use.ID, locales.Label(use.Field)),
+					fmt.Sprintf("%s (%s)", entry, locales.Label(use.Field)),
 				)
 			}
 		}
 		if len(fields) > 0 {
 			ui.Text(c, locales.Label(string(kind))+": "+strings.Join(fields, ", ")).
-				FontSize(FontCaption)
+				FontSize(FontCaption).
+				TextColor(c.Theme().TextMuted)
 		}
 	}
 }

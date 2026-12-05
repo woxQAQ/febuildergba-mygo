@@ -129,12 +129,27 @@ func (p *Page) bonusView(c *ui.Context) {
 		}
 		stale := !entry.draft.Current(p.state.Session.Supports)
 		if stale && entry.plan == nil {
-			ui.Text(c, locales.SupportStale()).TextColor(c.Theme().Danger)
+			components.NoticeBanner(
+				c.Key("stale"),
+				c.Theme().Danger,
+				locales.SupportStale(),
+			)
 		}
-		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.SupportBonusHelp()).
-				Tooltip(locales.SupportBonusScope())
-		})
+		ui.Column(c.Key("bonus-header")).
+			Gap(4).
+			Padding(0, 0, 10, 0).
+			BorderWidth(0, 0, 1, 0).
+			BorderColor(c.Theme().Border).
+			Children(func() {
+				ui.Text(c, locales.SupportBonuses()).
+					FontSize(components.FontSectionTitle).
+					Bold().
+					Role(ui.RoleHeading).
+					Level(1)
+				ui.Text(c, locales.SupportBonusScope()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+			})
 		if entry.draft.Modified() || entry.invalid() || stale {
 			entry.review.Render(c, p.state, components.DraftReviewActions{
 				PreviewLabel: locales.SupportPreview(),
@@ -275,66 +290,63 @@ func (p *Page) bonusField(
 
 func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
 	plan := entry.plan
-	ui.Column(c.Key("bonus-preview")).
-		Gap(8).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
-		Children(func() {
-			ui.Text(c, locales.SupportBonusApplyHelp()).
-				FontSize(components.FontCaption)
-			if plan.UsesError() != nil {
-				ui.Text(c, locales.SupportBonusUsersIncomplete()+" "+components.ErrorText(plan.UsesError())).
-					FontSize(components.FontCaption)
-			}
-			for _, change := range plan.Changes() {
-				ui.Column(c.Key(change.Index)).Gap(4).Children(func() {
-					ui.Text(c, affinityCaption(change.Affinity)).
-						Bold()
-					ui.Row(c).Wrap().Gap(12).Children(func() {
-						for kind, value := range change.After {
-							if value != change.Before[kind] {
-								ui.Textf(c, "%s: %d → %d", bonusLabels()[kind], change.Before[kind], value).
-									FontSize(components.FontCaption)
-							}
+	components.ReviewSurface(c.Key("bonus-preview")).Children(func() {
+		ui.Text(c, locales.SupportBonusApplyHelp()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		if plan.UsesError() != nil {
+			ui.Text(c, locales.SupportBonusUsersIncomplete()+" "+components.ErrorText(plan.UsesError())).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().Warning)
+		}
+		for _, change := range plan.Changes() {
+			ui.Column(c.Key(change.Index)).Gap(4).Children(func() {
+				ui.Text(c, affinityCaption(change.Affinity)).
+					Bold()
+				ui.Row(c).Wrap().Gap(12).Children(func() {
+					for kind, value := range change.After {
+						if value != change.Before[kind] {
+							ui.Textf(c, "%s: %d → %d", bonusLabels()[kind], change.Before[kind], value).
+								FontSize(components.FontCaption)
+						}
+					}
+				})
+				if !change.Effective {
+					ui.Text(c, locales.SupportBonusShadowed()).
+						FontSize(components.FontCaption)
+				}
+				if len(change.Units) > 0 {
+					ui.Scroll(c).MaxHeight(100).Gap(2).Children(func() {
+						for _, unit := range change.Units {
+							ui.Button(c.Key(unit.ID), fmt.Sprintf("%02X %s", unit.ID, unit.Name)).
+								AlignSelf(ui.Start).
+								Disabled(p.state.Busy || p.openSupport == nil).
+								OnClick(func() {
+									p.openSupport(unit.ID)
+								})
 						}
 					})
-					if !change.Effective {
-						ui.Text(c, locales.SupportBonusShadowed()).
-							FontSize(components.FontCaption)
-					}
-					if len(change.Units) > 0 {
-						ui.Scroll(c).MaxHeight(100).Gap(2).Children(func() {
-							for _, unit := range change.Units {
-								ui.Button(c.Key(unit.ID), fmt.Sprintf("%02X %s", unit.ID, unit.Name)).
-									AlignSelf(ui.Start).
-									Disabled(p.state.Busy || p.openSupport == nil).
-									OnClick(func() {
-										p.openSupport(unit.ID)
-									})
-							}
-						})
-					}
+				}
+			})
+		}
+		ui.PrimaryButton(c, locales.SupportApply()).AlignSelf(ui.Start).
+			Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.Supports)).
+			OnClick(func() {
+				if p.state.Busy || p.bonuses != entry ||
+					entry.plan != plan ||
+					!plan.Current(p.state.Session.Supports) {
+					return
+				}
+				entry.err = p.state.Edit(func() error {
+					return p.state.Session.Supports.ApplyBonuses(
+						plan,
+					)
 				})
-			}
-			ui.Button(c, locales.SupportApply()).AlignSelf(ui.Start).
-				Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.Supports)).
-				OnClick(func() {
-					if p.state.Busy || p.bonuses != entry ||
-						entry.plan != plan ||
-						!plan.Current(p.state.Session.Supports) {
-						return
-					}
-					entry.err = p.state.Edit(func() error {
-						return p.state.Session.Supports.ApplyBonuses(
-							plan,
-						)
-					})
-					if entry.err == nil {
-						reload()
-						p.state.HistoryEpoch++
-						p.state.Session.Refresh()
-					}
-				})
-		})
+				if entry.err == nil {
+					reload()
+					p.state.HistoryEpoch++
+					p.state.Session.Refresh()
+				}
+			})
+	})
 }

@@ -55,11 +55,27 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 		low, high := selected.Bounds()
 		valid = valid && value >= low && value <= high
 	}
-	ui.Column(c.Key("batch")).Fill().Padding(20).Gap(12).Children(func() {
-		ui.Text(c, locales.BatchTitle(len(ids))).
-			FontSize(components.FontTitle).
-			Bold()
-		ui.Text(c, locales.BatchScope()).TextColor(c.Theme().TextMuted)
+	ui.Column(c.Key("batch")).Fill().Padding(16).Gap(12).Children(func() {
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, locales.BatchTitle(len(ids))).
+				FontSize(components.FontSectionTitle).
+				Bold().
+				Role(ui.RoleHeading).
+				Level(1).
+				Grow(1)
+			ui.Button(c.Key("batch-exit"), locales.BatchExit()).
+				Disabled(a.state.Busy).
+				OnClick(func() {
+					p.chosen.Clear()
+					if len(ids) > 0 {
+						p.chosen.Add(ids[0])
+					}
+					p.batch.err = nil
+				})
+		})
+		ui.Text(c, locales.BatchScope()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
 		ui.Field(c, locales.BatchField(), func() {
 			ui.Select(c, &b.choice, labels).
 				Disabled(a.state.Busy).
@@ -83,7 +99,7 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 					Width(160).
 					Disabled(a.state.Busy || selected == nil),
 			)
-			ui.Button(c, locales.ApplyBatch()).
+			ui.PrimaryButton(c, locales.ApplyBatch()).
 				Disabled(a.state.Busy || !valid).
 				OnClick(func() {
 					a.applyBatch()
@@ -91,11 +107,14 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 			if selected != nil {
 				low, high := selected.Bounds()
 				ui.Textf(c, "%s: %d…%d", locales.AllowedRange(), low, high).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
 					TextColor(c.Theme().TextMuted)
 			}
 		})
 		if b.err != nil {
-			ui.Text(c, components.ErrorText(b.err))
+			ui.Text(c, components.ErrorText(b.err)).
+				TextColor(c.Theme().Danger)
 		}
 		cols := []ui.TableColumn{
 			{
@@ -122,7 +141,7 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 			id := ids[row]
 			switch col {
 			case 0:
-				ui.Textf(c, "%02X", id)
+				ui.Textf(c, "%02X", id).FontFeatures("tnum")
 			case 1:
 				for _, record := range table.Rows {
 					if record.ID == id {
@@ -138,12 +157,12 @@ func (a *Page) batchEditor(c *ui.Context, table *records.Table, ids []int) {
 						selected.ID,
 					)
 					if err == nil {
-						ui.Textf(c, "%d", before)
+						ui.Textf(c, "%d", before).FontFeatures("tnum")
 					}
 				}
 			case 3:
 				if valid {
-					ui.Textf(c, "%d", value)
+					ui.Textf(c, "%d", value).FontFeatures("tnum")
 				}
 			}
 		}).Grow(1).Label(locales.BatchPreview())

@@ -2,6 +2,7 @@ package sound
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -135,7 +136,7 @@ func (p *Page) bossRows(c *ui.Context, current *listsEntry, songs *entry) {
 		names = p.resolveNames(songs)
 	}
 	ui.Table(c.Key("boss-rows"), nil, []ui.TableColumn{
-		{ID: "character", Title: locales.SoundListCharacter(), Width: 96},
+		{ID: "character", Title: locales.SoundListCharacter(), MinWidth: 160},
 		{ID: "song", Title: locales.SoundListSong(), Width: 96},
 		{ID: "name", Title: locales.SongName(), MinWidth: 140},
 		{ID: "offset", Title: locales.SoundListOffset(), Width: 96},
@@ -143,22 +144,25 @@ func (p *Page) bossRows(c *ui.Context, current *listsEntry, songs *entry) {
 		entry := rows[row]
 		switch column {
 		case 0:
-			components.TableCellNumber(c, strconv.Itoa(entry.Character))
+			components.TableCell(c, p.characterName(entry.Character))
 		case 1:
 			state := current.field(current.rows.boss, entry.ID, entry.Song)
-			input := ui.TextInput(c.Key(entry.ID), &state.text).
-				Label(locales.SoundListSongId()).
-				FontFeatures("tnum").
-				TextAlign(ui.End).
-				Disabled(p.state.Busy).
-				OnChange(func() {
-					current.plan, current.err = nil, nil
-					state.invalid = false
-					song, ok := parseListNumber(state.text, 16)
-					if !ok || current.draft.SetBossSong(entry.ID, song) != nil {
-						state.invalid = true
-					}
-				})
+			input := components.TextDraft(
+				p.state,
+				ui.TextInput(c.Key(entry.ID), &state.text).
+					Label(locales.SoundListSongId()).
+					FontFeatures("tnum").
+					TextAlign(ui.End).
+					Disabled(p.state.Busy).
+					OnChange(func() {
+						current.plan, current.err = nil, nil
+						state.invalid = false
+						song, ok := parseListNumber(state.text, 16)
+						if !ok || current.draft.SetBossSong(entry.ID, song) != nil {
+							state.invalid = true
+						}
+					}),
+			)
 			if state.invalid {
 				input.TextColor(c.Theme().Danger)
 			}
@@ -172,7 +176,7 @@ func (p *Page) bossRows(c *ui.Context, current *listsEntry, songs *entry) {
 			components.TableCell(c, fmt.Sprintf("0x%06X", entry.At)).
 				Font("monospace")
 		}
-	}).Shrink(0).Height(float32((len(rows) + 1) * 30))
+	}).Grow(1).MinHeight(0)
 }
 
 // roomRows lists the sound room's backgrounds.
@@ -193,19 +197,22 @@ func (p *Page) roomRows(c *ui.Context, current *listsEntry) {
 			components.TableCellNumber(c, strconv.Itoa(entry.ID))
 		case 1:
 			state := current.field(current.rows.room, entry.ID, entry.CG)
-			input := ui.TextInput(c.Key(entry.ID), &state.text).
-				Label(locales.SoundListCgId()).
-				FontFeatures("tnum").
-				TextAlign(ui.End).
-				Disabled(p.state.Busy).
-				OnChange(func() {
-					current.plan, current.err = nil, nil
-					state.invalid = false
-					cg, ok := parseListNumber(state.text, 32)
-					if !ok || current.draft.SetRoomCG(entry.ID, cg) != nil {
-						state.invalid = true
-					}
-				})
+			input := components.TextDraft(
+				p.state,
+				ui.TextInput(c.Key(entry.ID), &state.text).
+					Label(locales.SoundListCgId()).
+					FontFeatures("tnum").
+					TextAlign(ui.End).
+					Disabled(p.state.Busy).
+					OnChange(func() {
+						current.plan, current.err = nil, nil
+						state.invalid = false
+						cg, ok := parseListNumber(state.text, 32)
+						if !ok || current.draft.SetRoomCG(entry.ID, cg) != nil {
+							state.invalid = true
+						}
+					}),
+			)
 			if state.invalid {
 				input.TextColor(c.Theme().Danger)
 			}
@@ -213,7 +220,7 @@ func (p *Page) roomRows(c *ui.Context, current *listsEntry) {
 			components.TableCell(c, fmt.Sprintf("0x%06X", entry.At)).
 				Font("monospace")
 		}
-	}).Shrink(0).Height(float32((len(rows) + 1) * 30))
+	}).Grow(1).MinHeight(0)
 }
 
 // footRows lists the class footstep pointers. A row's class is its place in the list, whose base
@@ -226,16 +233,31 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 		return
 	}
 	groups := current.draft.FootStepGroups()
+	examples := make(map[int][]string, len(groups))
+	for _, entry := range rows {
+		name := p.className(entry.Class)
+		if len(examples[entry.Address]) < 2 &&
+			!slices.Contains(examples[entry.Address], name) {
+			examples[entry.Address] = append(examples[entry.Address], name)
+		}
+	}
 	labels := make([]string, 0, len(groups))
+	labelByAddr := make(map[int]string, len(groups))
 	for _, group := range groups {
-		labels = append(labels, fmt.Sprintf("0x%08X", group))
+		label := fmt.Sprintf("0x%08X", group)
+		if sample := examples[group]; len(sample) > 0 {
+			label += " · " + strings.Join(sample, ", ")
+		}
+		labels = append(labels, label)
+		labelByAddr[group] = label
 	}
 	ui.Text(c, locales.SoundListFootStepsHint()).
 		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
+		TextColor(c.Theme().TextMuted).
+		Shrink(0)
 	ui.Table(c.Key("foot-step-rows"), nil, []ui.TableColumn{
-		{ID: "row", Title: locales.SoundListRow(), Width: 72},
-		{ID: "group", Title: locales.SoundListSteps(), Width: 140},
+		{ID: "row", Title: locales.SoundListRow(), Width: 140},
+		{ID: "group", Title: locales.SoundListSteps(), MinWidth: 220},
 		{ID: "offset", Title: locales.SoundListOffset(), Width: 96},
 	}, len(rows), func(row, column int) {
 		entry := rows[row]
@@ -244,8 +266,12 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 			components.TableCell(c, p.className(entry.Class))
 		case 1:
 			state := current.field(current.rows.feet, entry.ID, entry.Address)
+			want := labelByAddr[entry.Address]
+			if want == "" {
+				want = fmt.Sprintf("0x%08X", entry.Address)
+			}
 			if !strings.HasPrefix(state.text, "0x") {
-				state.text = fmt.Sprintf("0x%08X", entry.Address)
+				state.text = want
 			}
 			ui.Select(c.Key(entry.ID), &state.text, labels).
 				Label(locales.SoundListGroupAddress()).
@@ -253,7 +279,11 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 				Disabled(p.state.Busy || len(labels) == 0).
 				OnChange(func() {
 					current.plan, current.err = nil, nil
-					address, ok := parseListNumber(state.text, 32)
+					head := state.text
+					if prefix, _, ok := strings.Cut(head, "·"); ok {
+						head = prefix
+					}
+					address, ok := parseListNumber(head, 32)
 					if !ok || current.draft.SetFootStep(entry.ID, address) != nil {
 						state.invalid = true
 					}
@@ -262,7 +292,19 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 			components.TableCell(c, fmt.Sprintf("0x%06X", entry.At)).
 				Font("monospace")
 		}
-	}).Shrink(0).Height(float32((len(rows) + 1) * 30))
+	}).Grow(1).MinHeight(0)
+}
+
+func (p *Page) characterName(id int) string {
+	table := p.state.Session.Records.Table(records.Units)
+	if table != nil {
+		for _, row := range table.Rows {
+			if row.ID == id && row.Name != "" {
+				return fmt.Sprintf("%02X · %s", id, row.Name)
+			}
+		}
+	}
+	return fmt.Sprintf("%02X", id)
 }
 
 // className reads one class's name, so a footstep row names a class rather than a number.
@@ -286,32 +328,57 @@ func (p *Page) listMissing(c *ui.Context, reason string) {
 	})
 }
 
-// listsReview shows what the draft holds and offers the preview and apply steps.
+// listsReview shows what the draft holds and offers preview, apply and discard steps.
 func (p *Page) listsReview(c *ui.Context, current *listsEntry) {
-	ui.Column(c.Key("sound-list-review")).Shrink(0).Gap(6).Children(func() {
+	modified := current.draft.Modified()
+	if !modified && current.plan == nil && current.err == nil {
+		return
+	}
+	components.ReviewSurface(c.Key("sound-list-review")).Children(func() {
 		if current.err != nil {
 			ui.Text(c, components.ErrorText(current.err)).
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().Danger)
 		}
-		for _, change := range current.plan.Changes() {
-			ui.Text(c, locales.SoundListChange(
-				sectionLabel(p.sectionOf(change.Resource)),
-				change.Row,
-				listValueText(change.Resource, change.Before),
-				listValueText(change.Resource, change.After),
-			)).FontSize(components.FontCaption)
+		if current.plan != nil {
+			stale := !current.plan.Current(p.state.Session.SoundLists)
+			if stale {
+				components.NoticeBanner(
+					c.Key("list-stale"),
+					c.Theme().Danger,
+					locales.DraftReviewStale(),
+				)
+			}
+			for _, change := range current.plan.Changes() {
+				ui.Text(c, locales.SoundListChange(
+					sectionLabel(p.sectionOf(change.Resource)),
+					change.Row,
+					listValueText(change.Resource, change.Before),
+					listValueText(change.Resource, change.After),
+				)).FontSize(components.FontCaption)
+			}
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.PrimaryButton(c.Key("sound-list-apply"), locales.SongApply()).
+					Disabled(p.state.Busy || stale).
+					OnClick(func() { p.applyLists(current) })
+				ui.Button(c.Key("sound-list-continue"), locales.DraftReviewEdit()).
+					Disabled(p.state.Busy || stale).
+					OnClick(func() { current.plan = nil })
+				ui.Button(c.Key("sound-list-discard"), locales.SongDiscard()).
+					Disabled(p.state.Busy).
+					OnClick(func() { p.lists = nil })
+			})
+			return
 		}
-		ui.Row(c).Wrap().Gap(8).Justify(ui.End).Children(func() {
-			if current.draft.Modified() {
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			if modified {
 				ui.Button(c.Key("sound-list-preview"), locales.SongPreview()).
 					Disabled(p.state.Busy).
 					OnClick(func() { p.planLists(current) })
 			}
-			ui.PrimaryButton(c.Key("sound-list-apply"), locales.SongApply()).
-				Disabled(p.state.Busy || current.plan == nil ||
-					!current.plan.Current(p.state.Session.SoundLists)).
-				OnClick(func() { p.applyLists(current) })
+			ui.Button(c.Key("sound-list-discard"), locales.SongDiscard()).
+				Disabled(p.state.Busy).
+				OnClick(func() { p.lists = nil })
 		})
 	})
 }

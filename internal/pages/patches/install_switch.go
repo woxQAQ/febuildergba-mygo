@@ -49,21 +49,33 @@ func (p *Page) installSwitch(
 		if !slices.Contains(captions, st.preset) {
 			st.preset = captions[draft.Selected()]
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Select(c.Key("preset"), &st.preset, captions).
-				Width(230).
-				Label(locales.PatchesInstallPreset()).
-				Tooltip(locales.PatchesInstallPresetHelp()).
-				Disabled(p.state.Busy || !current).
-				OnChange(func() {
-					st.plan = nil
-					st.err = draft.Set(slices.Index(captions, st.preset))
-				})
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
+			ui.Column(c).Gap(3).Children(func() {
+				ui.Text(c, locales.PatchesInstallPreset()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				ui.Select(c.Key("preset"), &st.preset, captions).
+					Width(240).
+					Label(locales.PatchesInstallPreset()).
+					Tooltip(locales.PatchesInstallPresetHelp()).
+					Disabled(p.state.Busy || !current).
+					OnChange(func() {
+						st.plan = nil
+						st.err = draft.Set(slices.Index(captions, st.preset))
+					})
+			})
 			ui.Button(c, locales.PatchesPreviewInstall()).
 				Disabled(p.state.Busy || !current || !draft.Modified()).
 				OnClick(func() {
 					st.plan, st.err = editor.PlanSwitchInstall(draft)
 				})
+			if draft.Modified() || !current {
+				ui.Button(c, locales.DeployReload()).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						st.switchDraft, st.plan, st.err, st.preset = nil, nil, nil, ""
+					})
+			}
 		})
 		if st.err != nil {
 			ui.Text(c, components.ErrorText(st.err)).
@@ -81,6 +93,8 @@ func (p *Page) installSwitch(
 				if st.err == nil {
 					st.switchDraft, st.plan, st.preset = nil, nil, ""
 				}
+			}, func() {
+				st.plan = nil
 			})
 		}
 	})

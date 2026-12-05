@@ -221,7 +221,7 @@ func (v *Page) preview(
 		return
 	}
 	preview := entry.preview
-	ui.Column(c.Key("deployment-preview")).Gap(8).Children(func() {
+	components.ReviewSurface(c.Key("deployment-preview")).Children(func() {
 		ui.Text(c, locales.DeployPreview()).Bold()
 		ui.Textf(c, "%s: %d → %d · 0x%08X · %d B", locales.Deployments(), preview.Before(), preview.After(), preview.Destination(), preview.Length()).
 			FontFeatures("tnum").
@@ -239,17 +239,24 @@ func (v *Page) preview(
 					})
 			}
 		})
-		ui.Button(c, locales.DeployApply()).
-			Disabled(state.Busy || !entry.data.Current(state.Session.Deployments) || entry.invalid()).
-			OnClick(func() {
-				if state.SetErr(state.Edit(func() error {
-					return state.Session.Deployments.Apply(
-						preview,
-					)
-				})); state.Err == nil {
-					delete(v.entries, group.Pointer)
-					state.HistoryEpoch++
-				}
-			})
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, locales.DeployApply()).
+				Disabled(state.Busy || !entry.data.Current(state.Session.Deployments) || entry.invalid()).
+				OnClick(func() {
+					if state.SetErr(state.Edit(func() error {
+						return state.Session.Deployments.Apply(
+							preview,
+						)
+					})); state.Err == nil {
+						delete(v.entries, group.Pointer)
+						state.HistoryEpoch++
+					}
+				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(state.Busy).
+				OnClick(func() {
+					entry.preview = nil
+				})
+		})
 	})
 }

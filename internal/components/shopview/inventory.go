@@ -29,6 +29,8 @@ type View struct {
 	list      ui.ListState
 	rows      []*inventoryInput
 	inventory *shop.Draft
+	itemFocus ui.Handle
+	showExtra bool
 }
 
 func (view *View) Invalid() bool {
@@ -108,7 +110,7 @@ func (view *View) Render(
 				ui.Textf(c, "%02X · %s", items[index].ID, itemName(state, int(items[index].ID))).
 					SingleLine()
 			}
-		}).Height(min(152, c.Theme().Space(9)*float32(len(items)+1))).Label(locales.ShopInventory())
+		}).Height(min(240, c.Theme().Space(9)*float32(len(items)+1))).Label(locales.ShopInventory())
 	}
 	// Removing the selected key can leave the list without a selection during
 	// this build. Keep the inspector on the nearest remaining inventory row.
@@ -127,6 +129,7 @@ func (view *View) Render(
 					view.selected = inventory.Count() - 1
 					changed()
 					view.list.ScrollTo(view.selected, ui.Center)
+					view.itemFocus.Focus(c)
 				}
 			})
 		components.ActionButton(c, icons.Lucide.Trash(), locales.ShopRemove()).
@@ -182,46 +185,60 @@ func (view *View) Render(
 				itemName(state, id),
 			)
 		}
-		components.TextDraft(state,
-			ui.Combobox(c.Key("item"), &row.item, choices).
-				WidthPercent(100).
-				Label(locales.ShopInventory()+" / "+locales.ShopItem()).
-				Tooltip(locales.ShopItemHelp()).Disabled(disabled).
-				OnChange(func() {
-					if choice := slices.Index(choices, row.item); choice >= 0 {
-						state.SetErr(inventory.SetItem(index, choice+1))
-						changed()
-					}
-				}))
-		ui.Column(c.Key("parameters")).Gap(4).Children(func() {
-			ui.Text(c, locales.ShopPatchParameters()).
+		ui.Column(c.Key("selected-item")).Gap(4).Children(func() {
+			ui.Textf(c, "%s #%d", locales.ShopSelectedItem(), index+1).
 				FontSize(components.FontCaption).
-				Tooltip(locales.ShopExtraHelp())
-			extra := components.TextDraft(
-				state,
-				ui.TextInput(c.Key("extra"), &row.extra.text).
-					Width(92).
-					Label(locales.ShopInventory()+" / "+locales.ShopExtra()).
-					Tooltip(locales.ShopExtraHelp()).
-					Disabled(disabled).
+				TextColor(c.Theme().TextMuted)
+			components.TextDraft(state,
+				ui.Combobox(c.Key("item"), &row.item, choices).
+					Bind(&view.itemFocus).
+					Width(420).
+					MaxWidthPercent(100).
+					Label(locales.ShopInventory()+" / "+locales.ShopItem()).
+					Tooltip(locales.ShopItemHelp()).Disabled(disabled).
 					OnChange(func() {
-						value, parseErr := input.ParseInteger(
-							row.extra.text,
-						)
-						changed()
-						if parseErr != nil || value < 0 || value > 255 {
-							row.extra.invalid = true
-							return
+						if choice := slices.Index(choices, row.item); choice >= 0 {
+							state.SetErr(inventory.SetItem(index, choice+1))
+							changed()
 						}
-						state.SetErr(inventory.SetExtra(index, int(value)))
-						row.extra.invalid = state.Err != nil
-					}),
-			)
-			if row.extra.invalid {
-				extra.Error(
-					fmt.Sprintf("%s: 0…255", locales.AllowedRange()),
-				)
-			}
+					}))
 		})
+		if items[index].Extra != 0 || row.extra.invalid {
+			view.showExtra = true
+		}
+		ui.Collapsible(
+			c.Key("parameters"),
+			locales.ShopPatchParameters(),
+			&view.showExtra,
+			func() {
+				ui.Column(c).Gap(4).Padding(4, 0, 0, 0).Children(func() {
+					extra := components.TextDraft(
+						state,
+						ui.TextInput(c.Key("extra"), &row.extra.text).
+							Width(92).
+							Label(locales.ShopInventory()+" / "+locales.ShopExtra()).
+							Tooltip(locales.ShopExtraHelp()).
+							Disabled(disabled).
+							OnChange(func() {
+								value, parseErr := input.ParseInteger(
+									row.extra.text,
+								)
+								changed()
+								if parseErr != nil || value < 0 || value > 255 {
+									row.extra.invalid = true
+									return
+								}
+								state.SetErr(inventory.SetExtra(index, int(value)))
+								row.extra.invalid = state.Err != nil
+							}),
+					)
+					if row.extra.invalid {
+						extra.Error(
+							fmt.Sprintf("%s: 0…255", locales.AllowedRange()),
+						)
+					}
+				})
+			},
+		)
 	})
 }

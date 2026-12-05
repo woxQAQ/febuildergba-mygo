@@ -300,13 +300,13 @@ func (entry *mapPainter) palette(c *ui.Context, disabled bool) {
 			canvas := ui.Image(c, entry.bitmap).
 				Size(float32(entry.tileset.Width*32), float32(entry.tileset.Height*32)).
 				Shrink(0).
-				Label(locales.MapTilesetCanvas()).
-				Cursor(ui.CursorCrosshair).
-				Focusable().
-				Disabled(disabled)
-			if canvas.Clicked() {
-				if x, y, over := canvas.PointerPosition(); over {
-					entry.choose(entry.tileset, image.Pt(int(x/32), int(y/32)))
+				Label(locales.MapTilesetCanvas())
+			if !disabled {
+				canvas.Cursor(ui.CursorCrosshair).Focusable()
+				if canvas.Clicked() {
+					if x, y, over := canvas.PointerPosition(); over {
+						entry.choose(entry.tileset, image.Pt(int(x/32), int(y/32)))
+					}
 				}
 			}
 			accent := c.Theme().Accent
@@ -441,7 +441,7 @@ func (v *Page) mapPreview(
 		})
 		ui.Column(c.Key("apply")).Gap(6).Children(func() {
 			ui.Row(c).Wrap().Gap(8).Children(func() {
-				ui.Button(c, locales.MapApply()).
+				ui.PrimaryButton(c, locales.MapApply()).
 					Disabled(state.Busy || !entry.data.Current(state.Session.Maps) || entry.resizePending()).
 					OnClick(func() {
 						if state.SetErr(state.Edit(func() error {

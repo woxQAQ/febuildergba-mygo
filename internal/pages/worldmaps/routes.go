@@ -137,6 +137,7 @@ func (p *Page) nodeCaption(id int) string {
 
 func (p *Page) connectedRoutes(c *ui.Context, id int) {
 	ui.Button(c.Key("connected-routes"), locales.WorldmapConnectedRoutes()).
+		AlignSelf(ui.Start).
 		Disabled(p.state.Busy || !p.state.Session.WorldMap.RoutesAvailable()).
 		OnClick(func() {
 			p.tab = 1
@@ -214,8 +215,8 @@ func (p *Page) viewRoutes(c *ui.Context) {
 			components.TextDraft(
 				p.state,
 				ui.SearchField(c.Key("search-routes"), &r.query).
-					Label(locales.WorldmapSearch()).
-					Placeholder(locales.WorldmapSearch()).
+					Label(locales.WorldmapRouteSearch()).
+					Placeholder(locales.WorldmapRouteSearch()).
 					Disabled(p.state.Busy).
 					OnChange(func() {
 						r.list = ui.ListState{}
@@ -252,6 +253,7 @@ func (p *Page) viewRoutes(c *ui.Context) {
 				Grow(1).
 				Label(locales.WorldmapRoutes()).
 				Disabled(p.state.Busy)
+			components.RecordCount(c, len(r.rows))
 			if err != nil {
 				ui.Text(c, components.ErrorText(err)).
 					TextColor(c.Theme().Danger)
@@ -266,6 +268,7 @@ func (p *Page) routeDetail(c *ui.Context) {
 	r := &p.routes
 	if r.selected < 0 || r.selected >= len(r.rows) {
 		p.activateRoute(nil)
+		components.EmptyPane(c, locales.NoResults())
 		return
 	}
 	current := r.rows[r.selected]
@@ -284,9 +287,21 @@ func (p *Page) routeDetail(c *ui.Context) {
 		Padding(16).
 		Gap(12).
 		Children(func() {
-			ui.Text(c, p.routeCaption(current)).
-				FontSize(components.FontTitle).
-				Bold()
+			ui.Column(c.Key("route-header")).
+				Gap(4).
+				Padding(0, 0, 10, 0).
+				BorderWidth(0, 0, 1, 0).
+				BorderColor(c.Theme().Border).
+				Children(func() {
+					ui.Text(c, p.routeCaption(current)).
+						FontSize(components.FontSectionTitle).
+						Bold().
+						Role(ui.RoleHeading).
+						Level(1)
+					ui.Text(c, locales.WorldmapRouteScope()).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted)
+				})
 			if entry.draft == nil {
 				ui.Text(c, components.ErrorText(entry.err)).
 					TextColor(c.Theme().Danger)
@@ -300,42 +315,46 @@ func (p *Page) routeDetail(c *ui.Context) {
 			stale := !entry.draft.Current(e)
 			disabled := p.state.Busy || stale
 			if stale && entry.plan == nil {
-				ui.Text(c, locales.WorldmapStale()).TextColor(c.Theme().Danger)
+				components.NoticeBanner(
+					c.Key("stale"),
+					c.Theme().Danger,
+					locales.WorldmapStale(),
+				)
 			}
-			ui.Text(c, locales.WorldmapRouteScope()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-			entry.review.Render(c, p.state, components.DraftReviewActions{
-				PreviewLabel: locales.WorldmapPreviewRoute(),
-				Reviewed:     entry.plan != nil,
-				Stale:        stale,
-				CanPreview:   !entry.invalid() && entry.draft.Modified(),
-				Preview: func() bool {
-					if r.drafts[current.ID] != entry ||
-						!entry.draft.Current(p.state.Session.WorldMap) {
-						return false
-					}
-					entry.plan, entry.err = p.state.Session.WorldMap.PlanRoute(
-						entry.draft,
-					)
-					p.state.Report("editor.operation", entry.err)
-					return entry.plan != nil
-				},
-				Edit: func() {
-					if r.drafts[current.ID] == entry &&
-						entry.draft.Current(p.state.Session.WorldMap) {
-						entry.plan = nil
-						entry.focus.Focus()
-					}
-				},
-				Reload: reload,
-			})
+			if entry.draft.Modified() || entry.invalid() || stale || entry.plan != nil {
+				entry.review.Render(c, p.state, components.DraftReviewActions{
+					PreviewLabel: locales.WorldmapPreviewRoute(),
+					Reviewed:     entry.plan != nil,
+					Stale:        stale,
+					CanPreview:   !entry.invalid() && entry.draft.Modified(),
+					Preview: func() bool {
+						if r.drafts[current.ID] != entry ||
+							!entry.draft.Current(p.state.Session.WorldMap) {
+							return false
+						}
+						entry.plan, entry.err = p.state.Session.WorldMap.PlanRoute(
+							entry.draft,
+						)
+						p.state.Report("editor.operation", entry.err)
+						return entry.plan != nil
+					},
+					Edit: func() {
+						if r.drafts[current.ID] == entry &&
+							entry.draft.Current(p.state.Session.WorldMap) {
+							entry.plan = nil
+							entry.focus.Focus()
+						}
+					},
+					Reload: reload,
+				})
+			}
 			if entry.err != nil {
 				ui.Text(c, components.ErrorText(entry.err)).
 					TextColor(c.Theme().Danger)
 			}
 			if entry.invalid() {
 				ui.Text(c, locales.SupportInvalidInput()).
+					FontSize(components.FontCaption).
 					TextColor(c.Theme().Danger)
 			}
 			if entry.plan != nil {
@@ -348,11 +367,16 @@ func (p *Page) routeDetail(c *ui.Context) {
 				current.ID,
 				&entry.eventsOpen,
 			)
-			p.imageControls(c)
 			ui.Column(c.Key("road-workspace")).
 				Bind(&entry.road.history).
 				Gap(8).
 				Children(func() {
+					ui.Row(c.Key("route-tone")).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+						ui.Tabs(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
+							Label(locales.WorldmapBackgroundTone()).
+							Disabled(p.state.Busy).
+							OnChange(p.cancelBackgroundImports)
+					})
 					p.roadHistory(c, entry, disabled)
 					if !stale {
 						p.routeMap(c, entry, disabled)
@@ -600,71 +624,80 @@ func (p *Page) movementPoints(c *ui.Context, s *routeState, disabled bool) {
 	})
 }
 
+func formatHexIDs(ids []int) string {
+	parts := make([]string, len(ids))
+	for i, id := range ids {
+		parts[i] = fmt.Sprintf("%02X", id)
+	}
+	return strings.Join(parts, ", ")
+}
+
 func (p *Page) routePreview(c *ui.Context, s *routeState, reload func()) {
 	plan := s.plan
 	before, after := plan.Before(), plan.After()
-	ui.Column(c.Key("route-preview")).
-		Gap(6).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
-		Children(func() {
-			ui.Text(c, locales.WorldmapApplyRouteHelp()).
-				FontSize(components.FontCaption)
-			ui.Textf(
-				c,
-				"%s: %02X ↔ %02X → %02X ↔ %02X",
-				locales.WorldmapRoutes(),
-				before.Nodes[0],
-				before.Nodes[1],
-				after.Nodes[0],
-				after.Nodes[1],
-			)
+	components.ReviewSurface(c.Key("route-preview")).Children(func() {
+		ui.Text(c, locales.WorldmapApplyRouteHelp()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		ui.Textf(
+			c,
+			"%s: %02X ↔ %02X → %02X ↔ %02X",
+			locales.WorldmapRoutes(),
+			before.Nodes[0],
+			before.Nodes[1],
+			after.Nodes[0],
+			after.Nodes[1],
+		)
+		if !slices.Equal(before.Points(), after.Points()) {
 			for i, point := range before.Points() {
 				ui.Textf(c, "− %d: %d · (%d, %d)", i+1, point.Progress, point.X, point.Y).
-					FontSize(components.FontCaption)
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
 			}
 			for i, point := range after.Points() {
 				ui.Textf(c, "+ %d: %d · (%d, %d)", i+1, point.Progress, point.X, point.Y).
 					FontSize(components.FontCaption)
 			}
-			if appended := plan.Appended(); appended.End > appended.Start {
-				ui.Textf(c, "%s: 0x%08X · %d B", locales.WorldmapNewRouteData(), appended.Start, appended.End-appended.Start).
+		}
+		if appended := plan.Appended(); appended.End > appended.Start {
+			ui.Textf(c, "%s: 0x%08X · %d B", locales.WorldmapNewRouteData(), appended.Start, appended.End-appended.Start).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+		}
+		if shared := plan.Shared(); len(shared) > 0 {
+			ui.Textf(c, "%s: %s", locales.WorldmapSharedMovement(), formatHexIDs(shared)).
+				FontSize(components.FontCaption)
+		}
+		if changes := plan.RoadChanges(); len(changes) > 0 {
+			ui.Textf(
+				c,
+				"%s: %d",
+				locales.WorldmapRoadChangedCells(),
+				len(changes),
+			)
+			if shared := plan.RoadShared(); len(shared) > 0 {
+				ui.Textf(c, "%s: %s", locales.WorldmapSharedRoad(), formatHexIDs(shared)).
 					FontSize(components.FontCaption)
 			}
-			if shared := plan.Shared(); len(shared) > 0 {
-				ui.Textf(c, "%s: %X", locales.WorldmapSharedMovement(), shared).
-					FontSize(components.FontCaption)
-			}
-			if changes := plan.RoadChanges(); len(changes) > 0 {
-				ui.Textf(
-					c,
-					"%s: %d",
-					locales.WorldmapRoadChangedCells(),
-					len(changes),
-				)
-				if shared := plan.RoadShared(); len(shared) > 0 {
-					ui.Textf(c, "%s: %X", locales.WorldmapSharedRoad(), shared).
-						FontSize(components.FontCaption)
+		}
+		ui.PrimaryButton(c.Key("apply-route"), locales.WorldmapApplyRoute()).
+			AlignSelf(ui.Start).
+			Disabled(p.state.Busy || s.invalid() || !plan.Current(p.state.Session.WorldMap)).
+			OnClick(func() {
+				if p.state.Busy || s.plan != plan ||
+					!plan.Current(p.state.Session.WorldMap) {
+					return
 				}
-			}
-			ui.PrimaryButton(c.Key("apply-route"), locales.WorldmapApplyRoute()).
-				Disabled(p.state.Busy || s.invalid() || !plan.Current(p.state.Session.WorldMap)).
-				OnClick(func() {
-					if p.state.Busy || s.plan != plan ||
-						!plan.Current(p.state.Session.WorldMap) {
-						return
-					}
-					s.err = p.state.Edit(
-						func() error {
-							return p.state.Session.WorldMap.ApplyRoute(plan)
-						},
-					)
-					if s.err == nil {
-						s.plan = nil
-						p.state.HistoryEpoch++
-						reload()
-					}
-				})
-		})
+				s.err = p.state.Edit(
+					func() error {
+						return p.state.Session.WorldMap.ApplyRoute(plan)
+					},
+				)
+				if s.err == nil {
+					s.plan = nil
+					p.state.HistoryEpoch++
+					reload()
+				}
+			})
+	})
 }

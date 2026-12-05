@@ -263,7 +263,7 @@ func (v *Page) triggerActions(
 				}
 			})
 		selected := entries[selection.table]
-		components.ActionButton(c, icons.Lucide.Trash(), locales.AreaRemove()).
+		components.ActionButton(c, icons.Lucide.Trash(), locales.EventDeleteSelected()).
 			Disabled(state.Busy || !hasSelection || selected == nil || !selected.data.Current(state.Session.Events)).
 			OnClick(func() {
 				if state.SetErr(selected.removeSelected()); state.Err == nil {

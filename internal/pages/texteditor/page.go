@@ -151,11 +151,14 @@ func (p *Page) View(c *ui.Context) {
 
 func (p *Page) navigation(c *ui.Context) {
 	ui.Column(c.Key("text-list")).Fill().Gap(8).Padding(12).Children(func() {
-		ui.SearchField(c.Key("search"), &p.query).
-			Placeholder(locales.SearchText()).
-			Label(locales.SearchText()).
-			Disabled(p.state.Busy).
-			OnChange(p.refresh)
+		components.TextDraft(
+			p.state,
+			ui.SearchField(c.Key("search"), &p.query).
+				Placeholder(locales.SearchText()).
+				Label(locales.SearchText()).
+				Disabled(p.state.Busy).
+				OnChange(p.refresh),
+		)
 		if p.indexErr != nil {
 			ui.Text(c, components.ErrorText(p.indexErr)).
 				TextColor(c.Theme().Danger)
@@ -196,8 +199,7 @@ func (p *Page) navigation(c *ui.Context) {
 					SingleLine()
 			}
 		}).Grow(1).Label(locales.TextEditor())
-		ui.Text(c, locales.RecordSummary(len(p.rows))).
-			TextColor(c.Theme().TextMuted)
+		components.RecordCount(c, len(p.rows))
 		ui.Scroll(c.Key("file-actions")).
 			MaxHeight(220).
 			Shrink(0).
@@ -227,9 +229,7 @@ func (p *Page) draftFor(id uint16, value text.Value) *draft {
 
 func (p *Page) editor(c *ui.Context) {
 	if len(p.rows) == 0 || p.selected < 0 || p.selected >= len(p.rows) {
-		ui.Text(c, locales.NoResults()).
-			Padding(16).
-			TextColor(c.Theme().TextMuted)
+		components.EmptyPane(c, locales.NoResults())
 		return
 	}
 	id := p.rows[p.selected].ID
@@ -319,28 +319,43 @@ func (p *Page) preview(c *ui.Context, id uint16, d *draft, unavailable bool) {
 		return
 	}
 	edit := d.preview
-	if !edit.Current(p.state.Session.Texts) {
-		unavailable = true
-		ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
-	}
-	ui.Text(c, locales.TextEditSummary(fmt.Sprintf("0x%04X", id), len(edit.Uses()))).
-		FontSize(components.FontCaption)
-	components.TextUses(
-		c.Key("preview-uses"),
-		p.state,
-		edit.Uses(),
-		edit.UsesComplete(),
-		p.openUse,
-	)
-	ui.Button(c, locales.ApplyText()).Disabled(unavailable).OnClick(func() {
-		if err := p.state.Edit(
-			func() error {
-				return p.state.Session.Texts.Apply(edit)
-			},
-		); err != nil {
-			d.err, d.preview = err, nil
-			return
+	components.ReviewSurface(c.Key("text-preview")).Children(func() {
+		if !edit.Current(p.state.Session.Texts) {
+			unavailable = true
+			components.NoticeBanner(
+				c.Key("stale"),
+				c.Theme().Danger,
+				locales.DeployStale(),
+			)
 		}
-		delete(p.drafts, id)
+		ui.Text(c, locales.TextEditSummary(fmt.Sprintf("0x%04X", id), len(edit.Uses()))).
+			FontSize(components.FontCaption)
+		components.TextUses(
+			c.Key("preview-uses"),
+			p.state,
+			edit.Uses(),
+			edit.UsesComplete(),
+			p.openUse,
+		)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, locales.ApplyText()).
+				Disabled(unavailable).
+				OnClick(func() {
+					if err := p.state.Edit(
+						func() error {
+							return p.state.Session.Texts.Apply(edit)
+						},
+					); err != nil {
+						d.err, d.preview = err, nil
+						return
+					}
+					delete(p.drafts, id)
+				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					d.preview = nil
+				})
+		})
 	})
 }

@@ -141,6 +141,15 @@ func (a *form) profilePortrait(
 					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
 			}
+			if source.Ref.ID != 0 {
+				ui.Button(c.Key("portrait-change"), locales.PortraitChangeShort()).
+					FontSize(components.FontCaption).
+					Tooltip(locales.PortraitChoose()).
+					Disabled(a.state.Busy || err != nil).
+					OnClick(func() {
+						a.beginPortraitChoice(kind, row.ID, &entry.portrait)
+					})
+			}
 		})
 }
 

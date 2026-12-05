@@ -150,7 +150,7 @@ func (p *Page) commands(
 		{
 			ID:    "wait",
 			Title: locales.SongCommandWait(),
-			Width: 64,
+			Width: 84,
 			Align: ui.End,
 		},
 		{
@@ -312,10 +312,13 @@ func (p *Page) commandTypeField(
 			FontSize(components.FontCaption).
 			SingleLine().
 			Tooltip(label)
-		input := ui.TextInput(c, &current.commandType.text).
-			Label(label).
-			Font("monospace").
-			Disabled(p.state.Busy)
+		input := components.TextDraft(
+			p.state,
+			ui.TextInput(c, &current.commandType.text).
+				Label(label).
+				Font("monospace").
+				Disabled(p.state.Busy),
+		)
 		if current.commandType.invalid {
 			input.TextColor(c.Theme().Danger)
 		}
@@ -371,9 +374,12 @@ func (p *Page) commandOperandField(
 				FontSize(components.FontCaption).
 				SingleLine().
 				Tooltip(label)
-			input := ui.TextInput(c, &state.text).
-				Label(label).
-				Disabled(p.state.Busy)
+			input := components.TextDraft(
+				p.state,
+				ui.TextInput(c, &state.text).
+					Label(label).
+					Disabled(p.state.Busy),
+			)
 			if limit.Kind == sound.OperandTarget {
 				input.Font("monospace")
 			} else {

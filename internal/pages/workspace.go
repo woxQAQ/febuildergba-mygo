@@ -426,6 +426,9 @@ func New() *Workspace {
 	w.scripts.SetMapChangeOpener(w.openMapChange)
 	w.scripts.SetPortraitOpener(w.OpenPortrait)
 	w.scripts.SetQuoteOpener(w.openScriptQuote)
+	w.scripts.SetChapterOpener(func(chapter int) {
+		w.records.Open(records.Chapters, chapter)
+	})
 	w.records.SetScriptOpener(w.OpenScript)
 	return w
 }

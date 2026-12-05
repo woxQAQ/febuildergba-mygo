@@ -34,7 +34,8 @@ type fieldDraft struct {
 
 func formatField(f records.Field, value int64) string {
 	if f.Hex {
-		return fmt.Sprintf("0x%08X", value)
+		width := max(2, f.Width*2)
+		return fmt.Sprintf("0x%0*X", width, value)
 	}
 	return strconv.FormatInt(value, 10)
 }
@@ -169,12 +170,6 @@ func (a *form) numberField(
 	// while this field holds the focus; an outer TextDraft may keep native
 	// text history instead.
 	return components.DocumentField(a.state, input)
-}
-
-func (a *form) focusField(key fieldKey) {
-	if draft := a.drafts[key]; draft != nil {
-		draft.input.Focus()
-	}
 }
 
 func (a *form) nudgeField(key fieldKey, f records.Field, delta int64) {

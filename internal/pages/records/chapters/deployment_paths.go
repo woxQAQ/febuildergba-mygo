@@ -182,7 +182,8 @@ func (v *Page) pathEditor(
 			columns,
 			ui.TableColumn{
 				ID:    "place",
-				Width: 36,
+				Title: locales.DeploymentPathPickCol(),
+				Width: 44,
 				Fixed: true,
 			},
 		)
@@ -203,6 +204,9 @@ func (v *Page) pathEditor(
 				}
 			}
 		}
+		ui.Text(c, locales.DeploymentPathEditHint()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
 		ui.Table(c.Key("path-steps"), &path.list, columns, len(steps), func(node, column int) {
 			if column == 0 {
 				ui.Textf(c, "%02X", node).FontFeatures("tnum")

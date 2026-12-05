@@ -50,6 +50,7 @@ type layoutDraft struct {
 	stride     string
 	count      string
 	err        error
+	manualOpen bool
 	inputs     [3]ui.Handle
 	moveButton ui.Handle
 	move       *tableMoveReview
@@ -132,62 +133,74 @@ func (a *Page) tableLayout(c *ui.Context) {
 		Children(func() {
 			_, parseErr := draft.parse()
 			current := draft.source.current(a.state, table)
+			showInputs := draft.manualOpen || table.Manual || draft.dirty()
 			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-				fields := []struct {
-					label string
-					value *string
-					width float32
-					help  string
-				}{
-					{
-						locales.TableStartAddress(),
-						&draft.address,
-						118,
-						locales.RomAddress(),
-					},
-					{
-						locales.RecordSize(),
-						&draft.stride,
-						44,
-						locales.LayoutScope(),
-					},
-					{
-						locales.RecordCount(),
-						&draft.count,
-						44,
-						locales.LayoutScope(),
-					},
-				}
-				for index, field := range fields {
-					ui.Row(c.Key(index)).
-						Gap(6).
-						AlignItems(ui.Center).
-						Children(func() {
-							ui.Text(c, field.label).
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().TextMuted).
-								OnClick(func() {
-									draft.inputs[index].Focus(c)
-								})
-							inputField := ui.TextInput(c, field.value).
-								Width(field.width).
-								Height(24).
-								Padding(3, 6).Bind(&draft.inputs[index]).
-								Label(field.label).
-								Tooltip(field.help).
-								FontFeatures("tnum").TextAlign(ui.End).
-								Disabled(a.state.Busy).
-								OnChange(func() {
-									draft.err = nil
-								}).
-								OnSubmit(func() {
-									a.applyTableLayout(c)
-								})
-							if index == 0 {
-								inputField.Font("monospace")
-							}
-							components.TextDraft(a.state, inputField)
-						})
+				if !showInputs {
+					ui.Textf(
+						c,
+						"0x%08X · %d × %d B",
+						table.Layout.Address,
+						table.Layout.Count,
+						table.Layout.Stride,
+					).
+						Font("monospace").
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted).
+						Tooltip(locales.LayoutScope())
+				} else {
+					fields := []struct {
+						label string
+						value *string
+						width float32
+						help  string
+					}{
+						{
+							locales.TableStartAddress(),
+							&draft.address,
+							118,
+							locales.RomAddress(),
+						},
+						{
+							locales.RecordSize(),
+							&draft.stride,
+							44,
+							locales.LayoutScope(),
+						},
+						{
+							locales.RecordCount(),
+							&draft.count,
+							44,
+							locales.LayoutScope(),
+						},
+					}
+					for index, field := range fields {
+						ui.Row(c.Key(index)).
+							Gap(6).
+							AlignItems(ui.Center).
+							Children(func() {
+								ui.Text(c, field.label).
+									FontSize(components.FontCaption).
+									TextColor(c.Theme().TextMuted)
+								inputField := ui.TextInput(c, field.value).
+									Width(field.width).
+									Height(24).
+									Padding(3, 6).Bind(&draft.inputs[index]).
+									Label(field.label).
+									Tooltip(field.help).
+									FontFeatures("tnum").TextAlign(ui.End).
+									Disabled(a.state.Busy).
+									OnChange(func() {
+										draft.err = nil
+									}).
+									OnSubmit(func() {
+										a.applyTableLayout(c)
+									})
+								if index == 0 {
+									inputField.Font("monospace")
+								}
+								components.TextDraft(a.state, inputField)
+							})
+					}
 				}
 				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 					mode := locales.AutomaticLayout()
@@ -200,6 +213,12 @@ func (a *Page) tableLayout(c *ui.Context) {
 						FontSize(components.FontCaption).
 						TextColor(modeColor).
 						Tooltip(locales.LayoutScope())
+					if !table.Manual && !draft.dirty() {
+						ui.Toggle(c.Key("manual-toggle"), &draft.manualOpen, locales.TableLayoutManualToggle()).
+							FontSize(components.FontCaption).
+							Tooltip(locales.LayoutScope()).
+							Disabled(a.state.Busy)
+					}
 					if table.Manual {
 						ui.Button(c, locales.ResetLayout()).
 							Disabled(a.state.Busy).
@@ -208,11 +227,11 @@ func (a *Page) tableLayout(c *ui.Context) {
 									table.Kind,
 								)
 								a.tableLayoutChanged()
+								draft.manualOpen = false
 								draft.read(
 									a.state,
 									a.state.Session.Records.Table(table.Kind),
 								)
-								draft.inputs[0].Focus(c)
 							})
 					}
 					ui.Button(c, locales.PreviewMove()).Bind(&draft.moveButton).
@@ -453,6 +472,9 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 								},
 							}
 							for _, field := range fields {
+								if field.value == "" {
+									continue
+								}
 								ui.Text(c, field.label).
 									TextColor(c.Theme().TextMuted)
 								ui.Text(c, field.value).

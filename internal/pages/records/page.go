@@ -220,7 +220,7 @@ func (a *Page) rows() []records.Row {
 
 func (a *Page) records(c *ui.Context) {
 	pane := &a.panes[a.tab]
-	ui.Column(c.Key(a.tab)).Fill().Gap(8).Padding(12).Children(func() {
+	ui.Column(c.Key(a.tab)).FillWidth().Grow(1).MinWidth(0).MinHeight(0).Gap(8).Padding(12).Children(func() {
 		if components.TextDraft(
 			a.state,
 			ui.SearchField(c.Key("search"), &pane.query).
@@ -282,20 +282,37 @@ func (a *Page) records(c *ui.Context) {
 							rows[row].ID,
 						)
 						if portrait.Available() {
-							portrait.View(c, 32, rows[row].Name)
+							portrait.View(c, 28, rows[row].Name)
+						} else {
+							ui.Box(c).Size(28, 28).Shrink(0)
 						}
 					case records.Classes:
-						a.thumbnails.Standing(thumbnailSources(a.state), rows[row].ID).
-							Inline(c, 22, rows[row].Name)
+						standing := a.thumbnails.Standing(
+							thumbnailSources(a.state),
+							rows[row].ID,
+						)
+						ui.Row(c).Size(22, 22).Shrink(0).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
+							standing.Inline(c, 22, rows[row].Name)
+						})
+					case records.Items:
+						if iconID, err := a.state.Session.Records.Value(
+							records.Items,
+							rows[row].ID,
+							"icon_id",
+						); err == nil {
+							preview := a.iconSource().preview(a, int(iconID))
+							if preview != nil && preview.bitmap != nil {
+								ui.Image(c, preview.bitmap).Size(20, 20).Shrink(0)
+							} else {
+								ui.Box(c).Size(20, 20).Shrink(0)
+							}
+						}
 					}
 					ui.Text(c, rows[row].Name).SingleLine().Grow(1).MinWidth(0)
 				})
 			}
-		}).Grow(1).Label(locales.Label(string(records.Kinds[a.tab])))
-		ui.Text(c, locales.RecordSummary(len(rows))).
-			FontSize(components.FontCaption).
-			FontFeatures("tnum").
-			TextColor(c.Theme().TextMuted)
+		}).Grow(1).MinHeight(0).Label(locales.Label(string(records.Kinds[a.tab])))
+		components.RecordCount(c, len(rows))
 	})
 }
 

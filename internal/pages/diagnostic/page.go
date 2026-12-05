@@ -83,11 +83,15 @@ func (p *Page) Reload() {
 	p.Scan()
 }
 
-// regroup counts the report per resource, busiest first, because that is where a
-// scan usually has something to say.
+// regroup counts the report per resource, busiest first, respecting the active
+// severity filter so sidebar counts match the table shown beside them.
 func (p *Page) regroup() {
+	severity := diagnostic.Note
+	if p.onlyErr {
+		severity = diagnostic.Error
+	}
 	counts := make(map[string]int)
-	for _, finding := range p.report.Findings {
+	for _, finding := range p.report.Severe(severity) {
 		counts[finding.Owner.Resource]++
 	}
 	p.groups = p.groups[:0]
@@ -193,7 +197,11 @@ func (p *Page) View(c *ui.Context) {
 					Disabled(p.state.Busy).
 					OnClick(p.Scan)
 				ui.Checkbox(c.Key("only-errors"), &p.onlyErr, locales.DiagnosticOnlyErrors()).
-					OnChange(p.filter)
+					OnChange(func() {
+						p.active = 0
+						p.regroup()
+						p.filter()
+					})
 				ui.Text(c, p.summary()).
 					FontSize(components.FontCaption).
 					FontFeatures("tnum").
@@ -223,11 +231,16 @@ func (p *Page) View(c *ui.Context) {
 // can be read one resource at a time.
 func (p *Page) resourceList(c *ui.Context) {
 	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
+		severity := diagnostic.Note
+		if p.onlyErr {
+			severity = diagnostic.Error
+		}
+		totalVisible := len(p.report.Severe(severity))
 		labels := make([]string, 1, len(p.groups)+1)
 		labels[0] = fmt.Sprintf(
 			"%s (%d)",
 			locales.DiagnosticAllResources(),
-			len(p.report.Findings),
+			totalVisible,
 		)
 		for _, entry := range p.groups {
 			labels = append(labels, fmt.Sprintf(
@@ -321,7 +334,7 @@ func (p *Page) findings(c *ui.Context) {
 					Font("monospace").
 					Selectable()
 			}
-		})
+		}).Grow(1).MinHeight(0)
 		p.detailPane(c)
 	})
 }
@@ -330,49 +343,60 @@ func (p *Page) findings(c *ui.Context) {
 // sentence it was cut from is only readable here; these lines wrap and can be
 // selected, and the numbers a finding carries appear as their own rows.
 func (p *Page) detailPane(c *ui.Context) {
-	muted := c.Theme().TextMuted
-	ui.Column(c.Key("detail")).Gap(6).Padding(10, 12).Children(func() {
-		ui.Text(c, locales.DiagnosticDetail()).TextColor(muted)
-		if !p.current() {
-			ui.Text(c, locales.DiagnosticDetailNone()).TextColor(muted)
-			return
-		}
-		finding := p.rows[p.selected].finding
-		ui.Scroll(c).MaxHeight(150).Gap(4).Children(func() {
-			ui.Text(c, codeLabel(finding)).Selectable()
-			ui.Textf(c, "%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
-				Font("monospace").
+	t := c.Theme()
+	muted := t.TextMuted
+	ui.Column(c.Key("detail")).
+		Shrink(0).
+		Gap(8).
+		Padding(12).
+		Background(components.StageSurface(t)).
+		Border(1, t.Border).
+		Radius(t.Radius).
+		Children(func() {
+			ui.Text(c, locales.DiagnosticDetail()).
 				FontSize(components.FontCaption).
+				FontWeight(600).
 				TextColor(muted)
-			ui.Text(c, addressLabel(finding)).Font("monospace").Selectable()
-			if finding.Field != "" {
-				ui.Text(c, locales.DiagnosticField(finding.Field)).Selectable()
+			if !p.current() {
+				ui.Text(c, locales.DiagnosticDetailNone()).TextColor(muted)
+				return
 			}
-			if finding.Value >= 0 {
-				ui.Text(c, locales.DiagnosticValueLimit(
-					strconv.FormatInt(finding.Value, 10),
-					strconv.FormatInt(finding.Limit, 10),
-				)).Selectable()
-			}
+			finding := p.rows[p.selected].finding
+			ui.Scroll(c).MaxHeight(150).Gap(4).Children(func() {
+				ui.Text(c, codeLabel(finding)).Selectable()
+				ui.Textf(c, "%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
+					Font("monospace").
+					FontSize(components.FontCaption).
+					TextColor(muted)
+				ui.Text(c, addressLabel(finding)).Font("monospace").Selectable()
+				if finding.Field != "" {
+					ui.Text(c, locales.DiagnosticField(finding.Field)).Selectable()
+				}
+				if finding.Value >= 0 {
+					ui.Text(c, locales.DiagnosticValueLimit(
+						strconv.FormatInt(finding.Value, 10),
+						strconv.FormatInt(finding.Limit, 10),
+					)).Selectable()
+				}
+			})
+			ui.Row(c).Wrap().Gap(8).Children(func() {
+				ui.Button(c, locales.DiagnosticOpenOwner()).
+					Disabled(p.state.Busy || p.OpenOwner == nil).
+					OnClick(func() {
+						if p.OpenOwner != nil {
+							p.OpenOwner(finding.Owner)
+						}
+					})
+				ui.Button(c, locales.DiagnosticOpenBytes()).
+					Disabled(p.state.Busy || p.OpenHex == nil).
+					OnClick(func() {
+						if p.OpenHex == nil || !p.current() {
+							return
+						}
+						p.OpenHex(p.rows[p.selected].finding.Where, 16)
+					})
+			})
 		})
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Button(c, locales.DiagnosticOpenOwner()).
-				Disabled(p.state.Busy || p.OpenOwner == nil).
-				OnClick(func() {
-					if p.OpenOwner != nil {
-						p.OpenOwner(finding.Owner)
-					}
-				})
-			ui.Button(c, locales.DiagnosticOpenBytes()).
-				Disabled(p.state.Busy || p.OpenHex == nil).
-				OnClick(func() {
-					if p.OpenHex == nil || !p.current() {
-						return
-					}
-					p.OpenHex(p.rows[p.selected].finding.Where, 16)
-				})
-		})
-	})
 }
 
 // addressLabel places a finding: where to look, and where a pointer leads when

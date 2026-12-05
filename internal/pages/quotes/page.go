@@ -484,7 +484,10 @@ func (p *Page) choices(field quote.Field) ([]string, map[string]uint32) {
 	var labels []string
 	values := make(map[string]uint32)
 	add := func(id uint32, label string) {
-		caption := fmt.Sprintf("%02X · %s", id, label)
+		caption := fmt.Sprintf("%02X", id)
+		if strings.TrimSpace(label) != "" {
+			caption = fmt.Sprintf("%02X · %s", id, label)
+		}
 		labels = append(labels, caption)
 		values[caption] = id
 	}
@@ -768,11 +771,11 @@ func (p *Page) field(
 					},
 				)
 			case quote.Chapter:
-				caption := fmt.Sprintf(
-					"%02X · %s",
-					value,
-					p.name(records.Chapters, value),
-				)
+				chapterName := p.name(records.Chapters, value)
+				caption := fmt.Sprintf("%02X", value)
+				if strings.TrimSpace(chapterName) != "" {
+					caption = fmt.Sprintf("%02X · %s", value, chapterName)
+				}
 				disabled := p.state.Busy || value > 255 ||
 					p.state.Session.Quotes.SpecialChapter(
 						entry.draft.Kind(),
@@ -882,35 +885,38 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 			})
 	})
 	if plan := entry.preview; plan != nil {
-		ui.Column(c.Key("preview")).Gap(6).Children(func() {
+		components.ReviewSurface(c.Key("preview")).Children(func() {
+			ui.Textf(c, "%s · %d", p.tableLabel(entry.draft.Kind()), plan.Count()).
+				Bold()
 			if p.unit < 0 {
-				ui.Textf(c, "%s · %d · 0x%08X → 0x%08X", locales.QuoteRecords(), plan.Count(), plan.Before(), plan.After()).
+				ui.Textf(c, "0x%08X → 0x%08X", plan.Before(), plan.After()).
+					Font("monospace").
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
 					Selectable()
 				ui.Text(c, locales.QuotePreviewHelp()).
-					FontSize(components.FontCaption)
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
 				for _, site := range plan.Pointers() {
 					ui.Textf(c, "0x%08X → 0x%08X", site, 0x08000000+plan.After()).
 						Selectable().
-						FontSize(components.FontCaption)
+						Font("monospace").
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted)
 				}
 			}
 			for _, kind := range plan.Shared() {
-				label := ui.Textf(
+				ui.Textf(
 					c,
 					"%s · %s",
 					locales.QuoteShared(),
 					locales.Label(string(kind)),
-				)
-				if p.unit < 0 {
-					label.FontSize(components.FontCaption)
-				}
+				).FontSize(components.FontCaption)
 			}
-			limit := ui.Text(c, locales.QuoteReferenceLimit())
-			if p.unit < 0 {
-				limit.FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-			}
-			ui.Row(c).Children(func() {
+			ui.Text(c, locales.QuoteReferenceLimit()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				label := locales.QuoteApply()
 				if entry.editText != nil {
 					label = locales.QuoteApplyAndEdit()
@@ -936,6 +942,11 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 								p.openText(next.id)
 							}
 						}
+					})
+				ui.Button(c, locales.Cancel()).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						entry.preview, entry.editText = nil, nil
 					})
 			})
 		})

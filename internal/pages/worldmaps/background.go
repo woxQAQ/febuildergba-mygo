@@ -12,12 +12,14 @@ import (
 )
 
 type backgroundState struct {
-	request *worldmap.Background
-	draft   *worldmap.BackgroundDraft
-	plan    *worldmap.BackgroundPlan
-	image   *image.RGBA
-	preview bool
-	err     error
+	request     *worldmap.Background
+	draft       *worldmap.BackgroundDraft
+	plan        *worldmap.BackgroundPlan
+	image       *image.RGBA
+	preview     bool
+	err         error
+	shownImage  *image.RGBA
+	shownBitmap *ui.Bitmap
 }
 
 func (p *Page) SetBackgroundActions(

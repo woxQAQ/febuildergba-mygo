@@ -258,6 +258,10 @@ func (v *Page) talkEditor(
 		v.eventTable(c, entry, events, state.Session)
 		if len(events) > 0 {
 			v.eventDetails(c, state, row, entry)
+		} else {
+			ui.Text(c, locales.TalkEmpty()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 		}
 		v.eventActions(c, state, row, entry)
 	})
@@ -399,11 +403,7 @@ func (v *Page) eventActions(
 	key := eventKey{row.ID, table}
 	labels := v.labelsFor(table)
 	ui.Row(c).Wrap().Gap(8).Children(func() {
-		previewButton := ui.Button
-		if table == event.LocationEvents && entry.preview == nil {
-			previewButton = ui.PrimaryButton
-		}
-		previewButton(c.Key("preview"), labels.preview).
+		ui.Button(c.Key("preview"), labels.preview).
 			Disabled(state.Busy || stale || entry.invalid() || !entry.data.Modified()).
 			OnClick(func() {
 				entry.editText = nil
@@ -435,7 +435,7 @@ func (v *Page) eventActions(
 		return
 	}
 	preview := entry.preview
-	ui.Column(c.Key("event-preview")).Gap(8).Children(func() {
+	components.ReviewSurface(c.Key("event-preview")).Children(func() {
 		ui.Textf(c, "%s: %d → %d · 0x%08X · %d B", labels.title, preview.Before(), preview.After(), preview.Destination(), preview.Length()).
 			Selectable().
 			FontFeatures("tnum")
@@ -461,43 +461,45 @@ func (v *Page) eventActions(
 				}
 			}
 		}
-		applyButton := ui.Button
-		if table == event.LocationEvents {
-			applyButton = ui.PrimaryButton
-		}
 		applyLabel := labels.apply
 		if entry.editText != nil {
 			applyLabel = locales.QuoteApplyAndEdit()
-			applyButton = ui.PrimaryButton
 		}
-		applyButton(c.Key("apply"), applyLabel).
-			Disabled(state.Busy || stale || entry.invalid()).
-			OnClick(func() {
-				next := entry.editText
-				if state.SetErr(state.Edit(func() error {
-					return state.Session.Events.ApplyConditions(
-						preview,
-					)
-				})); state.Err != nil {
-					return
-				}
-				fresh, err := state.Session.Events.NewConditions(row.ID, table)
-				state.SetErr(err)
-				if err == nil {
-					v.events[key] = &eventState{
-						data:         fresh,
-						selected:     entry.selected,
-						lastSelected: -1,
-						units: make(
-							map[*deployment.Draft]*entryDraft,
-						),
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c.Key("apply"), applyLabel).
+				Disabled(state.Busy || stale || entry.invalid()).
+				OnClick(func() {
+					next := entry.editText
+					if state.SetErr(state.Edit(func() error {
+						return state.Session.Events.ApplyConditions(
+							preview,
+						)
+					})); state.Err != nil {
+						return
 					}
-				}
-				state.HistoryEpoch++
-				if next != nil && next.open != nil {
-					next.open(next.id)
-				}
-			})
+					fresh, err := state.Session.Events.NewConditions(row.ID, table)
+					state.SetErr(err)
+					if err == nil {
+						v.events[key] = &eventState{
+							data:         fresh,
+							selected:     entry.selected,
+							lastSelected: -1,
+							units: make(
+								map[*deployment.Draft]*entryDraft,
+							),
+						}
+					}
+					state.HistoryEpoch++
+					if next != nil && next.open != nil {
+						next.open(next.id)
+					}
+				})
+			ui.Button(c.Key("cancel-preview"), locales.Cancel()).
+				Disabled(state.Busy).
+				OnClick(func() {
+					entry.preview, entry.editText = nil, nil
+				})
+		})
 	})
 }
 

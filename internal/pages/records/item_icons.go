@@ -178,7 +178,7 @@ func (state *itemIconState) caption(id int) string {
 
 func (a *Page) iconRecords(c *ui.Context) {
 	state := a.iconSource()
-	ui.Column(c.Key("icon-records")).Fill().Gap(8).Padding(12).Children(func() {
+	ui.Column(c.Key("icon-records")).FillWidth().Grow(1).MinWidth(0).MinHeight(0).Gap(8).Padding(12).Children(func() {
 		components.TextDraft(
 			a.state,
 			ui.SearchField(c.Key("search"), &state.query).
@@ -235,9 +235,9 @@ func (a *Page) iconRecords(c *ui.Context) {
 			}
 		}).
 			Grow(1).
+			MinHeight(0).
 			Label(locales.ItemIconTable())
-		ui.Text(c, locales.RecordSummary(len(rows))).
-			TextColor(c.Theme().TextMuted)
+		components.RecordCount(c, len(rows))
 	})
 }
 
@@ -278,9 +278,12 @@ func (a *Page) iconDetails(c *ui.Context) {
 					ID:   id,
 				},
 			)
-			ui.Textf(c, "%s %02X", locales.ItemIconTable(), id).
-				FontSize(components.FontPanelTitle).
-				Bold()
+			ui.Textf(c, "%s %02X", locales.ItemIconSingle(), id).
+				FontSize(components.FontSectionTitle).
+				FontFeatures("tnum").
+				Bold().
+				Role(ui.RoleHeading).
+				Level(1)
 			var body ui.Element
 			if wide {
 				body = ui.Row(c.Key("icon-content")).
@@ -295,7 +298,7 @@ func (a *Page) iconDetails(c *ui.Context) {
 					MinHeight(0).
 					MinWidth(0)
 				if wide {
-					artwork.Width(280)
+					artwork.Width(360)
 				} else {
 					artwork.Basis(160).Grow(1)
 				}
@@ -366,7 +369,7 @@ func (a *Page) iconTargetActions(
 		return
 	}
 	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c, locales.ItemIconUseFor(target.name)).
+		ui.PrimaryButton(c, locales.ItemIconUseFor(target.name)).
 			Disabled(a.state.Busy || preview.err != nil || !target.current(a.state)).
 			OnClick(func() {
 				if a.state.Busy {

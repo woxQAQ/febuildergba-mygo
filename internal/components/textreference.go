@@ -261,7 +261,7 @@ func TextPreview(c *ui.Context, texts *text.Editor, id uint32) {
 		max(float32(52), float32(strings.Count(body, "\n")+1)*18+16),
 	)
 	ui.Scroll(c.Key(id)).
-		Height(height).Padding(8).Background(c.Theme().Surface).
+		Height(height).Padding(8, 12).Background(StageSurface(c.Theme())).
 		Border(1, c.Theme().Border).Radius(c.Theme().Radius).
 		Label(locales.QuoteReadingPreview()).Children(func() {
 		ui.Text(c, body).Selectable()

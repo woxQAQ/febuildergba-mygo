@@ -23,26 +23,52 @@ func (p *Page) installImage(
 	st := p.installState(index, "IMAGE")
 	if st.picture == nil {
 		if picture, err := editor.CurrentImage(definition); err == nil {
-			st.picture = ui.NewBitmap(picture)
+			st.picture = ui.NewBitmap(picture).Pixelated()
 		} else if st.err == nil {
 			st.err = err
 		}
 	}
+	t := c.Theme()
 	ui.Column(c.Key("install")).Gap(8).Children(func() {
 		ui.Text(c, locales.PatchesInstallPicture()).Bold()
 		ui.Textf(c, "%d×%d · %s", spec.Width, spec.Height,
 			locales.PatchesInstallPalettes(strconv.Itoa(spec.Palettes))).
 			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+			TextColor(t.TextMuted)
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
-			if shown := st.imported; shown != nil {
-				ui.Image(c, shown).
-					Size(float32(spec.Width)*2, float32(spec.Height)*2).
-					Label(locales.ImportedImage())
-			} else if st.picture != nil {
-				ui.Image(c, st.picture).
-					Size(float32(spec.Width)*2, float32(spec.Height)*2).
-					Label(locales.PatchesInstallPicture())
+			if st.picture != nil {
+				ui.Column(c.Key("current")).Gap(4).Children(func() {
+					ui.Text(c, locales.Before()).
+						FontSize(components.FontCaption).
+						TextColor(t.TextMuted)
+					ui.Box(c).
+						Padding(6).
+						Background(components.StageSurface(t)).
+						Border(1, t.Border).
+						Radius(t.Radius).
+						Children(func() {
+							ui.Image(c, st.picture).
+								Size(float32(spec.Width)*2, float32(spec.Height)*2).
+								Label(locales.PatchesInstallPicture())
+						})
+				})
+			}
+			if st.imported != nil {
+				ui.Column(c.Key("imported")).Gap(4).Children(func() {
+					ui.Text(c, locales.After()).
+						FontSize(components.FontCaption).
+						TextColor(t.TextMuted)
+					ui.Box(c).
+						Padding(6).
+						Background(components.StageSurface(t)).
+						Border(1, t.Border).
+						Radius(t.Radius).
+						Children(func() {
+							ui.Image(c, st.imported).
+								Size(float32(spec.Width)*2, float32(spec.Height)*2).
+								Label(locales.ImportedImage())
+						})
+				})
 			}
 			ui.Column(c).Gap(6).Grow(1).Children(func() {
 				ui.Button(c, locales.PatchesImportPicture()).
@@ -53,7 +79,7 @@ func (p *Page) installImage(
 				if st.err != nil {
 					ui.Text(c, components.ErrorText(st.err)).
 						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger).
+						TextColor(t.Danger).
 						Selectable()
 				}
 			})
@@ -68,6 +94,9 @@ func (p *Page) installImage(
 					if st.err == nil {
 						st.plan, st.imported, st.picture = nil, nil, nil
 					}
+				},
+				func() {
+					st.plan, st.imported = nil, nil
 				},
 			)
 		}

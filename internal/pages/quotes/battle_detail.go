@@ -23,19 +23,33 @@ func (p *Page) battleDetail(
 		ui.Column(c).
 			FillWidth().
 			MaxWidth(920).
-			Padding(20).
-			Gap(16).
+			Padding(16).
+			Gap(12).
 			Children(func() {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, p.battleTitle(entry)).
-						FontSize(components.FontPanelTitle).Bold().Grow(1)
-					components.ActionToggle(
-						c,
-						&p.showHelp,
-						icons.Lucide.CircleHelp(),
-						locales.QuoteMatchingRules(),
-					)
-				})
+				ui.Column(c.Key("battle-header")).
+					Gap(4).
+					Padding(0, 0, 10, 0).
+					BorderWidth(0, 0, 1, 0).
+					BorderColor(c.Theme().Border).
+					Children(func() {
+						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+							ui.Text(c, p.battleTitle(entry)).
+								FontSize(components.FontSectionTitle).
+								Bold().
+								Role(ui.RoleHeading).
+								Level(1).
+								Grow(1)
+							components.ActionToggle(
+								c,
+								&p.showHelp,
+								icons.Lucide.CircleHelp(),
+								locales.QuoteMatchingRules(),
+							)
+						})
+						ui.Text(c, locales.QuoteDefeatHint()).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted)
+					})
 				if p.showHelp {
 					ui.Text(c, p.tableHelp(table.Kind)).
 						FontSize(components.FontCaption)
@@ -177,7 +191,16 @@ func (p *Page) battleFields(
 					if field.ID != quote.Flag {
 						fieldWidth -= 34
 					}
-					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
+					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(4).Children(func() {
+						if participants {
+							sideLabel := locales.QuoteAttackerSide()
+							if field.ID == quote.Opponent {
+								sideLabel = locales.QuoteDefenderSide()
+							}
+							ui.Text(c, sideLabel).
+								FontSize(components.FontCaption).
+								TextColor(c.Theme().TextMuted)
+						}
 						p.field(
 							c,
 							entry,

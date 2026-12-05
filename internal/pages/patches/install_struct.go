@@ -48,14 +48,17 @@ func (p *Page) installStruct(
 		p.structExpand(c, editor, definition, st, table)
 		p.structData(c, editor, definition, st)
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.TextInput(c, &st.record).
-				Width(70).
-				Height(26).
-				Padding(3, 6).
-				FontFeatures("tnum").TextAlign(ui.End).
-				Label(locales.PatchesInstallRecord()).
-				Tooltip(locales.PatchesInstallRecordHelp()).
-				Disabled(p.state.Busy || !current)
+			components.TextDraft(
+				p.state,
+				ui.TextInput(c, &st.record).
+					Width(70).
+					Height(26).
+					Padding(3, 6).
+					FontFeatures("tnum").TextAlign(ui.End).
+					Label(locales.PatchesInstallRecord()).
+					Tooltip(locales.PatchesInstallRecordHelp()).
+					Disabled(p.state.Busy || !current),
+			)
 			ui.Button(c, locales.PatchesInstallRecordOpen()).
 				Disabled(p.state.Busy || !current).
 				OnClick(func() {
@@ -64,7 +67,11 @@ func (p *Page) installStruct(
 						st.err = err
 						return
 					}
-					st.openRecord(editor, definition, int(record))
+					idx := int(record)
+					st.openRecord(editor, definition, idx)
+					if idx >= 0 && idx < table.Count {
+						st.page = (idx / structRecordPage) * structRecordPage
+					}
 				})
 			ui.Textf(c, "%s 0x%08X · %d×%d B",
 				locales.PatchesInstallTable(),
@@ -82,7 +89,7 @@ func (p *Page) installStruct(
 			session: p.state.Session,
 		}
 		for position, field := range fields {
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Row(c.Key(position)).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, structFieldLabel(field, position)).
 					Width(180).
 					FontSize(components.FontCaption)
@@ -94,30 +101,33 @@ func (p *Page) installStruct(
 						TextColor(c.Theme().TextMuted)
 					return
 				}
-				ui.TextInput(c, &st.inputs[position]).
-					Width(90).
-					Height(26).
-					Padding(3, 6).
-					FontFeatures("tnum").TextAlign(ui.End).
-					Label(structFieldLabel(field, position)).
-					Disabled(p.state.Busy || !current).
-					OnChange(func() {
-						st.plan = nil
-						value, err := input.ParseInteger(st.inputs[position])
-						if err != nil {
-							st.err = err
-							return
-						}
-						// The draft refuses a value wider than the field.
-						converted := uint32(
-							value,
-						) // #nosec G115 -- width checked by Set.
-						if err = draft.Set(position, converted); err != nil {
-							st.err = err
-							return
-						}
-						st.err = nil
-					})
+				components.TextDraft(
+					p.state,
+					ui.TextInput(c.Key("input"), &st.inputs[position]).
+						Width(90).
+						Height(26).
+						Padding(3, 6).
+						FontFeatures("tnum").TextAlign(ui.End).
+						Label(structFieldLabel(field, position)).
+						Disabled(p.state.Busy || !current).
+						OnChange(func() {
+							st.plan = nil
+							value, err := input.ParseInteger(st.inputs[position])
+							if err != nil {
+								st.err = err
+								return
+							}
+							// The draft refuses a value wider than the field.
+							converted := uint32(
+								value,
+							) // #nosec G115 -- width checked by Set.
+							if err = draft.Set(position, converted); err != nil {
+								st.err = err
+								return
+							}
+							st.err = nil
+						}),
+				)
 				ui.Textf(c, "%d B", field.Width).
 					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
@@ -149,6 +159,15 @@ func (p *Page) installStruct(
 				OnClick(func() {
 					st.plan, st.err = editor.PlanStructWrite(draft)
 				})
+			if draft.Modified() || !current {
+				ui.Button(c, locales.DeployReload()).
+					Disabled(p.state.Busy).
+					OnClick(func() {
+						record := st.record
+						st.reset()
+						st.openRecord(editor, definition, atoiOrZero(record))
+					})
+			}
 		})
 		if st.plan != nil {
 			p.installPlan(
@@ -162,6 +181,9 @@ func (p *Page) installStruct(
 						st.reset()
 						st.openRecord(editor, definition, atoiOrZero(record))
 					}
+				},
+				func() {
+					st.plan = nil
 				},
 			)
 		}
@@ -184,17 +206,34 @@ func (p *Page) structList(
 	snapshot := p.state.Session.Document.Snapshot().Data
 	from := min(st.page, table.Count-1)
 	to := min(from+structRecordPage, table.Count)
-	ui.Text(c, locales.PatchesInstallRecords(strconv.Itoa(from),
-		strconv.Itoa(to), strconv.Itoa(table.Count))).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
-	ui.Row(c).Wrap().Gap(4).Children(func() {
+	ui.Row(c.Key("struct-pager")).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, locales.PatchesInstallRecords(strconv.Itoa(from),
+			strconv.Itoa(to), strconv.Itoa(table.Count))).
+			FontSize(components.FontCaption).
+			FontFeatures("tnum").
+			TextColor(c.Theme().TextMuted)
+		if from > 0 {
+			ui.Button(c.Key("prev"), locales.PatchesRecordsPrev()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					st.page = max(0, from-structRecordPage)
+				})
+		}
+		if to < table.Count {
+			ui.Button(c.Key("next"), locales.PatchesRecordsNext()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					st.page = to
+				})
+		}
+	})
+	ui.Row(c.Key("struct-records")).Wrap().Gap(4).Children(func() {
 		for index := from; index < to; index++ {
 			record := index
 			name := fmt.Sprintf("#%d %s", index,
 				p.structRecordName(snapshot, definition, table, index))
 			if record == st.structDraft.Index() {
-				ui.PrimaryButton(c, name).
+				ui.PrimaryButton(c.Key(record), name).
 					Disabled(p.state.Busy).
 					OnClick(func() {
 						st.record = strconv.Itoa(record)
@@ -202,17 +241,10 @@ func (p *Page) structList(
 					})
 				continue
 			}
-			ui.Button(c, name).Disabled(p.state.Busy).OnClick(func() {
+			ui.Button(c.Key(record), name).Disabled(p.state.Busy).OnClick(func() {
 				st.record = strconv.Itoa(record)
 				st.openRecord(editor, definition, record)
 			})
-		}
-		if to < table.Count {
-			ui.Button(c, locales.PatchesInstallRecordsMore()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					st.page = to
-				})
 		}
 	})
 }
@@ -280,14 +312,17 @@ func (p *Page) structExpand(
 		st.expand = strconv.Itoa(table.Count)
 	}
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.TextInput(c, &st.expand).
-			Width(70).
-			Height(26).
-			Padding(3, 6).
-			FontFeatures("tnum").TextAlign(ui.End).
-			Label(locales.PatchesInstallExpand()).
-			Tooltip(locales.PatchesInstallExpandHelp()).
-			Disabled(p.state.Busy)
+		components.TextDraft(
+			p.state,
+			ui.TextInput(c, &st.expand).
+				Width(70).
+				Height(26).
+				Padding(3, 6).
+				FontFeatures("tnum").TextAlign(ui.End).
+				Label(locales.PatchesInstallExpand()).
+				Tooltip(locales.PatchesInstallExpandHelp()).
+				Disabled(p.state.Busy),
+		)
 		ui.Button(c, locales.PatchesInstallExpandRun()).
 			Disabled(p.state.Busy).
 			OnClick(func() {
@@ -473,13 +508,9 @@ func (st *installState) reset() {
 // own name second, and the type and offset when the definition carries neither.
 func structFieldLabel(field patch.StructField, position int) string {
 	locale := i18n.Locale()
-	for _, candidate := range []string{locale, "en", "ja", "zh"} {
+	base := i18n.Base(locale)
+	for _, candidate := range []string{locale, base, "en", "ja", "zh"} {
 		if label := field.Labels[candidate]; label != "" {
-			return label
-		}
-	}
-	if strings.HasPrefix(locale, "zh") {
-		if label := field.Labels["zh"]; label != "" {
 			return label
 		}
 	}

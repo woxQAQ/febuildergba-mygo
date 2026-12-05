@@ -10,6 +10,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -255,6 +256,8 @@ func (p *Page) songs(c *ui.Context) {
 			func() {
 				if p.picked >= 0 {
 					p.detail(c, current, songs)
+				} else {
+					components.EmptyPane(c, locales.SongNoMatch())
 				}
 			},
 		)
@@ -279,19 +282,23 @@ func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
 	rows := p.buildRows(songs, names)
 	showTracks := p.split.Width() >= 220
 	ui.Column(c.Key("song-index")).Fill().MinWidth(0).MinHeight(0).
-		Padding(12).Gap(6).Children(func() {
-		ui.SearchField(c.Key("song-search"), &p.query).
-			Placeholder(locales.Search()).
-			Label(locales.Search()).
-			MinWidth(0).
-			Shrink(0).
-			Disabled(p.state.Busy)
+		Padding(12).Gap(8).Children(func() {
+		components.TextDraft(
+			p.state,
+			ui.SearchField(c.Key("song-search"), &p.query).
+				Placeholder(locales.Search()).
+				Label(locales.Search()).
+				MinWidth(0).
+				Shrink(0).
+				Disabled(p.state.Busy),
+		)
 		ui.Checkbox(c.Key("song-empty"), &p.showEmpty, locales.SongShowEmpty()).
 			Shrink(0).
 			Disabled(p.state.Busy)
 		if len(rows) == 0 {
 			p.picked = -1
 			ui.Text(c, locales.SongNoMatch()).TextColor(c.Theme().TextMuted)
+			components.RecordCount(c, 0)
 			return
 		}
 		ui.Row(c.Key("song-columns")).Padding(4, 10).Gap(8).Shrink(0).
@@ -336,12 +343,17 @@ func (p *Page) index(c *ui.Context, current *entry, songs []sound.Song) {
 		// list does show rather than on a reserved row nothing plays.
 		if entry := rowAt(rows, p.picked); entry != nil && entry.group == "" {
 			current.song = entry.song.ID
-			return
-		}
-		if first := firstSong(rows); first >= 0 {
+		} else if first := firstSong(rows); first >= 0 {
 			p.picked = first
 			current.song = rows[first].song.ID
 		}
+		visibleSongs := 0
+		for _, row := range rows {
+			if row.group == "" {
+				visibleSongs++
+			}
+		}
+		components.RecordCount(c, visibleSongs)
 	})
 }
 
@@ -576,19 +588,28 @@ func (p *Page) heading(
 	readable bool,
 ) {
 	name := p.name(song)
+	t := c.Theme()
 	ui.Row(c.Key("song-heading")).
-		AlignItems(ui.Start).
-		Gap(12).
+		AlignItems(ui.Center).
+		Gap(10).
+		Padding(0, 0, 10, 0).
+		BorderWidth(0, 0, 1, 0).
+		BorderColor(t.Border).
 		Shrink(0).
 		Children(func() {
 			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-				ui.Text(c, name).FontSize(components.FontSectionTitle).Bold().
-					SingleLine().Tooltip(name)
+				ui.Text(c, name).
+					FontSize(components.FontSectionTitle).
+					Bold().
+					Role(ui.RoleHeading).
+					Level(1).
+					SingleLine().
+					Tooltip(name)
 				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 					ui.Textf(c, "#%03d", song.ID).
 						FontSize(components.FontCaption).
 						FontFeatures("tnum").
-						TextColor(c.Theme().TextMuted).
+						TextColor(t.TextMuted).
 						Shrink(0)
 					if readable {
 						address := locales.SongHeaderAddress(
@@ -597,48 +618,62 @@ func (p *Page) heading(
 						ui.Text(c, address).
 							FontSize(components.FontCaption).
 							FontFeatures("tnum").
-							TextColor(c.Theme().TextMuted).
+							TextColor(t.TextMuted).
 							SingleLine().
 							MinWidth(0).
 							Tooltip(address)
 					}
 				})
 			})
-			ui.PopoverMenuButton(c.Key("song-actions"), locales.SongActions(), func(menu *ui.Menu) {
-				if menu.Item(locales.SongAudition()).
+			ui.Row(c).Gap(6).AlignItems(ui.Center).Shrink(0).Children(func() {
+				ui.Button(c.Key("song-audition"), "").
+					Label(locales.SongAudition()).
 					Tooltip(locales.SongAuditionHint()).
 					Disabled(p.state.Busy || !readable || p.Audition == nil).
-					Chosen() {
-					p.audition(song)
-				}
-				if menu.Item(locales.SongExportMidi()).
-					Tooltip(locales.SongExportHint()).
-					Disabled(p.state.Busy || !readable || p.Export == nil).
-					Chosen() {
-					p.export(song)
-				}
-				if menu.Item(locales.SongImport()).
-					Tooltip(locales.SongImportHint()).
-					Disabled(p.state.Busy || p.ChooseSource == nil).
-					Chosen() {
-					p.chooseSource(current)
-				}
-				if menu.Item(locales.SongImportMidi()).
-					Tooltip(locales.SongImportMidiHint()).
-					Disabled(p.state.Busy || !readable || p.ChooseMIDI == nil).
-					Chosen() {
-					p.importMIDI(current)
-				}
-				if menu.Item(locales.SongDuplicate()).
-					Tooltip(locales.SongDuplicateHint()).
-					Disabled(p.state.Busy || !readable).
-					Chosen() {
-					p.duplicate(current, song)
-				}
-			}).
-				Bind(&p.songActions).
-				Shrink(0).
-				Disabled(p.state.Busy)
+					OnClick(func() {
+						p.audition(song)
+					}).
+					Children(func() {
+						components.ActionLabel(
+							c,
+							icons.Lucide.Play(),
+							locales.SongAuditionShort(),
+						)
+					})
+				ui.PopoverMenuButton(
+					c.Key("song-actions"),
+					locales.SongMoreActions(),
+					func(menu *ui.Menu) {
+						if menu.Item(locales.SongExportMidi()).
+							Tooltip(locales.SongExportHint()).
+							Disabled(p.state.Busy || !readable || p.Export == nil).
+							Chosen() {
+							p.export(song)
+						}
+						if menu.Item(locales.SongImport()).
+							Tooltip(locales.SongImportHint()).
+							Disabled(p.state.Busy || p.ChooseSource == nil).
+							Chosen() {
+							p.chooseSource(current)
+						}
+						if menu.Item(locales.SongImportMidi()).
+							Tooltip(locales.SongImportMidiHint()).
+							Disabled(p.state.Busy || !readable || p.ChooseMIDI == nil).
+							Chosen() {
+							p.importMIDI(current)
+						}
+						if menu.Item(locales.SongDuplicate()).
+							Tooltip(locales.SongDuplicateHint()).
+							Disabled(p.state.Busy || !readable).
+							Chosen() {
+							p.duplicate(current, song)
+						}
+					},
+				).
+					Bind(&p.songActions).
+					Shrink(0).
+					Disabled(p.state.Busy)
+			})
 		})
 }
 
@@ -661,21 +696,34 @@ func (p *Page) form(
 	})
 }
 
+func (p *Page) discardSongs(current *entry) {
+	song := current.song
+	p.entry = nil
+	p.openSong = song
+	p.source, p.sourceName = nil, ""
+}
+
 func (p *Page) review(c *ui.Context, current *entry) {
 	modified := current.draft.Modified()
 	if !modified && current.plan == nil && p.source == nil &&
 		current.err == nil {
 		return
 	}
-	ui.Column(c.Key("song-review")).MinHeight(0).Gap(6).Padding(8, 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Children(func() {
+	components.ReviewSurface(c.Key("song-review")).MinHeight(0).Children(func() {
 		if p.source != nil {
 			p.importForm(c, current)
+		}
+		if current.plan != nil && !current.plan.Current(p.state.Session.Songs) {
+			components.NoticeBanner(
+				c.Key("song-stale"),
+				c.Theme().Danger,
+				locales.DraftReviewStale(),
+			)
 		}
 		if current.err != nil || current.plan != nil {
 			ui.Scroll(c.Key("song-changes")).
 				MinHeight(0).
-				MaxHeight(90).
+				MaxHeight(96).
 				Gap(4).
 				Children(func() {
 					if current.err != nil {
@@ -711,24 +759,35 @@ func (p *Page) review(c *ui.Context, current *entry) {
 			ui.Row(c.Key("song-review-actions")).
 				Wrap().
 				Gap(8).
-				Justify(ui.End).
+				AlignItems(ui.Center).
 				Shrink(0).
 				Children(func() {
-					if modified {
+					if current.plan != nil {
+						stale := !current.plan.Current(p.state.Session.Songs)
+						ui.PrimaryButton(c.Key("song-apply"), locales.SongApply()).
+							Bind(&p.applyAction).
+							Disabled(p.state.Busy || stale).
+							OnClick(func() {
+								if plan := current.plan; plan != nil {
+									p.apply(current, plan)
+								}
+							})
+						ui.Button(c.Key("song-continue"), locales.DraftReviewEdit()).
+							Disabled(p.state.Busy || stale).
+							OnClick(func() {
+								current.plan = nil
+							})
+					} else if modified {
 						ui.Button(c.Key("song-preview"), locales.SongPreview()).
 							Disabled(p.state.Busy || current.invalid()).
 							OnClick(func() {
 								p.preview(current)
 							})
 					}
-					ui.PrimaryButton(c.Key("song-apply"), locales.SongApply()).
-						Bind(&p.applyAction).
-						Disabled(p.state.Busy || current.plan == nil ||
-							!current.plan.Current(p.state.Session.Songs)).
+					ui.Button(c.Key("song-discard"), locales.SongDiscard()).
+						Disabled(p.state.Busy).
 						OnClick(func() {
-							if plan := current.plan; plan != nil {
-								p.apply(current, plan)
-							}
+							p.discardSongs(current)
 						})
 				})
 		}
@@ -751,9 +810,12 @@ func (p *Page) field(
 			FontSize(components.FontCaption).
 			SingleLine().
 			Tooltip(label)
-		input := ui.TextInput(c, &state.text).
-			Label(label).
-			Disabled(p.state.Busy)
+		input := components.TextDraft(
+			p.state,
+			ui.TextInput(c, &state.text).
+				Label(label).
+				Disabled(p.state.Busy),
+		)
 		if field == sound.VoiceGroup {
 			input.Font("monospace")
 		} else {

@@ -1,6 +1,7 @@
 package sound
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -45,7 +46,7 @@ func (p *Page) tones(c *ui.Context, current *entry) {
 		{
 			ID:    "key",
 			Title: locales.SongToneKey(),
-			Width: 60,
+			Width: 82,
 			Align: ui.End,
 		},
 		{
@@ -74,7 +75,7 @@ func (p *Page) tones(c *ui.Context, current *entry) {
 					element.TextColor(c.Theme().Danger)
 				}
 			case 2:
-				ui.Textf(c, "%d", tone.Key).FontFeatures("tnum")
+				components.TableCellNumber(c, formatMIDIKey(int(tone.Key)))
 			case 3:
 				ui.Textf(c, "%d", tone.Length).FontFeatures("tnum")
 			case 4:
@@ -150,8 +151,11 @@ func (p *Page) toneField(
 			FontSize(components.FontCaption).
 			SingleLine().
 			Tooltip(label)
-		input := ui.TextInput(c, &state.text).Label(label).
-			FontFeatures("tnum").TextAlign(ui.End).Disabled(p.state.Busy)
+		input := components.TextDraft(
+			p.state,
+			ui.TextInput(c, &state.text).Label(label).
+				FontFeatures("tnum").TextAlign(ui.End).Disabled(p.state.Busy),
+		)
 		if state.invalid {
 			input.TextColor(c.Theme().Danger)
 		}
@@ -202,4 +206,15 @@ func toneKindLabel(kind sound.ToneKind) string {
 	default:
 		return locales.SongToneUnknown()
 	}
+}
+
+var midiNoteNames = [...]string{
+	"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+}
+
+func formatMIDIKey(key int) string {
+	if key < 0 || key > 127 {
+		return strconv.Itoa(key)
+	}
+	return fmt.Sprintf("%d (%s%d)", key, midiNoteNames[key%12], key/12-1)
 }

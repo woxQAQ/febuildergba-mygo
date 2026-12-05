@@ -249,7 +249,7 @@ func (v *Page) paletteEditor(
 				ui.Text(c, components.ErrorText(entry.render.TilesetErr)).
 					TextColor(c.Theme().Danger)
 			} else {
-				entry.palette(c, state.Busy)
+				entry.palette(c, true)
 			}
 		})
 	})

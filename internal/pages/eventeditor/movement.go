@@ -106,8 +106,9 @@ func (page *Page) movement(
 			draft.preview = nil
 			if page.state.Err == nil {
 				state.selected = ""
-				if selected >= 0 && selected < len(captions) {
-					state.selected = captions[selected]
+				if selected >= 0 && selected < len(next) {
+					label := locales.Label(movementLabels[next[selected].Command])
+					state.selected = fmt.Sprintf("%d · %s", selected+1, label)
 				}
 			}
 		}
@@ -154,24 +155,22 @@ func (page *Page) movement(
 			components.ActionButton(c, icons.Lucide.Trash(), locales.ScriptDelete()).
 				Disabled(disabled || index == len(steps)-1).
 				OnClick(func() {
-					update(
-						slices.Delete(slices.Clone(steps), index, index+1),
-						-1,
-					)
+					next := slices.Delete(slices.Clone(steps), index, index+1)
+					update(next, min(index, len(next)-1))
 				})
-			ui.Button(c, locales.MoveUp()).
+			components.ActionButton(c.Key("move-up"), icons.Lucide.ArrowUp(), locales.MoveUp()).
 				Disabled(disabled || index == 0 || index == len(steps)-1).
 				OnClick(func() {
 					next := slices.Clone(steps)
 					next[index-1], next[index] = next[index], next[index-1]
-					update(next, -1)
+					update(next, index-1)
 				})
-			ui.Button(c, locales.MoveDown()).
+			components.ActionButton(c.Key("move-down"), icons.Lucide.ArrowDown(), locales.MoveDown()).
 				Disabled(disabled || index >= len(steps)-2).
 				OnClick(func() {
 					next := slices.Clone(steps)
 					next[index+1], next[index] = next[index], next[index+1]
-					update(next, -1)
+					update(next, index+1)
 				})
 		})
 		var commands []string
@@ -210,7 +209,7 @@ func (page *Page) movement(
 					if step.Command == 12 {
 						step.Value = 16
 					}
-					update(slices.Insert(slices.Clone(steps), index, step), -1)
+					update(slices.Insert(slices.Clone(steps), index, step), index)
 				})
 		})
 	})

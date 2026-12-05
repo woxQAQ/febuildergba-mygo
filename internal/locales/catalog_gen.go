@@ -244,14 +244,194 @@ func (msgs Messages) AnimationExportScript() string {
 	return Catalog.Format(msgs.locale, "animation_export_script", nil)
 }
 
-// AnimationExportScriptHint says "Writes the pinned editor's text form of this animation: one section per mode, the frame lines it draws, and the wide …"
+// AnimationExportScriptHint says "Writes this animation as a FEditor text script (one section per mode) with its frame images."
 // in the language the app shows.
 func AnimationExportScriptHint() string { return In(i18n.Locale()).AnimationExportScriptHint() }
 
-// AnimationExportScriptHint says "Writes the pinned editor's text form of this animation: one section per mode, the frame lines it draws, and the wide …"
+// AnimationExportScriptHint says "Writes this animation as a FEditor text script (one section per mode) with its frame images."
 // in the language of msgs.
 func (msgs Messages) AnimationExportScriptHint() string {
 	return Catalog.Format(msgs.locale, "animation_export_script_hint", nil)
+}
+
+// AnimationFiles says "Import / Export"
+// in the language the app shows.
+func AnimationFiles() string { return In(i18n.Locale()).AnimationFiles() }
+
+// AnimationFiles says "Import / Export"
+// in the language of msgs.
+func (msgs Messages) AnimationFiles() string {
+	return Catalog.Format(msgs.locale, "animation_files", nil)
+}
+
+// AnimationMode0 says "Melee attack"
+// in the language the app shows.
+func AnimationMode0() string { return In(i18n.Locale()).AnimationMode0() }
+
+// AnimationMode0 says "Melee attack"
+// in the language of msgs.
+func (msgs Messages) AnimationMode0() string {
+	return Catalog.Format(msgs.locale, "animation_mode_0", nil)
+}
+
+// AnimationMode1 says "Melee attack (layer 2)"
+// in the language the app shows.
+func AnimationMode1() string { return In(i18n.Locale()).AnimationMode1() }
+
+// AnimationMode1 says "Melee attack (layer 2)"
+// in the language of msgs.
+func (msgs Messages) AnimationMode1() string {
+	return Catalog.Format(msgs.locale, "animation_mode_1", nil)
+}
+
+// AnimationMode2 says "Melee critical"
+// in the language the app shows.
+func AnimationMode2() string { return In(i18n.Locale()).AnimationMode2() }
+
+// AnimationMode2 says "Melee critical"
+// in the language of msgs.
+func (msgs Messages) AnimationMode2() string {
+	return Catalog.Format(msgs.locale, "animation_mode_2", nil)
+}
+
+// AnimationMode3 says "Melee critical (layer 2)"
+// in the language the app shows.
+func AnimationMode3() string { return In(i18n.Locale()).AnimationMode3() }
+
+// AnimationMode3 says "Melee critical (layer 2)"
+// in the language of msgs.
+func (msgs Messages) AnimationMode3() string {
+	return Catalog.Format(msgs.locale, "animation_mode_3", nil)
+}
+
+// AnimationMode4 says "Ranged attack"
+// in the language the app shows.
+func AnimationMode4() string { return In(i18n.Locale()).AnimationMode4() }
+
+// AnimationMode4 says "Ranged attack"
+// in the language of msgs.
+func (msgs Messages) AnimationMode4() string {
+	return Catalog.Format(msgs.locale, "animation_mode_4", nil)
+}
+
+// AnimationMode5 says "Ranged critical"
+// in the language the app shows.
+func AnimationMode5() string { return In(i18n.Locale()).AnimationMode5() }
+
+// AnimationMode5 says "Ranged critical"
+// in the language of msgs.
+func (msgs Messages) AnimationMode5() string {
+	return Catalog.Format(msgs.locale, "animation_mode_5", nil)
+}
+
+// AnimationMode6 says "Melee dodge"
+// in the language the app shows.
+func AnimationMode6() string { return In(i18n.Locale()).AnimationMode6() }
+
+// AnimationMode6 says "Melee dodge"
+// in the language of msgs.
+func (msgs Messages) AnimationMode6() string {
+	return Catalog.Format(msgs.locale, "animation_mode_6", nil)
+}
+
+// AnimationMode7 says "Ranged dodge"
+// in the language the app shows.
+func AnimationMode7() string { return In(i18n.Locale()).AnimationMode7() }
+
+// AnimationMode7 says "Ranged dodge"
+// in the language of msgs.
+func (msgs Messages) AnimationMode7() string {
+	return Catalog.Format(msgs.locale, "animation_mode_7", nil)
+}
+
+// AnimationMode8 says "Standing"
+// in the language the app shows.
+func AnimationMode8() string { return In(i18n.Locale()).AnimationMode8() }
+
+// AnimationMode8 says "Standing"
+// in the language of msgs.
+func (msgs Messages) AnimationMode8() string {
+	return Catalog.Format(msgs.locale, "animation_mode_8", nil)
+}
+
+// AnimationMode9 says "Standing (alt)"
+// in the language the app shows.
+func AnimationMode9() string { return In(i18n.Locale()).AnimationMode9() }
+
+// AnimationMode9 says "Standing (alt)"
+// in the language of msgs.
+func (msgs Messages) AnimationMode9() string {
+	return Catalog.Format(msgs.locale, "animation_mode_9", nil)
+}
+
+// AnimationMode10 says "Ranged standing"
+// in the language the app shows.
+func AnimationMode10() string { return In(i18n.Locale()).AnimationMode10() }
+
+// AnimationMode10 says "Ranged standing"
+// in the language of msgs.
+func (msgs Messages) AnimationMode10() string {
+	return Catalog.Format(msgs.locale, "animation_mode_10", nil)
+}
+
+// AnimationMode11 says "Miss"
+// in the language the app shows.
+func AnimationMode11() string { return In(i18n.Locale()).AnimationMode11() }
+
+// AnimationMode11 says "Miss"
+// in the language of msgs.
+func (msgs Messages) AnimationMode11() string {
+	return Catalog.Format(msgs.locale, "animation_mode_11", nil)
+}
+
+// AnimationPaletteGroup says "Palette group"
+// in the language the app shows.
+func AnimationPaletteGroup() string { return In(i18n.Locale()).AnimationPaletteGroup() }
+
+// AnimationPaletteGroup says "Palette group"
+// in the language of msgs.
+func (msgs Messages) AnimationPaletteGroup() string {
+	return Catalog.Format(msgs.locale, "animation_palette_group", nil)
+}
+
+// AnimationPause says "Pause"
+// in the language the app shows.
+func AnimationPause() string { return In(i18n.Locale()).AnimationPause() }
+
+// AnimationPause says "Pause"
+// in the language of msgs.
+func (msgs Messages) AnimationPause() string {
+	return Catalog.Format(msgs.locale, "animation_pause", nil)
+}
+
+// AnimationPosition says "Side"
+// in the language the app shows.
+func AnimationPosition() string { return In(i18n.Locale()).AnimationPosition() }
+
+// AnimationPosition says "Side"
+// in the language of msgs.
+func (msgs Messages) AnimationPosition() string {
+	return Catalog.Format(msgs.locale, "animation_position", nil)
+}
+
+// AnimationTabClasses says "Classes"
+// in the language the app shows.
+func AnimationTabClasses() string { return In(i18n.Locale()).AnimationTabClasses() }
+
+// AnimationTabClasses says "Classes"
+// in the language of msgs.
+func (msgs Messages) AnimationTabClasses() string {
+	return Catalog.Format(msgs.locale, "animation_tab_classes", nil)
+}
+
+// AnimationTabData says "Data & sharing"
+// in the language the app shows.
+func AnimationTabData() string { return In(i18n.Locale()).AnimationTabData() }
+
+// AnimationTabData says "Data & sharing"
+// in the language of msgs.
+func (msgs Messages) AnimationTabData() string {
+	return Catalog.Format(msgs.locale, "animation_tab_data", nil)
 }
 
 // AnimationExchangeNone says "None"
@@ -534,11 +714,11 @@ func (msgs Messages) AnimationPlay() string {
 	return Catalog.Format(msgs.locale, "animation_play", nil)
 }
 
-// AnimationPlayHint says "Steps through the section's frames at a fixed pace. The ROM stores no timing the pinned editor reads, so this shows t…"
+// AnimationPlayHint says "Steps through the selected mode's frames at a steady pace for inspection."
 // in the language the app shows.
 func AnimationPlayHint() string { return In(i18n.Locale()).AnimationPlayHint() }
 
-// AnimationPlayHint says "Steps through the section's frames at a fixed pace. The ROM stores no timing the pinned editor reads, so this shows t…"
+// AnimationPlayHint says "Steps through the selected mode's frames at a steady pace for inspection."
 // in the language of msgs.
 func (msgs Messages) AnimationPlayHint() string {
 	return Catalog.Format(msgs.locale, "animation_play_hint", nil)
@@ -554,11 +734,11 @@ func (msgs Messages) AnimationPreview() string {
 	return Catalog.Format(msgs.locale, "animation_preview", nil)
 }
 
-// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling."
+// AnimationReadOnly says "Edit the name, class assignments, or payload offsets, then preview and apply."
 // in the language the app shows.
 func AnimationReadOnly() string { return In(i18n.Locale()).AnimationReadOnly() }
 
-// AnimationReadOnly says "This page edits a record's name and which animation a class selects. Frame previews drop rotation and scaling."
+// AnimationReadOnly says "Edit the name, class assignments, or payload offsets, then preview and apply."
 // in the language of msgs.
 func (msgs Messages) AnimationReadOnly() string {
 	return Catalog.Format(msgs.locale, "animation_read_only", nil)
@@ -1698,6 +1878,36 @@ func SongAudition() string { return In(i18n.Locale()).SongAudition() }
 // in the language of msgs.
 func (msgs Messages) SongAudition() string {
 	return Catalog.Format(msgs.locale, "song_audition", nil)
+}
+
+// SongAuditionShort says "Audition"
+// in the language the app shows.
+func SongAuditionShort() string { return In(i18n.Locale()).SongAuditionShort() }
+
+// SongAuditionShort says "Audition"
+// in the language of msgs.
+func (msgs Messages) SongAuditionShort() string {
+	return Catalog.Format(msgs.locale, "song_audition_short", nil)
+}
+
+// SongDiscard says "Discard draft"
+// in the language the app shows.
+func SongDiscard() string { return In(i18n.Locale()).SongDiscard() }
+
+// SongDiscard says "Discard draft"
+// in the language of msgs.
+func (msgs Messages) SongDiscard() string {
+	return Catalog.Format(msgs.locale, "song_discard", nil)
+}
+
+// SongMoreActions says "More actions"
+// in the language the app shows.
+func SongMoreActions() string { return In(i18n.Locale()).SongMoreActions() }
+
+// SongMoreActions says "More actions"
+// in the language of msgs.
+func (msgs Messages) SongMoreActions() string {
+	return Catalog.Format(msgs.locale, "song_more_actions", nil)
 }
 
 // SongAuditionHint says "Renders the song to a MIDI file in the cache directory and opens it with the desktop's player. Notes, tempo and loop …"
@@ -13274,11 +13484,11 @@ func (msgs Messages) ApplyImage() string {
 	return Catalog.Format(msgs.locale, "apply_image", nil)
 }
 
-// PortraitColors says "Up to 15 opaque colours plus transparency. The preview shows the resulting GBA colours."
+// PortraitColors says "Up to 15 opaque colors plus transparency. The preview shows the resulting GBA colors."
 // in the language the app shows.
 func PortraitColors() string { return In(i18n.Locale()).PortraitColors() }
 
-// PortraitColors says "Up to 15 opaque colours plus transparency. The preview shows the resulting GBA colours."
+// PortraitColors says "Up to 15 opaque colors plus transparency. The preview shows the resulting GBA colors."
 // in the language of msgs.
 func (msgs Messages) PortraitColors() string {
 	return Catalog.Format(msgs.locale, "portrait_colors", nil)
@@ -13324,11 +13534,11 @@ func (msgs Messages) GameInvalidAssetSize() string {
 	return Catalog.Format(msgs.locale, "game_invalid_asset_size", nil)
 }
 
-// GameInvalidAssetColors says "Icons must use the current shared palette. Portraits allow up to 15 opaque colours plus transparency. Partial transpa…"
+// GameInvalidAssetColors says "Icons must use the current shared palette. Portraits allow up to 15 opaque colors plus transparency. Partial transpar…"
 // in the language the app shows.
 func GameInvalidAssetColors() string { return In(i18n.Locale()).GameInvalidAssetColors() }
 
-// GameInvalidAssetColors says "Icons must use the current shared palette. Portraits allow up to 15 opaque colours plus transparency. Partial transpa…"
+// GameInvalidAssetColors says "Icons must use the current shared palette. Portraits allow up to 15 opaque colors plus transparency. Partial transpar…"
 // in the language of msgs.
 func (msgs Messages) GameInvalidAssetColors() string {
 	return Catalog.Format(msgs.locale, "game_invalid_asset_colors", nil)
@@ -13854,6 +14064,66 @@ func (msgs Messages) PatchCatalog() string {
 	return Catalog.Format(msgs.locale, "patch_catalog", nil)
 }
 
+// PatchesFilterAll says "All statuses"
+// in the language the app shows.
+func PatchesFilterAll() string { return In(i18n.Locale()).PatchesFilterAll() }
+
+// PatchesFilterAll says "All statuses"
+// in the language of msgs.
+func (msgs Messages) PatchesFilterAll() string {
+	return Catalog.Format(msgs.locale, "patches_filter_all", nil)
+}
+
+// PatchesFilterAttention says "Missing / Conflict"
+// in the language the app shows.
+func PatchesFilterAttention() string { return In(i18n.Locale()).PatchesFilterAttention() }
+
+// PatchesFilterAttention says "Missing / Conflict"
+// in the language of msgs.
+func (msgs Messages) PatchesFilterAttention() string {
+	return Catalog.Format(msgs.locale, "patches_filter_attention", nil)
+}
+
+// PatchesFilterInstalled says "Installed"
+// in the language the app shows.
+func PatchesFilterInstalled() string { return In(i18n.Locale()).PatchesFilterInstalled() }
+
+// PatchesFilterInstalled says "Installed"
+// in the language of msgs.
+func (msgs Messages) PatchesFilterInstalled() string {
+	return Catalog.Format(msgs.locale, "patches_filter_installed", nil)
+}
+
+// PatchesFilterReady says "Ready"
+// in the language the app shows.
+func PatchesFilterReady() string { return In(i18n.Locale()).PatchesFilterReady() }
+
+// PatchesFilterReady says "Ready"
+// in the language of msgs.
+func (msgs Messages) PatchesFilterReady() string {
+	return Catalog.Format(msgs.locale, "patches_filter_ready", nil)
+}
+
+// PatchesRecordsNext says "Next"
+// in the language the app shows.
+func PatchesRecordsNext() string { return In(i18n.Locale()).PatchesRecordsNext() }
+
+// PatchesRecordsNext says "Next"
+// in the language of msgs.
+func (msgs Messages) PatchesRecordsNext() string {
+	return Catalog.Format(msgs.locale, "patches_records_next", nil)
+}
+
+// PatchesRecordsPrev says "Previous"
+// in the language the app shows.
+func PatchesRecordsPrev() string { return In(i18n.Locale()).PatchesRecordsPrev() }
+
+// PatchesRecordsPrev says "Previous"
+// in the language of msgs.
+func (msgs Messages) PatchesRecordsPrev() string {
+	return Catalog.Format(msgs.locale, "patches_records_prev", nil)
+}
+
 // PatchesSearch says "Search name, description or author"
 // in the language the app shows.
 func PatchesSearch() string { return In(i18n.Locale()).PatchesSearch() }
@@ -13862,6 +14132,386 @@ func PatchesSearch() string { return In(i18n.Locale()).PatchesSearch() }
 // in the language of msgs.
 func (msgs Messages) PatchesSearch() string {
 	return Catalog.Format(msgs.locale, "patches_search", nil)
+}
+
+// PatchesTechnicalDetails says "Detection details & path"
+// in the language the app shows.
+func PatchesTechnicalDetails() string { return In(i18n.Locale()).PatchesTechnicalDetails() }
+
+// PatchesTechnicalDetails says "Detection details & path"
+// in the language of msgs.
+func (msgs Messages) PatchesTechnicalDetails() string {
+	return Catalog.Format(msgs.locale, "patches_technical_details", nil)
+}
+
+// PatchesTypeAddr says "Value tweak (ADDR)"
+// in the language the app shows.
+func PatchesTypeAddr() string { return In(i18n.Locale()).PatchesTypeAddr() }
+
+// PatchesTypeAddr says "Value tweak (ADDR)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeAddr() string {
+	return Catalog.Format(msgs.locale, "patches_type_addr", nil)
+}
+
+// PatchesTypeBin says "Binary patch (BIN)"
+// in the language the app shows.
+func PatchesTypeBin() string { return In(i18n.Locale()).PatchesTypeBin() }
+
+// PatchesTypeBin says "Binary patch (BIN)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeBin() string {
+	return Catalog.Format(msgs.locale, "patches_type_bin", nil)
+}
+
+// PatchesTypeEa says "Event Assembler patch (EA)"
+// in the language the app shows.
+func PatchesTypeEa() string { return In(i18n.Locale()).PatchesTypeEa() }
+
+// PatchesTypeEa says "Event Assembler patch (EA)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeEa() string {
+	return Catalog.Format(msgs.locale, "patches_type_ea", nil)
+}
+
+// PatchesTypeImage says "Image replacement (IMAGE)"
+// in the language the app shows.
+func PatchesTypeImage() string { return In(i18n.Locale()).PatchesTypeImage() }
+
+// PatchesTypeImage says "Image replacement (IMAGE)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeImage() string {
+	return Catalog.Format(msgs.locale, "patches_type_image", nil)
+}
+
+// PatchesTypeStruct says "Table editor (STRUCT)"
+// in the language the app shows.
+func PatchesTypeStruct() string { return In(i18n.Locale()).PatchesTypeStruct() }
+
+// PatchesTypeStruct says "Table editor (STRUCT)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeStruct() string {
+	return Catalog.Format(msgs.locale, "patches_type_struct", nil)
+}
+
+// PatchesTypeSwitch says "Switch preset (SWITCH)"
+// in the language the app shows.
+func PatchesTypeSwitch() string { return In(i18n.Locale()).PatchesTypeSwitch() }
+
+// PatchesTypeSwitch says "Switch preset (SWITCH)"
+// in the language of msgs.
+func (msgs Messages) PatchesTypeSwitch() string {
+	return Catalog.Format(msgs.locale, "patches_type_switch", nil)
+}
+
+// ArenaMarkerEnd says "Chain end marker (00) — read-only"
+// in the language the app shows.
+func ArenaMarkerEnd() string { return In(i18n.Locale()).ArenaMarkerEnd() }
+
+// ArenaMarkerEnd says "Chain end marker (00) — read-only"
+// in the language of msgs.
+func (msgs Messages) ArenaMarkerEnd() string {
+	return Catalog.Format(msgs.locale, "arena_marker_end", nil)
+}
+
+// ArenaMarkerGroup says "Weapon group separator (FF) — read-only"
+// in the language the app shows.
+func ArenaMarkerGroup() string { return In(i18n.Locale()).ArenaMarkerGroup() }
+
+// ArenaMarkerGroup says "Weapon group separator (FF) — read-only"
+// in the language of msgs.
+func (msgs Messages) ArenaMarkerGroup() string {
+	return Catalog.Format(msgs.locale, "arena_marker_group", nil)
+}
+
+// ArenaSelectedValue says "Selected entry"
+// in the language the app shows.
+func ArenaSelectedValue() string { return In(i18n.Locale()).ArenaSelectedValue() }
+
+// ArenaSelectedValue says "Selected entry"
+// in the language of msgs.
+func (msgs Messages) ArenaSelectedValue() string {
+	return Catalog.Format(msgs.locale, "arena_selected_value", nil)
+}
+
+// BatchExit says "Exit batch edit"
+// in the language the app shows.
+func BatchExit() string { return In(i18n.Locale()).BatchExit() }
+
+// BatchExit says "Exit batch edit"
+// in the language of msgs.
+func (msgs Messages) BatchExit() string {
+	return Catalog.Format(msgs.locale, "batch_exit", nil)
+}
+
+// DeploymentPathEditHint says "Double-click a number cell or press F2 to edit; Enter confirms, Esc cancels."
+// in the language the app shows.
+func DeploymentPathEditHint() string { return In(i18n.Locale()).DeploymentPathEditHint() }
+
+// DeploymentPathEditHint says "Double-click a number cell or press F2 to edit; Enter confirms, Esc cancels."
+// in the language of msgs.
+func (msgs Messages) DeploymentPathEditHint() string {
+	return Catalog.Format(msgs.locale, "deployment_path_edit_hint", nil)
+}
+
+// DeploymentPathPickCol says "Pick"
+// in the language the app shows.
+func DeploymentPathPickCol() string { return In(i18n.Locale()).DeploymentPathPickCol() }
+
+// DeploymentPathPickCol says "Pick"
+// in the language of msgs.
+func (msgs Messages) DeploymentPathPickCol() string {
+	return Catalog.Format(msgs.locale, "deployment_path_pick_col", nil)
+}
+
+// EventDeleteSelected says "Remove selected event"
+// in the language the app shows.
+func EventDeleteSelected() string { return In(i18n.Locale()).EventDeleteSelected() }
+
+// EventDeleteSelected says "Remove selected event"
+// in the language of msgs.
+func (msgs Messages) EventDeleteSelected() string {
+	return Catalog.Format(msgs.locale, "event_delete_selected", nil)
+}
+
+// EventInsertBelow says "Insert below"
+// in the language the app shows.
+func EventInsertBelow() string { return In(i18n.Locale()).EventInsertBelow() }
+
+// EventInsertBelow says "Insert below"
+// in the language of msgs.
+func (msgs Messages) EventInsertBelow() string {
+	return Catalog.Format(msgs.locale, "event_insert_below", nil)
+}
+
+// EventOpenChapter says "Open chapter"
+// in the language the app shows.
+func EventOpenChapter() string { return In(i18n.Locale()).EventOpenChapter() }
+
+// EventOpenChapter says "Open chapter"
+// in the language of msgs.
+func (msgs Messages) EventOpenChapter() string {
+	return Catalog.Format(msgs.locale, "event_open_chapter", nil)
+}
+
+// ItemIconSingle says "Item icon"
+// in the language the app shows.
+func ItemIconSingle() string { return In(i18n.Locale()).ItemIconSingle() }
+
+// ItemIconSingle says "Item icon"
+// in the language of msgs.
+func (msgs Messages) ItemIconSingle() string {
+	return Catalog.Format(msgs.locale, "item_icon_single", nil)
+}
+
+// MapChangesPendingNotice says "Unconfirmed attribute edits: apply or reset the attribute inputs above before drawing or switching records."
+// in the language the app shows.
+func MapChangesPendingNotice() string { return In(i18n.Locale()).MapChangesPendingNotice() }
+
+// MapChangesPendingNotice says "Unconfirmed attribute edits: apply or reset the attribute inputs above before drawing or switching records."
+// in the language of msgs.
+func (msgs Messages) MapChangesPendingNotice() string {
+	return Catalog.Format(msgs.locale, "map_changes_pending_notice", nil)
+}
+
+// MapResizeReset says "Reset inputs"
+// in the language the app shows.
+func MapResizeReset() string { return In(i18n.Locale()).MapResizeReset() }
+
+// MapResizeReset says "Reset inputs"
+// in the language of msgs.
+func (msgs Messages) MapResizeReset() string {
+	return Catalog.Format(msgs.locale, "map_resize_reset", nil)
+}
+
+// PortraitChangeShort says "Change"
+// in the language the app shows.
+func PortraitChangeShort() string { return In(i18n.Locale()).PortraitChangeShort() }
+
+// PortraitChangeShort says "Change"
+// in the language of msgs.
+func (msgs Messages) PortraitChangeShort() string {
+	return Catalog.Format(msgs.locale, "portrait_change_short", nil)
+}
+
+// QuoteAttackerSide says "Attacker / Character A"
+// in the language the app shows.
+func QuoteAttackerSide() string { return In(i18n.Locale()).QuoteAttackerSide() }
+
+// QuoteAttackerSide says "Attacker / Character A"
+// in the language of msgs.
+func (msgs Messages) QuoteAttackerSide() string {
+	return Catalog.Format(msgs.locale, "quote_attacker_side", nil)
+}
+
+// QuoteDefeatHint says "Edit character defeat quotes in the Characters page under each unit's Defeat dialogue tab."
+// in the language the app shows.
+func QuoteDefeatHint() string { return In(i18n.Locale()).QuoteDefeatHint() }
+
+// QuoteDefeatHint says "Edit character defeat quotes in the Characters page under each unit's Defeat dialogue tab."
+// in the language of msgs.
+func (msgs Messages) QuoteDefeatHint() string {
+	return Catalog.Format(msgs.locale, "quote_defeat_hint", nil)
+}
+
+// QuoteDefenderSide says "Defender / Character B"
+// in the language the app shows.
+func QuoteDefenderSide() string { return In(i18n.Locale()).QuoteDefenderSide() }
+
+// QuoteDefenderSide says "Defender / Character B"
+// in the language of msgs.
+func (msgs Messages) QuoteDefenderSide() string {
+	return Catalog.Format(msgs.locale, "quote_defender_side", nil)
+}
+
+// ShopDiffEmpty says "Clear all items"
+// in the language the app shows.
+func ShopDiffEmpty() string { return In(i18n.Locale()).ShopDiffEmpty() }
+
+// ShopDiffEmpty says "Clear all items"
+// in the language of msgs.
+func (msgs Messages) ShopDiffEmpty() string {
+	return Catalog.Format(msgs.locale, "shop_diff_empty", nil)
+}
+
+// ShopSelectedItem says "Selected item"
+// in the language the app shows.
+func ShopSelectedItem() string { return In(i18n.Locale()).ShopSelectedItem() }
+
+// ShopSelectedItem says "Selected item"
+// in the language of msgs.
+func (msgs Messages) ShopSelectedItem() string {
+	return Catalog.Format(msgs.locale, "shop_selected_item", nil)
+}
+
+// TableLayoutManualToggle says "Manual layout"
+// in the language the app shows.
+func TableLayoutManualToggle() string { return In(i18n.Locale()).TableLayoutManualToggle() }
+
+// TableLayoutManualToggle says "Manual layout"
+// in the language of msgs.
+func (msgs Messages) TableLayoutManualToggle() string {
+	return Catalog.Format(msgs.locale, "table_layout_manual_toggle", nil)
+}
+
+// TerrainGlobalsWarning says "These shared tables apply to all classes, not only the selected class."
+// in the language the app shows.
+func TerrainGlobalsWarning() string { return In(i18n.Locale()).TerrainGlobalsWarning() }
+
+// TerrainGlobalsWarning says "These shared tables apply to all classes, not only the selected class."
+// in the language of msgs.
+func (msgs Messages) TerrainGlobalsWarning() string {
+	return Catalog.Format(msgs.locale, "terrain_globals_warning", nil)
+}
+
+// TerrainImpassableHint says "Value -1 (0xFF) means impassable terrain."
+// in the language the app shows.
+func TerrainImpassableHint() string { return In(i18n.Locale()).TerrainImpassableHint() }
+
+// TerrainImpassableHint says "Value -1 (0xFF) means impassable terrain."
+// in the language of msgs.
+func (msgs Messages) TerrainImpassableHint() string {
+	return Catalog.Format(msgs.locale, "terrain_impassable_hint", nil)
+}
+
+// WorldmapEncounters1 says "None"
+// in the language the app shows.
+func WorldmapEncounters1() string { return In(i18n.Locale()).WorldmapEncounters1() }
+
+// WorldmapEncounters1 says "None"
+// in the language of msgs.
+func (msgs Messages) WorldmapEncounters1() string {
+	return Catalog.Format(msgs.locale, "worldmap_encounters_1", nil)
+}
+
+// WorldmapEncounters2 says "Monsters"
+// in the language the app shows.
+func WorldmapEncounters2() string { return In(i18n.Locale()).WorldmapEncounters2() }
+
+// WorldmapEncounters2 says "Monsters"
+// in the language of msgs.
+func (msgs Messages) WorldmapEncounters2() string {
+	return Catalog.Format(msgs.locale, "worldmap_encounters_2", nil)
+}
+
+// WorldmapEncounters3 says "Dungeon"
+// in the language the app shows.
+func WorldmapEncounters3() string { return In(i18n.Locale()).WorldmapEncounters3() }
+
+// WorldmapEncounters3 says "Dungeon"
+// in the language of msgs.
+func (msgs Messages) WorldmapEncounters3() string {
+	return Catalog.Format(msgs.locale, "worldmap_encounters_3", nil)
+}
+
+// WorldmapImagesTab says "Map images"
+// in the language the app shows.
+func WorldmapImagesTab() string { return In(i18n.Locale()).WorldmapImagesTab() }
+
+// WorldmapImagesTab says "Map images"
+// in the language of msgs.
+func (msgs Messages) WorldmapImagesTab() string {
+	return Catalog.Format(msgs.locale, "worldmap_images_tab", nil)
+}
+
+// WorldmapPlacement0 says "Story progression"
+// in the language the app shows.
+func WorldmapPlacement0() string { return In(i18n.Locale()).WorldmapPlacement0() }
+
+// WorldmapPlacement0 says "Story progression"
+// in the language of msgs.
+func (msgs Messages) WorldmapPlacement0() string {
+	return Catalog.Format(msgs.locale, "worldmap_placement_0", nil)
+}
+
+// WorldmapPlacement1 says "Frelia"
+// in the language the app shows.
+func WorldmapPlacement1() string { return In(i18n.Locale()).WorldmapPlacement1() }
+
+// WorldmapPlacement1 says "Frelia"
+// in the language of msgs.
+func (msgs Messages) WorldmapPlacement1() string {
+	return Catalog.Format(msgs.locale, "worldmap_placement_1", nil)
+}
+
+// WorldmapPlacement2 says "Monster spawn"
+// in the language the app shows.
+func WorldmapPlacement2() string { return In(i18n.Locale()).WorldmapPlacement2() }
+
+// WorldmapPlacement2 says "Monster spawn"
+// in the language of msgs.
+func (msgs Messages) WorldmapPlacement2() string {
+	return Catalog.Format(msgs.locale, "worldmap_placement_2", nil)
+}
+
+// WorldmapPlacement3 says "Dungeon"
+// in the language the app shows.
+func WorldmapPlacement3() string { return In(i18n.Locale()).WorldmapPlacement3() }
+
+// WorldmapPlacement3 says "Dungeon"
+// in the language of msgs.
+func (msgs Messages) WorldmapPlacement3() string {
+	return Catalog.Format(msgs.locale, "worldmap_placement_3", nil)
+}
+
+// WorldmapRouteSearch says "Search routes, nodes or hex ID"
+// in the language the app shows.
+func WorldmapRouteSearch() string { return In(i18n.Locale()).WorldmapRouteSearch() }
+
+// WorldmapRouteSearch says "Search routes, nodes or hex ID"
+// in the language of msgs.
+func (msgs Messages) WorldmapRouteSearch() string {
+	return Catalog.Format(msgs.locale, "worldmap_route_search", nil)
+}
+
+// WorldmapShopsSection says "Node shops"
+// in the language the app shows.
+func WorldmapShopsSection() string { return In(i18n.Locale()).WorldmapShopsSection() }
+
+// WorldmapShopsSection says "Node shops"
+// in the language of msgs.
+func (msgs Messages) WorldmapShopsSection() string {
+	return Catalog.Format(msgs.locale, "worldmap_shops_section", nil)
 }
 
 // PatchesLoading says "Scanning…"
@@ -24964,4 +25614,44 @@ func ScriptOpenPortrait() string { return In(i18n.Locale()).ScriptOpenPortrait()
 // in the language of msgs.
 func (msgs Messages) ScriptOpenPortrait() string {
 	return Catalog.Format(msgs.locale, "script_open_portrait", nil)
+}
+
+// Song says "Song"
+// in the language the app shows.
+func Song() string { return In(i18n.Locale()).Song() }
+
+// Song says "Song"
+// in the language of msgs.
+func (msgs Messages) Song() string {
+	return Catalog.Format(msgs.locale, "song", nil)
+}
+
+// AnimationSharedBadge says "Shared"
+// in the language the app shows.
+func AnimationSharedBadge() string { return In(i18n.Locale()).AnimationSharedBadge() }
+
+// AnimationSharedBadge says "Shared"
+// in the language of msgs.
+func (msgs Messages) AnimationSharedBadge() string {
+	return Catalog.Format(msgs.locale, "animation_shared_badge", nil)
+}
+
+// ArenaMarkerNone says "None (unused) — read-only"
+// in the language the app shows.
+func ArenaMarkerNone() string { return In(i18n.Locale()).ArenaMarkerNone() }
+
+// ArenaMarkerNone says "None (unused) — read-only"
+// in the language of msgs.
+func (msgs Messages) ArenaMarkerNone() string {
+	return Catalog.Format(msgs.locale, "arena_marker_none", nil)
+}
+
+// TalkEmpty says "No character talks in this chapter yet. Add one to begin."
+// in the language the app shows.
+func TalkEmpty() string { return In(i18n.Locale()).TalkEmpty() }
+
+// TalkEmpty says "No character talks in this chapter yet. Add one to begin."
+// in the language of msgs.
+func (msgs Messages) TalkEmpty() string {
+	return Catalog.Format(msgs.locale, "talk_empty", nil)
 }

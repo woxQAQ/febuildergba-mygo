@@ -3,6 +3,7 @@ package chapters
 import (
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/egoist/mygo/ui"
 
@@ -109,6 +110,15 @@ func (entry *mapState) resizeControls(
 						entry.editFocus.Focus(c)
 					}
 				})
+			if entry.resizePending() {
+				ui.Button(c.Key("resize-reset"), locales.MapResizeReset()).
+					Disabled(disabled).
+					OnClick(func() {
+						entry.resizeWidth = strconv.Itoa(entry.data.Width())
+						entry.resizeHeight = strconv.Itoa(entry.data.Height())
+						entry.preview = nil
+					})
+			}
 		})
 		ui.Text(c, fmt.Sprintf(locales.MapLimits(), maps.MaxMapWidth, maps.MaxMapHeight, maps.MaxMapCells)).
 			FontSize(components.FontCaption).

@@ -2,6 +2,7 @@
 package shops
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
+	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/shopview"
@@ -22,6 +24,7 @@ type entryState struct {
 	native         *shop.EntryDraft
 	chapter        *event.ConditionDraft
 	inventory      *shop.Draft
+	originalItems  []shop.Item
 	view           shopview.View
 	preview        *shop.EntryPlan
 	chapterPreview *event.ConditionPlan
@@ -183,25 +186,42 @@ func (page *Page) View(c *ui.Context) {
 
 func (page *Page) navigation(c *ui.Context) {
 	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-		categories := []string{
-			locales.ShopAll(),
-			locales.ShopChapter(),
-			locales.ShopPreparation(),
-			locales.ShopDefault(),
-			locales.ShopWorldmap(),
+		allCategories := []struct {
+			index int
+			label string
+		}{
+			{0, locales.ShopAll()},
+			{int(shop.Chapter) + 1, locales.ShopChapter()},
+			{int(shop.Preparation) + 1, locales.ShopPreparation()},
+			{int(shop.Default) + 1, locales.ShopDefault()},
+			{int(shop.WorldMap) + 1, locales.ShopWorldmap()},
 		}
-		if !slices.Contains(categories, page.sourceChoice) {
-			page.sourceChoice = categories[page.category]
+		var categories []string
+		var categoryIDs []int
+		for _, item := range allCategories {
+			if item.index != 0 && item.index != page.category &&
+				!slices.ContainsFunc(page.all, func(entry shop.Entry) bool {
+					return int(entry.Key.Origin)+1 == item.index
+				}) {
+				continue
+			}
+			categories = append(categories, item.label)
+			categoryIDs = append(categoryIDs, item.index)
+		}
+		if pos := slices.Index(categoryIDs, page.category); pos >= 0 {
+			page.sourceChoice = categories[pos]
+		} else if len(categories) > 0 {
+			page.category = categoryIDs[0]
+			page.sourceChoice = categories[0]
 		}
 		ui.Select(c.Key("source"), &page.sourceChoice, categories).
 			Label(locales.ShopSource()).
 			Tooltip(locales.ShopVersionHelp()).
 			Disabled(page.state.Busy).
 			OnChange(func() {
-				page.category = max(
-					0,
-					slices.Index(categories, page.sourceChoice),
-				)
+				if pos := slices.Index(categories, page.sourceChoice); pos >= 0 {
+					page.category = categoryIDs[pos]
+				}
 				page.selected = -1
 				page.list = ui.ListState{}
 			})
@@ -247,6 +267,7 @@ func (page *Page) navigation(c *ui.Context) {
 		if len(page.rows) == 0 {
 			ui.Text(c, locales.ShopNoEntries()).TextColor(c.Theme().TextMuted)
 		}
+		components.RecordCount(c, len(page.rows))
 		if len(page.warnings) > 0 {
 			ui.Textf(c, "%s: %d", locales.ShopIncomplete(), len(page.warnings)).
 				FontSize(components.FontCaption).
@@ -281,6 +302,9 @@ func (page *Page) draft(source shop.Entry) *entryState {
 				entry.inventory = entry.native.Inventory()
 			}
 		}
+		if entry.inventory != nil {
+			entry.originalItems = slices.Clone(entry.inventory.Items())
+		}
 		page.drafts[source.Key] = entry
 	}
 	return entry
@@ -288,14 +312,24 @@ func (page *Page) draft(source shop.Entry) *entryState {
 
 func (page *Page) detail(c *ui.Context) {
 	if page.selected < 0 || page.selected >= len(page.rows) {
+		components.EmptyPane(c, locales.ShopNoEntries())
 		return
 	}
 	entry := page.draft(page.rows[page.selected])
 	ui.Scroll(c.Key(entry)).Fill().Children(func() {
 		ui.Column(c).Padding(16).Gap(12).Children(func() {
-			ui.Text(c, shopview.Caption(entry.entry.Reference)).
-				FontSize(components.FontSectionTitle).
-				Bold()
+			ui.Column(c.Key("shop-header")).
+				Gap(4).
+				Padding(0, 0, 10, 0).
+				BorderWidth(0, 0, 1, 0).
+				BorderColor(c.Theme().Border).
+				Children(func() {
+					ui.Text(c, shopview.Caption(entry.entry.Reference)).
+						FontSize(components.FontSectionTitle).
+						Bold().
+						Role(ui.RoleHeading).
+						Level(1)
+				})
 			if entry.entry.UsesDefault {
 				ui.Text(c, locales.ShopUsesDefault())
 			}
@@ -377,9 +411,36 @@ func (page *Page) detail(c *ui.Context) {
 	})
 }
 
+func (page *Page) itemCaption(id uint8) string {
+	if table := page.state.Session.Records.Table(records.Items); table != nil &&
+		table.Err == nil {
+		for _, row := range table.Rows {
+			if row.ID == int(id) && row.Name != "" {
+				return fmt.Sprintf("%02X %s", id, row.Name)
+			}
+		}
+	}
+	return fmt.Sprintf("%02X", id)
+}
+
+func (page *Page) itemListSummary(items []shop.Item) string {
+	if len(items) == 0 {
+		return locales.ShopEmpty()
+	}
+	names := make([]string, len(items))
+	for i, item := range items {
+		names[i] = page.itemCaption(item.ID)
+	}
+	return strings.Join(names, ", ")
+}
+
 func (page *Page) actions(c *ui.Context, entry *entryState) {
 	state, s := page.state, page.state.Session
 	stale := !entry.current(s)
+	if !entry.modified() && !stale && !entry.view.Invalid() &&
+		entry.preview == nil && entry.chapterPreview == nil {
+		return
+	}
 	ui.Row(c).Wrap().Gap(8).Children(func() {
 		ui.Button(c, locales.ShopPreview()).
 			Disabled(state.Busy || stale || !entry.modified() || entry.view.Invalid()).
@@ -425,7 +486,7 @@ func (page *Page) actions(c *ui.Context, entry *entryState) {
 	if entry.preview == nil && entry.chapterPreview == nil {
 		return
 	}
-	ui.Column(c.Key("preview")).Gap(6).Children(func() {
+	components.ReviewSurface(c.Key("preview")).Children(func() {
 		var before, after, count int
 		uses := entry.uses
 		var affected []shop.Reference
@@ -433,22 +494,42 @@ func (page *Page) actions(c *ui.Context, entry *entryState) {
 			before, after, count = plan.Before(), plan.After(), plan.Count()
 			uses, affected = plan.Uses(), plan.Affected()
 			ui.Text(c, locales.ShopEntryScope()).
-				FontSize(components.FontCaption)
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 		} else {
 			for _, change := range entry.chapterPreview.Inventories() {
 				before, after, count = change.Before, change.After, change.Count
 			}
 			ui.Text(c, locales.ShopPreviewScope()).
-				FontSize(components.FontCaption)
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 			affected = entry.affected
 		}
-		ui.Textf(c, "%s · %d/%d · 0x%08X → 0x%08X", locales.ShopInventory(), count, shop.MaxItems, before, after).
-			Selectable()
-		ui.Text(c, locales.ShopAffected()).
+		ui.Textf(c, "%s: %s", locales.Before(), page.itemListSummary(entry.originalItems)).
 			FontSize(components.FontCaption).
-			Bold()
-		for _, ref := range affected {
-			ui.Text(c, shopview.Caption(ref)).FontSize(components.FontCaption)
+			TextColor(c.Theme().TextMuted)
+		var currentItems []shop.Item
+		if entry.inventory != nil {
+			currentItems = entry.inventory.Items()
+		}
+		afterText := page.itemListSummary(currentItems)
+		if len(currentItems) == 0 && len(entry.originalItems) > 0 {
+			afterText = locales.ShopDiffEmpty()
+		}
+		ui.Textf(c, "%s: %s", locales.After(), afterText).
+			FontSize(components.FontCaption)
+		ui.Textf(c, "%s · %d/%d · 0x%08X → 0x%08X", locales.ShopInventory(), count, shop.MaxItems, before, after).
+			Font("monospace").
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted).
+			Selectable()
+		if len(affected) > 0 {
+			ui.Text(c, locales.ShopAffected()).
+				FontSize(components.FontCaption).
+				Bold()
+			for _, ref := range affected {
+				ui.Text(c, shopview.Caption(ref)).FontSize(components.FontCaption)
+			}
 		}
 		if len(uses) > 0 {
 			ui.Text(c, locales.ShopKnownEntries()).
@@ -462,32 +543,39 @@ func (page *Page) actions(c *ui.Context, entry *entryState) {
 		ui.Text(c, locales.ShopReferenceLimit()).
 			FontSize(components.FontCaption).
 			TextColor(c.Theme().TextMuted)
-		ui.PrimaryButton(c, locales.ShopApply()).
-			Disabled(state.Busy || stale || entry.view.Invalid()).
-			OnClick(func() {
-				if entry.chapterPreview != nil {
-					state.SetErr(
-						state.Edit(
-							func() error {
-								return s.Events.ApplyConditions(
-									entry.chapterPreview,
-								)
-							},
-						),
-					)
-				} else {
-					state.SetErr(
-						state.Edit(
-							func() error {
-								return s.Shops.Apply(entry.preview)
-							},
-						),
-					)
-				}
-				if state.Err == nil {
-					delete(page.drafts, entry.entry.Key)
-					state.HistoryEpoch++
-				}
-			})
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, locales.ShopApply()).
+				Disabled(state.Busy || stale || entry.view.Invalid()).
+				OnClick(func() {
+					if entry.chapterPreview != nil {
+						state.SetErr(
+							state.Edit(
+								func() error {
+									return s.Events.ApplyConditions(
+										entry.chapterPreview,
+									)
+								},
+							),
+						)
+					} else {
+						state.SetErr(
+							state.Edit(
+								func() error {
+									return s.Shops.Apply(entry.preview)
+								},
+							),
+						)
+					}
+					if state.Err == nil {
+						delete(page.drafts, entry.entry.Key)
+						state.HistoryEpoch++
+					}
+				})
+			ui.Button(c, locales.Cancel()).
+				Disabled(state.Busy).
+				OnClick(func() {
+					entry.changed()
+				})
+		})
 	})
 }

@@ -83,8 +83,17 @@ func (v *Page) locationEditor(
 		}, func(c *ui.Context) {
 			v.locationRows(c, state, entry, stale)
 			if len(entry.data.Events()) == 0 {
-				ui.Text(c, locales.LocationEmpty()).
-					TextColor(c.Theme().TextMuted)
+				ui.Column(c.Key("location-empty")).Gap(8).Children(func() {
+					ui.Text(c, locales.LocationEmpty()).
+						TextColor(c.Theme().TextMuted)
+					ui.Button(c.Key("location-empty-add"), locales.LocationAdd()).
+						AlignSelf(ui.Start).
+						Disabled(state.Busy || stale || entry.location.adding).
+						OnClick(func() {
+							entry.location.adding = true
+							entry.location.moving = false
+						})
+				})
 			} else {
 				v.locationInspector(c, state, entry)
 			}

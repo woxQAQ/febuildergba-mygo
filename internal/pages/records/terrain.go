@@ -216,6 +216,9 @@ func (a *form) profileTerrain(
 				}
 			}
 			format := v.format
+			ui.Text(c, locales.TerrainImpassableHint()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 			width := components.WorkspaceWidth(c, a.state)
 			available := max(float32(300), width-a.sidebar-40)
 			matched := false
@@ -396,6 +399,11 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 						}
 					})
 			})
+			components.NoticeBanner(
+				c.Key("globals-warning"),
+				c.Theme().Warning,
+				locales.TerrainGlobalsWarning(),
+			)
 			if gd.draft == nil {
 				ui.Text(c, components.ErrorText(gd.err)).
 					TextColor(c.Theme().Danger)
@@ -475,7 +483,10 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 						AlignItems(ui.Center).
 						Children(func() {
 							ui.Text(c, locales.TerrainName()).Bold()
-							ui.Text(c, "").PaddingX(6)
+							ui.Text(c, terrainColumn(gd.draft.Kind())).
+								FontSize(components.FontCaption).
+								TextAlign(ui.End).
+								PaddingX(6)
 							for id := range values {
 								name := locales.Label(v.format.NameKey(id))
 								if query != "" &&
@@ -556,12 +567,60 @@ func (a *form) terrainGlobalPreview(
 ) {
 	plan := gd.plan
 	move := plan.Move()
-	ui.Column(c.Key("global-preview")).
-		Gap(8).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
-		Children(func() {
+	components.ReviewSurface(c.Key("global-preview")).Children(func() {
+		ui.Row(c).Wrap().Gap(12).Children(func() {
+			for _, change := range move.Changes {
+				ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
+					FontSize(components.FontCaption)
+			}
+		})
+		if len(move.Shared) > 0 {
+			ui.Text(c, locales.TerrainShared()).
+				FontSize(components.FontCaption).
+				Tooltip(locales.TerrainSharedHelp())
+			ui.Scroll(c.Key("shared")).
+				MaxHeight(100).
+				Gap(2).
+				Children(func() {
+					for _, ref := range move.Shared {
+						ui.Textf(c, "%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
+							FontSize(components.FontCaption)
+					}
+				})
+		}
+		ui.Text(c, locales.TerrainGlobalsHelp()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		ui.PrimaryButton(c, locales.TerrainApply()).
+			AlignSelf(ui.Start).
+			Disabled(a.state.Busy || gd.invalid() || !plan.Current(a.state.Session.Terrain)).
+			OnClick(func() {
+				if a.state.Busy || gd.plan != plan ||
+					!plan.Current(a.state.Session.Terrain) {
+					return
+				}
+				gd.err = a.state.Edit(
+					func() error {
+						return a.state.Session.Terrain.ApplyGlobal(plan)
+					},
+				)
+				if gd.err == nil {
+					a.state.Session.Refresh()
+					gd.draft, gd.err = a.state.Session.Terrain.NewGlobalDraft(
+						gd.draft.Kind(),
+					)
+					gd.plan = nil
+					gd.inputs = make(map[int]*terrainInput)
+				}
+			})
+	})
+}
+
+func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
+	plan := v.plan
+	components.ReviewSurface(c.Key("preview")).Children(func() {
+		for _, move := range plan.Moves() {
+			ui.Text(c, terrainColumn(move.Kind)).Bold()
 			ui.Row(c).Wrap().Gap(12).Children(func() {
 				for _, change := range move.Changes {
 					ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
@@ -572,7 +631,7 @@ func (a *form) terrainGlobalPreview(
 				ui.Text(c, locales.TerrainShared()).
 					FontSize(components.FontCaption).
 					Tooltip(locales.TerrainSharedHelp())
-				ui.Scroll(c.Key("shared")).
+				ui.Scroll(c.Key(move.Kind)).
 					MaxHeight(100).
 					Gap(2).
 					Children(func() {
@@ -582,81 +641,27 @@ func (a *form) terrainGlobalPreview(
 						}
 					})
 			}
-			ui.Text(c, locales.TerrainGlobalsHelp()).
-				FontSize(components.FontCaption)
-			ui.Button(c, locales.TerrainApply()).
-				Disabled(a.state.Busy || gd.invalid() || !plan.Current(a.state.Session.Terrain)).
-				OnClick(func() {
-					if a.state.Busy || gd.plan != plan ||
-						!plan.Current(a.state.Session.Terrain) {
-						return
-					}
-					gd.err = a.state.Edit(
-						func() error {
-							return a.state.Session.Terrain.ApplyGlobal(plan)
-						},
-					)
-					if gd.err == nil {
-						a.state.Session.Refresh()
-						gd.draft, gd.err = a.state.Session.Terrain.NewGlobalDraft(
-							gd.draft.Kind(),
-						)
-						gd.plan = nil
-						gd.inputs = make(map[int]*terrainInput)
-					}
-				})
-		})
-}
-
-func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
-	plan := v.plan
-	ui.Column(c.Key("preview")).
-		Gap(8).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
-		Children(func() {
-			for _, move := range plan.Moves() {
-				ui.Text(c, terrainColumn(move.Kind)).Bold()
-				ui.Row(c).Wrap().Gap(12).Children(func() {
-					for _, change := range move.Changes {
-						ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
-							FontSize(components.FontCaption)
-					}
-				})
-				if len(move.Shared) > 0 {
-					ui.Text(c, locales.TerrainShared()).
-						FontSize(components.FontCaption).
-						Tooltip(locales.TerrainSharedHelp())
-					ui.Scroll(c.Key(move.Kind)).
-						MaxHeight(100).
-						Gap(2).
-						Children(func() {
-							for _, ref := range move.Shared {
-								ui.Textf(c, "%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
-									FontSize(components.FontCaption)
-							}
-						})
+		}
+		ui.Text(c, locales.TerrainApplyHelp()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
+		ui.PrimaryButton(c, locales.TerrainApply()).
+			AlignSelf(ui.Start).
+			Disabled(a.state.Busy || v.invalid() || !plan.Current(a.state.Session.Terrain)).
+			OnClick(func() {
+				if a.state.Busy || v.plan != plan ||
+					!plan.Current(a.state.Session.Terrain) {
+					return
 				}
-			}
-			ui.Text(c, locales.TerrainApplyHelp()).
-				FontSize(components.FontCaption)
-			ui.Button(c, locales.TerrainApply()).
-				Disabled(a.state.Busy || v.invalid() || !plan.Current(a.state.Session.Terrain)).
-				OnClick(func() {
-					if a.state.Busy || v.plan != plan ||
-						!plan.Current(a.state.Session.Terrain) {
-						return
-					}
-					v.err = a.state.Edit(
-						func() error {
-							return a.state.Session.Terrain.Apply(plan)
-						},
-					)
-					if v.err == nil {
-						a.state.Session.Refresh()
-						reload()
-					}
-				})
-		})
+				v.err = a.state.Edit(
+					func() error {
+						return a.state.Session.Terrain.Apply(plan)
+					},
+				)
+				if v.err == nil {
+					a.state.Session.Refresh()
+					reload()
+				}
+			})
+	})
 }

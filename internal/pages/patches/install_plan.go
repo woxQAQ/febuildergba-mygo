@@ -17,15 +17,17 @@ func (p *Page) installPlan(
 	c *ui.Context,
 	plan *patch.InstallPlan,
 	scope string,
-	apply func(),
+	apply, cancel func(),
 ) {
 	current := plan.Current(p.state.Session.PatchInstall)
-	if !current {
-		ui.Text(c, components.ErrorText(rom.ErrStale)).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().Danger)
-	}
-	ui.Column(c.Key("moves")).Gap(4).Children(func() {
+	components.ReviewSurface(c.Key("moves")).Children(func() {
+		if !current {
+			components.NoticeBanner(
+				c.Key("stale"),
+				c.Theme().Danger,
+				components.ErrorText(rom.ErrStale),
+			)
+		}
 		shown := plan.Moves()
 		for _, move := range shown {
 			ui.Text(c, installMoveText(move)).
@@ -43,9 +45,11 @@ func (p *Page) installPlan(
 		}
 		conflicts := plan.Conflicts()
 		if len(conflicts) > 0 {
-			ui.Text(c, locales.PatchesInstallConflicts()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
+			components.NoticeBanner(
+				c.Key("conflicts"),
+				c.Theme().Danger,
+				locales.PatchesInstallConflicts(),
+			)
 			for _, conflict := range conflicts {
 				ui.Text(c, installConflictText(conflict)).
 					Font("monospace").
@@ -60,9 +64,16 @@ func (p *Page) installPlan(
 		if len(conflicts) > 0 {
 			label = locales.PatchesInstallAuthorize()
 		}
-		ui.Button(c, label).
-			Disabled(p.state.Busy || !current).
-			OnClick(apply)
+		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.PrimaryButton(c, label).
+				Disabled(p.state.Busy || !current).
+				OnClick(apply)
+			if cancel != nil {
+				ui.Button(c, locales.Cancel()).
+					Disabled(p.state.Busy).
+					OnClick(cancel)
+			}
+		})
 	})
 }
 
