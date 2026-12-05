@@ -142,7 +142,7 @@ func (a *Page) tableLayout(c *ui.Context) {
 					{
 						locales.TableStartAddress(),
 						&draft.address,
-						112,
+						118,
 						locales.RomAddress(),
 					},
 					{
@@ -169,33 +169,36 @@ func (a *Page) tableLayout(c *ui.Context) {
 								OnClick(func() {
 									draft.inputs[index].Focus(c)
 								})
-							components.TextDraft(
-								a.state,
-								ui.TextInput(c, field.value).
-									Width(field.width).
-									Height(24).
-									Padding(3, 6).Bind(&draft.inputs[index]).
-									Label(field.label).
-									Tooltip(field.help).
-									FontFeatures("tnum").TextAlign(ui.End).
-									Disabled(a.state.Busy).
-									OnChange(func() {
-										draft.err = nil
-									}).
-									OnSubmit(func() {
-										a.applyTableLayout(c)
-									}),
-							)
+							inputField := ui.TextInput(c, field.value).
+								Width(field.width).
+								Height(24).
+								Padding(3, 6).Bind(&draft.inputs[index]).
+								Label(field.label).
+								Tooltip(field.help).
+								FontFeatures("tnum").TextAlign(ui.End).
+								Disabled(a.state.Busy).
+								OnChange(func() {
+									draft.err = nil
+								}).
+								OnSubmit(func() {
+									a.applyTableLayout(c)
+								})
+							if index == 0 {
+								inputField.Font("monospace")
+							}
+							components.TextDraft(a.state, inputField)
 						})
 				}
 				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 					mode := locales.AutomaticLayout()
+					modeColor := c.Theme().TextMuted
 					if table.Manual {
 						mode = locales.ManualLayout()
+						modeColor = c.Theme().Warning
 					}
 					ui.Text(c, mode).
 						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted).
+						TextColor(modeColor).
 						Tooltip(locales.LayoutScope())
 					if table.Manual {
 						ui.Button(c, locales.ResetLayout()).

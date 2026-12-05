@@ -72,9 +72,22 @@
   "animation_selector": "选择方式",
   "animation_selector_item": "道具",
   "animation_sp_select_change": "职业 {class} 第 {row} 行：{before} → {after}",
-  "@animation_sp_select_change": { "placeholders": { "class": { "type": "int" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
+  "@animation_sp_select_change": {
+    "placeholders": {
+      "class": { "type": "int" },
+      "row": { "type": "int" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
   "animation_shared_line": "{payload} {address} · 记录 {records}",
-  "@animation_shared_line": { "placeholders": { "payload": { "type": "String" }, "address": { "type": "String" }, "records": { "type": "String" } } },
+  "@animation_shared_line": {
+    "placeholders": {
+      "payload": { "type": "String" },
+      "address": { "type": "String" },
+      "records": { "type": "String" }
+    }
+  },
   "animation_shared_payloads": "这些字节同时被其他记录引用：",
   "animation_tile_sheet": "图块表",
   "animation_sp_change": "职业 {class} 第 {row} 行：动画 {before} → {after}{copied}",
@@ -287,7 +300,14 @@
   "sound_foot_steps": "职业足音",
   "sound_list_background": "背景",
   "sound_list_change": "{table} 第 {row} 行：{before} → {after}",
-  "@sound_list_change": { "placeholders": { "table": { "type": "String" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
+  "@sound_list_change": {
+    "placeholders": {
+      "table": { "type": "String" },
+      "row": { "type": "int" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
   "sound_list_cg_id": "CG ID",
   "sound_list_character": "人物",
   "sound_list_group_address": "指针地址",
@@ -1544,7 +1564,10 @@
   "workspace_navigation": "编辑器分组",
   "workspace_pages": "编辑器页面",
   "workspace_tool_windows": "工具窗口",
-  "empty_detail": "支持 FE6、FE7J／U 和 FE8J／U。",
+  "workspace_toggle_rail": "切换导航栏",
+  "empty_detail": "打开火焰之纹章 GBA ROM 镜像（.gba，8–32 MiB）开始编辑。",
+  "empty_editions": "支持版本",
+  "empty_capabilities": "工作区编辑器",
   "units": "人物",
   "classes": "职业",
   "items": "道具",

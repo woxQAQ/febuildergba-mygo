@@ -265,6 +265,7 @@ func (p *Page) View(c *ui.Context) {
 	p.filter(entry)
 	p.sidebar.Render(
 		c,
+		p.state,
 		340,
 		func() {
 			p.navigation(c, entry)

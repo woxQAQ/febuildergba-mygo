@@ -179,7 +179,7 @@ func (p *Page) comparisonFor(row text.FileEntry) *editor.DiffState {
 // Theme and font size follow the window defaults.
 func (p *Page) comparisonView(c *ui.Context, row text.FileEntry) {
 	diff := p.comparisonFor(row)
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, p.state)
 	if width-24 >= comparisonSplitWidth {
 		diff.Layout = editor.DiffSplit
 		ui.Row(c.Key("sides")).Gap(12).Children(func() {

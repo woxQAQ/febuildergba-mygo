@@ -170,6 +170,7 @@ func (page *Page) View(c *ui.Context) {
 	page.refresh()
 	page.sidebar.Render(
 		c,
+		page.state,
 		300,
 		func() {
 			page.navigation(c)

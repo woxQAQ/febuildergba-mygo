@@ -52,10 +52,11 @@ type documentState struct {
 type State struct {
 	*documentState
 
-	// Focus and draft commands are recomputed by the visible page each build.
+	// Focus, draft commands and workspace chrome geometry are recomputed each build.
 	TextFocused  bool
 	HistoryClaim HistoryClaim
 	DraftHistory *History
+	RailWidth    float32
 }
 
 func New() *State {

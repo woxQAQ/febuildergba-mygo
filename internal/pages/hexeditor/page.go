@@ -159,14 +159,19 @@ func (a *Page) Open(address, length int) {
 }
 
 func (a *Page) View(c *ui.Context) {
-	ui.Column(c.Key("hex-editor")).Grow(1).Padding(12).Gap(10).Children(func() {
-		ui.Text(c, locales.HexScope()).TextColor(c.Theme().TextMuted)
+	t := c.Theme()
+	ui.Column(c.Key("hex-editor")).Grow(1).Padding(14).Gap(10).Children(func() {
+		ui.Text(c, locales.HexScope()).
+			FontSize(components.FontCaption).
+			TextColor(t.TextMuted)
 		ui.Row(c).Gap(12).AlignItems(ui.End).Children(func() {
 			ui.Field(c, locales.RomAddress(), func() {
 				components.TextDraft(
 					a.state,
 					ui.TextInput(c, &a.raw.address).
 						Width(190).
+						Font("monospace").
+						FontFeatures("tnum").
 						Disabled(a.state.Busy),
 				)
 			})
@@ -175,6 +180,8 @@ func (a *Page) View(c *ui.Context) {
 					a.state,
 					ui.TextInput(c, &a.raw.length).
 						Width(100).
+						FontFeatures("tnum").
+						TextAlign(ui.End).
 						Disabled(a.state.Busy),
 				)
 			})
@@ -183,10 +190,12 @@ func (a *Page) View(c *ui.Context) {
 				OnClick(a.readRaw)
 		})
 		if a.raw.err != nil {
-			ui.Text(c, components.ErrorText(a.raw.err))
+			ui.Text(c, components.ErrorText(a.raw.err)).
+				TextColor(t.Danger)
 		}
 		if a.raw.region == nil {
-			ui.Text(c, locales.RawReadFirst())
+			ui.Text(c, locales.RawReadFirst()).
+				TextColor(t.TextMuted)
 			return
 		}
 		original := a.raw.region.Bytes()
@@ -204,15 +213,20 @@ func (a *Page) View(c *ui.Context) {
 			length != len(original)
 		stale := a.raw.region.Revision() != a.state.Session.Document.State().Revision
 		if stale {
-			ui.Text(c, locales.RawStale())
+			ui.Text(c, locales.RawStale()).TextColor(t.Warning)
 		} else if moved {
-			ui.Text(c, locales.RawReadFirst())
+			ui.Text(c, locales.RawReadFirst()).TextColor(t.TextMuted)
 		}
 		ui.Textf(c, "0x%08X – 0x%08X", a.raw.region.Address(), a.raw.region.Address()+len(original)-1).
-			Font("monospace")
-		ui.Row(c).Grow(1).Gap(16).AlignItems(ui.Stretch).Children(func() {
+			Font("monospace").
+			FontSize(components.FontCaption).
+			TextColor(t.TextMuted)
+		ui.Row(c).Grow(1).Gap(14).AlignItems(ui.Stretch).Children(func() {
 			ui.Column(c.Key("original")).Grow(1).Gap(6).Children(func() {
-				caption := ui.Text(c, locales.OriginalBytes())
+				caption := ui.Text(c, locales.OriginalBytes()).
+					FontSize(components.FontCaption).
+					FontWeight(600).
+					TextColor(t.TextMuted)
 				ui.TextArea(c.Key(a.raw.generation), &a.raw.original).
 					ReadOnly(true).
 					Font("monospace").
@@ -220,7 +234,10 @@ func (a *Page) View(c *ui.Context) {
 					LabelledBy(caption)
 			})
 			ui.Column(c.Key("replacement")).Grow(1).Gap(6).Children(func() {
-				caption := ui.Text(c, locales.EditedBytes())
+				caption := ui.Text(c, locales.EditedBytes()).
+					FontSize(components.FontCaption).
+					FontWeight(600).
+					TextColor(t.TextMuted)
 				components.TextDraft(
 					a.state,
 					ui.TextArea(c.Key(a.raw.generation), &a.raw.text).
@@ -233,13 +250,21 @@ func (a *Page) View(c *ui.Context) {
 		})
 		a.referencesSection(c)
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Button(c, locales.ApplyBytes()).
-				Disabled(a.state.Busy || stale || moved || err != nil || changed == 0).
+			canApply := !a.state.Busy && !stale && !moved && err == nil && changed > 0
+			applyButton := ui.Button
+			if canApply {
+				applyButton = ui.PrimaryButton
+			}
+			applyButton(c, locales.ApplyBytes()).
+				Disabled(!canApply).
 				OnClick(a.applyRaw)
 			if err != nil {
-				ui.Text(c, locales.InvalidHex())
+				ui.Text(c, locales.InvalidHex()).TextColor(t.Danger)
 			} else {
-				ui.Textf(c, "%d %s", changed, locales.ChangedBytes())
+				ui.Textf(c, "%d %s", changed, locales.ChangedBytes()).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
+					TextColor(t.TextMuted)
 			}
 		})
 	})

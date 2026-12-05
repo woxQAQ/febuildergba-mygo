@@ -233,7 +233,7 @@ func (a *form) recordFields(
 		[]string{records.GroupCombat, records.GroupWeapon, records.GroupGeneral},
 		extra...)
 	groups = append(groups, records.GroupAdvanced)
-	ui.Column(c.Key("field-groups")).Gap(24).Children(func() {
+	ui.Column(c.Key("field-groups")).Gap(18).Children(func() {
 		for _, group := range groups {
 			if len(sections[group]) == 0 {
 				continue
@@ -269,7 +269,7 @@ func (a *form) inlineSection(
 	if group == records.GroupWeapon {
 		columns = 4
 	}
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	if width-a.sidebar-32 < 680 || width-a.sidebar-40 < 440 {
 		columns = 1
 	}

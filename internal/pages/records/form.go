@@ -206,7 +206,7 @@ func (a *form) View(
 							TextColor(c.Theme().TextMuted)
 					}
 					if kind == records.Chapters {
-						width, _ := c.Size()
+						width := components.WorkspaceWidth(c, a.state)
 						a.chapter.Render(
 							c,
 							a.state,

@@ -157,6 +157,7 @@ func (page *Page) View(c *ui.Context) {
 	page.refresh()
 	page.sidebar.Render(
 		c,
+		page.state,
 		244,
 		func() {
 			page.navigation(c)
@@ -298,7 +299,9 @@ func (page *Page) load(id int) {
 func (page *Page) detail(c *ui.Context) {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
 		page.editor.Deactivate()
-		ui.Text(c, locales.NoResults()).Padding(24)
+		ui.Text(c, locales.NoResults()).
+			Padding(16).
+			TextColor(c.Theme().TextMuted)
 		return
 	}
 	entry := page.rows[page.selected]
@@ -317,22 +320,26 @@ func (page *Page) detail(c *ui.Context) {
 		return
 	}
 	p, v := page.portrait, page.viewFor(entry.ID)
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, page.state)
+	t := c.Theme()
 	ui.Column(c.Key(entry.ID)).Fill().Children(func() {
 		ui.Row(c).
 			Wrap().
-			Padding(14, 16).
+			Padding(12, 16).
 			Gap(10).
 			AlignItems(ui.Center).
+			BorderWidth(0, 0, 1, 0).
+			BorderColor(t.Border).
 			Children(func() {
 				ui.Textf(c, "%04X", entry.ID).
 					FontSize(components.FontTitle).
-					FontFeatures("tnum")
+					FontFeatures("tnum").
+					TextColor(t.TextMuted)
 				name := entry.Name
 				if name == "" {
 					name = portraitKind(entry)
 				}
-				ui.Text(c, name).FontSize(components.FontTitle).Grow(1)
+				ui.Text(c, name).FontSize(components.FontTitle).Bold().Grow(1)
 				if page.sheet != nil {
 					page.editor.RenderButtons(
 						c,
@@ -345,11 +352,11 @@ func (page *Page) detail(c *ui.Context) {
 					)
 				}
 			})
-		if width-page.sidebar.Width() >= 820 {
+		if width-page.sidebar.Width() >= 780 {
 			ui.Row(c).Grow(1).AlignItems(ui.Stretch).Children(func() {
 				ui.Scroll(c.Key("workspace")).
 					Grow(1).
-					Padding(0, 16, 16, 16).
+					Padding(16).
 					Gap(16).
 					Children(func() {
 						page.workspace(c, p, v)
@@ -357,9 +364,10 @@ func (page *Page) detail(c *ui.Context) {
 				ui.Scroll(c.Key("inspector")).
 					Width(300).
 					Padding(16).
-					Gap(20).
+					Gap(18).
+					Background(components.BrowserSurface(t)).
 					BorderWidth(0, 0, 0, 1).
-					BorderColor(c.Theme().Border).
+					BorderColor(t.Border).
 					Children(func() {
 						page.inspector(c, p, v)
 					})
@@ -367,8 +375,8 @@ func (page *Page) detail(c *ui.Context) {
 		} else {
 			ui.Scroll(c.Key("narrow")).
 				Grow(1).
-				Padding(0, 16, 16, 16).
-				Gap(20).
+				Padding(16).
+				Gap(18).
 				Children(func() {
 					page.workspace(c, p, v)
 					page.inspector(c, p, v)

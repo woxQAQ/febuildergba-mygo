@@ -117,8 +117,8 @@ func (a *form) profile(
 						a.profileTerrain(c, row, entry)
 					case profileDefeatTab:
 						if a.defeatView != nil {
-							width, _ := c.Size()
-							a.defeatView(c, row.ID, width-a.sidebar-32)
+							width := components.WorkspaceWidth(c, a.state)
+							a.defeatView(c, row.ID, max(0, width-a.sidebar-32))
 						}
 					case profileSupportTab:
 						a.profileSupports(c, row, entry)
@@ -181,7 +181,10 @@ func (a *form) profileIdentity(
 		WidthPercent(100).
 		MinWidth(0).
 		Wrap().
-		Gap(12).
+		Gap(14).
+		Padding(0, 0, 14, 0).
+		BorderWidth(0, 0, 1, 0).
+		BorderColor(c.Theme().Border).
 		AlignItems(ui.Start).
 		Children(func() {
 			a.profilePortrait(c, kind, row, entry, preview)

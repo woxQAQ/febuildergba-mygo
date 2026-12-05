@@ -91,7 +91,7 @@ func (a *form) profileAbilities(
 	if entry.estimate && parseErr != nil {
 		referenceErr = edit.ErrValue
 	}
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	available := max(float32(300), width-a.sidebar-40)
 	ui.Column(c.Key("profile-abilities")).Gap(6).Children(func() {
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {

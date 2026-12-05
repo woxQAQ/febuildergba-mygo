@@ -178,30 +178,36 @@ func (p *Page) View(c *ui.Context) {
 	if !p.scanned {
 		p.Scan()
 	}
+	t := c.Theme()
 	ui.Column(c.Key("diagnostic")).Fill().Children(func() {
 		ui.Row(c.Key("tools")).
 			Wrap().
-			Gap(8).
-			Padding(10, 12).
+			Gap(10).
+			Padding(8, 12).
 			AlignItems(ui.Center).
+			Background(components.ChromeSurface(t)).
 			BorderWidth(0, 0, 1, 0).
-			BorderColor(c.Theme().Border).
+			BorderColor(t.Border).
 			Children(func() {
 				ui.Button(c, locales.DiagnosticRescan()).
 					Disabled(p.state.Busy).
 					OnClick(p.Scan)
 				ui.Checkbox(c.Key("only-errors"), &p.onlyErr, locales.DiagnosticOnlyErrors()).
 					OnChange(p.filter)
-				ui.Text(c, p.summary()).TextColor(c.Theme().TextMuted)
+				ui.Text(c, p.summary()).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
+					TextColor(t.TextMuted)
 			})
 		if p.err != nil {
 			ui.Text(c, components.ErrorText(p.err)).
 				Padding(10, 12).
-				TextColor(c.Theme().Danger)
+				TextColor(t.Danger)
 			return
 		}
 		p.sidebar.Render(
 			c,
+			p.state,
 			240,
 			func() {
 				p.resourceList(c)
@@ -297,7 +303,15 @@ func (p *Page) findings(c *ui.Context) {
 			// value stays reachable through the tooltip.
 			switch column {
 			case 0:
-				components.TableCell(c, severityLabel(finding))
+				cell := components.TableCell(c, severityLabel(finding))
+				if row != p.selected {
+					switch finding.Severity {
+					case diagnostic.Error:
+						cell.TextColor(c.Theme().Danger)
+					case diagnostic.Warning:
+						cell.TextColor(c.Theme().Warning)
+					}
+				}
 			case 1:
 				components.TableCell(c, codeLabel(finding))
 			case 2:

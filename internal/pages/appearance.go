@@ -33,7 +33,7 @@ func (w *Workspace) appearanceControl(c *ui.Context) {
 	icon := icons.Lucide.SunMoon()
 	width, _ := c.Size()
 	var button ui.Element
-	if width < 960 {
+	if width < 1040 {
 		button = components.ActionButton(
 			c.Key("interface-appearance"),
 			icon,

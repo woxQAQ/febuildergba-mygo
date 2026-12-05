@@ -167,7 +167,7 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 			})
 		}
 	}
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	available := min(float32(800), max(float32(300), width-a.sidebar-40))
 	ui.ScrollHorizontal(c.Key(v.generation)).
 		Width(available).

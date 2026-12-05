@@ -209,7 +209,7 @@ func (p *Page) refreshRoutes() error {
 func (p *Page) viewRoutes(c *ui.Context) {
 	err := p.refreshRoutes()
 	r := &p.routes
-	p.sidebar.Render(c, 260, func() {
+	p.sidebar.Render(c, p.state, 260, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,

@@ -94,59 +94,74 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 		return
 	}
 	stale := !plan.Current(view.images)
-	ui.Column(c).Gap(8).Children(func() {
-		if stale {
-			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
-		}
-		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
-			bounds := plan.Bounds()
-			scale := float32(2)
-			if view.ref.Kind == graphics.ItemIcon {
-				scale = 4
+	t := c.Theme()
+	ui.Column(c).
+		Gap(10).
+		Padding(12).
+		Background(StageSurface(t)).
+		Border(1, t.Border).
+		Radius(t.Radius).
+		Children(func() {
+			if stale {
+				ui.Text(c, locales.AssetImportStale()).TextColor(t.Danger)
 			}
-			ui.Image(c, view.imported).
-				Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
-				Label(locales.ImportedImage())
-			ui.Column(c).Gap(6).Grow(1).Children(func() {
-				ui.Text(c, locales.ImportedImage()).Bold()
-				if view.ref.Kind == graphics.Portrait {
-					ui.Text(c, locales.PortraitColors()).
-						FontSize(FontCaption).
-						TextColor(c.Theme().TextMuted)
+			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
+				bounds := plan.Bounds()
+				scale := float32(2)
+				if view.ref.Kind == graphics.ItemIcon {
+					scale = 4
 				}
-				assetUses(c, plan)
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.PrimaryButton(c, locales.ApplyImage()).
-						Disabled(state.Busy || stale).
-						OnClick(func() {
-							if state.Busy || view.edit != plan ||
-								state.Session == nil ||
-								view.images != state.Session.Images ||
-								!plan.Current(view.images) {
-								state.SetErr(rom.ErrStale)
-								return
-							}
-							if err := state.Edit(
-								func() error {
-									return state.Session.Images.Apply(plan)
-								},
-							); err != nil {
-								state.SetErr(err)
-								return
-							}
-							state.SetErr(nil)
-							view.edit, view.imported, view.request = nil, nil, nil
-							view.file.Focus(c)
-						})
-					ui.Button(c, locales.Cancel()).Disabled(state.Busy).
-						OnClick(func() {
-							view.edit, view.imported, view.request = nil, nil, nil
-							view.file.Focus(c)
-						})
+				ui.Box(c).
+					Padding(6).
+					Background(t.Background).
+					Border(1, t.Border).
+					Radius(max(t.Radius-1, 2)).
+					Shrink(0).
+					Children(func() {
+						ui.Image(c, view.imported).
+							Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
+							Label(locales.ImportedImage())
+					})
+				ui.Column(c).Gap(6).Grow(1).MinWidth(0).Children(func() {
+					ui.Text(c, locales.ImportedImage()).Bold()
+					if view.ref.Kind == graphics.Portrait {
+						ui.Text(c, locales.PortraitColors()).
+							FontSize(FontCaption).
+							TextColor(t.TextMuted)
+					}
+					assetUses(c, plan)
+					ui.Row(c).Wrap().Gap(8).Children(func() {
+						ui.PrimaryButton(c, locales.ApplyImage()).
+							Disabled(state.Busy || stale).
+							OnClick(func() {
+								if state.Busy || view.edit != plan ||
+									state.Session == nil ||
+									view.images != state.Session.Images ||
+									!plan.Current(view.images) {
+									state.SetErr(rom.ErrStale)
+									return
+								}
+								if err := state.Edit(
+									func() error {
+										return state.Session.Images.Apply(plan)
+									},
+								); err != nil {
+									state.SetErr(err)
+									return
+								}
+								state.SetErr(nil)
+								view.edit, view.imported, view.request = nil, nil, nil
+								view.file.Focus(c)
+							})
+						ui.Button(c, locales.Cancel()).Disabled(state.Busy).
+							OnClick(func() {
+								view.edit, view.imported, view.request = nil, nil, nil
+								view.file.Focus(c)
+							})
+					})
 				})
 			})
 		})
-	})
 }
 
 func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {

@@ -12,7 +12,7 @@ import (
 )
 
 func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	available := max(float32(0), width-a.sidebar-32)
 	preview := a.previewFor(records.Items, row.ID)
 	options := []string{"weapon_type", "weapon_rank", "combat.range"}
@@ -46,27 +46,36 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 						AlignItems(ui.Start).
 						Children(func() {
 							if preview != nil {
-								ui.ButtonBase(c.Key("icon-link")).
+								t := c.Theme()
+								iconBtn := ui.ButtonBase(c.Key("icon-link")).
 									Bind(&a.itemIcon).
-									Size(36, 36).
-									Padding(2).
+									Size(40, 40).
+									Padding(3).
+									Radius(t.Radius).
+									Background(components.StageSurface(t)).
+									Border(1, t.Border).
 									FocusRing(true).
 									Label(locales.OpenReference(locales.ItemIconTable())).
 									Tooltip(locales.ItemIconOpenHelp()).
 									Disabled(a.state.Busy || a.openItemIcon == nil).
 									OnClick(func() {
 										a.openItemIcon(preview.ref.ID, row.ID)
-									}).
-									Children(func() {
-										if preview.bitmap != nil {
-											ui.Image(c, preview.bitmap).
-												Size(32, 32).
-												Label(row.Name + " " + locales.ImagePreview())
-										} else {
-											ui.Text(c, "—").
-												TextColor(c.Theme().TextMuted)
-										}
 									})
+								if iconBtn.Hovered() {
+									iconBtn.Cursor(ui.CursorPointer).
+										Background(t.SurfaceHover).
+										BorderColor(t.Accent)
+								}
+								iconBtn.Children(func() {
+									if preview.bitmap != nil {
+										ui.Image(c, preview.bitmap).
+											Size(32, 32).
+											Label(row.Name + " " + locales.ImagePreview())
+									} else {
+										ui.Text(c, "—").
+											TextColor(t.TextMuted)
+									}
+								})
 							}
 							ui.Textf(c, "%02X", row.ID).
 								Margin(9, 0, 0, 0).

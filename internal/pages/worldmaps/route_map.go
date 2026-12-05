@@ -104,14 +104,14 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 		)*scale, float32(
 			worldmap.MapHeight,
 		)*scale
-		windowWidth, _ := c.Size()
+		windowWidth := components.WorkspaceWidth(c, p.state)
 		viewWidth := min(width+2, max(120, windowWidth-p.sidebar.Width()-36))
 		ui.ScrollBoth(c.Key("route-viewport")).
 			Width(viewWidth).
 			Height(min(height+2, 342)).
 			Shrink(0).
 			TrackScroll(&v.scroll).
-			Background(c.Theme().Surface).
+			Background(components.StageSurface(c.Theme())).
 			BorderWidth(1).
 			BorderColor(c.Theme().Border).
 			Children(func() {

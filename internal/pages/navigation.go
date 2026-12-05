@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"runtime"
 	"slices"
 
 	"github.com/egoist/mygo/ui"
@@ -9,6 +10,12 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
+)
+
+const (
+	railExpandedWidth    float32 = 168
+	railCompactWidth     float32 = 48
+	railAutoCompactWidth float32 = 1040
 )
 
 // workspacePage names an editor independently of its position in the navigation.
@@ -62,115 +69,352 @@ var workspaceGroups = [workspaceGroupCount][]workspacePage{
 	toolsGroup:  {patchesPage},
 }
 
-func (w *Workspace) navigation(c *ui.Context) {
-	active := dataGroup
-	for group, pages := range workspaceGroups {
-		if slices.Contains(pages, w.page) {
-			active = workspaceGroup(group)
-			break
-		}
+func workspaceGroupLabel(group workspaceGroup) string {
+	switch group {
+	case dataGroup:
+		return locales.WorkspaceData()
+	case scenarioGroup:
+		return locales.WorkspaceScenario()
+	case assetsGroup:
+		return locales.WorkspaceAssets()
+	default:
+		return locales.WorkspaceTools()
 	}
+}
+
+func workspacePageIcon(page workspacePage) *ui.SVG {
+	switch page {
+	case charactersPage:
+		return icons.Lucide.User()
+	case classesPage:
+		return icons.Lucide.Shield()
+	case itemsPage:
+		return icons.Lucide.Sword()
+	case supportsPage:
+		return icons.Lucide.HeartHandshake()
+	case arenaPage:
+		return icons.Lucide.Trophy()
+	case chaptersPage:
+		return icons.Lucide.Map()
+	case scriptsPage:
+		return icons.Lucide.ScrollText()
+	case worldMapPage:
+		return icons.Lucide.Compass()
+	case shopsPage:
+		return icons.Lucide.Store()
+	case quotesPage:
+		return icons.Lucide.MessagesSquare()
+	case textsPage:
+		return icons.Lucide.FileText()
+	case portraitsPage:
+		return icons.Lucide.Frame()
+	case songsPage:
+		return icons.Lucide.AudioLines()
+	case animationsPage:
+		return icons.Lucide.Clapperboard()
+	default:
+		return icons.Lucide.Wrench()
+	}
+}
+
+func (w *Workspace) railIsCompact(c *ui.Context) bool {
+	if w.railOverride {
+		return w.railCollapsed
+	}
+	width, _ := c.Size()
+	return width < railAutoCompactWidth
+}
+
+func (w *Workspace) toggleRail(c *ui.Context) {
+	compact := w.railIsCompact(c)
+	w.railOverride = true
+	w.railCollapsed = !compact
+}
+
+func (w *Workspace) railWidth(c *ui.Context) float32 {
+	if w.Editor.Session == nil {
+		return 0
+	}
+	if w.railIsCompact(c) {
+		return railCompactWidth
+	}
+	return railExpandedWidth
+}
+
+func (w *Workspace) railToggleButton(c *ui.Context) {
+	if w.Editor.Session == nil {
+		return
+	}
+	compact := w.railIsCompact(c)
+	icon := icons.Lucide.PanelLeftClose()
+	if compact {
+		icon = icons.Lucide.PanelLeftOpen()
+	}
+	shortcut := "Ctrl+\\"
+	if runtime.GOOS == "darwin" {
+		shortcut = "⌘\\"
+	}
+	label := locales.WorkspaceToggleRail()
+	components.ActionButton(c.Key("toggle-rail"), icon, label).
+		Tooltip(label + " (" + shortcut + ")").
+		OnClick(func() {
+			w.toggleRail(c)
+		})
+}
+
+func (w *Workspace) navigation(c *ui.Context) {
 	worldMap := w.Editor.Session.WorldMap.Available()
 	if w.page == worldMapPage && !worldMap {
 		w.page = chaptersPage
 	}
-	w.lastPage[active] = w.page
+	compact := w.railIsCompact(c)
+	railWidth := railExpandedWidth
+	if compact {
+		railWidth = railCompactWidth
+	}
+	t := c.Theme()
 
-	ui.Row(c.Key("workspace-navigation")).
-		Wrap().Padding(5, 16).GapX(16).GapY(4).AlignItems(ui.Center).Shrink(0).
-		Background(components.ChromeSurface(c.Theme())).
-		BorderWidth(0, 0, 1, 0).BorderColor(c.Theme().Border).
+	ui.Column(c.Key("workspace-navigation")).
+		Width(railWidth).
+		Shrink(0).
+		MinHeight(0).
+		Background(components.ChromeSurface(t)).
+		BorderWidth(0, 1, 0, 0).
+		BorderColor(t.Border).
+		Role(ui.RoleNavigation).
+		Label(locales.WorkspacePages()).
 		Children(func() {
-			selected := int(active)
-			workspaceGroupControl(c, &selected)
-
-			group := workspaceGroup(selected)
-			pages := workspaceGroups[group]
-			if group == scenarioGroup && !worldMap {
-				pages = slices.DeleteFunc(
-					slices.Clone(pages),
-					func(page workspacePage) bool {
-						return page == worldMapPage
-					},
-				)
-			}
-			page := max(slices.Index(pages, w.lastPage[group]), 0)
-			ui.Row(c.Key(group)).
-				AlignItems(ui.Center).
-				Gap(8).
-				Shrink(0).
+			ui.Scroll(c.Key("workspace-rail-pages")).
+				Grow(1).
+				MinHeight(0).
+				Padding(8, 6).
+				Gap(2).
 				Children(func() {
-					labels := make([]string, len(pages))
-					for index, destination := range pages {
-						labels[index] = locales.Label(string(destination))
-					}
-					ui.Tabs(c.Key("workspace-pages"), &page, labels...).
-						Label(locales.WorkspacePages()).Shrink(0)
-					if group == toolsGroup {
-						w.toolWindows(c)
+					for groupIndex, groupPages := range workspaceGroups {
+						group := workspaceGroup(groupIndex)
+						pages := groupPages
+						if group == scenarioGroup && !worldMap {
+							pages = slices.DeleteFunc(
+								slices.Clone(pages),
+								func(page workspacePage) bool {
+									return page == worldMapPage
+								},
+							)
+						}
+						if len(pages) == 0 {
+							continue
+						}
+						if groupIndex > 0 {
+							if compact {
+								ui.Row(c.Key(group)).
+									Justify(ui.Center).
+									Padding(4, 0).
+									Children(func() {
+										ui.Box(c).
+											Width(20).
+											Height(1).
+											Background(t.Border)
+									})
+							} else {
+								ui.Box(c).Height(4)
+							}
+						}
+						if !compact {
+							ui.Text(c.Key(group), workspaceGroupLabel(group)).
+								Padding(3, 8, 2, 10).
+								FontSize(components.FontAnnotation).
+								FontWeight(600).
+								TextColor(t.TextMuted).
+								SingleLine()
+						}
+						for _, destination := range pages {
+							w.railPageItem(c, destination, compact)
+						}
 					}
 				})
-			w.page = pages[page]
+			w.toolWindows(c, compact)
 		})
 }
 
-func workspaceGroupControl(c *ui.Context, selected *int) {
-	options := [workspaceGroupCount]struct {
-		label string
-		icon  *ui.SVG
-	}{
-		dataGroup:     {locales.WorkspaceData(), icons.Lucide.Database()},
-		scenarioGroup: {locales.WorkspaceScenario(), icons.Lucide.Map()},
-		assetsGroup:   {locales.WorkspaceAssets(), icons.Lucide.LibraryBig()},
-		toolsGroup:    {locales.WorkspaceTools(), icons.Lucide.Wrench()},
-	}
-	parts := ui.SegmentedBase(c.Key("workspace-groups"), selected, len(options))
+func (w *Workspace) railPageItem(
+	c *ui.Context,
+	destination workspacePage,
+	compact bool,
+) {
 	t := c.Theme()
-	parts.Track.Label(locales.WorkspaceNavigation()).Padding(2).Gap(2).
-		Background(t.Surface).Border(1, t.Border).Radius(t.Radius).
-		Children(func() {
-			for index, option := range options {
-				item := parts.Segment(index).
-					Label(option.label).
-					Padding(4, 8).
-					Radius(t.Radius)
-				if *selected == index {
-					item.Background(t.Accent).TextColor(t.AccentText)
-				} else if item.Hovered() {
-					item.Background(t.SurfaceHover)
-				}
-				item.Children(
-					func() {
-						components.ActionLabel(c, option.icon, option.label)
-					},
-				)
+	active := w.page == destination
+	label := locales.Label(string(destination))
+	icon := workspacePageIcon(destination)
+
+	button := ui.ButtonBase(c.Key(destination)).
+		Height(26).
+		Radius(t.Radius).
+		FocusRing(true).
+		Label(label).
+		OnClick(func() {
+			w.page = destination
+		})
+	if compact {
+		button.Width(38).AlignSelf(ui.Center).Justify(ui.Center).Tooltip(label)
+	} else {
+		button.WidthPercent(100).Padding(0, 8, 0, 12).Justify(ui.Start)
+	}
+
+	activeFill := t.Accent.Alpha(0.11)
+	if t.Dark {
+		activeFill = t.Accent.Alpha(0.20)
+	}
+	if active {
+		button.Background(activeFill)
+	} else if button.Pressed() {
+		button.Background(t.SurfacePressed)
+	} else if button.Hovered() {
+		button.Background(t.SurfaceHover)
+	}
+	if active {
+		accent := t.Accent
+		button.DrawOver(func(p *ui.Painter, r ui.Rect) {
+			barH := float32(14)
+			p.Fill(
+				ui.Rect{
+					X: r.X + 2,
+					Y: r.Y + (r.H-barH)/2,
+					W: 3,
+					H: barH,
+				},
+				accent,
+				1.5,
+			)
+		})
+	}
+
+	iconColor := t.TextMuted
+	textColor := t.Text.Mix(t.TextMuted, 0.18)
+	if active {
+		iconColor = t.Accent
+		textColor = t.Text
+	} else if button.Hovered() {
+		iconColor = t.Text
+		textColor = t.Text
+	}
+
+	button.Children(func() {
+		if compact {
+			ui.Icon(c, icon).Size(16, 16).TextColor(iconColor)
+			return
+		}
+		ui.Row(c).Gap(8).AlignItems(ui.Center).MinWidth(0).Children(func() {
+			ui.Icon(c, icon).Size(15, 15).TextColor(iconColor).Shrink(0)
+			text := ui.Text(c, label).
+				SingleLine().
+				TextColor(textColor).
+				MinWidth(0)
+			if active {
+				text.FontWeight(600)
 			}
 		})
+	})
 }
 
-func (w *Workspace) toolWindows(c *ui.Context) {
-	label := locales.WorkspaceToolWindows()
-	ui.Button(c.Key("tool-windows"), "").Label(label).Shrink(0).
+func (w *Workspace) toolWindows(c *ui.Context, compact bool) {
+	t := c.Theme()
+	hexShortcut, logShortcut := "Ctrl+Shift+H", "Ctrl+Shift+L"
+	if runtime.GOOS == "darwin" {
+		hexShortcut, logShortcut = "⌘⇧H", "⌘⇧L"
+	}
+	tools := []struct {
+		key      string
+		label    string
+		shortcut string
+		icon     *ui.SVG
+		open     func()
+	}{
+		{
+			key:   "tool-diagnostic",
+			label: locales.Diagnostic(),
+			icon:  icons.Lucide.Stethoscope(),
+			open:  w.Actions.OpenDiagnostics,
+		},
+		{
+			key:      "tool-hex",
+			label:    locales.HexEditor(),
+			shortcut: hexShortcut,
+			icon:     icons.Lucide.Binary(),
+			open:     w.Actions.OpenHexEditor,
+		},
+		{
+			key:      "tool-log",
+			label:    locales.LogViewer(),
+			shortcut: logShortcut,
+			icon:     icons.Lucide.Terminal(),
+			open:     w.Actions.OpenLog,
+		},
+	}
+	ui.Column(c.Key("tool-windows")).
+		Shrink(0).
+		Padding(6).
+		Gap(2).
+		BorderWidth(1, 0, 0, 0).
+		BorderColor(t.Border).
 		Children(func() {
-			components.ActionLabel(c, icons.Lucide.PanelTop(), label)
-			ui.Icon(c, icons.Lucide.ChevronDown()).Size(12, 12)
-		}).PopoverMenuButton(func(menu *ui.Menu) {
-		tools := []struct {
-			label string
-			open  func()
-		}{
-			{locales.Diagnostic(), w.Actions.OpenDiagnostics},
-			{locales.HexEditor(), w.Actions.OpenHexEditor},
-			{locales.LogViewer(), w.Actions.OpenLog},
-		}
-		for _, tool := range tools {
-			if menu.Item(tool.label).
-				Disabled(w.Editor.Busy || tool.open == nil).
-				Chosen() {
-				tool.open()
+			if !compact {
+				ui.Text(c, locales.WorkspaceToolWindows()).
+					Padding(2, 8, 3, 8).
+					FontSize(components.FontAnnotation).
+					FontWeight(600).
+					TextColor(t.TextMuted).
+					SingleLine()
 			}
-		}
-	})
+			for _, tool := range tools {
+				disabled := w.Editor.Busy || tool.open == nil
+				tip := tool.label
+				if tool.shortcut != "" {
+					tip += " (" + tool.shortcut + ")"
+				}
+				button := ui.ButtonBase(c.Key(tool.key)).
+					Height(26).
+					Radius(t.Radius).
+					FocusRing(true).
+					Label(tool.label).
+					Tooltip(tip).
+					Disabled(disabled).
+					OnClick(func() {
+						if tool.open != nil {
+							tool.open()
+						}
+					})
+				if compact {
+					button.Width(38).AlignSelf(ui.Center).Justify(ui.Center)
+				} else {
+					button.WidthPercent(100).Padding(0, 8, 0, 12).Justify(ui.Start)
+				}
+				if !disabled {
+					if button.Pressed() {
+						button.Background(t.SurfacePressed)
+					} else if button.Hovered() {
+						button.Background(t.SurfaceHover)
+					}
+				}
+				iconColor, textColor := t.TextMuted, t.Text.Mix(t.TextMuted, 0.22)
+				if !disabled && button.Hovered() {
+					iconColor, textColor = t.Text, t.Text
+				}
+				button.Children(func() {
+					if compact {
+						ui.Icon(c, tool.icon).Size(15, 15).TextColor(iconColor)
+						return
+					}
+					ui.Row(c).Gap(8).AlignItems(ui.Center).MinWidth(0).Children(func() {
+						ui.Icon(c, tool.icon).Size(14, 14).TextColor(iconColor).Shrink(0)
+						ui.Text(c, tool.label).
+							FontSize(components.FontCaption).
+							SingleLine().
+							TextColor(textColor).
+							MinWidth(0)
+					})
+				})
+			}
+		})
 }
 
 func (w *Workspace) editorPage(c *ui.Context, recordTab int) {

@@ -136,6 +136,7 @@ func (p *Page) View(c *ui.Context) {
 			} else {
 				p.sidebar.Render(
 					c.Key("text-browser"),
+					p.state,
 					330,
 					func() {
 						p.navigation(c)
@@ -226,13 +227,17 @@ func (p *Page) draftFor(id uint16, value text.Value) *draft {
 
 func (p *Page) editor(c *ui.Context) {
 	if len(p.rows) == 0 || p.selected < 0 || p.selected >= len(p.rows) {
-		ui.Text(c, locales.NoResults()).Padding(24)
+		ui.Text(c, locales.NoResults()).
+			Padding(16).
+			TextColor(c.Theme().TextMuted)
 		return
 	}
 	id := p.rows[p.selected].ID
 	value, err := p.state.Session.Texts.Read(id)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).Padding(24)
+		ui.Text(c, components.ErrorText(err)).
+			Padding(16).
+			TextColor(c.Theme().Danger)
 		return
 	}
 	d := p.draftFor(id, value)

@@ -63,9 +63,12 @@ func IconSegments(
 					if t.Dark {
 						background = t.SurfacePressed
 					}
-					segment.Background(background).Border(1, t.Border)
-				} else if segment.Hovered() {
-					segment.Background(t.SurfaceHover)
+					segment.Background(background).Border(1, t.Border).TextColor(t.Text)
+				} else {
+					segment.TextColor(t.TextMuted)
+					if segment.Hovered() {
+						segment.Background(t.SurfaceHover).TextColor(t.Text)
+					}
 				}
 				segment.Children(
 					func() {

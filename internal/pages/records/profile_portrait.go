@@ -60,7 +60,7 @@ func (a *form) profilePortrait(
 		scale := min(float32(1), 96/float32(bounds.Dx()))
 		width, height = float32(bounds.Dx())*scale, float32(bounds.Dy())*scale
 	}
-	portraitWidth := width
+	portraitWidth := width + 8
 	if preview != nil && preview.mini != nil {
 		portraitWidth += 8 + 32
 	}
@@ -70,12 +70,13 @@ func (a *form) profilePortrait(
 		Gap(6).
 		Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.End).Children(func() {
+				t := c.Theme()
 				control := ui.ButtonBase(c.Key("portrait-link")).
-					Size(width+6, height+6).
-					Margin(-3).
-					Padding(2).
-					Radius(3).
-					Border(1, ui.RGBA(0, 0, 0, 0)).
+					Size(width+8, height+8).
+					Padding(3).
+					Radius(t.Radius).
+					Background(components.StageSurface(t)).
+					Border(1, t.Border).
 					Bind(&entry.portrait).
 					FocusRing(true).
 					Label(locales.Label("portrait_id")).

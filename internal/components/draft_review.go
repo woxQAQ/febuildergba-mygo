@@ -30,10 +30,21 @@ func (view *DraftReview) Render(
 	state *editor.State,
 	actions DraftReviewActions,
 ) {
+	t := c.Theme()
 	ui.Column(c.Key(view)).Gap(8).Children(func() {
 		if actions.Reviewed && actions.Stale {
-			ui.Text(c.Key("stale"), locales.DraftReviewStale()).
-				TextColor(c.Theme().Danger)
+			ui.Row(c.Key("stale")).
+				Padding(6, 10).
+				Gap(6).
+				AlignItems(ui.Center).
+				Background(bannerSurface(t, t.Danger)).
+				Border(1, t.Danger.Alpha(0.35)).
+				Radius(t.Radius).
+				Children(func() {
+					ui.Text(c, locales.DraftReviewStale()).
+						FontSize(FontCaption).
+						TextColor(t.Danger)
+				})
 		}
 		ui.Row(c.Key("actions")).
 			Wrap().

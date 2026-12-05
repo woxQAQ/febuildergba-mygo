@@ -113,12 +113,15 @@ func (view *DialogueContent) Render(
 		if strings.TrimSpace(body) == "" {
 			body = locales.QuoteControlOnly()
 		}
+		t := c.Theme()
 		height := min(
 			float32(360),
 			max(float32(88), float32(strings.Count(body, "\n")+1)*20+24),
 		)
-		ui.Scroll(c.Key("body")).Height(height).Padding(12, 0).
-			BorderWidth(1, 0, 1, 0).BorderColor(c.Theme().Border).
+		ui.Scroll(c.Key("body")).Height(height).Padding(10, 14).
+			Background(StageSurface(t)).
+			Border(1, t.Border).
+			Radius(t.Radius).
 			Label(locales.QuoteReadingPreview()).Children(func() {
 			ui.Text(c, body).MaxWidth(560).Selectable()
 		})

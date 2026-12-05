@@ -244,7 +244,7 @@ func (a *Page) iconRecords(c *ui.Context) {
 func (a *Page) iconDetails(c *ui.Context) {
 	state := a.iconSource()
 	rows := state.visible
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	wide := width-a.panes[a.tab].sidebar.Width()-32 >= 680
 	ui.Column(c.Key("icon-details")).
 		Grow(1).
@@ -285,7 +285,7 @@ func (a *Page) iconDetails(c *ui.Context) {
 			if wide {
 				body = ui.Row(c.Key("icon-content")).
 					AlignItems(ui.Stretch).
-					Gap(24)
+					Gap(18)
 			} else {
 				body = ui.Column(c.Key("icon-content")).Gap(16)
 			}
@@ -325,9 +325,18 @@ func (a *Page) iconArtwork(c *ui.Context, id int, preview *itemIconPreview) {
 	}
 	ui.Row(c).Wrap().Gap(16).AlignItems(ui.Start).Children(func() {
 		if preview.bitmap != nil {
-			ui.Image(c, preview.bitmap).
-				Size(128, 128).
-				Label(locales.ImagePreview())
+			t := c.Theme()
+			ui.Box(c).
+				Padding(10).
+				Background(components.StageSurface(t)).
+				Border(1, t.Border).
+				Radius(t.Radius).
+				Shrink(0).
+				Children(func() {
+					ui.Image(c, preview.bitmap).
+						Size(128, 128).
+						Label(locales.ImagePreview())
+				})
 		}
 		ui.Column(c).Gap(12).Grow(1).MinWidth(176).Children(func() {
 			if preview.bitmap != nil {

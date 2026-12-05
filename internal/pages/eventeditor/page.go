@@ -244,6 +244,7 @@ func (page *Page) View(c *ui.Context) {
 	page.refresh()
 	page.sidebar.Render(
 		c,
+		page.state,
 		330,
 		func() {
 			page.navigation(c)
@@ -417,14 +418,16 @@ func (page *Page) draft(entry event.ScriptEntry) (*draftState, error) {
 
 func (page *Page) editor(c *ui.Context) {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
-		ui.Text(c, locales.NoResults()).Padding(24)
+		ui.Text(c, locales.NoResults()).
+			Padding(16).
+			TextColor(c.Theme().TextMuted)
 		return
 	}
 	entry := page.rows[page.selected]
 	draft, err := page.draft(entry)
 	if err != nil {
 		ui.Text(c, components.ErrorText(err)).
-			Padding(24).
+			Padding(16).
 			TextColor(c.Theme().Danger)
 		return
 	}

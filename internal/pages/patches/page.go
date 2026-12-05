@@ -213,7 +213,7 @@ func (p *Page) View(c *ui.Context) {
 		return
 	}
 	p.refresh()
-	p.sidebar.Render(c, 360, func() {
+	p.sidebar.Render(c, p.state, 360, func() {
 		ui.Column(c.Key("patch-browser")).
 			Fill().
 			MinHeight(0).

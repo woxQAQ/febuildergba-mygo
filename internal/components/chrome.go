@@ -15,58 +15,116 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-const HeaderHeight = 60
+const HeaderHeight = 48
+
+// HeaderActions connects window chrome controls to the owning workspace.
+type HeaderActions struct {
+	Leading  func()
+	Save     func(bool)
+	Run      func()
+	Controls func()
+}
 
 func ApplyTheme(c *ui.Context) {
 	t := *c.Theme()
-	t.Spacing, t.Radius = 3, 4
+	t.Spacing, t.Radius = 3, 5
 	t.FontSize = FontBody
+	t.FocusRingWidth = 2
+	t.FocusRingOffset = 1
 	if t.Dark {
-		t.Background, t.Surface = ui.Hex("#171F28"), ui.Hex("#263541")
-		t.Border = ui.Hex("#405363")
-		t.Text, t.TextMuted = ui.Hex("#E7EEF4"), ui.Hex("#AABCCB")
-		t.Accent = ui.Hex("#3E6685")
-		t.Focus = ui.Hex("#8DBBE0")
+		t.Background, t.Surface = ui.Hex("#12151A"), ui.Hex("#1E232B")
+		t.Border = ui.Hex("#303845")
+		t.Text, t.TextMuted = ui.Hex("#E8EDF3"), ui.Hex("#95A2B3")
+		t.Accent = ui.Hex("#5680E0")
+		t.AccentHover = ui.Hex("#6A91EA")
+		t.AccentPressed = ui.Hex("#436CCC")
+		t.InactiveAccent = ui.Hex("#4B5B78")
+		t.Focus = ui.Hex("#82A6F2")
 		t.Success, t.Warning, t.Danger = ui.Hex(
-			"#8CC7A6",
+			"#64C096",
 		), ui.Hex(
-			"#E6B573",
+			"#E0B052",
 		), ui.Hex(
-			"#F08D86",
+			"#ED7478",
 		)
+		t.Inverse, t.InverseText = ui.Hex("#E8EDF3"), ui.Hex("#12151A")
+		t.Scrollbar = ui.RGBA(232, 237, 243, 0.24)
+		t.Selection = t.Focus.Alpha(0.30)
 	} else {
-		t.Background, t.Surface = ui.Hex("#FCFDFE"), ui.Hex("#EDF2F6")
-		t.Border = ui.Hex("#CDD8E0")
-		t.Text, t.TextMuted = ui.Hex("#20313F"), ui.Hex("#526879")
-		t.Accent = ui.Hex("#2B5876")
-		t.Focus = ui.Hex("#326F9A")
+		t.Background, t.Surface = ui.Hex("#FAFBFC"), ui.Hex("#F2F4F7")
+		t.Border = ui.Hex("#D1D7E0")
+		t.Text, t.TextMuted = ui.Hex("#161C24"), ui.Hex("#55606E")
+		t.Accent = ui.Hex("#23479E")
+		t.AccentHover = ui.Hex("#1D3C87")
+		t.AccentPressed = ui.Hex("#16306E")
+		t.InactiveAccent = ui.Hex("#6D7D99")
+		t.Focus = ui.Hex("#2D5CC7")
 		t.Success, t.Warning, t.Danger = ui.Hex(
-			"#31674E",
+			"#1D6E4E",
 		), ui.Hex(
-			"#855014",
+			"#9A6712",
 		), ui.Hex(
-			"#A32E29",
+			"#B62B30",
 		)
+		t.Inverse, t.InverseText = ui.Hex("#1B222C"), ui.Hex("#F5F7FA")
+		t.Scrollbar = ui.RGBA(22, 28, 36, 0.24)
+		t.Selection = t.Focus.Alpha(0.22)
 	}
 	t.AccentText = ui.Hex("#FFFFFF")
-	t.SurfaceHover = t.Surface.Mix(t.Border, 0.45)
-	t.SurfacePressed = t.Surface.Mix(t.Border, 0.7)
-	t.AccentHover = t.Accent.Mix(t.AccentText, 0.07)
-	t.AccentPressed = t.Accent.Mix(ui.RGB(0, 0, 0), 0.15)
-	t.Selection = t.Focus.Alpha(0.28)
+	t.SurfaceHover = t.Surface.Mix(t.Border, 0.48)
+	t.SurfacePressed = t.Surface.Mix(t.Border, 0.78)
+	t.ScrollbarStyle = ui.ScrollbarStyle{
+		TrackWidth: 10,
+		ThumbWidth: 5,
+		MinLength:  28,
+		Thumb:      t.Scrollbar,
+		Hover:      t.TextMuted.Alpha(0.45),
+		Active:     t.TextMuted.Alpha(0.65),
+	}
 	c.SetTheme(&t)
 }
 
-// ChromeSurface distinguishes the window controls from the editable canvas.
+// ChromeSurface distinguishes the window title bar, navigation rail and footer
+// from the editable canvas.
 func ChromeSurface(t *ui.Theme) ui.Color {
-	return t.Surface.Mix(t.Border, 0.18)
+	if t.Dark {
+		return ui.Hex("#171B22")
+	}
+	return ui.Hex("#ECEFF3")
+}
+
+// BrowserSurface separates per-page record lists from both the outer chrome and
+// the primary editing canvas.
+func BrowserSurface(t *ui.Theme) ui.Color {
+	if t.Dark {
+		return ui.Hex("#151920")
+	}
+	return ui.Hex("#F5F7FA")
+}
+
+// StageSurface provides a quiet neutral backdrop for pixel-art previews,
+// dialog excerpts and review insets without tinting GBA artwork.
+func StageSurface(t *ui.Theme) ui.Color {
+	if t.Dark {
+		return ui.Hex("#1A1F27")
+	}
+	return ui.Hex("#F1F4F8")
+}
+
+// WorkspaceWidth returns the logical width available to the active page,
+// excluding any workspace navigation rail.
+func WorkspaceWidth(c *ui.Context, state *editor.State) float32 {
+	width, _ := c.Size()
+	if state != nil {
+		width -= state.RailWidth
+	}
+	return max(float32(0), width)
 }
 
 func Header(
 	c *ui.Context,
 	state *editor.State,
-	save func(bool),
-	run, controls func(),
+	actions HeaderActions,
 ) {
 	t := c.Theme()
 	bar := c.TitleBar()
@@ -74,18 +132,22 @@ func Header(
 	ui.Row(c.Key("document-header")).
 		Height(max(HeaderHeight, bar.Height)).
 		Shrink(0).
-		Padding(0, bar.Right+16, 0, bar.Left+16).
-		Gap(12).
+		Padding(0, bar.Right+14, 0, bar.Left+12).
+		Gap(10).
 		AlignItems(ui.Center).
 		Background(ChromeSurface(t)).
 		BorderWidth(0, 0, 1, 0).
 		BorderColor(t.Border).
 		DragWindow().
 		Children(func() {
-			ui.Column(c.Key("document-identity")).
+			if actions.Leading != nil {
+				actions.Leading()
+			}
+			ui.Row(c.Key("document-identity")).
 				Grow(1).
 				MinWidth(0).
-				Gap(3).
+				Gap(10).
+				AlignItems(ui.Center).
 				Children(func() {
 					title := locales.AppTitle()
 					if state.Session != nil {
@@ -96,7 +158,7 @@ func Header(
 					ui.Text(c, title).SingleLine().Tooltip(title).MinWidth(0).
 						FontSize(FontWindowTitle).Bold()
 					if state.Session != nil {
-						documentMetadata(c, state)
+						documentMetadata(c, state, width >= 860)
 					}
 				})
 			if state.Session != nil {
@@ -108,7 +170,7 @@ func Header(
 					Label(locales.File()).
 					Children(func() {
 						dirty := state.Session.Document.State().Dirty
-						if save != nil {
+						if actions.Save != nil {
 							button := ui.SplitButton
 							if dirty {
 								button = ui.PrimarySplitButton
@@ -119,7 +181,7 @@ func Header(
 							parts.Button.Label(label).
 								Disabled(!dirty).
 								OnClick(func() {
-									save(false)
+									actions.Save(false)
 								}).
 								Children(func() {
 									ActionLabel(c, icons.Lucide.Save(), label)
@@ -130,20 +192,20 @@ func Header(
 									if menu.Item(saveAs).
 										Disabled(state.Busy).
 										Chosen() {
-										save(true)
+										actions.Save(true)
 									}
 								})
 						}
-						if run != nil {
+						if actions.Run != nil {
 							label := locales.Run()
-							if width < 680 {
+							if width < 760 {
 								label = locales.RunShort()
 							}
 							ui.Button(c.Key("run-rom"), "").
 								Label(locales.Run()).
 								Tooltip(locales.Run()).
 								Disabled(state.Busy).
-								OnClick(run).
+								OnClick(actions.Run).
 								Children(func() {
 									ActionLabel(
 										c,
@@ -153,13 +215,16 @@ func Header(
 								})
 						}
 					})
+				ui.Box(c).Width(1).Height(18).Background(t.Border).Shrink(0)
 			}
 			ui.Row(c.Key("window-settings")).
 				Gap(6).
 				Shrink(0).
 				AlignItems(ui.Center).
 				Children(func() {
-					controls()
+					if actions.Controls != nil {
+						actions.Controls()
+					}
 					language, tag := "English", "en"
 					if i18n.Base(i18n.Locale()) != "zh" {
 						language, tag = "中文", "zh-Hans"
@@ -173,27 +238,47 @@ func Header(
 		})
 }
 
+func bannerSurface(t *ui.Theme, accent ui.Color) ui.Color {
+	alpha := float32(0.08)
+	if t.Dark {
+		alpha = 0.14
+	}
+	return t.Background.Mix(accent, alpha)
+}
+
 func ErrorBanner(c *ui.Context, state *editor.State) {
 	if state.Err == nil {
 		return
 	}
 	t := c.Theme()
 	ui.Row(c.Key("error-banner")).Shrink(0).Role(ui.RoleAlert).
-		Padding(10, 16).
-		Gap(8).
-		AlignItems(ui.Center).
-		Background(t.Background).
+		AlignItems(ui.Stretch).
+		Background(bannerSurface(t, t.Danger)).
 		BorderWidth(0, 0, 1, 0).
 		BorderColor(t.Border).
 		Children(func() {
-			ui.Text(c, locales.ErrorTitle()).Bold().TextColor(t.Danger)
-			ui.Text(c, ErrorText(state.Err)).
+			ui.Box(c).Width(3).Background(t.Danger).Shrink(0)
+			ui.Row(c).
 				Grow(1).
-				Selectable().
-				Tooltip(state.Err.Error())
-			ActionButton(c, icons.Lucide.X(), locales.Dismiss()).
-				OnClick(func() {
-					state.SetErr(nil)
+				MinWidth(0).
+				Padding(8, 14, 8, 12).
+				Gap(8).
+				AlignItems(ui.Center).
+				Children(func() {
+					ui.Icon(c, icons.Lucide.AlertCircle()).
+						Size(15, 15).
+						TextColor(t.Danger).
+						Shrink(0)
+					ui.Text(c, locales.ErrorTitle()).Bold().TextColor(t.Danger).Shrink(0)
+					ui.Text(c, ErrorText(state.Err)).
+						Grow(1).
+						MinWidth(0).
+						Selectable().
+						Tooltip(state.Err.Error())
+					ActionButton(c, icons.Lucide.X(), locales.Dismiss()).
+						OnClick(func() {
+							state.SetErr(nil)
+						})
 				})
 		})
 }
@@ -204,20 +289,31 @@ func ExternalChangeBanner(c *ui.Context, state *editor.State, reload func()) {
 	}
 	t := c.Theme()
 	ui.Row(c.Key("external-change-banner")).Shrink(0).
-		Padding(10, 16).
-		Gap(12).
-		AlignItems(ui.Center).
-		Background(t.Background).
+		AlignItems(ui.Stretch).
+		Background(bannerSurface(t, t.Warning)).
 		BorderWidth(0, 0, 1, 0).
 		BorderColor(t.Border).
 		Children(func() {
-			ui.Text(c, locales.External()).Grow(1)
-			ui.Button(c, locales.Reload()).
-				Disabled(state.Busy || reload == nil).
-				OnClick(func() {
-					if reload != nil {
-						reload()
-					}
+			ui.Box(c).Width(3).Background(t.Warning).Shrink(0)
+			ui.Row(c).
+				Grow(1).
+				MinWidth(0).
+				Padding(8, 14, 8, 12).
+				Gap(10).
+				AlignItems(ui.Center).
+				Children(func() {
+					ui.Icon(c, icons.Lucide.RefreshCw()).
+						Size(15, 15).
+						TextColor(t.Warning).
+						Shrink(0)
+					ui.Text(c, locales.External()).Grow(1).MinWidth(0)
+					ui.Button(c, locales.Reload()).
+						Disabled(state.Busy || reload == nil).
+						OnClick(func() {
+							if reload != nil {
+								reload()
+							}
+						})
 				})
 		})
 }
@@ -226,40 +322,70 @@ func ExternalChangeBanner(c *ui.Context, state *editor.State, reload func()) {
 func Footer(c *ui.Context) ui.Element {
 	t := c.Theme()
 	return ui.Column(c.Key("workspace-footer")).Shrink(0).MinWidth(0).
-		Padding(6, 16).Background(ChromeSurface(t)).
+		Padding(6, 14).Background(ChromeSurface(t)).
 		BorderWidth(1, 0, 0, 0).BorderColor(t.Border)
 }
 
 // DocumentStatus is used by the byte editor, which has its own system title bar.
 func DocumentStatus(c *ui.Context, state *editor.State) {
 	Footer(c).Children(func() {
-		documentMetadata(c, state)
+		documentMetadata(c, state, true)
 	})
 }
 
-func documentMetadata(c *ui.Context, state *editor.State) {
+func documentMetadata(c *ui.Context, state *editor.State, showSize bool) {
 	document := state.Session.Document.State()
 	t := c.Theme()
 	status, color := locales.Ready(), t.TextMuted
+	dotColor := ui.Transparent
 	if document.Dirty {
-		status, color = locales.Dirty(), t.Warning
+		status, color, dotColor = locales.Dirty(), t.Warning, t.Warning
 	}
 	if state.Busy {
-		status, color = locales.Working(), t.TextMuted
+		status, color, dotColor = locales.Working(), t.Accent, t.Accent
 	}
 	ui.Row(c.Key("document-metadata")).
 		MinWidth(0).
+		Shrink(0).
 		Gap(8).
 		AlignItems(ui.Center).
 		Children(func() {
-			ui.Textf(c, "%s  %.2f MiB", state.Session.Version(), float64(document.Size)/(1<<20)).
-				FontSize(FontCaption).
-				FontFeatures("tnum").
-				TextColor(t.TextMuted).
-				SingleLine().
-				Shrink(0)
-			ui.Box(c).Width(1).Height(10).Background(t.Border).Shrink(0)
-			ui.Text(c.Key("operation-status"), status).Role(ui.RoleStatus).
-				FontSize(FontCaption).SingleLine().TextColor(color).MinWidth(0)
+			ui.Box(c).
+				Padding(2, 6).
+				Radius(max(t.Radius-1, 2)).
+				Background(t.Surface).
+				Border(1, t.Border).
+				Shrink(0).
+				Children(func() {
+					ui.Text(c, state.Session.Version()).
+						FontSize(FontAnnotation).
+						FontWeight(600).
+						TextColor(t.Text).
+						SingleLine()
+				})
+			if showSize {
+				ui.Textf(c, "%.2f MiB", float64(document.Size)/(1<<20)).
+					FontSize(FontCaption).
+					FontFeatures("tnum").
+					TextColor(t.TextMuted).
+					SingleLine().
+					Shrink(0)
+			}
+			ui.Box(c).Width(1).Height(12).Background(t.Border).Shrink(0)
+			ui.Row(c.Key("operation-status-group")).
+				Gap(5).
+				AlignItems(ui.Center).
+				Shrink(0).
+				Children(func() {
+					if dotColor != ui.Transparent {
+						ui.Box(c).
+							Size(6, 6).
+							Radius(3).
+							Background(dotColor).
+							Shrink(0)
+					}
+					ui.Text(c.Key("operation-status"), status).Role(ui.RoleStatus).
+						FontSize(FontCaption).SingleLine().TextColor(color)
+				})
 		})
 }

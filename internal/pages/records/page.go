@@ -134,6 +134,7 @@ func (a *Page) View(c *ui.Context, tab int) {
 	}
 	pane.sidebar.Render(
 		c,
+		a.state,
 		initial,
 		func() {
 			if records.Kinds[tab] == records.Items {
@@ -171,7 +172,9 @@ func (a *Page) details(c *ui.Context) {
 	}
 	if table.Err != nil {
 		a.form.textChoice = nil
-		ui.Text(c, components.ErrorText(table.Err)).Padding(24)
+		ui.Text(c, components.ErrorText(table.Err)).
+			Padding(16).
+			TextColor(c.Theme().Danger)
 		return
 	}
 	rows := a.panes[a.tab].visible
@@ -184,7 +187,9 @@ func (a *Page) details(c *ui.Context) {
 	selected := a.panes[a.tab].selected
 	if len(rows) == 0 || selected < 0 || selected >= len(rows) {
 		a.form.textChoice = nil
-		ui.Text(c, locales.NoResults()).Padding(24)
+		ui.Text(c, locales.NoResults()).
+			Padding(16).
+			TextColor(c.Theme().TextMuted)
 		return
 	}
 	a.form.View(c, kind, rows[selected], table, a.panes[a.tab].sidebar.Width())
@@ -288,6 +293,8 @@ func (a *Page) records(c *ui.Context) {
 			}
 		}).Grow(1).Label(locales.Label(string(records.Kinds[a.tab])))
 		ui.Text(c, locales.RecordSummary(len(rows))).
+			FontSize(components.FontCaption).
+			FontFeatures("tnum").
 			TextColor(c.Theme().TextMuted)
 	})
 }

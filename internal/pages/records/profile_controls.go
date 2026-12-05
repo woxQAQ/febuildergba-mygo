@@ -309,7 +309,7 @@ func (a *form) profileTraits(
 		return
 	}
 	traits := a.state.Session.Records.RecordTraits(kind)
-	width, _ := c.Size()
+	width := components.WorkspaceWidth(c, a.state)
 	columns := 4
 	if width-a.sidebar < 800 {
 		columns = 2

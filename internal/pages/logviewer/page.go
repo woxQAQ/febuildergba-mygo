@@ -133,14 +133,16 @@ func (viewer *Page) View(c *ui.Context) {
 	if !viewer.paused {
 		c.After(250 * time.Millisecond)
 	}
+	t := c.Theme()
 	ui.Column(c.Key("application-logs")).Fill().Children(func() {
 		ui.Row(c.Key("tools")).
 			Wrap().
 			Gap(8).
-			Padding(10, 12).
+			Padding(8, 12).
 			AlignItems(ui.Center).
+			Background(components.ChromeSurface(t)).
 			BorderWidth(0, 0, 1, 0).
-			BorderColor(c.Theme().Border).
+			BorderColor(t.Border).
 			Children(func() {
 				ui.SearchField(c.Key("search"), &viewer.query).
 					Bind(&viewer.search).
@@ -163,8 +165,9 @@ func (viewer *Page) View(c *ui.Context) {
 			Wrap().
 			Gap(10).
 			Padding(6, 12).
+			Background(components.ChromeSurface(t)).
 			BorderWidth(1, 0, 0, 0).
-			BorderColor(c.Theme().Border).
+			BorderColor(t.Border).
 			Children(func() {
 				capacity := 0
 				if viewer.source != nil {

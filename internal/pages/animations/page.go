@@ -218,6 +218,7 @@ func (p *Page) View(c *ui.Context) {
 	}
 	p.split.Render(
 		c,
+		p.state,
 		300,
 		func() {
 			p.index(c, read)

@@ -216,7 +216,7 @@ func (a *form) profileTerrain(
 				}
 			}
 			format := v.format
-			width, _ := c.Size()
+			width := components.WorkspaceWidth(c, a.state)
 			available := max(float32(300), width-a.sidebar-40)
 			matched := false
 			ui.ScrollHorizontal(c.Key("tables")).
@@ -461,7 +461,7 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 			values := gd.draft.Values()
 			query := strings.ToLower(strings.TrimSpace(v.query))
 			matched := false
-			width, _ := c.Size()
+			width := components.WorkspaceWidth(c, a.state)
 			available := max(float32(300), width-a.sidebar-40)
 			ui.ScrollHorizontal(c.Key("globals-table")).
 				Width(available).

@@ -105,25 +105,26 @@ type Actions struct {
 }
 
 type Workspace struct {
-	Editor     *editor.State
-	Actions    Actions
-	page       workspacePage
-	lastPage   [workspaceGroupCount]workspacePage
-	records    *recordspage.Page
-	texts      *texteditor.Page
-	scripts    *eventeditor.Page
-	portraits  *portraits.Page
-	shops      *shops.Page
-	quotes     *quotes.Page
-	defeats    map[int]*quotes.Page
-	supports   *supports.Page
-	arenas     *arenas.Page
-	songs      *sound.Page
-	animations *animations.Page
-	worldmap   *worldmaps.Page
-	patches    *patches.Page
-	zoomLevel  int
-	menuState  struct {
+	Editor        *editor.State
+	Actions       Actions
+	page          workspacePage
+	railCollapsed bool
+	railOverride  bool
+	records       *recordspage.Page
+	texts         *texteditor.Page
+	scripts       *eventeditor.Page
+	portraits     *portraits.Page
+	shops         *shops.Page
+	quotes        *quotes.Page
+	defeats       map[int]*quotes.Page
+	supports      *supports.Page
+	arenas        *arenas.Page
+	songs         *sound.Page
+	animations    *animations.Page
+	worldmap      *worldmaps.Page
+	patches       *patches.Page
+	zoomLevel     int
+	menuState     struct {
 		text    bool
 		draft   bool
 		undo    bool
@@ -445,7 +446,6 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.worldmap.Reset()
 	w.patches.Reset()
 	w.page = charactersPage
-	w.lastPage = [workspaceGroupCount]workspacePage{}
 }
 
 func (w *Workspace) defeat(id int) *quotes.Page {
@@ -623,11 +623,19 @@ func (w *Workspace) View(c *ui.Context) {
 	state := w.Editor
 	state.HistoryClaim = editor.HistoryClaimNone
 	state.DraftHistory = nil
+	state.RailWidth = w.railWidth(c)
 	components.ApplyTheme(c)
 	ui.Column(c).Fill().Children(func() {
-		components.Header(c, state, w.Actions.Save, w.Actions.Run, func() {
-			w.zoomControl(c)
-			w.appearanceControl(c)
+		components.Header(c, state, components.HeaderActions{
+			Leading: func() {
+				w.railToggleButton(c)
+			},
+			Save: w.Actions.Save,
+			Run:  w.Actions.Run,
+			Controls: func() {
+				w.zoomControl(c)
+				w.appearanceControl(c)
+			},
 		})
 		components.ErrorBanner(c, state)
 		if state.Session == nil {
@@ -635,15 +643,31 @@ func (w *Workspace) View(c *ui.Context) {
 			return
 		}
 		components.ExternalChangeBanner(c, state, w.Actions.Reload)
-		w.navigation(c)
 		recordTab := slices.Index(records.Kinds, records.Kind(w.page))
-		ui.Column(c.Key(w.page)).Grow(1).MinHeight(0).Role(ui.RoleRegion).
-			Label(locales.Label(string(w.page))).Children(func() {
-			w.editorPage(c, recordTab)
-		})
-		if recordTab >= 0 {
-			w.records.Footer(c)
-		}
+		ui.Row(c.Key("workspace-body")).
+			Grow(1).
+			MinHeight(0).
+			AlignItems(ui.Stretch).
+			Children(func() {
+				w.navigation(c)
+				ui.Column(c.Key("workspace-stage")).
+					Grow(1).
+					MinWidth(0).
+					MinHeight(0).
+					Children(func() {
+						ui.Column(c.Key(w.page)).
+							Grow(1).
+							MinHeight(0).
+							Role(ui.RoleRegion).
+							Label(locales.Label(string(w.page))).
+							Children(func() {
+								w.editorPage(c, recordTab)
+							})
+						if recordTab >= 0 {
+							w.records.Footer(c)
+						}
+					})
+			})
 	})
 	// Pages and popovers are built; settle history routing once so the menu
 	// snapshot and the shortcuts below consume the same result.
@@ -681,6 +705,11 @@ func (w *Workspace) View(c *ui.Context) {
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyO) && w.Actions.Open != nil {
 		w.Actions.Open()
+	}
+	if state.Session != nil {
+		c.OnShortcut(ui.Cmd, ui.KeyBackslash, func() {
+			w.toggleRail(c)
+		})
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyS) && state.Session != nil &&
 		w.Actions.Save != nil {

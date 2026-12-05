@@ -14,8 +14,8 @@ func (p *Page) battleDetail(
 	table quote.Table,
 	entry *tableState,
 ) {
-	width, _ := c.Size()
-	// Context size is window space; columns use the editor's remaining width.
+	width := components.WorkspaceWidth(c, p.state)
+	// WorkspaceWidth excludes the navigation rail; columns use the editor's remaining width.
 	available := min(float32(880), max(0, width-p.sidebar.Width()-40))
 	stale := entry.draft == nil || !entry.draft.Current(p.state.Session.Quotes)
 	disabled := stale || p.state.Busy

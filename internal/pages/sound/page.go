@@ -247,6 +247,7 @@ func (p *Page) songs(c *ui.Context) {
 		}
 		p.split.Render(
 			c,
+			p.state,
 			330,
 			func() {
 				p.index(c, current, songs)

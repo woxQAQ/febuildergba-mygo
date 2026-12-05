@@ -97,9 +97,22 @@
   "animation_selector": "Selected by",
   "animation_selector_item": "Item",
   "animation_sp_select_change": "Class {class}, row {row}: {before} → {after}",
-  "@animation_sp_select_change": { "placeholders": { "class": { "type": "int" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
+  "@animation_sp_select_change": {
+    "placeholders": {
+      "class": { "type": "int" },
+      "row": { "type": "int" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
   "animation_shared_line": "{payload} {address} · records {records}",
-  "@animation_shared_line": { "placeholders": { "payload": { "type": "String" }, "address": { "type": "String" }, "records": { "type": "String" } } },
+  "@animation_shared_line": {
+    "placeholders": {
+      "payload": { "type": "String" },
+      "address": { "type": "String" },
+      "records": { "type": "String" }
+    }
+  },
   "animation_shared_payloads": "Other records also name these bytes:",
   "animation_tile_sheet": "Tile sheet",
   "animation_sp_change": "Class {class}, row {row}: animation {before} → {after}{copied}",
@@ -356,7 +369,14 @@
   "sound_foot_steps": "Class footsteps",
   "sound_list_background": "Background",
   "sound_list_change": "{table} row {row}: {before} → {after}",
-  "@sound_list_change": { "placeholders": { "table": { "type": "String" }, "row": { "type": "int" }, "before": { "type": "String" }, "after": { "type": "String" } } },
+  "@sound_list_change": {
+    "placeholders": {
+      "table": { "type": "String" },
+      "row": { "type": "int" },
+      "before": { "type": "String" },
+      "after": { "type": "String" }
+    }
+  },
   "sound_list_cg_id": "CG ID",
   "sound_list_character": "Character",
   "sound_list_group_address": "Pointer address",
@@ -1613,7 +1633,10 @@
   "workspace_navigation": "Editor groups",
   "workspace_pages": "Editors",
   "workspace_tool_windows": "Tool windows",
-  "empty_detail": "Supports FE6, FE7J/U and FE8J/U.",
+  "workspace_toggle_rail": "Toggle navigation",
+  "empty_detail": "Open a Fire Emblem GBA ROM image (.gba, 8–32 MiB) to start editing.",
+  "empty_editions": "Supported editions",
+  "empty_capabilities": "Workspace editors",
   "units": "Characters",
   "classes": "Classes",
   "items": "Items",

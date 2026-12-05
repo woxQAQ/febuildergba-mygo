@@ -15264,14 +15264,44 @@ func (msgs Messages) WorkspaceToolWindows() string {
 	return Catalog.Format(msgs.locale, "workspace_tool_windows", nil)
 }
 
-// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U."
+// WorkspaceToggleRail says "Toggle navigation"
+// in the language the app shows.
+func WorkspaceToggleRail() string { return In(i18n.Locale()).WorkspaceToggleRail() }
+
+// WorkspaceToggleRail says "Toggle navigation"
+// in the language of msgs.
+func (msgs Messages) WorkspaceToggleRail() string {
+	return Catalog.Format(msgs.locale, "workspace_toggle_rail", nil)
+}
+
+// EmptyDetail says "Open a Fire Emblem GBA ROM image (.gba, 8–32 MiB) to start editing."
 // in the language the app shows.
 func EmptyDetail() string { return In(i18n.Locale()).EmptyDetail() }
 
-// EmptyDetail says "Supports FE6, FE7J/U and FE8J/U."
+// EmptyDetail says "Open a Fire Emblem GBA ROM image (.gba, 8–32 MiB) to start editing."
 // in the language of msgs.
 func (msgs Messages) EmptyDetail() string {
 	return Catalog.Format(msgs.locale, "empty_detail", nil)
+}
+
+// EmptyEditions says "Supported editions"
+// in the language the app shows.
+func EmptyEditions() string { return In(i18n.Locale()).EmptyEditions() }
+
+// EmptyEditions says "Supported editions"
+// in the language of msgs.
+func (msgs Messages) EmptyEditions() string {
+	return Catalog.Format(msgs.locale, "empty_editions", nil)
+}
+
+// EmptyCapabilities says "Workspace editors"
+// in the language the app shows.
+func EmptyCapabilities() string { return In(i18n.Locale()).EmptyCapabilities() }
+
+// EmptyCapabilities says "Workspace editors"
+// in the language of msgs.
+func (msgs Messages) EmptyCapabilities() string {
+	return Catalog.Format(msgs.locale, "empty_capabilities", nil)
 }
 
 // Units says "Characters"

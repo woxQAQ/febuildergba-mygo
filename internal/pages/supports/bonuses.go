@@ -178,7 +178,7 @@ func (p *Page) bonusView(c *ui.Context) {
 		if len(rows) == 0 {
 			ui.Text(c, locales.SupportBonusEmpty())
 		}
-		width, _ := c.Size()
+		width := components.WorkspaceWidth(c, p.state)
 		available := max(float32(300), width-32)
 		ui.ScrollHorizontal(c.Key("bonus-table")).
 			Width(available).

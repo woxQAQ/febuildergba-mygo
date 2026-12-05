@@ -196,7 +196,7 @@ func (p *Page) dialogView(c *ui.Context) {
 		}
 	}
 	stale := !entry.draft.Current(p.state.Session.Supports)
-	p.sidebar.Render(c, 280, func() {
+	p.sidebar.Render(c, p.state, 280, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			ui.SearchField(c.Key("search"), &p.query).
 				Label(locales.SupportSearch()).
