@@ -113,8 +113,10 @@ func ReadMIDI(file []byte) (MidiFile, error) {
 func readMidiTrack(body []byte) (MidiTrack, error) {
 	track := MidiTrack{}
 	type sounding struct {
-		start, key, velocity int
-		open                 bool
+		start    int
+		key      int
+		velocity int
+		open     bool
 	}
 	var current sounding
 	status := 0

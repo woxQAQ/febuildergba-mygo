@@ -545,8 +545,9 @@ func (d *Draft) ReplaceTrack(
 		fresh = append(fresh, command)
 	}
 	fresh = append(fresh, editCommand{
-		At: -1, Type: fine,
-		raw: []byte{fine},
+		At:   -1,
+		Type: fine,
+		raw:  []byte{fine},
 	})
 	edited.commands = fresh
 	edited.restructured = true

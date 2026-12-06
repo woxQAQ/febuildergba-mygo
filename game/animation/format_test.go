@@ -51,12 +51,7 @@ func TestAnimationListReadsRowsAndTheirPayloads(t *testing.T) {
 				}
 			}
 			claims := format.Claims(data)
-			for _, stream := range []int{
-				first.Frame,
-				first.Right,
-				first.Left,
-				first.Palette,
-			} {
+			for _, stream := range []int{first.Frame, first.Right, first.Left, first.Palette} {
 				size, ok := animation.StreamSize(data, stream)
 				if !ok || size <= 4 {
 					t.Fatalf("stream %#x size = %d, %v", stream, size, ok)

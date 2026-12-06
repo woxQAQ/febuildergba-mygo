@@ -80,7 +80,9 @@ func exportAnimationFiles(
 				err := errors.Join(renderErr, fault.Wrap(
 					writeErr,
 					"app.export_animation_script",
-					fault.Context{Path: filepath.Base(path)},
+					fault.Context{
+						Path: filepath.Base(path),
+					},
 				))
 				win.Update(func() {
 					workspace.Editor.SetBusy(false)
@@ -103,7 +105,9 @@ func writeAnimationFiles(
 		return fault.New(
 			ErrExportEmpty,
 			"app.export_animation_script",
-			fault.Context{Path: filepath.Base(path)},
+			fault.Context{
+				Path: filepath.Base(path),
+			},
 			nil,
 		)
 	}
@@ -138,7 +142,10 @@ func chooseAnimationStream(
 			Parent: win,
 			Title:  title,
 			Filters: []mygo.FileFilter{
-				{Name: "FEditor", Extensions: []string{"bin"}},
+				{
+					Name:       "FEditor",
+					Extensions: []string{"bin"},
+				},
 			},
 		})
 		var file animation.SerializedFile
@@ -179,7 +186,10 @@ func chooseAnimationText(
 			Parent: win,
 			Title:  title,
 			Filters: []mygo.FileFilter{
-				{Name: "TXT", Extensions: []string{"txt"}},
+				{
+					Name:       "TXT",
+					Extensions: []string{"txt"},
+				},
 			},
 		})
 		var content []byte
@@ -256,7 +266,10 @@ func readAnimationStream(path string) (animation.SerializedFile, error) {
 	if err != nil {
 		return animation.SerializedFile{}, err
 	}
-	file := animation.SerializedFile{Stream: stream, FrameData: frameData}
+	file := animation.SerializedFile{
+		Stream:    stream,
+		FrameData: frameData,
+	}
 	for number := 1; number <= maxAnimationSheets; number++ {
 		sheet, err := readResourceFile(
 			filepath.Join(directory, fmt.Sprintf("%s Sheet %d.png", base, number)),
@@ -272,7 +285,9 @@ func readAnimationStream(path string) (animation.SerializedFile, error) {
 		return animation.SerializedFile{}, fault.New(
 			ErrAnimationFile,
 			"app.import_animation_stream",
-			fault.Context{Path: base},
+			fault.Context{
+				Path: base,
+			},
 			nil,
 		)
 	}

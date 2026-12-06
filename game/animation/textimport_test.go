@@ -86,7 +86,10 @@ func drawRecord(t *testing.T, data []byte, record animation.Record) drawing {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return drawing{image: drawn.Image, indices: drawn.Indices}
+	return drawing{
+		image:   drawn.Image,
+		indices: drawn.Indices,
+	}
 }
 
 // TestAnimationTextImportRefusesWhatItCannotRebuild covers the boundaries: a script without the
@@ -113,7 +116,10 @@ func TestAnimationTextImportRefusesWhatItCannotRebuild(t *testing.T) {
 	}
 	// A true-color image cannot say which palette group a pixel belonged to.
 	trueColour := trueColourFrame(t, func(x, y int) color.RGBA {
-		return color.RGBA{R: 0xF8, A: 0xFF}
+		return color.RGBA{
+			R: 0xF8,
+			A: 0xFF,
+		}
 	})
 	if _, err := animation.ImportText(scriptWith(trueColour, 10)); !errors.Is(
 		err,
@@ -121,7 +127,9 @@ func TestAnimationTextImportRefusesWhatItCannotRebuild(t *testing.T) {
 	) {
 		t.Fatalf("true color = %v", err)
 	}
-	short := indexedFrameSize(t, palette, 200, 100, func(x, y int) uint8 { return 0 })
+	short := indexedFrameSize(t, palette, 200, 100, func(x, y int) uint8 {
+		return 0
+	})
 	if _, err := animation.ImportText(scriptWith(short, 10)); !errors.Is(
 		err,
 		animation.ErrTextImport,
@@ -129,7 +137,9 @@ func TestAnimationTextImportRefusesWhatItCannotRebuild(t *testing.T) {
 		t.Fatalf("short image = %v", err)
 	}
 	// Two frames whose palettes disagree cannot share one animation palette.
-	other := indexedFrame(t, animationTestPaletteInverted(), func(x, y int) uint8 { return 0 })
+	other := indexedFrame(t, animationTestPaletteInverted(), func(x, y int) uint8 {
+		return 0
+	})
 	twoImages := scriptWith(wide, 10)
 	twoImages.Images["other.png"] = other
 	for index := range twoImages.Script.Blocks[1].Lines {
@@ -156,27 +166,51 @@ func TestAnimationTextImportRefusesWhatItCannotRebuild(t *testing.T) {
 // scriptWith builds a text-form animation of n sections that all draw one image.
 func scriptWith(image []byte, n int) animation.TextFile {
 	script := &animation.Script{}
-	images := map[string][]byte{"frame.png": image}
+	images := map[string][]byte{
+		"frame.png": image,
+	}
 	for block := range n {
-		section := animation.ScriptBlock{Mode: block, Partner: -1}
+		section := animation.ScriptBlock{
+			Mode:    block,
+			Partner: -1,
+		}
 		section.Lines = []animation.ScriptLine{
-			{Draws: true, Wait: 6, Image: "frame.png"},
-			{Draws: true, Wait: 6, Image: "frame.png"},
+			{
+				Draws: true,
+				Wait:  6,
+				Image: "frame.png",
+			},
+			{
+				Draws: true,
+				Wait:  6,
+				Image: "frame.png",
+			},
 		}
 		script.Blocks = append(script.Blocks, section)
 	}
-	return animation.TextFile{Script: script, Images: images}
+	return animation.TextFile{
+		Script: script,
+		Images: images,
+	}
 }
 
 // animationTestPalette is four groups of sixteen colors: group zero reds, group one greens.
 func animationTestPalette() color.Palette {
 	entries := make(color.Palette, 64)
 	for index := range entries {
-		entries[index] = color.RGBA{A: 0xFF}
+		entries[index] = color.RGBA{
+			A: 0xFF,
+		}
 	}
 	for slot := range 16 {
-		entries[slot] = color.RGBA{R: uint8(slot * 8), A: 0xFF}
-		entries[16+slot] = color.RGBA{G: uint8(slot * 8), A: 0xFF}
+		entries[slot] = color.RGBA{
+			R: uint8(slot * 8),
+			A: 0xFF,
+		}
+		entries[16+slot] = color.RGBA{
+			G: uint8(slot * 8),
+			A: 0xFF,
+		}
 	}
 	return entries
 }

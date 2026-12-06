@@ -796,7 +796,10 @@ func (p *Page) exportScript(record animation.Record) {
 func namedImages(images []animation.FrameImage) []NamedFile {
 	files := make([]NamedFile, 0, len(images))
 	for _, image := range images {
-		files = append(files, NamedFile{Name: image.Name, Content: image.PNG})
+		files = append(files, NamedFile{
+			Name:    image.Name,
+			Content: image.PNG,
+		})
 	}
 	return files
 }
@@ -865,12 +868,24 @@ func (p *Page) exportDump(record animation.Record) {
 			return nil, nil, err
 		}
 		files := []NamedFile{
-			{Name: base + " Frame Data.dmp", Content: serialized.FrameData},
-			{Name: base + ".bin", Content: serialized.Stream},
-			{Name: base + ".txt", Content: text.Script},
+			{
+				Name:    base + " Frame Data.dmp",
+				Content: serialized.FrameData,
+			},
+			{
+				Name:    base + ".bin",
+				Content: serialized.Stream,
+			},
+			{
+				Name:    base + ".txt",
+				Content: text.Script,
+			},
 		}
 		for _, sheet := range serialized.Sheets {
-			files = append(files, NamedFile{Name: sheet.Name, Content: sheet.PNG})
+			files = append(files, NamedFile{
+				Name:    sheet.Name,
+				Content: sheet.PNG,
+			})
 		}
 		files = append(files, namedImages(text.Frames)...)
 		return pictures, files, nil
@@ -927,7 +942,10 @@ func (p *Page) chooseText(record animation.Record) {
 		}
 		p.importPlan, p.importErr = p.state.Session.Animations.ImportText(
 			record.ID,
-			animation.TextFile{Script: script, Images: images},
+			animation.TextFile{
+				Script: script,
+				Images: images,
+			},
 		)
 		p.state.Report("editor.operation", p.importErr)
 	})
@@ -969,7 +987,9 @@ func (p *Page) importReview(c *ui.Context) {
 			ui.PrimaryButton(c.Key("animation-import-apply"), locales.AnimationApply()).
 				Disabled(p.state.Busy || p.importPlan == nil ||
 					!p.importPlan.Current(p.state.Session.Animations)).
-				OnClick(func() { p.applyImport() })
+				OnClick(func() {
+					p.applyImport()
+				})
 			ui.Button(c.Key("animation-import-cancel"), locales.AnimationImportCancel()).
 				Disabled(p.state.Busy).
 				OnClick(func() {
@@ -1143,7 +1163,9 @@ func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
 						FontFeatures("tnum").
 						TextAlign(ui.End).
 						Disabled(p.state.Busy).
-						OnChange(func() { p.applyRow(draft, user, state) }),
+						OnChange(func() {
+							p.applyRow(draft, user, state)
+						}),
 				)
 				if state.bad[2] {
 					input.TextColor(c.Theme().Danger)
@@ -1166,10 +1188,7 @@ func (p *Page) selectorCell(
 	user game.AnimationUser,
 	state *spRow,
 ) {
-	labels := []string{
-		locales.AnimationSelectorItem(),
-		locales.WeaponType(),
-	}
+	labels := []string{locales.AnimationSelectorItem(), locales.WeaponType()}
 	if user.Entry.Selector != 0 && user.Entry.Selector != 1 {
 		labels = append(
 			labels,
@@ -1230,7 +1249,9 @@ func (p *Page) valueCell(
 				FontFeatures("tnum").
 				TextAlign(ui.End).
 				Disabled(p.state.Busy).
-				OnChange(func() { p.applyRow(draft, user, state) }),
+				OnChange(func() {
+					p.applyRow(draft, user, state)
+				}),
 		)
 		if state.bad[1] {
 			input.TextColor(c.Theme().Danger)

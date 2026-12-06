@@ -161,7 +161,9 @@ func chooseMIDI(
 			err = fault.Wrap(
 				err,
 				"app.read_midi",
-				fault.Context{Path: name},
+				fault.Context{
+					Path: name,
+				},
 			)
 		}
 		win.Update(func() {

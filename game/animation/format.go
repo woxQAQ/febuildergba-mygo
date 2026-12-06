@@ -119,7 +119,9 @@ func (e SPEntry) AnimationID() int {
 // the pinned reader requires — section data, and both OAM streams — resolve; the scan
 // stops at the first row that does not, because the table has no terminator.
 func Read(data []byte, format Format) (List, error) {
-	list := List{Start: -1}
+	list := List{
+		Start: -1,
+	}
 	start, ok := gba.Pointer(data, format.List)
 	if !ok {
 		return list, ErrList
@@ -296,12 +298,7 @@ func (f Format) Claims(data []byte) []romwrite.Claim {
 				Owner: owner,
 			})
 		}
-		for _, stream := range []int{
-			record.Frame,
-			record.Right,
-			record.Left,
-			record.Palette,
-		} {
+		for _, stream := range []int{record.Frame, record.Right, record.Left, record.Palette} {
 			if stream < 0 {
 				continue
 			}

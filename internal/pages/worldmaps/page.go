@@ -736,7 +736,9 @@ func (p *Page) enumSelectField(
 	}
 	inputState := entry.inputs[field]
 	if inputState == nil {
-		inputState = &valueInput{text: selected}
+		inputState = &valueInput{
+			text: selected,
+		}
 		entry.inputs[field] = inputState
 	}
 	inputState.text = selected

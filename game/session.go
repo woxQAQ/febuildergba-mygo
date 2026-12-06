@@ -249,8 +249,10 @@ func Open(path string) (session *Session, err error) {
 		s.Sprites = sprite.New(context, spriteFormat)
 		s.ItemIcons = itemicon.New(context, format.icons)
 		s.Animations = animation.New(context, format.animations, animation.Source{
-			ClassWords:     s.animationClassWords,
-			ClassOwner:     func(class int) romwrite.Owner { return recordOwner(records.Classes, class) },
+			ClassWords: s.animationClassWords,
+			ClassOwner: func(class int) romwrite.Owner {
+				return recordOwner(records.Classes, class)
+			},
 			ProtectRange:   s.protectRange,
 			ProtectPointer: s.protectPointer,
 		})

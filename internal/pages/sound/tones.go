@@ -208,9 +208,7 @@ func toneKindLabel(kind sound.ToneKind) string {
 	}
 }
 
-var midiNoteNames = [...]string{
-	"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-}
+var midiNoteNames = [...]string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
 
 func formatMIDIKey(key int) string {
 	if key < 0 || key > 127 {

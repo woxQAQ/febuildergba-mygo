@@ -15,8 +15,14 @@ func TestWriteAnimationFilesWritesTheScriptAndItsImages(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "lorm.txt")
 	err := writeAnimationFiles(path, []byte("0 p- lorm_000.png\n"), []pages.NamedFile{
-		{Name: "lorm_000.png", Content: []byte("png-one")},
-		{Name: "lorm_001.png", Content: []byte("png-two")},
+		{
+			Name:    "lorm_000.png",
+			Content: []byte("png-one"),
+		},
+		{
+			Name:    "lorm_001.png",
+			Content: []byte("png-two"),
+		},
 	})
 	if err != nil {
 		t.Fatal(err)

@@ -136,10 +136,26 @@ func (p *Page) bossRows(c *ui.Context, current *listsEntry, songs *entry) {
 		names = p.resolveNames(songs)
 	}
 	ui.Table(c.Key("boss-rows"), nil, []ui.TableColumn{
-		{ID: "character", Title: locales.SoundListCharacter(), MinWidth: 160},
-		{ID: "song", Title: locales.SoundListSong(), Width: 96},
-		{ID: "name", Title: locales.SongName(), MinWidth: 140},
-		{ID: "offset", Title: locales.SoundListOffset(), Width: 96},
+		{
+			ID:       "character",
+			Title:    locales.SoundListCharacter(),
+			MinWidth: 160,
+		},
+		{
+			ID:    "song",
+			Title: locales.SoundListSong(),
+			Width: 96,
+		},
+		{
+			ID:       "name",
+			Title:    locales.SongName(),
+			MinWidth: 140,
+		},
+		{
+			ID:    "offset",
+			Title: locales.SoundListOffset(),
+			Width: 96,
+		},
 	}, len(rows), func(row, column int) {
 		entry := rows[row]
 		switch column {
@@ -187,9 +203,21 @@ func (p *Page) roomRows(c *ui.Context, current *listsEntry) {
 		return
 	}
 	ui.Table(c.Key("room-cg-rows"), nil, []ui.TableColumn{
-		{ID: "row", Title: locales.SoundListRow(), Width: 72},
-		{ID: "cg", Title: locales.SoundListBackground(), Width: 120},
-		{ID: "offset", Title: locales.SoundListOffset(), Width: 96},
+		{
+			ID:    "row",
+			Title: locales.SoundListRow(),
+			Width: 72,
+		},
+		{
+			ID:    "cg",
+			Title: locales.SoundListBackground(),
+			Width: 120,
+		},
+		{
+			ID:    "offset",
+			Title: locales.SoundListOffset(),
+			Width: 96,
+		},
 	}, len(rows), func(row, column int) {
 		entry := rows[row]
 		switch column {
@@ -256,9 +284,21 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 		TextColor(c.Theme().TextMuted).
 		Shrink(0)
 	ui.Table(c.Key("foot-step-rows"), nil, []ui.TableColumn{
-		{ID: "row", Title: locales.SoundListRow(), Width: 140},
-		{ID: "group", Title: locales.SoundListSteps(), MinWidth: 220},
-		{ID: "offset", Title: locales.SoundListOffset(), Width: 96},
+		{
+			ID:    "row",
+			Title: locales.SoundListRow(),
+			Width: 140,
+		},
+		{
+			ID:       "group",
+			Title:    locales.SoundListSteps(),
+			MinWidth: 220,
+		},
+		{
+			ID:    "offset",
+			Title: locales.SoundListOffset(),
+			Width: 96,
+		},
 	}, len(rows), func(row, column int) {
 		entry := rows[row]
 		switch column {
@@ -360,13 +400,19 @@ func (p *Page) listsReview(c *ui.Context, current *listsEntry) {
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.PrimaryButton(c.Key("sound-list-apply"), locales.SongApply()).
 					Disabled(p.state.Busy || stale).
-					OnClick(func() { p.applyLists(current) })
+					OnClick(func() {
+						p.applyLists(current)
+					})
 				ui.Button(c.Key("sound-list-continue"), locales.DraftReviewEdit()).
 					Disabled(p.state.Busy || stale).
-					OnClick(func() { current.plan = nil })
+					OnClick(func() {
+						current.plan = nil
+					})
 				ui.Button(c.Key("sound-list-discard"), locales.SongDiscard()).
 					Disabled(p.state.Busy).
-					OnClick(func() { p.lists = nil })
+					OnClick(func() {
+						p.lists = nil
+					})
 			})
 			return
 		}
@@ -374,11 +420,15 @@ func (p *Page) listsReview(c *ui.Context, current *listsEntry) {
 			if modified {
 				ui.Button(c.Key("sound-list-preview"), locales.SongPreview()).
 					Disabled(p.state.Busy).
-					OnClick(func() { p.planLists(current) })
+					OnClick(func() {
+						p.planLists(current)
+					})
 			}
 			ui.Button(c.Key("sound-list-discard"), locales.SongDiscard()).
 				Disabled(p.state.Busy).
-				OnClick(func() { p.lists = nil })
+				OnClick(func() {
+					p.lists = nil
+				})
 		})
 	})
 }
@@ -438,7 +488,9 @@ func (e *listsEntry) field(fields map[int]*value, row, stored int) *value {
 	if state, ok := fields[row]; ok {
 		return state
 	}
-	state := &value{text: strconv.Itoa(stored)}
+	state := &value{
+		text: strconv.Itoa(stored),
+	}
 	fields[row] = state
 	return state
 }

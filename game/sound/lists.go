@@ -134,7 +134,11 @@ func (f Format) SoundRoomCGs(data []byte) ([]SoundRoomCG, error) {
 		if word == emptyRoomMark {
 			break
 		}
-		rows = append(rows, SoundRoomCG{ID: id, At: at, CG: int(word)})
+		rows = append(rows, SoundRoomCG{
+			ID: id,
+			At: at,
+			CG: int(word),
+		})
 	}
 	return rows, nil
 }
@@ -162,7 +166,11 @@ func (f Format) FootStepRows(data []byte) ([]FootSteps, error) {
 		if !gba.Within(data, at, FootStepRowSize) {
 			break
 		}
-		row := FootSteps{ID: id, At: at, Class: base + id}
+		row := FootSteps{
+			ID:    id,
+			At:    at,
+			Class: base + id,
+		}
 		if address := gba.Uint32(data, at); address != 0 {
 			row.Address = int(address)
 		}
@@ -212,7 +220,10 @@ func (f Format) listStart(data []byte, slot int) (int, error) {
 
 // listOwner names one row of a list in resource claims and in a plan's writes.
 func listOwner(resource string, id int) romwrite.Owner {
-	return romwrite.Owner{Resource: resource, ID: id}
+	return romwrite.Owner{
+		Resource: resource,
+		ID:       id,
+	}
 }
 
 // The three lists as resources, so a plan states which table a write belongs to.
@@ -232,7 +243,11 @@ type Lists struct {
 }
 
 func NewLists(context *edit.Context, format Format, source Source) *Lists {
-	return &Lists{context: context, format: format, source: source}
+	return &Lists{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 // ListDraft holds one reading of the three lists. Nothing is written until Plan asks for the

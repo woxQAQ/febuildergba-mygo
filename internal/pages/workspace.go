@@ -52,7 +52,10 @@ func animationFileRenderer(
 		}
 		named := make([]NamedFile, 0, len(files))
 		for _, file := range files {
-			named = append(named, NamedFile{Name: file.Name, Content: file.Content})
+			named = append(named, NamedFile{
+				Name:    file.Name,
+				Content: file.Content,
+			})
 		}
 		return main, named, nil
 	}

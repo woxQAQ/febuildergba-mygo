@@ -299,7 +299,10 @@ func TestAnimationRenderAppliesTheAffineMatrix(t *testing.T) {
 			name:   "identity",
 			matrix: [4]int16{256, 0, 0, 256},
 			colors: map[[2]int]uint8{
-				{0, 0}: 0x01, {7, 0}: 0x02, {3, 0}: 0x01, {4, 0}: 0x02,
+				{0, 0}: 0x01,
+				{7, 0}: 0x02,
+				{3, 0}: 0x01,
+				{4, 0}: 0x02,
 			},
 		},
 		{
@@ -308,11 +311,17 @@ func TestAnimationRenderAppliesTheAffineMatrix(t *testing.T) {
 			name:   "quarter turn",
 			matrix: [4]int16{0, 256, -256, 0},
 			colors: map[[2]int]uint8{
-				{4, 0}: 0x01, {4, 3}: 0x01, {4, 4}: 0x02, {4, 7}: 0x02,
+				{4, 0}: 0x01,
+				{4, 3}: 0x01,
+				{4, 4}: 0x02,
+				{4, 7}: 0x02,
 			},
 			// The turned tile's own corners leave the area: the two on the left of the record's box
 			// sample past its edge.
-			blank: [][2]int{{0, 0}, {0, 7}},
+			blank: [][2]int{
+				{0, 0},
+				{0, 7},
+			},
 		},
 		{
 			// Half the parameters with a double-sized area draw the sprite twice as large: the whole
@@ -321,8 +330,12 @@ func TestAnimationRenderAppliesTheAffineMatrix(t *testing.T) {
 			matrix: [4]int16{128, 0, 0, 128},
 			double: true,
 			colors: map[[2]int]uint8{
-				{0, 0}: 0x01, {7, 0}: 0x01, {8, 0}: 0x02, {15, 0}: 0x02,
-				{0, 15}: 0x01, {15, 15}: 0x02,
+				{0, 0}:   0x01,
+				{7, 0}:   0x01,
+				{8, 0}:   0x02,
+				{15, 0}:  0x02,
+				{0, 15}:  0x01,
+				{15, 15}: 0x02,
 			},
 		},
 	}

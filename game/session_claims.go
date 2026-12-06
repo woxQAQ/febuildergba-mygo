@@ -184,7 +184,9 @@ func (s *Session) collectClaims(data []byte) []romwrite.Claim {
 	claims = append(claims, g.animations.SPClaims(
 		data,
 		s.animationClassWords(data),
-		func(class int) romwrite.Owner { return recordOwner(records.Classes, class) },
+		func(class int) romwrite.Owner {
+			return recordOwner(records.Classes, class)
+		},
 	)...)
 
 	// Chapter resources: event headers, condition lists, script code and

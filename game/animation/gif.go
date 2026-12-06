@@ -57,7 +57,10 @@ func ExportGIF(data []byte, record Record) ([]byte, error) {
 			}
 			// The drawn picture, which is what the preview shows: a paired section draws its weapon
 			// layer with the body.
-			drawn, err := renderer.Draw(View{Mode: block.Mode, Frame: step.Frame})
+			drawn, err := renderer.Draw(View{
+				Mode:  block.Mode,
+				Frame: step.Frame,
+			})
 			if err != nil {
 				return nil, err
 			}

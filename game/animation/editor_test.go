@@ -285,13 +285,7 @@ func TestAnimationPayloadCopyMakesTheRecordItsOwn(t *testing.T) {
 		f.GetPosition("animation_left"),
 		f.GetPosition("animation_palette"),
 	}
-	moved := []int{
-		first.Section,
-		first.Frame,
-		first.Right,
-		first.Left,
-		first.Palette,
-	}
+	moved := []int{first.Section, first.Frame, first.Right, first.Left, first.Palette}
 	sizes := []int{
 		animation.SectionSlots * 4,
 		streamLength(t, before, old[1]),

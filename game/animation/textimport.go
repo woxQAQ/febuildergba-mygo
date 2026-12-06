@@ -69,7 +69,9 @@ func ImportText(file TextFile) (*TextPayloads, error) {
 	if err != nil {
 		return nil, err
 	}
-	payloads := &TextPayloads{Palette: palette}
+	payloads := &TextPayloads{
+		Palette: palette,
+	}
 	atlas := &sheetAtlas{
 		tiles: make([]byte, sheetWidth*sheetHeight/2),
 		cells: make(map[string]int, sheetCells),
@@ -210,7 +212,9 @@ func frameStream(
 	atlas *sheetAtlas,
 	sprites *spriteList,
 ) (stream, error) {
-	out := stream{paired: paired}
+	out := stream{
+		paired: paired,
+	}
 	for _, line := range block.Lines {
 		if !line.Draws {
 			word := line.Command
@@ -310,7 +314,8 @@ func (l *spriteList) add(
 
 // block is one eight-pixel square of a frame that holds pixels of one palette group.
 type block struct {
-	x, y    int
+	x       int
+	y       int
 	group   int
 	indices []uint8
 }

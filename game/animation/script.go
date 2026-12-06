@@ -112,7 +112,10 @@ func (r *Renderer) Blocks() []Block {
 		if mode == 1 || mode == 3 {
 			continue
 		}
-		block := Block{Mode: mode, Partner: -1}
+		block := Block{
+			Mode:    mode,
+			Partner: -1,
+		}
 		if (mode == 0 || mode == 2) && !weaponless {
 			block.Partner = mode + 1
 		}
@@ -189,14 +192,20 @@ func ExportText(data []byte, record Record, base string) (*Exported, error) {
 // back. The index of each pixel is the palette group in the high nibble and the color in the low
 // one, which is how the pinned format keeps both; the file's palette holds the four groups.
 func encodeFrame(renderer *Renderer, block Block, frame int) ([]byte, error) {
-	body, err := renderer.Layer(View{Mode: block.Mode, Frame: frame})
+	body, err := renderer.Layer(View{
+		Mode:  block.Mode,
+		Frame: frame,
+	})
 	if err != nil {
 		return nil, err
 	}
 	wide := make([]uint8, WideWidth*CanvasHeight)
 	blit(wide, 0, 0, body.Indices)
 	if block.Partner >= 0 {
-		partner, err := renderer.Layer(View{Mode: block.Partner, Frame: frame})
+		partner, err := renderer.Layer(View{
+			Mode:  block.Partner,
+			Frame: frame,
+		})
 		if err == nil {
 			blit(wide, partnerX, 0, partner.Indices)
 		}
@@ -222,7 +231,9 @@ func (r *Renderer) section(mode int) Section {
 			return section
 		}
 	}
-	return Section{Index: mode}
+	return Section{
+		Index: mode,
+	}
 }
 
 // blit copies one index canvas onto the wide image at an offset, skipping the pixels nothing drew.
@@ -303,7 +314,10 @@ type ScriptLine struct {
 // the importer applies that rule when it builds the streams.
 func ParseText(content []byte) (*Script, error) {
 	script := &Script{}
-	open := &ScriptBlock{Mode: 0, Partner: -1}
+	open := &ScriptBlock{
+		Mode:    0,
+		Partner: -1,
+	}
 	openLoop := false
 	for number, raw := range strings.Split(string(content), "\n") {
 		line := stripComment(raw)
@@ -315,7 +329,10 @@ func ParseText(content []byte) (*Script, error) {
 				return nil, scriptLineError(number, ErrScript)
 			}
 			script.Blocks = append(script.Blocks, *open)
-			open = &ScriptBlock{Mode: len(script.Blocks), Partner: -1}
+			open = &ScriptBlock{
+				Mode:    len(script.Blocks),
+				Partner: -1,
+			}
 			continue
 		}
 		switch {
@@ -412,7 +429,9 @@ func parseFrameLine(line string) (wait int, name string, ok bool) {
 // scriptLineError names the line a script was refused at, and keeps the cause so a report can say
 // what about that line was wrong.
 func scriptLineError(number int, err error) error {
-	context := fault.Context{Field: strconv.Itoa(number + 1)}
+	context := fault.Context{
+		Field: strconv.Itoa(number + 1),
+	}
 	if err == nil || errors.Is(err, ErrScript) {
 		return fault.Wrap(ErrScript, "animation.parse_script", context)
 	}

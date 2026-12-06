@@ -61,7 +61,11 @@ type Editor struct {
 }
 
 func New(context *edit.Context, format Format, source Source) *Editor {
-	return &Editor{context: context, format: format, source: source}
+	return &Editor{
+		context: context,
+		format:  format,
+		source:  source,
+	}
 }
 
 // spDraft is one class's list as the draft holds it.
@@ -287,13 +291,7 @@ func (d *Draft) PayloadValues(id int) ([PayloadCount]int, bool) {
 	if !ok {
 		return [PayloadCount]int{}, false
 	}
-	return [PayloadCount]int{
-		record.Section,
-		record.Frame,
-		record.Right,
-		record.Left,
-		record.Palette,
-	}, true
+	return [PayloadCount]int{record.Section, record.Frame, record.Right, record.Left, record.Palette}, true
 }
 
 // payloadDraftFor reads one record's pointers the first time the draft needs them.
@@ -561,7 +559,11 @@ func (e *Editor) planNames(
 		); err != nil {
 			return err
 		}
-		plan.changes = append(plan.changes, Change{ID: id, Before: before, After: after})
+		plan.changes = append(plan.changes, Change{
+			ID:     id,
+			Before: before,
+			After:  after,
+		})
 	}
 	return nil
 }
@@ -697,7 +699,10 @@ func (e *Editor) copyList(
 // function falls back to the list itself, which keeps the domain usable without records.
 func (e *Editor) classOwner(class int) romwrite.Owner {
 	if e.source.ClassOwner == nil {
-		return romwrite.Owner{Resource: "animation_sp", ID: class}
+		return romwrite.Owner{
+			Resource: "animation_sp",
+			ID:       class,
+		}
 	}
 	return e.source.ClassOwner(class)
 }
@@ -1005,13 +1010,7 @@ func (e *Editor) importPayloads(
 		}
 		content[payload] = encoded
 	}
-	for _, payload := range []Payload{
-		SectionPayload,
-		FramePayload,
-		RightPayload,
-		LeftPayload,
-		PalettePayload,
-	} {
+	for _, payload := range []Payload{SectionPayload, FramePayload, RightPayload, LeftPayload, PalettePayload} {
 		at, err := builder.Append(content[payload])
 		if err != nil {
 			return nil, err
@@ -1023,13 +1022,7 @@ func (e *Editor) importPayloads(
 	}
 	plan = &Plan{}
 	owner := e.format.owner(id)
-	for _, payload := range []Payload{
-		SectionPayload,
-		FramePayload,
-		RightPayload,
-		LeftPayload,
-		PalettePayload,
-	} {
+	for _, payload := range []Payload{SectionPayload, FramePayload, RightPayload, LeftPayload, PalettePayload} {
 		before := payloadOf(record, payload)
 		after := targets[payload]
 		if err := builder.Patch(
@@ -1101,12 +1094,7 @@ func readBack(
 	) {
 		return ErrSerialized
 	}
-	for _, payload := range []Payload{
-		FramePayload,
-		RightPayload,
-		LeftPayload,
-		PalettePayload,
-	} {
+	for _, payload := range []Payload{FramePayload, RightPayload, LeftPayload, PalettePayload} {
 		at := targets[payload]
 		decoded, err := gba.DecompressLZ77(prospective[at:], payloadLimit)
 		if err != nil {

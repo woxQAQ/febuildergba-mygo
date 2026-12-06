@@ -353,7 +353,10 @@ func readAnimationList(t *testing.T, s *game.Session) {
 		t.Skip("no class names the first animation")
 	}
 	claims := s.AnimationFormat().Claims(data)
-	row := romwrite.Range{Start: first.At, End: first.At + animation.RecordSize}
+	row := romwrite.Range{
+		Start: first.At,
+		End:   first.At + animation.RecordSize,
+	}
 	if !slices.ContainsFunc(claims, func(claim romwrite.Claim) bool {
 		return claim.Start <= row.Start && row.End <= claim.End
 	}) {

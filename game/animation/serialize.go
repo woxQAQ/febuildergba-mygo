@@ -65,7 +65,9 @@ func ExportSerialize(data []byte, record Record, base string) (*Serialized, erro
 	if err := numberSheets(frameData, sheets); err != nil {
 		return nil, err
 	}
-	serialized := &Serialized{FrameData: frameData}
+	serialized := &Serialized{
+		FrameData: frameData,
+	}
 	for index, address := range sheets {
 		sheet, err := renderer.sheet(0x08000000 + address)
 		if err != nil {
@@ -169,7 +171,9 @@ func sheetPalette(palette []byte) color.Palette {
 	// Every entry has to hold a color: the pinned exporter blacks out the entries past the groups
 	// it writes, and a PNG palette cannot carry a hole.
 	for index := range entries {
-		entries[index] = color.RGBA{A: 0xFF}
+		entries[index] = color.RGBA{
+			A: 0xFF,
+		}
 	}
 	for group := range PaletteGroups {
 		for index := range 16 {
@@ -266,11 +270,7 @@ func appendBig32(stream []byte, value int) []byte {
 func objectNumber(sheets int) []byte {
 	// #nosec G115 -- a sheet count times two fits a 24-bit handle.
 	value := uint32(0x7E0000 + 8 + sheets*2)
-	return []byte{
-		byte(value >> 16 & 0xFF),
-		byte(value >> 8 & 0xFF),
-		byte(value & 0xFF),
-	}
+	return []byte{byte(value >> 16 & 0xFF), byte(value >> 8 & 0xFF), byte(value & 0xFF)}
 }
 
 // serializedName stores the twelve-byte name the pinned layout holds: each group of four bytes
@@ -317,7 +317,9 @@ func ReadSerialize(stream, frameData []byte, sheets [][]byte) (*SerializedPayloa
 	if len(frameData)%4 != 0 {
 		return nil, ErrSerialized
 	}
-	payloads := &SerializedPayloads{FrameData: slices.Clone(frameData)}
+	payloads := &SerializedPayloads{
+		FrameData: slices.Clone(frameData),
+	}
 	at := sectionStart(stream)
 	if at < 0 {
 		return nil, ErrSerialized
