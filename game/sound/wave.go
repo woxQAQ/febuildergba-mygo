@@ -33,8 +33,11 @@ var ErrWave = fault.Code{
 // Wave is a decoded sample: unsigned eight-bit mono data and the rate the header declares.
 type Wave struct {
 	Rate       int
+	ExactRate  float64
 	Samples    []byte
 	Compressed bool
+	Looped     bool
+	LoopStart  int
 	// Declared is the sample count the header records, which a compressed wave pads to
 	// whole blocks.
 	Declared int
@@ -46,10 +49,14 @@ func ReadWave(data []byte, address int) (Wave, error) {
 	if !ok || !gba.Within(data, at, waveHeader) {
 		return Wave{}, ErrWave
 	}
+	rawRate := gba.Uint32(data, at+4)
 	declared := int(gba.Uint32(data, at+12))
 	wave := Wave{
-		Rate:     int(gba.Uint32(data, at+4)) / 1024,
-		Declared: declared,
+		Rate:      int(rawRate) / 1024,
+		ExactRate: float64(rawRate) / 1024.0,
+		Looped:    (gba.Uint16(data, at+2) & 0x4000) != 0,
+		LoopStart: int(gba.Uint32(data, at+8)),
+		Declared:  declared,
 	}
 	if declared < 0 || declared > 4<<20 || wave.Rate <= 0 {
 		return Wave{}, ErrWave

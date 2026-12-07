@@ -10,7 +10,6 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
-	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -102,6 +101,9 @@ type Page struct {
 	// Audition hands a rendering to the window, which writes it to the cache and asks
 	// the desktop to play it.
 	Audition func(name string, content []byte)
+	// Playback connects the built-in GBA m4a audio player to the window.
+	Playback   Playback
+	prevVolume float64
 	// ExportWave hands a decoded sample to the same dialog.
 	ExportWave func(name string, content []byte)
 	// ChooseSample asks the window for a WAV file to import as a sample. The bytes
@@ -160,10 +162,12 @@ func (p *Page) OpenVoiceGroup(address int) {
 
 // Reset forgets the reading on screen, keeping the window's file actions.
 func (p *Page) Reset() {
+	p.stopPlayback()
 	fresh := New(p.state)
 	fresh.Export, fresh.ExportWave, fresh.ChooseSource = p.Export, p.ExportWave, p.ChooseSource
 	fresh.ChooseSample, fresh.Audition = p.ChooseSample, p.Audition
 	fresh.ChooseMIDI = p.ChooseMIDI
+	fresh.Playback, fresh.prevVolume = p.Playback, p.prevVolume
 	*p = *fresh
 }
 
@@ -249,7 +253,7 @@ func (p *Page) songs(c *ui.Context) {
 		p.split.Render(
 			c,
 			p.state,
-			330,
+			components.SidebarWide,
 			func() {
 				p.index(c, current, songs)
 			},
@@ -554,6 +558,7 @@ func (p *Page) detail(c *ui.Context, current *entry, songs []sound.Song) {
 		Padding(12, 16).Gap(8).Children(func() {
 		p.heading(c, current, song, readable)
 		if readable {
+			p.playerBar(c, song, readable)
 			p.form(c, current, song, songs)
 			ui.Tabs(c.Key("song-detail-tabs"), &current.detail,
 				locales.SongDetailTracks(), locales.SongDetailTones()).Shrink(0)
@@ -588,93 +593,62 @@ func (p *Page) heading(
 	readable bool,
 ) {
 	name := p.name(song)
-	t := c.Theme()
-	ui.Row(c.Key("song-heading")).
-		AlignItems(ui.Center).
-		Gap(10).
-		Padding(0, 0, 10, 0).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
-		Shrink(0).
-		Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-				ui.Text(c, name).
-					FontSize(components.FontSectionTitle).
-					Bold().
-					Role(ui.RoleHeading).
-					Level(1).
+	components.PageHeader(c.Key("song-heading"), components.PageHeaderOptions{
+		ID:    fmt.Sprintf("#%03d", song.ID),
+		Title: name,
+		Actions: func() {
+			if readable {
+				address := locales.SongHeaderAddress(
+					fmt.Sprintf("0x%08X", song.Header),
+				)
+				ui.Text(c, address).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
+					TextColor(c.Theme().TextMuted).
 					SingleLine().
-					Tooltip(name)
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-					ui.Textf(c, "#%03d", song.ID).
-						FontSize(components.FontCaption).
-						FontFeatures("tnum").
-						TextColor(t.TextMuted).
-						Shrink(0)
-					if readable {
-						address := locales.SongHeaderAddress(
-							fmt.Sprintf("0x%08X", song.Header),
-						)
-						ui.Text(c, address).
-							FontSize(components.FontCaption).
-							FontFeatures("tnum").
-							TextColor(t.TextMuted).
-							SingleLine().
-							MinWidth(0).
-							Tooltip(address)
-					}
-				})
-			})
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Shrink(0).Children(func() {
-				ui.Button(c.Key("song-audition"), "").
-					Label(locales.SongAudition()).
-					Tooltip(locales.SongAuditionHint()).
-					Disabled(p.state.Busy || !readable || p.Audition == nil).
-					OnClick(func() {
+					Tooltip(address)
+			}
+			ui.PopoverMenuButton(
+				c.Key("song-actions"),
+				locales.SongMoreActions(),
+				func(menu *ui.Menu) {
+					if menu.Item(locales.SongAudition()).
+						Tooltip(locales.SongAuditionHint()).
+						Disabled(p.state.Busy || !readable || p.Audition == nil).
+						Chosen() {
 						p.audition(song)
-					}).
-					Children(func() {
-						components.ActionLabel(
-							c,
-							icons.Lucide.Play(),
-							locales.SongAuditionShort(),
-						)
-					})
-				ui.PopoverMenuButton(
-					c.Key("song-actions"),
-					locales.SongMoreActions(),
-					func(menu *ui.Menu) {
-						if menu.Item(locales.SongExportMidi()).
-							Tooltip(locales.SongExportHint()).
-							Disabled(p.state.Busy || !readable || p.Export == nil).
-							Chosen() {
-							p.export(song)
-						}
-						if menu.Item(locales.SongImport()).
-							Tooltip(locales.SongImportHint()).
-							Disabled(p.state.Busy || p.ChooseSource == nil).
-							Chosen() {
-							p.chooseSource(current)
-						}
-						if menu.Item(locales.SongImportMidi()).
-							Tooltip(locales.SongImportMidiHint()).
-							Disabled(p.state.Busy || !readable || p.ChooseMIDI == nil).
-							Chosen() {
-							p.importMIDI(current)
-						}
-						if menu.Item(locales.SongDuplicate()).
-							Tooltip(locales.SongDuplicateHint()).
-							Disabled(p.state.Busy || !readable).
-							Chosen() {
-							p.duplicate(current, song)
-						}
-					},
-				).
-					Bind(&p.songActions).
-					Shrink(0).
-					Disabled(p.state.Busy)
-			})
-		})
+					}
+					if menu.Item(locales.SongExportMidi()).
+						Tooltip(locales.SongExportHint()).
+						Disabled(p.state.Busy || !readable || p.Export == nil).
+						Chosen() {
+						p.export(song)
+					}
+					if menu.Item(locales.SongImport()).
+						Tooltip(locales.SongImportHint()).
+						Disabled(p.state.Busy || p.ChooseSource == nil).
+						Chosen() {
+						p.chooseSource(current)
+					}
+					if menu.Item(locales.SongImportMidi()).
+						Tooltip(locales.SongImportMidiHint()).
+						Disabled(p.state.Busy || !readable || p.ChooseMIDI == nil).
+						Chosen() {
+						p.importMIDI(current)
+					}
+					if menu.Item(locales.SongDuplicate()).
+						Tooltip(locales.SongDuplicateHint()).
+						Disabled(p.state.Busy || !readable).
+						Chosen() {
+						p.duplicate(current, song)
+					}
+				},
+			).
+				Bind(&p.songActions).
+				Shrink(0).
+				Disabled(p.state.Busy)
+		},
+	})
 }
 
 func (p *Page) form(
@@ -684,14 +658,15 @@ func (p *Page) form(
 	songs []sound.Song,
 ) {
 	ui.Column(c.Key("song-form")).Shrink(0).Gap(5).Children(func() {
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			p.field(c, current, sound.Priority, &current.priority, 100)
-			p.field(c, current, sound.Reverb, &current.reverb, 100)
-			p.field(c, current, sound.VoiceGroup, &current.group, 128)
+		components.FieldFlow(c.Key("song-fields")).Children(func() {
+			p.field(c, current, sound.Priority, &current.priority, 132)
+			p.field(c, current, sound.Reverb, &current.reverb, 132)
+			p.field(c, current, sound.VoiceGroup, &current.group, 168)
 		})
 		if count := shareCount(songs, song); count > 1 {
 			ui.Text(c, locales.SongShared(strconv.Itoa(count))).
-				FontSize(components.FontCaption)
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
 		}
 	})
 }
@@ -822,7 +797,7 @@ func (p *Page) field(
 			input.FontFeatures("tnum").TextAlign(ui.End)
 		}
 		if state.invalid {
-			input.TextColor(c.Theme().Danger)
+			input.Error(locales.GameInvalidValue())
 		}
 		input.OnChange(func() {
 			state.invalid = false
@@ -908,6 +883,10 @@ func (p *Page) apply(current *entry, plan *sound.Plan) {
 	}
 	p.state.HistoryEpoch++
 	p.state.Session.Refresh()
+	if status := p.playbackStatus(); status.Active &&
+		(status.IsTone || status.SongID == selected) {
+		p.stopPlayback()
+	}
 	p.entry = nil
 	if fresh := p.draft(); fresh.draft != nil {
 		fresh.song = min(selected, len(fresh.draft.Songs())-1)

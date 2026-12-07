@@ -430,6 +430,12 @@ func (w *Workspace) editorPage(c *ui.Context, recordTab int) {
 	if w.page != worldMapPage {
 		w.worldmap.Deactivate()
 	}
+	if w.page != animationsPage {
+		w.animations.Deactivate()
+	}
+	if w.page != songsPage {
+		w.songs.Deactivate()
+	}
 	switch w.page {
 	case textsPage:
 		w.texts.View(c)

@@ -9,6 +9,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -41,7 +42,14 @@ func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 	if current.track >= len(views) {
 		current.track = 0
 	}
+	status := p.playbackStatus()
 	columns := []ui.TableColumn{
+		{
+			ID:    "mute",
+			Title: "",
+			Width: 36,
+			Fixed: true,
+		},
 		{
 			ID:    "track",
 			Title: locales.SongTrackIndex(),
@@ -78,14 +86,33 @@ func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 			view := views[row]
 			switch column {
 			case 0:
-				ui.Textf(c, "%d", view.Index).FontFeatures("tnum")
+				muted := view.Index < 64 && (status.TrackMask&(1<<view.Index)) != 0
+				icon := icons.Lucide.Volume2()
+				if muted {
+					icon = icons.Lucide.VolumeX()
+				}
+				components.ActionToggle(
+					c.Key(view.Index),
+					&muted,
+					icon,
+					locales.SongTrackMute(),
+				).
+					Size(24, 22).
+					Disabled(p.state.Busy || p.Playback.SetTrackMuted == nil).
+					OnChange(func() {
+						if p.Playback.SetTrackMuted != nil {
+							p.Playback.SetTrackMuted(view.Index, muted)
+						}
+					})
 			case 1:
-				ui.Textf(c, "%d", view.Notes).FontFeatures("tnum")
+				ui.Textf(c, "%d", view.Index).FontFeatures("tnum")
 			case 2:
-				ui.Textf(c, "%d", view.Ticks).FontFeatures("tnum")
+				ui.Textf(c, "%d", view.Notes).FontFeatures("tnum")
 			case 3:
-				ui.Textf(c, "%d", view.End-view.At).FontFeatures("tnum")
+				ui.Textf(c, "%d", view.Ticks).FontFeatures("tnum")
 			case 4:
+				ui.Textf(c, "%d", view.End-view.At).FontFeatures("tnum")
+			case 5:
 				element := components.TableCell(
 					c,
 					fmt.Sprintf("0x%08X", view.Address),
@@ -307,7 +334,7 @@ func (p *Page) commandTypeField(
 	limit sound.OperandLimit,
 ) {
 	label := commandTypeTitle(limit.Kind)
-	ui.Column(c.Key("command-type")).Width(96).Gap(3).Children(func() {
+	ui.Column(c.Key("command-type")).Width(116).Gap(3).Children(func() {
 		ui.Text(c, label).
 			FontSize(components.FontCaption).
 			SingleLine().
@@ -320,7 +347,7 @@ func (p *Page) commandTypeField(
 				Disabled(p.state.Busy),
 		)
 		if current.commandType.invalid {
-			input.TextColor(c.Theme().Danger)
+			input.Error(locales.GameInvalidValue())
 		}
 		input.OnChange(func() {
 			current.plan = nil
@@ -364,10 +391,14 @@ func (p *Page) commandOperandField(
 	limit := limits[index]
 	label := operandTitle(limit.Kind)
 	state := &current.operands[index]
+	width := float32(116)
+	if limit.Kind == sound.OperandTarget {
+		width = 136
+	}
 	ui.Column(c.Key(operandKey{
 		operand: index,
 	})).
-		Width(96).
+		Width(width).
 		Gap(3).
 		Children(func() {
 			ui.Text(c, label).
@@ -386,7 +417,7 @@ func (p *Page) commandOperandField(
 				input.FontFeatures("tnum").TextAlign(ui.End)
 			}
 			if state.invalid {
-				input.TextColor(c.Theme().Danger)
+				input.Error(locales.GameInvalidValue())
 			}
 			input.OnChange(func() {
 				current.plan = nil

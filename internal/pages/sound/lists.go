@@ -108,17 +108,32 @@ func (p *Page) listsView(c *ui.Context, songs *entry) {
 			feet: make(map[int]*value),
 		}
 	}
-	ui.Column(c.Key("sound-list")).Fill().MinHeight(0).Padding(12, 16).Gap(8).
+	available := components.ContentWidth(c, p.state, 0, 32)
+	ui.Column(c.Key("sound-list")).Fill().MinHeight(0).Padding(12, 16).
 		Children(func() {
-			switch p.section {
-			case sectionBoss:
-				p.bossRows(c, current, songs)
-			case sectionRoomCG:
-				p.roomRows(c, current)
-			default:
-				p.footRows(c, current)
-			}
-			p.listsReview(c, current)
+			components.FormMeasure(c.Key("sound-list-measure"), available, 780).
+				Grow(1).
+				MinHeight(0).
+				Gap(8).
+				Children(func() {
+					help := ""
+					if p.section == sectionFootSteps {
+						help = locales.SoundListFootStepsHint()
+					}
+					components.PageHeader(c.Key("sound-list-header"), components.PageHeaderOptions{
+						Title: sectionLabel(p.section),
+						Help:  help,
+					})
+					switch p.section {
+					case sectionBoss:
+						p.bossRows(c, current, songs)
+					case sectionRoomCG:
+						p.roomRows(c, current)
+					default:
+						p.footRows(c, current)
+					}
+					p.listsReview(c, current)
+				})
 		})
 }
 
@@ -180,7 +195,8 @@ func (p *Page) bossRows(c *ui.Context, current *listsEntry, songs *entry) {
 					}),
 			)
 			if state.invalid {
-				input.TextColor(c.Theme().Danger)
+				input.TextColor(c.Theme().Danger).
+					Tooltip(locales.GameInvalidValue())
 			}
 		case 2:
 			name := names[storedNumber(current.rows.boss, entry.ID, entry.Song)]
@@ -242,7 +258,8 @@ func (p *Page) roomRows(c *ui.Context, current *listsEntry) {
 					}),
 			)
 			if state.invalid {
-				input.TextColor(c.Theme().Danger)
+				input.TextColor(c.Theme().Danger).
+					Tooltip(locales.GameInvalidValue())
 			}
 		case 2:
 			components.TableCell(c, fmt.Sprintf("0x%06X", entry.At)).
@@ -279,10 +296,6 @@ func (p *Page) footRows(c *ui.Context, current *listsEntry) {
 		labels = append(labels, label)
 		labelByAddr[group] = label
 	}
-	ui.Text(c, locales.SoundListFootStepsHint()).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted).
-		Shrink(0)
 	ui.Table(c.Key("foot-step-rows"), nil, []ui.TableColumn{
 		{
 			ID:    "row",
@@ -363,9 +376,7 @@ func (p *Page) className(id int) string {
 // listMissing says which state a table is in: a slot the version does not declare, a slot this
 // image cannot supply, or a list the footstep patch never wrote.
 func (p *Page) listMissing(c *ui.Context, reason string) {
-	ui.Column(c.Key("sound-list-missing")).Shrink(0).Gap(4).Children(func() {
-		ui.Text(c, reason).TextColor(c.Theme().TextMuted)
-	})
+	components.EmptyPane(c.Key("sound-list-missing"), reason)
 }
 
 // listsReview shows what the draft holds and offers preview, apply and discard steps.

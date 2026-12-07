@@ -9,6 +9,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -39,9 +40,9 @@ func (p *Page) tones(c *ui.Context, current *entry) {
 			Align: ui.End,
 		},
 		{
-			ID:    "type",
-			Title: locales.SongToneType(),
-			Width: 130,
+			ID:       "type",
+			Title:    locales.SongToneType(),
+			MinWidth: 130,
 		},
 		{
 			ID:    "key",
@@ -112,6 +113,23 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 				p.toneField(c, current, tone, sound.ToneKey, &current.key)
 				p.toneField(c, current, tone, sound.ToneLength, &current.length)
 				p.toneField(c, current, tone, sound.TonePan, &current.pan)
+				if p.Playback.PlayTone != nil {
+					ui.Button(c.Key("tone-preview"), "").
+						Shrink(0).
+						Label(locales.SongTonePlay()).
+						Tooltip(locales.SongTonePlayHint()).
+						Disabled(p.state.Busy).
+						OnClick(func() {
+							p.previewTone(tone)
+						}).
+						Children(func() {
+							components.ActionLabel(
+								c,
+								icons.Lucide.Play(),
+								locales.SongTonePlay(),
+							)
+						})
+				}
 			}
 			if tone.At >= 0 &&
 				(tone.Kind == sound.ToneDirectSound || tone.Kind == sound.ToneWave) {
@@ -146,9 +164,10 @@ func (p *Page) toneField(
 	state *value,
 ) {
 	label := toneFieldTitle(field)
-	ui.Column(c.Key(field)).Width(100).Gap(3).Children(func() {
+	ui.Column(c.Key(field)).Width(124).MaxWidthPercent(100).Gap(3).Children(func() {
 		ui.Text(c, label).
 			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted).
 			SingleLine().
 			Tooltip(label)
 		input := components.TextDraft(
@@ -157,7 +176,7 @@ func (p *Page) toneField(
 				FontFeatures("tnum").TextAlign(ui.End).Disabled(p.state.Busy),
 		)
 		if state.invalid {
-			input.TextColor(c.Theme().Danger)
+			input.Error(locales.GameInvalidValue())
 		}
 		input.OnChange(func() {
 			current.plan = nil

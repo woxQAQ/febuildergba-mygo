@@ -2,6 +2,7 @@ package pages
 
 import (
 	"slices"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -15,6 +16,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
+	gamesound "github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
@@ -95,6 +97,7 @@ type Actions struct {
 	ExportPatchData           func(string, []byte)
 	ExportMIDI                func(string, []byte)
 	AuditionSong              func(string, []byte)
+	Audio                     AudioActions
 	ExportSample              func(string, []byte)
 	ExportAnimationFiles      func(string, func(string) ([]byte, []NamedFile, error))
 	ChooseAnimationStream     func(func(animation.SerializedFile, string, error))
@@ -336,6 +339,74 @@ func New() *Workspace {
 		if w.Actions.ChooseSample != nil {
 			w.Actions.ChooseSample(done)
 		}
+	}
+	w.songs.Playback = sound.Playback{
+		PlaySong: func(data []byte, song gamesound.Song) error {
+			if w.Actions.Audio.PlaySong == nil {
+				return nil
+			}
+			return w.Actions.Audio.PlaySong(data, song)
+		},
+		PlayTone: func(data []byte, tone gamesound.Tone, key int) error {
+			if w.Actions.Audio.PlayTone == nil {
+				return nil
+			}
+			return w.Actions.Audio.PlayTone(data, tone, key)
+		},
+		TogglePause: func() error {
+			if w.Actions.Audio.TogglePause == nil {
+				return nil
+			}
+			return w.Actions.Audio.TogglePause()
+		},
+		Stop: func() {
+			if w.Actions.Audio.Stop != nil {
+				w.Actions.Audio.Stop()
+			}
+		},
+		Seek: func(position time.Duration) {
+			if w.Actions.Audio.Seek != nil {
+				w.Actions.Audio.Seek(position)
+			}
+		},
+		SetLoop: func(enabled bool) {
+			if w.Actions.Audio.SetLoop != nil {
+				w.Actions.Audio.SetLoop(enabled)
+			}
+		},
+		SetVolume: func(volume float64) {
+			if w.Actions.Audio.SetVolume != nil {
+				w.Actions.Audio.SetVolume(volume)
+			}
+		},
+		SetTrackMuted: func(track int, muted bool) {
+			if w.Actions.Audio.SetTrackMuted != nil {
+				w.Actions.Audio.SetTrackMuted(track, muted)
+			}
+		},
+		Status: func() sound.PlaybackStatus {
+			if w.Actions.Audio.Status == nil {
+				return sound.PlaybackStatus{
+					SongID: -1,
+					Loop:   true,
+					Volume: 0.85,
+				}
+			}
+			st := w.Actions.Audio.Status()
+			return sound.PlaybackStatus{
+				Active:    st.Active,
+				Playing:   st.Playing,
+				IsTone:    st.IsTone,
+				SongID:    st.SongID,
+				Position:  st.Position,
+				Duration:  st.Duration,
+				HasLoop:   st.HasLoop,
+				LoopStart: st.LoopStart,
+				Loop:      st.Loop,
+				Volume:    st.Volume,
+				TrackMask: st.TrackMask,
+			}
+		},
 	}
 	w.patches = patches.New(w.Editor, patches.Actions{
 		Load: func(done func(patch.Catalog, []patch.Evaluation, map[patch.DetectionKey][]int, error)) {

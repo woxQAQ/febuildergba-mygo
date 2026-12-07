@@ -38,6 +38,7 @@ var errorMessages = map[string]func() string{
 	"game.text_file_entries":               locales.GameTextFileEntries,
 	"app.text_export_path":                 locales.AppTextExportPath,
 	"app.text_export_rom":                  locales.AppTextExportRom,
+	"app.audio_unavailable":                locales.AppAudioUnavailable,
 	"game.invalid_arena":                   locales.GameInvalidArena,
 	"game.arena_reference_conflict":        locales.GameArenaReferenceConflict,
 	"game.arena_class_pool":                locales.GameArenaClassPool,

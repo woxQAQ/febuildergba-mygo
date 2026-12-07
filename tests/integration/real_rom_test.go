@@ -125,6 +125,7 @@ func TestROMWorkflows(t *testing.T) {
 				{"tracks", editTrack},
 				{"track-midi", importMIDITrack},
 				{"samples", importSample},
+				{"synth", synthSongs},
 				{"arena", editArena},
 				{"scripts", editScript},
 				{"script-scenes", editScriptScene},

@@ -140,6 +140,12 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	) {
 		chooseAnimationText(win, a, done)
 	}
+	player := newSongPlayer(func() {
+		win.Update(func() {
+			win.Invalidate()
+		})
+	})
+	a.Actions.Audio = player.actions()
 	a.Actions.AuditionSong = func(name string, content []byte) {
 		background(
 			win,
@@ -327,6 +333,7 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 		}()
 	})
 	win.OnClosed(func() {
+		player.Stop()
 		delete(m.windows, win)
 		if tool := m.hexWindows[win]; tool != nil {
 			delete(m.hexWindows, win)

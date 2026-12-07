@@ -6,8 +6,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/animation"
@@ -385,4 +387,56 @@ func readAnimationList(t *testing.T, s *game.Session) {
 		users[0].Entry.Selector,
 		shared,
 	)
+}
+
+// synthSongs synthesizes readable multi-track songs from the input image using the
+// built-in GBA m4a mixer and checks that real music renders audible stereo PCM.
+func synthSongs(t *testing.T, s *game.Session) {
+	data := s.Document.Snapshot().Data
+	table, err := s.SongTable(data)
+	if err != nil {
+		t.Skipf("no song table: %v", err)
+	}
+	tested := 0
+	audible := 0
+	looped := 0
+	buf := make([]int16, sound.SynthSampleRate*2) // 1s stereo
+	for _, song := range table.Songs {
+		if song.Empty || song.Err != nil || song.Tracks < 2 {
+			continue
+		}
+		synth, synthErr := sound.NewSynth(data, song, sound.SynthSampleRate)
+		if synthErr != nil {
+			continue
+		}
+		tested++
+		if synth.HasLoop() {
+			looped++
+		}
+		synth.Render(buf)
+		var sum float64
+		for _, sample := range buf {
+			v := float64(sample) / 32768.0
+			sum += v * v
+		}
+		rms := math.Sqrt(sum / float64(len(buf)))
+		if rms > 0.001 {
+			audible++
+		}
+		// Seek to midpoint and render another block without panicking.
+		if dur := synth.Duration(); dur > 2*time.Second {
+			synth.Seek(dur / 2)
+			synth.Render(buf[:sound.SynthSampleRate/4])
+		}
+		if tested >= 5 {
+			break
+		}
+	}
+	if tested == 0 {
+		t.Skip("no playable multi-track song in this input")
+	}
+	if audible == 0 {
+		t.Fatalf("synthesized %d multi-track songs, none produced audible signal", tested)
+	}
+	t.Logf("synthesized=%d audible=%d looped=%d", tested, audible, looped)
 }
