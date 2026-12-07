@@ -153,6 +153,31 @@ func (page *Page) Open(id int) {
 	page.refresh()
 }
 
+// NavState reports the selected portrait slot for workspace breadcrumbs and
+// Back/Forward history.
+func (page *Page) NavState() components.NavState {
+	if page.selected < 0 || page.selected >= len(page.rows) {
+		return components.NavState{}
+	}
+	entry := page.rows[page.selected]
+	label := fmt.Sprintf("%04X", entry.ID)
+	if strings.TrimSpace(entry.Name) != "" {
+		label = fmt.Sprintf("%04X · %s", entry.ID, entry.Name)
+	}
+	id := entry.ID
+	return components.NavState{
+		Key: fmt.Sprintf("portrait/%d", id),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: label,
+			},
+		},
+		Restore: func() {
+			page.Open(id)
+		},
+	}
+}
+
 func (page *Page) View(c *ui.Context) {
 	page.refresh()
 	page.sidebar.Render(

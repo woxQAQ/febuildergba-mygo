@@ -69,6 +69,34 @@ func (p *Page) Reset() {
 	*p = *New(p.state, p.openRecord)
 }
 
+// NavState reports the selected arena rule tab for workspace breadcrumbs and
+// Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.state.Session == nil {
+		return components.NavState{}
+	}
+	groups := p.state.Session.Arena.Groups()
+	if len(groups) == 0 {
+		return components.NavState{}
+	}
+	idx := min(max(0, p.group), len(groups)-1)
+	label := caption(groups[idx])
+	if groups[idx] == arena.BaseWeapons {
+		label = locales.ArenaWeapons()
+	}
+	return components.NavState{
+		Key: fmt.Sprintf("group/%d", idx),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: label,
+			},
+		},
+		Restore: func() {
+			p.group = idx
+		},
+	}
+}
+
 func caption(kind arena.Kind) string {
 	labels := [...]string{
 		locales.ArenaMelee(),

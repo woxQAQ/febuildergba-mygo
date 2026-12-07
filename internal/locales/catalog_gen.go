@@ -16064,6 +16064,36 @@ func (msgs Messages) WorkspaceToggleRail() string {
 	return Catalog.Format(msgs.locale, "workspace_toggle_rail", nil)
 }
 
+// WorkspaceBack says "Back"
+// in the language the app shows.
+func WorkspaceBack() string { return In(i18n.Locale()).WorkspaceBack() }
+
+// WorkspaceBack says "Back"
+// in the language of msgs.
+func (msgs Messages) WorkspaceBack() string {
+	return Catalog.Format(msgs.locale, "workspace_back", nil)
+}
+
+// WorkspaceForward says "Forward"
+// in the language the app shows.
+func WorkspaceForward() string { return In(i18n.Locale()).WorkspaceForward() }
+
+// WorkspaceForward says "Forward"
+// in the language of msgs.
+func (msgs Messages) WorkspaceForward() string {
+	return Catalog.Format(msgs.locale, "workspace_forward", nil)
+}
+
+// WorkspaceBreadcrumbs says "Navigation path"
+// in the language the app shows.
+func WorkspaceBreadcrumbs() string { return In(i18n.Locale()).WorkspaceBreadcrumbs() }
+
+// WorkspaceBreadcrumbs says "Navigation path"
+// in the language of msgs.
+func (msgs Messages) WorkspaceBreadcrumbs() string {
+	return Catalog.Format(msgs.locale, "workspace_breadcrumbs", nil)
+}
+
 // EmptyDetail says "Open a Fire Emblem GBA ROM image (.gba, 8–32 MiB) to start editing."
 // in the language the app shows.
 func EmptyDetail() string { return In(i18n.Locale()).EmptyDetail() }

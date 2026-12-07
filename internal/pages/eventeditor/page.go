@@ -165,6 +165,71 @@ func (page *Page) Reset() {
 	page.openChapter = chapter
 }
 
+// NavState reports the selected script directory and entry for workspace
+// breadcrumbs and Back/Forward history.
+func (page *Page) NavState() components.NavState {
+	if page.state.Session == nil {
+		return components.NavState{}
+	}
+	dirLabel := page.chapterChoice
+	if dirLabel == "" {
+		switch page.chapter {
+		case event.WorldMapScripts:
+			dirLabel = locales.Label("script_worldmap_directory")
+		case event.QuoteScripts:
+			dirLabel = locales.ScriptQuoteDirectory()
+		default:
+			dirLabel = fmt.Sprintf("%02X", page.chapter)
+		}
+	}
+	ch := page.chapter
+	var dirClick func()
+	if ch >= 0 && page.openChapter != nil {
+		dirClick = func() {
+			page.openChapter(ch)
+		}
+	}
+	if page.selected < 0 || page.selected >= len(page.rows) {
+		return components.NavState{
+			Key: fmt.Sprintf("dir/%d", ch),
+			Crumbs: []components.NavCrumb{
+				{
+					Label:   dirLabel,
+					OnClick: dirClick,
+				},
+			},
+			Restore: func() {
+				page.Open(ch, 0)
+			},
+		}
+	}
+	entry := page.rows[page.selected]
+	site := entry.Pointer
+	source := entry.Source
+	return components.NavState{
+		Key: fmt.Sprintf("ch/%d/site/%d/%s", ch, site, source),
+		Crumbs: []components.NavCrumb{
+			{
+				Label:   dirLabel,
+				OnClick: dirClick,
+			},
+			{
+				Label: entryCaption(entry),
+			},
+		},
+		Restore: func() {
+			page.Open(ch, site)
+			for i, row := range page.rows {
+				if row.Pointer == site && row.Source == source {
+					page.selected = i
+					page.list.ScrollTo(i, ui.Center)
+					break
+				}
+			}
+		},
+	}
+}
+
 func (page *Page) refresh() {
 	selectedSource := ""
 	if page.selected >= 0 && page.selected < len(page.rows) {

@@ -31,15 +31,30 @@ func (v *Page) mode() chapterMode {
 	return chapterMode(v.navigation.selected)
 }
 
-func (v *Page) selectMode(mode chapterMode) {
-	if v.mode() != mode {
-		v.resourceEpoch++
-	}
-	v.navigation.selected = int(mode)
+// Mode returns the currently selected chapter sub-view index.
+func (v *Page) Mode() int {
+	return v.navigation.selected
 }
 
-func (v *Page) tabs(c *ui.Context, width float32) {
-	labels := []string{
+// ModeLabel returns the localized title of the active chapter sub-view.
+func (v *Page) ModeLabel() string {
+	labels := chapterModeLabels()
+	if v.navigation.selected >= 0 && v.navigation.selected < len(labels) {
+		return labels[v.navigation.selected]
+	}
+	return labels[0]
+}
+
+// SetMode switches to a chapter sub-view by index.
+func (v *Page) SetMode(mode int) {
+	if mode < 0 || mode >= len(chapterModeLabels()) {
+		mode = 0
+	}
+	v.selectMode(chapterMode(mode))
+}
+
+func chapterModeLabels() []string {
+	return []string{
 		locales.DeployConfiguration(),
 		locales.MapEditor(),
 		locales.MapChangesEditor(),
@@ -50,6 +65,17 @@ func (v *Page) tabs(c *ui.Context, width float32) {
 		locales.MapGraphicsEditor(),
 		locales.MapPaletteEditor(),
 	}
+}
+
+func (v *Page) selectMode(mode chapterMode) {
+	if v.mode() != mode {
+		v.resourceEpoch++
+	}
+	v.navigation.selected = int(mode)
+}
+
+func (v *Page) tabs(c *ui.Context, width float32) {
+	labels := chapterModeLabels()
 	navigation := &v.navigation
 	follow := navigation.previous != navigation.selected ||
 		navigation.width != width ||

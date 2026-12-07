@@ -84,6 +84,75 @@ func (p *Page) OpenTalk(index int, field string) {
 	p.query = fmt.Sprintf("#%03X", index)
 }
 
+// NavState reports the active support tab, dialog pair and rank for workspace
+// breadcrumbs and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.section == 1 {
+		return components.NavState{
+			Key: "bonuses",
+			Crumbs: []components.NavCrumb{
+				{
+					Label: locales.SupportBonuses(),
+				},
+			},
+			Restore: func() {
+				p.section = 1
+			},
+		}
+	}
+	crumbs := []components.NavCrumb{
+		{
+			Label: locales.SupportDialogues(),
+			OnClick: func() {
+				p.OpenPair(0, 0)
+			},
+		},
+	}
+	if p.selected < 0 || p.selected >= len(p.rows) {
+		return components.NavState{
+			Key:    "dialogs",
+			Crumbs: crumbs,
+			Restore: func() {
+				p.section = 0
+			},
+		}
+	}
+	row := p.rows[p.selected]
+	rank := min(max(0, p.rank), 2)
+	rankLabels := [3]string{locales.SupportC(), locales.SupportB(), locales.SupportA()}
+	pairLabel := fmt.Sprintf("%s / %s", p.name(int(row.Unit)), p.name(int(row.Partner)))
+	crumbs = append(crumbs,
+		components.NavCrumb{
+			Label: pairLabel,
+			OnClick: func() {
+				p.rank = 0
+			},
+		},
+		components.NavCrumb{
+			Label: rankLabels[rank],
+		},
+	)
+	talkIdx := row.Index
+	return components.NavState{
+		Key:    fmt.Sprintf("talk/%d/%d", talkIdx, rank),
+		Crumbs: crumbs,
+		Restore: func() {
+			p.section = 0
+			p.unit, p.partner, p.query = 0, 0, ""
+			p.rank = rank
+			if entry := p.draft(); entry.draft != nil {
+				for i, r := range entry.draft.Talks() {
+					if r.Index == talkIdx {
+						p.selected = i
+						p.list.ScrollTo(i, ui.Center)
+						break
+					}
+				}
+			}
+		},
+	}
+}
+
 func (p *Page) draft() *dialogueState {
 	e := p.entry
 	if e != nil && e.draft != nil &&

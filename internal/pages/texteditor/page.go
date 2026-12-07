@@ -123,6 +123,40 @@ func (p *Page) Open(id uint16) {
 	p.state.SetErr(text.ErrText)
 }
 
+// NavState reports the active text ID or file review for workspace breadcrumbs
+// and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.fileDraft != nil {
+		name := p.fileName
+		if name == "" {
+			name = locales.TextEditor()
+		}
+		return components.NavState{
+			Key: "file-review",
+			Crumbs: []components.NavCrumb{
+				{
+					Label: name,
+				},
+			},
+		}
+	}
+	if p.selected < 0 || p.selected >= len(p.rows) {
+		return components.NavState{}
+	}
+	id := p.rows[p.selected].ID
+	return components.NavState{
+		Key: fmt.Sprintf("text/%04X", id),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: fmt.Sprintf("%04X", id),
+			},
+		},
+		Restore: func() {
+			p.Open(id)
+		},
+	}
+}
+
 func (p *Page) View(c *ui.Context) {
 	p.refresh()
 	ui.Column(c.Key("text-page")).

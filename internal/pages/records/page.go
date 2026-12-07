@@ -389,3 +389,144 @@ func (a *Page) Open(kind records.Kind, id int) {
 	}
 	a.state.SetErr(edit.ErrField)
 }
+
+// NavState reports the selected record, icon slot or sub-tab for workspace
+// breadcrumbs and Back/Forward history.
+func (a *Page) NavState(tab int) components.NavState {
+	if a.state.Session == nil || tab < 0 || tab >= len(records.Kinds) {
+		return components.NavState{}
+	}
+	kind := records.Kinds[tab]
+	if kind == records.Items && a.itemMode == itemIconTable {
+		iconID := -1
+		if a.icons.selected >= 0 && a.icons.selected < len(a.icons.visible) {
+			iconID = a.icons.visible[a.icons.selected]
+		}
+		crumbs := []components.NavCrumb{
+			{
+				Label: locales.ItemIconTable(),
+			},
+		}
+		if iconID >= 0 {
+			crumbs = append(crumbs, components.NavCrumb{
+				Label: fmt.Sprintf("%02X", iconID),
+			})
+		}
+		capturedID := iconID
+		return components.NavState{
+			Key:    fmt.Sprintf("item_icons/%d", iconID),
+			Crumbs: crumbs,
+			Restore: func() {
+				a.itemMode = itemIconTable
+				a.icons.target = nil
+				a.icons.query = ""
+				a.iconSource()
+				a.icons.visible = a.icons.rows()
+				for i, id := range a.icons.visible {
+					if id == capturedID {
+						a.icons.selected = i
+						a.icons.list.ScrollTo(i, ui.Center)
+						break
+					}
+				}
+			},
+		}
+	}
+	p := &a.panes[tab]
+	rows := p.visible
+	if len(rows) == 0 {
+		table := a.state.Session.Records.Table(kind)
+		if table != nil && table.Err == nil {
+			rows = table.Rows
+		}
+	}
+	if ids := p.selectedIDs(rows); len(ids) > 1 {
+		return components.NavState{
+			Key: fmt.Sprintf("%s/batch", kind),
+			Crumbs: []components.NavCrumb{
+				{
+					Label: locales.BatchTitle(len(ids)),
+				},
+			},
+			Restore: func() {
+				a.selectKind(kind)
+			},
+		}
+	}
+	if len(rows) == 0 || p.selected < 0 || p.selected >= len(rows) {
+		return components.NavState{
+			Restore: func() {
+				if kind == records.Items {
+					a.itemMode = itemRecords
+				}
+				a.selectKind(kind)
+			},
+		}
+	}
+	row := rows[p.selected]
+	recordLabel := fmt.Sprintf("%02X · %s", row.ID, row.Name)
+	if strings.TrimSpace(row.Name) == "" {
+		recordLabel = fmt.Sprintf("%02X", row.ID)
+	}
+	switch kind {
+	case records.Units, records.Classes:
+		table := a.state.Session.Records.Table(kind)
+		tabs := profileTabs(table)
+		entry := a.form.profileFor(kind, row.ID)
+		secIdx := min(max(0, entry.section), len(tabs)-1)
+		secTab := tabs[secIdx]
+		rowID := row.ID
+		return components.NavState{
+			Key: fmt.Sprintf("%s/%d/%d", kind, rowID, secTab.id),
+			Crumbs: []components.NavCrumb{
+				{
+					Label: recordLabel,
+					OnClick: func() {
+						a.form.selectProfileTab(kind, rowID, profileAbilitiesTab)
+					},
+				},
+				{
+					Label: secTab.label,
+				},
+			},
+			Restore: func() {
+				a.Open(kind, rowID)
+				a.form.selectProfileTab(kind, rowID, secTab.id)
+			},
+		}
+	case records.Chapters:
+		rowID := row.ID
+		mode := a.form.chapter.Mode()
+		return components.NavState{
+			Key: fmt.Sprintf("chapters/%d/%d", rowID, mode),
+			Crumbs: []components.NavCrumb{
+				{
+					Label: recordLabel,
+					OnClick: func() {
+						a.form.chapter.SetMode(0)
+					},
+				},
+				{
+					Label: a.form.chapter.ModeLabel(),
+				},
+			},
+			Restore: func() {
+				a.Open(records.Chapters, rowID)
+				a.form.chapter.SetMode(mode)
+			},
+		}
+	default:
+		rowID := row.ID
+		return components.NavState{
+			Key: fmt.Sprintf("%s/%d", kind, rowID),
+			Crumbs: []components.NavCrumb{
+				{
+					Label: recordLabel,
+				},
+			},
+			Restore: func() {
+				a.Open(kind, rowID)
+			},
+		}
+	}
+}

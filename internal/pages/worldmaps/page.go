@@ -142,6 +142,79 @@ func (p *Page) Open(id int) {
 	}
 }
 
+// NavState reports the active world-map tab and selected node or route for
+// workspace breadcrumbs and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	switch p.tab {
+	case 1:
+		crumbs := []components.NavCrumb{
+			{
+				Label: locales.WorldmapRoutes(),
+			},
+		}
+		if p.routes.selected >= 0 && p.routes.selected < len(p.routes.rows) {
+			route := p.routes.rows[p.routes.selected]
+			routeID := route.ID
+			crumbs = append(crumbs, components.NavCrumb{
+				Label: p.routeCaption(route),
+			})
+			return components.NavState{
+				Key:    fmt.Sprintf("route/%d", routeID),
+				Crumbs: crumbs,
+				Restore: func() {
+					p.OpenRoute(routeID)
+				},
+			}
+		}
+		return components.NavState{
+			Key:    "routes",
+			Crumbs: crumbs,
+			Restore: func() {
+				p.tab = 1
+			},
+		}
+	case 2:
+		return components.NavState{
+			Key: "images",
+			Crumbs: []components.NavCrumb{
+				{
+					Label: locales.WorldmapImagesTab(),
+				},
+			},
+			Restore: func() {
+				p.tab = 2
+			},
+		}
+	default:
+		crumbs := []components.NavCrumb{
+			{
+				Label: locales.WorldmapNodes(),
+			},
+		}
+		if p.selected >= 0 && p.selected < len(p.rows) {
+			node := p.rows[p.selected]
+			nodeID := node.ID
+			crumbs = append(crumbs, components.NavCrumb{
+				Label: p.caption(node),
+			})
+			return components.NavState{
+				Key:    fmt.Sprintf("node/%d", nodeID),
+				Crumbs: crumbs,
+				Restore: func() {
+					p.Open(nodeID)
+				},
+			}
+		}
+		return components.NavState{
+			Key:    "nodes",
+			Crumbs: crumbs,
+			Restore: func() {
+				p.tab = 0
+			},
+		}
+	}
+}
+
 func (p *Page) caption(node worldmap.Node) string {
 	name, _ := p.state.Session.Texts.Value(node.Name)
 	return fmt.Sprintf(

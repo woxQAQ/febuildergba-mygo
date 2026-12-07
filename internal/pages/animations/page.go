@@ -150,6 +150,33 @@ func (p *Page) Open(id int) {
 	p.read = nil
 }
 
+// NavState reports the selected battle animation and inspector tab for
+// workspace breadcrumbs and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.read == nil || p.record < 0 || p.record >= len(p.read.list.Records) {
+		return components.NavState{}
+	}
+	rec := p.read.list.Records[p.record]
+	recID := rec.ID
+	tab := p.detailTab
+	label := fmt.Sprintf("%03X", rec.ID)
+	if strings.TrimSpace(rec.Name) != "" {
+		label = fmt.Sprintf("%03X · %s", rec.ID, rec.Name)
+	}
+	return components.NavState{
+		Key: fmt.Sprintf("anim/%d/%d", recID, tab),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: label,
+			},
+		},
+		Restore: func() {
+			p.Open(recID)
+			p.detailTab = tab
+		},
+	}
+}
+
 // Reset forgets the reading, which the next frame reads again.
 // draftNow returns the draft the page writes through, reading one when the document moved on
 // and nothing is pending; a draft holding edits is kept so the operator does not lose work.

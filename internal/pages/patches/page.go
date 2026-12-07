@@ -115,6 +115,37 @@ func (p *Page) Reset() {
 	p.installs = nil
 }
 
+// NavState reports the selected patch definition for workspace breadcrumbs and
+// Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.selected < 0 || p.selected >= len(p.catalog.Definitions) {
+		return components.NavState{}
+	}
+	def := p.catalog.Definitions[p.selected]
+	idx := p.selected
+	lang := i18n.Base(i18n.Locale())
+	title := def.NameText(lang)
+	if title == "" {
+		title = def.Path
+	}
+	return components.NavState{
+		Key: "patch/" + def.Path,
+		Crumbs: []components.NavCrumb{
+			{
+				Label: title,
+			},
+		},
+		Restore: func() {
+			if idx >= 0 && idx < len(p.catalog.Definitions) {
+				p.query = ""
+				p.statusFilter = 0
+				p.selected = idx
+				p.list.ScrollTo(idx, ui.Center)
+			}
+		},
+	}
+}
+
 func (p *Page) currentKey() patchKey {
 	session := p.state.Session
 	if session == nil {

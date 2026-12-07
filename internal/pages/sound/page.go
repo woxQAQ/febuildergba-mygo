@@ -171,6 +171,73 @@ func (p *Page) Reset() {
 	*p = *fresh
 }
 
+// NavState reports the active sound section, selected song and detail tab for
+// workspace breadcrumbs and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if p.section != sectionSongs {
+		sec := p.section
+		return components.NavState{
+			Key: fmt.Sprintf("section/%d", sec),
+			Crumbs: []components.NavCrumb{
+				{
+					Label: sectionLabel(sec),
+				},
+			},
+			Restore: func() {
+				p.section = sec
+			},
+		}
+	}
+	if p.entry == nil || p.entry.draft == nil {
+		return components.NavState{
+			Key: "songs",
+			Restore: func() {
+				p.section = sectionSongs
+			},
+		}
+	}
+	songs := p.entry.draft.Songs()
+	if p.entry.song < 0 || p.entry.song >= len(songs) {
+		return components.NavState{
+			Key: "songs",
+			Restore: func() {
+				p.section = sectionSongs
+			},
+		}
+	}
+	song := songs[p.entry.song]
+	songID := song.ID
+	detail := p.entry.detail
+	detailLabel := locales.SongDetailTracks()
+	if detail != 0 {
+		detailLabel = locales.SongDetailTones()
+	}
+	songLabel := fmt.Sprintf("#%03d · %s", song.ID, p.name(song))
+	return components.NavState{
+		Key: fmt.Sprintf("song/%d/%d", songID, detail),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: songLabel,
+				OnClick: func() {
+					if p.entry != nil {
+						p.entry.detail = 0
+					}
+				},
+			},
+			{
+				Label: detailLabel,
+			},
+		},
+		Restore: func() {
+			p.section = sectionSongs
+			p.Open(songID)
+			if fresh := p.draft(); fresh != nil {
+				fresh.detail = detail
+			}
+		},
+	}
+}
+
 // draft reuses the reading already on screen. A reading that no longer applies and
 // holds no edit is dropped; one that holds an edit is kept so the operator does not
 // lose work without saying so.

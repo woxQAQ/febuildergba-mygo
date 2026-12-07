@@ -116,6 +116,51 @@ func (p *Page) Reset() {
 	p.sidebar, p.unit = sidebar, unit
 }
 
+// NavState reports the selected quote table and entry for workspace breadcrumbs
+// and Back/Forward history.
+func (p *Page) NavState() components.NavState {
+	if len(p.tables) == 0 || p.category < 0 || p.category >= len(p.tables) {
+		return components.NavState{}
+	}
+	table := p.tables[p.category]
+	kind := table.Kind
+	crumbs := []components.NavCrumb{
+		{
+			Label: p.tableLabel(kind),
+		},
+	}
+	entry := p.drafts[kind]
+	if entry == nil || entry.draft == nil {
+		return components.NavState{
+			Key:    fmt.Sprintf("table/%s", kind),
+			Crumbs: crumbs,
+			Restore: func() {
+				p.Open(kind, 0)
+			},
+		}
+	}
+	idx := entry.index()
+	if idx < 0 || idx >= len(entry.rows) {
+		return components.NavState{
+			Key:    fmt.Sprintf("table/%s", kind),
+			Crumbs: crumbs,
+			Restore: func() {
+				p.Open(kind, 0)
+			},
+		}
+	}
+	crumbs = append(crumbs, components.NavCrumb{
+		Label: p.caption(entry, idx),
+	})
+	return components.NavState{
+		Key:    fmt.Sprintf("quote/%s/%d", kind, idx),
+		Crumbs: crumbs,
+		Restore: func() {
+			p.Open(kind, idx)
+		},
+	}
+}
+
 func (p *Page) Open(kind quote.Kind, index int) {
 	p.battleScope, p.scopeChoice = 0, ""
 	if p.unit < 0 && defeatTable(kind) {

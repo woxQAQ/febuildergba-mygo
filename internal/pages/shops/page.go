@@ -103,6 +103,27 @@ func (page *Page) Open(key shop.Key) {
 	}
 }
 
+// NavState reports the selected shop entry for workspace breadcrumbs and
+// Back/Forward history.
+func (page *Page) NavState() components.NavState {
+	if page.selected < 0 || page.selected >= len(page.rows) {
+		return components.NavState{}
+	}
+	entry := page.rows[page.selected]
+	key := entry.Key
+	return components.NavState{
+		Key: fmt.Sprintf("shop/%d/%d/%d", key.Origin, key.ID, key.Slot),
+		Crumbs: []components.NavCrumb{
+			{
+				Label: shopview.Caption(entry.Reference),
+			},
+		},
+		Restore: func() {
+			page.Open(key)
+		},
+	}
+}
+
 func (page *Page) refresh() {
 	var selected *shop.Key
 	if page.selected >= 0 && page.selected < len(page.rows) {

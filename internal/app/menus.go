@@ -89,6 +89,18 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 		},
 	)
 	main := m.windows[win]
+	back := action(locales.WorkspaceBack(), "CmdOrCtrl+[", func(w *mygo.Window) {
+		if workspace := m.windows[w]; workspace != nil {
+			workspace.GoBack()
+		}
+	})
+	forward := action(locales.WorkspaceForward(), "CmdOrCtrl+]", func(w *mygo.Window) {
+		if workspace := m.windows[w]; workspace != nil {
+			workspace.GoForward()
+		}
+	})
+	back.Disabled = main == nil || !main.CanGoBack() || main.Editor.Busy
+	forward.Disabled = main == nil || !main.CanGoForward() || main.Editor.Busy
 	zoomIn.Disabled = main == nil || !main.CanZoomIn()
 	zoomOut.Disabled = main == nil || !main.CanZoomOut()
 	resetZoom.Disabled = main == nil || main.ZoomPercent() == 100
@@ -182,6 +194,9 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 		{
 			Label: locales.ViewMenu(),
 			Submenu: []*mygo.MenuItem{
+				back,
+				forward,
+				mygo.Separator(),
 				zoomIn,
 				zoomOut,
 				resetZoom,

@@ -130,6 +130,8 @@ type Workspace struct {
 	worldmap      *worldmaps.Page
 	patches       *patches.Page
 	zoomLevel     int
+	navHistory    navHistory
+	lastNavKey    string
 	menuState     struct {
 		text    bool
 		draft   bool
@@ -138,14 +140,17 @@ type Workspace struct {
 		busy    bool
 		session bool
 		zoom    int
+		back    bool
+		forward bool
 	}
 }
 
 func New() *Workspace {
 	w := &Workspace{
-		Editor:    editor.New(),
-		page:      charactersPage,
-		zoomLevel: 1,
+		Editor:     editor.New(),
+		page:       charactersPage,
+		zoomLevel:  1,
+		navHistory: navHistory{cursor: -1},
 	}
 	w.texts = texteditor.New(
 		w.Editor,
@@ -523,6 +528,8 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.worldmap.Reset()
 	w.patches.Reset()
 	w.page = charactersPage
+	w.navHistory.reset()
+	w.lastNavKey = ""
 }
 
 func (w *Workspace) defeat(id int) *quotes.Page {
@@ -732,6 +739,7 @@ func (w *Workspace) View(c *ui.Context) {
 					MinWidth(0).
 					MinHeight(0).
 					Children(func() {
+						w.breadcrumbBar(c, recordTab)
 						ui.Column(c.Key(w.page)).
 							Grow(1).
 							MinHeight(0).
@@ -740,6 +748,7 @@ func (w *Workspace) View(c *ui.Context) {
 							Children(func() {
 								w.editorPage(c, recordTab)
 							})
+						w.syncNavigation(c, recordTab)
 						if recordTab >= 0 {
 							w.records.Footer(c)
 						}
@@ -758,6 +767,8 @@ func (w *Workspace) View(c *ui.Context) {
 		busy    bool
 		session bool
 		zoom    int
+		back    bool
+		forward bool
 	}{
 		text:    w.UsesTextHistory(),
 		draft:   state.DraftHistory != nil,
@@ -766,6 +777,8 @@ func (w *Workspace) View(c *ui.Context) {
 		busy:    state.Busy,
 		session: state.Session != nil,
 		zoom:    w.ZoomPercent(),
+		back:    w.CanGoBack(),
+		forward: w.CanGoForward(),
 	}
 	if context != w.menuState {
 		w.menuState = context
@@ -787,6 +800,12 @@ func (w *Workspace) View(c *ui.Context) {
 		c.OnShortcut(ui.Cmd, ui.KeyBackslash, func() {
 			w.toggleRail(c)
 		})
+		c.OnShortcut(ui.Cmd, ui.KeyBracketLeft, w.GoBack)
+		c.OnShortcut(ui.Cmd, ui.KeyBracketRight, w.GoForward)
+		if !state.TextFocused {
+			c.OnShortcut(ui.Alt, ui.KeyLeft, w.GoBack)
+			c.OnShortcut(ui.Alt, ui.KeyRight, w.GoForward)
+		}
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyS) && state.Session != nil &&
 		w.Actions.Save != nil {
