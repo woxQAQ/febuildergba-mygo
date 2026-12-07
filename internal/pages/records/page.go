@@ -127,10 +127,10 @@ func (a *Page) View(c *ui.Context, tab int) {
 		a.form.chapter.Deactivate()
 	}
 	pane := &a.panes[tab]
-	initial := float32(330)
+	initial := components.SidebarWide
 	if records.Kinds[tab] == records.Units ||
 		records.Kinds[tab] == records.Classes {
-		initial = 260
+		initial = components.SidebarCompact
 	}
 	pane.sidebar.Render(
 		c,
@@ -187,9 +187,7 @@ func (a *Page) details(c *ui.Context) {
 	selected := a.panes[a.tab].selected
 	if len(rows) == 0 || selected < 0 || selected >= len(rows) {
 		a.form.textChoice = nil
-		ui.Text(c, locales.NoResults()).
-			Padding(16).
-			TextColor(c.Theme().TextMuted)
+		components.EmptyPane(c, locales.NoResults())
 		return
 	}
 	a.form.View(c, kind, rows[selected], table, a.panes[a.tab].sidebar.Width())

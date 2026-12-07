@@ -36,7 +36,6 @@ type Page struct {
 	indexed        bool
 	indexErr       error
 	drafts         map[uint16]*draft
-	showHelp       bool
 	importFile     func(*text.File, func(*text.Import, string, error))
 	exportFile     func(*text.File, []uint16)
 	fileEpoch      uint64
@@ -111,7 +110,7 @@ func (p *Page) refresh() {
 
 func (p *Page) Open(id uint16) {
 	p.fileEpoch++
-	p.query = fmt.Sprintf("0x%04X", id)
+	p.query = ""
 	p.refresh()
 	for i, entry := range p.rows {
 		if entry.ID == id {
@@ -137,7 +136,7 @@ func (p *Page) View(c *ui.Context) {
 				p.sidebar.Render(
 					c.Key("text-browser"),
 					p.state,
-					330,
+					components.SidebarWide,
 					func() {
 						p.navigation(c)
 					},
@@ -200,12 +199,6 @@ func (p *Page) navigation(c *ui.Context) {
 			}
 		}).Grow(1).Label(locales.TextEditor())
 		components.RecordCount(c, len(p.rows))
-		ui.Scroll(c.Key("file-actions")).
-			MaxHeight(220).
-			Shrink(0).
-			Children(func() {
-				p.fileActions(c)
-			})
 	})
 }
 
@@ -243,29 +236,22 @@ func (p *Page) editor(c *ui.Context) {
 	d := p.draftFor(id, value)
 	stale := d.original != value.Content
 	unavailable := p.state.Busy || !value.Editable || stale
-	ui.Column(c.Key(id)).Fill().Padding(16).Gap(10).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Textf(c, "%s · %04X", locales.TextEditor(), id).
-				FontSize(components.FontTitle).
-				Bold().
-				Grow(1)
-			ui.Checkbox(c, &p.showHelp, locales.TextControlReference())
+	ui.Column(c.Key(id)).Fill().Padding(16).Gap(12).Children(func() {
+		components.PageHeader(c.Key("text-header"), components.PageHeaderOptions{
+			ID:        fmt.Sprintf("%04X", id),
+			Title:     locales.TextEditor(),
+			HelpTitle: locales.TextControlReference(),
+			Help: locales.TextControlHelp() + "\n\n" + strings.Join(
+				p.state.Session.Texts.Commands(),
+				" ",
+			),
+			Actions: func() {
+				p.fileActions(c)
+			},
 		})
-		ui.Scroll(c.Key("command-help")).
-			Hidden(!p.showHelp).
-			Height(120).
-			Gap(6).
-			Children(func() {
-				ui.Text(c, locales.TextControlHelp()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted).
-					Selectable()
-				ui.Text(c, strings.Join(p.state.Session.Texts.Commands(), " ")).
-					FontSize(components.FontCaption).
-					Selectable()
-			})
 		ui.TextArea(c.Key(d), &d.text).
 			Grow(1).
+			MaxWidth(components.DefaultFormMaxWidth).
 			Label(locales.TextContent()).
 			Tooltip(locales.DescriptionEditScope()).
 			ReadOnly(!value.Editable).
@@ -274,9 +260,10 @@ func (p *Page) editor(c *ui.Context) {
 				d.preview, d.err = nil, nil
 			})
 		if stale {
-			ui.Text(c, locales.TextDraftStale()).TextColor(c.Theme().Danger)
+			components.StaleBanner(c.Key("stale"), locales.TextDraftStale())
 		} else if !value.Editable {
 			ui.Text(c, components.ErrorText(value.ReadOnlyReason)).
+				FontSize(components.FontCaption).
 				TextColor(c.Theme().TextMuted)
 		}
 		if d.text != value.Content || stale {
@@ -297,9 +284,7 @@ func (p *Page) editor(c *ui.Context) {
 					})
 			})
 		}
-		if d.err != nil {
-			ui.Text(c, components.ErrorText(d.err)).TextColor(c.Theme().Danger)
-		}
+		components.InlineError(c, d.err)
 		if d.preview == nil {
 			uses, complete := p.state.Session.Texts.Uses(id)
 			components.TextUses(

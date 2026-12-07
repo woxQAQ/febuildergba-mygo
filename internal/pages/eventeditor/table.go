@@ -15,9 +15,6 @@ func (page *Page) instructionTable(
 	draft *draftState,
 	rows []event.ScriptInstruction,
 ) {
-	_, height := c.Size()
-	rowHeight := c.Theme().Space(9)
-	viewportHeight := min(330, max(rowHeight*4, height/3))
 	draft.list.Key = func(index int) any {
 		return rows[index].ID
 	}
@@ -72,6 +69,7 @@ func (page *Page) instructionTable(
 			}
 		}
 	}).
-		Height(min(viewportHeight, rowHeight*float32(len(rows)+1))).
+		Grow(1).
+		MinHeight(120).
 		Label(locales.ScriptInstructions())
 }

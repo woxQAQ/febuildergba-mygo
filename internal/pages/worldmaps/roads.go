@@ -97,17 +97,58 @@ func (p *Page) roadHistory(c *ui.Context, s *routeState, disabled bool) {
 	if disabled {
 		s.clearRoadGesture()
 	}
-	ui.Row(c.Key("road-history")).Wrap().Gap(8).Children(func() {
-		components.ActionButton(c, icons.Lucide.CornerUpLeft(), locales.WorldmapUndoRoad()).
-			Disabled(disabled || !road.CanUndo()).
-			OnClick(undo)
-		components.ActionButton(c, icons.Lucide.CornerUpRight(), locales.WorldmapRedoRoad()).
-			Disabled(disabled || !road.CanRedo()).
-			OnClick(redo)
-	})
+	components.ActionButton(c.Key("road-undo"), icons.Lucide.CornerUpLeft(), locales.WorldmapUndoRoad()).
+		Disabled(disabled || !road.CanUndo()).
+		OnClick(undo)
+	components.ActionButton(c.Key("road-redo"), icons.Lucide.CornerUpRight(), locales.WorldmapRedoRoad()).
+		Disabled(disabled || !road.CanRedo()).
+		OnClick(redo)
 }
 
-func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
+func (p *Page) roadToolButtons(
+	c *ui.Context,
+	s *routeState,
+	disabled bool,
+) {
+	r := &s.road
+	if _, err := s.draft.Road(); err != nil {
+		return
+	}
+	components.IconSegments(
+		c.Key("tool"),
+		&r.tool,
+		components.IconOption{
+			Icon:  icons.Lucide.MousePointer2(),
+			Label: locales.WorldmapInspect(),
+		},
+		components.IconOption{
+			Icon:  icons.Lucide.Paintbrush(),
+			Label: locales.MapBrush(),
+		},
+		components.IconOption{
+			Icon:  icons.Lucide.Eraser(),
+			Label: locales.WorldmapEraseRoad(),
+		},
+		components.IconOption{
+			Icon:  icons.Lucide.Pipette(),
+			Label: locales.MapEyedropper(),
+		},
+		components.IconOption{
+			Icon:  icons.Lucide.Hand(),
+			Label: locales.MapPan(),
+		},
+	).
+		Label(locales.WorldmapRoadTools()).
+		Disabled(disabled).
+		OnChange(func() {
+			s.clearRoadGesture()
+			s.placing = false
+		})
+	components.ActionToggle(c, &r.grid, icons.Lucide.Grid2x2(), locales.MapGrid()).
+		Disabled(disabled)
+}
+
+func (p *Page) roadBrushPanel(c *ui.Context, s *routeState, disabled bool) {
 	r := &s.road
 	road, err := s.draft.Road()
 	if err != nil {
@@ -134,50 +175,9 @@ func (p *Page) roadTools(c *ui.Context, s *routeState, disabled bool) {
 			)
 		}
 	}
-	ui.Row(c.Key("road-tools")).
-		Wrap().
-		Gap(8).
-		AlignItems(ui.Center).
-		Children(func() {
-			components.IconSegments(
-				c.Key("tool"),
-				&r.tool,
-				components.IconOption{
-					Icon:  icons.Lucide.MousePointer2(),
-					Label: locales.WorldmapInspect(),
-				},
-				components.IconOption{
-					Icon:  icons.Lucide.Paintbrush(),
-					Label: locales.MapBrush(),
-				},
-				components.IconOption{
-					Icon:  icons.Lucide.Eraser(),
-					Label: locales.WorldmapEraseRoad(),
-				},
-				components.IconOption{
-					Icon:  icons.Lucide.Pipette(),
-					Label: locales.MapEyedropper(),
-				},
-				components.IconOption{
-					Icon:  icons.Lucide.Hand(),
-					Label: locales.MapPan(),
-				},
-			).
-				Label(locales.WorldmapRoadTools()).
-				Disabled(disabled).
-				OnChange(func() {
-					s.clearRoadGesture()
-					s.placing = false
-				})
-			components.ActionToggle(c, &r.grid, icons.Lucide.Grid2x2(), locales.MapGrid()).
-				Disabled(disabled)
-		})
 	if roadTool(r.tool) == roadInspect || roadTool(r.tool) == roadPan {
 		return
 	}
-	ui.Text(c, locales.WorldmapRoadHelp()).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
 	if roadTool(r.tool) != roadErase {
 		ui.Row(c.Key("brush-properties")).
 			Wrap().

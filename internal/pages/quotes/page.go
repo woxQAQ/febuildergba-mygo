@@ -69,7 +69,6 @@ type Page struct {
 	category       int
 	categoryChoice string
 	query          string
-	showHelp       bool
 	defeat         defeatState
 	tables         []quote.Table
 	drafts         map[quote.Kind]*tableState
@@ -266,7 +265,7 @@ func (p *Page) View(c *ui.Context) {
 	p.sidebar.Render(
 		c,
 		p.state,
-		340,
+		components.SidebarWide,
 		func() {
 			p.navigation(c, entry)
 		},
@@ -339,9 +338,7 @@ func (p *Page) navigation(c *ui.Context, entry *tableState) {
 							!entry.draft.Current(p.state.Session.Quotes),
 					)
 					ui.Box(c).Grow(1)
-					ui.Text(c, locales.RecordSummary(len(entry.filtered))).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+					components.RecordCount(c, len(entry.filtered))
 				})
 		}
 		if len(entry.filtered) == 0 {
@@ -359,44 +356,69 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 	}
 	state, s := p.state, p.state.Session
 	stale := entry.draft == nil || !entry.draft.Current(s.Quotes)
-	ui.Scroll(c.Key(entry)).Fill().Children(func() {
-		ui.Column(c).Padding(16).Gap(12).Children(func() {
-			ui.Text(c, p.tableLabel(table.Kind)).
-				FontSize(components.FontSectionTitle).
-				Bold()
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger).
-					Tooltip(entry.err.Error())
-			}
-			if stale && entry.draft != nil {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
-			}
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				ui.Checkbox(c, &p.showHelp, locales.QuoteMatchingRules())
+	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
+	ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
+		components.FormMeasure(c, available, 780).Gap(12).Children(func() {
+			components.PageHeader(c.Key("defeat-header"), components.PageHeaderOptions{
+				Title:     p.tableLabel(table.Kind),
+				HelpTitle: locales.QuoteMatchingRules(),
+				Help:      p.tableHelp(table.Kind),
+				Actions: func() {
+					if entry.draft != nil {
+						p.structure(c, entry, stale || state.Busy)
+					}
+				},
 			})
-			if p.showHelp {
-				ui.Text(c, p.tableHelp(table.Kind)).
-					FontSize(components.FontCaption)
+			components.InlineError(c, entry.err)
+			if stale && entry.draft != nil {
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
 			if entry.draft == nil {
 				p.actions(c, entry, stale)
 				return
 			}
-			p.structure(c, entry, stale || state.Busy)
 			index := entry.index()
 			if index >= 0 {
 				row := entry.rows[index]
-				ui.Column(c.Key(row.ID)).Gap(8).Children(func() {
+				ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
+					components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
+						for _, field := range entry.draft.Fields() {
+							if field.ID == quote.Text || field.ID == quote.FinalText {
+								continue
+							}
+							fieldWidth := float32(280)
+							switch field.ID {
+							case quote.Flag:
+								fieldWidth = 116
+							case quote.Script:
+								fieldWidth = 160
+							}
+							ui.Column(c.Key(field.ID)).
+								Width(fieldWidth).
+								MaxWidthPercent(100).
+								Children(func() {
+									p.field(
+										c,
+										entry,
+										field,
+										stale || state.Busy,
+										fieldWidth,
+										true,
+									)
+								})
+						}
+					})
 					for _, field := range entry.draft.Fields() {
-						p.field(
-							c.Key(field.ID),
-							entry,
-							field,
-							stale || state.Busy,
-							360,
-							true,
-						)
+						if field.ID == quote.Text || field.ID == quote.FinalText {
+							p.field(
+								c.Key(field.ID),
+								entry,
+								field,
+								stale || state.Busy,
+								min(available, 780),
+								true,
+							)
+						}
 					}
 				})
 			}

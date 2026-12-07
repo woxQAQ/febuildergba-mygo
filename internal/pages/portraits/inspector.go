@@ -161,16 +161,13 @@ func (page *Page) positionInputs(
 				AlignItems(ui.Center).
 				Children(func() {
 					ui.Text(c, locales.Label(part.label)).
-						Width(32)
+						MinWidth(52)
 					ui.Text(c, "X").FontSize(components.FontCaption)
 					page.number(c, p, v, part.name+"_x")
 					ui.Text(c, "Y").FontSize(components.FontCaption)
 					page.number(c, p, v, part.name+"_y")
 				})
 		}
-		ui.Text(c, locales.Label("portrait_grid_help")).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
 	})
 }
 

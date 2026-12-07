@@ -164,7 +164,7 @@ func (p *Page) routeDraft(id int) *routeState {
 		if s.draft != nil {
 			r := s.draft.Route()
 			for i, n := range r.Nodes {
-				s.nodes[i].text = strconv.Itoa(n)
+				s.nodes[i].text = p.optionFor(worldmap.EirikaNext, n)
 			}
 			for _, point := range r.Points() {
 				s.points = append(s.points, newPointInput(point))
@@ -210,7 +210,7 @@ func (p *Page) refreshRoutes() error {
 func (p *Page) viewRoutes(c *ui.Context) {
 	err := p.refreshRoutes()
 	r := &p.routes
-	p.sidebar.Render(c, p.state, 260, func() {
+	p.sidebar.Render(c, p.state, components.SidebarCompact, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,
@@ -281,30 +281,24 @@ func (p *Page) routeDetail(c *ui.Context) {
 		delete(r.drafts, current.ID)
 		p.routeDraft(current.ID).focus.Focus()
 	}
+	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
 	ui.Scroll(c.Key(entry)).
 		Fill().
 		MinWidth(0).
 		Padding(16).
-		Gap(12).
+		Gap(14).
 		Children(func() {
-			ui.Column(c.Key("route-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Text(c, p.routeCaption(current)).
-						FontSize(components.FontSectionTitle).
-						Bold().
-						Role(ui.RoleHeading).
-						Level(1)
-					ui.Text(c, locales.WorldmapRouteScope()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				})
+			components.PageHeader(c.Key("route-header"), components.PageHeaderOptions{
+				Title: p.routeCaption(current),
+				Help: strings.Join([]string{
+					locales.WorldmapRouteScope(),
+					locales.WorldmapControlLines(),
+					locales.WorldmapProgressHelp(),
+					locales.WorldmapRoadHelp(),
+				}, "\n\n"),
+			})
 			if entry.draft == nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
+				components.InlineError(c, entry.err)
 				ui.Button(c, locales.DeployReload()).
 					Bind(&entry.focus).
 					Disabled(p.state.Busy).
@@ -315,9 +309,8 @@ func (p *Page) routeDetail(c *ui.Context) {
 			stale := !entry.draft.Current(e)
 			disabled := p.state.Busy || stale
 			if stale && entry.plan == nil {
-				components.NoticeBanner(
+				components.StaleBanner(
 					c.Key("stale"),
-					c.Theme().Danger,
 					locales.WorldmapStale(),
 				)
 			}
@@ -348,10 +341,7 @@ func (p *Page) routeDetail(c *ui.Context) {
 					Reload: reload,
 				})
 			}
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
-			}
+			components.InlineError(c, entry.err)
 			if entry.invalid() {
 				ui.Text(c, locales.SupportInvalidInput()).
 					FontSize(components.FontCaption).
@@ -360,266 +350,327 @@ func (p *Page) routeDetail(c *ui.Context) {
 			if entry.plan != nil {
 				p.routePreview(c, entry, reload)
 			}
-			p.routeEndpoints(c, entry, disabled)
-			p.relatedEvents(
-				c,
-				event.ScriptWorldMapRouteTarget,
-				current.ID,
-				&entry.eventsOpen,
+			components.SplitPane(
+				c.Key("route-workspace"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:        860,
+					PrimaryRatio:      0.52,
+					PrimaryMinWidth:   380,
+					PrimaryMaxWidth:   580,
+					SecondaryMinWidth: 380,
+					Gap:               20,
+				},
+				func(mapWidth float32) {
+					ui.Column(c.Key("road-workspace")).
+						Bind(&entry.road.history).
+						WidthPercent(100).
+						MinWidth(0).
+						Gap(8).
+						Children(func() {
+							components.CanvasToolbar(
+								c.Key("route-toolbar"),
+								func() {
+									ui.Segmented(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
+										Label(locales.WorldmapBackgroundTone()).
+										Disabled(p.state.Busy).
+										OnChange(p.cancelBackgroundImports)
+								},
+								func() {
+									p.roadToolButtons(c, entry, disabled)
+								},
+								func() {
+									p.roadHistory(c, entry, disabled)
+								},
+								func() {
+									ui.Segmented(c.Key("zoom"), &p.routes.canvas.zoom, "50%", "100%", "200%").
+										Label(locales.MapZoom())
+								},
+							)
+							if !stale {
+								p.routeMap(c, entry, mapWidth, disabled)
+							}
+							p.roadBrushPanel(c, entry, disabled)
+						})
+				},
+				func(inspectorWidth float32) {
+					ui.Column(c.Key("route-inspector")).
+						WidthPercent(100).
+						MinWidth(0).
+						Gap(16).
+						Children(func() {
+							p.routeEndpoints(c, entry, disabled)
+							p.movementPoints(c, entry, inspectorWidth, disabled)
+							p.relatedEvents(
+								c,
+								event.ScriptWorldMapRouteTarget,
+								current.ID,
+								&entry.eventsOpen,
+							)
+						})
+				},
 			)
-			ui.Column(c.Key("road-workspace")).
-				Bind(&entry.road.history).
-				Gap(8).
-				Children(func() {
-					ui.Row(c.Key("route-tone")).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-						ui.Tabs(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
-							Label(locales.WorldmapBackgroundTone()).
-							Disabled(p.state.Busy).
-							OnChange(p.cancelBackgroundImports)
-					})
-					p.roadHistory(c, entry, disabled)
-					if !stale {
-						p.routeMap(c, entry, disabled)
-					}
-				})
-			p.movementPoints(c, entry, disabled)
 		})
 }
 
-func (p *Page) routeEndpoints(c *ui.Context, s *routeState, disabled bool) {
-	ui.Row(c.Key("endpoints")).Wrap().Gap(12).Children(func() {
+func (p *Page) routeEndpoints(
+	c *ui.Context,
+	s *routeState,
+	disabled bool,
+) {
+	components.FieldFlow(c.Key("endpoints")).Children(func() {
 		for i, label := range []string{locales.WorldmapRouteStart(), locales.WorldmapRouteEnd()} {
-			ui.Column(c.Key(i)).
-				Width(230).
-				MaxWidthPercent(100).
-				Gap(4).
-				Children(func() {
-					ui.Text(c, label)
-					options := p.options(worldmap.EirikaNext)[1:]
-					ui.Row(c.Key("reference")).
-						Gap(4).
-						AlignItems(ui.Center).
-						Children(func() {
-							control := ui.Autocomplete(c.Key("node"), &s.nodes[i].text, options).
-								Grow(1).
-								MinWidth(0).
-								Label(label).
-								Disabled(disabled).
-								OnChange(func() {
-									s.plan, s.err = nil, nil
-									text, _, _ := strings.Cut(
-										s.nodes[i].text,
-										" · ",
-									)
-									id, err := input.ParseInteger(text)
-									s.nodes[i].invalid = err != nil || id < 0 ||
-										id >= worldmap.NodeCount
-									if !s.nodes[i].invalid {
-										s.err = s.draft.SetNode(i, int(id))
-									}
-								})
-							if i == 0 {
-								control.Bind(&s.focus)
-							}
-							components.TextDraft(p.state, control)
-							if s.nodes[i].invalid {
-								control.Error(
-									fmt.Sprintf("0…%d", worldmap.NodeCount-1),
+			components.FieldCell(c.Key(i), label, "", func() {
+				options := p.options(worldmap.EirikaNext)[1:]
+				ui.Row(c.Key("reference")).
+					Gap(4).
+					AlignItems(ui.Center).
+					Children(func() {
+						control := ui.Autocomplete(c.Key("node"), &s.nodes[i].text, options).
+							Grow(1).
+							MinWidth(0).
+							Label(label).
+							Disabled(disabled).
+							OnChange(func() {
+								s.plan, s.err = nil, nil
+								text, _, _ := strings.Cut(
+									s.nodes[i].text,
+									" · ",
 								)
-							}
-							id := s.draft.Route().Nodes[i]
-							components.ReferenceLink(
-								c,
-								locales.OpenReference(
-									fmt.Sprintf("%s %02X", label, id),
-								),
-								p.state.Busy || s.nodes[i].invalid || id < 0 ||
-									id >= worldmap.NodeCount,
-								func() {
-									p.Open(id)
-								},
+								id, err := input.ParseInteger(text)
+								s.nodes[i].invalid = err != nil || id < 0 ||
+									id >= worldmap.NodeCount
+								if !s.nodes[i].invalid {
+									s.err = s.draft.SetNode(i, int(id))
+								}
+							})
+						if i == 0 {
+							control.Bind(&s.focus)
+						}
+						components.TextDraft(p.state, control)
+						if s.nodes[i].invalid {
+							control.Error(
+								fmt.Sprintf("0…%d", worldmap.NodeCount-1),
 							)
-						})
-				})
+						}
+						id := s.draft.Route().Nodes[i]
+						components.ReferenceLink(
+							c,
+							locales.OpenReference(
+								fmt.Sprintf("%s %02X", label, id),
+							),
+							p.state.Busy || s.nodes[i].invalid || id < 0 ||
+								id >= worldmap.NodeCount,
+							func() {
+								p.Open(id)
+							},
+						)
+					})
+			}).Basis(220).Grow(1).MaxWidth(components.EntityFieldMaxWidth).MaxWidthPercent(100)
 		}
 	})
 }
 
-func (p *Page) movementPoints(c *ui.Context, s *routeState, disabled bool) {
+func (p *Page) movementPoints(
+	c *ui.Context,
+	s *routeState,
+	available float32,
+	disabled bool,
+) {
 	ui.Column(c.Key("movement")).Gap(8).Children(func() {
-		ui.Text(c, locales.WorldmapMovement()).Bold()
+		components.SectionHeader(
+			c,
+			locales.WorldmapMovement(),
+			"",
+			func() {
+				components.ActionButton(c, icons.Lucide.Plus(), locales.WorldmapAddPoint()).
+					Disabled(disabled || s.invalid() || len(s.points) >= worldmap.MaxMovementPoints).
+					OnClick(func() {
+						points := s.draft.Route().Points()
+						index := len(points)
+						if s.selected >= 0 && s.selected < len(points) {
+							index = s.selected + 1
+						}
+						before, after := worldmap.MovementPoint{}, worldmap.MovementPoint{
+							Progress: worldmap.MovementEnd,
+						}
+						nodes, _ := p.state.Session.WorldMap.Nodes()
+						route := s.draft.Route()
+						if id := route.Nodes[0]; id >= 0 && id < len(nodes) {
+							before.X, before.Y = nodes[id].Value(
+								worldmap.X,
+							), nodes[id].Value(
+								worldmap.Y,
+							)
+						}
+						if id := route.Nodes[1]; id >= 0 && id < len(nodes) {
+							after.X, after.Y = nodes[id].Value(
+								worldmap.X,
+							), nodes[id].Value(
+								worldmap.Y,
+							)
+						}
+						if index > 0 {
+							before = points[index-1]
+						}
+						if index < len(points) {
+							after = points[index]
+						}
+						if after.Progress-before.Progress < 2 {
+							s.err = worldmap.ErrMovement
+							return
+						}
+						point := worldmap.MovementPoint{
+							Progress: (before.Progress + after.Progress) / 2,
+							X:        (before.X + after.X) / 2,
+							Y:        (before.Y + after.Y) / 2,
+						}
+						s.points = slices.Insert(
+							s.points,
+							index,
+							newPointInput(point),
+						)
+						s.selected = index
+						s.syncPoints()
+					})
+				ui.Checkbox(c, &s.placing, locales.WorldmapPlacePoint()).
+					Disabled(disabled || s.selected < 0 || s.invalid()).
+					OnChange(func() {
+						if s.placing {
+							s.road.tool = int(roadInspect)
+							s.clearRoadGesture()
+						}
+					})
+			},
+		)
 		if err := s.draft.Route().MovementErr; err != nil {
-			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+			components.InlineError(c, err)
 			return
 		}
-		ui.Text(c, locales.WorldmapProgressHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.Row(c.Key("point-tools")).Wrap().Gap(8).Children(func() {
-			components.ActionButton(c, icons.Lucide.Plus(), locales.WorldmapAddPoint()).
-				Disabled(disabled || s.invalid() || len(s.points) >= worldmap.MaxMovementPoints).
-				OnClick(func() {
-					points := s.draft.Route().Points()
-					index := len(points)
-					if s.selected >= 0 && s.selected < len(points) {
-						index = s.selected + 1
-					}
-					before, after := worldmap.MovementPoint{}, worldmap.MovementPoint{
-						Progress: worldmap.MovementEnd,
-					}
-					nodes, _ := p.state.Session.WorldMap.Nodes()
-					route := s.draft.Route()
-					if id := route.Nodes[0]; id >= 0 && id < len(nodes) {
-						before.X, before.Y = nodes[id].Value(
-							worldmap.X,
-						), nodes[id].Value(
-							worldmap.Y,
-						)
-					}
-					if id := route.Nodes[1]; id >= 0 && id < len(nodes) {
-						after.X, after.Y = nodes[id].Value(
-							worldmap.X,
-						), nodes[id].Value(
-							worldmap.Y,
-						)
-					}
-					if index > 0 {
-						before = points[index-1]
-					}
-					if index < len(points) {
-						after = points[index]
-					}
-					if after.Progress-before.Progress < 2 {
-						s.err = worldmap.ErrMovement
-						return
-					}
-					point := worldmap.MovementPoint{
-						Progress: (before.Progress + after.Progress) / 2,
-						X:        (before.X + after.X) / 2,
-						Y:        (before.Y + after.Y) / 2,
-					}
-					s.points = slices.Insert(
-						s.points,
-						index,
-						newPointInput(point),
-					)
-					s.selected = index
-					s.syncPoints()
-				})
-			ui.Checkbox(c, &s.placing, locales.WorldmapPlacePoint()).
-				Disabled(disabled || s.selected < 0 || s.invalid()).
-				OnChange(func() {
-					if s.placing {
-						s.road.tool = int(roadInspect)
-						s.clearRoadGesture()
-					}
-				})
-		})
 		if len(s.points) == 0 {
 			ui.Text(c, locales.WorldmapNoPoints()).
 				TextColor(c.Theme().TextMuted)
 		}
 		if len(s.points) > 0 {
-			// Shared tracks keep inputs and row actions aligned, including disabled
-			// buttons. Narrow windows scroll the table without wrapping individual cells.
 			columns := []ui.Track{
 				ui.Fixed(32),
-				ui.Fixed(110),
-				ui.Fixed(110),
-				ui.Fixed(110),
-				ui.Fixed(32),
-				ui.Fixed(32),
-				ui.Fixed(32),
+				ui.Fixed(84),
+				ui.Fixed(72),
+				ui.Fixed(72),
+				ui.Fixed(28),
+				ui.Fixed(28),
+				ui.Fixed(28),
 			}
-			ui.ScrollHorizontal(c.Key("point-table")).
-				MinWidth(0).
-				Children(func() {
-					ui.Column(c.Key("point-rows")).
-						Width(494).
-						Gap(6).
-						Children(func() {
-							ui.Grid(c.Key("point-headings")).
-								ColumnTracks(columns...).
-								GapX(6).
-								Children(func() {
-									ui.Box(c)
-									for _, label := range []string{
-										locales.WorldmapProgress(),
-										locales.WorldmapX(),
-										locales.WorldmapY(),
-									} {
-										ui.Text(c, label).
-											FontSize(components.FontCaption).
-											TextAlign(ui.End).
-											PaddingX(6)
-									}
-								})
-							for index, point := range s.points {
-								ui.Grid(c.Key(point)).
-									ColumnTracks(columns...).GapX(6).
-									AlignItems(ui.Center).
-									Children(func() {
-										ui.Button(c.Key("select-point"), fmt.Sprintf("%d", index+1)).
-											Label(fmt.Sprintf("%s %d", locales.WorldmapPoint(), index+1)).
-											FontFeatures("tnum").
-											Selected(s.selected == index).
-											Disabled(p.state.Busy).
-											OnClick(func() {
-												s.selected = index
-											})
-										for field, label := range []string{
-											locales.WorldmapProgress(),
-											locales.WorldmapX(),
-											locales.WorldmapY(),
-										} {
-											control := ui.TextInput(c.Key(field), &point.values[field].text).
-												Label(fmt.Sprintf("%s %d", label, index+1)).
-												TextAlign(ui.End).
-												FontFeatures("tnum").
-												Disabled(disabled).
-												OnChange(s.syncPoints)
-											components.TextDraft(
-												p.state,
-												control,
-											)
-											if point.values[field].invalid {
-												control.Error(
-													locales.SupportInvalidInput(),
-												)
-											}
-										}
-										components.ActionButton(c.Key("up"), icons.Lucide.ArrowUp(), fmt.Sprintf("%s %d", locales.WorldmapMoveUp(), index+1)).
-											Disabled(disabled || index == 0).
-											OnClick(func() {
-												s.points[index-1], s.points[index] = s.points[index], s.points[index-1]
-												s.selected = index - 1
-												s.syncPoints()
-											})
-										components.ActionButton(c.Key("down"), icons.Lucide.ArrowDown(), fmt.Sprintf("%s %d", locales.WorldmapMoveDown(), index+1)).
-											Disabled(disabled || index+1 == len(s.points)).
-											OnClick(func() {
-												s.points[index+1], s.points[index] = s.points[index], s.points[index+1]
-												s.selected = index + 1
-												s.syncPoints()
-											})
-										components.ActionButton(c.Key("remove"), icons.Lucide.Trash(), fmt.Sprintf("%s %d", locales.WorldmapRemovePoint(), index+1)).
-											Disabled(disabled).
-											OnClick(func() {
-												s.points = slices.Delete(
-													s.points,
-													index,
-													index+1,
-												)
-												s.selected = min(
-													index,
-													len(s.points)-1,
-												)
-												s.syncPoints()
-											})
-									})
+			components.FluidMatrix(
+				c.Key("point-table"),
+				available,
+				380,
+				392,
+				columns,
+				func() {
+					ui.Box(c)
+					for _, label := range []string{
+						locales.WorldmapProgress(),
+						locales.WorldmapX(),
+						locales.WorldmapY(),
+					} {
+						ui.Text(c, label).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted).
+							TextAlign(ui.End).
+							PaddingX(6)
+					}
+					ui.Box(c)
+					ui.Box(c)
+					ui.Box(c)
+					for index, point := range s.points {
+						ui.Button(c.Key(point), fmt.Sprintf("%d", index+1)).
+							Label(fmt.Sprintf("%s %d", locales.WorldmapPoint(), index+1)).
+							FontFeatures("tnum").
+							Selected(s.selected == index).
+							Disabled(p.state.Busy).
+							OnClick(func() {
+								s.selected = index
+							})
+						for field, label := range []string{
+							locales.WorldmapProgress(),
+							locales.WorldmapX(),
+							locales.WorldmapY(),
+						} {
+							control := ui.TextInput(
+								c.Key(struct {
+									p *pointInput
+									f int
+								}{point, field}),
+								&point.values[field].text,
+							).
+								Label(fmt.Sprintf("%s %d", label, index+1)).
+								TextAlign(ui.End).
+								FontFeatures("tnum").
+								Disabled(disabled).
+								OnChange(s.syncPoints)
+							components.TextDraft(
+								p.state,
+								control,
+							)
+							if point.values[field].invalid {
+								control.Error(
+									locales.SupportInvalidInput(),
+								)
 							}
-						})
-				})
+						}
+						components.ActionButton(
+							c.Key(struct {
+								p *pointInput
+								a string
+							}{point, "up"}),
+							icons.Lucide.ArrowUp(),
+							fmt.Sprintf("%s %d", locales.WorldmapMoveUp(), index+1),
+						).
+							Disabled(disabled || index == 0).
+							OnClick(func() {
+								s.points[index-1], s.points[index] = s.points[index], s.points[index-1]
+								s.selected = index - 1
+								s.syncPoints()
+							})
+						components.ActionButton(
+							c.Key(struct {
+								p *pointInput
+								a string
+							}{point, "down"}),
+							icons.Lucide.ArrowDown(),
+							fmt.Sprintf("%s %d", locales.WorldmapMoveDown(), index+1),
+						).
+							Disabled(disabled || index+1 == len(s.points)).
+							OnClick(func() {
+								s.points[index+1], s.points[index] = s.points[index], s.points[index+1]
+								s.selected = index + 1
+								s.syncPoints()
+							})
+						components.ActionButton(
+							c.Key(struct {
+								p *pointInput
+								a string
+							}{point, "remove"}),
+							icons.Lucide.Trash2(),
+							fmt.Sprintf("%s %d", locales.WorldmapRemovePoint(), index+1),
+						).
+							Disabled(disabled).
+							OnClick(func() {
+								s.points = slices.Delete(
+									s.points,
+									index,
+									index+1,
+								)
+								s.selected = min(
+									index,
+									len(s.points)-1,
+								)
+								s.syncPoints()
+							})
+					}
+				},
+			)
 		}
 	})
 }

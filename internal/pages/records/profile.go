@@ -361,5 +361,11 @@ func (a *form) profileRaw(
 			fields = append(fields, field)
 		}
 	}
-	a.inlineSection(c, kind, row, records.GroupAdvanced, fields)
+	ui.Column(c.Key("profile-raw")).
+		WidthPercent(100).
+		MaxWidth(820).
+		MinWidth(0).
+		Children(func() {
+			a.inlineSection(c, kind, row, records.GroupAdvanced, fields)
+		})
 }

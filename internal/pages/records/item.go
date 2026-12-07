@@ -12,8 +12,8 @@ import (
 )
 
 func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
-	width := components.WorkspaceWidth(c, a.state)
-	available := max(float32(0), width-a.sidebar-32)
+	available := components.ContentWidth(c, a.state, a.sidebar, 32)
+	measure := min(components.DefaultFormMaxWidth, available)
 	preview := a.previewFor(records.Items, row.ID)
 	options := []string{"weapon_type", "weapon_rank", "combat.range"}
 	combat := []string{
@@ -35,9 +35,7 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 	}
 	ui.Column(c.Key(fmt.Sprintf("item/%d", row.ID))).Fill().Children(func() {
 		ui.Scroll(c.Key("item")).Grow(1).Padding(16).Children(func() {
-			ui.Column(c).
-				Width(min(980, available)).
-				MaxWidthPercent(100).
+			components.FormMeasure(c, available, 0).
 				Gap(20).
 				Children(func() {
 					ui.Row(c.Key("identity")).
@@ -112,10 +110,13 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 							}
 						})
 					ui.Column(c.Key("combat")).Gap(10).Children(func() {
-						ui.Text(c, locales.Label(records.GroupCombat)).Bold()
-						ui.Row(c.Key("requirements")).
-							Wrap().
-							Gap(12).
+						components.SectionHeader(
+							c,
+							locales.Label(records.GroupCombat),
+							"",
+							nil,
+						)
+						components.FieldFlow(c.Key("requirements")).
 							AlignItems(ui.Start).
 							Children(func() {
 								for _, id := range options {
@@ -127,18 +128,17 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 									}
 								}
 							})
-						a.itemNumberGrid(
+						a.itemNumberFlow(
 							c,
 							row,
 							table,
 							combat,
-							max(2, min(7, int((min(980, available)+12)/106))),
+							108,
 						)
 					})
-					ui.Row(c.Key("effects")).
-						Wrap().
-						Gap(16).
+					components.FieldFlow(c.Key("effects")).
 						AlignItems(ui.Start).
+						Gap(16).
 						Children(func() {
 							for _, id := range []string{"use_effect", "weapon_effect"} {
 								if field, exists := profileField(
@@ -149,11 +149,12 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 										Basis(300).
 										Grow(1).
 										MinWidth(min(300, available)).
+										MaxWidth(420).
 										MaxWidthPercent(100)
 								}
 							}
 						})
-					a.itemTraits(c, row, min(980, available))
+					a.itemTraits(c, row, measure)
 					var remaining []string
 					for _, field := range table.Fields {
 						if field.Text != text.NoRole || rendered[field.ID] {
@@ -162,13 +163,18 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 						remaining = append(remaining, field.ID)
 					}
 					ui.Column(c.Key("identifiers")).Gap(10).Children(func() {
-						ui.Text(c, locales.ItemOtherSettings()).Bold()
-						a.itemNumberGrid(
+						components.SectionHeader(
+							c,
+							locales.ItemOtherSettings(),
+							"",
+							nil,
+						)
+						a.itemNumberFlow(
 							c,
 							row,
 							table,
 							remaining,
-							max(2, min(5, int((min(980, available)+12)/132))),
+							124,
 						)
 					})
 				})

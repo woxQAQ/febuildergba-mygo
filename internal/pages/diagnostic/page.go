@@ -54,12 +54,14 @@ type Page struct {
 	rows      []findingRow
 	list      ui.ListState
 	selected  int
+	split     float32
 }
 
 // New binds the window to the session it scans.
 func New(state *editor.State) *Page {
 	return &Page{
 		state: state,
+		split: 66,
 	}
 }
 
@@ -216,7 +218,7 @@ func (p *Page) View(c *ui.Context) {
 		p.sidebar.Render(
 			c,
 			p.state,
-			240,
+			components.SidebarCompact,
 			func() {
 				p.resourceList(c)
 			},
@@ -268,8 +270,10 @@ func (p *Page) resourceList(c *ui.Context) {
 				Title: locales.DiagnosticResources(),
 			},
 		}, len(labels), func(row, _ int) {
-			ui.Text(c, labels[row]).SingleLine()
+			components.TableCell(c, labels[row])
 		}).
+			Grow(1).
+			MinHeight(0).
 			OnChange(func() {
 				p.active = p.navPicked
 				p.selected = 0
@@ -281,62 +285,74 @@ func (p *Page) resourceList(c *ui.Context) {
 
 // findings draws the filtered rows of the scan.
 func (p *Page) findings(c *ui.Context) {
-	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-		if len(p.rows) == 0 {
-			ui.Text(c, locales.DiagnosticNone()).TextColor(c.Theme().TextMuted)
-			return
-		}
-		p.list.Selected = &p.selected
-		p.list.Key = func(index int) any {
-			return index
-		}
-		ui.Table(c, &p.list, []ui.TableColumn{
-			{
-				ID:    "severity",
-				Title: locales.DiagnosticSeverity(),
-			},
-			{
-				ID:    "finding",
-				Title: locales.DiagnosticFinding(),
-			},
-			{
-				ID:    "resource",
-				Title: locales.DiagnosticResource(),
-			},
-			{
-				ID:    "address",
-				Title: locales.DiagnosticAddress(),
-			},
-		}, len(p.rows), func(row, column int) {
-			// The callback builds one cell per call: the table places each
-			// element in the column it asks about.
-			finding := p.rows[row].finding
-			// Every cell stays on one line: a row is laid out at the table's row
-			// height, so a wrapped cell is clipped rather than shown. The full
-			// value stays reachable through the tooltip.
-			switch column {
-			case 0:
-				cell := components.TableCell(c, severityLabel(finding))
-				if row != p.selected {
-					switch finding.Severity {
-					case diagnostic.Error:
-						cell.TextColor(c.Theme().Danger)
-					case diagnostic.Warning:
-						cell.TextColor(c.Theme().Warning)
-					}
-				}
-			case 1:
-				components.TableCell(c, codeLabel(finding))
-			case 2:
-				components.TableCell(c, components.OwnerLabel(finding.Owner))
-			case 3:
-				components.TableCell(c, addressLabel(finding)).
-					Font("monospace").
-					Selectable()
+	if len(p.rows) == 0 {
+		components.EmptyPane(c, locales.DiagnosticNone())
+		return
+	}
+	if p.split <= 0 {
+		p.split = 66
+	}
+	ui.SplitVerticalPercent(c.Key("diagnostic-panes"), &p.split, func() {
+		ui.Column(c).Fill().MinHeight(0).Padding(12, 12, 6, 12).Children(func() {
+			p.list.Selected = &p.selected
+			p.list.Key = func(index int) any {
+				return index
 			}
-		}).Grow(1).MinHeight(0)
+			ui.Table(c, &p.list, []ui.TableColumn{
+				{
+					ID:    "severity",
+					Title: locales.DiagnosticSeverity(),
+					Width: 84,
+					Fixed: true,
+				},
+				{
+					ID:       "finding",
+					Title:    locales.DiagnosticFinding(),
+					MinWidth: 200,
+				},
+				{
+					ID:    "resource",
+					Title: locales.DiagnosticResource(),
+					Width: 160,
+				},
+				{
+					ID:    "address",
+					Title: locales.DiagnosticAddress(),
+					Width: 184,
+					Fixed: true,
+				},
+			}, len(p.rows), func(row, column int) {
+				// The callback builds one cell per call: the table places each
+				// element in the column it asks about.
+				finding := p.rows[row].finding
+				// Every cell stays on one line: a row is laid out at the table's row
+				// height, so a wrapped cell is clipped rather than shown. The full
+				// value stays reachable through the tooltip.
+				switch column {
+				case 0:
+					cell := components.TableCell(c, severityLabel(finding))
+					if row != p.selected {
+						switch finding.Severity {
+						case diagnostic.Error:
+							cell.TextColor(c.Theme().Danger)
+						case diagnostic.Warning:
+							cell.TextColor(c.Theme().Warning)
+						}
+					}
+				case 1:
+					components.TableCell(c, codeLabel(finding))
+				case 2:
+					components.TableCell(c, components.OwnerLabel(finding.Owner))
+				case 3:
+					components.TableCell(c, addressLabel(finding)).
+						Font("monospace").
+						Selectable()
+				}
+			}).Grow(1).MinHeight(0)
+		})
+	}, func() {
 		p.detailPane(c)
-	})
+	}).Fill()
 }
 
 // detailPane expands the selected finding. A table cell keeps one line, so the
@@ -346,12 +362,11 @@ func (p *Page) detailPane(c *ui.Context) {
 	t := c.Theme()
 	muted := t.TextMuted
 	ui.Column(c.Key("detail")).
-		Shrink(0).
+		Fill().
+		MinHeight(0).
 		Gap(8).
-		Padding(12).
+		Padding(10, 12, 12, 12).
 		Background(components.StageSurface(t)).
-		Border(1, t.Border).
-		Radius(t.Radius).
 		Children(func() {
 			ui.Text(c, locales.DiagnosticDetail()).
 				FontSize(components.FontCaption).
@@ -362,7 +377,7 @@ func (p *Page) detailPane(c *ui.Context) {
 				return
 			}
 			finding := p.rows[p.selected].finding
-			ui.Scroll(c).MaxHeight(150).Gap(4).Children(func() {
+			ui.Scroll(c).Grow(1).MinHeight(0).Gap(4).Children(func() {
 				ui.Text(c, codeLabel(finding)).Selectable()
 				ui.Textf(c, "%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
 					Font("monospace").
@@ -379,7 +394,7 @@ func (p *Page) detailPane(c *ui.Context) {
 					)).Selectable()
 				}
 			})
-			ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Row(c).Wrap().Gap(8).Shrink(0).Children(func() {
 				ui.Button(c, locales.DiagnosticOpenOwner()).
 					Disabled(p.state.Busy || p.OpenOwner == nil).
 					OnClick(func() {

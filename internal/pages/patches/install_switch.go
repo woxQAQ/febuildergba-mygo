@@ -49,21 +49,23 @@ func (p *Page) installSwitch(
 		if !slices.Contains(captions, st.preset) {
 			st.preset = captions[draft.Selected()]
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
-			ui.Column(c).Gap(3).Children(func() {
-				ui.Text(c, locales.PatchesInstallPreset()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				ui.Select(c.Key("preset"), &st.preset, captions).
-					Width(240).
-					Label(locales.PatchesInstallPreset()).
-					Tooltip(locales.PatchesInstallPresetHelp()).
-					Disabled(p.state.Busy || !current).
-					OnChange(func() {
-						st.plan = nil
-						st.err = draft.Set(slices.Index(captions, st.preset))
-					})
-			})
+		ui.Row(c).WidthPercent(100).MinWidth(0).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
+			components.FieldCell(
+				c.Key("preset-field"),
+				locales.PatchesInstallPreset(),
+				locales.PatchesInstallPresetHelp(),
+				func() {
+					ui.Select(c.Key("preset"), &st.preset, captions).
+						FillWidth().
+						Label(locales.PatchesInstallPreset()).
+						Tooltip(locales.PatchesInstallPresetHelp()).
+						Disabled(p.state.Busy || !current).
+						OnChange(func() {
+							st.plan = nil
+							st.err = draft.Set(slices.Index(captions, st.preset))
+						})
+				},
+			).Basis(260).Grow(1).MaxWidth(420).MaxWidthPercent(100)
 			ui.Button(c, locales.PatchesPreviewInstall()).
 				Disabled(p.state.Busy || !current || !draft.Modified()).
 				OnClick(func() {

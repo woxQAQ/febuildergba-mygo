@@ -1850,6 +1850,16 @@ func (msgs Messages) OpenReference(target string) string {
 	return Catalog.Format(msgs.locale, "open_reference", map[string]any{"target": target})
 }
 
+// AppAudioUnavailable says "Built-in audio playback is not available on this platform."
+// in the language the app shows.
+func AppAudioUnavailable() string { return In(i18n.Locale()).AppAudioUnavailable() }
+
+// AppAudioUnavailable says "Built-in audio playback is not available on this platform."
+// in the language of msgs.
+func (msgs Messages) AppAudioUnavailable() string {
+	return Catalog.Format(msgs.locale, "app_audio_unavailable", nil)
+}
+
 // SongActions says "Song actions"
 // in the language the app shows.
 func SongActions() string { return In(i18n.Locale()).SongActions() }
@@ -1888,6 +1898,136 @@ func SongAuditionShort() string { return In(i18n.Locale()).SongAuditionShort() }
 // in the language of msgs.
 func (msgs Messages) SongAuditionShort() string {
 	return Catalog.Format(msgs.locale, "song_audition_short", nil)
+}
+
+// SongPlay says "Play"
+// in the language the app shows.
+func SongPlay() string { return In(i18n.Locale()).SongPlay() }
+
+// SongPlay says "Play"
+// in the language of msgs.
+func (msgs Messages) SongPlay() string {
+	return Catalog.Format(msgs.locale, "song_play", nil)
+}
+
+// SongPause says "Pause"
+// in the language the app shows.
+func SongPause() string { return In(i18n.Locale()).SongPause() }
+
+// SongPause says "Pause"
+// in the language of msgs.
+func (msgs Messages) SongPause() string {
+	return Catalog.Format(msgs.locale, "song_pause", nil)
+}
+
+// SongStop says "Stop"
+// in the language the app shows.
+func SongStop() string { return In(i18n.Locale()).SongStop() }
+
+// SongStop says "Stop"
+// in the language of msgs.
+func (msgs Messages) SongStop() string {
+	return Catalog.Format(msgs.locale, "song_stop", nil)
+}
+
+// SongPlayHint says "Plays the committed ROM song through the built-in GBA m4a mixer using the ROM's own samples and voice group."
+// in the language the app shows.
+func SongPlayHint() string { return In(i18n.Locale()).SongPlayHint() }
+
+// SongPlayHint says "Plays the committed ROM song through the built-in GBA m4a mixer using the ROM's own samples and voice group."
+// in the language of msgs.
+func (msgs Messages) SongPlayHint() string {
+	return Catalog.Format(msgs.locale, "song_play_hint", nil)
+}
+
+// SongLoop says "Loop"
+// in the language the app shows.
+func SongLoop() string { return In(i18n.Locale()).SongLoop() }
+
+// SongLoop says "Loop"
+// in the language of msgs.
+func (msgs Messages) SongLoop() string {
+	return Catalog.Format(msgs.locale, "song_loop", nil)
+}
+
+// SongLoopHint says "Follows the song's native GBA loop point when enabled."
+// in the language the app shows.
+func SongLoopHint() string { return In(i18n.Locale()).SongLoopHint() }
+
+// SongLoopHint says "Follows the song's native GBA loop point when enabled."
+// in the language of msgs.
+func (msgs Messages) SongLoopHint() string {
+	return Catalog.Format(msgs.locale, "song_loop_hint", nil)
+}
+
+// SongSeek says "Playback position"
+// in the language the app shows.
+func SongSeek() string { return In(i18n.Locale()).SongSeek() }
+
+// SongSeek says "Playback position"
+// in the language of msgs.
+func (msgs Messages) SongSeek() string {
+	return Catalog.Format(msgs.locale, "song_seek", nil)
+}
+
+// SongVolume says "Volume"
+// in the language the app shows.
+func SongVolume() string { return In(i18n.Locale()).SongVolume() }
+
+// SongVolume says "Volume"
+// in the language of msgs.
+func (msgs Messages) SongVolume() string {
+	return Catalog.Format(msgs.locale, "song_volume", nil)
+}
+
+// SongMute says "Mute"
+// in the language the app shows.
+func SongMute() string { return In(i18n.Locale()).SongMute() }
+
+// SongMute says "Mute"
+// in the language of msgs.
+func (msgs Messages) SongMute() string {
+	return Catalog.Format(msgs.locale, "song_mute", nil)
+}
+
+// SongUnmute says "Unmute"
+// in the language the app shows.
+func SongUnmute() string { return In(i18n.Locale()).SongUnmute() }
+
+// SongUnmute says "Unmute"
+// in the language of msgs.
+func (msgs Messages) SongUnmute() string {
+	return Catalog.Format(msgs.locale, "song_unmute", nil)
+}
+
+// SongTrackMute says "Mute track"
+// in the language the app shows.
+func SongTrackMute() string { return In(i18n.Locale()).SongTrackMute() }
+
+// SongTrackMute says "Mute track"
+// in the language of msgs.
+func (msgs Messages) SongTrackMute() string {
+	return Catalog.Format(msgs.locale, "song_track_mute", nil)
+}
+
+// SongTonePlay says "Preview tone"
+// in the language the app shows.
+func SongTonePlay() string { return In(i18n.Locale()).SongTonePlay() }
+
+// SongTonePlay says "Preview tone"
+// in the language of msgs.
+func (msgs Messages) SongTonePlay() string {
+	return Catalog.Format(msgs.locale, "song_tone_play", nil)
+}
+
+// SongTonePlayHint says "Plays one note of the selected instrument through the built-in GBA m4a mixer."
+// in the language the app shows.
+func SongTonePlayHint() string { return In(i18n.Locale()).SongTonePlayHint() }
+
+// SongTonePlayHint says "Plays one note of the selected instrument through the built-in GBA m4a mixer."
+// in the language of msgs.
+func (msgs Messages) SongTonePlayHint() string {
+	return Catalog.Format(msgs.locale, "song_tone_play_hint", nil)
 }
 
 // SongDiscard says "Discard draft"
@@ -25654,4 +25794,14 @@ func TalkEmpty() string { return In(i18n.Locale()).TalkEmpty() }
 // in the language of msgs.
 func (msgs Messages) TalkEmpty() string {
 	return Catalog.Format(msgs.locale, "talk_empty", nil)
+}
+
+// Help says "Help"
+// in the language the app shows.
+func Help() string { return In(i18n.Locale()).Help() }
+
+// Help says "Help"
+// in the language of msgs.
+func (msgs Messages) Help() string {
+	return Catalog.Format(msgs.locale, "help", nil)
 }

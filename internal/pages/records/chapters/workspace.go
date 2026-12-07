@@ -1,38 +1,61 @@
 package chapters
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
 
-// mapWorkspace keeps the map and its controls alongside each other. Small
-// windows scroll the workspace after both columns reach usable widths.
+	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+)
+
+// mapWorkspace places the map beside its controls on wide viewports and stacks
+// them vertically when narrow so neither pane is squeezed behind an outer
+// horizontal scrollbar.
 func mapWorkspace(
 	c *ui.Context,
 	width float32,
 	mapView, controls func(*ui.Context),
 ) {
-	mapWidth := max(160, (width-16)*0.45)
-	controlsWidth := max(280, width-mapWidth-16)
-	ui.ScrollHorizontal(c.Key("map-workspace")).
-		Width(width).MaxWidthPercent(100).
-		Children(func() {
-			ui.Row(c).
-				Width(mapWidth + controlsWidth + 16).
-				Gap(16).
-				AlignItems(ui.Start).
-				Children(func() {
-					ui.Column(c.Key("map")).
-						Width(mapWidth).
-						Shrink(0).
-						Gap(8).
-						Children(func() {
-							mapView(c)
-						})
-					ui.Column(c.Key("controls")).
-						Width(controlsWidth).
-						Shrink(0).
-						Gap(10).
-						Children(func() {
-							controls(c)
-						})
-				})
-		})
+	mapWorkspaceMeasured(
+		c,
+		width,
+		func(c *ui.Context, _ float32) {
+			if mapView != nil {
+				mapView(c)
+			}
+		},
+		func(c *ui.Context, _ float32) {
+			if controls != nil {
+				controls(c)
+			}
+		},
+	)
+}
+
+// mapWorkspaceMeasured behaves like mapWorkspace while passing the computed
+// width of each pane so nested adaptive grids size themselves accurately.
+func mapWorkspaceMeasured(
+	c *ui.Context,
+	width float32,
+	mapView, controls func(*ui.Context, float32),
+) {
+	components.SplitPane(
+		c.Key("map-workspace"),
+		width,
+		components.SplitPaneOptions{
+			Breakpoint:        740,
+			PrimaryRatio:      0.45,
+			PrimaryMinWidth:   280,
+			SecondaryMinWidth: 360,
+			Gap:               16,
+		},
+		func(mapWidth float32) {
+			if mapView != nil {
+				mapView(c, mapWidth)
+			}
+		},
+		func(controlsWidth float32) {
+			if controls != nil {
+				controls(c, controlsWidth)
+			}
+		},
+	)
 }

@@ -40,58 +40,53 @@ func (p *Page) previewRoadTileset() *worldmap.RoadTilesetDraft {
 
 func (p *Page) roadTilesetFiles(c *ui.Context) {
 	s, e := p.roadTileset, p.state.Session.WorldMap
-	ui.Column(c.Key("road-tileset-files")).Gap(4).Children(func() {
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Button(c.Key("export-road-tileset"), locales.WorldmapExportRoadTileset()).
-				Disabled(p.state.Busy || p.exportRoadTileset == nil).
-				OnClick(func() {
-					source, err := e.RoadTileset()
-					s.err = err
-					if err == nil {
-						p.exportRoadTileset(source)
-					}
-				})
-			ui.Button(c.Key("import-road-tileset"), locales.WorldmapImportRoadTileset()).
-				Disabled(p.state.Busy || p.importRoadTileset == nil).
-				OnClick(func() {
-					source, err := e.RoadTileset()
-					s.err = err
-					if err != nil {
-						return
-					}
-					session, tab := p.state.Session, p.tab
-					s.request = source
-					p.importRoadTileset(
-						source,
-						func(draft *worldmap.RoadTilesetDraft, err error) {
-							if p.state.Session != session ||
-								p.roadTileset != s || s.request != source || p.tab != tab {
-								return
-							}
-							s.request = nil
-							if !source.Current(e) {
-								return
-							}
-							s.err = err
-							if err != nil || draft == nil {
-								return
-							}
-							s.draft, s.image, s.preview = draft, draft.Image(), true
-							s.route, s.road, s.roadInput = nil, nil, nil
-							s.plan, s.err = e.PlanRoadTileset(draft)
-							p.state.Report("editor.operation", s.err)
-							p.imagesOpen = false
-							p.imageFiles.Focus()
-							if p.routes.active != nil {
-								p.routes.active.clearRoadGesture()
-							}
-						},
-					)
-				})
-		})
-		ui.Text(c, locales.WorldmapRoadTilesetFormat()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+	ui.Row(c.Key("road-tileset-files")).Wrap().Gap(8).Children(func() {
+		ui.Button(c.Key("export-road-tileset"), locales.WorldmapExportRoadTileset()).
+			Disabled(p.state.Busy || p.exportRoadTileset == nil).
+			OnClick(func() {
+				source, err := e.RoadTileset()
+				s.err = err
+				if err == nil {
+					p.exportRoadTileset(source)
+				}
+			})
+		ui.Button(c.Key("import-road-tileset"), locales.WorldmapImportRoadTileset()).
+			Disabled(p.state.Busy || p.importRoadTileset == nil).
+			OnClick(func() {
+				source, err := e.RoadTileset()
+				s.err = err
+				if err != nil {
+					return
+				}
+				session, tab := p.state.Session, p.tab
+				s.request = source
+				p.importRoadTileset(
+					source,
+					func(draft *worldmap.RoadTilesetDraft, err error) {
+						if p.state.Session != session ||
+							p.roadTileset != s || s.request != source || p.tab != tab {
+							return
+						}
+						s.request = nil
+						if !source.Current(e) {
+							return
+						}
+						s.err = err
+						if err != nil || draft == nil {
+							return
+						}
+						s.draft, s.image, s.preview = draft, draft.Image(), true
+						s.route, s.road, s.roadInput = nil, nil, nil
+						s.plan, s.err = e.PlanRoadTileset(draft)
+						p.state.Report("editor.operation", s.err)
+						p.imagesOpen = false
+						p.imageFiles.Focus()
+						if p.routes.active != nil {
+							p.routes.active.clearRoadGesture()
+						}
+					},
+				)
+			})
 	})
 }
 
@@ -100,16 +95,14 @@ func (p *Page) roadTilesetPreview(c *ui.Context) {
 	if s.err == nil && s.draft == nil {
 		return
 	}
-	ui.Column(c.Key("road-tileset-preview")).Gap(6).Children(func() {
-		if s.err != nil {
-			ui.Text(c, components.ErrorText(s.err)).TextColor(c.Theme().Danger)
-		}
+	components.ReviewSurface(c.Key("road-tileset-preview")).Gap(6).Children(func() {
+		components.InlineError(c, s.err)
 		if s.draft == nil {
 			return
 		}
 		stale := !s.draft.Current(e)
 		if stale {
-			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
+			components.StaleBanner(c.Key("stale"), locales.AssetImportStale())
 		}
 		ui.Text(c, locales.WorldmapRoadTilesetScope()).
 			FontSize(components.FontCaption)

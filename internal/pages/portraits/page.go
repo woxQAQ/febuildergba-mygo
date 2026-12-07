@@ -158,7 +158,7 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		page.state,
-		244,
+		components.SidebarCompact,
 		func() {
 			page.navigation(c)
 		},
@@ -245,9 +245,7 @@ func (page *Page) navigation(c *ui.Context) {
 				ui.Text(c, name).SingleLine()
 			}
 		}).Grow(1).Label(locales.PortraitTable()).Disabled(page.state.Busy)
-		ui.Text(c, locales.RecordSummary(len(page.rows))).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		components.RecordCount(c, len(page.rows))
 	})
 }
 
@@ -299,9 +297,7 @@ func (page *Page) load(id int) {
 func (page *Page) detail(c *ui.Context) {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
 		page.editor.Deactivate()
-		ui.Text(c, locales.NoResults()).
-			Padding(16).
-			TextColor(c.Theme().TextMuted)
+		components.EmptyPane(c, locales.NoResults())
 		return
 	}
 	entry := page.rows[page.selected]
@@ -313,65 +309,86 @@ func (page *Page) detail(c *ui.Context) {
 	page.load(entry.ID)
 	if page.err != nil || page.portrait == nil {
 		ui.Column(c).Padding(16).Gap(8).Children(func() {
-			ui.Text(c, components.ErrorText(page.err))
+			components.InlineError(c, page.err)
 			page.editor.RenderButtons(c, page.state, ref, page.actions)
 			page.editor.RenderPreview(c, page.state)
 		})
 		return
 	}
 	p, v := page.portrait, page.viewFor(entry.ID)
-	width := components.WorkspaceWidth(c, page.state)
+	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 0)
 	t := c.Theme()
+	name := entry.Name
+	if name == "" {
+		name = portraitKind(entry)
+	}
+	hasInspector := len(p.Fields) > 0
+	for _, resource := range p.Resources {
+		if resource.Err != nil {
+			hasInspector = true
+			break
+		}
+	}
 	ui.Column(c.Key(entry.ID)).Fill().Children(func() {
-		ui.Row(c).
-			Wrap().
-			Padding(12, 16).
-			Gap(10).
-			AlignItems(ui.Center).
-			BorderWidth(0, 0, 1, 0).
-			BorderColor(t.Border).
+		ui.Column(c.Key("header-wrap")).
+			Shrink(0).
+			Padding(12, 16, 0, 16).
 			Children(func() {
-				ui.Textf(c, "%04X", entry.ID).
-					FontSize(components.FontTitle).
-					FontFeatures("tnum").
-					TextColor(t.TextMuted)
-				name := entry.Name
-				if name == "" {
-					name = portraitKind(entry)
+				help := ""
+				if len(p.Fields) > 0 {
+					help = locales.Label("portrait_grid_help")
 				}
-				ui.Text(c, name).FontSize(components.FontTitle).Bold().Grow(1)
-				if page.sheet != nil {
-					page.editor.RenderButtons(
-						c,
-						page.state,
-						graphics.Ref{
-							Kind: graphics.Portrait,
-							ID:   entry.ID,
-						},
-						page.actions,
-					)
-				}
+				components.PageHeader(c.Key("portrait-header"), components.PageHeaderOptions{
+					ID:    fmt.Sprintf("%04X", entry.ID),
+					Title: name,
+					Help:  help,
+					Actions: func() {
+						if page.sheet != nil {
+							page.editor.RenderButtons(
+								c,
+								page.state,
+								graphics.Ref{
+									Kind: graphics.Portrait,
+									ID:   entry.ID,
+								},
+								page.actions,
+							)
+						}
+					},
+				})
 			})
-		if width-page.sidebar.Width() >= 780 {
-			ui.Row(c).Grow(1).AlignItems(ui.Stretch).Children(func() {
-				ui.Scroll(c.Key("workspace")).
-					Grow(1).
-					Padding(16).
-					Gap(16).
-					Children(func() {
-						page.workspace(c, p, v)
-					})
-				ui.Scroll(c.Key("inspector")).
-					Width(300).
-					Padding(16).
-					Gap(18).
-					Background(components.BrowserSurface(t)).
-					BorderWidth(0, 0, 0, 1).
-					BorderColor(t.Border).
-					Children(func() {
-						page.inspector(c, p, v)
-					})
-			})
+		if hasInspector && available >= 780 {
+			components.SplitPane(
+				c.Key("portrait-split"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:     780,
+					SecondaryWidth: 300,
+					NoGap:          true,
+					FillHeight:     true,
+				},
+				func(_ float32) {
+					ui.Scroll(c.Key("workspace")).
+						Grow(1).
+						Padding(16).
+						Gap(16).
+						Children(func() {
+							page.workspace(c, p, v)
+						})
+				},
+				func(_ float32) {
+					ui.Scroll(c.Key("inspector")).
+						Grow(1).
+						Padding(16).
+						Gap(18).
+						Background(components.BrowserSurface(t)).
+						BorderWidth(0, 0, 0, 1).
+						BorderColor(t.Border).
+						Children(func() {
+							page.inspector(c, p, v)
+						})
+				},
+			)
 		} else {
 			ui.Scroll(c.Key("narrow")).
 				Grow(1).
@@ -379,7 +396,9 @@ func (page *Page) detail(c *ui.Context) {
 				Gap(18).
 				Children(func() {
 					page.workspace(c, p, v)
-					page.inspector(c, p, v)
+					if hasInspector {
+						page.inspector(c, p, v)
+					}
 				})
 		}
 	})

@@ -19,7 +19,7 @@ type nodeCanvas struct {
 	draft      *worldmap.Draft
 	background *image.RGBA
 	bitmap     *ui.Bitmap
-	zoom       string
+	zoom       int
 	scroll     ui.ScrollState
 	handle     ui.Handle
 	placing    bool
@@ -49,7 +49,7 @@ func (s *nodeState) setPosition(point image.Point) {
 	}
 }
 
-func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
+func (p *Page) nodeMap(c *ui.Context, entry *nodeState, paneWidth float32) {
 	if entry.draft == nil {
 		return
 	}
@@ -79,22 +79,20 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 			}
 		}
 	}
-	ui.Column(c.Key("node-map")).Gap(6).Children(func() {
-		ui.Row(c.Key("tools")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
-			Children(func() {
-				if v.zoom == "" {
-					v.zoom = "100%"
-				}
-				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
-					Label(locales.MapZoom()).
-					Width(115)
-				ui.Tabs(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
+	ui.Column(c.Key("node-map")).WidthPercent(100).MinWidth(0).Gap(8).Children(func() {
+		components.CanvasToolbar(
+			c.Key("node-map-toolbar"),
+			func() {
+				ui.Segmented(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
 					Label(locales.WorldmapBackgroundTone()).
 					Disabled(p.state.Busy).
 					OnChange(p.cancelBackgroundImports)
+			},
+			func() {
+				ui.Segmented(c.Key("zoom"), &v.zoom, "50%", "100%", "200%").
+					Label(locales.MapZoom())
+			},
+			func() {
 				ui.Checkbox(c.Key("place"), &v.placing, locales.WorldmapPlaceNode()).
 					Disabled(disabled).
 					OnClick(func() {
@@ -102,15 +100,13 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 							v.handle.Focus(c)
 						}
 					})
-			})
-		ui.Text(c, locales.WorldmapNodeMapHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+			},
+		)
 		scale := float32(1)
 		switch v.zoom {
-		case "50%":
+		case 0:
 			scale = 0.5
-		case "200%":
+		case 2:
 			scale = 2
 		}
 		width, height := float32(
@@ -118,10 +114,10 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState) {
 		)*scale, float32(
 			worldmap.MapHeight,
 		)*scale
-		windowWidth := components.WorkspaceWidth(c, p.state)
+		viewWidth := min(width+2, max(120, paneWidth))
 		ui.ScrollBoth(c.Key("viewport")).
-			Width(min(width+2, max(120, windowWidth-p.sidebar.Width()-36))).
-			Height(min(height+2, 342)).Shrink(0).
+			Width(viewWidth).
+			Height(min(height+2, 420)).Shrink(0).
 			TrackScroll(&v.scroll).
 			Background(components.StageSurface(c.Theme())).
 			BorderWidth(1).BorderColor(c.Theme().Border).

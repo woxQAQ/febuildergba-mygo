@@ -57,7 +57,7 @@ func (p *Page) relatedEvents(
 	ui.Collapsible(c.Key("related-events"), locales.Label("worldmap_related_events"), open, func() {
 		rows, complete, err := p.state.Session.Events.WorldMapUses(target, id)
 		if err != nil {
-			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+			components.InlineError(c, err)
 			return
 		}
 		if !complete {
@@ -66,7 +66,8 @@ func (p *Page) relatedEvents(
 				TextColor(c.Theme().TextMuted)
 		}
 		if len(rows) == 0 {
-			ui.Text(c, locales.Label("worldmap_no_event_references"))
+			ui.Text(c, locales.Label("worldmap_no_event_references")).
+				TextColor(c.Theme().TextMuted)
 			return
 		}
 		ui.Scroll(c.Key("event-references")).

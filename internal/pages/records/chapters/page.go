@@ -130,7 +130,7 @@ func (v *Page) Render(
 	state *editor.State,
 	row records.Row,
 	width float32,
-	configuration func(*ui.Context),
+	configuration func(*ui.Context, float32),
 ) {
 	v.load(state, row)
 	v.flushPathCells(c)
@@ -171,11 +171,11 @@ func (v *Page) Render(
 		v.locationEditor(c, state, row, width)
 		return
 	case configurationMode:
-		mapWorkspace(c, width, func(c *ui.Context) {
+		mapWorkspaceMeasured(c, width, func(c *ui.Context, _ float32) {
 			v.renderMap(c, state, row, mapview.Overlay{})
-		}, func(c *ui.Context) {
+		}, func(c *ui.Context, controlsWidth float32) {
 			if configuration != nil {
-				configuration(c)
+				configuration(c, controlsWidth)
 			}
 		})
 		return

@@ -9,7 +9,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
-	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -158,7 +157,7 @@ func (v *Page) unitMap(
 	}
 	v.pathOverlay(entry, &overlay, units)
 	overlay.Tools = func(c *ui.Context) {
-		ui.Tabs(c.Key("position-mode"), &v.positionMode, locales.DeployStart(), locales.DeployEnd()).
+		ui.Segmented(c.Key("position-mode"), &v.positionMode, locales.DeployStart(), locales.DeployEnd()).
 			Label(locales.DeployPosition()).
 			OnChange(func() {
 				entry.lastSelected = -1
@@ -206,26 +205,30 @@ func (v *Page) unitActions(
 	entry *entryDraft,
 ) {
 	disabled := state.Busy || !entry.data.Current(state.Session.Deployments)
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		components.ActionButton(c, icons.Lucide.Plus(), locales.DeployAdd()).
-			Disabled(disabled).
-			OnClick(func() {
+	components.CrudBar(c.Key("unit-crud"), disabled, components.CrudActions{
+		Add: components.CrudAction{
+			Label: locales.DeployAdd(),
+			OnClick: func() {
 				state.SetErr(entry.data.Add())
 				entry.selected = max(0, entry.data.Count()-1)
 				entry.paths = nil
 				entry.preview, entry.inputs = nil, nil
-			})
-		components.ActionButton(c, icons.Lucide.Copy(), locales.DeployDuplicate()).
-			Disabled(disabled || entry.data.Count() == 0).
-			OnClick(func() {
+			},
+		},
+		Duplicate: components.CrudAction{
+			Label:    locales.DeployDuplicate(),
+			Disabled: entry.data.Count() == 0,
+			OnClick: func() {
 				state.SetErr(entry.data.Duplicate(entry.selected))
 				entry.selected = max(0, entry.data.Count()-1)
 				entry.paths = nil
 				entry.preview, entry.inputs = nil, nil
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.DeployRemove()).
-			Disabled(disabled || entry.data.Count() == 0).
-			OnClick(func() {
+			},
+		},
+		Remove: components.CrudAction{
+			Label:    locales.DeployRemove(),
+			Disabled: entry.data.Count() == 0,
+			OnClick: func() {
 				state.SetErr(entry.data.Remove(entry.selected))
 				entry.selected = min(
 					entry.selected,
@@ -233,7 +236,8 @@ func (v *Page) unitActions(
 				)
 				entry.paths = nil
 				entry.preview, entry.inputs = nil, nil
-			})
+			},
+		},
 	})
 }
 

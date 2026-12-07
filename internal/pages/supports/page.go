@@ -12,6 +12,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -196,7 +197,7 @@ func (p *Page) dialogView(c *ui.Context) {
 		}
 	}
 	stale := !entry.draft.Current(p.state.Session.Supports)
-	p.sidebar.Render(c, p.state, 280, func() {
+	p.sidebar.Render(c, p.state, components.SidebarWide, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,
@@ -245,23 +246,22 @@ func (p *Page) dialogView(c *ui.Context) {
 			components.EmptyPane(c, locales.SupportNoDialogue())
 			return
 		}
-		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
-			if stale {
-				components.NoticeBanner(
-					c.Key("stale"),
-					c.Theme().Danger,
-					locales.SupportStale(),
-				)
-			}
-			row := p.rows[p.selected]
-			ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
-				p.detail(c, entry, row, stale)
+		available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
+		ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
+			components.FormMeasure(c, available, 860).Gap(12).Children(func() {
+				if stale {
+					components.StaleBanner(
+						c.Key("stale"),
+						locales.SupportStale(),
+					)
+				}
+				row := p.rows[p.selected]
+				ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
+					p.detail(c, entry, row, stale)
+				})
+				components.InlineError(c, entry.err)
+				p.actions(c, entry, stale)
 			})
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
-			}
-			p.actions(c, entry, stale)
 		})
 	})
 	p.textChoiceView(c)
@@ -273,42 +273,35 @@ func (p *Page) detail(
 	row support.Talk,
 	stale bool,
 ) {
-	t := c.Theme()
-	ui.Column(c.Key("support-header")).
-		Gap(6).
-		Padding(0, 0, 10, 0).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
-		Children(func() {
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Textf(c, "#%03X", row.Index).
-					FontSize(components.FontCaption).
-					FontFeatures("tnum").
-					TextColor(t.TextMuted)
-				ui.Textf(
-					c,
-					"%s / %s",
-					p.name(int(row.Unit)),
-					p.name(int(row.Partner)),
-				).
-					FontSize(components.FontSectionTitle).
-					Bold().
-					Role(ui.RoleHeading).
-					Level(1)
-				ui.Box(c).Grow(1)
-				for _, id := range []uint16{row.Unit, row.Partner} {
-					ui.Button(c.Key(id), fmt.Sprintf("%02X %s ↗", id, p.name(int(id)))).
-						Tooltip(locales.SupportOpenUnit()).
-						Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
-						OnClick(func() {
-							p.openSupport(int(id))
+	components.PageHeader(c.Key("support-header"), components.PageHeaderOptions{
+		ID: fmt.Sprintf("#%03X", row.Index),
+		Title: fmt.Sprintf(
+			"%s / %s",
+			p.name(int(row.Unit)),
+			p.name(int(row.Partner)),
+		),
+		Help: locales.SupportDialogueHelp(),
+		Actions: func() {
+			for _, id := range []uint16{row.Unit, row.Partner} {
+				label := fmt.Sprintf("%02X %s", id, p.name(int(id)))
+				ui.Button(c.Key(id), "").
+					Label(label).
+					Tooltip(locales.SupportOpenUnit()).
+					Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
+					OnClick(func() {
+						p.openSupport(int(id))
+					}).
+					Children(func() {
+						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+							ui.Text(c, label).SingleLine()
+							ui.Icon(c, icons.Lucide.ArrowUpRight()).
+								Size(14, 14).
+								Shrink(0)
 						})
-				}
-			})
-			ui.Text(c, locales.SupportDialogueHelp()).
-				FontSize(components.FontCaption).
-				TextColor(t.TextMuted)
-		})
+					})
+			}
+		},
+	})
 	ui.Tabs(c.Key("rank"), &p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
 		Disabled(p.state.Busy)
 	target := dialogueTextTarget{

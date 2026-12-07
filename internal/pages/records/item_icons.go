@@ -244,8 +244,12 @@ func (a *Page) iconRecords(c *ui.Context) {
 func (a *Page) iconDetails(c *ui.Context) {
 	state := a.iconSource()
 	rows := state.visible
-	width := components.WorkspaceWidth(c, a.state)
-	wide := width-a.panes[a.tab].sidebar.Width()-32 >= 680
+	available := components.ContentWidth(
+		c,
+		a.state,
+		a.panes[a.tab].sidebar.Width(),
+		32,
+	)
 	ui.Column(c.Key("icon-details")).
 		Grow(1).
 		MinHeight(0).
@@ -254,14 +258,13 @@ func (a *Page) iconDetails(c *ui.Context) {
 		Children(func() {
 			if state.source.Err != nil {
 				state.imageEditor.Deactivate()
-				ui.Text(c, components.ErrorText(state.source.Err)).
-					TextColor(c.Theme().Danger)
+				components.InlineError(c, state.source.Err)
 				return
 			}
 			if len(rows) == 0 || state.selected < 0 ||
 				state.selected >= len(rows) {
 				state.imageEditor.Deactivate()
-				ui.Text(c, locales.NoResults())
+				components.EmptyPane(c, locales.NoResults())
 				return
 			}
 			id := rows[state.selected]
@@ -278,45 +281,41 @@ func (a *Page) iconDetails(c *ui.Context) {
 					ID:   id,
 				},
 			)
-			ui.Textf(c, "%s %02X", locales.ItemIconSingle(), id).
-				FontSize(components.FontSectionTitle).
-				FontFeatures("tnum").
-				Bold().
-				Role(ui.RoleHeading).
-				Level(1)
-			var body ui.Element
-			if wide {
-				body = ui.Row(c.Key("icon-content")).
-					AlignItems(ui.Stretch).
-					Gap(18)
-			} else {
-				body = ui.Column(c.Key("icon-content")).Gap(16)
-			}
-			body.Grow(1).MinHeight(0).Children(func() {
-				artwork := ui.Scroll(c.Key("icon-artwork")).
-					Gap(16).
-					MinHeight(0).
-					MinWidth(0)
-				if wide {
-					artwork.Width(360)
-				} else {
-					artwork.Basis(160).Grow(1)
-				}
-				artwork.Children(func() {
-					a.iconArtwork(c, id, preview)
-				})
-				uses := ui.Column(c.Key("icon-users")).
-					Gap(8).
-					MinWidth(0).
-					MinHeight(0).
-					Grow(1)
-				if !wide {
-					uses.Basis(200).Grow(2)
-				}
-				uses.Children(func() {
-					a.iconUses(c, id)
-				})
+			components.PageHeader(c.Key("icon-header"), components.PageHeaderOptions{
+				ID:    fmt.Sprintf("%02X", id),
+				Title: locales.ItemIconSingle(),
 			})
+			components.SplitPane(
+				c.Key("icon-content"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:      680,
+					PrimaryMinWidth: 340,
+					SecondaryWidth:  280,
+					Gap:             18,
+					FillHeight:      true,
+				},
+				func(_ float32) {
+					ui.Scroll(c.Key("icon-artwork")).
+						Grow(1).
+						Gap(16).
+						MinHeight(0).
+						MinWidth(0).
+						Children(func() {
+							a.iconArtwork(c, id, preview)
+						})
+				},
+				func(_ float32) {
+					ui.Column(c.Key("icon-users")).
+						Gap(8).
+						MinWidth(0).
+						MinHeight(0).
+						Grow(1).
+						Children(func() {
+							a.iconUses(c, id)
+						})
+				},
+			)
 		})
 }
 
@@ -407,7 +406,7 @@ func (a *Page) iconTargetActions(
 
 func (a *Page) iconUses(c *ui.Context, id int) {
 	state := &a.icons
-	ui.Text(c, locales.ItemIconUses()).Bold()
+	components.SectionHeader(c, locales.ItemIconUses(), "", nil)
 	if state.usesErr != nil {
 		ui.Text(c, components.ErrorText(state.usesErr)).
 			TextColor(c.Theme().Danger)

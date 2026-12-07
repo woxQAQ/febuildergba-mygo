@@ -87,10 +87,12 @@ func New(
 		openShop:    stock,
 		selected:    -1,
 		drafts:      make(map[int]*nodeState),
+		nodeCanvas:  nodeCanvas{zoom: 1},
 		routes: routePage{
 			selected:   -1,
 			nodeFilter: -1,
 			drafts:     make(map[int]*routeState),
+			canvas:     routeCanvas{zoom: 1},
 		},
 	}
 }
@@ -211,7 +213,7 @@ func (p *Page) viewNodes(c *ui.Context) {
 		return
 	}
 	err := p.refresh()
-	p.sidebar.Render(c, p.state, 260, func() {
+	p.sidebar.Render(c, p.state, components.SidebarCompact, func() {
 		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
 			components.TextDraft(
 				p.state,
@@ -289,188 +291,217 @@ func (p *Page) detail(c *ui.Context) {
 		delete(p.drafts, node.ID)
 		p.draft(node.ID).focus.Focus()
 	}
+	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
 	ui.Scroll(c.Key("node-detail")).
 		Fill().
 		MinWidth(0).
 		Padding(16).
-		Gap(12).
+		Gap(14).
 		Children(func() {
-			ui.Column(c.Key("node-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Text(c, p.caption(node)).
-						FontSize(components.FontSectionTitle).
-						Bold().
-						Role(ui.RoleHeading).
-						Level(1)
-					ui.Text(c, locales.WorldmapScope()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				})
-			p.nodeMap(c, entry)
-			ui.Column(c.Key(entry)).Gap(12).Children(func() {
-				if entry.draft == nil {
-					ui.Text(c, components.ErrorText(entry.err)).
-						TextColor(c.Theme().Danger)
-					ui.Button(c, locales.QuoteReload()).
-						Bind(&entry.focus).
-						Disabled(p.state.Busy).
-						OnClick(reload)
-					return
-				}
-				e := p.state.Session.WorldMap
-				stale := !entry.draft.Current(e)
-				disabled := p.state.Busy || stale
-				if stale && entry.plan == nil {
-					ui.Text(c, locales.WorldmapStale()).
-						TextColor(c.Theme().Danger)
-				}
-				if entry.draft.Modified() || entry.invalid() || stale {
-					entry.review.Render(
-						c,
-						p.state,
-						components.DraftReviewActions{
-							PreviewLabel: locales.WorldmapPreview(),
-							Reviewed:     entry.plan != nil,
-							Stale:        stale,
-							CanPreview: !entry.invalid() &&
-								entry.draft.Modified(),
-							Preview: func() bool {
-								if p.drafts[node.ID] != entry ||
-									!entry.draft.Current(
-										p.state.Session.WorldMap,
-									) {
-									return false
-								}
-								entry.plan, entry.err = p.state.Session.WorldMap.Plan(
-									entry.draft,
-								)
-								p.state.Report("editor.operation", entry.err)
-								return entry.plan != nil
-							},
-							Edit: func() {
-								if p.drafts[node.ID] == entry &&
-									entry.draft.Current(
-										p.state.Session.WorldMap,
-									) {
-									entry.plan = nil
-									entry.focus.Focus()
-								}
-							},
-							Reload: reload,
-						},
-					)
-				}
-				if entry.invalid() {
-					ui.Text(c, locales.SupportInvalidInput()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
-				}
-				if entry.err != nil {
-					ui.Text(c, components.ErrorText(entry.err)).
-						TextColor(c.Theme().Danger)
-				}
-				if entry.plan != nil {
-					p.preview(c, entry, reload)
-				}
-				p.fields(c, entry, disabled, worldmap.X, worldmap.Y)
-				value := entry.draft.Node()
-				ui.Column(c.Key("name")).Gap(4).Children(func() {
-					ui.Text(c, locales.WorldmapName()).Bold()
-					components.TextReference(
-						c,
-						p.state,
-						&entry.name,
-						uint32(value.Name),
-						locales.WorldmapName(),
-						disabled,
-						components.TextReferenceActions{
-							Choose: func(id uint16) {
-								entry.plan = nil
-								entry.err = entry.draft.Set(
-									worldmap.Name,
-									int(id),
-								)
-							},
-							Open: p.openText,
-						},
-					)
-				})
-				p.connectedRoutes(c, node.ID)
-				p.relatedEvents(
-					c,
-					event.ScriptWorldMapNodeTarget,
-					node.ID,
-					&entry.eventsOpen,
-				)
-				ui.Text(c, locales.WorldmapChapters()).Bold()
-				p.fields(
-					c,
-					entry,
-					disabled,
-					worldmap.EirikaChapter,
-					worldmap.EphraimChapter,
-				)
-				ui.Text(c, locales.WorldmapDestinations()).
-					Bold().
-					Tooltip(locales.WorldmapNextHelp())
-				p.fields(
-					c,
-					entry,
-					disabled,
-					worldmap.EirikaNext,
-					worldmap.EphraimNext,
-				)
-				p.fields(c, entry, disabled, worldmap.BranchFlag)
-				p.fields(
-					c,
-					entry,
-					disabled,
-					worldmap.EirikaAlternate,
-					worldmap.EphraimAlternate,
-				)
-				ui.Column(c.Key("rules")).Gap(8).Children(func() {
-					ui.Text(c, locales.WorldmapOtherRules()).Bold()
-					p.fields(
-						c,
-						entry,
-						disabled,
-						worldmap.UnclearedIcon,
-						worldmap.ClearedIcon,
-					)
-					p.fields(
-						c,
-						entry,
-						disabled,
-						worldmap.Placement,
-						worldmap.Encounters,
-						worldmap.ShipTravel,
-					)
-				})
-				ui.Column(c.Key("shops-section")).Gap(6).Children(func() {
-					ui.Text(c, locales.WorldmapShopsSection()).Bold()
-					ui.Row(c.Key("shops")).Wrap().Gap(8).Children(func() {
-						for slot, label := range []string{
-							locales.ShopArmory(),
-							locales.ShopVendor(),
-							locales.ShopSecret(),
-						} {
-							ui.Button(c.Key(slot), label).
-								Disabled(p.state.Busy || p.openShop == nil).
-								OnClick(func() {
-									p.openShop(shop.Key{
-										Origin: shop.WorldMap,
-										ID:     node.ID,
-										Slot:   slot,
-									})
-								})
-						}
-					})
-				})
+			components.PageHeader(c.Key("node-header"), components.PageHeaderOptions{
+				Title: p.caption(node),
+				Help: strings.Join([]string{
+					locales.WorldmapScope(),
+					locales.WorldmapNodeMapHelp(),
+					locales.WorldmapChapterHelp(),
+					locales.WorldmapNextHelp(),
+				}, "\n\n"),
+				Actions: func() {
+					p.connectedRoutes(c, node.ID)
+				},
 			})
+			if entry.draft == nil {
+				components.InlineError(c, entry.err)
+				ui.Button(c, locales.QuoteReload()).
+					Bind(&entry.focus).
+					Disabled(p.state.Busy).
+					OnClick(reload)
+				return
+			}
+			e := p.state.Session.WorldMap
+			stale := !entry.draft.Current(e)
+			disabled := p.state.Busy || stale
+			if stale && entry.plan == nil {
+				components.StaleBanner(
+					c.Key("stale"),
+					locales.WorldmapStale(),
+				)
+			}
+			if entry.draft.Modified() || entry.invalid() || stale {
+				entry.review.Render(
+					c,
+					p.state,
+					components.DraftReviewActions{
+						PreviewLabel: locales.WorldmapPreview(),
+						Reviewed:     entry.plan != nil,
+						Stale:        stale,
+						CanPreview: !entry.invalid() &&
+							entry.draft.Modified(),
+						Preview: func() bool {
+							if p.drafts[node.ID] != entry ||
+								!entry.draft.Current(
+									p.state.Session.WorldMap,
+								) {
+								return false
+							}
+							entry.plan, entry.err = p.state.Session.WorldMap.Plan(
+								entry.draft,
+							)
+							p.state.Report("editor.operation", entry.err)
+							return entry.plan != nil
+						},
+						Edit: func() {
+							if p.drafts[node.ID] == entry &&
+								entry.draft.Current(
+									p.state.Session.WorldMap,
+								) {
+								entry.plan = nil
+								entry.focus.Focus()
+							}
+						},
+						Reload: reload,
+					},
+				)
+			}
+			if entry.invalid() {
+				ui.Text(c, locales.SupportInvalidInput()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().Danger)
+			}
+			components.InlineError(c, entry.err)
+			if entry.plan != nil {
+				p.preview(c, entry, reload)
+			}
+			components.SplitPane(
+				c.Key("node-workspace"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:        840,
+					PrimaryRatio:      0.48,
+					PrimaryMinWidth:   360,
+					PrimaryMaxWidth:   560,
+					SecondaryMinWidth: 380,
+					Gap:               20,
+				},
+				func(mapWidth float32) {
+					p.nodeMap(c, entry, mapWidth)
+				},
+				func(_ float32) {
+					ui.Column(c.Key(entry)).WidthPercent(100).MinWidth(0).Gap(14).Children(func() {
+						value := entry.draft.Node()
+						ui.Column(c.Key("identity-pos")).Gap(10).Children(func() {
+							components.FieldCell(c.Key("name"), locales.WorldmapName(), "", func() {
+								components.TextReference(
+									c,
+									p.state,
+									&entry.name,
+									uint32(value.Name),
+									locales.WorldmapName(),
+									disabled,
+									components.TextReferenceActions{
+										Choose: func(id uint16) {
+											entry.plan = nil
+											entry.err = entry.draft.Set(
+												worldmap.Name,
+												int(id),
+											)
+										},
+										Open: p.openText,
+									},
+								)
+							})
+							p.fields(c, entry, disabled, worldmap.X, worldmap.Y)
+						})
+						ui.Column(c.Key("chapters-section")).Gap(8).Children(func() {
+							components.SectionHeader(
+								c,
+								locales.WorldmapChapters(),
+								"",
+								nil,
+							)
+							p.fields(
+								c,
+								entry,
+								disabled,
+								worldmap.EirikaChapter,
+								worldmap.EphraimChapter,
+							)
+						})
+						ui.Column(c.Key("destinations-section")).Gap(8).Children(func() {
+							components.SectionHeader(
+								c,
+								locales.WorldmapDestinations(),
+								"",
+								nil,
+							)
+							p.fields(
+								c,
+								entry,
+								disabled,
+								worldmap.EirikaNext,
+								worldmap.EphraimNext,
+								worldmap.BranchFlag,
+							)
+							p.fields(
+								c,
+								entry,
+								disabled,
+								worldmap.EirikaAlternate,
+								worldmap.EphraimAlternate,
+							)
+						})
+						ui.Column(c.Key("rules")).Gap(8).Children(func() {
+							components.SectionHeader(
+								c,
+								locales.WorldmapOtherRules(),
+								"",
+								nil,
+							)
+							p.fields(
+								c,
+								entry,
+								disabled,
+								worldmap.UnclearedIcon,
+								worldmap.ClearedIcon,
+								worldmap.Placement,
+								worldmap.Encounters,
+								worldmap.ShipTravel,
+							)
+						})
+						ui.Column(c.Key("shops-section")).Gap(6).Children(func() {
+							components.SectionHeader(
+								c,
+								locales.WorldmapShopsSection(),
+								"",
+								nil,
+							)
+							ui.Row(c.Key("shops")).Wrap().Gap(8).Children(func() {
+								for slot, label := range []string{
+									locales.ShopArmory(),
+									locales.ShopVendor(),
+									locales.ShopSecret(),
+								} {
+									ui.Button(c.Key(slot), label).
+										Disabled(p.state.Busy || p.openShop == nil).
+										OnClick(func() {
+											p.openShop(shop.Key{
+												Origin: shop.WorldMap,
+												ID:     node.ID,
+												Slot:   slot,
+											})
+										})
+								}
+							})
+						})
+						p.relatedEvents(
+							c,
+							event.ScriptWorldMapNodeTarget,
+							node.ID,
+							&entry.eventsOpen,
+						)
+					})
+				},
+			)
 		})
 }
 
@@ -519,25 +550,46 @@ func fieldHelp(field worldmap.Field) string {
 	}
 }
 
+func fieldWidth(field worldmap.Field) float32 {
+	switch field {
+	case worldmap.X, worldmap.Y, worldmap.UnclearedIcon, worldmap.ClearedIcon:
+		return components.CompactFieldWidth
+	case worldmap.BranchFlag:
+		return 116
+	case worldmap.Placement, worldmap.Encounters:
+		return 184
+	default:
+		return components.EntityFieldWidth
+	}
+}
+
+func (p *Page) optionFor(field worldmap.Field, value int) string {
+	prefix := fmt.Sprintf("0x%02X · ", value)
+	if value < 0 {
+		prefix = fmt.Sprintf("%d · ", value)
+	}
+	for _, option := range p.options(field) {
+		if strings.HasPrefix(option, prefix) {
+			return option
+		}
+	}
+	return strconv.Itoa(value)
+}
+
 func (p *Page) fields(
 	c *ui.Context,
 	entry *nodeState,
 	disabled bool,
 	fields ...worldmap.Field,
 ) {
-	ui.Row(c.Key(fields[0])).Wrap().Gap(12).Children(func() {
+	components.FieldFlow(c.Key(fields[0])).Children(func() {
 		for _, field := range fields {
-			ui.Column(c.Key(field)).
-				Width(210).
-				MaxWidthPercent(100).
-				Gap(4).
-				Children(func() {
-					label := fieldLabel(field)
-					value := entry.draft.Node().Value(field)
-					if field == worldmap.ShipTravel {
-						ui.Text(c, label).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
+			label := fieldLabel(field)
+			value := entry.draft.Node().Value(field)
+			if field == worldmap.ShipTravel {
+				ui.Box(c.Key(field)).
+					Padding(0, 0, 4, 0).
+					Children(func() {
 						checked := value != 0
 						ui.Checkbox(c.Key("ship"), &checked, label).
 							Tooltip(fieldHelp(field)).
@@ -550,100 +602,105 @@ func (p *Page) fields(
 								}
 								entry.err = entry.draft.Set(field, next)
 							})
-						return
+					})
+				continue
+			}
+			cell := components.FieldCell(c.Key(field), label, fieldHelp(field), func() {
+				inputState := entry.inputs[field]
+				if inputState == nil {
+					inputState = &valueInput{
+						text: p.optionFor(field, value),
 					}
-					ui.Text(c, label).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-					inputState := entry.inputs[field]
-					if inputState == nil {
-						inputState = &valueInput{
-							text: strconv.Itoa(value),
-						}
-						entry.inputs[field] = inputState
-					}
-					options := p.options(field)
-					if field == worldmap.Placement || field == worldmap.Encounters {
-						p.enumSelectField(c, entry, field, label, value, disabled)
-						return
-					}
-					ui.Row(c.Key("reference")).
-						Gap(4).
-						AlignItems(ui.Center).
-						Children(func() {
-							var control ui.Element
-							if len(options) > 0 {
-								control = ui.Autocomplete(
-									c.Key("value"),
-									&inputState.text,
-									options,
-								)
-							} else {
-								control = ui.TextInput(c.Key("value"), &inputState.text).
-									TextAlign(ui.End)
-							}
-							control.Grow(1).MinWidth(0)
-							if field == worldmap.X {
-								control.Bind(&entry.focus)
-							}
-							components.TextDraft(
-								p.state,
-								control.Label(label).Tooltip(fieldHelp(field)).
-									FontFeatures("tnum").
-									Disabled(disabled).OnChange(func() {
-									entry.plan, entry.err = nil, nil
-									text, _, _ := strings.Cut(
-										inputState.text,
-										" · ",
-									)
-									parsed, err := input.ParseInteger(text)
-									minimum, maximum := field.Bounds()
-									inputState.invalid = err != nil ||
-										parsed < int64(minimum) ||
-										parsed > int64(maximum)
-									if !inputState.invalid {
-										inputState.invalid = entry.draft.Set(
-											field,
-											int(parsed),
-										) != nil
-									}
-								}),
+					entry.inputs[field] = inputState
+				}
+				options := p.options(field)
+				if field == worldmap.Placement || field == worldmap.Encounters {
+					p.enumSelectField(c, entry, field, label, value, disabled)
+					return
+				}
+				ui.Row(c.Key("reference")).
+					Gap(4).
+					AlignItems(ui.Center).
+					Children(func() {
+						var control ui.Element
+						if len(options) > 0 {
+							control = ui.Autocomplete(
+								c.Key("value"),
+								&inputState.text,
+								options,
 							)
-							if inputState.invalid {
+						} else {
+							control = ui.TextInput(c.Key("value"), &inputState.text).
+								TextAlign(ui.End)
+						}
+						control.Grow(1).MinWidth(0)
+						if field == worldmap.X {
+							control.Bind(&entry.focus)
+						}
+						components.TextDraft(
+							p.state,
+							control.Label(label).Tooltip(fieldHelp(field)).
+								FontFeatures("tnum").
+								Disabled(disabled).OnChange(func() {
+								entry.plan, entry.err = nil, nil
+								text, _, _ := strings.Cut(
+									inputState.text,
+									" · ",
+								)
+								parsed, err := input.ParseInteger(text)
 								minimum, maximum := field.Bounds()
-								control.Error(
-									fmt.Sprintf("%d…%d", minimum, maximum),
-								)
-							}
-							if field == worldmap.EirikaChapter ||
-								field == worldmap.EphraimChapter {
-								components.ReferenceLink(
-									c,
-									locales.OpenReference(
-										fmt.Sprintf("%s %02X", label, value),
-									),
-									p.state.Busy || inputState.invalid || p.openRecord == nil ||
-										!p.chapterExists(value),
-									func() {
-										p.openRecord(records.Chapters, value)
-									},
-								)
-							} else if field >= worldmap.EirikaNext &&
-								field <= worldmap.EphraimAlternate {
-								components.ReferenceLink(
-									c,
-									locales.OpenReference(
-										fmt.Sprintf("%s %02X", label, value),
-									),
-									p.state.Busy || inputState.invalid || value < 0 ||
-										value >= worldmap.NodeCount,
-									func() {
-										p.Open(value)
-									},
-								)
-							}
-						})
-				})
+								inputState.invalid = err != nil ||
+									parsed < int64(minimum) ||
+									parsed > int64(maximum)
+								if !inputState.invalid {
+									inputState.invalid = entry.draft.Set(
+										field,
+										int(parsed),
+									) != nil
+								}
+							}),
+						)
+						if inputState.invalid {
+							minimum, maximum := field.Bounds()
+							control.Error(
+								fmt.Sprintf("%d…%d", minimum, maximum),
+							)
+						}
+						if field == worldmap.EirikaChapter ||
+							field == worldmap.EphraimChapter {
+							components.ReferenceLink(
+								c,
+								locales.OpenReference(
+									fmt.Sprintf("%s %02X", label, value),
+								),
+								p.state.Busy || inputState.invalid || p.openRecord == nil ||
+									!p.chapterExists(value),
+								func() {
+									p.openRecord(records.Chapters, value)
+								},
+							)
+						} else if field >= worldmap.EirikaNext &&
+							field <= worldmap.EphraimAlternate {
+							components.ReferenceLink(
+								c,
+								locales.OpenReference(
+									fmt.Sprintf("%s %02X", label, value),
+								),
+								p.state.Busy || inputState.invalid || value < 0 ||
+									value >= worldmap.NodeCount,
+								func() {
+									p.Open(value)
+								},
+							)
+						}
+					})
+			})
+			w := fieldWidth(field)
+			if w >= components.EntityFieldWidth {
+				cell.Basis(w).Grow(1).MaxWidth(components.EntityFieldMaxWidth).MaxWidthPercent(100)
+			} else {
+				cell.Width(w).MaxWidthPercent(100)
+			}
 		}
 	})
 }

@@ -76,13 +76,18 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 		page.drag = nil
 	}
 	page.frames(p, v)
-	ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Tabs(c.Key("section"), &v.section, locales.Label("portrait_effect"), locales.Label("portrait_sheet")).
-			Label(locales.Label("portrait_view"))
-		ui.Box(c).Grow(1)
-		ui.Segmented(c.Key("zoom"), &v.zoom, "1×", "2×", "3×").
-			Label(locales.PreviewZoom())
-	})
+	page.editor.RenderPreview(c, page.state)
+	components.CanvasToolbar(
+		c.Key("portrait-toolbar"),
+		func() {
+			ui.Segmented(c.Key("section"), &v.section, locales.Label("portrait_effect"), locales.Label("portrait_sheet")).
+				Label(locales.Label("portrait_view"))
+		},
+		func() {
+			ui.Segmented(c.Key("zoom"), &v.zoom, "1×", "2×", "3×").
+				Label(locales.PreviewZoom())
+		},
+	)
 	if v.section == 1 {
 		page.sheetView(c, p, v)
 	} else {
@@ -113,7 +118,6 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 			})
 		})
 	}
-	page.editor.RenderPreview(c, page.state)
 	ui.Column(c).Gap(8).Children(func() {
 		ui.Text(c, locales.PortraitUses()).Bold()
 		if len(p.Entry.Uses) == 0 {
@@ -152,11 +156,15 @@ func (page *Page) sheetView(c *ui.Context, p *portrait.Portrait, v *viewState) {
 	if page.sheet != nil {
 		bounds := p.Sheet.Bounds()
 		scale := float32(v.zoom + 1)
-		ui.Image(c, page.sheet).
-			Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
+		ui.ScrollHorizontal(c.Key("portrait-sheet-scroll")).
 			MaxWidthPercent(100).
-			Background(c.Theme().Surface).
-			Label(locales.Label("portrait_sheet"))
+			Children(func() {
+				ui.Image(c, page.sheet).
+					Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
+					Shrink(0).
+					Background(c.Theme().Surface).
+					Label(locales.Label("portrait_sheet"))
+			})
 	} else {
 		page.imageError(c, p.SheetErr)
 	}
@@ -210,7 +218,7 @@ func (page *Page) expressionControls(
 		if p.HasEyes {
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.Label("portrait_eye_label")).
-					Width(40)
+					MinWidth(52)
 				ui.Segmented(c.Key("eye"), &v.eye, locales.Label("portrait_default"), locales.Label("portrait_open"), locales.Label("portrait_half"), locales.Label("portrait_closed")).
 					Label(locales.Label("portrait_eye_frame"))
 			})
@@ -222,7 +230,7 @@ func (page *Page) expressionControls(
 			}
 			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.Label("portrait_mouth_label")).
-					Width(40)
+					MinWidth(52)
 				ui.Segmented(c.Key("mouth"), &v.mouth, labels...).
 					Label(locales.Label("portrait_mouth_frame"))
 			})

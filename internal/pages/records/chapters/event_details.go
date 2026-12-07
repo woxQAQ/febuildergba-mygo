@@ -108,24 +108,30 @@ func (v *Page) eventFields(
 		return
 	}
 	ui.Row(c.Key("condition-fields")).
+		WidthPercent(100).
+		MinWidth(0).
 		Wrap().
 		Gap(12).
 		AlignItems(ui.Start).
 		Children(func() {
 			for _, field := range fields {
-				width := float32(132)
+				basis := float32(132)
 				switch field.ID {
 				case event.TalkInitiator, event.TalkTarget:
-					width = 260
+					basis = 240
 				case event.TurnPhase, event.TurnRoute, event.TalkMode:
-					width = 180
+					basis = 176
 				}
 				ui.Column(c.Key(field.ID)).
-					Width(width).
+					Basis(basis).
+					Grow(1).
+					MinWidth(0).
 					MaxWidthPercent(100).
 					Gap(4).
 					Children(func() {
 						ui.Text(c, locales.Label(field.ID)).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted).
 							Tooltip(v.conditionHelp(entry))
 						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 							v.eventNumber(c, state, entry, field)

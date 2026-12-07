@@ -19,11 +19,16 @@ type routeCanvas struct {
 	background *image.RGBA
 	road       *image.RGBA
 	bitmap     *ui.Bitmap
-	zoom       string
+	zoom       int
 	scroll     ui.ScrollState
 }
 
-func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
+func (p *Page) routeMap(
+	c *ui.Context,
+	s *routeState,
+	paneWidth float32,
+	disabled bool,
+) {
 	route := s.draft.Route()
 	scene := p.state.Session.WorldMap.Scene(route.ID)
 	if road, err := s.draft.Road(); err == nil {
@@ -70,33 +75,17 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 		}
 		v.bitmap = ui.NewBitmap(combined).Pixelated()
 	}
-	ui.Column(c.Key("route-map")).Gap(6).Children(func() {
-		p.roadTools(c, s, disabled)
+	ui.Column(c.Key("route-map")).WidthPercent(100).MinWidth(0).Gap(8).Children(func() {
 		if scene.BackgroundErr != nil || scene.RoadErr != nil {
 			ui.Text(c, locales.WorldmapSceneIncomplete()).
 				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+				TextColor(c.Theme().Warning)
 		}
-		if v.zoom == "" {
-			v.zoom = "100%"
-		}
-		ui.Row(c.Key("map-controls")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
-			Children(func() {
-				ui.Select(c.Key("zoom"), &v.zoom, []string{"50%", "100%", "200%"}).
-					Label(locales.MapZoom()).
-					Width(115)
-				ui.Text(c, locales.WorldmapControlLines()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-			})
 		scale := float32(1)
 		switch v.zoom {
-		case "50%":
+		case 0:
 			scale = 0.5
-		case "200%":
+		case 2:
 			scale = 2
 		}
 		width, height := float32(
@@ -104,11 +93,10 @@ func (p *Page) routeMap(c *ui.Context, s *routeState, disabled bool) {
 		)*scale, float32(
 			worldmap.MapHeight,
 		)*scale
-		windowWidth := components.WorkspaceWidth(c, p.state)
-		viewWidth := min(width+2, max(120, windowWidth-p.sidebar.Width()-36))
+		viewWidth := min(width+2, max(120, paneWidth))
 		ui.ScrollBoth(c.Key("route-viewport")).
 			Width(viewWidth).
-			Height(min(height+2, 342)).
+			Height(min(height+2, 420)).
 			Shrink(0).
 			TrackScroll(&v.scroll).
 			Background(components.StageSurface(c.Theme())).

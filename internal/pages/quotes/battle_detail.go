@@ -26,41 +26,14 @@ func (p *Page) battleDetail(
 			Padding(16).
 			Gap(12).
 			Children(func() {
-				ui.Column(c.Key("battle-header")).
-					Gap(4).
-					Padding(0, 0, 10, 0).
-					BorderWidth(0, 0, 1, 0).
-					BorderColor(c.Theme().Border).
-					Children(func() {
-						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, p.battleTitle(entry)).
-								FontSize(components.FontSectionTitle).
-								Bold().
-								Role(ui.RoleHeading).
-								Level(1).
-								Grow(1)
-							components.ActionToggle(
-								c,
-								&p.showHelp,
-								icons.Lucide.CircleHelp(),
-								locales.QuoteMatchingRules(),
-							)
-						})
-						ui.Text(c, locales.QuoteDefeatHint()).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
-					})
-				if p.showHelp {
-					ui.Text(c, p.tableHelp(table.Kind)).
-						FontSize(components.FontCaption)
-				}
-				if entry.err != nil {
-					ui.Text(c, components.ErrorText(entry.err)).
-						TextColor(c.Theme().Danger).Tooltip(entry.err.Error())
-				}
+				components.PageHeader(c.Key("battle-header"), components.PageHeaderOptions{
+					Title:     p.battleTitle(entry),
+					HelpTitle: locales.QuoteMatchingRules(),
+					Help:      p.tableHelp(table.Kind) + "\n\n" + locales.QuoteDefeatHint(),
+				})
+				components.InlineError(c, entry.err)
 				if stale && entry.draft != nil {
-					ui.Text(c, locales.DeployStale()).
-						TextColor(c.Theme().Danger)
+					components.StaleBanner(c.Key("stale"), locales.DeployStale())
 				}
 				if entry.draft == nil {
 					p.actions(c, entry, stale)
@@ -143,9 +116,34 @@ func (p *Page) battleFields(
 		}
 		fields = append(fields, field)
 	}
-	paired := participants && len(fields) == 2 && available >= 520
+	if !participants {
+		components.FieldFlow(c).AlignItems(ui.Start).Children(func() {
+			for _, field := range fields {
+				if field.ID == quote.Flag {
+					ui.Column(c.Key(field.ID)).
+						Width(116).
+						MaxWidthPercent(100).
+						Children(func() {
+							p.field(c, entry, field, disabled, 116, true)
+						})
+					continue
+				}
+				ui.Column(c.Key(field.ID)).
+					Basis(240).
+					Grow(1).
+					MinWidth(0).
+					MaxWidth(340).
+					MaxWidthPercent(100).
+					Children(func() {
+						p.field(c, entry, field, disabled, 240, true)
+					})
+			}
+		})
+		return
+	}
+	paired := len(fields) == 2 && available >= 520
 	var flow ui.Element
-	if participants && !paired || !participants && available < 380 {
+	if !paired {
 		flow = ui.Column(c).Gap(16)
 	} else {
 		flow = ui.Row(c).Gap(16).AlignItems(ui.Center)
@@ -159,12 +157,8 @@ func (p *Page) battleFields(
 				if position > 0 {
 					ui.Icon(c, icons.Lucide.Swords()).Size(16, 16).Shrink(0)
 				}
-			case participants && len(fields) == 1:
+			case len(fields) == 1:
 				width = min(420, available)
-			case !participants && available >= 380 && field.ID == quote.Flag:
-				width = 112
-			case !participants && available >= 380:
-				width = min(420, available-128)
 			}
 			ui.Row(c.Key(field.ID)).
 				Width(width).
@@ -175,39 +169,33 @@ func (p *Page) battleFields(
 				AlignItems(ui.Center).
 				Children(func() {
 					fieldWidth := width
-					if participants {
-						value, _ := entry.draft.Value(index, field.ID)
-						if value != 0 && value <= 255 {
-							portrait := p.thumbnails.Portrait(
-								thumbnailSources(p.state),
-								int(value),
-							)
-							if portrait.Available() {
-								portrait.View(c, 32, p.unitName(value))
-								fieldWidth -= 40
-							}
+					value, _ := entry.draft.Value(index, field.ID)
+					if value != 0 && value <= 255 {
+						portrait := p.thumbnails.Portrait(
+							thumbnailSources(p.state),
+							int(value),
+						)
+						if portrait.Available() {
+							portrait.View(c, 32, p.unitName(value))
+							fieldWidth -= 40
 						}
 					}
-					if field.ID != quote.Flag {
-						fieldWidth -= 34
-					}
+					fieldWidth -= 34
 					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(4).Children(func() {
-						if participants {
-							sideLabel := locales.QuoteAttackerSide()
-							if field.ID == quote.Opponent {
-								sideLabel = locales.QuoteDefenderSide()
-							}
-							ui.Text(c, sideLabel).
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().TextMuted)
+						sideLabel := locales.QuoteAttackerSide()
+						if field.ID == quote.Opponent {
+							sideLabel = locales.QuoteDefenderSide()
 						}
+						ui.Text(c, sideLabel).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted)
 						p.field(
 							c,
 							entry,
 							field,
 							disabled,
 							max(100, fieldWidth),
-							!participants,
+							false,
 						)
 					})
 				})

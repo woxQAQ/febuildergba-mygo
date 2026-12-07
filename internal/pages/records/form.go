@@ -206,14 +206,19 @@ func (a *form) View(
 							TextColor(c.Theme().TextMuted)
 					}
 					if kind == records.Chapters {
-						width := components.WorkspaceWidth(c, a.state)
+						available := components.ContentWidth(
+							c,
+							a.state,
+							sidebar,
+							32,
+						)
 						a.chapter.Render(
 							c,
 							a.state,
 							row,
-							max(0, width-sidebar-40),
-							func(c *ui.Context) {
-								a.chapterFields(c, row, table)
+							available,
+							func(c *ui.Context, controlsWidth float32) {
+								a.chapterFields(c, row, table, controlsWidth)
 							},
 						)
 					} else {

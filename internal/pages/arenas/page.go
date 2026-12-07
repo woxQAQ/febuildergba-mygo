@@ -11,7 +11,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/arena"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
-	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -93,6 +92,9 @@ func recordKind(kind arena.Kind) records.Kind {
 }
 
 func (p *Page) name(kind arena.Kind, id uint16) string {
+	if kind == arena.LinkUnits && id == 0 {
+		return fmt.Sprintf("00 · %s", locales.ArenaMarkerNone())
+	}
 	if table := p.state.Session.Records.Table(
 		recordKind(kind),
 	); table != nil &&
@@ -142,7 +144,7 @@ func (p *Page) View(c *ui.Context) {
 		help = locales.ArenaWeaponHelp()
 	}
 	if group == arena.LinkUnits {
-		help = locales.ArenaLinkHelp()
+		help = locales.ArenaLinkHelp() + "\n\n" + locales.ArenaLinkSlotHelp()
 	}
 	ui.Column(c).Fill().MinHeight(0).Children(func() {
 		tabLabels := make([]string, len(labels))
@@ -168,91 +170,103 @@ func (p *Page) View(c *ui.Context) {
 			}
 			fresh.focus.Focus()
 		}
-		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
-			ui.Column(c.Key("arena-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Text(c, labels[p.group]).
-						FontSize(components.FontSectionTitle).
-						Bold().
-						Role(ui.RoleHeading).
-						Level(1)
-					ui.Text(c, help).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+		available := components.ContentWidth(c, p.state, 0, 32)
+		maxWidth := float32(720)
+		if group == arena.BaseWeapons {
+			maxWidth = 920
+		}
+		ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
+			components.FormMeasure(c, available, maxWidth).Gap(12).Children(func() {
+				components.PageHeader(c.Key("arena-header"), components.PageHeaderOptions{
+					Title: labels[p.group],
+					Help:  help,
 				})
-			if entry.draft == nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
-				ui.Button(c, locales.QuoteReload()).
-					Bind(&entry.focus).
-					Disabled(p.state.Busy).
-					OnClick(reload)
-				return
-			}
-			e := p.state.Session.Arena
-			stale := !entry.draft.Current(e)
-			if stale && entry.plan == nil {
-				components.NoticeBanner(
-					c.Key("stale"),
-					c.Theme().Danger,
-					locales.SupportStale(),
-				)
-			}
-			if entry.draft.Modified() || entry.invalid() || stale {
-				entry.review.Render(c, p.state, components.DraftReviewActions{
-					PreviewLabel: locales.ArenaPreview(),
-					Reviewed:     entry.plan != nil,
-					Stale:        stale,
-					CanPreview:   !entry.invalid() && entry.draft.Modified(),
-					Preview: func() bool {
-						if p.entries[group] != entry ||
-							!entry.draft.Current(p.state.Session.Arena) {
-							return false
-						}
-						entry.plan, entry.err = p.state.Session.Arena.Plan(
-							entry.draft,
-						)
-						p.state.Report("editor.operation", entry.err)
-						if entry.plan == nil {
-							return false
-						}
-						p.captureReviewNames(entry)
-						return true
-					},
-					Edit: func() {
-						if p.entries[group] == entry &&
-							entry.draft.Current(p.state.Session.Arena) {
-							entry.plan, entry.reviewNames = nil, nil
-							entry.focus.Focus()
-						}
-					},
-					Reload: reload,
-				})
-			}
-			if entry.invalid() {
-				ui.Text(c, locales.SupportInvalidInput()).
-					TextColor(c.Theme().Danger).
-					FontSize(components.FontCaption)
-			}
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
-			}
-			if entry.plan != nil {
-				p.preview(c, entry, reload)
-				return
-			}
-			for _, kind := range entry.draft.Kinds() {
-				ui.Column(c.Key(kind)).
-					Gap(8).
-					Children(func() {
-						p.table(c, entry, kind, p.state.Busy || stale)
+				if entry.draft == nil {
+					components.InlineError(c, entry.err)
+					ui.Button(c, locales.QuoteReload()).
+						Bind(&entry.focus).
+						Disabled(p.state.Busy).
+						OnClick(reload)
+					return
+				}
+				e := p.state.Session.Arena
+				stale := !entry.draft.Current(e)
+				if stale && entry.plan == nil {
+					components.StaleBanner(
+						c.Key("stale"),
+						locales.SupportStale(),
+					)
+				}
+				if entry.draft.Modified() || entry.invalid() || stale {
+					entry.review.Render(c, p.state, components.DraftReviewActions{
+						PreviewLabel: locales.ArenaPreview(),
+						Reviewed:     entry.plan != nil,
+						Stale:        stale,
+						CanPreview:   !entry.invalid() && entry.draft.Modified(),
+						Preview: func() bool {
+							if p.entries[group] != entry ||
+								!entry.draft.Current(p.state.Session.Arena) {
+								return false
+							}
+							entry.plan, entry.err = p.state.Session.Arena.Plan(
+								entry.draft,
+							)
+							p.state.Report("editor.operation", entry.err)
+							if entry.plan == nil {
+								return false
+							}
+							p.captureReviewNames(entry)
+							return true
+						},
+						Edit: func() {
+							if p.entries[group] == entry &&
+								entry.draft.Current(p.state.Session.Arena) {
+								entry.plan, entry.reviewNames = nil, nil
+								entry.focus.Focus()
+							}
+						},
+						Reload: reload,
 					})
-			}
+				}
+				if entry.invalid() {
+					ui.Text(c, locales.SupportInvalidInput()).
+						TextColor(c.Theme().Danger).
+						FontSize(components.FontCaption)
+				}
+				components.InlineError(c, entry.err)
+				if entry.plan != nil {
+					p.preview(c, entry, reload)
+					return
+				}
+				kinds := entry.draft.Kinds()
+				if len(kinds) == 2 {
+					components.SplitPane(
+						c.Key("arena-split"),
+						min(available, maxWidth),
+						components.SplitPaneOptions{
+							Breakpoint:        700,
+							PrimaryRatio:      0.5,
+							PrimaryMinWidth:   320,
+							SecondaryMinWidth: 320,
+							Gap:               16,
+						},
+						func(_ float32) {
+							p.table(c, entry, kinds[0], p.state.Busy || stale)
+						},
+						func(_ float32) {
+							p.table(c, entry, kinds[1], p.state.Busy || stale)
+						},
+					)
+				} else {
+					for _, kind := range kinds {
+						ui.Column(c.Key(kind)).
+							Gap(8).
+							Children(func() {
+								p.table(c, entry, kind, p.state.Busy || stale)
+							})
+					}
+				}
+			})
 		})
 	})
 }
@@ -269,13 +283,22 @@ func (p *Page) table(
 	}
 	selected := min(max(0, *entry.selected[kind]), max(0, len(rows)-1))
 	*entry.selected[kind] = selected
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		title := caption(kind)
-		if kind.ClassList() || kind == arena.LinkUnits {
-			title = locales.Label(string(recordKind(kind)))
+	title := caption(kind)
+	if kind.ClassList() || kind == arena.LinkUnits {
+		title = locales.Label(string(recordKind(kind)))
+	}
+	var actions func()
+	if kind.ClassList() {
+		actions = func() {
+			p.structure(c, entry, kind, disabled || entry.invalid())
 		}
-		ui.Textf(c, "%s · %d", title, len(rows)).Bold()
-	})
+	}
+	components.SectionHeader(
+		c.Key("table-header"),
+		fmt.Sprintf("%s (%d)", title, len(rows)),
+		"",
+		actions,
+	)
 	list := entry.lists[kind]
 	if list == nil {
 		list = &ui.ListState{}
@@ -325,9 +348,6 @@ func (p *Page) table(
 			table.Bind(&entry.focus)
 		}
 	}
-	if kind.ClassList() {
-		p.structure(c, entry, kind, disabled || entry.invalid())
-	}
 	if selected < len(rows) {
 		row := rows[selected]
 		if row.Editable {
@@ -372,8 +392,9 @@ func (p *Page) field(
 	var choices []string
 	values := make(map[string]int)
 	if kind == arena.LinkUnits {
-		choices = append(choices, "0")
-		values["0"] = 0
+		noneLabel := p.name(kind, 0)
+		choices = append(choices, noneLabel)
+		values[noneLabel] = 0
 	}
 	if table := p.state.Session.Records.Table(
 		recordKind(kind),
@@ -433,9 +454,6 @@ func (p *Page) field(
 			)
 		})
 	})
-	if kind == arena.LinkUnits {
-		ui.Text(c, locales.ArenaLinkSlotHelp()).FontSize(components.FontCaption)
-	}
 }
 
 func (p *Page) structure(
@@ -446,10 +464,11 @@ func (p *Page) structure(
 ) {
 	rows := entry.draft.Rows(kind)
 	selected := min(max(0, *entry.selected[kind]), max(0, len(rows)-1))
-	ui.Row(c.Key("structure")).Wrap().Gap(6).Children(func() {
-		components.ActionButton(c, icons.Lucide.Plus(), locales.ArenaAdd()).
-			Disabled(disabled || len(rows) >= arena.MaxClasses).
-			OnClick(func() {
+	components.CrudBar(c.Key("structure"), disabled, components.CrudActions{
+		Add: components.CrudAction{
+			Label:    locales.ArenaAdd(),
+			Disabled: len(rows) >= arena.MaxClasses,
+			OnClick: func() {
 				value := 1
 				if len(rows) > 0 {
 					value = int(rows[selected].Value)
@@ -459,10 +478,12 @@ func (p *Page) structure(
 					*entry.selected[kind] = len(rows)
 					entry.plan = nil
 				}
-			})
-		components.ActionButton(c, icons.Lucide.Copy(), locales.ArenaCopy()).
-			Disabled(disabled || len(rows) == 0 || len(rows) >= arena.MaxClasses).
-			OnClick(func() {
+			},
+		},
+		Duplicate: components.CrudAction{
+			Label:    locales.ArenaCopy(),
+			Disabled: len(rows) == 0 || len(rows) >= arena.MaxClasses,
+			OnClick: func() {
 				entry.err = entry.draft.Insert(
 					kind,
 					selected+1,
@@ -472,35 +493,41 @@ func (p *Page) structure(
 					*entry.selected[kind] = selected + 1
 					entry.plan = nil
 				}
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.ArenaDelete()).
-			Disabled(disabled || len(rows) == 0).
-			OnClick(func() {
+			},
+		},
+		MoveUp: components.CrudAction{
+			Label:    locales.MoveUp(),
+			Disabled: len(rows) == 0 || selected == 0,
+			OnClick: func() {
+				entry.err = entry.draft.Move(kind, selected, selected-1)
+				if entry.err == nil {
+					*entry.selected[kind] = selected - 1
+					entry.plan = nil
+				}
+			},
+		},
+		MoveDown: components.CrudAction{
+			Label:    locales.MoveDown(),
+			Disabled: len(rows) == 0 || selected+1 >= len(rows),
+			OnClick: func() {
+				entry.err = entry.draft.Move(kind, selected, selected+1)
+				if entry.err == nil {
+					*entry.selected[kind] = selected + 1
+					entry.plan = nil
+				}
+			},
+		},
+		Remove: components.CrudAction{
+			Label:    locales.ArenaDelete(),
+			Disabled: len(rows) == 0,
+			OnClick: func() {
 				entry.err = entry.draft.Delete(kind, selected)
 				if entry.err == nil {
 					delete(entry.inputs, rowKey{kind, rows[selected].Key})
 					entry.plan = nil
 				}
-			})
-		for _, direction := range []int{-1, 1} {
-			icon, help := icons.Lucide.ArrowUp(), locales.MoveUp()
-			if direction > 0 {
-				icon, help = icons.Lucide.ArrowDown(), locales.MoveDown()
-			}
-			components.ActionButton(c.Key(direction), icon, help).
-				Disabled(disabled || len(rows) == 0 || selected+direction < 0 || selected+direction >= len(rows)).
-				OnClick(func() {
-					entry.err = entry.draft.Move(
-						kind,
-						selected,
-						selected+direction,
-					)
-					if entry.err == nil {
-						*entry.selected[kind] = selected + direction
-						entry.plan = nil
-					}
-				})
-		}
+			},
+		},
 	})
 }
 

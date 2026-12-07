@@ -145,74 +145,78 @@ func (v *Page) paletteEditor(
 		e := state.Session.Maps
 		stale := !entry.source.Current(e)
 		if stale {
-			ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+			components.StaleBanner(c.Key("stale"), locales.DeployStale())
 		}
-		ui.Tabs(c.Key("section"), &entry.section, locales.MapPaletteNormal(), locales.MapPaletteFog(), locales.MapPaletteAll()).
-			Label(locales.MapPaletteSection()).
-			Disabled(state.Busy).
-			OnChange(func() {
-				if entry.section != int(maps.AllPalettes) {
-					entry.tone = entry.section
-				}
-			})
 		section := maps.PaletteSection(entry.section)
 		replacement := &entry.replacements[entry.section]
-		ui.Row(c.Key("files")).Wrap().Gap(8).Children(func() {
-			ui.Button(c.Key("export"), locales.MapPaletteExport()).
-				Tooltip(locales.MapPaletteFormat()).
-				Bind(&entry.filesFocus).
-				Disabled(state.Busy || stale || v.exportPalette == nil).
-				OnClick(func() {
-					v.exportPalette(entry.source, section)
-				})
-			ui.Button(c.Key("import"), locales.MapPaletteImport()).
-				Tooltip(locales.MapPaletteFormat()).
-				Disabled(state.Busy || stale || v.importPalette == nil).
-				OnClick(func() {
-					source, session, epoch := entry.source, state.Session, v.resourceEpoch
-					v.importPalette(
-						source,
-						section,
-						func(draft *maps.PaletteDraft, err error) {
-							if state.Session != session ||
-								v.paletteDrafts[row.ID] != entry ||
-								v.chapter != row.ID ||
-								v.mode() != paletteMode ||
-								v.resourceEpoch != epoch ||
-								entry.section != int(section) ||
-								!source.Current(e) {
-								return
-							}
-							replacement.err = err
-							if err != nil || draft == nil {
-								return
-							}
-							replacement.draft, replacement.preview, replacement.unchanged = draft, true, false
-							replacement.plan, replacement.err = e.PlanPalette(
-								draft,
-							)
-							state.Report("editor.operation", replacement.err)
-							if errors.Is(replacement.err, edit.ErrValue) {
-								replacement.draft, replacement.plan, replacement.err = nil, nil, nil
-								replacement.unchanged = true
-							}
-							entry.filesFocus.Focus()
-						},
-					)
-				})
-			ui.Button(c.Key("reload"), locales.MapPaletteReload()).
-				Disabled(state.Busy).
-				OnClick(func() {
-					delete(v.paletteDrafts, row.ID)
-					next := v.paletteDraft(state, row)
-					next.section, next.tone = entry.section, entry.tone
-					next.filesFocus.Focus(c)
-				})
-		})
-		if replacement.err != nil {
-			ui.Text(c, components.ErrorText(replacement.err)).
-				TextColor(c.Theme().Danger)
-		}
+		components.CanvasToolbar(
+			c.Key("palette-toolbar"),
+			func() {
+				ui.Segmented(c.Key("section"), &entry.section, locales.MapPaletteNormal(), locales.MapPaletteFog(), locales.MapPaletteAll()).
+					Label(locales.MapPaletteSection()).
+					Disabled(state.Busy).
+					OnChange(func() {
+						if entry.section != int(maps.AllPalettes) {
+							entry.tone = entry.section
+						}
+					})
+			},
+			func() {
+				ui.Button(c.Key("export"), locales.MapPaletteExport()).
+					Tooltip(locales.MapPaletteFormat()).
+					Bind(&entry.filesFocus).
+					Disabled(state.Busy || stale || v.exportPalette == nil).
+					OnClick(func() {
+						v.exportPalette(entry.source, section)
+					})
+				ui.Button(c.Key("import"), locales.MapPaletteImport()).
+					Tooltip(locales.MapPaletteFormat()).
+					Disabled(state.Busy || stale || v.importPalette == nil).
+					OnClick(func() {
+						source, session, epoch := entry.source, state.Session, v.resourceEpoch
+						v.importPalette(
+							source,
+							section,
+							func(draft *maps.PaletteDraft, err error) {
+								if state.Session != session ||
+									v.paletteDrafts[row.ID] != entry ||
+									v.chapter != row.ID ||
+									v.mode() != paletteMode ||
+									v.resourceEpoch != epoch ||
+									entry.section != int(section) ||
+									!source.Current(e) {
+									return
+								}
+								replacement.err = err
+								if err != nil || draft == nil {
+									return
+								}
+								replacement.draft, replacement.preview, replacement.unchanged = draft, true, false
+								replacement.plan, replacement.err = e.PlanPalette(
+									draft,
+								)
+								state.Report("editor.operation", replacement.err)
+								if errors.Is(replacement.err, edit.ErrValue) {
+									replacement.draft, replacement.plan, replacement.err = nil, nil, nil
+									replacement.unchanged = true
+								}
+								entry.filesFocus.Focus()
+							},
+						)
+					})
+				if entry.pending() {
+					ui.Button(c.Key("reload"), locales.MapPaletteReload()).
+						Disabled(state.Busy).
+						OnClick(func() {
+							delete(v.paletteDrafts, row.ID)
+							next := v.paletteDraft(state, row)
+							next.section, next.tone = entry.section, entry.tone
+							next.filesFocus.Focus(c)
+						})
+				}
+			},
+		)
+		components.InlineError(c, replacement.err)
 		if replacement.unchanged {
 			ui.Text(c, locales.MapPaletteUnchanged()).
 				FontSize(components.FontCaption)
@@ -241,7 +245,7 @@ func (v *Page) paletteEditor(
 			if stale {
 				return
 			}
-			ui.Tabs(c.Key("preview-tone"), &entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
+			ui.Segmented(c.Key("preview-tone"), &entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
 				Label(locales.MapPalettePreviewTone()).
 				Tooltip(locales.MapPalettePreviewTone()).
 				Disabled(state.Busy)

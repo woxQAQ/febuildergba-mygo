@@ -95,15 +95,11 @@ func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
 	}
 	stale := !plan.Current(view.images)
 	t := c.Theme()
-	ui.Column(c).
+	ReviewSurface(c).
 		Gap(10).
-		Padding(12).
-		Background(StageSurface(t)).
-		Border(1, t.Border).
-		Radius(t.Radius).
 		Children(func() {
 			if stale {
-				ui.Text(c, locales.AssetImportStale()).TextColor(t.Danger)
+				StaleBanner(c.Key("stale"), locales.AssetImportStale())
 			}
 			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
 				bounds := plan.Bounds()

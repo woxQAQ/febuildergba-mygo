@@ -46,15 +46,17 @@ func (v *Page) fields(
 						fields = append(fields, field)
 					}
 				}
-				groupWidth := float32(360)
+				basis := float32(300)
 				switch group {
 				case "deploy_position":
-					groupWidth = 280
+					basis = 260
 				case "deploy_ai":
-					groupWidth = 256
+					basis = 220
 				}
 				ui.Column(c.Key(group)).
-					Width(groupWidth).
+					Basis(basis).
+					Grow(1).
+					MinWidth(0).
 					MaxWidthPercent(100).
 					Gap(6).
 					Children(func() {
@@ -98,7 +100,7 @@ func (v *Page) unitField(
 			Gap(6).
 			AlignItems(ui.Center).
 			Children(func() {
-				ui.Text(c, locales.Label(field.ID)).Width(60).Shrink(0)
+				ui.Text(c, locales.Label(field.ID)).MinWidth(76).Shrink(0)
 				v.unitReference(c, state, entry, field, kind)
 			})
 		return
@@ -280,7 +282,9 @@ func (v *Page) unitFaction(
 	if draft.value != value || !slices.Contains(choices, draft.text) {
 		draft.text, draft.value = choices[value], value
 	}
-	ui.Select(c.Key("value"), &draft.text, choices).Width(110).
+	ui.Select(c.Key("value"), &draft.text, choices).
+		Width(110).
+		MaxWidthPercent(100).
 		Label(locales.Deployments() + " / " + locales.Label(field.ID)).
 		Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
 		OnChange(func() {

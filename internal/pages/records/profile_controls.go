@@ -191,39 +191,35 @@ func (a *form) profileWeapons(
 ) {
 	weapons, err := a.state.Session.Records.WeaponSkills(kind, row.ID)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err))
+		components.InlineError(c, err)
 		return
 	}
-	ui.ScrollHorizontal(c.Key("weapons")).
-		Width(available).
-		MaxWidthPercent(100).
-		Children(func() {
-			tracks := []ui.Track{ui.Fixed(92)}
-			for range weapons {
-				tracks = append(tracks, ui.Fr(1))
+	tracks := []ui.Track{ui.Fixed(92)}
+	for range weapons {
+		tracks = append(tracks, ui.Fr(1))
+	}
+	components.FluidMatrix(
+		c.Key("weapons"),
+		available,
+		620,
+		860,
+		tracks,
+		func() {
+			ui.Text(c, "")
+			for _, weapon := range weapons {
+				a.profileRank(c, kind, row, weapon)
 			}
-			ui.Grid(c).
-				Width(max(available, 620)).
-				ColumnTracks(tracks...).
-				GapX(6).
-				GapY(3).
-				AlignItems(ui.Center).
-				Children(func() {
-					ui.Text(c, "")
-					for _, weapon := range weapons {
-						a.profileRank(c, kind, row, weapon)
-					}
-					label := locales.Label(records.GroupWeapon)
-					if kind == records.Classes {
-						label = locales.RecordClassRanks()
-					}
-					ui.Text(c, label)
-					for _, weapon := range weapons {
-						field, _ := profileField(table, weapon.Field)
-						a.numberField(c, kind, row, field, weapon.Value)
-					}
-				})
-		})
+			label := locales.Label(records.GroupWeapon)
+			if kind == records.Classes {
+				label = locales.RecordClassRanks()
+			}
+			ui.Text(c, label)
+			for _, weapon := range weapons {
+				field, _ := profileField(table, weapon.Field)
+				a.numberField(c, kind, row, field, weapon.Value)
+			}
+		},
+	)
 }
 
 func (a *form) profileRank(

@@ -113,8 +113,9 @@ type Page struct {
 	plan  *animation.Plan
 	err   error
 	// name is the heading's name field, and nameID records which row it was filled from.
-	name   string
-	nameID int
+	name    string
+	nameID  int
+	nameErr bool
 	// payloadValues holds the five payload addresses of the row shown, and payloadID records
 	// which row they were filled from.
 	payloadValues [animation.PayloadCount]value
@@ -168,6 +169,11 @@ func (p *Page) draftNow() *animation.Draft {
 	return p.draft
 }
 
+// Deactivate pauses frame playback when leaving the animation page.
+func (p *Page) Deactivate() {
+	p.playing = false
+}
+
 func (p *Page) Reset() {
 	p.read = nil
 	p.decoded = nil
@@ -180,6 +186,7 @@ func (p *Page) Reset() {
 	p.zoom = 1
 	p.openID = -1
 	p.nameID = -1
+	p.nameErr = false
 	p.payloadID = -1
 	p.picked = 0
 	p.record = 0
@@ -229,7 +236,7 @@ func (p *Page) View(c *ui.Context) {
 	p.split.Render(
 		c,
 		p.state,
-		300,
+		components.SidebarWide,
 		func() {
 			p.index(c, read)
 		},
@@ -326,32 +333,50 @@ func (p *Page) detail(c *ui.Context, read *reading) {
 		components.EmptyPane(c, locales.AnimationNoMatch())
 		return
 	}
-	t := c.Theme()
+	available := components.ContentWidth(c, p.state, p.split.Width(), 32)
 	ui.Column(c.Key("animation-detail-shell")).Fill().MinWidth(0).MinHeight(0).Children(func() {
 		p.header(c, read, record)
 		ui.Scroll(c.Key("animation-detail")).Grow(1).MinWidth(0).MinHeight(0).
 			Padding(16).Gap(14).Children(func() {
 			p.importReview(c)
-			p.review(c)
-			p.canvas(c, record)
-			ui.Column(c.Key("animation-lower")).Shrink(0).Gap(10).
-				Padding(8, 0, 0, 0).
-				BorderWidth(1, 0, 0, 0).
-				BorderColor(t.Border).
-				Children(func() {
-					ui.Tabs(
-						c.Key("animation-detail-tabs"),
-						&p.detailTab,
-						locales.AnimationTabClasses(),
-						locales.AnimationTabData(),
-					).Shrink(0)
-					if p.detailTab == 0 {
-						p.users(c, read, record)
-					} else {
-						p.payloads(c, read, record)
-					}
-				})
+			components.SplitPane(
+				c.Key("animation-workspace"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:        920,
+					PrimaryRatio:      0.54,
+					PrimaryMinWidth:   440,
+					PrimaryMaxWidth:   620,
+					SecondaryMinWidth: 360,
+					Gap:               20,
+				},
+				func(_ float32) {
+					p.canvas(c, record)
+				},
+				func(_ float32) {
+					ui.Column(c.Key("animation-lower")).WidthPercent(100).MinWidth(0).Gap(10).
+						Children(func() {
+							ui.Tabs(
+								c.Key("animation-detail-tabs"),
+								&p.detailTab,
+								locales.AnimationTabClasses(),
+								locales.AnimationTabData(),
+							).Shrink(0)
+							if p.detailTab == 0 {
+								p.users(c, read, record)
+							} else {
+								p.payloads(c, read, record)
+							}
+						})
+				},
+			)
 		})
+		ui.Column(c.Key("animation-review-dock")).
+			Shrink(0).
+			Padding(0, 16, 12, 16).
+			Children(func() {
+				p.review(c)
+			})
 	})
 }
 
@@ -359,84 +384,83 @@ func (p *Page) header(c *ui.Context, read *reading, record animation.Record) {
 	t := c.Theme()
 	draft := p.draftNow()
 	shared := len(read.sharing[record.ID]) > 0
-	ui.Row(c.Key("animation-header")).
-		Wrap().
+	status, statusAccent := "", ui.Color{}
+	if shared {
+		status, statusAccent = locales.AnimationSharedBadge(), t.Warning
+	}
+	ui.Column(c.Key("animation-header-wrap")).
 		Shrink(0).
-		Padding(12, 16).
-		Gap(10).
-		AlignItems(ui.Center).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
+		Padding(12, 16, 0, 16).
 		Children(func() {
-			ui.Textf(c, "#%03d", record.ID).
-				FontSize(components.FontSectionTitle).
-				FontFeatures("tnum").
-				TextColor(t.TextMuted).
-				Shrink(0)
-			p.nameField(c, read, record)
-			ui.Text(c, fmt.Sprintf("0x%06X", record.At)).
-				FontSize(components.FontCaption).
-				Font("monospace").
-				TextColor(t.TextMuted).
-				Shrink(0)
-			if shared {
-				components.StatusTag(c, locales.AnimationSharedBadge(), t.Warning)
-			}
-			ui.Box(c).Grow(1)
-			if shared {
-				ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
-					Tooltip(locales.AnimationMakeIndependentHint()).
-					Disabled(p.state.Busy || draft == nil).
-					OnClick(func() {
-						p.plan, p.err = nil, nil
-						if err := draft.Independent(record.ID); err != nil {
-							p.err = err
-						}
-					})
-			}
-			ui.PopoverMenuButton(
-				c.Key("animation-files"),
-				locales.AnimationFiles(),
-				func(menu *ui.Menu) {
-					if menu.Item(locales.AnimationExportGif()).
-						Tooltip(locales.AnimationExportGifHint()).
-						Disabled(p.state.Busy || p.ExportGIF == nil).
-						Chosen() {
-						p.exportGIF(record)
-					}
-					if menu.Item(locales.AnimationExportScript()).
-						Tooltip(locales.AnimationExportScriptHint()).
-						Disabled(p.state.Busy || p.ExportScript == nil).
-						Chosen() {
-						p.exportScript(record)
-					}
-					if menu.Item(locales.AnimationExportStream()).
-						Tooltip(locales.AnimationExportStreamHint()).
-						Disabled(p.state.Busy || p.ExportSerialize == nil).
-						Chosen() {
-						p.exportSerialize(record)
-					}
-					if menu.Item(locales.AnimationExportDump()).
-						Tooltip(locales.AnimationExportDumpHint()).
-						Disabled(p.state.Busy || p.ExportDump == nil).
-						Chosen() {
-						p.exportDump(record)
-					}
-					menu.Separator()
-					if menu.Item(locales.AnimationImportScript()).
-						Tooltip(locales.AnimationImportScriptHint()).
-						Disabled(p.state.Busy || p.ChooseText == nil).
-						Chosen() {
-						p.chooseText(record)
-					}
-					if menu.Item(locales.AnimationImportStream()).
-						Tooltip(locales.AnimationImportStreamHint()).
-						Disabled(p.state.Busy || p.ChooseStream == nil).
-						Chosen() {
-						p.chooseStream(record)
-					}
+			components.PageHeader(c.Key("animation-header"), components.PageHeaderOptions{
+				ID:           fmt.Sprintf("#%03d", record.ID),
+				Status:       status,
+				StatusAccent: statusAccent,
+				Leading: func() {
+					p.nameField(c, read, record)
+					ui.Text(c, fmt.Sprintf("0x%06X", record.At)).
+						FontSize(components.FontCaption).
+						Font("monospace").
+						TextColor(t.TextMuted).
+						Shrink(0)
 				},
-			).Shrink(0).Disabled(p.state.Busy)
+				Actions: func() {
+					if shared {
+						ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
+							Tooltip(locales.AnimationMakeIndependentHint()).
+							Disabled(p.state.Busy || draft == nil).
+							OnClick(func() {
+								p.plan, p.err = nil, nil
+								if err := draft.Independent(record.ID); err != nil {
+									p.err = err
+								}
+							})
+					}
+					ui.PopoverMenuButton(
+						c.Key("animation-files"),
+						locales.AnimationFiles(),
+						func(menu *ui.Menu) {
+							if menu.Item(locales.AnimationExportGif()).
+								Tooltip(locales.AnimationExportGifHint()).
+								Disabled(p.state.Busy || p.ExportGIF == nil).
+								Chosen() {
+								p.exportGIF(record)
+							}
+							if menu.Item(locales.AnimationExportScript()).
+								Tooltip(locales.AnimationExportScriptHint()).
+								Disabled(p.state.Busy || p.ExportScript == nil).
+								Chosen() {
+								p.exportScript(record)
+							}
+							if menu.Item(locales.AnimationExportStream()).
+								Tooltip(locales.AnimationExportStreamHint()).
+								Disabled(p.state.Busy || p.ExportSerialize == nil).
+								Chosen() {
+								p.exportSerialize(record)
+							}
+							if menu.Item(locales.AnimationExportDump()).
+								Tooltip(locales.AnimationExportDumpHint()).
+								Disabled(p.state.Busy || p.ExportDump == nil).
+								Chosen() {
+								p.exportDump(record)
+							}
+							menu.Separator()
+							if menu.Item(locales.AnimationImportScript()).
+								Tooltip(locales.AnimationImportScriptHint()).
+								Disabled(p.state.Busy || p.ChooseText == nil).
+								Chosen() {
+								p.chooseText(record)
+							}
+							if menu.Item(locales.AnimationImportStream()).
+								Tooltip(locales.AnimationImportStreamHint()).
+								Disabled(p.state.Busy || p.ChooseStream == nil).
+								Chosen() {
+								p.chooseStream(record)
+							}
+						},
+					).Shrink(0).Disabled(p.state.Busy)
+				},
+			})
 		})
 }
 
@@ -456,6 +480,7 @@ func (p *Page) nameField(
 	}
 	if p.nameID != record.ID {
 		p.nameID = record.ID
+		p.nameErr = false
 		p.name = record.Name
 		for _, row := range draft.Records() {
 			if row.ID == record.ID {
@@ -468,39 +493,32 @@ func (p *Page) nameField(
 		p.state,
 		ui.TextInput(c.Key("animation-name"), &p.name).
 			Width(220).
+			MaxWidthPercent(100).
 			Label(locales.AnimationName()).
 			Placeholder(locales.AnimationUnnamed()).
 			Font("monospace").
 			Disabled(p.state.Busy),
 	)
-	if p.nameInvalid() {
-		input.TextColor(c.Theme().Danger)
+	if p.nameErr {
+		input.Error(locales.GameInvalidValue())
 	}
 	input.OnChange(func() {
 		p.plan = nil
 		p.err = nil
 		if err := draft.SetName(record.ID, strings.TrimSpace(p.name)); err != nil {
 			p.err = err
+			p.nameErr = true
+		} else {
+			p.nameErr = false
 		}
 	})
-}
-
-// nameInvalid reports whether the typed name is one the draft refuses.
-func (p *Page) nameInvalid() bool {
-	if p.draft == nil || p.nameID < 0 {
-		return false
-	}
-	probe, err := p.state.Session.Animations.NewDraft()
-	if err != nil {
-		return false
-	}
-	return probe.SetName(p.nameID, strings.TrimSpace(p.name)) != nil
 }
 
 // discardDraft drops pending edits on the current animation draft.
 func (p *Page) discardDraft() {
 	p.draft, p.plan, p.err = nil, nil, nil
 	p.nameID, p.payloadID = -1, -1
+	p.nameErr = false
 	p.spKey, p.spRows = "", nil
 }
 
@@ -634,6 +652,7 @@ func (p *Page) applyPlan() {
 	p.draft, p.plan = nil, nil
 	p.read = nil
 	p.nameID = -1
+	p.nameErr = false
 	p.payloadID = -1
 	p.record = record
 	p.openID = record
@@ -657,20 +676,6 @@ func (p *Page) payloads(
 		locales.AnimationPalette(),
 	}
 	p.sharing(c, read, record, labels)
-	if len(read.sharing[record.ID]) > 0 {
-		ui.Row(c.Key("animation-payload-actions")).Wrap().Gap(8).AlignItems(ui.Center).
-			Children(func() {
-				ui.Button(c.Key("animation-independent-tab"), locales.AnimationMakeIndependent()).
-					Tooltip(locales.AnimationMakeIndependentHint()).
-					Disabled(p.state.Busy || draft == nil).
-					OnClick(func() {
-						p.plan, p.err = nil, nil
-						if err := draft.Independent(record.ID); err != nil {
-							p.err = err
-						}
-					})
-			})
-	}
 	ui.Table(c.Key("animation-payloads"), nil, []ui.TableColumn{
 		{
 			ID:       "payload",
@@ -712,8 +717,8 @@ func (p *Page) payloads(
 					Font("monospace").
 					Disabled(p.state.Busy),
 			)
-			if address < 0 || size <= 0 {
-				input.TextColor(c.Theme().Danger)
+			if state.invalid || address < 0 || size <= 0 {
+				input.Error(locales.GameInvalidValue())
 			}
 			input.OnChange(func() {
 				p.plan, p.err = nil, nil
@@ -743,9 +748,6 @@ func (p *Page) sharing(
 ) {
 	shared := read.sharing[record.ID]
 	if len(shared) == 0 {
-		ui.Text(c, locales.AnimationNoSharing()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
 		return
 	}
 	ui.Column(c.Key("animation-sharing")).Shrink(0).Gap(2).Children(func() {
@@ -1015,6 +1017,7 @@ func (p *Page) applyImport() {
 	p.draft, p.plan = nil, nil
 	p.read = nil
 	p.nameID = -1
+	p.nameErr = false
 	p.payloadID = -1
 	p.record = record
 	p.openID = record
@@ -1241,37 +1244,47 @@ func (p *Page) valueCell(
 	user game.AnimationUser,
 	state *spRow,
 ) {
-	ui.Column(c.Key("animation-value")).Gap(2).Children(func() {
-		input := components.TextDraft(
-			p.state,
-			ui.TextInput(c.Key("animation-value-input"), &state.value).
-				Label(locales.AnimationSelectedValueField()).
-				FontFeatures("tnum").
-				TextAlign(ui.End).
-				Disabled(p.state.Busy).
-				OnChange(func() {
-					p.applyRow(draft, user, state)
-				}),
-		)
-		if state.bad[1] {
-			input.TextColor(c.Theme().Danger)
-		}
-		selectorValue, ok := parseByte(state.selector)
-		if !ok {
-			selectorValue = user.Entry.Selector
-		}
-		itemOrType, ok := parseByte(state.value)
-		if !ok {
-			itemOrType = user.Entry.Value
-		}
-		name := p.selectorName(selectorValue, itemOrType)
-		if name == "" {
-			return
-		}
-		ui.Text(c, name).FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted).
-			SingleLine()
-	})
+	ui.Row(c.Key("animation-value")).
+		Gap(6).
+		AlignItems(ui.Center).
+		MinWidth(0).
+		Children(func() {
+			input := components.TextDraft(
+				p.state,
+				ui.TextInput(c.Key("animation-value-input"), &state.value).
+					Width(48).
+					Shrink(0).
+					Label(locales.AnimationSelectedValueField()).
+					FontFeatures("tnum").
+					TextAlign(ui.End).
+					Disabled(p.state.Busy).
+					OnChange(func() {
+						p.applyRow(draft, user, state)
+					}),
+			)
+			if state.bad[1] {
+				input.Error(locales.GameInvalidValue())
+			}
+			selectorValue, ok := parseByte(state.selector)
+			if !ok {
+				selectorValue = user.Entry.Selector
+			}
+			itemOrType, ok := parseByte(state.value)
+			if !ok {
+				itemOrType = user.Entry.Value
+			}
+			name := p.selectorName(selectorValue, itemOrType)
+			if name == "" {
+				return
+			}
+			ui.Text(c, name).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted).
+				Tooltip(name).
+				SingleLine().
+				MinWidth(0).
+				Grow(1)
+		})
 }
 
 // applyRow writes the three fields of one row. A field the operator mistyped keeps the value
@@ -1365,6 +1378,8 @@ func (p *Page) canvas(c *ui.Context, record animation.Record) {
 		}
 		scale := float32(p.zoom + 1)
 		ui.Box(c.Key("animation-stage")).
+			AlignSelf(ui.Start).
+			MaxWidthPercent(100).
 			Padding(10).
 			Background(components.StageSurface(t)).
 			Border(1, t.Border).
@@ -1416,94 +1431,99 @@ func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
 	for _, frame := range frames {
 		labels = append(labels, strconv.Itoa(frame))
 	}
-	t := c.Theme()
-	ui.Row(c.Key("animation-controls")).Wrap().Gap(10).AlignItems(ui.End).
-		Children(func() {
-			ui.Column(c.Key("animation-mode")).Width(180).Gap(3).
-				Children(func() {
-					ui.Text(c, locales.AnimationMode()).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted).
-						SingleLine()
-					ui.Select(
-						c.Key("animation-mode-select"),
-						&p.section,
-						modes,
-					).
-						Label(locales.AnimationMode()).
-						Disabled(p.state.Busy)
+	stepFrame := func(delta int) {
+		if len(labels) == 0 {
+			return
+		}
+		p.playing = false
+		index := max(slices.Index(labels, p.frame), 0)
+		index = (index + delta + len(labels)) % len(labels)
+		p.frame = labels[index]
+	}
+	components.CanvasToolbar(
+		c.Key("animation-controls"),
+		func() {
+			ui.Select(
+				c.Key("animation-mode-select"),
+				&p.section,
+				modes,
+			).
+				Width(180).
+				MaxWidthPercent(100).
+				Label(locales.AnimationMode()).
+				Tooltip(locales.AnimationMode()).
+				Disabled(p.state.Busy)
+		},
+		func() {
+			components.ActionButton(
+				c.Key("animation-prev-frame"),
+				icons.Lucide.ChevronLeft(),
+				locales.AnimationFrameIndex(),
+			).
+				Disabled(p.state.Busy || len(labels) <= 1).
+				OnClick(func() { stepFrame(-1) })
+			ui.Select(
+				c.Key("animation-frame-select"),
+				&p.frame,
+				labels,
+			).
+				Width(68).
+				Label(locales.AnimationFrameIndex()).
+				Tooltip(locales.AnimationFrameIndex()).
+				Disabled(p.state.Busy || p.playing)
+			components.ActionButton(
+				c.Key("animation-next-frame"),
+				icons.Lucide.ChevronRight(),
+				locales.AnimationFrameIndex(),
+			).
+				Disabled(p.state.Busy || len(labels) <= 1).
+				OnClick(func() { stepFrame(1) })
+			playIcon := icons.Lucide.Play()
+			playLabel := locales.AnimationPlay()
+			if p.playing {
+				playIcon = icons.Lucide.Pause()
+				playLabel = locales.AnimationPause()
+			}
+			components.ActionButton(
+				c.Key("animation-play-toggle"),
+				playIcon,
+				playLabel,
+			).
+				Tooltip(locales.AnimationPlayHint()).
+				Disabled(p.state.Busy || len(frames) == 0).
+				OnClick(func() {
+					p.playing = !p.playing
+					p.rewind()
 				})
-			ui.Column(c.Key("animation-frame")).Gap(3).
-				Children(func() {
-					ui.Text(c, locales.AnimationFrameIndex()).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted).
-						SingleLine()
-					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-						ui.Select(
-							c.Key("animation-frame-select"),
-							&p.frame,
-							labels,
-						).
-							Width(72).
-							Label(locales.AnimationFrameIndex()).
-							Disabled(p.state.Busy || p.playing)
-						playIcon := icons.Lucide.Play()
-						playLabel := locales.AnimationPlay()
-						if p.playing {
-							playIcon = icons.Lucide.Pause()
-							playLabel = locales.AnimationPause()
-						}
-						components.ActionButton(
-							c.Key("animation-play-toggle"),
-							playIcon,
-							playLabel,
-						).
-							Tooltip(locales.AnimationPlayHint()).
-							Disabled(p.state.Busy || len(frames) == 0).
-							OnClick(func() {
-								p.playing = !p.playing
-								p.rewind()
-							})
-					})
-				})
-			ui.Column(c.Key("animation-hand-group")).Gap(3).Children(func() {
-				ui.Text(c, locales.AnimationPosition()).
-					FontSize(components.FontCaption).
-					TextColor(t.TextMuted).
-					SingleLine()
-				ui.Segmented(
-					c.Key("animation-hand"),
-					&p.hand,
-					locales.AnimationHandRight(),
-					locales.AnimationHandLeft(),
-				).
-					Label(locales.AnimationHand())
-			})
-			ui.Column(c.Key("animation-swap-group")).Gap(3).Children(func() {
-				ui.Text(c, locales.AnimationPaletteGroup()).
-					FontSize(components.FontCaption).
-					TextColor(t.TextMuted).
-					SingleLine()
-				ui.Segmented(
-					c.Key("animation-swap"),
-					&p.swap,
-					locales.AnimationExchangeNone(),
-					"1",
-					"2",
-					"3",
-				).
-					Label(locales.AnimationPaletteExchange())
-			})
-			ui.Column(c.Key("animation-zoom-group")).Gap(3).Children(func() {
-				ui.Text(c, locales.AnimationZoom()).
-					FontSize(components.FontCaption).
-					TextColor(t.TextMuted).
-					SingleLine()
-				ui.Segmented(c.Key("animation-zoom"), &p.zoom, zoomLevels[:]...).
-					Label(locales.AnimationZoom())
-			})
-		})
+		},
+		func() {
+			ui.Segmented(
+				c.Key("animation-hand"),
+				&p.hand,
+				locales.AnimationHandRight(),
+				locales.AnimationHandLeft(),
+			).
+				Label(locales.AnimationHand()).
+				Tooltip(locales.AnimationPosition())
+		},
+		func() {
+			ui.Segmented(
+				c.Key("animation-swap"),
+				&p.swap,
+				locales.AnimationExchangeNone(),
+				"1",
+				"2",
+				"3",
+			).
+				Label(locales.AnimationPaletteExchange()).
+				Tooltip(locales.AnimationPaletteGroup())
+		},
+		func() {
+			ui.Segmented(c.Key("animation-zoom"), &p.zoom, zoomLevels[:]...).
+				Label(locales.AnimationZoom()).
+				Tooltip(locales.AnimationZoom())
+		},
+	)
 }
 
 // rewind makes playback continue from the frame on screen rather than replay it from the

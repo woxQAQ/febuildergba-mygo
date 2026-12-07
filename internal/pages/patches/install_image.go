@@ -37,11 +37,12 @@ func (p *Page) installImage(
 			TextColor(t.TextMuted)
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
 			if st.picture != nil {
-				ui.Column(c.Key("current")).Gap(4).Children(func() {
+				ui.Column(c.Key("current")).MaxWidthPercent(100).Gap(4).Children(func() {
 					ui.Text(c, locales.Before()).
 						FontSize(components.FontCaption).
 						TextColor(t.TextMuted)
-					ui.Box(c).
+					ui.ScrollHorizontal(c.Key("current-scroll")).
+						MaxWidthPercent(100).
 						Padding(6).
 						Background(components.StageSurface(t)).
 						Border(1, t.Border).
@@ -49,16 +50,18 @@ func (p *Page) installImage(
 						Children(func() {
 							ui.Image(c, st.picture).
 								Size(float32(spec.Width)*2, float32(spec.Height)*2).
+								Shrink(0).
 								Label(locales.PatchesInstallPicture())
 						})
 				})
 			}
 			if st.imported != nil {
-				ui.Column(c.Key("imported")).Gap(4).Children(func() {
+				ui.Column(c.Key("imported")).MaxWidthPercent(100).Gap(4).Children(func() {
 					ui.Text(c, locales.After()).
 						FontSize(components.FontCaption).
 						TextColor(t.TextMuted)
-					ui.Box(c).
+					ui.ScrollHorizontal(c.Key("imported-scroll")).
+						MaxWidthPercent(100).
 						Padding(6).
 						Background(components.StageSurface(t)).
 						Border(1, t.Border).
@@ -66,22 +69,19 @@ func (p *Page) installImage(
 						Children(func() {
 							ui.Image(c, st.imported).
 								Size(float32(spec.Width)*2, float32(spec.Height)*2).
+								Shrink(0).
 								Label(locales.ImportedImage())
 						})
 				})
 			}
-			ui.Column(c).Gap(6).Grow(1).Children(func() {
+			ui.Column(c).Gap(6).Children(func() {
 				ui.Button(c, locales.PatchesImportPicture()).
+					AlignSelf(ui.Start).
 					Disabled(p.state.Busy || p.actions.ImportPNG == nil).
 					OnClick(func() {
 						p.importPicture(editor, definition, st)
 					})
-				if st.err != nil {
-					ui.Text(c, components.ErrorText(st.err)).
-						FontSize(components.FontCaption).
-						TextColor(t.Danger).
-						Selectable()
-				}
+				components.InlineError(c, st.err)
 			})
 		})
 		if st.plan != nil {

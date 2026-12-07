@@ -136,17 +136,36 @@ func (v *Page) graphicsEditor(
 ) {
 	group, entry := v.graphicsDraft(state, row)
 	ui.Column(c.Key(group)).Gap(12).Children(func() {
-		ui.Tabs(c.Key("slot"), &group.slot, locales.MapGraphicsFirst(), locales.MapGraphicsSecond()).
-			Label(locales.MapGraphicsSource()).
-			Disabled(state.Busy).
-			OnChange(func() {
-				v.resourceEpoch++
-			})
 		if group.entries[group.slot] != entry {
+			ui.Segmented(c.Key("slot"), &group.slot, locales.MapGraphicsFirst(), locales.MapGraphicsSecond()).
+				Label(locales.MapGraphicsSource()).
+				Disabled(state.Busy).
+				OnChange(func() {
+					v.resourceEpoch++
+				})
 			return
 		}
 		ui.Column(c.Key(entry)).Gap(12).Children(func() {
 			if entry.source == nil {
+				components.CanvasToolbar(
+					c.Key("graphics-empty-toolbar"),
+					func() {
+						ui.Segmented(c.Key("slot"), &group.slot, locales.MapGraphicsFirst(), locales.MapGraphicsSecond()).
+							Label(locales.MapGraphicsSource()).
+							Disabled(state.Busy).
+							OnChange(func() {
+								v.resourceEpoch++
+							})
+					},
+					func() {
+						ui.Button(c, locales.MapGraphicsReload()).
+							Bind(&entry.filesFocus).
+							Disabled(state.Busy).
+							OnClick(func() {
+								v.reloadGraphics(c, state, row, group, entry)
+							})
+					},
+				)
 				if entry.err != nil {
 					textColor := c.Theme().Danger
 					if errors.Is(entry.err, maps.ErrGraphicsAbsent) {
@@ -155,24 +174,24 @@ func (v *Page) graphicsEditor(
 					ui.Text(c, components.ErrorText(entry.err)).
 						TextColor(textColor)
 				}
-				ui.Button(c, locales.MapGraphicsReload()).
-					Bind(&entry.filesFocus).
-					Disabled(state.Busy).
-					OnClick(func() {
-						v.reloadGraphics(c, state, row, group, entry)
-					})
 				return
 			}
 			e := state.Session.Maps
 			stale := !entry.source.Current(e)
 			if stale {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
-			ui.Row(c.Key("import-options")).
-				Wrap().
-				Gap(8).
-				AlignItems(ui.Center).
-				Children(func() {
+			components.CanvasToolbar(
+				c.Key("graphics-toolbar"),
+				func() {
+					ui.Segmented(c.Key("slot"), &group.slot, locales.MapGraphicsFirst(), locales.MapGraphicsSecond()).
+						Label(locales.MapGraphicsSource()).
+						Disabled(state.Busy).
+						OnChange(func() {
+							v.resourceEpoch++
+						})
+				},
+				func() {
 					ui.Checkbox(c.Key("with-palette"), &entry.withPalette, locales.MapGraphicsWithPalette()).
 						Disabled(state.Busy || stale || entry.source.PaletteCount() == 0 && !entry.withPalette).
 						OnChange(func() {
@@ -183,84 +202,89 @@ func (v *Page) graphicsEditor(
 						for index := range choices {
 							choices[index] = strconv.Itoa(index)
 						}
-						ui.Text(c, locales.MapGraphicsImportBank())
+						ui.Text(c, locales.MapGraphicsImportBank()).FontSize(components.FontCaption)
 						ui.Select(c.Key("import-bank"), &entry.importBank, choices).
 							Label(locales.MapGraphicsImportBank()).
-							Width(100).
+							Width(80).
 							Disabled(state.Busy || stale || entry.source.PaletteCount() == 0).
 							OnChange(func() {
 								v.resourceEpoch++
 							})
 					}
-				})
-			ui.Row(c.Key("files")).Wrap().Gap(8).Children(func() {
-				ui.Button(c.Key("export"), locales.MapGraphicsExport()).
-					Tooltip(locales.MapGraphicsFormat()).
-					Disabled(state.Busy || stale || entry.source.PaletteCount() == 0 || v.exportGraphics == nil).
-					OnClick(func() {
-						bank, _ := strconv.Atoi(entry.bank)
-						v.exportGraphics(entry.source, bank)
-					})
-				ui.Button(c.Key("import"), locales.MapGraphicsImport()).
-					Tooltip(locales.MapGraphicsFormat()).
-					Bind(&entry.filesFocus).
-					Disabled(state.Busy || stale || v.importGraphics == nil || entry.withPalette && entry.source.PaletteCount() == 0).
-					OnClick(func() {
-						source, session, slot, epoch := entry.source, state.Session, group.slot, v.resourceEpoch
-						bank, _ := strconv.Atoi(entry.importBank)
-						options := maps.GraphicsImport{
-							WithPalette: entry.withPalette,
-							Bank:        bank,
-						}
-						v.importGraphics(
-							source,
-							options,
-							func(draft *maps.GraphicsDraft, err error) {
-								if state.Session != session ||
-									v.graphicsDrafts[row.ID] != group ||
-									group.entries[slot] != entry ||
-									group.slot != slot ||
-									v.chapter != row.ID ||
-									v.mode() != graphicsMode ||
-									v.resourceEpoch != epoch ||
-									!source.Current(e) {
-									return
-								}
-								entry.err = err
-								if err != nil || draft == nil {
-									return
-								}
-								entry.draft, entry.preview, entry.unchanged = draft, true, false
-								if options.WithPalette {
-									entry.bank = strconv.Itoa(options.Bank)
-									entry.tone = options.Bank / 5
-								}
-								entry.plan, entry.err = e.PlanGraphics(draft)
-								state.Report("editor.operation", entry.err)
-								if errors.Is(entry.err, edit.ErrValue) {
-									entry.draft, entry.plan, entry.err = nil, nil, nil
-									entry.unchanged = true
-								}
-								entry.filesFocus.Focus()
-							},
-						)
-					})
-				ui.Button(c.Key("reload"), locales.MapGraphicsReload()).
-					Disabled(state.Busy).
-					OnClick(func() {
-						v.reloadGraphics(c, state, row, group, entry)
-					})
-			})
-			ui.Textf(
-				c,
-				"%s: %d",
-				locales.MapGraphicsCount(),
-				entry.source.Count(),
+				},
+				func() {
+					ui.Button(c.Key("export"), locales.MapGraphicsExport()).
+						Tooltip(locales.MapGraphicsFormat()).
+						Disabled(state.Busy || stale || entry.source.PaletteCount() == 0 || v.exportGraphics == nil).
+						OnClick(func() {
+							bank, _ := strconv.Atoi(entry.bank)
+							v.exportGraphics(entry.source, bank)
+						})
+					ui.Button(c.Key("import"), locales.MapGraphicsImport()).
+						Tooltip(locales.MapGraphicsFormat()).
+						Bind(&entry.filesFocus).
+						Disabled(state.Busy || stale || v.importGraphics == nil || entry.withPalette && entry.source.PaletteCount() == 0).
+						OnClick(func() {
+							source, session, slot, epoch := entry.source, state.Session, group.slot, v.resourceEpoch
+							bank, _ := strconv.Atoi(entry.importBank)
+							options := maps.GraphicsImport{
+								WithPalette: entry.withPalette,
+								Bank:        bank,
+							}
+							v.importGraphics(
+								source,
+								options,
+								func(draft *maps.GraphicsDraft, err error) {
+									if state.Session != session ||
+										v.graphicsDrafts[row.ID] != group ||
+										group.entries[slot] != entry ||
+										group.slot != slot ||
+										v.chapter != row.ID ||
+										v.mode() != graphicsMode ||
+										v.resourceEpoch != epoch ||
+										!source.Current(e) {
+										return
+									}
+									entry.err = err
+									if err != nil || draft == nil {
+										return
+									}
+									entry.draft, entry.preview, entry.unchanged = draft, true, false
+									if options.WithPalette {
+										entry.bank = strconv.Itoa(options.Bank)
+										entry.tone = options.Bank / 5
+									}
+									entry.plan, entry.err = e.PlanGraphics(draft)
+									state.Report("editor.operation", entry.err)
+									if errors.Is(entry.err, edit.ErrValue) {
+										entry.draft, entry.plan, entry.err = nil, nil, nil
+										entry.unchanged = true
+									}
+									entry.filesFocus.Focus()
+								},
+							)
+						})
+					if entry.draft != nil {
+						ui.Button(c.Key("reload"), locales.MapGraphicsReload()).
+							Disabled(state.Busy).
+							OnClick(func() {
+								v.reloadGraphics(c, state, row, group, entry)
+							})
+					}
+				},
+				func() {
+					ui.Textf(
+						c,
+						"%s: %d",
+						locales.MapGraphicsCount(),
+						entry.source.Count(),
+					).
+						FontSize(components.FontCaption).
+						FontFeatures("tnum").
+						TextColor(c.Theme().TextMuted)
+				},
 			)
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
-			}
+			components.InlineError(c, entry.err)
 			if entry.unchanged {
 				ui.Text(c, locales.MapGraphicsUnchanged()).
 					FontSize(components.FontCaption)
@@ -317,7 +341,7 @@ func (v *Page) graphicsEditor(
 				if stale {
 					return
 				}
-				ui.Tabs(c.Key("preview-tone"), &entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
+				ui.Segmented(c.Key("preview-tone"), &entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
 					Label(locales.MapPalettePreviewTone()).
 					Tooltip(locales.MapPalettePreviewTone()).
 					Disabled(state.Busy)

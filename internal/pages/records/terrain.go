@@ -216,74 +216,75 @@ func (a *form) profileTerrain(
 				}
 			}
 			format := v.format
-			ui.Text(c, locales.TerrainImpassableHint()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-			width := components.WorkspaceWidth(c, a.state)
-			available := max(float32(300), width-a.sidebar-40)
+			available := max(
+				float32(300),
+				components.ContentWidth(c, a.state, a.sidebar, 40),
+			)
 			matched := false
-			ui.ScrollHorizontal(c.Key("tables")).
-				Width(available).
-				MaxWidthPercent(100).
-				Children(func() {
-					tracks := []ui.Track{ui.Fixed(154)}
-					for range tables {
-						tracks = append(tracks, ui.Fr(1))
+			tracks := []ui.Track{ui.Fixed(154)}
+			for range tables {
+				tracks = append(tracks, ui.Fr(1))
+			}
+			components.FluidMatrix(
+				c.Key("tables"),
+				available,
+				154+float32(len(tables))*80,
+				min(float32(820), 154+float32(len(tables))*110),
+				tracks,
+				func() {
+					ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+						ui.Text(c, locales.TerrainName()).Bold()
+						components.HelpButton(
+							c.Key("terrain-help"),
+							locales.TerrainEditor(),
+							locales.TerrainImpassableHint(),
+						)
+					})
+					for _, table := range tables {
+						help := locales.TerrainBonusHelp()
+						if table.Kind.Movement() {
+							help = locales.TerrainMovementHelp()
+						}
+						ui.Text(c, terrainColumn(table.Kind)).
+							FontSize(components.FontCaption).
+							TextAlign(ui.End).
+							PaddingX(6).
+							Tooltip(help)
 					}
-					ui.Grid(c).
-						Width(max(available, 154+float32(len(tables))*80)).
-						ColumnTracks(tracks...).
-						GapX(8).
-						GapY(4).
-						AlignItems(ui.Center).
-						Children(func() {
-							ui.Text(c, locales.TerrainName()).
-								Bold()
-							for _, table := range tables {
-								help := locales.TerrainBonusHelp()
-								if table.Kind.Movement() {
-									help = locales.TerrainMovementHelp()
-								}
-								ui.Text(c, terrainColumn(table.Kind)).
-									FontSize(components.FontCaption).
+					query := strings.ToLower(strings.TrimSpace(v.query))
+					for id := range format.Count() {
+						name := locales.Label(format.NameKey(id))
+						if query != "" &&
+							!strings.Contains(
+								strings.ToLower(name),
+								query,
+							) &&
+							!strings.EqualFold(
+								query,
+								fmt.Sprintf("%02X", id),
+							) &&
+							!strings.EqualFold(
+								query,
+								fmt.Sprintf("0x%02X", id),
+							) {
+							continue
+						}
+						matched = true
+						ui.Textf(c, "%02X  %s", id, name).
+							SingleLine().
+							Tooltip(name)
+						for _, table := range tables {
+							if table.Empty || table.Err != nil {
+								ui.Text(c, "—").
 									TextAlign(ui.End).
-									PaddingX(6).
-									Tooltip(help)
+									PaddingX(6)
+								continue
 							}
-							query := strings.ToLower(strings.TrimSpace(v.query))
-							for id := range format.Count() {
-								name := locales.Label(format.NameKey(id))
-								if query != "" &&
-									!strings.Contains(
-										strings.ToLower(name),
-										query,
-									) &&
-									!strings.EqualFold(
-										query,
-										fmt.Sprintf("%02X", id),
-									) &&
-									!strings.EqualFold(
-										query,
-										fmt.Sprintf("0x%02X", id),
-									) {
-									continue
-								}
-								matched = true
-								ui.Textf(c, "%02X  %s", id, name).
-									SingleLine().
-									Tooltip(name)
-								for _, table := range tables {
-									if table.Empty || table.Err != nil {
-										ui.Text(c, "—").
-											TextAlign(ui.End).
-											PaddingX(6)
-										continue
-									}
-									a.terrainField(c, v, table, id, name)
-								}
-							}
-						})
-				})
+							a.terrainField(c, v, table, id, name)
+						}
+					}
+				},
+			)
 			if !matched {
 				ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
 			}
@@ -383,36 +384,37 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 	ui.Column(c.Key("globals")).Gap(8).Padding(10, 0, 0).
 		BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).
 		Children(func() {
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, locales.TerrainGlobals()).
-					Bold().
-					Tooltip(locales.TerrainGlobalsHelp())
-				ui.Select(c.Key("kind"), &current, labels).
-					Width(150).
-					Label(locales.TerrainGlobals()).
-					Disabled(a.state.Busy).
-					OnChange(func() {
-						for _, site := range sites {
-							if terrainColumn(site.Kind) == current {
-								g.kind = site.Kind
+			components.SectionHeader(
+				c.Key("globals-heading"),
+				locales.TerrainGlobals(),
+				locales.TerrainGlobalsHelp(),
+				func() {
+					ui.Select(c.Key("kind"), &current, labels).
+						Width(150).
+						MaxWidthPercent(100).
+						Label(locales.TerrainGlobals()).
+						Disabled(a.state.Busy).
+						OnChange(func() {
+							for _, site := range sites {
+								if terrainColumn(site.Kind) == current {
+									g.kind = site.Kind
+								}
 							}
-						}
-					})
-			})
+						})
+				},
+			)
 			components.NoticeBanner(
 				c.Key("globals-warning"),
 				c.Theme().Warning,
 				locales.TerrainGlobalsWarning(),
 			)
 			if gd.draft == nil {
-				ui.Text(c, components.ErrorText(gd.err)).
-					TextColor(c.Theme().Danger)
+				components.InlineError(c, gd.err)
 				return
 			}
 			current2 := gd.draft.Current(editor)
 			if !current2 && gd.plan == nil {
-				ui.Text(c, locales.TerrainStale()).
-					TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.TerrainStale())
 			}
 			if gd.draft.Modified() || gd.invalid() || !current2 {
 				gd.review.Render(c, a.state, components.DraftReviewActions{
@@ -469,49 +471,47 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 			values := gd.draft.Values()
 			query := strings.ToLower(strings.TrimSpace(v.query))
 			matched := false
-			width := components.WorkspaceWidth(c, a.state)
-			available := max(float32(300), width-a.sidebar-40)
-			ui.ScrollHorizontal(c.Key("globals-table")).
-				Width(available).
-				MaxWidthPercent(100).
-				Children(func() {
-					ui.Grid(c).
-						Width(max(available, 280)).
-						ColumnTracks(ui.Fixed(154), ui.Fr(1)).
-						GapX(8).
-						GapY(4).
-						AlignItems(ui.Center).
-						Children(func() {
-							ui.Text(c, locales.TerrainName()).Bold()
-							ui.Text(c, terrainColumn(gd.draft.Kind())).
-								FontSize(components.FontCaption).
-								TextAlign(ui.End).
-								PaddingX(6)
-							for id := range values {
-								name := locales.Label(v.format.NameKey(id))
-								if query != "" &&
-									!strings.Contains(
-										strings.ToLower(name),
-										query,
-									) &&
-									!strings.EqualFold(
-										query,
-										fmt.Sprintf("%02X", id),
-									) &&
-									!strings.EqualFold(
-										query,
-										fmt.Sprintf("0x%02X", id),
-									) {
-									continue
-								}
-								matched = true
-								ui.Textf(c, "%02X  %s", id, name).
-									SingleLine().
-									Tooltip(name)
-								a.terrainGlobalField(c, v, gd, id, name)
-							}
-						})
-				})
+			available := max(
+				float32(300),
+				components.ContentWidth(c, a.state, a.sidebar, 40),
+			)
+			components.FluidMatrix(
+				c.Key("globals-table"),
+				available,
+				260,
+				320,
+				[]ui.Track{ui.Fixed(154), ui.Fr(1)},
+				func() {
+					ui.Text(c, locales.TerrainName()).Bold()
+					ui.Text(c, terrainColumn(gd.draft.Kind())).
+						FontSize(components.FontCaption).
+						TextAlign(ui.End).
+						PaddingX(6)
+					for id := range values {
+						name := locales.Label(v.format.NameKey(id))
+						if query != "" &&
+							!strings.Contains(
+								strings.ToLower(name),
+								query,
+							) &&
+							!strings.EqualFold(
+								query,
+								fmt.Sprintf("%02X", id),
+							) &&
+							!strings.EqualFold(
+								query,
+								fmt.Sprintf("0x%02X", id),
+							) {
+							continue
+						}
+						matched = true
+						ui.Textf(c, "%02X  %s", id, name).
+							SingleLine().
+							Tooltip(name)
+						a.terrainGlobalField(c, v, gd, id, name)
+					}
+				},
+			)
 			if !matched {
 				ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
 			}

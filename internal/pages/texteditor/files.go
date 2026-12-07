@@ -204,63 +204,61 @@ func (p *Page) fileReview(c *ui.Context) {
 		}
 	}
 	current := p.fileDraft.Current(p.state.Session.Texts)
-	ui.Scroll(c.Key("file-review")).
-		Grow(1).
+	ui.Column(c.Key("file-review")).
+		Fill().
 		MinHeight(0).
-		Padding(12).
-		Gap(8).
+		Padding(16).
+		Gap(10).
 		Children(func() {
-			ui.Text(c.Key("filename"), p.fileName).
-				Bold().
-				SingleLine().
-				Tooltip(p.fileName)
-			if p.fileErr != nil {
-				ui.Text(c, components.ErrorText(p.fileErr)).
-					TextColor(c.Theme().Danger).
-					Tooltip(p.fileErr.Error())
-			}
-			ui.Row(c.Key("actions")).Wrap().Gap(8).Children(func() {
-				ui.PrimaryButton(c, locales.TextFileApply()).
-					Disabled(p.state.Busy || p.fileErr != nil || !p.filePlan.Current(p.state.Session.Texts)).
-					OnClick(func() {
-						p.fileErr = p.state.Edit(
-							func() error {
-								return p.state.Session.Texts.ApplyImport(
-									p.filePlan,
-								)
-							},
-						)
-						if p.fileErr != nil {
-							return
-						}
-						for _, row := range p.fileRows {
-							if row.Changed {
-								delete(p.drafts, row.ID)
+			components.PageHeader(c.Key("file-review-header"), components.PageHeaderOptions{
+				Title: p.fileName,
+				Actions: func() {
+					ui.PrimaryButton(c, locales.TextFileApply()).
+						Disabled(p.state.Busy || p.fileErr != nil || !p.filePlan.Current(p.state.Session.Texts)).
+						OnClick(func() {
+							p.fileErr = p.state.Edit(
+								func() error {
+									return p.state.Session.Texts.ApplyImport(
+										p.filePlan,
+									)
+								},
+							)
+							if p.fileErr != nil {
+								return
 							}
-						}
-						p.state.HistoryEpoch++
-						p.closeFileReview(c)
-						p.refresh()
-					})
-				ui.Button(c.Key("choose"), locales.TextFileChoose()).
-					Bind(&p.reviewFocus).
-					Disabled(p.state.Busy || p.importFile == nil).
-					OnClick(p.chooseFile)
-				ui.Button(c, locales.TextFileReturn()).
-					Disabled(p.state.Busy).
-					OnClick(func() {
-						p.closeFileReview(c)
-					})
+							for _, row := range p.fileRows {
+								if row.Changed {
+									delete(p.drafts, row.ID)
+								}
+							}
+							p.state.HistoryEpoch++
+							p.closeFileReview(c)
+							p.refresh()
+						})
+					ui.Button(c.Key("choose"), locales.TextFileChoose()).
+						Bind(&p.reviewFocus).
+						Disabled(p.state.Busy || p.importFile == nil).
+						OnClick(p.chooseFile)
+					ui.Button(c, locales.TextFileReturn()).
+						Disabled(p.state.Busy).
+						OnClick(func() {
+							p.closeFileReview(c)
+						})
+				},
 			})
+			components.InlineError(c, p.fileErr)
 			if !current {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
 			for _, row := range p.fileRows {
 				if draft := p.drafts[row.ID]; row.Changed && row.Err == nil &&
 					draft != nil &&
 					draft.text != draft.original {
-					ui.Text(c, locales.TextFileReplaceDrafts()).
-						TextColor(c.Theme().Warning)
+					components.NoticeBanner(
+						c.Key("draft-replace"),
+						c.Theme().Warning,
+						locales.TextFileReplaceDrafts(),
+					)
 					break
 				}
 			}
@@ -278,10 +276,11 @@ func (p *Page) fileReview(c *ui.Context) {
 						len(p.fileRows)-changed-invalid,
 						locales.TextFileErrors(),
 						invalid,
-					)
+					).FontSize(components.FontCaption).FontFeatures("tnum")
 					if p.filePlan != nil {
 						ui.Textf(c, "+%d B", p.filePlan.AddedBytes()).
 							FontSize(components.FontCaption).
+							FontFeatures("tnum").
 							TextColor(c.Theme().TextMuted)
 					}
 				})
@@ -289,69 +288,73 @@ func (p *Page) fileReview(c *ui.Context) {
 			p.fileList.Key = func(index int) any {
 				return p.fileRows[index].ID
 			}
-			ui.Table(c.Key("entries"), &p.fileList, []ui.TableColumn{
-				{
-					ID:    "id",
-					Title: "ID",
-					Width: 70,
-				},
-				{
-					ID:    "line",
-					Title: locales.TextFileLine(),
-					Width: 100,
-				},
-				{
-					ID:    "status",
-					Title: locales.TextFileStatus(),
-					Width: 100,
-				},
-				{
-					ID:    "text",
-					Title: locales.TextContent(),
-				},
-			}, len(p.fileRows), func(index, column int) {
-				row := p.fileRows[index]
-				switch column {
-				case 0:
-					ui.Textf(c, "%04X", row.ID).FontFeatures("tnum")
-				case 1:
-					ui.Textf(c, "%d", row.Line).FontFeatures("tnum")
-				case 2:
-					ui.Text(c, fileRowStatus(row))
-				default:
-					if row.Err != nil {
-						ui.Text(c, components.ErrorText(row.Err)).
-							SingleLine().
-							TextColor(c.Theme().Danger)
-					} else {
-						ui.Text(c, strings.ReplaceAll(row.After, "\n", " ")).
-							SingleLine()
+			ratio := float32(0.45)
+			ui.SplitVerticalPercent(c.Key("file-review-split"), &ratio, func() {
+				ui.Table(c.Key("entries"), &p.fileList, []ui.TableColumn{
+					{
+						ID:    "id",
+						Title: "ID",
+						Width: 70,
+						Fixed: true,
+					},
+					{
+						ID:    "line",
+						Title: locales.TextFileLine(),
+						Width: 90,
+						Fixed: true,
+					},
+					{
+						ID:    "status",
+						Title: locales.TextFileStatus(),
+						Width: 100,
+						Fixed: true,
+					},
+					{
+						ID:    "text",
+						Title: locales.TextContent(),
+					},
+				}, len(p.fileRows), func(index, column int) {
+					row := p.fileRows[index]
+					switch column {
+					case 0:
+						ui.Textf(c, "%04X", row.ID).FontFeatures("tnum")
+					case 1:
+						ui.Textf(c, "%d", row.Line).FontFeatures("tnum")
+					case 2:
+						ui.Text(c, fileRowStatus(row))
+					default:
+						if row.Err != nil {
+							ui.Text(c, components.ErrorText(row.Err)).
+								SingleLine().
+								TextColor(c.Theme().Danger)
+						} else {
+							ui.Text(c, strings.ReplaceAll(row.After, "\n", " ")).
+								SingleLine()
+						}
 					}
-				}
-			}).Height(float32(min(220, max(80, (len(p.fileRows)+1)*30)))).Disabled(p.state.Busy)
-			ui.Column(c.Key("details")).Gap(8).Children(func() {
-				if p.fileSelection < 0 || p.fileSelection >= len(p.fileRows) {
-					return
-				}
-				row := p.fileRows[p.fileSelection]
-				if row.Err != nil {
-					ui.Text(c, components.ErrorText(row.Err)).
-						TextColor(c.Theme().Danger)
-				}
-				ui.Column(c.Key(row.ID)).Gap(8).Children(func() {
-					p.comparisonView(c, row)
-					if p.filePlan != nil && row.Changed {
-						ui.Text(c, locales.TextEditSummary(fmt.Sprintf("0x%04X", row.ID), len(row.Uses))).
-							FontSize(components.FontCaption)
-						components.TextUses(
-							c.Key("file-uses"),
-							p.state,
-							row.Uses,
-							!row.UsesIncomplete,
-							p.openUse,
-						)
+				}).Fill().Disabled(p.state.Busy)
+			}, func() {
+				ui.Scroll(c.Key("details")).Fill().Padding(8, 0, 0, 0).Gap(8).Children(func() {
+					if p.fileSelection < 0 || p.fileSelection >= len(p.fileRows) {
+						return
 					}
+					row := p.fileRows[p.fileSelection]
+					components.InlineError(c, row.Err)
+					ui.Column(c.Key(row.ID)).Gap(8).Children(func() {
+						p.comparisonView(c, row)
+						if p.filePlan != nil && row.Changed {
+							ui.Text(c, locales.TextEditSummary(fmt.Sprintf("0x%04X", row.ID), len(row.Uses))).
+								FontSize(components.FontCaption)
+							components.TextUses(
+								c.Key("file-uses"),
+								p.state,
+								row.Uses,
+								!row.UsesIncomplete,
+								p.openUse,
+							)
+						}
+					})
 				})
-			})
+			}).Grow(1).MinHeight(0)
 		})
 }

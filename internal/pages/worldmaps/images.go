@@ -1,6 +1,8 @@
 package worldmaps
 
 import (
+	"strings"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
@@ -13,7 +15,7 @@ import (
 // discoverable instead of buried inside a specific route's detail view.
 func (p *Page) viewImages(c *ui.Context) {
 	if !p.state.Session.WorldMap.Available() {
-		ui.Text(c, locales.WorldmapUnavailable()).Padding(16)
+		components.EmptyPane(c, locales.WorldmapUnavailable())
 		return
 	}
 	tone := worldmap.BackgroundTone(p.backgroundTone)
@@ -26,62 +28,75 @@ func (p *Page) viewImages(c *ui.Context) {
 		b.shownImage = shown
 		b.shownBitmap = ui.NewBitmap(shown).Pixelated()
 	}
+	available := components.ContentWidth(c, p.state, 0, 32)
 	ui.Scroll(c.Key("worldmap-images-page")).
 		Fill().
 		MinWidth(0).
 		Padding(16).
 		Gap(14).
 		Children(func() {
-			ui.Column(c.Key("images-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Text(c, locales.WorldmapImagesTab()).
-						FontSize(components.FontSectionTitle).
-						Bold().
-						Role(ui.RoleHeading).
-						Level(1)
-					ui.Text(c, locales.WorldmapImageDrafts()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				})
-			ui.Row(c.Key("image-tools")).
-				Wrap().
-				Gap(8).
-				AlignItems(ui.Center).
-				Children(func() {
-					ui.Tabs(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
-						Label(locales.WorldmapBackgroundTone()).
-						Disabled(p.state.Busy).
-						OnChange(p.cancelBackgroundImports)
-				})
-			if bgErr != nil {
-				ui.Text(c, components.ErrorText(bgErr)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().Danger)
-			} else if b.shownBitmap != nil {
-				t := c.Theme()
-				ui.Box(c.Key("worldmap-bg-stage")).
-					AlignSelf(ui.Start).
-					Padding(8).
-					Background(components.StageSurface(t)).
-					Border(1, t.Border).
-					Radius(t.Radius).
-					Shrink(0).
-					Children(func() {
-						ui.Image(c.Key("worldmap-bg-preview"), b.shownBitmap).
-							Size(worldmap.MapWidth, worldmap.MapHeight).
-							Shrink(0).
-							Label(locales.WorldmapBackgroundTone())
-					})
-			}
-			ui.Column(c.Key("image-file-actions")).Gap(12).Children(func() {
-				p.backgroundFiles(c)
-				p.backgroundPreview(c)
-				p.roadTilesetFiles(c)
-				p.roadTilesetPreview(c)
+			components.PageHeader(c.Key("images-header"), components.PageHeaderOptions{
+				Title: locales.WorldmapImagesTab(),
+				Help: strings.Join([]string{
+					locales.WorldmapImageDrafts(),
+					locales.WorldmapBackgroundFormat(),
+					locales.WorldmapDarkBackgroundFormat(),
+					locales.WorldmapRoadTilesetFormat(),
+				}, "\n\n"),
 			})
+			components.SplitPane(
+				c.Key("images-split"),
+				available,
+				components.SplitPaneOptions{
+					Breakpoint:        840,
+					PrimaryRatio:      0.55,
+					PrimaryMinWidth:   400,
+					SecondaryMinWidth: 320,
+					Gap:               20,
+				},
+				func(leftWidth float32) {
+					ui.Column(c.Key("background-section")).Gap(10).Children(func() {
+						components.CanvasToolbar(
+							c.Key("bg-toolbar"),
+							func() {
+								ui.Segmented(c.Key("background-tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
+									Label(locales.WorldmapBackgroundTone()).
+									Disabled(p.state.Busy).
+									OnChange(p.cancelBackgroundImports)
+							},
+							func() {
+								p.backgroundFiles(c)
+							},
+						)
+						if bgErr != nil {
+							components.InlineError(c, bgErr)
+						} else if b.shownBitmap != nil {
+							t := c.Theme()
+							ui.ScrollHorizontal(c.Key("worldmap-bg-stage")).
+								Width(min(float32(worldmap.MapWidth+18), max(120, leftWidth))).
+								MaxWidthPercent(100).
+								Padding(8).
+								Background(components.StageSurface(t)).
+								Border(1, t.Border).
+								Radius(t.Radius).
+								Shrink(0).
+								Children(func() {
+									ui.Image(c.Key("worldmap-bg-preview"), b.shownBitmap).
+										Size(worldmap.MapWidth, worldmap.MapHeight).
+										Shrink(0).
+										Label(locales.WorldmapBackgroundTone())
+								})
+						}
+						p.backgroundPreview(c)
+					})
+				},
+				func(_ float32) {
+					ui.Column(c.Key("road-tileset-section")).Gap(10).Children(func() {
+						components.SectionHeader(c, locales.WorldmapRoadTools(), "", nil)
+						p.roadTilesetFiles(c)
+						p.roadTilesetPreview(c)
+					})
+				},
+			)
 		})
 }

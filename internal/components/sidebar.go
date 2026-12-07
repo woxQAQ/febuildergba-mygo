@@ -6,6 +6,13 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 )
 
+// Standard sidebar initial widths keep the vertical split consistent when
+// switching across pages instead of jumping arbitrarily.
+const (
+	SidebarCompact float32 = 260
+	SidebarWide    float32 = 310
+)
+
 // Sidebar retains the preferred navigation width while making room for the
 // editor when the window narrows, the navigation rail expands or the interface
 // zoom increases.
@@ -29,9 +36,10 @@ func (s *Sidebar) Render(
 		s.preferred = initial
 	}
 	width := WorkspaceWidth(c, state)
+	maxShown := max(float32(160), min(float32(460), width-420))
 	if width != s.available {
 		s.available = width
-		s.shown = min(s.preferred, max(120, width-420))
+		s.shown = min(max(160, s.preferred), maxShown)
 	}
 	return ui.Split(c, &s.shown, func() {
 		t := c.Theme()
@@ -41,6 +49,7 @@ func (s *Sidebar) Render(
 		SplitReset(initial).
 		Grow(1).
 		OnChange(func() {
+			s.shown = min(max(160, s.shown), maxShown)
 			s.preferred = s.shown
 		})
 }

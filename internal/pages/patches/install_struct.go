@@ -44,109 +44,130 @@ func (p *Page) installStruct(
 		draft := st.structDraft
 		definitionDefinition := definition
 		current := draft.Current(editor)
+		components.CanvasToolbar(
+			c.Key("struct-toolbar"),
+			func() {
+				ui.Text(c, locales.PatchesInstallRecord()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				components.TextDraft(
+					p.state,
+					ui.TextInput(c.Key("record-index"), &st.record).
+						Width(68).
+						Height(26).
+						Padding(3, 6).
+						FontFeatures("tnum").TextAlign(ui.End).
+						Label(locales.PatchesInstallRecord()).
+						Tooltip(locales.PatchesInstallRecordHelp()).
+						Disabled(p.state.Busy || !current),
+				)
+				ui.Button(c, locales.PatchesInstallRecordOpen()).
+					Disabled(p.state.Busy || !current).
+					OnClick(func() {
+						record, err := input.ParseInteger(st.record)
+						if err != nil {
+							st.err = err
+							return
+						}
+						idx := int(record)
+						st.openRecord(editor, definition, idx)
+						if idx >= 0 && idx < table.Count {
+							st.page = (idx / structRecordPage) * structRecordPage
+						}
+					})
+			},
+			func() {
+				p.structExpand(c, editor, definition, st, table)
+			},
+			func() {
+				p.structData(c, editor, definition, st)
+			},
+		)
+		ui.Textf(c, "%s 0x%08X · %d×%d B",
+			locales.PatchesInstallTable(),
+			draft.Address(),
+			table.Count,
+			table.Size,
+		).
+			FontSize(components.FontCaption).
+			Font("monospace").
+			TextColor(c.Theme().TextMuted)
 		p.structList(c, editor, definition, st, table)
-		p.structExpand(c, editor, definition, st, table)
-		p.structData(c, editor, definition, st)
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			components.TextDraft(
-				p.state,
-				ui.TextInput(c, &st.record).
-					Width(70).
-					Height(26).
-					Padding(3, 6).
-					FontFeatures("tnum").TextAlign(ui.End).
-					Label(locales.PatchesInstallRecord()).
-					Tooltip(locales.PatchesInstallRecordHelp()).
-					Disabled(p.state.Busy || !current),
-			)
-			ui.Button(c, locales.PatchesInstallRecordOpen()).
-				Disabled(p.state.Busy || !current).
-				OnClick(func() {
-					record, err := input.ParseInteger(st.record)
-					if err != nil {
-						st.err = err
-						return
-					}
-					idx := int(record)
-					st.openRecord(editor, definition, idx)
-					if idx >= 0 && idx < table.Count {
-						st.page = (idx / structRecordPage) * structRecordPage
-					}
-				})
-			ui.Textf(c, "%s 0x%08X · %d×%d B",
-				locales.PatchesInstallTable(),
-				draft.Address(),
-				table.Count,
-				table.Size,
-			).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		})
 		fields := draft.Fields()
 		values := draft.Values()
 		// Field values that name a record or a text show that name beside them.
 		references := links{
 			session: p.state.Session,
 		}
-		for position, field := range fields {
-			ui.Row(c.Key(position)).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, structFieldLabel(field, position)).
-					Width(180).
-					FontSize(components.FontCaption)
-				if options := p.comboOptions(definitionDefinition,
-					field.Kind); len(options) > 0 {
-					p.structCombo(c, st, draft, position, options, current)
-					ui.Textf(c, "%d B", field.Width).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-					return
+		components.FieldFlow(c.Key("struct-fields")).Children(func() {
+			for position, field := range fields {
+				label := structFieldLabel(field, position)
+				help := fmt.Sprintf("%s (%d B)", label, field.Width)
+				options := p.comboOptions(definitionDefinition, field.Kind)
+				cell := components.FieldCell(c.Key(position), label, help, func() {
+					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+						if len(options) > 0 {
+							p.structCombo(c, st, draft, position, options, current)
+							return
+						}
+						components.TextDraft(
+							p.state,
+							ui.TextInput(c.Key("input"), &st.inputs[position]).
+								Grow(1).
+								MinWidth(0).
+								Height(26).
+								Padding(3, 6).
+								FontFeatures("tnum").TextAlign(ui.End).
+								Label(label).
+								Tooltip(help).
+								Disabled(p.state.Busy || !current).
+								OnChange(func() {
+									st.plan = nil
+									value, err := input.ParseInteger(st.inputs[position])
+									if err != nil {
+										st.err = err
+										return
+									}
+									// The draft refuses a value wider than the field.
+									converted := uint32(
+										value,
+									) // #nosec G115 -- width checked by Set.
+									if err = draft.Set(position, converted); err != nil {
+										st.err = err
+										return
+									}
+									st.err = nil
+								}),
+						)
+						if thumb := st.thumbnail(references, field.Kind,
+							values[position]); thumb != nil {
+							ui.Image(c, thumb).
+								Size(24, 24).
+								Shrink(0).
+								Label(label)
+						}
+					})
+					if name, ok := references.Label(field.Kind,
+						values[position]); ok && name != "" {
+						ui.Text(c, name).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted).
+							SingleLine().
+							Selectable()
+					}
+				})
+				if len(options) > 0 {
+					cell.Basis(220).Grow(1).MaxWidth(320).MaxWidthPercent(100)
+				} else {
+					w := float32(116)
+					if field.Width >= 4 {
+						w = 148
+					}
+					cell.Width(w).MaxWidthPercent(100)
 				}
-				components.TextDraft(
-					p.state,
-					ui.TextInput(c.Key("input"), &st.inputs[position]).
-						Width(90).
-						Height(26).
-						Padding(3, 6).
-						FontFeatures("tnum").TextAlign(ui.End).
-						Label(structFieldLabel(field, position)).
-						Disabled(p.state.Busy || !current).
-						OnChange(func() {
-							st.plan = nil
-							value, err := input.ParseInteger(st.inputs[position])
-							if err != nil {
-								st.err = err
-								return
-							}
-							// The draft refuses a value wider than the field.
-							converted := uint32(
-								value,
-							) // #nosec G115 -- width checked by Set.
-							if err = draft.Set(position, converted); err != nil {
-								st.err = err
-								return
-							}
-							st.err = nil
-						}),
-				)
-				ui.Textf(c, "%d B", field.Width).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				if name, ok := references.Label(field.Kind,
-					values[position]); ok && name != "" {
-					ui.Text(c, name).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted).
-						Selectable()
-				}
-				if thumb := st.thumbnail(references, field.Kind,
-					values[position]); thumb != nil {
-					ui.Image(c, thumb).
-						Size(24, 24).
-						Label(structFieldLabel(field, position))
-				}
-			})
-			_ = values
-		}
+				_ = values
+			}
+		})
 		if st.err != nil {
 			ui.Text(c, components.ErrorText(st.err)).
 				FontSize(components.FontCaption).
@@ -212,39 +233,29 @@ func (p *Page) structList(
 			FontSize(components.FontCaption).
 			FontFeatures("tnum").
 			TextColor(c.Theme().TextMuted)
-		if from > 0 {
-			ui.Button(c.Key("prev"), locales.PatchesRecordsPrev()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					st.page = max(0, from-structRecordPage)
-				})
-		}
-		if to < table.Count {
-			ui.Button(c.Key("next"), locales.PatchesRecordsNext()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					st.page = to
-				})
-		}
+		ui.Button(c.Key("prev"), locales.PatchesRecordsPrev()).
+			Disabled(p.state.Busy || from == 0).
+			OnClick(func() {
+				st.page = max(0, from-structRecordPage)
+			})
+		ui.Button(c.Key("next"), locales.PatchesRecordsNext()).
+			Disabled(p.state.Busy || to >= table.Count).
+			OnClick(func() {
+				st.page = to
+			})
 	})
 	ui.Row(c.Key("struct-records")).Wrap().Gap(4).Children(func() {
 		for index := from; index < to; index++ {
 			record := index
 			name := fmt.Sprintf("#%d %s", index,
 				p.structRecordName(snapshot, definition, table, index))
-			if record == st.structDraft.Index() {
-				ui.PrimaryButton(c.Key(record), name).
-					Disabled(p.state.Busy).
-					OnClick(func() {
-						st.record = strconv.Itoa(record)
-						st.openRecord(editor, definition, record)
-					})
-				continue
-			}
-			ui.Button(c.Key(record), name).Disabled(p.state.Busy).OnClick(func() {
-				st.record = strconv.Itoa(record)
-				st.openRecord(editor, definition, record)
-			})
+			ui.Button(c.Key(record), name).
+				Selected(record == st.structDraft.Index()).
+				Disabled(p.state.Busy).
+				OnClick(func() {
+					st.record = strconv.Itoa(record)
+					st.openRecord(editor, definition, record)
+				})
 		}
 	})
 }
@@ -311,11 +322,14 @@ func (p *Page) structExpand(
 	if st.expand == "" {
 		st.expand = strconv.Itoa(table.Count)
 	}
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, locales.PatchesInstallExpand()).
+			FontSize(components.FontCaption).
+			TextColor(c.Theme().TextMuted)
 		components.TextDraft(
 			p.state,
 			ui.TextInput(c, &st.expand).
-				Width(70).
+				Width(68).
 				Height(26).
 				Padding(3, 6).
 				FontFeatures("tnum").TextAlign(ui.End).
@@ -422,7 +436,9 @@ func (p *Page) structCombo(
 		}
 	}
 	ui.Select(c, &st.inputs[position], labels).
-		Width(220).
+		Grow(1).
+		MinWidth(0).
+		MaxWidthPercent(100).
 		Label(structFieldLabel(draft.Fields()[position], position)).
 		Disabled(p.state.Busy || !current).
 		OnChange(func() {
@@ -495,7 +511,7 @@ func (st *installState) openRecord(
 	st.structDraft, st.plan, st.err = draft, nil, nil
 	st.inputs = make([]string, len(draft.Values()))
 	for position, value := range draft.Values() {
-		st.inputs[position] = fmt.Sprintf("%X", value)
+		st.inputs[position] = fmt.Sprintf("0x%X", value)
 	}
 }
 

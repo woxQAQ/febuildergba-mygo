@@ -59,10 +59,12 @@ func (page *Page) movement(
 		!draft.data.Current(page.state.Session.Events)
 	steps, err := draft.data.Movement(draft.selected, field.ID)
 	ui.Column(c.Key(key)).Gap(8).Children(func() {
-		ui.Text(c, locales.Label(field.ID))
-		ui.Text(c, locales.Label("script_movement_editor_help")).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		components.SectionHeader(
+			c,
+			locales.Label(field.ID),
+			"",
+			nil,
+		).Tooltip(locales.Label("script_movement_editor_help"))
 		if err != nil {
 			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().TextMuted)
 			ui.Button(c, locales.Label("script_movement_create")).
@@ -117,6 +119,7 @@ func (page *Page) movement(
 		ui.Row(c).Wrap().Gap(8).Children(func() {
 			ui.Select(c.Key("step"), &state.selected, captions).
 				Width(230).
+				MaxWidthPercent(100).
 				Label(locales.Label("script_movement_step")).
 				Disabled(disabled)
 			if steps[index].Command == 9 || steps[index].Command == 12 {
@@ -191,6 +194,7 @@ func (page *Page) movement(
 		ui.Row(c).Wrap().Gap(8).Children(func() {
 			ui.Select(c.Key("command"), &state.command, commands).
 				Width(230).
+				MaxWidthPercent(100).
 				Label(locales.ScriptNewCommand()).
 				Disabled(disabled)
 			ui.Button(c, locales.Label("script_movement_insert")).

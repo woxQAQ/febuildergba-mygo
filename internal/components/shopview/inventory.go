@@ -10,7 +10,6 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
-	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -81,9 +80,85 @@ func (view *View) Render(
 	}
 	view.selected = max(0, min(view.selected, inventory.Count()-1))
 	items := inventory.Items()
-	ui.Textf(c, "%d / %d", len(items), shop.MaxItems).
-		FontSize(components.FontCaption).
-		Tooltip(locales.ShopCapacityHelp())
+	components.SectionHeader(
+		c.Key("inventory-header"),
+		fmt.Sprintf("%s (%d / %d)", locales.ShopInventory(), len(items), shop.MaxItems),
+		"",
+		func() {
+			components.CrudBar(c.Key("inventory-crud"), disabled, components.CrudActions{
+				Add: components.CrudAction{
+					Label:    locales.ShopAdd(),
+					Disabled: len(items) >= shop.MaxItems,
+					OnClick: func() {
+						if state.SetErr(inventory.Add(1)); state.Err == nil {
+							view.rows = append(
+								view.rows,
+								newInput(state, shop.Item{
+									ID: 1,
+								}),
+							)
+							view.selected = inventory.Count() - 1
+							changed()
+							view.list.ScrollTo(view.selected, ui.Center)
+							view.itemFocus.Focus(c)
+						}
+					},
+				},
+				MoveUp: components.CrudAction{
+					Label:    locales.MoveUp(),
+					Disabled: len(items) == 0 || view.selected <= 0,
+					OnClick: func() {
+						from, to := view.selected, view.selected-1
+						if state.SetErr(
+							inventory.Move(from, to),
+						); state.Err == nil {
+							row := view.rows[from]
+							view.rows = slices.Delete(view.rows, from, from+1)
+							view.rows = slices.Insert(view.rows, to, row)
+							view.selected = to
+							changed()
+						}
+					},
+				},
+				MoveDown: components.CrudAction{
+					Label:    locales.MoveDown(),
+					Disabled: len(items) == 0 || view.selected+1 >= len(items),
+					OnClick: func() {
+						from, to := view.selected, view.selected+1
+						if state.SetErr(
+							inventory.Move(from, to),
+						); state.Err == nil {
+							row := view.rows[from]
+							view.rows = slices.Delete(view.rows, from, from+1)
+							view.rows = slices.Insert(view.rows, to, row)
+							view.selected = to
+							changed()
+						}
+					},
+				},
+				Remove: components.CrudAction{
+					Label:    locales.ShopRemove(),
+					Disabled: len(items) == 0,
+					OnClick: func() {
+						if state.SetErr(inventory.Remove(
+							view.selected,
+						)); state.Err == nil {
+							view.rows = slices.Delete(
+								view.rows,
+								view.selected,
+								view.selected+1,
+							)
+							view.selected = min(
+								view.selected,
+								max(0, inventory.Count()-1),
+							)
+							changed()
+						}
+					},
+				},
+			})
+		},
+	)
 	if len(items) == 0 {
 		ui.Text(c, locales.ShopEmpty()).
 			TextColor(c.Theme().TextMuted)
@@ -115,62 +190,6 @@ func (view *View) Render(
 	// Removing the selected key can leave the list without a selection during
 	// this build. Keep the inspector on the nearest remaining inventory row.
 	view.selected = max(0, min(view.selected, len(items)-1))
-	ui.Row(c).Wrap().Gap(6).Children(func() {
-		components.ActionButton(c, icons.Lucide.Plus(), locales.ShopAdd()).
-			Disabled(disabled || len(items) >= shop.MaxItems).
-			OnClick(func() {
-				if state.SetErr(inventory.Add(1)); state.Err == nil {
-					view.rows = append(
-						view.rows,
-						newInput(state, shop.Item{
-							ID: 1,
-						}),
-					)
-					view.selected = inventory.Count() - 1
-					changed()
-					view.list.ScrollTo(view.selected, ui.Center)
-					view.itemFocus.Focus(c)
-				}
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.ShopRemove()).
-			Disabled(disabled || len(items) == 0).
-			OnClick(func() {
-				if state.SetErr(inventory.Remove(
-					view.selected,
-				)); state.Err == nil {
-					view.rows = slices.Delete(
-						view.rows,
-						view.selected,
-						view.selected+1,
-					)
-					view.selected = min(
-						view.selected,
-						max(0, inventory.Count()-1),
-					)
-					changed()
-				}
-			})
-		for _, direction := range []int{-1, 1} {
-			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
-			if direction > 0 {
-				icon, caption = icons.Lucide.ArrowDown(), locales.MoveDown()
-			}
-			components.ActionButton(c.Key(direction), icon, caption).
-				Disabled(disabled || view.selected+direction < 0 || view.selected+direction >= len(items)).
-				OnClick(func() {
-					from, to := view.selected, view.selected+direction
-					if state.SetErr(
-						inventory.Move(from, to),
-					); state.Err == nil {
-						row := view.rows[from]
-						view.rows = slices.Delete(view.rows, from, from+1)
-						view.rows = slices.Insert(view.rows, to, row)
-						view.selected = to
-						changed()
-					}
-				})
-		}
-	})
 	if len(items) == 0 {
 		return
 	}

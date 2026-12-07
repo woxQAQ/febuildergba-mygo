@@ -146,13 +146,16 @@ func (viewer *Page) View(c *ui.Context) {
 			Children(func() {
 				ui.SearchField(c.Key("search"), &viewer.query).
 					Bind(&viewer.search).
+					Basis(260).
 					Grow(1).
-					MinWidth(220).
+					MinWidth(200).
+					MaxWidth(380).
 					Label(locales.LogSearch()).
 					Placeholder(locales.LogSearch())
 				ui.Select(c.Key("level"), &viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
 					Width(128).
 					Label(locales.LogMinimumLevel())
+				ui.Box(c).Grow(1)
 				viewer.actions(c)
 			})
 		ui.SplitVerticalPercent(c.Key("log-panes"), &viewer.split, func() {
@@ -213,7 +216,7 @@ func (viewer *Page) actions(c *ui.Context) {
 			OnClick(func() {
 				viewer.copyFiltered(c)
 			})
-		ui.Button(c.Key("clear"), locales.LogClearView()).
+		components.ActionButton(c.Key("clear"), icons.Lucide.Trash(), locales.LogClearView()).
 			Tooltip(locales.LogClearHelp()).
 			OnClick(func() {
 				if viewer.source != nil {
@@ -230,13 +233,7 @@ func (viewer *Page) actions(c *ui.Context) {
 
 func (viewer *Page) table(c *ui.Context) {
 	if len(viewer.rows) == 0 {
-		ui.Column(c).
-			Fill().
-			Padding(16).
-			Children(func() {
-				ui.Text(c, locales.LogNoEntries()).
-					TextColor(c.Theme().TextMuted)
-			})
+		components.EmptyPane(c, locales.LogNoEntries())
 		return
 	}
 	viewer.list.Selected = &viewer.selection
@@ -286,9 +283,9 @@ func (viewer *Page) table(c *ui.Context) {
 				}
 			}
 		case 2:
-			ui.Text(c, entry.Operation).SingleLine()
+			components.TableCell(c, entry.Operation)
 		case 3:
-			ui.Text(c, entry.Message).SingleLine()
+			components.TableCell(c, entry.Message)
 		}
 	}).
 		Grow(1).

@@ -139,12 +139,12 @@ func (a *form) itemOptionField(
 		})
 }
 
-func (a *form) itemNumberGrid(
+func (a *form) itemNumberFlow(
 	c *ui.Context,
 	row records.Row,
 	table *records.Table,
 	ids []string,
-	columns int,
+	cellWidth float32,
 ) {
 	var fields []records.Field
 	for _, id := range ids {
@@ -155,18 +155,20 @@ func (a *form) itemNumberGrid(
 	if len(fields) == 0 {
 		return
 	}
-	ui.Grid(c).
-		Columns(min(columns, len(fields))).
-		GapX(12).
-		GapY(8).
-		Children(func() {
-			for _, field := range fields {
-				ui.Column(c.Key(field.ID)).MinWidth(0).Gap(4).Children(func() {
+	components.FieldFlow(c).Children(func() {
+		for _, field := range fields {
+			ui.Column(c.Key(field.ID)).
+				Width(cellWidth).
+				MaxWidthPercent(100).
+				MinWidth(0).
+				Gap(4).
+				Children(func() {
 					label := locales.Label(field.ID)
 					caption := ui.Text(c, label).
 						Label(a.fieldLabel(records.Items, field)).
 						SingleLine().
 						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted).
 						Tooltip(label)
 					value, err := a.state.Session.Records.Value(
 						records.Items,
@@ -185,6 +187,6 @@ func (a *form) itemNumberGrid(
 						WidthPercent(100).
 						MinWidth(0)
 				})
-			}
-		})
+		}
+	})
 }

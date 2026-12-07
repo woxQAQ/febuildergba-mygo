@@ -72,73 +72,96 @@ func (a *Page) referencesSection(c *ui.Context) {
 		return
 	}
 	report := a.refs.report
-	muted := c.Theme().TextMuted
-	ui.Column(c.Key("references")).Gap(4).Children(func() {
-		ui.Text(c, locales.HexDeclaredRegions()).TextColor(muted)
-		if len(report.Covered) == 0 {
-			ui.Text(c, locales.HexDeclaredNone()).TextColor(muted)
-		}
-		for index, node := range report.Covered {
-			if index == referenceLimit {
-				ui.Textf(c, "+%d", len(report.Covered)-referenceLimit).
+	t := c.Theme()
+	muted := t.TextMuted
+	ui.Scroll(c.Key("references")).
+		Shrink(0).
+		MaxHeight(160).
+		Padding(8, 10).
+		Gap(4).
+		Background(components.StageSurface(t)).
+		Border(1, t.Border).
+		Radius(t.Radius).
+		Children(func() {
+			ui.Text(c, locales.HexDeclaredRegions()).
+				FontSize(components.FontCaption).
+				TextColor(muted)
+			if len(report.Covered) == 0 {
+				ui.Text(c, locales.HexDeclaredNone()).
+					FontSize(components.FontCaption).
 					TextColor(muted)
-				break
 			}
-			label := fmt.Sprintf(
-				"0x%08X–0x%08X  %s",
-				node.Start,
-				node.End-1,
-				components.OwnerLabel(node.Owner),
-			)
-			ui.Row(c.Key(fmt.Sprintf("covered-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
-				components.LinkButton(
-					c,
-					label,
-					true,
-					a.state.Busy,
-					func() {
-						a.jump(node.Start)
-					},
+			for index, node := range report.Covered {
+				if index == referenceLimit {
+					ui.Textf(c, "+%d", len(report.Covered)-referenceLimit).
+						FontSize(components.FontCaption).
+						TextColor(muted)
+					break
+				}
+				label := fmt.Sprintf(
+					"0x%08X–0x%08X  %s",
+					node.Start,
+					node.End-1,
+					components.OwnerLabel(node.Owner),
 				)
-			})
-		}
-		ui.Text(c, locales.HexUses()).TextColor(muted)
-		if len(report.Uses) == 0 {
-			ui.Text(c, locales.HexUsesNone()).TextColor(muted)
-		}
-		for index, use := range report.Uses {
-			if index == referenceLimit {
-				ui.Textf(c, "+%d", len(report.Uses)-referenceLimit).
+				ui.Row(c.Key(fmt.Sprintf("covered-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
+					components.LinkButton(
+						c,
+						label,
+						true,
+						a.state.Busy,
+						func() {
+							a.jump(node.Start)
+						},
+					)
+				})
+			}
+			ui.Text(c, locales.HexUses()).
+				FontSize(components.FontCaption).
+				TextColor(muted)
+			if len(report.Uses) == 0 {
+				ui.Text(c, locales.HexUsesNone()).
+					FontSize(components.FontCaption).
 					TextColor(muted)
-				break
 			}
-			ui.Row(c.Key(fmt.Sprintf("use-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
-				components.LinkButton(
+			for index, use := range report.Uses {
+				if index == referenceLimit {
+					ui.Textf(c, "+%d", len(report.Uses)-referenceLimit).
+						FontSize(components.FontCaption).
+						TextColor(muted)
+					break
+				}
+				ui.Row(c.Key(fmt.Sprintf("use-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
+					components.LinkButton(
+						c,
+						useLabel(use),
+						true,
+						a.state.Busy,
+						func() {
+							a.jump(use.Address)
+						},
+					)
+				})
+			}
+			ui.Text(c, locales.HexCandidates()).
+				FontSize(components.FontCaption).
+				TextColor(muted)
+			if len(report.Candidates) == 0 {
+				ui.Text(c, locales.HexCandidatesNone()).
+					FontSize(components.FontCaption).
+					TextColor(muted)
+			} else {
+				// A candidate is not navigable: the word may be data that happens to
+				// resolve here, so the list only says the bytes are not provably unused.
+				ui.Textf(
 					c,
-					useLabel(use),
-					true,
-					a.state.Busy,
-					func() {
-						a.jump(use.Address)
-					},
-				)
-			})
-		}
-		ui.Text(c, locales.HexCandidates()).TextColor(muted)
-		if len(report.Candidates) == 0 {
-			ui.Text(c, locales.HexCandidatesNone()).TextColor(muted)
-			return
-		}
-		// A candidate is not navigable: the word may be data that happens to
-		// resolve here, so the list only says the bytes are not provably unused.
-		ui.Textf(
-			c,
-			"%d · %s",
-			len(report.Candidates),
-			offsets(report.Candidates),
-		).Font("monospace")
-	})
-	a.reuseNote(c)
+					"%d · %s",
+					len(report.Candidates),
+					offsets(report.Candidates),
+				).Font("monospace").FontSize(components.FontCaption)
+			}
+			a.reuseNote(c)
+		})
 }
 
 // reuseNote names the proven interval the read bytes belong to. Silence means the

@@ -35,9 +35,14 @@ type Page struct {
 	selected     int
 	list         ui.ListState
 	sidebar      components.Sidebar
-	installs     map[int]*installState
+	installs     map[installKey]*installState
 	detailsFor   int
 	detailsOpen  bool
+}
+
+type installKey struct {
+	index int
+	kind  string
 }
 
 type installState struct {
@@ -238,13 +243,20 @@ func (p *Page) View(c *ui.Context) {
 		return
 	}
 	p.refresh()
-	p.sidebar.Render(c, p.state, 360, func() {
+	p.sidebar.Render(c, p.state, components.SidebarWide, func() {
 		ui.Column(c.Key("patch-browser")).
 			Fill().
 			MinHeight(0).
 			Padding(12).
 			Gap(8).
 			Children(func() {
+				components.TextDraft(
+					p.state,
+					ui.SearchField(c.Key("search"), &p.query).
+						Label(locales.PatchesSearch()).
+						Placeholder(locales.PatchesSearch()).
+						Shrink(0).Disabled(p.state.Busy),
+				)
 				filterOptions := []string{
 					locales.PatchesFilterAll(),
 					locales.PatchesFilterInstalled(),
@@ -269,13 +281,6 @@ func (p *Page) View(c *ui.Context) {
 							}
 						}
 					})
-				components.TextDraft(
-					p.state,
-					ui.SearchField(c.Key("search"), &p.query).
-						Label(locales.PatchesSearch()).
-						Placeholder(locales.PatchesSearch()).
-						Shrink(0).Disabled(p.state.Busy),
-				)
 				if p.loading {
 					ui.Text(c.Key("patch-scan-status"), locales.PatchesLoading()).
 						Role(ui.RoleStatus).
@@ -292,8 +297,10 @@ func (p *Page) View(c *ui.Context) {
 					Padding(16).
 					TextColor(c.Theme().Danger)
 			case !p.loading:
-				ui.Text(c, locales.PatchesEmpty(p.state.Session.Version())).
-					Padding(16).TextColor(c.Theme().TextMuted)
+				components.EmptyPane(
+					c,
+					locales.PatchesEmpty(p.state.Session.Version()),
+				)
 			}
 			return
 		}
@@ -396,89 +403,75 @@ func (p *Page) detail(c *ui.Context) {
 	definition := p.catalog.Definitions[index]
 	evaluation := p.evaluation(index)
 	t := c.Theme()
-	ui.Scroll(c.Key(index)).Fill().Padding(16).Gap(14).Children(func() {
-		ui.Column(c.Key("patch-header")).
-			Gap(6).
-			Padding(0, 0, 12, 0).
-			BorderWidth(0, 0, 1, 0).
-			BorderColor(t.Border).
-			Children(func() {
-				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, definition.NameText(i18n.Base(i18n.Locale()))).
-						FontSize(components.FontSectionTitle).
-						Bold().Role(ui.RoleHeading).Level(1)
-					components.StatusTag(
-						c,
-						statusLabel[evaluation.Status](),
-						p.statusColor(c, evaluation.Status),
-					)
-				})
-				if evaluation.Detail != "" {
-					ui.Text(c, evaluation.Detail).
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted)
-				}
+	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
+	ui.Scroll(c.Key(index)).Fill().Padding(16).Children(func() {
+		components.FormMeasure(c, available, 0).Gap(14).Children(func() {
+			components.PageHeader(c.Key("patch-header"), components.PageHeaderOptions{
+				Title:        definition.NameText(i18n.Base(i18n.Locale())),
+				Status:       statusLabel[evaluation.Status](),
+				StatusAccent: p.statusColor(c, evaluation.Status),
+				Help:         infoText(definition, definition.Hint),
 			})
-		ui.Grid(c).
-			ColumnTracks(ui.FitContent(), ui.Fr(1)).
-			GapX(12).
-			GapY(6).
-			Children(func() {
-				fields := []struct {
-					label string
-					value string
-				}{
-					{locales.PatchesType(), patchTypeLabel(definition.Type)},
-					{locales.PatchesAuthor(), definition.Author},
-					{locales.PatchesTags(), definition.Tags},
-				}
-				for _, field := range fields {
-					if strings.TrimSpace(field.value) == "" {
-						continue
+			if evaluation.Detail != "" {
+				ui.Text(c, evaluation.Detail).
+					Font("monospace").
+					FontSize(components.FontCaption).
+					TextColor(t.TextMuted)
+			}
+			ui.Grid(c).
+				ColumnTracks(ui.FitContent(), ui.Fr(1)).
+				GapX(12).
+				GapY(6).
+				Children(func() {
+					fields := []struct {
+						label string
+						value string
+					}{
+						{locales.PatchesType(), patchTypeLabel(definition.Type)},
+						{locales.PatchesAuthor(), definition.Author},
+						{locales.PatchesTags(), definition.Tags},
 					}
-					ui.Text(c, field.label).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted)
-					ui.Text(c, field.value).Selectable()
-				}
-			})
-		if info := infoText(definition, definition.Info); info != "" {
-			ui.Text(c, info).Selectable()
-		}
-		if hint := infoText(definition, definition.Hint); hint != "" {
-			ui.Text(c, hint).
-				FontSize(components.FontCaption).
-				TextColor(t.TextMuted).
-				Selectable()
-		}
-		p.install(c, index, definition)
-		p.uninstall(c, index, definition)
-		if evaluation.Status == patch.StatusMissing ||
-			evaluation.Status == patch.StatusConflict {
-			p.prerequisites(c, index, definition)
-		}
-		needsAttention := evaluation.Status == patch.StatusMissing ||
-			evaluation.Status == patch.StatusConflict
-		if p.detailsFor != index {
-			p.detailsFor = index
-			p.detailsOpen = needsAttention
-		}
-		ui.Collapsible(
-			c.Key("technical-details"),
-			locales.PatchesTechnicalDetails(),
-			&p.detailsOpen,
-			func() {
-				ui.Column(c).Gap(8).Padding(6, 0, 0, 0).Children(func() {
-					p.conditions(c, definition)
-					ui.Text(c, definition.Path).
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted).
-						Selectable()
+					for _, field := range fields {
+						if strings.TrimSpace(field.value) == "" {
+							continue
+						}
+						ui.Text(c, field.label).
+							FontSize(components.FontCaption).
+							TextColor(t.TextMuted)
+						ui.Text(c, field.value).Selectable()
+					}
 				})
-			},
-		)
+			if info := infoText(definition, definition.Info); info != "" {
+				ui.Text(c, info).Selectable()
+			}
+			p.install(c, index, definition)
+			p.uninstall(c, index, definition)
+			if evaluation.Status == patch.StatusMissing ||
+				evaluation.Status == patch.StatusConflict {
+				p.prerequisites(c, index, definition)
+			}
+			needsAttention := evaluation.Status == patch.StatusMissing ||
+				evaluation.Status == patch.StatusConflict
+			if p.detailsFor != index {
+				p.detailsFor = index
+				p.detailsOpen = needsAttention
+			}
+			ui.Collapsible(
+				c.Key("technical-details"),
+				locales.PatchesTechnicalDetails(),
+				&p.detailsOpen,
+				func() {
+					ui.Column(c).Gap(8).Padding(6, 0, 0, 0).Children(func() {
+						p.conditions(c, definition)
+						ui.Text(c, definition.Path).
+							Font("monospace").
+							FontSize(components.FontCaption).
+							TextColor(t.TextMuted).
+							Selectable()
+					})
+				},
+			)
+		})
 	})
 }
 
@@ -612,14 +605,15 @@ const uninstallListLimit = 4
 
 func (p *Page) installState(index int, kind string) *installState {
 	if p.installs == nil {
-		p.installs = make(map[int]*installState)
+		p.installs = make(map[installKey]*installState)
 	}
-	st := p.installs[index]
-	if st == nil || st.kind != kind {
+	key := installKey{index: index, kind: kind}
+	st := p.installs[key]
+	if st == nil {
 		st = &installState{
 			kind: kind,
 		}
-		p.installs[index] = st
+		p.installs[key] = st
 	}
 	return st
 }

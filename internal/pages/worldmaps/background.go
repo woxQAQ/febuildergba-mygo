@@ -32,61 +32,56 @@ func (p *Page) SetBackgroundActions(
 func (p *Page) backgroundFiles(c *ui.Context) {
 	tone := worldmap.BackgroundTone(p.backgroundTone)
 	b, e := p.backgrounds[p.backgroundTone], p.state.Session.WorldMap
-	exportLabel, importLabel, format := locales.WorldmapExportBackground(), locales.WorldmapImportBackground(), locales.WorldmapBackgroundFormat()
+	exportLabel, importLabel := locales.WorldmapExportBackground(), locales.WorldmapImportBackground()
 	if tone == worldmap.Darkened {
-		exportLabel, importLabel, format = locales.WorldmapExportDarkBackground(), locales.WorldmapImportDarkBackground(), locales.WorldmapDarkBackgroundFormat()
+		exportLabel, importLabel = locales.WorldmapExportDarkBackground(), locales.WorldmapImportDarkBackground()
 	}
-	ui.Column(c.Key("background-files")).Gap(4).Children(func() {
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Button(c.Key("export-background"), exportLabel).
-				Disabled(p.state.Busy || p.exportBackground == nil).
-				OnClick(func() {
-					source, err := e.Background(tone)
-					b.err = err
-					if err == nil {
-						p.exportBackground(source)
-					}
-				})
-			ui.Button(c.Key("import-background"), importLabel).
-				Disabled(p.state.Busy || p.importBackground == nil).
-				OnClick(func() {
-					source, err := e.Background(tone)
-					b.err = err
-					if err != nil {
-						return
-					}
-					session, tab := p.state.Session, p.tab
-					b.request = source
-					p.importBackground(
-						source,
-						func(draft *worldmap.BackgroundDraft, err error) {
-							if p.state.Session != session ||
-								p.backgrounds[tone] != b || b.request != source || p.tab != tab ||
-								worldmap.BackgroundTone(
-									p.backgroundTone,
-								) != tone {
-								return
-							}
-							b.request = nil
-							if !source.Current(e) {
-								return
-							}
-							b.err = err
-							if err != nil || draft == nil {
-								return
-							}
-							b.draft, b.image, b.preview = draft, draft.Image(), true
-							b.plan, b.err = e.PlanBackground(draft)
-							p.state.Report("editor.operation", b.err)
-							p.imagesOpen = false
-							p.imageFiles.Focus()
-						},
-					)
-				})
-		})
-		ui.Text(c, format).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+	ui.Row(c.Key("background-files")).Wrap().Gap(8).Children(func() {
+		ui.Button(c.Key("export-background"), exportLabel).
+			Disabled(p.state.Busy || p.exportBackground == nil).
+			OnClick(func() {
+				source, err := e.Background(tone)
+				b.err = err
+				if err == nil {
+					p.exportBackground(source)
+				}
+			})
+		ui.Button(c.Key("import-background"), importLabel).
+			Disabled(p.state.Busy || p.importBackground == nil).
+			OnClick(func() {
+				source, err := e.Background(tone)
+				b.err = err
+				if err != nil {
+					return
+				}
+				session, tab := p.state.Session, p.tab
+				b.request = source
+				p.importBackground(
+					source,
+					func(draft *worldmap.BackgroundDraft, err error) {
+						if p.state.Session != session ||
+							p.backgrounds[tone] != b || b.request != source || p.tab != tab ||
+							worldmap.BackgroundTone(
+								p.backgroundTone,
+							) != tone {
+							return
+						}
+						b.request = nil
+						if !source.Current(e) {
+							return
+						}
+						b.err = err
+						if err != nil || draft == nil {
+							return
+						}
+						b.draft, b.image, b.preview = draft, draft.Image(), true
+						b.plan, b.err = e.PlanBackground(draft)
+						p.state.Report("editor.operation", b.err)
+						p.imagesOpen = false
+						p.imageFiles.Focus()
+					},
+				)
+			})
 	})
 }
 
@@ -96,16 +91,14 @@ func (p *Page) backgroundPreview(c *ui.Context) {
 	if b.err == nil && b.draft == nil {
 		return
 	}
-	ui.Column(c.Key("background-preview")).Gap(6).Children(func() {
-		if b.err != nil {
-			ui.Text(c, components.ErrorText(b.err)).TextColor(c.Theme().Danger)
-		}
+	components.ReviewSurface(c.Key("background-preview")).Gap(6).Children(func() {
+		components.InlineError(c, b.err)
 		if b.draft == nil {
 			return
 		}
 		stale := !b.draft.Current(e)
 		if stale {
-			ui.Text(c, locales.AssetImportStale()).TextColor(c.Theme().Danger)
+			components.StaleBanner(c.Key("stale"), locales.AssetImportStale())
 		}
 		scope := locales.WorldmapBackgroundScope()
 		if tone == worldmap.Darkened {

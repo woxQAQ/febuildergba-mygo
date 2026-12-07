@@ -126,26 +126,18 @@ func (page *Page) operands(
 			FontSize(components.FontCaption).
 			TextColor(c.Theme().TextMuted)
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	components.FieldFlow(c.Key("operand-fields")).Children(func() {
 		for _, field := range fields {
 			if field.Target == event.ScriptTextTarget {
 				continue
 			}
-			ui.Row(c.Key(field.ID)).
-				Width(350).
-				MaxWidthPercent(100).
-				Gap(8).
-				AlignItems(ui.Center).
-				Children(func() {
-					tooltip := locales.ScriptOperandHelp()
-					if field.Help != "" {
-						tooltip = locales.Label(field.Help)
-					}
-					ui.Text(c, locales.Label(field.ID)).
-						Grow(1).
-						Tooltip(tooltip)
-					page.number(c, draft, row, field)
-				})
+			tooltip := locales.ScriptOperandHelp()
+			if field.Help != "" {
+				tooltip = locales.Label(field.Help)
+			}
+			components.FieldCell(c.Key(field.ID), locales.Label(field.ID), tooltip, func() {
+				page.number(c, draft, row, field)
+			}).Width(136).MaxWidthPercent(100)
 		}
 	})
 	for _, field := range fields {
@@ -446,22 +438,23 @@ func (page *Page) referenceChoice(
 	if named {
 		label += " · " + locales.Label(field.ID)
 	}
-	ui.Select(c.Key(key), &reference.choice, captions).
-		Width(440).
-		MaxWidthPercent(100).
-		Label(label).
-		Placeholder(locales.ScriptChooseReference()).
-		Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
-		OnChange(func() {
-			if index := slices.Index(captions, reference.choice); index >= 0 {
-				page.state.SetErr(draft.data.Set(
-					draft.selected,
-					field.ID,
-					values[index],
-				))
-				draft.preview = nil
-			}
-		})
+	components.FieldCell(c.Key(key), label, "", func() {
+		ui.Select(c.Key("select"), &reference.choice, captions).
+			FillWidth().
+			Label(label).
+			Placeholder(locales.ScriptChooseReference()).
+			Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
+			OnChange(func() {
+				if index := slices.Index(captions, reference.choice); index >= 0 {
+					page.state.SetErr(draft.data.Set(
+						draft.selected,
+						field.ID,
+						values[index],
+					))
+					draft.preview = nil
+				}
+			})
+	}).WidthPercent(100).MaxWidth(440)
 }
 
 func (page *Page) actions(c *ui.Context, draft *draftState) {

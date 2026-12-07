@@ -251,7 +251,7 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		page.state,
-		330,
+		components.SidebarWide,
 		func() {
 			page.navigation(c)
 		},
@@ -383,9 +383,7 @@ func (page *Page) navigation(c *ui.Context) {
 						page.site = page.rows[page.selected].Pointer
 					}
 				})
-			ui.Text(c, locales.RecordSummary(len(page.rows))).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			components.RecordCount(c, len(page.rows))
 		})
 }
 
@@ -424,9 +422,7 @@ func (page *Page) draft(entry event.ScriptEntry) (*draftState, error) {
 
 func (page *Page) editor(c *ui.Context) {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
-		ui.Text(c, locales.NoResults()).
-			Padding(16).
-			TextColor(c.Theme().TextMuted)
+		components.EmptyPane(c, locales.NoResults())
 		return
 	}
 	entry := page.rows[page.selected]
@@ -437,59 +433,51 @@ func (page *Page) editor(c *ui.Context) {
 			TextColor(c.Theme().Danger)
 		return
 	}
-	ui.Scroll(c.Key(entry.Pointer)).
-		Grow(1).
+	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 32)
+	ui.Column(c.Key(entry.Pointer)).
+		Fill().
+		MinHeight(0).
 		Padding(16).
 		Gap(12).
 		Children(func() {
-			ui.Column(c.Key("script-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, entryCaption(entry)).
-							FontSize(components.FontSectionTitle).
-							Bold().
-							Role(ui.RoleHeading).
-							Level(1).
-							Grow(1)
-						if page.chapter >= 0 && page.openChapter != nil {
-							ui.Button(c.Key("open-chapter"), locales.EventOpenChapter()).
-								Disabled(page.state.Busy).
-								OnClick(func() {
-									page.openChapter(page.chapter)
-								})
-						}
-					})
+			components.PageHeader(c.Key("script-header"), components.PageHeaderOptions{
+				Title: entryCaption(entry),
+				Help:  locales.ScriptScope(),
+				Actions: func() {
 					ui.Textf(c, "0x%08X → 0x%08X", entry.Pointer, entry.Address).
 						Selectable().
 						Font("monospace").
 						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted).
-						Tooltip(locales.ScriptScope())
-				})
+						TextColor(c.Theme().TextMuted)
+					if page.chapter >= 0 && page.openChapter != nil {
+						ui.Button(c.Key("open-chapter"), locales.EventOpenChapter()).
+							Disabled(page.state.Busy).
+							OnClick(func() {
+								page.openChapter(page.chapter)
+							})
+					}
+					if entry.Record >= 0 && page.openQuote != nil {
+						ui.Button(c, locales.ScriptOpenQuote()).
+							Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
+							OnClick(func() {
+								page.openQuote(
+									entry.Source,
+									entry.Record,
+									entry.Pointer,
+								)
+							})
+					}
+				},
+			})
 			if !draft.data.Current(page.state.Session.Events) {
-				components.NoticeBanner(
-					c.Key("stale"),
-					c.Theme().Danger,
-					locales.DeployStale(),
-				)
-			}
-			if entry.Record >= 0 && page.openQuote != nil {
-				ui.Button(c, locales.ScriptOpenQuote()).
-					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
-					OnClick(func() {
-						page.openQuote(
-							entry.Source,
-							entry.Record,
-							entry.Pointer,
-						)
-					})
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
 			if !draft.data.Complete() {
-				ui.Text(c, locales.ScriptPartial()).TextColor(c.Theme().Warning)
+				components.NoticeBanner(
+					c.Key("partial"),
+					c.Theme().Warning,
+					locales.ScriptPartial(),
+				)
 			} else if !draft.data.Relocatable() {
 				ui.Text(c, locales.ScriptOpaque()).
 					FontSize(components.FontCaption).
@@ -498,6 +486,7 @@ func (page *Page) editor(c *ui.Context) {
 			rows := draft.data.Instructions()
 			if len(rows) == 0 {
 				ui.Button(c, locales.ScriptCreate()).
+					AlignSelf(ui.Start).
 					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events) || !draft.data.Relocatable()).
 					OnClick(func() {
 						page.state.SetErr(draft.data.Insert(
@@ -509,20 +498,46 @@ func (page *Page) editor(c *ui.Context) {
 						}
 					})
 			} else {
-				page.instructionTable(c, draft, rows)
+				components.SplitPane(
+					c.Key("script-split"),
+					available,
+					components.SplitPaneOptions{
+						Breakpoint:        860,
+						PrimaryRatio:      0.48,
+						PrimaryMinWidth:   380,
+						SecondaryMinWidth: 360,
+						Gap:               16,
+						FillHeight:        true,
+					},
+					func(_ float32) {
+						ui.Column(c.Key("script-list-pane")).Fill().MinHeight(0).Gap(8).Children(func() {
+							page.instructionTable(c, draft, rows)
+							if draft.selected >= 0 && draft.selected < len(rows) {
+								ui.Row(c.Key("script-structure")).Shrink(0).Children(func() {
+									page.commands(c, draft)
+								})
+							}
+						})
+					},
+					func(_ float32) {
+						ui.Scroll(c.Key("script-inspector")).Fill().MinHeight(0).Gap(12).Children(func() {
+							if draft.selected >= 0 && draft.selected < len(rows) {
+								ui.Column(c.Key("script-operands")).Gap(8).Children(func() {
+									components.SectionHeader(
+										c,
+										locales.Label(string(rows[draft.selected].Op)),
+										"",
+										nil,
+									)
+									page.operands(c, draft, rows[draft.selected])
+								})
+							}
+							ui.Column(c.Key("script-actions")).Gap(8).Children(func() {
+								page.actions(c, draft)
+							})
+						})
+					},
+				)
 			}
-			if draft.selected >= 0 && draft.selected < len(rows) {
-				ui.Row(c.Key("script-structure")).Children(func() {
-					page.commands(c, draft)
-				})
-				ui.Column(c.Key("script-operands")).Gap(8).Children(func() {
-					ui.Text(c, locales.Label(string(rows[draft.selected].Op))).
-						Bold()
-					page.operands(c, draft, rows[draft.selected])
-				})
-			}
-			ui.Column(c.Key("script-actions")).Gap(8).Children(func() {
-				page.actions(c, draft)
-			})
 		})
 }

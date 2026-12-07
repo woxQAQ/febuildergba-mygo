@@ -161,7 +161,7 @@ func (v *Page) mapEditor(
 		Gap(12).
 		Children(func() {
 			if stale {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
 			v.mapActions(c, state, row, entry, disabled)
 			if entry.preview != nil {
@@ -171,34 +171,6 @@ func (v *Page) mapEditor(
 			if entry.resizing {
 				entry.resizeControls(c, state, disabled)
 			}
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-				components.IconSegments(
-					c.Key("map-tools"),
-					&entry.tool,
-					components.IconOption{
-						Icon:  icons.Lucide.Paintbrush(),
-						Label: locales.MapBrush(),
-					},
-					components.IconOption{
-						Icon:  icons.Lucide.Square(),
-						Label: locales.MapRectangle(),
-					},
-					components.IconOption{
-						Icon:  icons.Lucide.Pipette(),
-						Label: locales.MapEyedropper(),
-					},
-					components.IconOption{
-						Icon:  icons.Lucide.Hand(),
-						Label: locales.MapPan(),
-					},
-				).
-					Label(locales.MapTools()).
-					Tooltip(locales.MapEditHelp()).
-					Disabled(disabled)
-				ui.Image(c, entry.brush).Size(32, 32).Shrink(0)
-				ui.Textf(c, "%s 0x%04X · %s 0x%02X", locales.MapTile(), entry.tile.Tile, locales.MapTerrain(), entry.tile.Terrain).
-					FontFeatures("tnum")
-			})
 			mapWorkspace(c, width, func(c *ui.Context) {
 				entry.drawing(c, state, disabled || entry.err != nil)
 			}, func(c *ui.Context) {
@@ -364,38 +336,72 @@ func (v *Page) mapActions(
 	if entry.preview != nil {
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		components.ActionButton(c, icons.Lucide.CornerUpLeft(), locales.MapUndo()).
-			Disabled(disabled || !entry.data.CanUndo()).
-			OnClick(undo)
-		components.ActionButton(c, icons.Lucide.CornerUpRight(), locales.MapRedo()).
-			Disabled(disabled || !entry.data.CanRedo()).
-			OnClick(redo)
-		ui.Button(c, locales.MapPreviewEdit()).
-			Disabled(disabled || !entry.data.Modified() || entry.resizePending()).
-			OnClick(func() {
-				preview, err := state.Session.Maps.Plan(entry.data)
-				entry.preview = preview
-				state.SetErr(err)
-				entry.details = false
-				if state.Err == nil {
-					entry.reviewFocus.Focus(c)
-				}
-			})
-		ui.Checkbox(c, &entry.resizing, locales.MapResizeOptions()).
-			Bind(&entry.editFocus).
-			Disabled(disabled || entry.resizePending())
-		ui.Button(c, locales.MapReload()).
-			Disabled(state.Busy).
-			OnClick(func() {
-				delete(v.mapDrafts, row.ID)
-			})
-		if entry.data.Modified() {
-			ui.Text(c, locales.MapDraft()).
+	components.CanvasToolbar(
+		c.Key("map-toolbar"),
+		func() {
+			components.IconSegments(
+				c.Key("map-tools"),
+				&entry.tool,
+				components.IconOption{
+					Icon:  icons.Lucide.Paintbrush(),
+					Label: locales.MapBrush(),
+				},
+				components.IconOption{
+					Icon:  icons.Lucide.Square(),
+					Label: locales.MapRectangle(),
+				},
+				components.IconOption{
+					Icon:  icons.Lucide.Pipette(),
+					Label: locales.MapEyedropper(),
+				},
+				components.IconOption{
+					Icon:  icons.Lucide.Hand(),
+					Label: locales.MapPan(),
+				},
+			).
+				Label(locales.MapTools()).
+				Tooltip(locales.MapEditHelp()).
+				Disabled(disabled)
+			ui.Image(c, entry.brush).Size(24, 24).Shrink(0)
+			ui.Textf(c, "0x%04X · %s 0x%02X", entry.tile.Tile, locales.MapTerrain(), entry.tile.Terrain).
 				FontSize(components.FontCaption).
+				FontFeatures("tnum").
 				TextColor(c.Theme().TextMuted)
-		}
-	})
+		},
+		func() {
+			components.ActionButton(c, icons.Lucide.CornerUpLeft(), locales.MapUndo()).
+				Disabled(disabled || !entry.data.CanUndo()).
+				OnClick(undo)
+			components.ActionButton(c, icons.Lucide.CornerUpRight(), locales.MapRedo()).
+				Disabled(disabled || !entry.data.CanRedo()).
+				OnClick(redo)
+		},
+		func() {
+			ui.Checkbox(c, &entry.resizing, locales.MapResizeOptions()).
+				Bind(&entry.editFocus).
+				Disabled(disabled || entry.resizePending())
+		},
+		func() {
+			if entry.data.Modified() {
+				ui.Button(c, locales.MapPreviewEdit()).
+					Disabled(disabled || entry.resizePending()).
+					OnClick(func() {
+						preview, err := state.Session.Maps.Plan(entry.data)
+						entry.preview = preview
+						state.SetErr(err)
+						entry.details = false
+						if state.Err == nil {
+							entry.reviewFocus.Focus(c)
+						}
+					})
+				ui.Button(c, locales.MapReload()).
+					Disabled(state.Busy).
+					OnClick(func() {
+						delete(v.mapDrafts, row.ID)
+					})
+			}
+		},
+	)
 }
 
 func (v *Page) mapPreview(

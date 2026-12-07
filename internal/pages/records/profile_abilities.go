@@ -91,8 +91,10 @@ func (a *form) profileAbilities(
 	if entry.estimate && parseErr != nil {
 		referenceErr = edit.ErrValue
 	}
-	width := components.WorkspaceWidth(c, a.state)
-	available := max(float32(300), width-a.sidebar-40)
+	available := max(
+		float32(300),
+		components.ContentWidth(c, a.state, a.sidebar, 40),
+	)
 	ui.Column(c.Key("profile-abilities")).Gap(6).Children(func() {
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, locales.Abilities()).Bold().Grow(1)
@@ -112,83 +114,79 @@ func (a *form) profileAbilities(
 				FontSize(components.FontCaption).
 				TextColor(c.Theme().TextMuted)
 		}
-		ui.ScrollHorizontal(c).
-			Width(available).
-			MaxWidthPercent(100).
-			Children(func() {
-				tracks := []ui.Track{ui.Fixed(92)}
-				for range matrix.stats {
-					tracks = append(tracks, ui.Fr(1))
+		tracks := []ui.Track{ui.Fixed(92)}
+		for range matrix.stats {
+			tracks = append(tracks, ui.Fr(1))
+		}
+		components.FluidMatrix(
+			c.Key("ability-matrix"),
+			available,
+			92+float32(len(matrix.stats))*54,
+			860,
+			tracks,
+			func() {
+				ui.Text(c, locales.RecordAbilityRow()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+				for _, stat := range matrix.stats {
+					ui.Text(c, locales.Label(stat)).
+						FontSize(components.FontCaption).
+						TextAlign(ui.End).
+						PaddingX(6)
 				}
-				ui.Grid(c).
-					Width(max(available, 92+float32(len(matrix.stats))*54)).
-					ColumnTracks(tracks...).
-					GapX(6).
-					GapY(3).
-					AlignItems(ui.Center).
-					Children(func() {
-						ui.Text(c, locales.RecordAbilityRow()).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
-						for _, stat := range matrix.stats {
-							ui.Text(c, locales.Label(stat)).
-								FontSize(components.FontCaption).
-								TextAlign(ui.End).
-								PaddingX(6)
+				for _, group := range matrix.groups {
+					label := locales.Label("matrix_" + group)
+					if group == records.GroupBase &&
+						kind == records.Units {
+						label = locales.PersonalBase()
+					}
+					ui.Text(c, label)
+					for _, stat := range matrix.stats {
+						field, exists := matrix.fields[group+"."+stat]
+						if !exists {
+							profileMissing(c)
+							continue
 						}
-						for _, group := range matrix.groups {
-							label := locales.Label("matrix_" + group)
-							if group == records.GroupBase &&
-								kind == records.Units {
-								label = locales.PersonalBase()
-							}
-							ui.Text(c, label)
-							for _, stat := range matrix.stats {
-								field, exists := matrix.fields[group+"."+stat]
-								if !exists {
-									profileMissing(c)
-									continue
-								}
-								value, err := a.state.Session.Records.Value(
-									kind,
-									row.ID,
-									field.ID,
-								)
-								if err != nil {
-									ui.Text(c, components.ErrorText(err))
-									continue
-								}
-								a.numberField(c, kind, row, field, value)
-							}
+						value, err := a.state.Session.Records.Value(
+							kind,
+							row.ID,
+							field.ID,
+						)
+						if err != nil {
+							components.InlineError(c, err)
+							continue
 						}
-						if kind == records.Units && entry.source {
-							a.profileReferenceRow(
-								c,
-								matrix,
-								locales.RecordClassBase(),
-								reference.ClassBase,
-								false,
-							)
-						}
-						if kind == records.Units || entry.estimate {
-							label := locales.RecordInitialReference()
-							if entry.estimate {
-								label = locales.RecordEstimate()
-							}
-							values := reference.Values
-							if referenceErr != nil {
-								values = nil
-							}
-							a.profileReferenceRow(
-								c,
-								matrix,
-								label,
-								values,
-								entry.estimate,
-							)
-						}
-					})
-			})
+						a.numberField(c, kind, row, field, value)
+					}
+				}
+				if kind == records.Units && entry.source {
+					a.profileReferenceRow(
+						c,
+						matrix,
+						locales.RecordClassBase(),
+						reference.ClassBase,
+						false,
+					)
+				}
+				if kind == records.Units || entry.estimate {
+					label := locales.RecordInitialReference()
+					if entry.estimate {
+						label = locales.RecordEstimate()
+					}
+					values := reference.Values
+					if referenceErr != nil {
+						values = nil
+					}
+					a.profileReferenceRow(
+						c,
+						matrix,
+						label,
+						values,
+						entry.estimate,
+					)
+				}
+			},
+		)
 		a.profileWeapons(c, kind, row, table, available)
 	})
 }

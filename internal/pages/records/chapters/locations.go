@@ -114,23 +114,36 @@ func (v *Page) locationRows(
 	}
 	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, locales.LocationEvents()).Bold().Grow(1)
-		components.ActionButton(c, icons.Lucide.Copy(), locales.LocationCopy()).
-			Disabled(state.Busy || stale).
-			OnClick(func() {
-				state.SetErr(entry.data.CopyLocation(entry.selected))
-				if state.Err == nil {
-					entry.topology++
-					entry.editText = nil
-					entry.selected = len(entry.data.Events()) - 1
-					entry.preview, entry.lastSelected = nil, -1
-					entry.location = locationInteraction{}
-				}
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.LocationRemove()).
-			Disabled(state.Busy || stale).
-			OnClick(func() {
-				state.SetErr(entry.removeSelected())
-			})
+		components.CrudBar(c.Key("location-crud"), state.Busy || stale, components.CrudActions{
+			Add: components.CrudAction{
+				Label:    locales.LocationAdd(),
+				Disabled: entry.location.adding,
+				OnClick: func() {
+					entry.location = locationInteraction{
+						adding: true,
+					}
+				},
+			},
+			Duplicate: components.CrudAction{
+				Label: locales.LocationCopy(),
+				OnClick: func() {
+					state.SetErr(entry.data.CopyLocation(entry.selected))
+					if state.Err == nil {
+						entry.topology++
+						entry.editText = nil
+						entry.selected = len(entry.data.Events()) - 1
+						entry.preview, entry.lastSelected = nil, -1
+						entry.location = locationInteraction{}
+					}
+				},
+			},
+			Remove: components.CrudAction{
+				Label: locales.LocationRemove(),
+				OnClick: func() {
+					state.SetErr(entry.removeSelected())
+				},
+			},
+		})
 	})
 	v.eventTable(c, entry, entry.data.Events(), state.Session)
 }
@@ -350,13 +363,9 @@ func (v *Page) locationInspector(
 						),
 					)
 				}
-				ui.Row(c.Key(event.EventFlag)).
-					Gap(8).
-					AlignItems(ui.Center).
-					Children(func() {
-						ui.Text(c, locales.Label(event.EventFlag)).Grow(1)
-						v.eventNumber(c, state, entry, fields[2])
-					})
+				components.FieldCell(c.Key(event.EventFlag), locales.Label(event.EventFlag), "", func() {
+					v.eventNumber(c, state, entry, fields[2])
+				}).Width(components.CompactFieldWidth)
 				if condition.Flag == 0 {
 					ui.Text(c, locales.LocationRepeat()).
 						Tooltip(locales.LocationRepeatHelp()).
@@ -438,12 +447,13 @@ func (v *Page) locationReward(
 			nameOf(state.Session, records.Items, location.Item),
 		)
 	}
-	for _, field := range fields[3:] {
-		ui.Row(c.Key(field.ID)).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.Label(field.ID)).Grow(1)
-			v.eventNumber(c, state, entry, field)
-		})
-	}
+	components.FieldFlow(c.Key("chest-reward-fields")).Children(func() {
+		for _, field := range fields[3:] {
+			components.FieldCell(c.Key(field.ID), locales.Label(field.ID), locales.ChestRewardHelp(), func() {
+				v.eventNumber(c, state, entry, field)
+			}).Width(116)
+		}
+	})
 	ui.Row(c).Children(func() {
 		ui.Button(c, locales.ChestUseGold()).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Events) || location.Item == location.GoldItem).

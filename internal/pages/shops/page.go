@@ -174,7 +174,7 @@ func (page *Page) View(c *ui.Context) {
 	page.sidebar.Render(
 		c,
 		page.state,
-		300,
+		components.SidebarWide,
 		func() {
 			page.navigation(c)
 		},
@@ -316,87 +316,90 @@ func (page *Page) detail(c *ui.Context) {
 		return
 	}
 	entry := page.draft(page.rows[page.selected])
-	ui.Scroll(c.Key(entry)).Fill().Children(func() {
-		ui.Column(c).Padding(16).Gap(12).Children(func() {
-			ui.Column(c.Key("shop-header")).
-				Gap(4).
-				Padding(0, 0, 10, 0).
-				BorderWidth(0, 0, 1, 0).
-				BorderColor(c.Theme().Border).
-				Children(func() {
-					ui.Text(c, shopview.Caption(entry.entry.Reference)).
-						FontSize(components.FontSectionTitle).
-						Bold().
-						Role(ui.RoleHeading).
-						Level(1)
-				})
+	help := ""
+	switch entry.entry.Key.Origin {
+	case shop.Default:
+		help = locales.ShopDefaultHelp()
+	case shop.WorldMap:
+		help = locales.ShopWorldmapHelp()
+	}
+	stale := !entry.current(page.state.Session)
+	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 32)
+	ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
+		components.FormMeasure(c, available, 740).Gap(12).Children(func() {
+			components.PageHeader(c.Key("shop-header"), components.PageHeaderOptions{
+				Title: shopview.Caption(entry.entry.Reference),
+				Help:  help,
+				Actions: func() {
+					if entry.entry.Key.Origin == shop.WorldMap &&
+						page.openNode != nil {
+						ui.Button(c, locales.WorldmapOpenNode()).
+							Disabled(page.state.Busy).
+							OnClick(func() {
+								page.openNode(entry.entry.Key.ID)
+							})
+					}
+					if entry.entry.Key.Origin == shop.Chapter {
+						ui.Button(c, locales.ShopOpenChapter()).
+							Disabled(page.state.Busy).
+							OnClick(func() {
+								page.openChapter(
+									entry.entry.Key.ID,
+									entry.entry.Key.Slot,
+								)
+							})
+					} else if entry.native != nil {
+						label := locales.ShopClear()
+						if entry.inventory == nil {
+							label = locales.ShopInitialize()
+						} else if entry.entry.Key.Origin == shop.WorldMap {
+							label = locales.ShopClose()
+						}
+						closed := entry.entry.Key.Origin == shop.WorldMap &&
+							entry.inventory != nil && entry.inventory.WorldMapHidden()
+						ui.Button(c, label).
+							Disabled(page.state.Busy || stale || closed).
+							OnClick(func() {
+								entry.native.Clear()
+								entry.inventory = entry.native.Inventory()
+								entry.changed()
+							})
+					}
+				},
+			})
 			if entry.entry.UsesDefault {
-				ui.Text(c, locales.ShopUsesDefault())
-			}
-			if entry.entry.Key.Origin == shop.Default {
-				ui.Text(c, locales.ShopDefaultHelp())
+				components.NoticeBanner(
+					c.Key("uses-default"),
+					c.Theme().Accent,
+					locales.ShopUsesDefault(),
+				)
 			}
 			if entry.entry.Key.Origin == shop.WorldMap {
-				ui.Text(c, locales.ShopWorldmapHelp())
 				if entry.entry.Null && entry.inventory == nil {
-					ui.Text(c, locales.ShopNullHelp()).
-						TextColor(c.Theme().Danger)
+					components.NoticeBanner(
+						c.Key("null-shop"),
+						c.Theme().Warning,
+						locales.ShopNullHelp(),
+					)
 				}
 				if entry.inventory != nil && entry.inventory.WorldMapHidden() {
 					message := locales.ShopHidden()
 					if entry.modified() {
 						message = locales.ShopClosePending()
 					}
-					ui.Text(c, message).TextColor(c.Theme().TextMuted)
+					ui.Text(c, message).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted)
 				} else if entry.inventory != nil && entry.inventory.Count() == 0 {
-					ui.Text(c, locales.ShopEmptyVisible())
+					ui.Text(c, locales.ShopEmptyVisible()).
+						FontSize(components.FontCaption).
+						TextColor(c.Theme().TextMuted)
 				}
 			}
-			if entry.err != nil {
-				ui.Text(c, components.ErrorText(entry.err)).
-					Tooltip(entry.err.Error()).
-					TextColor(c.Theme().Danger)
-			}
-			stale := !entry.current(page.state.Session)
+			components.InlineError(c, entry.err)
 			if stale && entry.modified() {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.DeployStale())
 			}
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				if entry.entry.Key.Origin == shop.WorldMap &&
-					page.openNode != nil {
-					ui.Button(c, locales.WorldmapOpenNode()).
-						Disabled(page.state.Busy).
-						OnClick(func() {
-							page.openNode(entry.entry.Key.ID)
-						})
-				}
-				if entry.entry.Key.Origin == shop.Chapter {
-					ui.Button(c, locales.ShopOpenChapter()).
-						Disabled(page.state.Busy).
-						OnClick(func() {
-							page.openChapter(
-								entry.entry.Key.ID,
-								entry.entry.Key.Slot,
-							)
-						})
-				} else if entry.native != nil {
-					label := locales.ShopClear()
-					if entry.inventory == nil {
-						label = locales.ShopInitialize()
-					} else if entry.entry.Key.Origin == shop.WorldMap {
-						label = locales.ShopClose()
-					}
-					closed := entry.entry.Key.Origin == shop.WorldMap &&
-						entry.inventory != nil && entry.inventory.WorldMapHidden()
-					ui.Button(c, label).
-						Disabled(page.state.Busy || stale || closed).
-						OnClick(func() {
-							entry.native.Clear()
-							entry.inventory = entry.native.Inventory()
-							entry.changed()
-						})
-				}
-			})
 			if entry.inventory != nil {
 				entry.view.Render(
 					c,

@@ -79,30 +79,36 @@ func (a *form) profileSupports(
 			stale := !v.draft.Current(editor)
 			disabled := stale || a.state.Busy
 			if stale {
-				ui.Text(c, locales.SupportStale()).TextColor(c.Theme().Danger)
+				components.StaleBanner(c.Key("stale"), locales.SupportStale())
 			}
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Textf(
-					c,
-					"%s: %d / %d",
+			components.SectionHeader(
+				c.Key("support-header"),
+				fmt.Sprintf(
+					"%s (%d / %d)",
 					locales.SupportRelationships(),
 					len(v.draft.Relationships()),
 					v.draft.Capacity(),
-				)
-				if a.openSupportTalk != nil {
-					ui.Button(c, locales.SupportViewDialogues()).
-						Disabled(a.state.Busy).
-						OnClick(func() {
-							a.openSupportTalk(row.ID, 0)
-						})
-				}
-			})
-			ui.Text(c, locales.SupportRelationshipHelp()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+				),
+				"",
+				func() {
+					if a.openSupportTalk != nil {
+						ui.Button(c, locales.SupportViewDialogues()).
+							Disabled(a.state.Busy).
+							OnClick(func() {
+								a.openSupportTalk(row.ID, 0)
+							})
+					}
+					components.HelpButton(
+						c.Key("support-help"),
+						locales.SupportRelationships(),
+						locales.SupportRelationshipHelp(),
+					)
+				},
+			)
 			if v.draft.Address() == 0 {
 				ui.Text(c, locales.SupportInitialize()).
-					FontSize(components.FontCaption)
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
 			}
 			a.supportRelations(c, v, disabled)
 			ui.Checkbox(c, &v.synchronize, locales.SupportSynchronize()).
@@ -167,107 +173,104 @@ func (a *form) supportRelations(c *ui.Context, v *supportState, disabled bool) {
 			})
 		}
 	}
-	width := components.WorkspaceWidth(c, a.state)
-	available := min(float32(800), max(float32(300), width-a.sidebar-40))
-	ui.ScrollHorizontal(c.Key(v.generation)).
-		Width(available).
-		MaxWidthPercent(100).
-		Children(func() {
-			ui.Grid(c).
-				Width(max(available, 510)).
-				ColumnTracks(ui.Fr(1), ui.Fixed(72), ui.Fixed(72), ui.Fixed(136)).
-				GapX(8).
-				GapY(6).
-				AlignItems(ui.Center).
-				Children(func() {
-					for _, label := range []string{
-						locales.SupportPartner(),
-						locales.SupportInitial(),
-						locales.SupportGrowth(),
-						"",
-					} {
-						ui.Text(c, label).FontSize(components.FontCaption)
-					}
-					for i, relation := range v.draft.Relationships() {
-						a.supportField(
-							c,
-							v,
+	available := components.ContentWidth(c, a.state, a.sidebar, 40)
+	components.FluidMatrix(
+		c.Key(v.generation),
+		available,
+		460,
+		660,
+		[]ui.Track{ui.Fr(1), ui.Fixed(72), ui.Fixed(72), ui.Fixed(136)},
+		func() {
+			for _, label := range []string{
+				locales.SupportPartner(),
+				locales.SupportInitial(),
+				locales.SupportGrowth(),
+				"",
+			} {
+				ui.Text(c, label).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+			}
+			for i, relation := range v.draft.Relationships() {
+				a.supportField(
+					c,
+					v,
+					i,
+					supportUnit,
+					relation.Unit,
+					choices,
+					disabled,
+					func(value uint8) error {
+						return v.setRelation(
 							i,
-							supportUnit,
-							relation.Unit,
-							choices,
-							disabled,
-							func(value uint8) error {
-								return v.setRelation(
-									i,
-									func(r *support.Relationship) {
-										r.Unit = value
-									},
-								)
+							func(r *support.Relationship) {
+								r.Unit = value
 							},
 						)
-						a.supportField(
-							c,
-							v,
+					},
+				)
+				a.supportField(
+					c,
+					v,
+					i,
+					supportInitial,
+					relation.Initial,
+					nil,
+					disabled,
+					func(value uint8) error {
+						return v.setRelation(
 							i,
-							supportInitial,
-							relation.Initial,
-							nil,
-							disabled,
-							func(value uint8) error {
-								return v.setRelation(
-									i,
-									func(r *support.Relationship) {
-										r.Initial = value
-									},
-								)
+							func(r *support.Relationship) {
+								r.Initial = value
 							},
 						)
-						a.supportField(
-							c,
-							v,
+					},
+				)
+				a.supportField(
+					c,
+					v,
+					i,
+					supportGrowth,
+					relation.Growth,
+					nil,
+					disabled,
+					func(value uint8) error {
+						return v.setRelation(
 							i,
-							supportGrowth,
-							relation.Growth,
-							nil,
-							disabled,
-							func(value uint8) error {
-								return v.setRelation(
-									i,
-									func(r *support.Relationship) {
-										r.Growth = value
-									},
-								)
+							func(r *support.Relationship) {
+								r.Growth = value
 							},
 						)
-						ui.Row(c.Key(fmt.Sprintf("actions/%d", i))).
-							Gap(4).
-							Children(func() {
-								ui.Button(c, locales.SupportTalkLink()).
-									Height(26).
-									Disabled(a.state.Busy || a.openSupportTalk == nil || v.invalid()).
-									OnClick(func() {
-										a.openSupportTalk(
-											v.draft.Unit().ID,
-											int(relation.Unit),
-										)
-									})
-								components.ActionButton(c, icons.Lucide.Trash(), locales.SupportRemove()).
-									Label(fmt.Sprintf("%s / %02X", locales.SupportRemove(), relation.Unit)).
-									Height(26).
-									Disabled(disabled || v.invalid()).
-									OnClick(func() {
-										v.err = v.draft.Remove(i)
-										v.plan = nil
-										v.generation++
-										v.inputs = make(
-											map[string]*supportInput,
-										)
-									})
+					},
+				)
+				ui.Row(c.Key(fmt.Sprintf("actions/%d", i))).
+					Gap(4).
+					Children(func() {
+						ui.Button(c, locales.SupportTalkLink()).
+							Height(26).
+							Disabled(a.state.Busy || a.openSupportTalk == nil || v.invalid()).
+							OnClick(func() {
+								a.openSupportTalk(
+									v.draft.Unit().ID,
+									int(relation.Unit),
+								)
 							})
-					}
-				})
-		})
+						components.ActionButton(c, icons.Lucide.Trash(), locales.SupportRemove()).
+							Label(fmt.Sprintf("%s / %02X", locales.SupportRemove(), relation.Unit)).
+							Height(26).
+							Disabled(disabled || v.invalid()).
+							OnClick(func() {
+								v.err = v.draft.Remove(i)
+								v.plan = nil
+								v.generation++
+								v.inputs = make(
+									map[string]*supportInput,
+								)
+							})
+					})
+			}
+		},
+	)
 	used := map[uint8]bool{}
 	for _, r := range v.draft.Relationships() {
 		used[r.Unit] = true
@@ -382,11 +385,7 @@ func (a *form) supportPreview(
 	disabled bool,
 	reload func(),
 ) {
-	ui.Column(c.Key("preview")).
-		Gap(8).
-		Padding(8, 0).
-		BorderWidth(1, 0).
-		BorderColor(c.Theme().Border).
+	components.ReviewSurface(c.Key("preview")).
 		Children(func() {
 			current := v.draft.Relationships()
 			for _, r := range current {

@@ -227,7 +227,9 @@ func TextUses(
 				)
 			}
 			ui.Button(c.Key(use), caption).
-				FillWidth().MinWidth(0).
+				AlignSelf(ui.Start).
+				MaxWidthPercent(100).
+				MinWidth(0).
 				Tooltip(tooltip).
 				Disabled(state.Busy).
 				OnClick(func() {
