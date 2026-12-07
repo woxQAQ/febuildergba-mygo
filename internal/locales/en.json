@@ -1684,6 +1684,8 @@
   "view_menu": "View",
   "interface_zoom": "Interface zoom",
   "interface_appearance": "Appearance",
+  "interface_language": "Language",
+  "interface_settings": "Display settings",
   "appearance_system": "Follow system",
   "appearance_light": "Light",
   "appearance_dark": "Dark",

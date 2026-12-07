@@ -1615,6 +1615,8 @@
   "view_menu": "视图",
   "interface_zoom": "界面缩放",
   "interface_appearance": "外观",
+  "interface_language": "语言",
+  "interface_settings": "显示设置",
   "appearance_system": "跟随系统",
   "appearance_light": "浅色",
   "appearance_dark": "深色",

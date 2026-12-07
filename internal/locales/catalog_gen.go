@@ -15774,6 +15774,26 @@ func (msgs Messages) InterfaceAppearance() string {
 	return Catalog.Format(msgs.locale, "interface_appearance", nil)
 }
 
+// InterfaceLanguage says "Language"
+// in the language the app shows.
+func InterfaceLanguage() string { return In(i18n.Locale()).InterfaceLanguage() }
+
+// InterfaceLanguage says "Language"
+// in the language of msgs.
+func (msgs Messages) InterfaceLanguage() string {
+	return Catalog.Format(msgs.locale, "interface_language", nil)
+}
+
+// InterfaceSettings says "Display settings"
+// in the language the app shows.
+func InterfaceSettings() string { return In(i18n.Locale()).InterfaceSettings() }
+
+// InterfaceSettings says "Display settings"
+// in the language of msgs.
+func (msgs Messages) InterfaceSettings() string {
+	return Catalog.Format(msgs.locale, "interface_settings", nil)
+}
+
 // AppearanceSystem says "Follow system"
 // in the language the app shows.
 func AppearanceSystem() string { return In(i18n.Locale()).AppearanceSystem() }

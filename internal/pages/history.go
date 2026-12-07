@@ -178,15 +178,46 @@ func (w *Workspace) syncNavigation(c *ui.Context, recordTab int) {
 	}
 }
 
-func (w *Workspace) breadcrumbBar(c *ui.Context, recordTab int) {
-	t := c.Theme()
+func (w *Workspace) historyButtons(c *ui.Context) {
+	backTip := locales.WorkspaceBack() + " (Alt+←)"
+	fwdTip := locales.WorkspaceForward() + " (Alt+→)"
+	if runtime.GOOS == "darwin" {
+		backTip = locales.WorkspaceBack() + " (⌘[)"
+		fwdTip = locales.WorkspaceForward() + " (⌘])"
+	}
+	ui.Row(c.Key("nav-history-buttons")).
+		Gap(2).
+		AlignItems(ui.Center).
+		Shrink(0).
+		Children(func() {
+			components.GhostIconButton(
+				c.Key("nav-back"),
+				icons.Lucide.ChevronLeft(),
+				locales.WorkspaceBack(),
+				!w.CanGoBack() || w.Editor.Busy,
+			).
+				Size(26, 26).
+				Tooltip(backTip).
+				OnClick(w.GoBack)
+			components.GhostIconButton(
+				c.Key("nav-forward"),
+				icons.Lucide.ChevronRight(),
+				locales.WorkspaceForward(),
+				!w.CanGoForward() || w.Editor.Busy,
+			).
+				Size(26, 26).
+				Tooltip(fwdTip).
+				OnClick(w.GoForward)
+		})
+}
+
+func (w *Workspace) headerBreadcrumbs(c *ui.Context, recordTab int) {
 	nav := w.pageNavState(recordTab)
 
 	labels := make([]string, 0, 1+len(nav.Crumbs))
 	actions := make([]func(), 0, 1+len(nav.Crumbs))
 
-	pageLabel := locales.Label(string(w.page))
-	labels = append(labels, pageLabel)
+	labels = append(labels, locales.Label(string(w.page)))
 	actions = append(actions, func() {
 		w.resetPageToRoot(recordTab)
 	})
@@ -198,65 +229,18 @@ func (w *Workspace) breadcrumbBar(c *ui.Context, recordTab int) {
 		actions = append(actions, crumb.OnClick)
 	}
 
-	backTip := locales.WorkspaceBack() + " (Alt+←)"
-	fwdTip := locales.WorkspaceForward() + " (Alt+→)"
-	if runtime.GOOS == "darwin" {
-		backTip = locales.WorkspaceBack() + " (⌘[)"
-		fwdTip = locales.WorkspaceForward() + " (⌘])"
+	chosen := len(labels) - 1
+	if ui.Breadcrumbs(c.Key("path"), labels, &chosen).
+		MinWidth(0).
+		Shrink(1).
+		FontSize(components.FontCaption).
+		Label(locales.WorkspaceBreadcrumbs()).
+		Changed() {
+		if chosen >= 0 && chosen < len(actions) && actions[chosen] != nil &&
+			!w.Editor.Busy {
+			actions[chosen]()
+		}
 	}
-
-	ui.Row(c.Key("workspace-breadcrumbs")).
-		Height(32).
-		Padding(0, 12).
-		Gap(6).
-		AlignItems(ui.Center).
-		Background(components.ChromeSurface(t).Mix(t.Background, 0.5)).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
-		Shrink(0).
-		Children(func() {
-			ui.Row(c.Key("nav-history-buttons")).
-				Gap(2).
-				AlignItems(ui.Center).
-				Shrink(0).
-				Children(func() {
-					components.ActionButton(
-						c.Key("nav-back"),
-						icons.Lucide.ChevronLeft(),
-						locales.WorkspaceBack(),
-					).
-						Size(24, 22).
-						Tooltip(backTip).
-						Disabled(!w.CanGoBack() || w.Editor.Busy).
-						OnClick(w.GoBack)
-					components.ActionButton(
-						c.Key("nav-forward"),
-						icons.Lucide.ChevronRight(),
-						locales.WorkspaceForward(),
-					).
-						Size(24, 22).
-						Tooltip(fwdTip).
-						Disabled(!w.CanGoForward() || w.Editor.Busy).
-						OnClick(w.GoForward)
-				})
-			ui.Box(c).
-				Width(1).
-				Height(14).
-				Background(t.Border).
-				Shrink(0)
-			chosen := len(labels) - 1
-			if ui.Breadcrumbs(c.Key("path"), labels, &chosen).
-				Grow(1).
-				MinWidth(0).
-				FontSize(components.FontCaption).
-				Label(locales.WorkspaceBreadcrumbs()).
-				Changed() {
-				if chosen >= 0 && chosen < len(actions) && actions[chosen] != nil &&
-					!w.Editor.Busy {
-					actions[chosen]()
-				}
-			}
-		})
 }
 
 func (w *Workspace) resetPageToRoot(recordTab int) {

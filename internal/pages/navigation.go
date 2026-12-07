@@ -14,6 +14,8 @@ import (
 
 const (
 	railExpandedWidth    float32 = 168
+	railMinWidth         float32 = 136
+	railMaxWidth         float32 = 280
 	railCompactWidth     float32 = 48
 	railAutoCompactWidth float32 = 1040
 )
@@ -131,6 +133,31 @@ func (w *Workspace) toggleRail(c *ui.Context) {
 	w.railCollapsed = !compact
 }
 
+func (w *Workspace) clampRailSize(c *ui.Context, size float32) float32 {
+	if size <= 0 {
+		size = railExpandedWidth
+	}
+	minWidth := max(railMinWidth, c.TitleBar().Left+52)
+	width, _ := c.Size()
+	maxWidth := railMaxWidth
+	if width > 0 {
+		maxWidth = min(railMaxWidth, max(minWidth, width-540))
+	}
+	return min(max(size, minWidth), maxWidth)
+}
+
+func (w *Workspace) syncRailSize(c *ui.Context) float32 {
+	if w.railPreferred <= 0 {
+		w.railPreferred = railExpandedWidth
+	}
+	width, _ := c.Size()
+	if w.railSize <= 0 || width != w.railAvailable {
+		w.railAvailable = width
+		w.railSize = w.clampRailSize(c, w.railPreferred)
+	}
+	return w.railSize
+}
+
 func (w *Workspace) railWidth(c *ui.Context) float32 {
 	if w.Editor.Session == nil {
 		return 0
@@ -138,7 +165,14 @@ func (w *Workspace) railWidth(c *ui.Context) float32 {
 	if w.railIsCompact(c) {
 		return railCompactWidth
 	}
-	return railExpandedWidth
+	return w.syncRailSize(c)
+}
+
+func (w *Workspace) sidebarFullHeight(c *ui.Context) bool {
+	if w.Editor.Session == nil {
+		return false
+	}
+	return w.railWidth(c) >= c.TitleBar().Left
 }
 
 func (w *Workspace) railToggleButton(c *ui.Context) {
@@ -155,85 +189,107 @@ func (w *Workspace) railToggleButton(c *ui.Context) {
 		shortcut = "⌘\\"
 	}
 	label := locales.WorkspaceToggleRail()
-	components.ActionButton(c.Key("toggle-rail"), icon, label).
+	components.GhostIconButton(c.Key("toggle-rail"), icon, label, false).
 		Tooltip(label + " (" + shortcut + ")").
 		OnClick(func() {
 			w.toggleRail(c)
 		})
 }
 
-func (w *Workspace) navigation(c *ui.Context) {
+func (w *Workspace) navigation(c *ui.Context, fullHeight, inSplit bool) {
 	worldMap := w.Editor.Session.WorldMap.Available()
 	if w.page == worldMapPage && !worldMap {
 		w.page = chaptersPage
 	}
 	compact := w.railIsCompact(c)
-	railWidth := railExpandedWidth
-	if compact {
-		railWidth = railCompactWidth
-	}
+	railWidth := w.railWidth(c)
 	t := c.Theme()
 
-	ui.Column(c.Key("workspace-navigation")).
-		Width(railWidth).
-		Shrink(0).
+	column := ui.Column(c.Key("workspace-navigation")).
 		MinHeight(0).
 		Background(components.ChromeSurface(t)).
-		BorderWidth(0, 1, 0, 0).
-		BorderColor(t.Border).
 		Role(ui.RoleNavigation).
 		Label(locales.WorkspacePages()).
-		Children(func() {
-			ui.Scroll(c.Key("workspace-rail-pages")).
-				Grow(1).
-				MinHeight(0).
-				Padding(8, 6).
-				Gap(2).
-				Children(func() {
-					for groupIndex, groupPages := range workspaceGroups {
-						group := workspaceGroup(groupIndex)
-						pages := groupPages
-						if group == scenarioGroup && !worldMap {
-							pages = slices.DeleteFunc(
-								slices.Clone(pages),
-								func(page workspacePage) bool {
-									return page == worldMapPage
-								},
-							)
-						}
-						if len(pages) == 0 {
-							continue
-						}
-						if groupIndex > 0 {
-							if compact {
-								ui.Row(c.Key(group)).
-									Justify(ui.Center).
-									Padding(4, 0).
-									Children(func() {
-										ui.Box(c).
-											Width(20).
-											Height(1).
-											Background(t.Border)
-									})
-							} else {
-								ui.Box(c).Height(4)
-							}
-						}
-						if !compact {
-							ui.Text(c.Key(group), workspaceGroupLabel(group)).
-								Padding(3, 8, 2, 10).
-								FontSize(components.FontAnnotation).
-								FontWeight(600).
-								TextColor(t.TextMuted).
-								SingleLine()
-						}
-						for _, destination := range pages {
-							w.railPageItem(c, destination, compact)
-						}
+		DragWindow()
+	if inSplit {
+		column.Fill().MinWidth(0)
+	} else {
+		column.Width(railWidth).
+			Shrink(0).
+			BorderWidth(0, 1, 0, 0).
+			BorderColor(t.Border)
+	}
+	column.Children(func() {
+		if fullHeight {
+			bar := c.TitleBar()
+			top := ui.Row(c.Key("workspace-rail-header")).
+				Height(max(components.HeaderHeight, bar.Height)).
+				Shrink(0).
+				AlignItems(ui.Center).
+				DragWindow()
+			if compact {
+				top.Justify(ui.Center)
+			} else {
+				top.Padding(0, 10, 0, bar.Left+8).Justify(ui.End)
+			}
+			top.Children(func() {
+				w.railToggleButton(c)
+			})
+		}
+		pagesScroll := ui.Scroll(c.Key("workspace-rail-pages")).
+			Grow(1).
+			MinHeight(0).
+			Gap(2)
+		if fullHeight {
+			pagesScroll.Padding(4, 6, 8, 6)
+		} else {
+			pagesScroll.Padding(8, 6)
+		}
+		pagesScroll.Children(func() {
+			for groupIndex, groupPages := range workspaceGroups {
+				group := workspaceGroup(groupIndex)
+				pages := groupPages
+				if group == scenarioGroup && !worldMap {
+					pages = slices.DeleteFunc(
+						slices.Clone(pages),
+						func(page workspacePage) bool {
+							return page == worldMapPage
+						},
+					)
+				}
+				if len(pages) == 0 {
+					continue
+				}
+				if groupIndex > 0 {
+					if compact {
+						ui.Row(c.Key(group)).
+							Justify(ui.Center).
+							Padding(4, 0).
+							Children(func() {
+								ui.Box(c).
+									Width(20).
+									Height(1).
+									Background(t.Border)
+							})
+					} else {
+						ui.Box(c).Height(4)
 					}
-				})
-			w.toolWindows(c, compact)
+				}
+				if !compact {
+					ui.Text(c.Key(group), workspaceGroupLabel(group)).
+						Padding(3, 8, 2, 10).
+						FontSize(components.FontAnnotation).
+						FontWeight(600).
+						TextColor(t.TextMuted).
+						SingleLine()
+				}
+				for _, destination := range pages {
+					w.railPageItem(c, destination, compact)
+				}
+			}
 		})
+		w.toolWindows(c, compact)
+	})
 }
 
 func (w *Workspace) railPageItem(

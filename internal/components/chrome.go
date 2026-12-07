@@ -4,10 +4,9 @@
 package components
 
 import (
+	"fmt"
 	"path/filepath"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
@@ -15,14 +14,18 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-const HeaderHeight = 48
+const HeaderHeight = 44
 
 // HeaderActions connects window chrome controls to the owning workspace.
 type HeaderActions struct {
-	Leading  func()
-	Save     func(bool)
-	Run      func()
-	Controls func()
+	// Embedded indicates the header sits beside a full-height sidebar that
+	// already occupies the leading title-bar inset.
+	Embedded    bool
+	Leading     func()
+	Breadcrumbs func()
+	Save        func(bool)
+	Run         func()
+	Controls    func()
 }
 
 func ApplyTheme(c *ui.Context) {
@@ -129,112 +132,210 @@ func Header(
 	t := c.Theme()
 	bar := c.TitleBar()
 	width, _ := c.Size()
+	leftPad := bar.Left + 10
+	bg := ChromeSurface(t)
+	if actions.Embedded {
+		leftPad = 12
+		bg = t.Background
+	}
 	ui.Row(c.Key("document-header")).
 		Height(max(HeaderHeight, bar.Height)).
 		Shrink(0).
-		Padding(0, bar.Right+14, 0, bar.Left+12).
-		Gap(10).
+		Padding(0, bar.Right+12, 0, leftPad).
+		Gap(8).
 		AlignItems(ui.Center).
-		Background(ChromeSurface(t)).
+		Background(bg).
 		BorderWidth(0, 0, 1, 0).
 		BorderColor(t.Border).
 		DragWindow().
 		Children(func() {
-			if actions.Leading != nil {
-				actions.Leading()
+			if state.Session == nil {
+				ui.Text(c, locales.AppTitle()).
+					SingleLine().
+					Grow(1).
+					MinWidth(0).
+					FontSize(FontWindowTitle).
+					Bold()
+				if actions.Controls != nil {
+					ui.Row(c.Key("window-settings")).
+						Gap(6).
+						Shrink(0).
+						AlignItems(ui.Center).
+						Children(actions.Controls)
+				}
+				return
 			}
-			ui.Row(c.Key("document-identity")).
+			if actions.Leading != nil {
+				ui.Row(c.Key("header-leading")).
+					Gap(6).
+					Shrink(0).
+					AlignItems(ui.Center).
+					Children(actions.Leading)
+				ui.Box(c).Width(1).Height(14).Background(t.Border).Shrink(0)
+			}
+			ui.Row(c.Key("header-center")).
 				Grow(1).
 				MinWidth(0).
-				Gap(10).
+				Gap(8).
 				AlignItems(ui.Center).
 				Children(func() {
-					title := locales.AppTitle()
-					if state.Session != nil {
-						title = filepath.Base(
-							state.Session.Document.State().Path,
-						)
-					}
-					ui.Text(c, title).SingleLine().Tooltip(title).MinWidth(0).
-						FontSize(FontWindowTitle).Bold()
-					if state.Session != nil {
-						documentMetadata(c, state, width >= 860)
+					headerDocumentIdentity(c, state, width)
+					if actions.Breadcrumbs != nil {
+						ui.Box(c).
+							Width(1).
+							Height(14).
+							Background(t.Border).
+							Shrink(0)
+						actions.Breadcrumbs()
 					}
 				})
-			if state.Session != nil {
-				ui.Row(c.Key("document-actions")).
+			ui.Row(c.Key("document-actions")).
+				Gap(6).
+				AlignItems(ui.Center).
+				Shrink(0).
+				Role(ui.RoleToolbar).
+				Label(locales.File()).
+				Children(func() {
+					dirty := state.Session.Document.State().Dirty
+					if actions.Save != nil {
+						saveLabel := locales.Save()
+						saveAs := locales.SaveAs()
+						ui.Row(c.Key("save-rom")).
+							Gap(1).
+							AlignItems(ui.Center).
+							Shrink(0).
+							Children(func() {
+								GhostButton(
+									c.Key("save-action"),
+									icons.Lucide.Save(),
+									saveLabel,
+									dirty,
+									state.Busy || !dirty,
+								).
+									Tooltip(saveLabel).
+									OnClick(func() {
+										actions.Save(false)
+									})
+								GhostIconButton(
+									c.Key("save-as-menu"),
+									icons.Lucide.ChevronDown(),
+									saveAs,
+									state.Busy,
+								).
+									Size(22, 26).
+									PopoverMenuButton(
+										func(menu *ui.Menu) {
+											if menu.Item(saveAs).
+												Disabled(state.Busy).
+												Chosen() {
+												actions.Save(true)
+											}
+										},
+										ui.PopoverMenuButtonOptions{
+											At:   ui.AnchorBottomEnd,
+											Self: ui.AnchorTopEnd,
+										},
+									)
+							})
+					}
+					if actions.Run != nil {
+						GhostButton(
+							c.Key("run-rom"),
+							icons.Lucide.Gamepad2(),
+							locales.RunShort(),
+							false,
+							state.Busy,
+						).
+							Label(locales.Run()).
+							Tooltip(locales.Run()).
+							OnClick(actions.Run)
+					}
+				})
+			if actions.Controls != nil {
+				ui.Box(c).Width(1).Height(16).Background(t.Border).Shrink(0)
+				ui.Row(c.Key("window-settings")).
 					Gap(6).
+					Shrink(0).
+					AlignItems(ui.Center).
+					Children(actions.Controls)
+			}
+		})
+}
+
+func headerDocumentIdentity(
+	c *ui.Context,
+	state *editor.State,
+	width float32,
+) {
+	t := c.Theme()
+	document := state.Session.Document.State()
+	title := filepath.Base(document.Path)
+	version := state.Session.Version()
+	status := locales.Ready()
+	if document.Dirty {
+		status = locales.Dirty()
+	}
+	if state.Busy {
+		status = locales.Working()
+	}
+	tip := fmt.Sprintf(
+		"%s · %s · %.2f MiB · %s",
+		title,
+		version,
+		float64(document.Size)/(1<<20),
+		status,
+	)
+	maxName := float32(180)
+	if width < 980 {
+		maxName = 136
+	}
+	ui.Row(c.Key("document-identity")).
+		Shrink(0).
+		Gap(6).
+		AlignItems(ui.Center).
+		Tooltip(tip).
+		Children(func() {
+			ui.Text(c, title).
+				SingleLine().
+				MaxWidth(maxName).
+				MinWidth(0).
+				FontSize(FontBody).
+				FontWeight(600)
+			if state.Busy {
+				ui.Row(c.Key("operation-status-group")).
+					Gap(4).
 					AlignItems(ui.Center).
 					Shrink(0).
-					Role(ui.RoleToolbar).
-					Label(locales.File()).
 					Children(func() {
-						dirty := state.Session.Document.State().Dirty
-						if actions.Save != nil {
-							button := ui.SplitButton
-							if dirty {
-								button = ui.PrimarySplitButton
-							}
-							parts := button(c.Key("save-rom"), "")
-							parts.Group.Disabled(state.Busy)
-							label := locales.Save()
-							parts.Button.Label(label).
-								Disabled(!dirty).
-								OnClick(func() {
-									actions.Save(false)
-								}).
-								Children(func() {
-									ActionLabel(c, icons.Lucide.Save(), label)
-								})
-							saveAs := locales.SaveAs()
-							parts.Arrow.Label(saveAs).Tooltip(saveAs).
-								PopoverMenuButton(func(menu *ui.Menu) {
-									if menu.Item(saveAs).
-										Disabled(state.Busy).
-										Chosen() {
-										actions.Save(true)
-									}
-								})
-						}
-						if actions.Run != nil {
-							label := locales.Run()
-							if width < 760 {
-								label = locales.RunShort()
-							}
-							ui.Button(c.Key("run-rom"), "").
-								Label(locales.Run()).
-								Tooltip(locales.Run()).
-								Disabled(state.Busy).
-								OnClick(actions.Run).
-								Children(func() {
-									ActionLabel(
-										c,
-										icons.Lucide.Gamepad2(),
-										label,
-									)
-								})
-						}
+						ui.Box(c).
+							Size(6, 6).
+							Radius(3).
+							Background(t.Accent).
+							Shrink(0)
+						ui.Text(c.Key("operation-status"), locales.Working()).
+							Role(ui.RoleStatus).
+							FontSize(FontCaption).
+							SingleLine().
+							TextColor(t.Accent)
 					})
-				ui.Box(c).Width(1).Height(18).Background(t.Border).Shrink(0)
+			} else if document.Dirty {
+				ui.Box(c.Key("operation-status")).
+					Size(6, 6).
+					Radius(3).
+					Background(t.Warning).
+					Shrink(0).
+					Role(ui.RoleStatus).
+					Label(locales.Dirty()).
+					Tooltip(locales.Dirty())
 			}
-			ui.Row(c.Key("window-settings")).
-				Gap(6).
-				Shrink(0).
-				AlignItems(ui.Center).
-				Children(func() {
-					if actions.Controls != nil {
-						actions.Controls()
-					}
-					language, tag := "English", "en"
-					if i18n.Base(i18n.Locale()) != "zh" {
-						language, tag = "中文", "zh-Hans"
-					}
-					ui.Button(c.Key("interface-language"), language).
-						FontSize(FontCaption).
-						OnClick(func() {
-							mygo.App.SetLocale(tag)
-						})
-				})
+			if width >= 980 {
+				ui.Text(c, version).
+					FontSize(FontAnnotation).
+					FontWeight(600).
+					TextColor(t.TextMuted).
+					SingleLine().
+					Shrink(0)
+			}
 		})
 }
 

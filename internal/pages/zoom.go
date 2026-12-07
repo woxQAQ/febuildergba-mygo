@@ -1,12 +1,6 @@
 package pages
 
-import (
-	"fmt"
-
-	"github.com/egoist/mygo/ui"
-
-	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
-)
+import "github.com/egoist/mygo/ui"
 
 var zoomLevels = [...]int{75, 100, 125, 150}
 
@@ -33,22 +27,6 @@ func (w *Workspace) ZoomOut() {
 
 func (w *Workspace) ResetZoom() {
 	w.zoomLevel = 1
-}
-
-func (w *Workspace) zoomControl(c *ui.Context) {
-	value := fmt.Sprintf("%d%%", w.ZoomPercent())
-	ui.PopoverMenuButton(c.Key("interface-zoom"), value, func(menu *ui.Menu) {
-		for index, percent := range zoomLevels {
-			if menu.Item(fmt.Sprintf("%d%%", percent)).
-				Radio(index == w.zoomLevel).
-				Chosen() {
-				w.zoomLevel = index
-			}
-		}
-	}).
-		Label(locales.InterfaceZoom()).
-		Value(value).
-		Tooltip(locales.InterfaceZoom())
 }
 
 func (w *Workspace) zoomShortcuts(c *ui.Context) {

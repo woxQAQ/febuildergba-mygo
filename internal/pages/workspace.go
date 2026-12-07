@@ -116,6 +116,9 @@ type Workspace struct {
 	page          workspacePage
 	railCollapsed bool
 	railOverride  bool
+	railPreferred float32
+	railSize      float32
+	railAvailable float32
 	records       *recordspage.Page
 	texts         *texteditor.Page
 	scripts       *eventeditor.Page
@@ -147,10 +150,12 @@ type Workspace struct {
 
 func New() *Workspace {
 	w := &Workspace{
-		Editor:     editor.New(),
-		page:       charactersPage,
-		zoomLevel:  1,
-		navHistory: navHistory{cursor: -1},
+		Editor:        editor.New(),
+		page:          charactersPage,
+		railPreferred: railExpandedWidth,
+		railSize:      railExpandedWidth,
+		zoomLevel:     1,
+		navHistory:    navHistory{cursor: -1},
 	}
 	w.texts = texteditor.New(
 		w.Editor,
@@ -709,52 +714,124 @@ func (w *Workspace) View(c *ui.Context) {
 	state.DraftHistory = nil
 	state.RailWidth = w.railWidth(c)
 	components.ApplyTheme(c)
-	ui.Column(c).Fill().Children(func() {
+	recordTab := -1
+	if state.Session != nil {
+		recordTab = slices.Index(records.Kinds, records.Kind(w.page))
+	}
+	fullHeight := w.sidebarFullHeight(c)
+	header := func(embedded bool) {
 		components.Header(c, state, components.HeaderActions{
+			Embedded: embedded,
 			Leading: func() {
-				w.railToggleButton(c)
+				if !embedded {
+					w.railToggleButton(c)
+				}
+				w.historyButtons(c)
+			},
+			Breadcrumbs: func() {
+				w.headerBreadcrumbs(c, recordTab)
 			},
 			Save: w.Actions.Save,
 			Run:  w.Actions.Run,
 			Controls: func() {
-				w.zoomControl(c)
-				w.appearanceControl(c)
+				w.settingsControl(c)
 			},
 		})
-		components.ErrorBanner(c, state)
-		if state.Session == nil {
-			w.empty(c)
-			return
-		}
-		components.ExternalChangeBanner(c, state, w.Actions.Reload)
-		recordTab := slices.Index(records.Kinds, records.Kind(w.page))
-		ui.Row(c.Key("workspace-body")).
-			Grow(1).
+	}
+	stage := func(embedded bool) {
+		ui.Column(c.Key("workspace-stage")).
+			Fill().
+			MinWidth(0).
 			MinHeight(0).
+			Children(func() {
+				header(embedded)
+				components.ErrorBanner(c, state)
+				components.ExternalChangeBanner(
+					c,
+					state,
+					w.Actions.Reload,
+				)
+				ui.Column(c.Key(w.page)).
+					Grow(1).
+					MinHeight(0).
+					Role(ui.RoleRegion).
+					Label(locales.Label(string(w.page))).
+					Children(func() {
+						w.editorPage(c, recordTab)
+					})
+				w.syncNavigation(c, recordTab)
+				if recordTab >= 0 {
+					w.records.Footer(c)
+				}
+			})
+	}
+	if fullHeight && !w.railIsCompact(c) {
+		ui.Split(
+			c.Key("workspace-split"),
+			&w.railSize,
+			func() {
+				w.navigation(c, true, true)
+			},
+			func() {
+				stage(true)
+			},
+		).
+			Fill().
+			SplitReset(railExpandedWidth).
+			OnChange(func() {
+				w.railSize = w.clampRailSize(c, w.railSize)
+				w.railPreferred = w.railSize
+			})
+	} else if fullHeight {
+		ui.Row(c.Key("workspace-shell")).
+			Fill().
 			AlignItems(ui.Stretch).
 			Children(func() {
-				w.navigation(c)
-				ui.Column(c.Key("workspace-stage")).
+				w.navigation(c, true, false)
+				ui.Column(c.Key("workspace-main")).
 					Grow(1).
 					MinWidth(0).
 					MinHeight(0).
 					Children(func() {
-						w.breadcrumbBar(c, recordTab)
-						ui.Column(c.Key(w.page)).
-							Grow(1).
-							MinHeight(0).
-							Role(ui.RoleRegion).
-							Label(locales.Label(string(w.page))).
-							Children(func() {
-								w.editorPage(c, recordTab)
-							})
-						w.syncNavigation(c, recordTab)
-						if recordTab >= 0 {
-							w.records.Footer(c)
-						}
+						stage(true)
 					})
 			})
-	})
+	} else {
+		ui.Column(c).Fill().Children(func() {
+			header(false)
+			components.ErrorBanner(c, state)
+			if state.Session == nil {
+				w.empty(c)
+				return
+			}
+			components.ExternalChangeBanner(c, state, w.Actions.Reload)
+			ui.Row(c.Key("workspace-body")).
+				Grow(1).
+				MinHeight(0).
+				AlignItems(ui.Stretch).
+				Children(func() {
+					w.navigation(c, false, false)
+					ui.Column(c.Key("workspace-stage")).
+						Grow(1).
+						MinWidth(0).
+						MinHeight(0).
+						Children(func() {
+							ui.Column(c.Key(w.page)).
+								Grow(1).
+								MinHeight(0).
+								Role(ui.RoleRegion).
+								Label(locales.Label(string(w.page))).
+								Children(func() {
+									w.editorPage(c, recordTab)
+								})
+							w.syncNavigation(c, recordTab)
+							if recordTab >= 0 {
+								w.records.Footer(c)
+							}
+						})
+				})
+		})
+	}
 	// Pages and popovers are built; settle history routing once so the menu
 	// snapshot and the shortcuts below consume the same result.
 	state.ResolveHistoryFocus(c.FocusTakesText())

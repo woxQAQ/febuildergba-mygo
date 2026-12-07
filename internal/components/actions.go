@@ -2,6 +2,92 @@ package components
 
 import "github.com/egoist/mygo/ui"
 
+// GhostIconButton blends an icon action into window chrome at rest and only
+// reveals a surface fill on hover or press.
+func GhostIconButton(
+	c *ui.Context,
+	icon *ui.SVG,
+	label string,
+	disabled bool,
+) ui.Element {
+	t := c.Theme()
+	button := ui.ButtonBase(c).
+		Size(28, 26).
+		Shrink(0).
+		Justify(ui.Center).
+		AlignItems(ui.Center).
+		Radius(t.Radius).
+		FocusRing(true).
+		Label(label).
+		Tooltip(label).
+		Disabled(disabled)
+	iconColor := t.TextMuted
+	if disabled {
+		iconColor = t.TextMuted.Alpha(0.45)
+	} else if button.Pressed() {
+		button.Background(t.SurfacePressed)
+		iconColor = t.Text
+	} else if button.Hovered() {
+		button.Background(t.SurfaceHover)
+		iconColor = t.Text
+	}
+	return button.Children(func() {
+		ui.Icon(c, icon).Size(16, 16).TextColor(iconColor)
+	})
+}
+
+// GhostButton blends an icon-and-label action into window chrome at rest and
+// highlights with accent text when emphasized (such as Save with dirty edits).
+func GhostButton(
+	c *ui.Context,
+	icon *ui.SVG,
+	label string,
+	accent, disabled bool,
+) ui.Element {
+	t := c.Theme()
+	button := ui.ButtonBase(c).
+		Height(26).
+		Padding(0, 8).
+		Shrink(0).
+		Justify(ui.Center).
+		AlignItems(ui.Center).
+		Radius(t.Radius).
+		FocusRing(true).
+		Label(label).
+		Disabled(disabled)
+	iconColor, textColor := t.TextMuted, t.Text
+	if disabled {
+		iconColor = t.TextMuted.Alpha(0.45)
+		textColor = t.TextMuted.Alpha(0.45)
+	} else if accent {
+		iconColor, textColor = t.Accent, t.Accent
+		hoverAlpha, pressAlpha := float32(0.10), float32(0.18)
+		if t.Dark {
+			hoverAlpha, pressAlpha = 0.18, 0.26
+		}
+		if button.Pressed() {
+			button.Background(t.Accent.Alpha(pressAlpha))
+		} else if button.Hovered() {
+			button.Background(t.Accent.Alpha(hoverAlpha))
+		}
+	} else if button.Pressed() {
+		button.Background(t.SurfacePressed)
+		iconColor = t.Text
+	} else if button.Hovered() {
+		button.Background(t.SurfaceHover)
+		iconColor = t.Text
+	}
+	return button.Children(func() {
+		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+			ui.Icon(c, icon).Size(15, 15).TextColor(iconColor).Shrink(0)
+			text := ui.Text(c, label).SingleLine().TextColor(textColor)
+			if accent && !disabled {
+				text.FontWeight(600)
+			}
+		})
+	})
+}
+
 // ActionButton names a compact, familiar toolbar action for keyboard users and
 // assistive technology. Actions with distinct consequences keep their text.
 func ActionButton(c *ui.Context, icon *ui.SVG, label string) ui.Element {
