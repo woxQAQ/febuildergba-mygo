@@ -29,7 +29,9 @@ func HelpButton(c *ui.Context, title, body string) ui.Element {
 		Shrink(0).
 		Label(label).
 		Tooltip(label)
-	open := ui.Local(btn, helpPopoverKey{}, func() bool { return false })
+	open := ui.Local(btn, helpPopoverKey{}, func() bool {
+		return false
+	})
 	if *open {
 		btn.Background(t.SurfacePressed)
 	} else if btn.Hovered() {

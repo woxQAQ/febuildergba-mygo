@@ -57,14 +57,7 @@ func syntheticPlayerSong() ([]byte, sound.Song) {
 
 	// Track 0 at 0x0800: 120 BPM, voice 0, one 24-tick note, wait 24, FINE.
 	const trackAt = 0x0800
-	copy(data[trackAt:], []byte{
-		0xBB, 60,
-		0xBD, 0,
-		0xBE, 100,
-		0xE7, 60, 100,
-		0x98,
-		0xB1,
-	})
+	copy(data[trackAt:], []byte{0xBB, 60, 0xBD, 0, 0xBE, 100, 0xE7, 60, 100, 0x98, 0xB1})
 
 	// Song header at 0x0200.
 	const headerAt = 0x0200
@@ -90,7 +83,9 @@ func TestSongPlayerLifecyclePauseSeekMuteAndFinish(t *testing.T) {
 		changes++
 	})
 	player.open = func(_ int, fill func([]int16) int) (audioStream, error) {
-		st := &fakeAudioStream{fill: fill}
+		st := &fakeAudioStream{
+			fill: fill,
+		}
 		streams = append(streams, st)
 		return st, nil
 	}

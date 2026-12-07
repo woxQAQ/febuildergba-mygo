@@ -89,14 +89,22 @@ func synthROM() ([]byte, sound.Song) {
 	const track0At = 0x2000
 	const loopTarget = track0At + 8 // right after TEMPO, VOICE, VOL, PAN
 	t0 := []byte{
-		0xBB, 60, // TEMPO 120 BPM
-		0xBD, 0, // VOICE 0 (DirectSound)
-		0xBE, 100, // VOL 100
-		0xBF, 0, // PAN hard left
+		0xBB,
+		60, // TEMPO 120 BPM
+		0xBD,
+		0, // VOICE 0 (DirectSound)
+		0xBE,
+		100, // VOL 100
+		0xBF,
+		0, // PAN hard left
 		// loopTarget (offset +8):
-		0xE7, 60, 100, // NOTE 24 ticks, C4, vel 100
-		0x98,          // WAIT 24 ticks
-		0xE7, 64, 100, // NOTE 24 ticks, E4, vel 100
+		0xE7,
+		60,
+		100,  // NOTE 24 ticks, C4, vel 100
+		0x98, // WAIT 24 ticks
+		0xE7,
+		64,
+		100,  // NOTE 24 ticks, E4, vel 100
 		0x98, // WAIT 24 ticks
 		0xB2, // GOTO loopTarget
 	}
@@ -108,15 +116,20 @@ func synthROM() ([]byte, sound.Song) {
 	const track1At = 0x2100
 	const pattAt = 0x2140
 	patt := []byte{
-		0xDC, 67, 90, // NOTE 12 ticks, G4
+		0xDC,
+		67,
+		90,   // NOTE 12 ticks, G4
 		0x8C, // WAIT 12 ticks
 		0xB4, // PEND
 	}
 	copy(data[pattAt:], patt)
 	t1 := []byte{
-		0xBD, 1, // VOICE 1 (PSG Square)
-		0xBE, 90,
-		0xBF, 127, // PAN hard right
+		0xBD,
+		1, // VOICE 1 (PSG Square)
+		0xBE,
+		90,
+		0xBF,
+		127,  // PAN hard right
 		0xB3, // PATT pattAt
 	}
 	t1 = binary.LittleEndian.AppendUint32(t1, romBase+pattAt)
@@ -247,10 +260,14 @@ func TestToneSynthAndErrorRejection(t *testing.T) {
 		t.Fatalf("expected audible tone preview, got rms L=%.4f R=%.4f", l, r)
 	}
 
-	if _, err := sound.NewSynth(data, sound.Song{Empty: true}, sound.SynthSampleRate); !errors.Is(err, sound.ErrTrack) {
+	if _, err := sound.NewSynth(data, sound.Song{
+		Empty: true,
+	}, sound.SynthSampleRate); !errors.Is(err, sound.ErrTrack) {
 		t.Fatalf("expected ErrTrack for empty song, got %v", err)
 	}
-	if _, err := sound.NewToneSynth(data, sound.Tone{Kind: sound.ToneUnknown}, 60, 100, sound.SynthSampleRate); !errors.Is(err, sound.ErrTone) {
+	if _, err := sound.NewToneSynth(data, sound.Tone{
+		Kind: sound.ToneUnknown,
+	}, 60, 100, sound.SynthSampleRate); !errors.Is(err, sound.ErrTone) {
 		t.Fatalf("expected ErrTone for unknown tone, got %v", err)
 	}
 }

@@ -1488,7 +1488,9 @@ func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
 				locales.AnimationFrameIndex(),
 			).
 				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(func() { stepFrame(-1) })
+				OnClick(func() {
+					stepFrame(-1)
+				})
 			ui.Select(
 				c.Key("animation-frame-select"),
 				&p.frame,
@@ -1504,7 +1506,9 @@ func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
 				locales.AnimationFrameIndex(),
 			).
 				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(func() { stepFrame(1) })
+				OnClick(func() {
+					stepFrame(1)
+				})
 			playIcon := icons.Lucide.Play()
 			playLabel := locales.AnimationPlay()
 			if p.playing {

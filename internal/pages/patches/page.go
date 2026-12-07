@@ -638,7 +638,10 @@ func (p *Page) installState(index int, kind string) *installState {
 	if p.installs == nil {
 		p.installs = make(map[installKey]*installState)
 	}
-	key := installKey{index: index, kind: kind}
+	key := installKey{
+		index: index,
+		kind:  kind,
+	}
 	st := p.installs[key]
 	if st == nil {
 		st = &installState{

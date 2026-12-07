@@ -181,7 +181,9 @@ func CanvasToolbar(c *ui.Context, groups ...func()) ui.Element {
 				if rendered > 0 {
 					ToolbarDivider(c.Key(index))
 				}
-				ui.Row(c.Key(struct{ g int }{index})).
+				ui.Row(c.Key(struct {
+					g int
+				}{index})).
 					Gap(6).
 					AlignItems(ui.Center).
 					Shrink(0).

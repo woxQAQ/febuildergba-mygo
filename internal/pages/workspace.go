@@ -155,7 +155,9 @@ func New() *Workspace {
 		railPreferred: railExpandedWidth,
 		railSize:      railExpandedWidth,
 		zoomLevel:     1,
-		navHistory:    navHistory{cursor: -1},
+		navHistory: navHistory{
+			cursor: -1,
+		},
 	}
 	w.texts = texteditor.New(
 		w.Editor,

@@ -87,12 +87,16 @@ func New(
 		openShop:    stock,
 		selected:    -1,
 		drafts:      make(map[int]*nodeState),
-		nodeCanvas:  nodeCanvas{zoom: 1},
+		nodeCanvas: nodeCanvas{
+			zoom: 1,
+		},
 		routes: routePage{
 			selected:   -1,
 			nodeFilter: -1,
 			drafts:     make(map[int]*routeState),
-			canvas:     routeCanvas{zoom: 1},
+			canvas: routeCanvas{
+				zoom: 1,
+			},
 		},
 	}
 }
