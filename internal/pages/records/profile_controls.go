@@ -74,7 +74,7 @@ func (a *form) profileClass(
 		ui.Text(c, locales.Label(id)).
 			FontSize(components.FontCaption).
 			Tooltip(help)
-		ui.Row(c).Gap(0).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).WidthPercent(100).MinWidth(0).Gap(0).AlignItems(ui.Center).Children(func() {
 			if target >= 0 {
 				icon := a.thumbnails.Standing(thumbnailSources(a.state), target)
 				if icon.Available() {
@@ -151,7 +151,7 @@ func (a *form) profileEnum(
 	draft := entry.choice(id, value, caption)
 	return ui.Column(c.Key(id)).Gap(4).Children(func() {
 		ui.Text(c, locales.Label(id)).FontSize(components.FontCaption)
-		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).WidthPercent(100).MinWidth(0).Gap(6).AlignItems(ui.Center).Children(func() {
 			if id == "affinity" {
 				a.thumbnails.Affinity(thumbnailSources(a.state), int(value)).
 					Inline(c, 16, caption)
