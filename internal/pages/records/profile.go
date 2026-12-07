@@ -12,11 +12,8 @@ import (
 )
 
 const (
-	profileAbilitiesTab = iota
-	profileSupportTab
-	profileDefeatTab
-	profileRawTab
-	profileTerrainTab
+	classAbilitiesTab = iota
+	classTerrainTab
 )
 
 const (
@@ -24,11 +21,6 @@ const (
 	profileReferenceBasisWidth float32 = 156
 	profileReferenceMaxWidth   float32 = 240
 )
-
-type profileTab struct {
-	id    int
-	label string
-}
 
 type (
 	choiceDraft struct {
@@ -38,7 +30,6 @@ type (
 		initialized bool
 	}
 	profileState struct {
-		section     int
 		estimate    bool
 		source      bool
 		portrait    ui.Handle
@@ -46,7 +37,6 @@ type (
 		target      string
 		choices     map[string]*choiceDraft
 		terrain     terrainState
-		support     supportState
 	}
 )
 
@@ -89,8 +79,6 @@ func (a *form) profile(
 	table *records.Table,
 ) {
 	entry := a.profileFor(kind, row.ID)
-	tabs := profileTabs(table)
-	entry.section = min(entry.section, len(tabs)-1)
 	preview := a.previewFor(kind, row.ID)
 	ui.Column(c.Key(fmt.Sprintf("profile/%s/%d", kind, row.ID))).
 		Fill().
@@ -105,72 +93,36 @@ func (a *form) profile(
 						ui.Text(c, components.ErrorText(preview.err)).
 							TextColor(c.Theme().Danger)
 					}
-					sections := make([]string, len(tabs))
-					for index, tab := range tabs {
-						sections[index] = tab.label
-					}
-					ui.Tabs(c.Key("profile-section"), &entry.section, sections...).
-						Label(locales.RecordSections())
-					switch tabs[entry.section].id {
-					case profileRawTab:
-						a.profileRaw(c, kind, row, table)
-					case profileAbilitiesTab:
+					if kind == records.Classes {
+						a.classSection = min(max(0, a.classSection), classTerrainTab)
+						ui.Tabs(
+							c.Key("class-section"),
+							&a.classSection,
+							locales.RecordAbilities(),
+							locales.TerrainEditor(),
+						).Label(locales.RecordSections())
+						if a.classSection == classTerrainTab {
+							a.profileTerrain(c, row, entry)
+							return
+						}
 						a.profileAbilities(c, kind, row, table, entry)
 						a.profileTraits(c, kind, row)
-					case profileTerrainTab:
-						a.profileTerrain(c, row, entry)
-					case profileDefeatTab:
-						if a.defeatView != nil {
-							width := components.WorkspaceWidth(c, a.state)
-							a.defeatView(c, row.ID, max(0, width-a.sidebar-32))
-						}
-					case profileSupportTab:
-						a.profileSupports(c, row, entry)
+						return
 					}
+					a.profileAbilities(c, kind, row, table, entry)
+					a.profileTraits(c, kind, row)
+					a.profileRelated(c, row)
 				})
 		})
 	a.choosePortrait(c)
+	a.chooseRecordText(c)
 }
 
-func profileTabs(table *records.Table) []profileTab {
-	tabs := []profileTab{
-		{profileAbilitiesTab, locales.RecordAbilities()},
+func (a *form) classSectionLabel() string {
+	if a.classSection == classTerrainTab {
+		return locales.TerrainEditor()
 	}
-	if table.Kind == records.Classes {
-		tabs = append(
-			tabs,
-			profileTab{profileTerrainTab, locales.TerrainEditor()},
-		)
-	} else {
-		tabs = append(tabs,
-			profileTab{profileSupportTab, locales.SupportEditor()},
-			profileTab{profileDefeatTab, locales.Label("quote_death")},
-		)
-	}
-	return append(tabs, profileTab{profileRawTab, locales.Advanced()})
-}
-
-func (a *form) selectProfileTab(kind records.Kind, id, target int) {
-	table := a.state.Session.Records.Table(kind)
-	if table == nil {
-		return
-	}
-	for index, tab := range profileTabs(table) {
-		if tab.id == target {
-			a.profileFor(kind, id).section = index
-			return
-		}
-	}
-}
-
-func (a *form) rawRecord(kind records.Kind, id int) bool {
-	if kind == records.Units || kind == records.Classes {
-		table := a.state.Session.Records.Table(kind)
-		tabs := profileTabs(table)
-		index := a.profileFor(kind, id).section
-		return index < len(tabs) && tabs[index].id == profileRawTab
-	}
-	return false
+	return locales.RecordAbilities()
 }
 
 func (a *form) profileIdentity(
@@ -181,14 +133,62 @@ func (a *form) profileIdentity(
 	table := a.state.Session.Records.Table(kind)
 	entry := a.profileFor(kind, row.ID)
 	preview := a.previewFor(kind, row.ID)
+	available := components.ContentWidth(c, a.state, a.sidebar, 32)
+	wide := available >= 880
+
+	basicInfo := func() {
+		col := ui.Column(c.Key("basic-info")).
+			MinWidth(0).
+			MaxWidthPercent(100).
+			Gap(8)
+		if wide {
+			col.Basis(320).Grow(4).MinWidth(260).MaxWidth(460)
+		} else {
+			col.Basis(280).Grow(1)
+		}
+		col.Children(func() {
+			a.nameEditor(c, kind, row)
+			a.descriptions(c, kind, row, table, 76)
+		})
+	}
+
+	fieldsPane := func() {
+		col := ui.Column(c.Key("fields")).
+			MinWidth(0).
+			MaxWidthPercent(100).
+			Gap(12)
+		if wide {
+			col.Basis(420).Grow(5)
+		} else {
+			col.WidthPercent(100)
+		}
+		col.Children(func() {
+			a.profilePrimaryFields(c, kind, row, table, entry)
+			a.profileSecondaryFields(c, kind, row, table, preview)
+		})
+	}
+
 	ui.Column(c.Key("identity")).
 		WidthPercent(100).
 		MinWidth(0).
-		Gap(12).
+		Gap(14).
 		Padding(0, 0, 14, 0).
 		BorderWidth(0, 0, 1, 0).
 		BorderColor(c.Theme().Border).
 		Children(func() {
+			if wide {
+				ui.Row(c.Key("identity-wide")).
+					WidthPercent(100).
+					MinWidth(0).
+					Gap(16).
+					AlignItems(ui.Start).
+					Children(func() {
+						a.profilePortrait(c, kind, row, entry, preview)
+						basicInfo()
+						fieldsPane()
+					})
+				return
+			}
 			ui.Row(c.Key("identity-top")).
 				WidthPercent(100).
 				MinWidth(0).
@@ -197,75 +197,153 @@ func (a *form) profileIdentity(
 				AlignItems(ui.Start).
 				Children(func() {
 					a.profilePortrait(c, kind, row, entry, preview)
-					ui.Column(c.Key("basic-info")).
-						Basis(320).Grow(1).MinWidth(0).MaxWidthPercent(100).Gap(10).
-						Children(func() {
-							ui.Row(c.Key("name")).
-								Gap(8).
-								AlignItems(ui.Center).
-								Children(func() {
-									ui.Textf(c, "%02X", row.ID).
-										FontSize(components.FontCaption).
-										FontFeatures("tnum").
-										TextColor(c.Theme().TextMuted)
-									a.nameEditor(c, kind, row).Grow(1).MinWidth(0)
-								})
-							a.descriptions(c, kind, row, table, 44)
-						})
+					basicInfo()
 				})
-			ui.Row(c.Key("fields")).
-				WidthPercent(100).
-				MinWidth(0).
-				Wrap().
-				Gap(10).
-				AlignItems(ui.Start).
-				Children(func() {
-					field := "class_id"
-					if kind == records.Classes {
-						field = "promotion_id"
-					}
-					a.profileClass(c, kind, row, entry, field).
-						Basis(profileReferenceBasisWidth).
-						Grow(3).
-						MinWidth(profileReferenceMinWidth).
-						MaxWidth(profileReferenceMaxWidth).
-						MaxWidthPercent(100)
-					if kind == records.Units {
-						ui.Column(c.Key("level")).
-							Width(52).
-							Shrink(0).
-							Gap(4).
-							Children(func() {
-								ui.Text(c, locales.Label("level")).
-									FontSize(components.FontCaption).
-									SingleLine()
-								a.profileNumber(
-									c,
-									kind,
-									row,
-									"level",
-									52,
-								)
-							})
-						a.profileEnum(c, kind, row, "affinity", []string{
-							"affinity_none",
-							"affinity_fire",
-							"affinity_thunder",
-							"affinity_wind",
-							"affinity_ice",
-							"affinity_dark",
-							"affinity_light",
-							"affinity_anima",
-						}).
-							Basis(88).
-							Grow(1).
-							MinWidth(84).
-							MaxWidth(116).
-							MaxWidthPercent(100)
-					}
-					a.profileMiniatureSource(c, kind, row, preview)
-					a.profileDetails(c, kind, row, entry)
-				})
+			fieldsPane()
+		})
+}
+
+func (a *form) profilePrimaryFields(
+	c *ui.Context,
+	kind records.Kind,
+	row records.Row,
+	table *records.Table,
+	entry *profileState,
+) {
+	ui.Row(c.Key("fields-primary")).
+		WidthPercent(100).
+		MinWidth(0).
+		Wrap().
+		Gap(10).
+		AlignItems(ui.Start).
+		Children(func() {
+			field := "class_id"
+			if kind == records.Classes {
+				field = "promotion_id"
+			}
+			a.profileClass(c, kind, row, entry, field).
+				Basis(184).
+				Grow(2).
+				MinWidth(profileReferenceMinWidth).
+				MaxWidth(profileReferenceMaxWidth).
+				MaxWidthPercent(100)
+			if kind == records.Units {
+				ui.Column(c.Key("level")).
+					Width(52).
+					Shrink(0).
+					Gap(4).
+					Children(func() {
+						ui.Text(c, locales.Label("level")).
+							FontSize(components.FontCaption).
+							SingleLine()
+						a.profileNumber(c, kind, row, "level", 52)
+					})
+				a.profileEnum(c, kind, row, "affinity", []string{
+					"affinity_none",
+					"affinity_fire",
+					"affinity_thunder",
+					"affinity_wind",
+					"affinity_ice",
+					"affinity_dark",
+					"affinity_light",
+					"affinity_anima",
+				}).
+					Basis(92).
+					Grow(1).
+					MinWidth(84).
+					MaxWidth(120).
+					MaxWidthPercent(100)
+				return
+			}
+			a.profileEnum(c, kind, row, "movement_speed",
+				[]string{"record_walk_standard", "record_walk_slow"}).
+				Basis(104).
+				Grow(1).
+				MinWidth(96).
+				MaxWidth(160).
+				MaxWidthPercent(100)
+			if _, exists := profileField(table, "experience"); exists {
+				a.profileScalarCell(c, kind, row, "experience", 56)
+			}
+		})
+}
+
+func (a *form) profileSecondaryFields(
+	c *ui.Context,
+	kind records.Kind,
+	row records.Row,
+	table *records.Table,
+	preview *assetPreview,
+) {
+	var extra []records.Field
+	var identity []records.Field
+	for _, field := range table.Fields {
+		if field.Group != records.GroupGeneral || field.Group == records.GroupAdvanced ||
+			field.Text != text.NoRole || field.Reference != "" ||
+			field.ID == "affinity" || field.ID == "movement_speed" ||
+			field.ID == "portrait_id" || field.ID == "mini_portrait" ||
+			(kind == records.Classes && field.ID == "experience") {
+			continue
+		}
+		if profileSecondaryField(field) {
+			identity = append(identity, field)
+		} else {
+			extra = append(extra, field)
+		}
+	}
+	ui.Row(c.Key("fields-secondary")).
+		WidthPercent(100).
+		MinWidth(0).
+		Wrap().
+		Gap(10).
+		AlignItems(ui.Start).
+		Children(func() {
+			leading := false
+			if kind == records.Units {
+				a.profileMiniatureSource(c, kind, row, preview)
+				leading = true
+			}
+			for _, field := range extra {
+				a.profileScalarCell(c, kind, row, field.ID, 56)
+				leading = true
+			}
+			if leading && len(identity) > 0 {
+				ui.Box(c.Key("fields-divider")).
+					Width(1).
+					Height(24).
+					Margin(18, 2, 0, 2).
+					Background(c.Theme().Border).
+					Shrink(0)
+			}
+			for _, field := range identity {
+				a.profileScalarCell(c, kind, row, field.ID, 52)
+			}
+		})
+}
+
+func (a *form) profileScalarCell(
+	c *ui.Context,
+	kind records.Kind,
+	row records.Row,
+	id string,
+	width float32,
+) {
+	ui.Column(c.Key(id)).
+		Shrink(0).
+		MinWidth(0).
+		MaxWidthPercent(100).
+		Gap(4).
+		Children(func() {
+			ui.Text(c, locales.Label(id)).
+				FontSize(components.FontCaption).
+				SingleLine()
+			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+				a.profileNumber(c, kind, row, id, width)
+				if kind == records.Classes && id == "map_sprite" {
+					a.thumbnails.Standing(thumbnailSources(a.state), row.ID).
+						View(c, 26, locales.Label(id))
+				}
+			})
 		})
 }
 
@@ -279,10 +357,8 @@ func (a *form) profileMiniatureSource(
 		return
 	}
 	ui.Column(c.Key("mini-reference")).
-		Basis(96).
-		Grow(1).
-		MinWidth(92).
-		MaxWidth(136).
+		Shrink(0).
+		MinWidth(0).
 		MaxWidthPercent(100).
 		Gap(4).
 		Children(func() {
@@ -290,6 +366,10 @@ func (a *form) profileMiniatureSource(
 				FontSize(components.FontCaption).
 				SingleLine()
 			ui.Row(c).Gap(6).AlignItems(ui.Center).MinWidth(0).Children(func() {
+				if preview != nil && preview.mini != nil {
+					ui.Image(c, preview.mini).Size(26, 26).Shrink(0).
+						Label(locales.Label("portrait_mini"))
+				}
 				a.profileNumber(c, kind, row, "mini_portrait", 44)
 				if preview == nil || preview.source == nil {
 					return
@@ -341,70 +421,7 @@ func (a *form) profileNumber(
 	a.numberField(c, kind, row, field, value).Width(width)
 }
 
-func profileRawField(field records.Field) bool {
-	return field.Group == records.GroupAdvanced || field.Text != text.NoRole ||
-		field.ID == "id" || field.ID == "sort_order" || field.ID == "visit_group"
-}
-
-func (a *form) profileDetails(
-	c *ui.Context,
-	kind records.Kind,
-	row records.Row,
-	entry *profileState,
-) {
-	table := a.state.Session.Records.Table(kind)
-	if kind == records.Classes {
-		a.profileEnum(c, kind, row, "movement_speed",
-			[]string{"record_walk_standard", "record_walk_slow"}).
-			Basis(104).
-			Grow(1).
-			MinWidth(96).
-			MaxWidth(160).
-			MaxWidthPercent(100)
-	}
-	for _, field := range table.Fields {
-		if field.Group != records.GroupGeneral || profileRawField(field) ||
-			field.Reference != "" || field.ID == "affinity" ||
-			field.ID == "movement_speed" || field.ID == "portrait_id" || field.ID == "mini_portrait" {
-			continue
-		}
-		ui.Column(c.Key(field.ID)).
-			Shrink(0).
-			MinWidth(0).
-			MaxWidthPercent(100).
-			Gap(4).
-			Children(func() {
-				ui.Text(c, locales.Label(field.ID)).
-					FontSize(components.FontCaption).
-					SingleLine()
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					a.profileNumber(c, kind, row, field.ID, 56)
-					if kind == records.Classes && field.ID == "map_sprite" {
-						a.thumbnails.Standing(thumbnailSources(a.state), row.ID).
-							View(c, 26, locales.Label(field.ID))
-					}
-				})
-			})
-	}
-}
-
-func (a *form) profileRaw(
-	c *ui.Context,
-	kind records.Kind,
-	row records.Row,
-	table *records.Table,
-) {
-	var fields []records.Field
-	for _, field := range table.Fields {
-		if profileRawField(field) {
-			fields = append(fields, field)
-		}
-	}
-	ui.Column(c.Key("profile-raw")).
-		WidthPercent(100).
-		MaxWidth(820).
-		MinWidth(0).
-		Children(func() {
-			a.inlineSection(c, kind, row, records.GroupAdvanced, fields)
-		})
+func profileSecondaryField(field records.Field) bool {
+	return field.ID == "id" || field.ID == "sort_order" ||
+		field.ID == "visit_group"
 }

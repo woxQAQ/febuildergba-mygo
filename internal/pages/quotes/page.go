@@ -69,11 +69,9 @@ type Page struct {
 	category       int
 	categoryChoice string
 	query          string
-	defeat         defeatState
+	filterUnit     int
 	tables         []quote.Table
 	drafts         map[quote.Kind]*tableState
-	unit           int
-	extraKind      quote.Kind
 	thumbnails     components.Thumbnails
 	battleScope    int
 	scopeChoice    string
@@ -89,7 +87,6 @@ func New(
 ) *Page {
 	return &Page{
 		state:      state,
-		unit:       -1,
 		openRecord: openRecord,
 		openText:   openText,
 		openScript: openScript,
@@ -111,9 +108,9 @@ func thumbnailSources(state *editor.State) components.ThumbnailSources {
 }
 
 func (p *Page) Reset() {
-	state, record, text, script, sidebar, unit := p.state, p.openRecord, p.openText, p.openScript, p.sidebar, p.unit
+	state, record, text, script, sidebar := p.state, p.openRecord, p.openText, p.openScript, p.sidebar
 	*p = *New(state, record, text, script)
-	p.sidebar, p.unit = sidebar, unit
+	p.sidebar = sidebar
 }
 
 // NavState reports the selected quote table and entry for workspace breadcrumbs
@@ -127,6 +124,10 @@ func (p *Page) NavState() components.NavState {
 	crumbs := []components.NavCrumb{
 		{
 			Label: p.tableLabel(kind),
+			OnClick: func() {
+				p.filterUnit = 0
+				p.query = ""
+			},
 		},
 	}
 	entry := p.drafts[kind]
@@ -163,9 +164,7 @@ func (p *Page) NavState() components.NavState {
 
 func (p *Page) Open(kind quote.Kind, index int) {
 	p.battleScope, p.scopeChoice = 0, ""
-	if p.unit < 0 && defeatTable(kind) {
-		p.extraKind = kind
-	}
+	p.filterUnit = 0
 	p.refreshTables()
 	for i, table := range p.tables {
 		if table.Kind == kind {
@@ -187,6 +186,40 @@ func (p *Page) Open(kind quote.Kind, index int) {
 			p.selectIndex(entry, physical)
 			return
 		}
+	}
+}
+
+// OpenUnit selects a quote table and filters its list to entries involving unitID.
+func (p *Page) OpenUnit(kind quote.Kind, unitID int) {
+	p.battleScope, p.scopeChoice = 0, ""
+	p.query = ""
+	p.filterUnit = unitID
+	p.refreshTables()
+	target := -1
+	for i, table := range p.tables {
+		if table.Kind == kind {
+			target = i
+			break
+		}
+		if target < 0 && defeatTable(table.Kind) == defeatTable(kind) {
+			target = i
+		}
+	}
+	if target < 0 && len(p.tables) > 0 {
+		target = 0
+	}
+	if target < 0 {
+		return
+	}
+	p.category = target
+	p.categoryChoice = ""
+	entry := p.draft(p.tables[target])
+	entry.selected = 0
+	entry.filtered = nil
+	entry.list = ui.ListState{}
+	p.filter(entry)
+	if len(entry.filtered) > 0 {
+		entry.list.ScrollTo(0, ui.Center)
 	}
 }
 
@@ -242,9 +275,6 @@ func (p *Page) caption(entry *tableState, index int) string {
 	if other, err := entry.draft.Value(index, quote.Opponent); err == nil {
 		caption += " ↔ " + p.unitName(other)
 	}
-	if p.unit >= 0 {
-		return caption + " " + p.conditions(entry, index)
-	}
 	return caption
 }
 
@@ -271,9 +301,12 @@ func (p *Page) filter(entry *tableState) {
 	query := strings.ToLower(strings.TrimSpace(p.query))
 	id, idErr := strconv.ParseUint(strings.TrimPrefix(query, "0x"), 16, 32)
 	for i := range entry.rows {
-		if p.unit >= 0 {
-			unit, err := entry.draft.Value(i, quote.Unit)
-			if err != nil || int(unit) != p.unit {
+		if p.filterUnit > 0 {
+			unit, unitErr := entry.draft.Value(i, quote.Unit)
+			opponent, oppErr := entry.draft.Value(i, quote.Opponent)
+			matchedUnit := unitErr == nil && int(unit) == p.filterUnit ||
+				oppErr == nil && int(opponent) == p.filterUnit
+			if !matchedUnit {
 				continue
 			}
 		}
@@ -353,6 +386,25 @@ func (p *Page) navigation(c *ui.Context, entry *tableState) {
 				Tooltip(locales.QuoteSearchHelp()).
 				Disabled(p.state.Busy),
 		)
+		if p.filterUnit > 0 && p.filterUnit <= 255 {
+			unitID := uint32(p.filterUnit) // #nosec G115 -- Character IDs are bounded above.
+			ui.Row(c.Key("unit-filter")).
+				Gap(6).
+				AlignItems(ui.Center).
+				Children(func() {
+					ui.Textf(c, "%02X · %s", p.filterUnit, p.unitName(unitID)).
+						FontSize(components.FontCaption).
+						SingleLine().
+						Grow(1).
+						MinWidth(0)
+					ui.Button(c, locales.QuoteAllEntries()).
+						Height(24).
+						Disabled(p.state.Busy).
+						OnClick(func() {
+							p.filterUnit = 0
+						})
+				})
+		}
 		entry.list.Selected = &entry.selected
 		entry.list.Key = func(index int) any {
 			return entry.rows[entry.filtered[index]].ID
@@ -370,7 +422,7 @@ func (p *Page) navigation(c *ui.Context, entry *tableState) {
 		list.Grow(1)
 		// Keyed lists can clear selection when a deleted row disappears.
 		entry.selected = min(max(0, entry.selected), len(entry.filtered)-1)
-		if entry.draft != nil && !defeatTable(entry.draft.Kind()) {
+		if entry.draft != nil {
 			ui.Row(c.Key("list-actions")).
 				Wrap().
 				Gap(8).
@@ -401,6 +453,7 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 	}
 	state, s := p.state, p.state.Session
 	stale := entry.draft == nil || !entry.draft.Current(s.Quotes)
+	disabled := stale || state.Busy
 	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
 	ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
 		components.FormMeasure(c, available, 780).Gap(12).Children(func() {
@@ -408,11 +461,6 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 				Title:     p.tableLabel(table.Kind),
 				HelpTitle: locales.QuoteMatchingRules(),
 				Help:      p.tableHelp(table.Kind),
-				Actions: func() {
-					if entry.draft != nil {
-						p.structure(c, entry, stale || state.Busy)
-					}
-				},
 			})
 			components.InlineError(c, entry.err)
 			if stale && entry.draft != nil {
@@ -423,50 +471,54 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 				return
 			}
 			index := entry.index()
-			if index >= 0 {
-				row := entry.rows[index]
-				ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
-					components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
-						for _, field := range entry.draft.Fields() {
-							if field.ID == quote.Text || field.ID == quote.FinalText {
-								continue
-							}
-							fieldWidth := float32(280)
-							switch field.ID {
-							case quote.Flag:
-								fieldWidth = 116
-							case quote.Script:
-								fieldWidth = 160
-							}
-							ui.Column(c.Key(field.ID)).
-								Width(fieldWidth).
-								MaxWidthPercent(100).
-								Children(func() {
-									p.field(
-										c,
-										entry,
-										field,
-										stale || state.Busy,
-										fieldWidth,
-										true,
-									)
-								})
-						}
-					})
+			if index < 0 {
+				ui.Text(c, locales.QuoteNoMatches()).
+					TextColor(c.Theme().TextMuted)
+				p.actions(c, entry, stale)
+				return
+			}
+			row := entry.rows[index]
+			ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
+				components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
 					for _, field := range entry.draft.Fields() {
-						if field.ID == quote.Text || field.ID == quote.FinalText {
-							p.field(
-								c.Key(field.ID),
-								entry,
-								field,
-								stale || state.Busy,
-								min(available, 780),
-								true,
-							)
+						if field.ID == quote.Text ||
+							field.ID == quote.FinalText ||
+							field.ID == quote.Script {
+							continue
 						}
+						fieldWidth := float32(280)
+						if field.ID == quote.Flag {
+							fieldWidth = 116
+						}
+						ui.Column(c.Key(field.ID)).
+							Width(fieldWidth).
+							MaxWidthPercent(100).
+							Children(func() {
+								p.field(
+									c,
+									entry,
+									field,
+									disabled,
+									fieldWidth,
+									true,
+								)
+							})
 					}
 				})
-			}
+				p.dialogueBody(c.Key("dialog"), entry, index, disabled)
+				for _, field := range entry.draft.Fields() {
+					if field.ID == quote.FinalText {
+						p.field(
+							c.Key(field.ID),
+							entry,
+							field,
+							disabled,
+							min(available, 780),
+							true,
+						)
+					}
+				}
+			})
 			p.actions(c, entry, stale)
 		})
 	})
@@ -478,15 +530,15 @@ func (p *Page) addButton(
 	disabled bool,
 ) ui.Element {
 	return components.ActionButton(c, icons.Lucide.Plus(), locales.QuoteAdd()).
-		Disabled(disabled || len(entry.rows) >= quote.MaxEntries || p.unit == 0 || p.unit > 255).
+		Disabled(disabled || len(entry.rows) >= quote.MaxEntries).
 		OnClick(func() {
 			p.state.SetErr(p.addRecord(entry))
-			if p.state.Err == nil && p.unit >= 0 {
+			if p.state.Err == nil && p.filterUnit > 0 && p.filterUnit <= 255 {
 				p.state.SetErr(entry.draft.Set(
 					len(entry.draft.Entries())-1,
 					quote.Unit,
-					uint32(p.unit),
-				)) // #nosec G115 -- Character IDs are bounded by the enabled action.
+					uint32(p.filterUnit),
+				)) // #nosec G115 -- Character IDs are bounded above.
 			}
 			if p.state.Err == nil {
 				entry.preview = nil
@@ -521,9 +573,6 @@ func (p *Page) structure(c *ui.Context, entry *tableState, disabled bool) {
 					entry.list = ui.ListState{}
 				}
 			})
-		if p.unit >= 0 && len(entry.filtered) < 2 {
-			return
-		}
 		for _, direction := range []int{-1, 1} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
@@ -911,20 +960,9 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 						for key, input := range entry.inputs {
 							if key.row == row.ID && input.invalid {
 								p.query = ""
+								p.filterUnit = 0
 								p.battleScope, p.scopeChoice = 0, ""
 								p.selectIndex(entry, index)
-								if p.unit >= 0 {
-									p.startDefeatEdit(
-										entry,
-										index,
-										fieldLabel(
-											entry.draft.Kind(),
-											key.field,
-										),
-										[]string{key.field},
-										p.dialog.MenuHandle(),
-									)
-								}
 								return
 							}
 						}
@@ -955,22 +993,20 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 		components.ReviewSurface(c.Key("preview")).Children(func() {
 			ui.Textf(c, "%s · %d", p.tableLabel(entry.draft.Kind()), plan.Count()).
 				Bold()
-			if p.unit < 0 {
-				ui.Textf(c, "0x%08X → 0x%08X", plan.Before(), plan.After()).
+			ui.Textf(c, "0x%08X → 0x%08X", plan.Before(), plan.After()).
+				Font("monospace").
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted).
+				Selectable()
+			ui.Text(c, locales.QuotePreviewHelp()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			for _, site := range plan.Pointers() {
+				ui.Textf(c, "0x%08X → 0x%08X", site, 0x08000000+plan.After()).
+					Selectable().
 					Font("monospace").
 					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted).
-					Selectable()
-				ui.Text(c, locales.QuotePreviewHelp()).
-					FontSize(components.FontCaption).
 					TextColor(c.Theme().TextMuted)
-				for _, site := range plan.Pointers() {
-					ui.Textf(c, "0x%08X → 0x%08X", site, 0x08000000+plan.After()).
-						Selectable().
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				}
 			}
 			for _, kind := range plan.Shared() {
 				ui.Textf(

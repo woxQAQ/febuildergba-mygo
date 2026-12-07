@@ -16,7 +16,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
 
-type itemTextChoice struct {
+type recordTextChoice struct {
 	view     components.TextChoice
 	key      fieldKey
 	session  *game.Session
@@ -25,7 +25,7 @@ type itemTextChoice struct {
 	original uint16
 }
 
-func (a *form) itemTextAction(
+func (a *form) recordTextAction(
 	c *ui.Context,
 	key fieldKey,
 	label string,
@@ -36,19 +36,22 @@ func (a *form) itemTextAction(
 		ui.Button(c, locales.TextChoiceTitle(label)+"…").Bind(action).
 			Disabled(a.state.Busy).
 			OnClick(func() {
-				a.beginItemTextChoice(key)
+				a.beginRecordTextChoice(key)
 			})
 		return
 	}
-	components.ActionButton(c, icons.Lucide.Ellipsis(), locales.ItemTextActions(label)).
-		Width(26).
+	components.GhostIconButton(
+		c,
+		icons.Lucide.Ellipsis(),
+		locales.ItemTextActions(label),
+		a.state.Busy,
+	).
 		Bind(action).
-		Disabled(a.state.Busy).
 		PopoverMenuButton(func(menu *ui.Menu) {
 			if menu.Item(locales.ItemChangeText()).
 				Disabled(a.state.Busy).
 				Chosen() {
-				a.beginItemTextChoice(key)
+				a.beginRecordTextChoice(key)
 			}
 			if menu.Item(fmt.Sprintf("%s (%04X)", locales.QuoteOpenText(), id)).
 				Disabled(a.state.Busy || a.openText == nil).Chosen() {
@@ -57,8 +60,8 @@ func (a *form) itemTextAction(
 		})
 }
 
-func (a *form) beginItemTextChoice(key fieldKey) {
-	if a.state.Busy || key.Kind != records.Items {
+func (a *form) beginRecordTextChoice(key fieldKey) {
+	if a.state.Busy {
 		return
 	}
 	table, _, _, err := a.state.Session.Records.Resolve(
@@ -79,7 +82,7 @@ func (a *form) beginItemTextChoice(key fieldKey) {
 		a.state.SetErr(edit.ErrValue)
 		return
 	}
-	choice := &itemTextChoice{
+	choice := &recordTextChoice{
 		key:      key,
 		session:  a.state.Session,
 		revision: a.state.Session.Document.State().Revision,
@@ -95,7 +98,7 @@ func (a *form) beginItemTextChoice(key fieldKey) {
 	a.textChoice = choice
 }
 
-func (choice *itemTextChoice) current(state *editor.State) bool {
+func (choice *recordTextChoice) current(state *editor.State) bool {
 	if !choice.view.IsOpen() || state.Session != choice.session ||
 		state.Session.Document.State().Revision != choice.revision {
 		return false
@@ -112,7 +115,7 @@ func (choice *itemTextChoice) current(state *editor.State) bool {
 	return err == nil && value == int64(choice.original)
 }
 
-func (a *form) chooseItemText(c *ui.Context) {
+func (a *form) chooseRecordText(c *ui.Context) {
 	choice := a.textChoice
 	if choice == nil {
 		return

@@ -93,7 +93,7 @@ func (a *form) profileAbilities(
 	}
 	available := max(
 		float32(300),
-		components.ContentWidth(c, a.state, a.sidebar, 40),
+		components.ContentWidth(c, a.state, a.sidebar, 32),
 	)
 	ui.Column(c.Key("profile-abilities")).Gap(6).Children(func() {
 		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
@@ -122,7 +122,7 @@ func (a *form) profileAbilities(
 			c.Key("ability-matrix"),
 			available,
 			92+float32(len(matrix.stats))*54,
-			860,
+			0,
 			tracks,
 			func() {
 				ui.Text(c, locales.RecordAbilityRow()).

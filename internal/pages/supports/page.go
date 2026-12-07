@@ -1,4 +1,5 @@
-// Package supports owns the native support dialog and affinity bonus panels.
+// Package supports owns the native support relationship, dialog and affinity
+// bonus panels.
 package supports
 
 import (
@@ -17,6 +18,12 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
+const (
+	supportRelationshipsSection = iota
+	supportDialoguesSection
+	supportBonusesSection
+)
+
 type dialogueState struct {
 	draft    *support.TalkDraft
 	original []support.Talk
@@ -30,8 +37,15 @@ type Page struct {
 	sections    ui.Handle
 	bonuses     *bonusState
 	state       *editor.State
-	openSupport func(int)
+	openUnit    func(int)
 	openText    func(uint16)
+	relSidebar  components.Sidebar
+	relQuery    string
+	relSelected int
+	relList     ui.ListState
+	relRows     []records.Row
+	relations   map[int]*relationState
+	thumbnails  components.Thumbnails
 	sidebar     components.Sidebar
 	query       string
 	unit        int
@@ -45,22 +59,55 @@ type Page struct {
 	choice      *dialogueTextChoice
 }
 
+func thumbnailSources(state *editor.State) components.ThumbnailSources {
+	if state.Session == nil {
+		return components.ThumbnailSources{}
+	}
+	return components.ThumbnailSources{
+		Records:   state.Session.Records,
+		Portraits: state.Session.Portraits,
+		Sprites:   state.Session.Sprites,
+	}
+}
+
 func New(
 	state *editor.State,
 	character func(int),
 	text func(uint16),
 ) *Page {
 	return &Page{
-		state:       state,
-		openSupport: character,
-		openText:    text,
+		state:    state,
+		openUnit: character,
+		openText: text,
 	}
 }
 
 func (p *Page) Reset() {
-	state, character, text, sidebar := p.state, p.openSupport, p.openText, p.sidebar
+	state, character, text, sidebar, relSidebar := p.state, p.openUnit, p.openText, p.sidebar, p.relSidebar
 	*p = *New(state, character, text)
-	p.sidebar = sidebar
+	p.sidebar, p.relSidebar = sidebar, relSidebar
+}
+
+func (p *Page) OpenUnit(unit int) {
+	p.section = supportRelationshipsSection
+	p.relQuery = ""
+	rows := p.relationshipUnits()
+	p.relRows = rows
+	p.relList = ui.ListState{}
+	if unit == 0 {
+		if len(rows) > 0 {
+			p.relSelected = 0
+			p.relList.ScrollTo(0, ui.Center)
+		}
+		return
+	}
+	for i, row := range rows {
+		if row.ID == unit {
+			p.relSelected = i
+			p.relList.ScrollTo(i, ui.Center)
+			return
+		}
+	}
 }
 
 func (p *Page) OpenPair(unit, partner int) {
@@ -68,7 +115,7 @@ func (p *Page) OpenPair(unit, partner int) {
 	if p.entry != nil {
 		p.entry.editText = nil
 	}
-	p.section = 0
+	p.section = supportDialoguesSection
 	p.unit, p.partner, p.query = unit, partner, ""
 	p.selected = 0
 	p.rows = nil
@@ -84,10 +131,49 @@ func (p *Page) OpenTalk(index int, field string) {
 	p.query = fmt.Sprintf("#%03X", index)
 }
 
-// NavState reports the active support tab, dialog pair and rank for workspace
-// breadcrumbs and Back/Forward history.
+// NavState reports the active support tab, selected unit or dialog pair and
+// rank for workspace breadcrumbs and Back/Forward history.
 func (p *Page) NavState() components.NavState {
-	if p.section == 1 {
+	switch p.section {
+	case supportRelationshipsSection:
+		crumbs := []components.NavCrumb{
+			{
+				Label: locales.SupportRelationships(),
+				OnClick: func() {
+					p.relQuery = ""
+				},
+			},
+		}
+		rows := p.relRows
+		if len(rows) == 0 && p.state.Session != nil {
+			rows = p.relationshipUnits()
+		}
+		if p.relSelected < 0 || p.relSelected >= len(rows) {
+			return components.NavState{
+				Key:    "relationships",
+				Crumbs: crumbs,
+				Restore: func() {
+					p.section = supportRelationshipsSection
+				},
+			}
+		}
+		row := rows[p.relSelected]
+		label := fmt.Sprintf("%02X · %s", row.ID, row.Name)
+		if strings.TrimSpace(row.Name) == "" {
+			label = fmt.Sprintf("%02X", row.ID)
+		}
+		crumbs = append(crumbs, components.NavCrumb{
+			Label: label,
+		})
+		unitID := row.ID
+		return components.NavState{
+			Key:    fmt.Sprintf("rel/%d", unitID),
+			Crumbs: crumbs,
+			Restore: func() {
+				p.OpenUnit(unitID)
+			},
+		}
+	case supportBonusesSection:
 		return components.NavState{
 			Key: "bonuses",
 			Crumbs: []components.NavCrumb{
@@ -96,7 +182,7 @@ func (p *Page) NavState() components.NavState {
 				},
 			},
 			Restore: func() {
-				p.section = 1
+				p.section = supportBonusesSection
 			},
 		}
 	}
@@ -113,7 +199,7 @@ func (p *Page) NavState() components.NavState {
 			Key:    "dialogs",
 			Crumbs: crumbs,
 			Restore: func() {
-				p.section = 0
+				p.section = supportDialoguesSection
 			},
 		}
 	}
@@ -137,7 +223,7 @@ func (p *Page) NavState() components.NavState {
 		Key:    fmt.Sprintf("talk/%d/%d", talkIdx, rank),
 		Crumbs: crumbs,
 		Restore: func() {
-			p.section = 0
+			p.section = supportDialoguesSection
 			p.unit, p.partner, p.query = 0, 0, ""
 			p.rank = rank
 			if entry := p.draft(); entry.draft != nil {
@@ -198,14 +284,23 @@ func (p *Page) talkCaption(row support.Talk) string {
 
 func (p *Page) View(c *ui.Context) {
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-		ui.Tabs(c.Key("support-section"), &p.section, locales.SupportDialogues(), locales.SupportBonuses()).
+		ui.Tabs(
+			c.Key("support-section"),
+			&p.section,
+			locales.SupportRelationships(),
+			locales.SupportDialogues(),
+			locales.SupportBonuses(),
+		).
 			Bind(&p.sections).
 			Shrink(0).
 			Disabled(p.state.Busy)
 		ui.Column(c.Key(p.section)).Grow(1).MinHeight(0).Children(func() {
-			if p.section == 1 {
+			switch p.section {
+			case supportRelationshipsSection:
+				p.relationshipView(c)
+			case supportBonusesSection:
 				p.bonusView(c)
-			} else {
+			default:
 				p.dialogView(c)
 			}
 		})
@@ -356,9 +451,9 @@ func (p *Page) detail(
 				ui.Button(c.Key(id), "").
 					Label(label).
 					Tooltip(locales.SupportOpenUnit()).
-					Disabled(p.state.Busy || id == 0 || id > 255 || p.openSupport == nil).
+					Disabled(p.state.Busy || id == 0 || id > 255).
 					OnClick(func() {
-						p.openSupport(int(id))
+						p.OpenUnit(int(id))
 					}).
 					Children(func() {
 						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {

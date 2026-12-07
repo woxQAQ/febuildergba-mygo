@@ -32,39 +32,42 @@ func (p *Page) dialogueBody(
 	row := entry.rows[index]
 	textID, textErr := entry.draft.Value(index, quote.Text)
 	script, scriptErr := entry.draft.Value(index, quote.Script)
+	if textErr != nil {
+		if scriptErr == nil {
+			for _, field := range entry.draft.Fields() {
+				if field.ID == quote.Script {
+					p.field(c.Key(field.ID), entry, field, disabled, 240, true)
+				}
+			}
+		}
+		return
+	}
 	empty := ""
 	if script != 0 {
 		empty = locales.QuoteUsingScript()
 	} else if defeatTable(entry.draft.Kind()) && p.state.Session.Quotes.SilentDeath() {
 		empty = locales.DefeatSilent()
 	}
-	actions := components.DialogueActions{}
+	actions := components.DialogueActions{
+		Choose: func() {
+			p.beginTextChoice(entry, row.ID)
+		},
+	}
 	if entry.draft.Modified() {
 		actions.EditLabel = locales.QuoteApplyThenEdit()
 	}
-	if textErr == nil {
-		actions.Choose = func() {
-			p.beginTextChoice(entry, row.ID)
-		}
-		if !entry.invalid() && p.openText != nil {
-			actions.Edit = func() {
-				p.editDialogueText(entry, textID)
-			}
+	if !entry.invalid() && p.openText != nil {
+		actions.Edit = func() {
+			p.editDialogueText(entry, textID)
 		}
 	}
-	if defeatTable(entry.draft.Kind()) {
+	if scriptErr == nil || textID != 0 {
 		actions.Menu = func(menu *ui.Menu) {
-			p.defeatMenu(menu, entry, index, disabled)
-		}
-	} else if scriptErr == nil || textID != 0 {
-		actions.Menu = func(menu *ui.Menu) {
-			p.battleContentMenu(menu, entry, index, disabled)
+			p.contentMenu(menu, entry, index, disabled)
 		}
 	}
 	p.dialog.Render(c, p.state, textID, disabled, empty, actions)
-	if defeatTable(entry.draft.Kind()) {
-		p.defeatDetails(c.Key("death-details"), entry, index, disabled)
-	} else if scriptErr == nil && (script != 0 || entry.scripts[row.ID]) {
+	if scriptErr == nil && (script != 0 || entry.scripts[row.ID]) {
 		for _, field := range entry.draft.Fields() {
 			if field.ID == quote.Script {
 				p.field(
@@ -80,7 +83,7 @@ func (p *Page) dialogueBody(
 	}
 }
 
-func (p *Page) battleContentMenu(
+func (p *Page) contentMenu(
 	menu *ui.Menu,
 	entry *tableState,
 	index int,

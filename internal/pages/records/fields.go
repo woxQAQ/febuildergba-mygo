@@ -85,14 +85,6 @@ func (a *form) numberField(
 		high,
 		locales.FieldHint(),
 	)
-	raw := a.rawRecord(kind, row.ID)
-	if raw {
-		help += fmt.Sprintf(
-			"\n0x%08X   0x%X",
-			row.Address+f.Offset,
-			value&((int64(1)<<(f.Width*8))-1),
-		)
-	}
 	commit := func(next int64) {
 		if err := a.state.Edit(func() error {
 			return a.state.Session.Records.Set(

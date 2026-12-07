@@ -17,7 +17,7 @@ func (p *Page) tableLabel(kind quote.Kind) string {
 }
 
 func (p *Page) matchesBattle(entry *tableState, index int) bool {
-	if p.battleScope == 0 || p.unit >= 0 || entry.draft.Kind() != quote.Battle {
+	if p.battleScope == 0 || entry.draft.Kind() != quote.Battle {
 		return true
 	}
 	condition, err := entry.draft.BattleCondition(index)

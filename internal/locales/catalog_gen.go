@@ -18858,6 +18858,16 @@ func (msgs Messages) RecordAbilities() string {
 	return Catalog.Format(msgs.locale, "record_abilities", nil)
 }
 
+// RecordNone says "None"
+// in the language the app shows.
+func RecordNone() string { return In(i18n.Locale()).RecordNone() }
+
+// RecordNone says "None"
+// in the language of msgs.
+func (msgs Messages) RecordNone() string {
+	return Catalog.Format(msgs.locale, "record_none", nil)
+}
+
 // RecordRelated says "Related data"
 // in the language the app shows.
 func RecordRelated() string { return In(i18n.Locale()).RecordRelated() }
@@ -22878,6 +22888,16 @@ func QuoteNoMatches() string { return In(i18n.Locale()).QuoteNoMatches() }
 // in the language of msgs.
 func (msgs Messages) QuoteNoMatches() string {
 	return Catalog.Format(msgs.locale, "quote_no_matches", nil)
+}
+
+// QuoteAllEntries says "Show all"
+// in the language the app shows.
+func QuoteAllEntries() string { return In(i18n.Locale()).QuoteAllEntries() }
+
+// QuoteAllEntries says "Show all"
+// in the language of msgs.
+func (msgs Messages) QuoteAllEntries() string {
+	return Catalog.Format(msgs.locale, "quote_all_entries", nil)
 }
 
 // QuoteAnyUnit says "Unspecified side (FE8)"

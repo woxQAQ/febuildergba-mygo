@@ -309,9 +309,9 @@ func (p *Page) bonusPreview(c *ui.Context, entry *bonusState, reload func()) {
 						ui.Row(c).Wrap().Gap(6).Children(func() {
 							for _, unit := range change.Units {
 								ui.Button(c.Key(unit.ID), fmt.Sprintf("%02X %s", unit.ID, unit.Name)).
-									Disabled(p.state.Busy || p.openSupport == nil).
+									Disabled(p.state.Busy).
 									OnClick(func() {
-										p.openSupport(unit.ID)
+										p.OpenUnit(unit.ID)
 									})
 							}
 						})

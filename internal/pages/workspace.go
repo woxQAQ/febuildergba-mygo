@@ -125,7 +125,6 @@ type Workspace struct {
 	portraits     *portraits.Page
 	shops         *shops.Page
 	quotes        *quotes.Page
-	defeats       map[int]*quotes.Page
 	supports      *supports.Page
 	arenas        *arenas.Page
 	songs         *sound.Page
@@ -453,21 +452,27 @@ func New() *Workspace {
 		w.openText,
 		w.openQuoteScript,
 	)
-	w.defeats = make(map[int]*quotes.Page)
-	w.records.SetDefeatView(
-		func(c *ui.Context, id int, available float32) {
-			w.defeat(id).ViewDefeat(c, available)
-		},
-	)
 	w.supports = supports.New(
 		w.Editor,
-		w.records.OpenSupport,
+		func(id int) {
+			w.records.Open(records.Units, id)
+		},
 		w.openText,
 	)
-	w.records.SetSupportTalkOpener(
+	w.records.SetSupportOpener(
+		func(unit int) {
+			w.page = supportsPage
+			w.supports.OpenUnit(unit)
+		},
 		func(unit, partner int) {
 			w.page = supportsPage
 			w.supports.OpenPair(unit, partner)
+		},
+	)
+	w.records.SetQuoteOpener(
+		func(kind quote.Kind, unit int) {
+			w.page = quotesPage
+			w.quotes.OpenUnit(kind, unit)
 		},
 	)
 	w.scripts = eventeditor.New(
@@ -527,7 +532,6 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.portraits.Reset()
 	w.shops.Reset()
 	w.quotes.Reset()
-	w.defeats = make(map[int]*quotes.Page)
 	w.supports.Reset()
 	w.arenas.Reset()
 	w.songs.Reset()
@@ -539,43 +543,8 @@ func (w *Workspace) SetSession(session *game.Session) {
 	w.lastNavKey = ""
 }
 
-func (w *Workspace) defeat(id int) *quotes.Page {
-	page := w.defeats[id]
-	if page == nil {
-		page = quotes.New(
-			w.Editor,
-			w.records.Open,
-			w.openText,
-			w.openQuoteScript,
-		)
-		page.ForUnit(id)
-		w.defeats[id] = page
-	}
-	return page
-}
-
 // OpenQuote navigates from a text use to its owning native table row.
 func (w *Workspace) OpenQuote(kind quote.Kind, index int) {
-	if kind == quote.Death || kind == quote.DeathLyn ||
-		kind == quote.DeathOther {
-		draft, err := w.Editor.Session.Quotes.NewDraft(kind)
-		if err == nil {
-			value, readErr := draft.Value(index, quote.Unit)
-			id := int(value)
-			units := w.Editor.Session.Records.Table(records.Units)
-			if readErr == nil && units != nil && units.Err == nil &&
-				slices.ContainsFunc(
-					units.Rows,
-					func(row records.Row) bool {
-						return row.ID == id
-					},
-				) {
-				w.records.OpenDefeat(id)
-				w.defeat(id).Open(kind, index)
-				return
-			}
-		}
-	}
 	w.page = quotesPage
 	w.quotes.Open(kind, index)
 }

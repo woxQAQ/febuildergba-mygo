@@ -168,14 +168,6 @@ func (a *form) textReferenceDraft(key fieldKey) *fieldDraft {
 	return a.drafts[key]
 }
 
-func (a *form) openTextReference(key fieldKey) {
-	switch key.Kind {
-	case records.Units, records.Classes:
-		a.selectProfileTab(key.Kind, key.Record, profileRawTab)
-	}
-	a.textReferenceDraft(key).input.Focus()
-}
-
 func (a *form) textReferenceField(
 	c *ui.Context,
 	kind records.Kind,
@@ -270,46 +262,54 @@ func (a *form) descriptionEditor(
 	pending := draft.modified() || stale
 	unavailable := err != nil || !value.Editable || stale
 	label := locales.Label(strings.TrimSuffix(field.ID, "_id"))
+	compact := kind == records.Units || kind == records.Classes
 	return ui.Column(c.Key(field.ID + "-editor")).Gap(6).Children(func() {
 		if err == nil && value.ID == 0 && !pending {
 			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).Bold().Grow(1)
-				if kind == records.Items {
-					a.itemTextAction(c, key, label, 0)
-				} else {
-					ui.Button(c, locales.ChooseTextId()).
-						Disabled(a.state.Busy).
-						OnClick(func() {
-							a.openTextReference(key)
-						})
+				if !compact {
+					ui.Text(c, label).Bold().Grow(1)
 				}
+				a.recordTextAction(c, key, label, 0)
 			})
 			return
 		}
-		if kind == records.Items {
+		if compact {
+			ui.Row(c).Gap(6).AlignItems(ui.Start).Children(func() {
+				components.TextDraft(
+					a.state,
+					ui.TextArea(c, &draft.text).
+						Height(height).
+						Grow(1).
+						MinWidth(0).
+						Placeholder(label).
+						Label(label).
+						Tooltip(locales.DescriptionEditScope()).
+						ReadOnly(err != nil || !value.Editable).
+						Disabled(a.state.Busy).
+						OnChange(func() {
+							draft.preview, draft.err = nil, nil
+						}),
+				)
+				a.recordTextAction(c, key, label, value.ID)
+			})
+		} else {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, label).Bold().Grow(1)
-				a.itemTextAction(c, key, label, value.ID)
+				a.recordTextAction(c, key, label, value.ID)
 			})
-		} else if height > 64 {
-			ui.Text(c, label).Bold()
-		} else {
-			ui.Text(c, label).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			components.TextDraft(
+				a.state,
+				ui.TextArea(c, &draft.text).
+					Height(height).
+					Label(label).
+					Tooltip(locales.DescriptionEditScope()).
+					ReadOnly(err != nil || !value.Editable).
+					Disabled(a.state.Busy).
+					OnChange(func() {
+						draft.preview, draft.err = nil, nil
+					}),
+			)
 		}
-		components.TextDraft(
-			a.state,
-			ui.TextArea(c, &draft.text).
-				Height(height).
-				Label(label).
-				Tooltip(locales.DescriptionEditScope()).
-				ReadOnly(err != nil || !value.Editable).
-				Disabled(a.state.Busy).
-				OnChange(func() {
-					draft.preview, draft.err = nil, nil
-				}),
-		)
 		if pending {
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Button(c, locales.PreviewText()).
@@ -365,9 +365,9 @@ func (a *form) nameEditor(
 	pending := draft.modified() || stale
 	unavailable := err != nil || !value.Editable || stale
 	return ui.Column(c.Key("name-editor")).Gap(6).Children(func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			if kind == records.Items && value.ID == 0 && !pending {
-				a.itemTextAction(c, key, locales.Name(), 0)
+		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+			if value.ID == 0 && !pending {
+				a.recordTextAction(c, key, locales.Name(), 0)
 				return
 			}
 			components.TextDraft(
@@ -385,15 +385,7 @@ func (a *form) nameEditor(
 						draft.preview, draft.err = nil, nil
 					}),
 			)
-			if kind == records.Items {
-				a.itemTextAction(c, key, locales.Name(), value.ID)
-			} else if value.ID == 0 {
-				ui.Button(c, locales.ChooseTextId()).
-					Disabled(a.state.Busy).
-					OnClick(func() {
-						a.openTextReference(key)
-					})
-			}
+			a.recordTextAction(c, key, locales.Name(), value.ID)
 			if pending {
 				ui.Button(c, locales.PreviewName()).
 					Disabled(a.state.Busy || unavailable).

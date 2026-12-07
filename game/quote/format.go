@@ -299,6 +299,19 @@ func readTable(data []byte, r Rule, site int) (result Table) {
 	return
 }
 
+// Value reads one structured field from a table entry without creating a draft.
+func (t Table) Value(index int, id string) (uint32, bool) {
+	if t.Err != nil || index < 0 || index >= len(t.Entries) {
+		return 0, false
+	}
+	for _, field := range t.rule.Fields {
+		if field.ID == id {
+			return field.Value(t.Entries[index].Raw), true
+		}
+	}
+	return 0, false
+}
+
 // Claims declares each table's consumer pointers, payload and terminator.
 // Declared script code and record script sites are owned by the event-script
 // domain; the composition root adds them from the script index.

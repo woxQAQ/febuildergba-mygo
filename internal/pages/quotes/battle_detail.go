@@ -29,7 +29,7 @@ func (p *Page) battleDetail(
 				components.PageHeader(c.Key("battle-header"), components.PageHeaderOptions{
 					Title:     p.battleTitle(entry),
 					HelpTitle: locales.QuoteMatchingRules(),
-					Help:      p.tableHelp(table.Kind) + "\n\n" + locales.QuoteDefeatHint(),
+					Help:      p.tableHelp(table.Kind),
 				})
 				components.InlineError(c, entry.err)
 				if stale && entry.draft != nil {

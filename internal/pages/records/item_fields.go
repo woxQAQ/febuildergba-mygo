@@ -139,8 +139,9 @@ func (a *form) itemOptionField(
 		})
 }
 
-func (a *form) itemNumberFlow(
+func (a *form) recordNumberFlow(
 	c *ui.Context,
+	kind records.Kind,
 	row records.Row,
 	table *records.Table,
 	ids []string,
@@ -165,13 +166,13 @@ func (a *form) itemNumberFlow(
 				Children(func() {
 					label := locales.Label(field.ID)
 					caption := ui.Text(c, label).
-						Label(a.fieldLabel(records.Items, field)).
+						Label(a.fieldLabel(kind, field)).
 						SingleLine().
 						FontSize(components.FontCaption).
 						TextColor(c.Theme().TextMuted).
 						Tooltip(label)
 					value, err := a.state.Session.Records.Value(
-						records.Items,
+						kind,
 						row.ID,
 						field.ID,
 					)
@@ -180,9 +181,9 @@ func (a *form) itemNumberFlow(
 							TextColor(c.Theme().Danger)
 						return
 					}
-					// Item numbers commit immediately; undo belongs to the
+					// Scalar record numbers commit immediately; undo belongs to the
 					// document history, so no TextDraft claim here.
-					a.numberField(c, records.Items, row, field, value).
+					a.numberField(c, kind, row, field, value).
 						LabelledBy(caption).
 						WidthPercent(100).
 						MinWidth(0)

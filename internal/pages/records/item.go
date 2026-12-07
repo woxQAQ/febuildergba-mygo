@@ -128,8 +128,9 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 									}
 								}
 							})
-						a.itemNumberFlow(
+						a.recordNumberFlow(
 							c,
+							records.Items,
 							row,
 							table,
 							combat,
@@ -169,8 +170,9 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 							"",
 							nil,
 						)
-						a.itemNumberFlow(
+						a.recordNumberFlow(
 							c,
+							records.Items,
 							row,
 							table,
 							remaining,
@@ -180,5 +182,5 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 				})
 		})
 	})
-	a.chooseItemText(c)
+	a.chooseRecordText(c)
 }

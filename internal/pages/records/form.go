@@ -5,6 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
@@ -19,11 +20,12 @@ type form struct {
 	texts           map[fieldKey]*textDraft
 	preview         assetPreview
 	portraitChoice  *portraitChoice
-	textChoice      *itemTextChoice
+	textChoice      *recordTextChoice
 	itemChoices     map[fieldKey]*itemFieldChoice
 	itemIcon        ui.Handle
 	chapter         chapters.Page
 	profiles        map[fieldKey]*profileState
+	classSection    int
 	largePreview    bool
 	sidebar         float32
 	openHex         func(int, int)
@@ -31,9 +33,10 @@ type form struct {
 	openScript      func(int, int)
 	openPortrait    func(int)
 	openItemIcon    func(int, int)
+	openSupport     func(int)
 	openSupportTalk func(int, int)
+	openQuote       func(quote.Kind, int)
 	thumbnails      components.Thumbnails
-	defeatView      func(*ui.Context, int, float32)
 	jump            func(records.Kind, int)
 }
 
@@ -89,6 +92,7 @@ func (a *form) OpenDeployment(
 func (a *form) Reset() {
 	a.ClearDrafts()
 	a.profiles = nil
+	a.classSection = classAbilitiesTab
 	a.preview = assetPreview{}
 	a.itemIcon = ui.Handle{}
 	a.thumbnails = components.Thumbnails{}
@@ -106,13 +110,9 @@ func (a *form) ClearDrafts() {
 	// Layout changes invalidate resource drafts without discarding pending input.
 	for key, entry := range profiles {
 		if entry.terrain.draft != nil &&
-			(entry.terrain.draft.Modified() || entry.terrain.invalid()) ||
-			entry.support.draft != nil &&
-				(entry.support.draft.Modified() || entry.support.invalid()) {
+			(entry.terrain.draft.Modified() || entry.terrain.invalid()) {
 			retained := a.profileFor(key.Kind, key.Record)
-			retained.section = entry.section
 			retained.terrain = entry.terrain
-			retained.support = entry.support
 		}
 	}
 }
@@ -126,7 +126,7 @@ func (a *form) View(
 ) {
 	a.sidebar = sidebar
 	if choice := a.textChoice; choice != nil &&
-		(kind != records.Items || choice.key.Record != row.ID) {
+		(choice.key.Kind != kind || choice.key.Record != row.ID) {
 		a.textChoice = nil
 	}
 	if choice := a.portraitChoice; choice != nil &&

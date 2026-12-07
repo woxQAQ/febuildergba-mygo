@@ -36,6 +36,27 @@ func New(context *edit.Context, format Format, source Source) *Editor {
 	}
 }
 
+func (e *Editor) Capacity() int {
+	return e.format.Capacity
+}
+
+// Relationships decodes the native entries stored in a read-only record.
+func (e *Editor) Relationships(r Record) []Relationship {
+	n := e.format.Capacity
+	if r.Empty || r.Err != nil || len(r.Raw) < 3*n+1 {
+		return nil
+	}
+	count := int(r.Raw[3*n])
+	if count > n {
+		return nil
+	}
+	result := make([]Relationship, count)
+	for i := range result {
+		result[i] = Relationship{r.Raw[i], r.Raw[n+i], r.Raw[2*n+i]}
+	}
+	return result
+}
+
 func (e *Editor) Records() ([]Record, error) {
 	if !e.binding.Current(e.context) {
 		image := e.context.Capture()

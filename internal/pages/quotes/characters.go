@@ -13,20 +13,8 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-// ForUnit gives a character its own drafts, including the separate FE7 tables.
-// Applying another character's draft makes pending inputs stale, never merged.
-func (p *Page) ForUnit(id int) {
-	p.unit = id
-}
-
 func (p *Page) refreshTables() {
-	p.tables = nil
-	for _, table := range p.state.Session.Quotes.Tables() {
-		if defeatTable(table.Kind) == (p.unit >= 0) ||
-			table.Kind == p.extraKind {
-			p.tables = append(p.tables, table)
-		}
-	}
+	p.tables = p.state.Session.Quotes.Tables()
 }
 
 func (p *Page) selectIndex(entry *tableState, index int) {
@@ -71,10 +59,6 @@ func (p *Page) conditions(entry *tableState, index int) string {
 }
 
 func (p *Page) listRow(c *ui.Context, entry *tableState, index int) {
-	if p.unit >= 0 {
-		ui.Text(c, p.conditions(entry, index)).SingleLine()
-		return
-	}
 	ui.Column(c).FillWidth().Gap(2).Children(func() {
 		ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
 			unit, _ := entry.draft.Value(index, quote.Unit)

@@ -9,6 +9,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
+	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -314,22 +315,16 @@ func (a *Page) records(c *ui.Context) {
 	})
 }
 
-func (a *Page) SetDefeatView(view func(*ui.Context, int, float32)) {
-	a.form.defeatView = view
+func (a *Page) SetSupportOpener(
+	openUnit func(int),
+	openTalk func(int, int),
+) {
+	a.form.openSupport = openUnit
+	a.form.openSupportTalk = openTalk
 }
 
-func (a *Page) OpenDefeat(id int) {
-	a.Open(records.Units, id)
-	a.form.selectProfileTab(records.Units, id, profileDefeatTab)
-}
-
-func (a *Page) SetSupportTalkOpener(open func(int, int)) {
-	a.form.openSupportTalk = open
-}
-
-func (a *Page) OpenSupport(id int) {
-	a.Open(records.Units, id)
-	a.form.selectProfileTab(records.Units, id, profileSupportTab)
+func (a *Page) SetQuoteOpener(open func(quote.Kind, int)) {
+	a.form.openQuote = open
 }
 
 func (a *Page) SetPortraitOpener(open func(int)) {
@@ -469,29 +464,25 @@ func (a *Page) NavState(tab int) components.NavState {
 		recordLabel = fmt.Sprintf("%02X", row.ID)
 	}
 	switch kind {
-	case records.Units, records.Classes:
-		table := a.state.Session.Records.Table(kind)
-		tabs := profileTabs(table)
-		entry := a.form.profileFor(kind, row.ID)
-		secIdx := min(max(0, entry.section), len(tabs)-1)
-		secTab := tabs[secIdx]
+	case records.Classes:
+		sec := min(max(0, a.form.classSection), classTerrainTab)
 		rowID := row.ID
 		return components.NavState{
-			Key: fmt.Sprintf("%s/%d/%d", kind, rowID, secTab.id),
+			Key: fmt.Sprintf("%s/%d/%d", kind, rowID, sec),
 			Crumbs: []components.NavCrumb{
 				{
 					Label: recordLabel,
 					OnClick: func() {
-						a.form.selectProfileTab(kind, rowID, profileAbilitiesTab)
+						a.form.classSection = classAbilitiesTab
 					},
 				},
 				{
-					Label: secTab.label,
+					Label: a.form.classSectionLabel(),
 				},
 			},
 			Restore: func() {
 				a.Open(kind, rowID)
-				a.form.selectProfileTab(kind, rowID, secTab.id)
+				a.form.classSection = sec
 			},
 		}
 	case records.Chapters:

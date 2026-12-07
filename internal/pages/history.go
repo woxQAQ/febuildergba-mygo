@@ -263,7 +263,7 @@ func (w *Workspace) resetPageToRoot(recordTab int) {
 	}
 	switch w.page {
 	case supportsPage:
-		w.supports.OpenPair(0, 0)
+		w.supports.OpenUnit(0)
 	case worldMapPage:
 		w.worldmap.Open(0)
 	case songsPage:

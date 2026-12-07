@@ -202,7 +202,7 @@ func (a *form) profileWeapons(
 		c.Key("weapons"),
 		available,
 		620,
-		860,
+		0,
 		tracks,
 		func() {
 			ui.Text(c, "")
