@@ -13,7 +13,6 @@ const (
 	MediumFieldWidth       float32 = 156
 	EntityFieldWidth       float32 = 260
 	EntityFieldMaxWidth    float32 = 340
-	DefaultFormMaxWidth    float32 = 980
 	DefaultSplitBreakpoint float32 = 720
 )
 
@@ -26,26 +25,6 @@ func ContentWidth(
 	sidebar, padding float32,
 ) float32 {
 	return max(float32(0), WorkspaceWidth(c, state)-sidebar-padding)
-}
-
-// FormMeasure frames a structured form column so it grows smoothly with the
-// viewport up to maxWidth (defaulting to DefaultFormMaxWidth when <= 0) without
-// overflowing narrow windows.
-func FormMeasure(
-	c *ui.Context,
-	available, maxWidth float32,
-) ui.Element {
-	if maxWidth <= 0 {
-		maxWidth = DefaultFormMaxWidth
-	}
-	width := available
-	if width <= 0 {
-		width = maxWidth
-	}
-	return ui.Column(c).
-		Width(min(maxWidth, width)).
-		MaxWidthPercent(100).
-		MinWidth(0)
 }
 
 // FieldColumns computes the number of equal-width columns that fit inside

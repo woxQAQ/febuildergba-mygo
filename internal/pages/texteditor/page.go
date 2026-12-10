@@ -285,7 +285,6 @@ func (p *Page) editor(c *ui.Context) {
 		})
 		ui.TextArea(c.Key(d), &d.text).
 			Grow(1).
-			MaxWidth(components.DefaultFormMaxWidth).
 			Label(locales.TextContent()).
 			Tooltip(locales.DescriptionEditScope()).
 			ReadOnly(!value.Editable).

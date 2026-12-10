@@ -455,72 +455,70 @@ func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
 	stale := entry.draft == nil || !entry.draft.Current(s.Quotes)
 	disabled := stale || state.Busy
 	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
-	ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
-		components.FormMeasure(c, available, 780).Gap(12).Children(func() {
-			components.PageHeader(c.Key("defeat-header"), components.PageHeaderOptions{
-				Title:     p.tableLabel(table.Kind),
-				HelpTitle: locales.QuoteMatchingRules(),
-				Help:      p.tableHelp(table.Kind),
-			})
-			components.InlineError(c, entry.err)
-			if stale && entry.draft != nil {
-				components.StaleBanner(c.Key("stale"), locales.DeployStale())
-			}
-			if entry.draft == nil {
-				p.actions(c, entry, stale)
-				return
-			}
-			index := entry.index()
-			if index < 0 {
-				ui.Text(c, locales.QuoteNoMatches()).
-					TextColor(c.Theme().TextMuted)
-				p.actions(c, entry, stale)
-				return
-			}
-			row := entry.rows[index]
-			ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
-				components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
-					for _, field := range entry.draft.Fields() {
-						if field.ID == quote.Text ||
-							field.ID == quote.FinalText ||
-							field.ID == quote.Script {
-							continue
-						}
-						fieldWidth := float32(280)
-						if field.ID == quote.Flag {
-							fieldWidth = 116
-						}
-						ui.Column(c.Key(field.ID)).
-							Width(fieldWidth).
-							MaxWidthPercent(100).
-							Children(func() {
-								p.field(
-									c,
-									entry,
-									field,
-									disabled,
-									fieldWidth,
-									true,
-								)
-							})
-					}
-				})
-				p.dialogueBody(c.Key("dialog"), entry, index, disabled)
+	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
+		components.PageHeader(c.Key("defeat-header"), components.PageHeaderOptions{
+			Title:     p.tableLabel(table.Kind),
+			HelpTitle: locales.QuoteMatchingRules(),
+			Help:      p.tableHelp(table.Kind),
+		})
+		components.InlineError(c, entry.err)
+		if stale && entry.draft != nil {
+			components.StaleBanner(c.Key("stale"), locales.DeployStale())
+		}
+		if entry.draft == nil {
+			p.actions(c, entry, stale)
+			return
+		}
+		index := entry.index()
+		if index < 0 {
+			ui.Text(c, locales.QuoteNoMatches()).
+				TextColor(c.Theme().TextMuted)
+			p.actions(c, entry, stale)
+			return
+		}
+		row := entry.rows[index]
+		ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
+			components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
 				for _, field := range entry.draft.Fields() {
-					if field.ID == quote.FinalText {
-						p.field(
-							c.Key(field.ID),
-							entry,
-							field,
-							disabled,
-							min(available, 780),
-							true,
-						)
+					if field.ID == quote.Text ||
+						field.ID == quote.FinalText ||
+						field.ID == quote.Script {
+						continue
 					}
+					fieldWidth := float32(280)
+					if field.ID == quote.Flag {
+						fieldWidth = 116
+					}
+					ui.Column(c.Key(field.ID)).
+						Width(fieldWidth).
+						MaxWidthPercent(100).
+						Children(func() {
+							p.field(
+								c,
+								entry,
+								field,
+								disabled,
+								fieldWidth,
+								true,
+							)
+						})
 				}
 			})
-			p.actions(c, entry, stale)
+			p.dialogueBody(c.Key("dialog"), entry, index, disabled)
+			for _, field := range entry.draft.Fields() {
+				if field.ID == quote.FinalText {
+					p.field(
+						c.Key(field.ID),
+						entry,
+						field,
+						disabled,
+						available,
+						true,
+					)
+				}
+			}
 		})
+		p.actions(c, entry, stale)
 	})
 }
 

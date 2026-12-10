@@ -199,102 +199,96 @@ func (p *Page) View(c *ui.Context) {
 			fresh.focus.Focus()
 		}
 		available := components.ContentWidth(c, p.state, 0, 32)
-		maxWidth := float32(720)
-		if group == arena.BaseWeapons {
-			maxWidth = 920
-		}
-		ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
-			components.FormMeasure(c, available, maxWidth).Gap(12).Children(func() {
-				components.PageHeader(c.Key("arena-header"), components.PageHeaderOptions{
-					Title: labels[p.group],
-					Help:  help,
-				})
-				if entry.draft == nil {
-					components.InlineError(c, entry.err)
-					ui.Button(c, locales.QuoteReload()).
-						Bind(&entry.focus).
-						Disabled(p.state.Busy).
-						OnClick(reload)
-					return
-				}
-				e := p.state.Session.Arena
-				stale := !entry.draft.Current(e)
-				if stale && entry.plan == nil {
-					components.StaleBanner(
-						c.Key("stale"),
-						locales.SupportStale(),
-					)
-				}
-				if entry.draft.Modified() || entry.invalid() || stale {
-					entry.review.Render(c, p.state, components.DraftReviewActions{
-						PreviewLabel: locales.ArenaPreview(),
-						Reviewed:     entry.plan != nil,
-						Stale:        stale,
-						CanPreview:   !entry.invalid() && entry.draft.Modified(),
-						Preview: func() bool {
-							if p.entries[group] != entry ||
-								!entry.draft.Current(p.state.Session.Arena) {
-								return false
-							}
-							entry.plan, entry.err = p.state.Session.Arena.Plan(
-								entry.draft,
-							)
-							p.state.Report("editor.operation", entry.err)
-							if entry.plan == nil {
-								return false
-							}
-							p.captureReviewNames(entry)
-							return true
-						},
-						Edit: func() {
-							if p.entries[group] == entry &&
-								entry.draft.Current(p.state.Session.Arena) {
-								entry.plan, entry.reviewNames = nil, nil
-								entry.focus.Focus()
-							}
-						},
-						Reload: reload,
-					})
-				}
-				if entry.invalid() {
-					ui.Text(c, locales.SupportInvalidInput()).
-						TextColor(c.Theme().Danger).
-						FontSize(components.FontCaption)
-				}
-				components.InlineError(c, entry.err)
-				if entry.plan != nil {
-					p.preview(c, entry, reload)
-					return
-				}
-				kinds := entry.draft.Kinds()
-				if len(kinds) == 2 {
-					components.SplitPane(
-						c.Key("arena-split"),
-						min(available, maxWidth),
-						components.SplitPaneOptions{
-							Breakpoint:        700,
-							PrimaryRatio:      0.5,
-							PrimaryMinWidth:   320,
-							SecondaryMinWidth: 320,
-							Gap:               16,
-						},
-						func(_ float32) {
-							p.table(c, entry, kinds[0], p.state.Busy || stale)
-						},
-						func(_ float32) {
-							p.table(c, entry, kinds[1], p.state.Busy || stale)
-						},
-					)
-				} else {
-					for _, kind := range kinds {
-						ui.Column(c.Key(kind)).
-							Gap(8).
-							Children(func() {
-								p.table(c, entry, kind, p.state.Busy || stale)
-							})
-					}
-				}
+		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
+			components.PageHeader(c.Key("arena-header"), components.PageHeaderOptions{
+				Title: labels[p.group],
+				Help:  help,
 			})
+			if entry.draft == nil {
+				components.InlineError(c, entry.err)
+				ui.Button(c, locales.QuoteReload()).
+					Bind(&entry.focus).
+					Disabled(p.state.Busy).
+					OnClick(reload)
+				return
+			}
+			e := p.state.Session.Arena
+			stale := !entry.draft.Current(e)
+			if stale && entry.plan == nil {
+				components.StaleBanner(
+					c.Key("stale"),
+					locales.SupportStale(),
+				)
+			}
+			if entry.draft.Modified() || entry.invalid() || stale {
+				entry.review.Render(c, p.state, components.DraftReviewActions{
+					PreviewLabel: locales.ArenaPreview(),
+					Reviewed:     entry.plan != nil,
+					Stale:        stale,
+					CanPreview:   !entry.invalid() && entry.draft.Modified(),
+					Preview: func() bool {
+						if p.entries[group] != entry ||
+							!entry.draft.Current(p.state.Session.Arena) {
+							return false
+						}
+						entry.plan, entry.err = p.state.Session.Arena.Plan(
+							entry.draft,
+						)
+						p.state.Report("editor.operation", entry.err)
+						if entry.plan == nil {
+							return false
+						}
+						p.captureReviewNames(entry)
+						return true
+					},
+					Edit: func() {
+						if p.entries[group] == entry &&
+							entry.draft.Current(p.state.Session.Arena) {
+							entry.plan, entry.reviewNames = nil, nil
+							entry.focus.Focus()
+						}
+					},
+					Reload: reload,
+				})
+			}
+			if entry.invalid() {
+				ui.Text(c, locales.SupportInvalidInput()).
+					TextColor(c.Theme().Danger).
+					FontSize(components.FontCaption)
+			}
+			components.InlineError(c, entry.err)
+			if entry.plan != nil {
+				p.preview(c, entry, reload)
+				return
+			}
+			kinds := entry.draft.Kinds()
+			if len(kinds) == 2 {
+				components.SplitPane(
+					c.Key("arena-split"),
+					available,
+					components.SplitPaneOptions{
+						Breakpoint:        700,
+						PrimaryRatio:      0.5,
+						PrimaryMinWidth:   320,
+						SecondaryMinWidth: 320,
+						Gap:               16,
+					},
+					func(_ float32) {
+						p.table(c, entry, kinds[0], p.state.Busy || stale)
+					},
+					func(_ float32) {
+						p.table(c, entry, kinds[1], p.state.Busy || stale)
+					},
+				)
+			} else {
+				for _, kind := range kinds {
+					ui.Column(c.Key(kind)).
+						Gap(8).
+						Children(func() {
+							p.table(c, entry, kind, p.state.Busy || stale)
+						})
+				}
+			}
 		})
 	})
 }

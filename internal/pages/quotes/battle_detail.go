@@ -14,58 +14,49 @@ func (p *Page) battleDetail(
 	table quote.Table,
 	entry *tableState,
 ) {
-	width := components.WorkspaceWidth(c, p.state)
-	// WorkspaceWidth excludes the navigation rail; columns use the editor's remaining width.
-	available := min(float32(880), max(0, width-p.sidebar.Width()-40))
+	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
 	stale := entry.draft == nil || !entry.draft.Current(p.state.Session.Quotes)
 	disabled := stale || p.state.Busy
-	ui.Scroll(c.Key(entry)).Fill().Children(func() {
-		ui.Column(c).
-			FillWidth().
-			MaxWidth(920).
-			Padding(16).
-			Gap(12).
-			Children(func() {
-				components.PageHeader(c.Key("battle-header"), components.PageHeaderOptions{
-					Title:     p.battleTitle(entry),
-					HelpTitle: locales.QuoteMatchingRules(),
-					Help:      p.tableHelp(table.Kind),
-				})
-				components.InlineError(c, entry.err)
-				if stale && entry.draft != nil {
-					components.StaleBanner(c.Key("stale"), locales.DeployStale())
-				}
-				if entry.draft == nil {
-					p.actions(c, entry, stale)
-					return
-				}
-				index := entry.index()
-				if index < 0 {
-					ui.Text(c, locales.QuoteNoMatches()).
-						TextColor(c.Theme().TextMuted)
-					p.actions(c, entry, stale)
-					return
-				}
-				row := entry.rows[index]
-				ui.Column(c.Key(row.ID)).Gap(16).Children(func() {
-					p.battleFields(
-						c.Key("participants"),
-						entry,
-						disabled,
-						available,
-						true,
-					)
-					p.battleFields(
-						c.Key("conditions"),
-						entry,
-						disabled,
-						available,
-						false,
-					)
-					p.dialogueBody(c.Key("dialog"), entry, index, disabled)
-				})
-				p.actions(c, entry, stale)
-			})
+	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
+		components.PageHeader(c.Key("battle-header"), components.PageHeaderOptions{
+			Title:     p.battleTitle(entry),
+			HelpTitle: locales.QuoteMatchingRules(),
+			Help:      p.tableHelp(table.Kind),
+		})
+		components.InlineError(c, entry.err)
+		if stale && entry.draft != nil {
+			components.StaleBanner(c.Key("stale"), locales.DeployStale())
+		}
+		if entry.draft == nil {
+			p.actions(c, entry, stale)
+			return
+		}
+		index := entry.index()
+		if index < 0 {
+			ui.Text(c, locales.QuoteNoMatches()).
+				TextColor(c.Theme().TextMuted)
+			p.actions(c, entry, stale)
+			return
+		}
+		row := entry.rows[index]
+		ui.Column(c.Key(row.ID)).Gap(16).Children(func() {
+			p.battleFields(
+				c.Key("participants"),
+				entry,
+				disabled,
+				available,
+				true,
+			)
+			p.battleFields(
+				c.Key("conditions"),
+				entry,
+				disabled,
+				available,
+				false,
+			)
+			p.dialogueBody(c.Key("dialog"), entry, index, disabled)
+		})
+		p.actions(c, entry, stale)
 	})
 }
 

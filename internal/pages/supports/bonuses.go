@@ -118,112 +118,110 @@ func (p *Page) bonusView(c *ui.Context) {
 		fresh.focusKey, fresh.restoreFocus = entry.focusKey, true
 	}
 	available := components.ContentWidth(c, p.state, 0, 32)
-	ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
-		components.FormMeasure(c, available, 780).Gap(12).Children(func() {
-			if entry.draft == nil {
-				components.InlineError(c, entry.err)
-				ui.Button(c, locales.QuoteReload()).
-					Bind(&entry.retry).
-					AlignSelf(ui.Start).
-					Disabled(p.state.Busy).
-					OnClick(reload)
-				return
-			}
-			stale := !entry.draft.Current(p.state.Session.Supports)
-			if stale && entry.plan == nil {
-				components.StaleBanner(
-					c.Key("stale"),
-					locales.SupportStale(),
-				)
-			}
-			components.PageHeader(c.Key("bonus-header"), components.PageHeaderOptions{
-				Title: locales.SupportBonuses(),
-				Help:  locales.SupportBonusScope(),
-			})
-			if entry.draft.Modified() || entry.invalid() || stale {
-				entry.review.Render(c, p.state, components.DraftReviewActions{
-					PreviewLabel: locales.SupportPreview(),
-					Reviewed:     entry.plan != nil,
-					Stale:        stale,
-					CanPreview:   !entry.invalid() && entry.draft.Modified(),
-					Preview: func() bool {
-						if p.bonuses != entry ||
-							!entry.draft.Current(p.state.Session.Supports) {
-							return false
-						}
-						entry.plan, entry.err = p.state.Session.Supports.PlanBonuses(
-							entry.draft,
-						)
-						p.state.Report("editor.operation", entry.err)
-						return entry.plan != nil
-					},
-					Edit: func() {
-						if p.bonuses == entry &&
-							entry.draft.Current(p.state.Session.Supports) {
-							entry.plan = nil
-							p.focusBonusEditor(c, entry)
-						}
-					},
-					Reload: reload,
-				})
-				if entry.invalid() {
-					ui.Text(c, locales.SupportBonusRange()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
-				}
-			}
+	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
+		if entry.draft == nil {
 			components.InlineError(c, entry.err)
-			if entry.plan != nil {
-				p.bonusPreview(c, entry, reload)
-			}
-			rows := entry.draft.Rows()
-			if len(rows) == 0 {
-				components.EmptyPane(c, locales.SupportBonusEmpty())
-				return
-			}
-			components.FluidMatrix(
-				c.Key("bonus-table"),
-				max(float32(300), available),
-				640,
-				740,
-				[]ui.Track{
-					ui.Fixed(144),
-					ui.Fr(1),
-					ui.Fr(1),
-					ui.Fr(1),
-					ui.Fr(1),
-					ui.Fr(1),
-					ui.Fr(1),
-				},
-				func() {
-					ui.Text(c, locales.Affinity()).Bold()
-					for _, label := range bonusLabels() {
-						ui.Text(c, label).
-							FontSize(components.FontCaption).
-							TextAlign(ui.End).
-							PaddingX(6)
-					}
-					for _, row := range rows {
-						caption := affinityCaption(row.Affinity)
-						label := ui.Text(c, caption).
-							SingleLine()
-						if !row.Effective {
-							label.TextColor(c.Theme().TextMuted).
-								Tooltip(locales.SupportBonusShadowed())
-						}
-						for kind, value := range row.Values {
-							p.bonusField(
-								c,
-								entry,
-								row,
-								support.BonusKind(kind),
-								value,
-								caption,
-							)
-						}
-					}
-				})
+			ui.Button(c, locales.QuoteReload()).
+				Bind(&entry.retry).
+				AlignSelf(ui.Start).
+				Disabled(p.state.Busy).
+				OnClick(reload)
+			return
+		}
+		stale := !entry.draft.Current(p.state.Session.Supports)
+		if stale && entry.plan == nil {
+			components.StaleBanner(
+				c.Key("stale"),
+				locales.SupportStale(),
+			)
+		}
+		components.PageHeader(c.Key("bonus-header"), components.PageHeaderOptions{
+			Title: locales.SupportBonuses(),
+			Help:  locales.SupportBonusScope(),
 		})
+		if entry.draft.Modified() || entry.invalid() || stale {
+			entry.review.Render(c, p.state, components.DraftReviewActions{
+				PreviewLabel: locales.SupportPreview(),
+				Reviewed:     entry.plan != nil,
+				Stale:        stale,
+				CanPreview:   !entry.invalid() && entry.draft.Modified(),
+				Preview: func() bool {
+					if p.bonuses != entry ||
+						!entry.draft.Current(p.state.Session.Supports) {
+						return false
+					}
+					entry.plan, entry.err = p.state.Session.Supports.PlanBonuses(
+						entry.draft,
+					)
+					p.state.Report("editor.operation", entry.err)
+					return entry.plan != nil
+				},
+				Edit: func() {
+					if p.bonuses == entry &&
+						entry.draft.Current(p.state.Session.Supports) {
+						entry.plan = nil
+						p.focusBonusEditor(c, entry)
+					}
+				},
+				Reload: reload,
+			})
+			if entry.invalid() {
+				ui.Text(c, locales.SupportBonusRange()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().Danger)
+			}
+		}
+		components.InlineError(c, entry.err)
+		if entry.plan != nil {
+			p.bonusPreview(c, entry, reload)
+		}
+		rows := entry.draft.Rows()
+		if len(rows) == 0 {
+			components.EmptyPane(c, locales.SupportBonusEmpty())
+			return
+		}
+		components.FluidMatrix(
+			c.Key("bonus-table"),
+			max(float32(300), available),
+			640,
+			0,
+			[]ui.Track{
+				ui.Fixed(144),
+				ui.Fr(1),
+				ui.Fr(1),
+				ui.Fr(1),
+				ui.Fr(1),
+				ui.Fr(1),
+				ui.Fr(1),
+			},
+			func() {
+				ui.Text(c, locales.Affinity()).Bold()
+				for _, label := range bonusLabels() {
+					ui.Text(c, label).
+						FontSize(components.FontCaption).
+						TextAlign(ui.End).
+						PaddingX(6)
+				}
+				for _, row := range rows {
+					caption := affinityCaption(row.Affinity)
+					label := ui.Text(c, caption).
+						SingleLine()
+					if !row.Effective {
+						label.TextColor(c.Theme().TextMuted).
+							Tooltip(locales.SupportBonusShadowed())
+					}
+					for kind, value := range row.Values {
+						p.bonusField(
+							c,
+							entry,
+							row,
+							support.BonusKind(kind),
+							value,
+							caption,
+						)
+					}
+				}
+			})
 	})
 	if entry.restoreFocus {
 		p.focusBonusEditor(c, entry)

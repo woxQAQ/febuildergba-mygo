@@ -410,22 +410,19 @@ func (p *Page) dialogView(c *ui.Context) {
 			components.EmptyPane(c, locales.SupportNoDialogue())
 			return
 		}
-		available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
-		ui.Scroll(c.Key(entry)).Fill().Padding(16).Children(func() {
-			components.FormMeasure(c, available, 860).Gap(12).Children(func() {
-				if stale {
-					components.StaleBanner(
-						c.Key("stale"),
-						locales.SupportStale(),
-					)
-				}
-				row := p.rows[p.selected]
-				ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
-					p.detail(c, entry, row, stale)
-				})
-				components.InlineError(c, entry.err)
-				p.actions(c, entry, stale)
+		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
+			if stale {
+				components.StaleBanner(
+					c.Key("stale"),
+					locales.SupportStale(),
+				)
+			}
+			row := p.rows[p.selected]
+			ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
+				p.detail(c, entry, row, stale)
 			})
+			components.InlineError(c, entry.err)
+			p.actions(c, entry, stale)
 		})
 	})
 	p.textChoiceView(c)

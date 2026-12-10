@@ -434,75 +434,72 @@ func (p *Page) detail(c *ui.Context) {
 	definition := p.catalog.Definitions[index]
 	evaluation := p.evaluation(index)
 	t := c.Theme()
-	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
-	ui.Scroll(c.Key(index)).Fill().Padding(16).Children(func() {
-		components.FormMeasure(c, available, 0).Gap(14).Children(func() {
-			components.PageHeader(c.Key("patch-header"), components.PageHeaderOptions{
-				Title:        definition.NameText(i18n.Base(i18n.Locale())),
-				Status:       statusLabel[evaluation.Status](),
-				StatusAccent: p.statusColor(c, evaluation.Status),
-				Help:         infoText(definition, definition.Hint),
-			})
-			if evaluation.Detail != "" {
-				ui.Text(c, evaluation.Detail).
-					Font("monospace").
-					FontSize(components.FontCaption).
-					TextColor(t.TextMuted)
-			}
-			ui.Grid(c).
-				ColumnTracks(ui.FitContent(), ui.Fr(1)).
-				GapX(12).
-				GapY(6).
-				Children(func() {
-					fields := []struct {
-						label string
-						value string
-					}{
-						{locales.PatchesType(), patchTypeLabel(definition.Type)},
-						{locales.PatchesAuthor(), definition.Author},
-						{locales.PatchesTags(), definition.Tags},
-					}
-					for _, field := range fields {
-						if strings.TrimSpace(field.value) == "" {
-							continue
-						}
-						ui.Text(c, field.label).
-							FontSize(components.FontCaption).
-							TextColor(t.TextMuted)
-						ui.Text(c, field.value).Selectable()
-					}
-				})
-			if info := infoText(definition, definition.Info); info != "" {
-				ui.Text(c, info).Selectable()
-			}
-			p.install(c, index, definition)
-			p.uninstall(c, index, definition)
-			if evaluation.Status == patch.StatusMissing ||
-				evaluation.Status == patch.StatusConflict {
-				p.prerequisites(c, index, definition)
-			}
-			needsAttention := evaluation.Status == patch.StatusMissing ||
-				evaluation.Status == patch.StatusConflict
-			if p.detailsFor != index {
-				p.detailsFor = index
-				p.detailsOpen = needsAttention
-			}
-			ui.Collapsible(
-				c.Key("technical-details"),
-				locales.PatchesTechnicalDetails(),
-				&p.detailsOpen,
-				func() {
-					ui.Column(c).Gap(8).Padding(6, 0, 0, 0).Children(func() {
-						p.conditions(c, definition)
-						ui.Text(c, definition.Path).
-							Font("monospace").
-							FontSize(components.FontCaption).
-							TextColor(t.TextMuted).
-							Selectable()
-					})
-				},
-			)
+	ui.Scroll(c.Key(index)).Fill().Padding(16).Gap(14).Children(func() {
+		components.PageHeader(c.Key("patch-header"), components.PageHeaderOptions{
+			Title:        definition.NameText(i18n.Base(i18n.Locale())),
+			Status:       statusLabel[evaluation.Status](),
+			StatusAccent: p.statusColor(c, evaluation.Status),
+			Help:         infoText(definition, definition.Hint),
 		})
+		if evaluation.Detail != "" {
+			ui.Text(c, evaluation.Detail).
+				Font("monospace").
+				FontSize(components.FontCaption).
+				TextColor(t.TextMuted)
+		}
+		ui.Grid(c).
+			ColumnTracks(ui.FitContent(), ui.Fr(1)).
+			GapX(12).
+			GapY(6).
+			Children(func() {
+				fields := []struct {
+					label string
+					value string
+				}{
+					{locales.PatchesType(), patchTypeLabel(definition.Type)},
+					{locales.PatchesAuthor(), definition.Author},
+					{locales.PatchesTags(), definition.Tags},
+				}
+				for _, field := range fields {
+					if strings.TrimSpace(field.value) == "" {
+						continue
+					}
+					ui.Text(c, field.label).
+						FontSize(components.FontCaption).
+						TextColor(t.TextMuted)
+					ui.Text(c, field.value).Selectable()
+				}
+			})
+		if info := infoText(definition, definition.Info); info != "" {
+			ui.Text(c, info).Selectable()
+		}
+		p.install(c, index, definition)
+		p.uninstall(c, index, definition)
+		if evaluation.Status == patch.StatusMissing ||
+			evaluation.Status == patch.StatusConflict {
+			p.prerequisites(c, index, definition)
+		}
+		needsAttention := evaluation.Status == patch.StatusMissing ||
+			evaluation.Status == patch.StatusConflict
+		if p.detailsFor != index {
+			p.detailsFor = index
+			p.detailsOpen = needsAttention
+		}
+		ui.Collapsible(
+			c.Key("technical-details"),
+			locales.PatchesTechnicalDetails(),
+			&p.detailsOpen,
+			func() {
+				ui.Column(c).Gap(8).Padding(6, 0, 0, 0).Children(func() {
+					p.conditions(c, definition)
+					ui.Text(c, definition.Path).
+						Font("monospace").
+						FontSize(components.FontCaption).
+						TextColor(t.TextMuted).
+						Selectable()
+				})
+			},
+		)
 	})
 }
 

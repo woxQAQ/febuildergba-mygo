@@ -210,100 +210,99 @@ func (p *Page) relationshipDetail(c *ui.Context, row records.Row) {
 	ui.Scroll(c.Key(fmt.Sprintf("support/%d/%d", row.ID, v.generation))).
 		Fill().
 		Padding(16).
+		Gap(12).
 		Children(func() {
-			components.FormMeasure(c, available, 820).Gap(12).Children(func() {
-				title := row.Name
-				if strings.TrimSpace(title) == "" {
-					title = fmt.Sprintf("%02X", row.ID)
-				}
-				components.PageHeader(c.Key("rel-header"), components.PageHeaderOptions{
-					ID:        fmt.Sprintf("%02X", row.ID),
-					Title:     title,
-					HelpTitle: locales.SupportRelationships(),
-					Help:      locales.SupportRelationshipHelp(),
-					Actions: func() {
-						ui.Button(c, locales.SupportViewDialogues()).
+			title := row.Name
+			if strings.TrimSpace(title) == "" {
+				title = fmt.Sprintf("%02X", row.ID)
+			}
+			components.PageHeader(c.Key("rel-header"), components.PageHeaderOptions{
+				ID:        fmt.Sprintf("%02X", row.ID),
+				Title:     title,
+				HelpTitle: locales.SupportRelationships(),
+				Help:      locales.SupportRelationshipHelp(),
+				Actions: func() {
+					ui.Button(c, locales.SupportViewDialogues()).
+						Disabled(p.state.Busy).
+						OnClick(func() {
+							p.OpenPair(row.ID, 0)
+						})
+					if p.openUnit != nil {
+						unitLabel := locales.Label(string(records.Units))
+						ui.Button(c.Key("open-unit"), "").
+							Label(locales.OpenReference(title)).
+							Tooltip(locales.OpenReference(title)).
 							Disabled(p.state.Busy).
 							OnClick(func() {
-								p.OpenPair(row.ID, 0)
-							})
-						if p.openUnit != nil {
-							unitLabel := locales.Label(string(records.Units))
-							ui.Button(c.Key("open-unit"), "").
-								Label(locales.OpenReference(title)).
-								Tooltip(locales.OpenReference(title)).
-								Disabled(p.state.Busy).
-								OnClick(func() {
-									p.openUnit(row.ID)
-								}).
-								Children(func() {
-									ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-										ui.Text(c, unitLabel).SingleLine()
-										ui.Icon(c, icons.Lucide.ArrowUpRight()).
-											Size(14, 14).
-											Shrink(0)
-									})
+								p.openUnit(row.ID)
+							}).
+							Children(func() {
+								ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+									ui.Text(c, unitLabel).SingleLine()
+									ui.Icon(c, icons.Lucide.ArrowUpRight()).
+										Size(14, 14).
+										Shrink(0)
 								})
-						}
-					},
-				})
-				components.InlineError(c, v.err)
-				if v.draft == nil {
-					ui.Button(c, locales.QuoteReload()).
-						AlignSelf(ui.Start).
+							})
+					}
+				},
+			})
+			components.InlineError(c, v.err)
+			if v.draft == nil {
+				ui.Button(c, locales.QuoteReload()).
+					AlignSelf(ui.Start).
+					Disabled(p.state.Busy).
+					OnClick(reload)
+				return
+			}
+			stale := !v.draft.Current(editor)
+			disabled := stale || p.state.Busy
+			if stale {
+				components.StaleBanner(c.Key("stale"), locales.SupportStale())
+			}
+			components.SectionHeader(
+				c.Key("rel-count"),
+				fmt.Sprintf(
+					"%s (%d / %d)",
+					locales.SupportRelationships(),
+					len(v.draft.Relationships()),
+					v.draft.Capacity(),
+				),
+				"",
+				nil,
+			)
+			if v.draft.Address() == 0 {
+				ui.Text(c, locales.SupportInitialize()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted)
+			}
+			p.supportRelations(c, v, disabled, available)
+			ui.Checkbox(c, &v.synchronize, locales.SupportSynchronize()).
+				Disabled(disabled).
+				OnChange(func() {
+					v.plan = nil
+				}).
+				Tooltip(locales.SupportSynchronizeHelp())
+			if v.draft.Modified() || v.invalid() || stale {
+				ui.Row(c).Wrap().Gap(8).Children(func() {
+					ui.Button(c, locales.SupportPreview()).
+						Disabled(disabled || v.invalid() || !v.draft.Modified()).
+						OnClick(func() {
+							v.plan, v.err = editor.Plan(v.draft, v.synchronize)
+							p.state.Report("editor.operation", v.err)
+						})
+					label := locales.QuoteReload()
+					if v.draft.Modified() || v.invalid() {
+						label = locales.DeployReload()
+					}
+					ui.Button(c, label).
 						Disabled(p.state.Busy).
 						OnClick(reload)
-					return
-				}
-				stale := !v.draft.Current(editor)
-				disabled := stale || p.state.Busy
-				if stale {
-					components.StaleBanner(c.Key("stale"), locales.SupportStale())
-				}
-				components.SectionHeader(
-					c.Key("rel-count"),
-					fmt.Sprintf(
-						"%s (%d / %d)",
-						locales.SupportRelationships(),
-						len(v.draft.Relationships()),
-						v.draft.Capacity(),
-					),
-					"",
-					nil,
-				)
-				if v.draft.Address() == 0 {
-					ui.Text(c, locales.SupportInitialize()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				}
-				p.supportRelations(c, v, disabled, available)
-				ui.Checkbox(c, &v.synchronize, locales.SupportSynchronize()).
-					Disabled(disabled).
-					OnChange(func() {
-						v.plan = nil
-					}).
-					Tooltip(locales.SupportSynchronizeHelp())
-				if v.draft.Modified() || v.invalid() || stale {
-					ui.Row(c).Wrap().Gap(8).Children(func() {
-						ui.Button(c, locales.SupportPreview()).
-							Disabled(disabled || v.invalid() || !v.draft.Modified()).
-							OnClick(func() {
-								v.plan, v.err = editor.Plan(v.draft, v.synchronize)
-								p.state.Report("editor.operation", v.err)
-							})
-						label := locales.QuoteReload()
-						if v.draft.Modified() || v.invalid() {
-							label = locales.DeployReload()
-						}
-						ui.Button(c, label).
-							Disabled(p.state.Busy).
-							OnClick(reload)
-					})
-				}
-				if v.plan != nil {
-					p.supportPreview(c, v, disabled, reload)
-				}
-			})
+				})
+			}
+			if v.plan != nil {
+				p.supportPreview(c, v, disabled, reload)
+			}
 		})
 }
 
@@ -332,7 +331,7 @@ func (p *Page) supportRelations(
 		c.Key(v.generation),
 		available,
 		460,
-		680,
+		0,
 		[]ui.Track{ui.Fr(1), ui.Fixed(72), ui.Fixed(72), ui.Fixed(136)},
 		func() {
 			for _, label := range []string{

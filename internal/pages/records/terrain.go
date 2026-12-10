@@ -165,130 +165,154 @@ func (a *form) profileTerrain(
 						Disabled(a.state.Busy),
 				)
 			})
-			if v.draft.Modified() || v.invalid() || !current {
-				v.review.Render(c, a.state, components.DraftReviewActions{
-					PreviewLabel: locales.TerrainPreview(),
-					PreviewHelp:  locales.TerrainScope(),
-					Reviewed:     v.plan != nil,
-					Stale:        !current,
-					CanPreview:   !v.invalid() && v.draft.Modified(),
-					Preview: func() bool {
-						if !sameDraft() ||
-							!source.Current(a.state.Session.Terrain) {
-							return false
-						}
-						v.plan, v.err = a.state.Session.Terrain.Plan(source)
-						a.state.Report("editor.operation", v.err)
-						return v.plan != nil
-					},
-					Edit: func() {
-						if sameDraft() &&
-							source.Current(a.state.Session.Terrain) {
-							v.plan = nil
-							v.focusEditor(c)
-						}
-					},
-					Reload: reload,
-				})
-				if v.invalid() {
-					ui.Text(c, locales.TerrainRange()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
-				}
-			}
-			if v.err != nil {
-				ui.Text(c, components.ErrorText(v.err)).
-					TextColor(c.Theme().Danger)
-			}
-			if v.plan != nil {
-				a.terrainPreview(c, v, reload)
-			}
-			tables := v.draft.Tables()
-			for _, table := range tables {
-				if table.Err != nil || table.Empty {
-					message := locales.TerrainEmpty()
-					if table.Err != nil {
-						message = components.ErrorText(table.Err)
-					}
-					ui.Text(c, terrainColumn(table.Kind)+": "+message).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				}
-			}
-			format := v.format
 			available := max(
 				float32(300),
-				components.ContentWidth(c, a.state, a.sidebar, 40),
+				components.ContentWidth(c, a.state, a.sidebar, 32),
 			)
-			matched := false
-			tracks := []ui.Track{ui.Fixed(154)}
-			for range tables {
-				tracks = append(tracks, ui.Fr(1))
-			}
-			components.FluidMatrix(
-				c.Key("tables"),
-				available,
-				154+float32(len(tables))*80,
-				min(float32(820), 154+float32(len(tables))*110),
-				tracks,
-				func() {
-					ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, locales.TerrainName()).Bold()
-						components.HelpButton(
-							c.Key("terrain-help"),
-							locales.TerrainEditor(),
-							locales.TerrainImpassableHint(),
-						)
+			renderClassTable := func(width float32) {
+				if v.draft.Modified() || v.invalid() || !current {
+					v.review.Render(c, a.state, components.DraftReviewActions{
+						PreviewLabel: locales.TerrainPreview(),
+						PreviewHelp:  locales.TerrainScope(),
+						Reviewed:     v.plan != nil,
+						Stale:        !current,
+						CanPreview:   !v.invalid() && v.draft.Modified(),
+						Preview: func() bool {
+							if !sameDraft() ||
+								!source.Current(a.state.Session.Terrain) {
+								return false
+							}
+							v.plan, v.err = a.state.Session.Terrain.Plan(source)
+							a.state.Report("editor.operation", v.err)
+							return v.plan != nil
+						},
+						Edit: func() {
+							if sameDraft() &&
+								source.Current(a.state.Session.Terrain) {
+								v.plan = nil
+								v.focusEditor(c)
+							}
+						},
+						Reload: reload,
 					})
-					for _, table := range tables {
-						help := locales.TerrainBonusHelp()
-						if table.Kind.Movement() {
-							help = locales.TerrainMovementHelp()
-						}
-						ui.Text(c, terrainColumn(table.Kind)).
+					if v.invalid() {
+						ui.Text(c, locales.TerrainRange()).
 							FontSize(components.FontCaption).
-							TextAlign(ui.End).
-							PaddingX(6).
-							Tooltip(help)
+							TextColor(c.Theme().Danger)
 					}
-					query := strings.ToLower(strings.TrimSpace(v.query))
-					for id := range format.Count() {
-						name := locales.Label(format.NameKey(id))
-						if query != "" &&
-							!strings.Contains(
-								strings.ToLower(name),
-								query,
-							) &&
-							!strings.EqualFold(
-								query,
-								fmt.Sprintf("%02X", id),
-							) &&
-							!strings.EqualFold(
-								query,
-								fmt.Sprintf("0x%02X", id),
-							) {
-							continue
+				}
+				if v.err != nil {
+					ui.Text(c, components.ErrorText(v.err)).
+						TextColor(c.Theme().Danger)
+				}
+				if v.plan != nil {
+					a.terrainPreview(c, v, reload)
+				}
+				tables := v.draft.Tables()
+				for _, table := range tables {
+					if table.Err != nil || table.Empty {
+						message := locales.TerrainEmpty()
+						if table.Err != nil {
+							message = components.ErrorText(table.Err)
 						}
-						matched = true
-						ui.Textf(c, "%02X  %s", id, name).
-							SingleLine().
-							Tooltip(name)
+						ui.Text(c, terrainColumn(table.Kind)+": "+message).
+							FontSize(components.FontCaption).
+							TextColor(c.Theme().TextMuted)
+					}
+				}
+				format := v.format
+				matched := false
+				tracks := []ui.Track{ui.Fixed(154)}
+				for range tables {
+					tracks = append(tracks, ui.Fr(1))
+				}
+				components.FluidMatrix(
+					c.Key("tables"),
+					max(float32(300), width),
+					154+float32(len(tables))*80,
+					0,
+					tracks,
+					func() {
+						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+							ui.Text(c, locales.TerrainName()).Bold()
+							components.HelpButton(
+								c.Key("terrain-help"),
+								locales.TerrainEditor(),
+								locales.TerrainImpassableHint(),
+							)
+						})
 						for _, table := range tables {
-							if table.Empty || table.Err != nil {
-								ui.Text(c, "—").
-									TextAlign(ui.End).
-									PaddingX(6)
+							help := locales.TerrainBonusHelp()
+							if table.Kind.Movement() {
+								help = locales.TerrainMovementHelp()
+							}
+							ui.Text(c, terrainColumn(table.Kind)).
+								FontSize(components.FontCaption).
+								TextAlign(ui.End).
+								PaddingX(6).
+								Tooltip(help)
+						}
+						query := strings.ToLower(strings.TrimSpace(v.query))
+						for id := range format.Count() {
+							name := locales.Label(format.NameKey(id))
+							if query != "" &&
+								!strings.Contains(
+									strings.ToLower(name),
+									query,
+								) &&
+								!strings.EqualFold(
+									query,
+									fmt.Sprintf("%02X", id),
+								) &&
+								!strings.EqualFold(
+									query,
+									fmt.Sprintf("0x%02X", id),
+								) {
 								continue
 							}
-							a.terrainField(c, v, table, id, name)
+							matched = true
+							ui.Textf(c, "%02X  %s", id, name).
+								SingleLine().
+								Tooltip(name)
+							for _, table := range tables {
+								if table.Empty || table.Err != nil {
+									ui.Text(c, "—").
+										TextAlign(ui.End).
+										PaddingX(6)
+									continue
+								}
+								a.terrainField(c, v, table, id, name)
+							}
 						}
-					}
-				},
-			)
-			if !matched {
-				ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+					},
+				)
+				if !matched {
+					ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+				}
 			}
-			a.terrainGlobals(c, v)
+
+			if len(v.format.Globals()) > 0 {
+				const splitBreakpoint float32 = 880
+				sideBySide := available >= splitBreakpoint
+				components.SplitPane(
+					c.Key("terrain-split"),
+					available,
+					components.SplitPaneOptions{
+						Breakpoint:      splitBreakpoint,
+						SecondaryWidth:  320,
+						PrimaryMinWidth: 480,
+						Gap:             16,
+					},
+					func(leftW float32) {
+						renderClassTable(leftW)
+					},
+					func(rightW float32) {
+						a.terrainGlobals(c, v, rightW, sideBySide)
+					},
+				)
+			} else {
+				renderClassTable(available)
+			}
 		})
 	if v.restoreFocus {
 		v.focusEditor(c)
@@ -347,7 +371,12 @@ func (a *form) terrainField(
 
 // terrainGlobals renders the version's shared terrain tables inside the
 // class terrain tab. The section reuses the tab's search filter.
-func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
+func (a *form) terrainGlobals(
+	c *ui.Context,
+	v *terrainState,
+	available float32,
+	sideBySide bool,
+) {
 	sites := v.format.Globals()
 	if len(sites) == 0 {
 		return
@@ -381,141 +410,147 @@ func (a *form) terrainGlobals(c *ui.Context, v *terrainState) {
 		labels[i] = terrainColumn(site.Kind)
 	}
 	current := terrainColumn(g.kind)
-	ui.Column(c.Key("globals")).Gap(8).Padding(10, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).
-		Children(func() {
-			components.SectionHeader(
-				c.Key("globals-heading"),
-				locales.TerrainGlobals(),
-				locales.TerrainGlobalsHelp(),
-				func() {
-					ui.Select(c.Key("kind"), &current, labels).
-						Width(150).
-						MaxWidthPercent(100).
-						Label(locales.TerrainGlobals()).
-						Disabled(a.state.Busy).
-						OnChange(func() {
-							for _, site := range sites {
-								if terrainColumn(site.Kind) == current {
-									g.kind = site.Kind
-								}
+	col := ui.Column(c.Key("globals")).Gap(8).WidthPercent(100).MinWidth(0)
+	tableWidth := available
+	if sideBySide {
+		col.Padding(0, 0, 0, 16).
+			BorderWidth(0, 0, 0, 1).
+			BorderColor(c.Theme().Border)
+		tableWidth = max(0, available-17)
+	} else {
+		col.Padding(10, 0, 0).
+			BorderWidth(1, 0, 0, 0).
+			BorderColor(c.Theme().Border)
+	}
+	col.Children(func() {
+		components.SectionHeader(
+			c.Key("globals-heading"),
+			locales.TerrainGlobals(),
+			locales.TerrainGlobalsHelp(),
+			func() {
+				ui.Select(c.Key("kind"), &current, labels).
+					Width(150).
+					MaxWidthPercent(100).
+					Label(locales.TerrainGlobals()).
+					Disabled(a.state.Busy).
+					OnChange(func() {
+						for _, site := range sites {
+							if terrainColumn(site.Kind) == current {
+								g.kind = site.Kind
 							}
-						})
+						}
+					})
+			},
+		)
+		components.NoticeBanner(
+			c.Key("globals-warning"),
+			c.Theme().Warning,
+			locales.TerrainGlobalsWarning(),
+		)
+		if gd.draft == nil {
+			components.InlineError(c, gd.err)
+			return
+		}
+		current2 := gd.draft.Current(editor)
+		if !current2 && gd.plan == nil {
+			components.StaleBanner(c.Key("stale"), locales.TerrainStale())
+		}
+		if gd.draft.Modified() || gd.invalid() || !current2 {
+			gd.review.Render(c, a.state, components.DraftReviewActions{
+				PreviewLabel: locales.TerrainPreview(),
+				PreviewHelp:  locales.TerrainGlobalsHelp(),
+				Reviewed:     gd.plan != nil,
+				Stale:        !current2,
+				CanPreview:   !gd.invalid() && gd.draft.Modified(),
+				Preview: func() bool {
+					if gd.draft != source ||
+						!source.Current(a.state.Session.Terrain) {
+						return false
+					}
+					gd.plan, gd.err = a.state.Session.Terrain.PlanGlobal(
+						source,
+					)
+					a.state.Report("editor.operation", gd.err)
+					return gd.plan != nil
 				},
-			)
-			components.NoticeBanner(
-				c.Key("globals-warning"),
-				c.Theme().Warning,
-				locales.TerrainGlobalsWarning(),
-			)
-			if gd.draft == nil {
-				components.InlineError(c, gd.err)
-				return
-			}
-			current2 := gd.draft.Current(editor)
-			if !current2 && gd.plan == nil {
-				components.StaleBanner(c.Key("stale"), locales.TerrainStale())
-			}
-			if gd.draft.Modified() || gd.invalid() || !current2 {
-				gd.review.Render(c, a.state, components.DraftReviewActions{
-					PreviewLabel: locales.TerrainPreview(),
-					PreviewHelp:  locales.TerrainGlobalsHelp(),
-					Reviewed:     gd.plan != nil,
-					Stale:        !current2,
-					CanPreview:   !gd.invalid() && gd.draft.Modified(),
-					Preview: func() bool {
-						if gd.draft != source ||
-							!source.Current(a.state.Session.Terrain) {
-							return false
-						}
-						gd.plan, gd.err = a.state.Session.Terrain.PlanGlobal(
-							source,
-						)
-						a.state.Report("editor.operation", gd.err)
-						return gd.plan != nil
-					},
-					Edit: func() {
-						if gd.draft == source &&
-							source.Current(a.state.Session.Terrain) {
-							gd.plan = nil
-						}
-					},
-					Reload: func() {
-						if a.state.Busy || gd.draft != source {
-							return
-						}
-						gd.draft, gd.err = editor.NewGlobalDraft(g.kind)
+				Edit: func() {
+					if gd.draft == source &&
+						source.Current(a.state.Session.Terrain) {
 						gd.plan = nil
-						gd.inputs = make(map[int]*terrainInput)
-					},
-				})
-				if gd.invalid() {
-					ui.Text(c, locales.TerrainRange()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
-				}
-			}
-			if gd.err != nil {
-				ui.Text(c, components.ErrorText(gd.err)).
-					TextColor(c.Theme().Danger)
-			}
-			if gd.plan != nil {
-				a.terrainGlobalPreview(c, v, gd)
-			}
-			if gd.draft.Empty() {
-				ui.Text(c, locales.TerrainEmpty()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				return
-			}
-			values := gd.draft.Values()
-			query := strings.ToLower(strings.TrimSpace(v.query))
-			matched := false
-			available := max(
-				float32(300),
-				components.ContentWidth(c, a.state, a.sidebar, 40),
-			)
-			components.FluidMatrix(
-				c.Key("globals-table"),
-				available,
-				260,
-				320,
-				[]ui.Track{ui.Fixed(154), ui.Fr(1)},
-				func() {
-					ui.Text(c, locales.TerrainName()).Bold()
-					ui.Text(c, terrainColumn(gd.draft.Kind())).
-						FontSize(components.FontCaption).
-						TextAlign(ui.End).
-						PaddingX(6)
-					for id := range values {
-						name := locales.Label(v.format.NameKey(id))
-						if query != "" &&
-							!strings.Contains(
-								strings.ToLower(name),
-								query,
-							) &&
-							!strings.EqualFold(
-								query,
-								fmt.Sprintf("%02X", id),
-							) &&
-							!strings.EqualFold(
-								query,
-								fmt.Sprintf("0x%02X", id),
-							) {
-							continue
-						}
-						matched = true
-						ui.Textf(c, "%02X  %s", id, name).
-							SingleLine().
-							Tooltip(name)
-						a.terrainGlobalField(c, v, gd, id, name)
 					}
 				},
-			)
-			if !matched {
-				ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+				Reload: func() {
+					if a.state.Busy || gd.draft != source {
+						return
+					}
+					gd.draft, gd.err = editor.NewGlobalDraft(g.kind)
+					gd.plan = nil
+					gd.inputs = make(map[int]*terrainInput)
+				},
+			})
+			if gd.invalid() {
+				ui.Text(c, locales.TerrainRange()).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().Danger)
 			}
-		})
+		}
+		if gd.err != nil {
+			ui.Text(c, components.ErrorText(gd.err)).
+				TextColor(c.Theme().Danger)
+		}
+		if gd.plan != nil {
+			a.terrainGlobalPreview(c, v, gd)
+		}
+		if gd.draft.Empty() {
+			ui.Text(c, locales.TerrainEmpty()).
+				FontSize(components.FontCaption).
+				TextColor(c.Theme().TextMuted)
+			return
+		}
+		values := gd.draft.Values()
+		query := strings.ToLower(strings.TrimSpace(v.query))
+		matched := false
+		components.FluidMatrix(
+			c.Key("globals-table"),
+			max(float32(240), tableWidth),
+			240,
+			0,
+			[]ui.Track{ui.Fixed(154), ui.Fr(1)},
+			func() {
+				ui.Text(c, locales.TerrainName()).Bold()
+				ui.Text(c, terrainColumn(gd.draft.Kind())).
+					FontSize(components.FontCaption).
+					TextAlign(ui.End).
+					PaddingX(6)
+				for id := range values {
+					name := locales.Label(v.format.NameKey(id))
+					if query != "" &&
+						!strings.Contains(
+							strings.ToLower(name),
+							query,
+						) &&
+						!strings.EqualFold(
+							query,
+							fmt.Sprintf("%02X", id),
+						) &&
+						!strings.EqualFold(
+							query,
+							fmt.Sprintf("0x%02X", id),
+						) {
+						continue
+					}
+					matched = true
+					ui.Textf(c, "%02X  %s", id, name).
+						SingleLine().
+						Tooltip(name)
+					a.terrainGlobalField(c, v, gd, id, name)
+				}
+			},
+		)
+		if !matched {
+			ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+		}
+	})
 }
 
 func (a *form) terrainGlobalField(

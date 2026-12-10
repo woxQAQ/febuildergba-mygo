@@ -108,32 +108,25 @@ func (p *Page) listsView(c *ui.Context, songs *entry) {
 			feet: make(map[int]*value),
 		}
 	}
-	available := components.ContentWidth(c, p.state, 0, 32)
-	ui.Column(c.Key("sound-list")).Fill().MinHeight(0).Padding(12, 16).
+	ui.Column(c.Key("sound-list")).Fill().MinHeight(0).Padding(12, 16).Gap(8).
 		Children(func() {
-			components.FormMeasure(c.Key("sound-list-measure"), available, 780).
-				Grow(1).
-				MinHeight(0).
-				Gap(8).
-				Children(func() {
-					help := ""
-					if p.section == sectionFootSteps {
-						help = locales.SoundListFootStepsHint()
-					}
-					components.PageHeader(c.Key("sound-list-header"), components.PageHeaderOptions{
-						Title: sectionLabel(p.section),
-						Help:  help,
-					})
-					switch p.section {
-					case sectionBoss:
-						p.bossRows(c, current, songs)
-					case sectionRoomCG:
-						p.roomRows(c, current)
-					default:
-						p.footRows(c, current)
-					}
-					p.listsReview(c, current)
-				})
+			help := ""
+			if p.section == sectionFootSteps {
+				help = locales.SoundListFootStepsHint()
+			}
+			components.PageHeader(c.Key("sound-list-header"), components.PageHeaderOptions{
+				Title: sectionLabel(p.section),
+				Help:  help,
+			})
+			switch p.section {
+			case sectionBoss:
+				p.bossRows(c, current, songs)
+			case sectionRoomCG:
+				p.roomRows(c, current)
+			default:
+				p.footRows(c, current)
+			}
+			p.listsReview(c, current)
 		})
 }
 
