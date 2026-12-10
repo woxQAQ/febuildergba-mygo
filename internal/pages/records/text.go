@@ -263,14 +263,19 @@ func (a *form) descriptionEditor(
 	unavailable := err != nil || !value.Editable || stale
 	label := locales.Label(strings.TrimSuffix(field.ID, "_id"))
 	compact := kind == records.Units || kind == records.Classes
-	return ui.Column(c.Key(field.ID + "-editor")).Gap(6).Children(func() {
+	return ui.Column(c.Key(field.ID + "-editor")).Gap(4).Children(func() {
 		if err == nil && value.ID == 0 && !pending {
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				if !compact {
-					ui.Text(c, label).Bold().Grow(1)
-				}
+			if compact {
 				a.recordTextAction(c, key, label, 0)
+				return
+			}
+			ui.Row(c).Height(26).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, label).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
+					SingleLine()
 			})
+			a.recordTextAction(c, key, label, 0)
 			return
 		}
 		if compact {
@@ -293,8 +298,12 @@ func (a *form) descriptionEditor(
 				a.recordTextAction(c, key, label, value.ID)
 			})
 		} else {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).Bold().Grow(1)
+			ui.Row(c).Height(26).Gap(6).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, label).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
+					SingleLine().
+					Grow(1)
 				a.recordTextAction(c, key, label, value.ID)
 			})
 			components.TextDraft(

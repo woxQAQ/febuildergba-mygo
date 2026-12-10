@@ -67,8 +67,8 @@ func (a *form) itemOptionField(
 		label = locales.ItemRange()
 	}
 	return ui.Column(c.Key(field.ID)).
-		Width(164).
-		MaxWidthPercent(100).
+		WidthPercent(100).
+		MinWidth(0).
 		Gap(4).
 		Children(func() {
 			ui.Text(c, label).FontSize(components.FontCaption)
@@ -137,57 +137,4 @@ func (a *form) itemOptionField(
 				draft.focus = false
 			}
 		})
-}
-
-func (a *form) recordNumberFlow(
-	c *ui.Context,
-	kind records.Kind,
-	row records.Row,
-	table *records.Table,
-	ids []string,
-	cellWidth float32,
-) {
-	var fields []records.Field
-	for _, id := range ids {
-		if field, exists := profileField(table, id); exists {
-			fields = append(fields, field)
-		}
-	}
-	if len(fields) == 0 {
-		return
-	}
-	components.FieldFlow(c).Children(func() {
-		for _, field := range fields {
-			ui.Column(c.Key(field.ID)).
-				Width(cellWidth).
-				MaxWidthPercent(100).
-				MinWidth(0).
-				Gap(4).
-				Children(func() {
-					label := locales.Label(field.ID)
-					caption := ui.Text(c, label).
-						Label(a.fieldLabel(kind, field)).
-						SingleLine().
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted).
-						Tooltip(label)
-					value, err := a.state.Session.Records.Value(
-						kind,
-						row.ID,
-						field.ID,
-					)
-					if err != nil {
-						ui.Text(c, components.ErrorText(err)).
-							TextColor(c.Theme().Danger)
-						return
-					}
-					// Scalar record numbers commit immediately; undo belongs to the
-					// document history, so no TextDraft claim here.
-					a.numberField(c, kind, row, field, value).
-						LabelledBy(caption).
-						WidthPercent(100).
-						MinWidth(0)
-				})
-		}
-	})
 }

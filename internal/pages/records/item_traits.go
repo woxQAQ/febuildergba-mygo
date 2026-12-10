@@ -24,26 +24,35 @@ func (a *form) itemTraits(c *ui.Context, row records.Row, available float32) {
 		}
 	}
 	columns := 3
-	if available < 600 {
+	if available < 360 {
 		columns = 2
 	}
-	if available < 420 {
+	if available < 240 {
 		columns = 1
 	}
-	ui.Column(c.Key("item-traits")).Gap(8).Children(func() {
+	ui.Column(c.Key("item-traits")).Gap(12).Children(func() {
 		ui.Text(c, locales.RecordTraits()).
 			Bold().
 			Tooltip(locales.ItemTraitsHelp())
-		ui.Grid(c).Columns(columns).GapX(16).GapY(12).Children(func() {
+		ui.Grid(c).Columns(columns).GapX(14).GapY(12).Children(func() {
 			for _, group := range []string{
 				records.ItemTraitUsage,
 				records.ItemTraitCombat,
 				records.ItemTraitRestrictions,
 			} {
-				ui.Column(c.Key(group)).MinWidth(0).Gap(4).Children(func() {
-					ui.Text(c, locales.Label(group)).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+				ui.Column(c.Key(group)).MinWidth(0).Gap(1).Children(func() {
+					ui.Row(c).
+						Gap(8).
+						AlignItems(ui.Center).
+						Padding(0, 0, 4, 0).
+						BorderWidth(0, 0, 1, 0).
+						BorderColor(c.Theme().Border).
+						Children(func() {
+							ui.Text(c, locales.Label(group)).
+								FontSize(components.FontCaption).
+								TextColor(c.Theme().TextMuted).
+								Grow(1)
+						})
 					for _, trait := range traits {
 						if !trait.Known || trait.Group != group {
 							continue
