@@ -344,15 +344,11 @@ func (page *Page) detail(c *ui.Context) {
 	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 0)
 	t := c.Theme()
 	name := entry.Name
+	status := ""
 	if name == "" {
 		name = portraitKind(entry)
-	}
-	hasInspector := len(p.Fields) > 0
-	for _, resource := range p.Resources {
-		if resource.Err != nil {
-			hasInspector = true
-			break
-		}
+	} else {
+		status = portraitKind(entry)
 	}
 	ui.Column(c.Key(entry.ID)).Fill().Children(func() {
 		ui.Column(c.Key("header-wrap")).
@@ -364,9 +360,11 @@ func (page *Page) detail(c *ui.Context) {
 					help = locales.Label("portrait_grid_help")
 				}
 				components.PageHeader(c.Key("portrait-header"), components.PageHeaderOptions{
-					ID:    fmt.Sprintf("%04X", entry.ID),
-					Title: name,
-					Help:  help,
+					ID:           fmt.Sprintf("%04X", entry.ID),
+					Title:        name,
+					Status:       status,
+					StatusAccent: t.TextMuted,
+					Help:         help,
 					Actions: func() {
 						if page.sheet != nil {
 							page.editor.RenderButtons(
@@ -382,7 +380,7 @@ func (page *Page) detail(c *ui.Context) {
 					},
 				})
 			})
-		if hasInspector && available >= 780 {
+		if available >= 780 {
 			components.SplitPane(
 				c.Key("portrait-split"),
 				available,
@@ -396,7 +394,7 @@ func (page *Page) detail(c *ui.Context) {
 					ui.Scroll(c.Key("workspace")).
 						Grow(1).
 						Padding(16).
-						Gap(16).
+						Gap(14).
 						Children(func() {
 							page.workspace(c, p, v)
 						})
@@ -405,7 +403,7 @@ func (page *Page) detail(c *ui.Context) {
 					ui.Scroll(c.Key("inspector")).
 						Grow(1).
 						Padding(16).
-						Gap(18).
+						Gap(16).
 						Background(components.BrowserSurface(t)).
 						BorderWidth(0, 0, 0, 1).
 						BorderColor(t.Border).
@@ -418,12 +416,19 @@ func (page *Page) detail(c *ui.Context) {
 			ui.Scroll(c.Key("narrow")).
 				Grow(1).
 				Padding(16).
-				Gap(18).
+				Gap(16).
 				Children(func() {
 					page.workspace(c, p, v)
-					if hasInspector {
-						page.inspector(c, p, v)
-					}
+					ui.Column(c.Key("inspector-narrow")).
+						WidthPercent(100).
+						MinWidth(0).
+						Gap(16).
+						Padding(14, 0, 0, 0).
+						BorderWidth(1, 0, 0, 0).
+						BorderColor(t.Border).
+						Children(func() {
+							page.inspector(c, p, v)
+						})
 				})
 		}
 	})

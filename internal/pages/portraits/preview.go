@@ -7,9 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
-	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -77,93 +75,94 @@ func (page *Page) workspace(c *ui.Context, p *portrait.Portrait, v *viewState) {
 	}
 	page.frames(p, v)
 	page.editor.RenderPreview(c, page.state)
-	components.CanvasToolbar(
-		c.Key("portrait-toolbar"),
-		func() {
+
+	hasSheet := page.sheet != nil || p.SheetErr != nil
+	if !hasSheet {
+		v.section = 0
+	}
+	var groups []func()
+	if hasSheet {
+		groups = append(groups, func() {
 			ui.Segmented(c.Key("section"), &v.section, locales.Label("portrait_effect"), locales.Label("portrait_sheet")).
 				Label(locales.Label("portrait_view"))
-		},
-		func() {
-			ui.Segmented(c.Key("zoom"), &v.zoom, "1×", "2×", "3×").
-				Label(locales.PreviewZoom())
-		},
-	)
-	if v.section == 1 {
-		page.sheetView(c, p, v)
-	} else {
-		page.effectView(c, p, v)
+		})
 	}
+	groups = append(groups, func() {
+		ui.Segmented(c.Key("zoom"), &v.zoom, "1×", "2×", "3×", "4×").
+			Label(locales.PreviewZoom())
+	})
+	if v.section == 0 && len(p.Fields) > 0 {
+		groups = append(groups, func() {
+			ui.Checkbox(
+				c,
+				&v.markers,
+				locales.Label("portrait_markers"),
+			)
+			if p.HasEyes {
+				ui.Segmented(c.Key("part"), &v.part, locales.Label(mouthPart), locales.Label("portrait_eyes")).
+					Label(locales.Label("portrait_part"))
+			} else {
+				v.part = 0
+			}
+		})
+	}
+	components.CanvasToolbar(c.Key("portrait-toolbar"), groups...)
+
+	t := c.Theme()
+	ui.Column(c.Key("portrait-stage")).
+		WidthPercent(100).
+		MinWidth(0).
+		Padding(20).
+		Gap(16).
+		Background(components.StageSurface(t)).
+		Border(1, t.Border).
+		Radius(t.Radius).
+		Children(func() {
+			if v.section == 1 {
+				page.sheetView(c, p, v)
+			} else {
+				page.effectView(c, p, v)
+			}
+		})
 	if page.frameErr != nil && page.main != nil {
 		page.imageError(c, page.frameErr)
 	}
-	if len(p.Palette) > 0 {
-		ui.Column(c).Gap(8).Children(func() {
-			ui.Text(c, locales.Label("portrait_palette")).Bold()
-			ui.Row(c).Wrap().Gap(4).Children(func() {
-				for index, value := range p.Palette {
-					box := ui.Box(c.Key(index)).
-						Size(24, 24).
-						Background(ui.Hex(fmt.Sprintf("#%02X%02X%02X", value.R, value.G, value.B))).
-						BorderWidth(1).
-						BorderColor(c.Theme().Border).
-						Tooltip(fmt.Sprintf("%d", index))
-					if index == 0 {
-						color := c.Theme().TextMuted
-						box.Tooltip(locales.Label("portrait_transparent")).
-							DrawOver(func(p *ui.Painter, r ui.Rect) {
-								p.Line(r.X, r.Y+r.H, r.X+r.W, r.Y, 1, color)
-							})
-					}
-				}
-			})
-		})
+	if v.section == 0 {
+		page.expressionControls(c, p, v)
 	}
-	ui.Column(c).Gap(8).Children(func() {
-		ui.Text(c, locales.PortraitUses()).Bold()
-		if len(p.Entry.Uses) == 0 {
-			ui.Text(c, locales.PortraitNoKnownUses()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		}
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			for _, use := range p.Entry.Uses {
-				ui.Button(c.Key(use), page.useLabel(use)).
-					Tooltip(locales.Label(use.Field)).
-					Disabled(page.state.Busy).
-					OnClick(func() {
-						page.openRecord(records.Kind(use.Kind), use.ID)
-					})
-			}
-		})
-	})
-}
-
-func (page *Page) useLabel(use graphics.Use) string {
-	label := fmt.Sprintf("%s %02X", locales.Label(use.Kind), use.ID)
-	table := page.state.Session.Records.Table(records.Kind(use.Kind))
-	if table == nil {
-		return label
-	}
-	for _, row := range table.Rows {
-		if row.ID == use.ID && row.Name != "" {
-			return label + " " + row.Name
-		}
-	}
-	return label
 }
 
 func (page *Page) sheetView(c *ui.Context, p *portrait.Portrait, v *viewState) {
 	if page.sheet != nil {
+		t := c.Theme()
 		bounds := p.Sheet.Bounds()
 		scale := float32(v.zoom + 1)
-		ui.ScrollHorizontal(c.Key("portrait-sheet-scroll")).
-			MaxWidthPercent(100).
+		ui.Column(c.Key("sheet-content")).
+			WidthPercent(100).
+			MinWidth(0).
+			Gap(10).
+			AlignItems(ui.Center).
 			Children(func() {
-				ui.Image(c, page.sheet).
-					Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
-					Shrink(0).
-					Background(c.Theme().Surface).
-					Label(locales.Label("portrait_sheet"))
+				ui.ScrollHorizontal(c.Key("portrait-sheet-scroll")).
+					MaxWidthPercent(100).
+					Children(func() {
+						ui.Box(c).
+							Padding(4).
+							Background(t.Surface).
+							Border(1, t.Border).
+							Radius(max(t.Radius-1, 2)).
+							Shrink(0).
+							Children(func() {
+								ui.Image(c, page.sheet).
+									Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
+									Shrink(0).
+									Label(locales.Label("portrait_sheet"))
+							})
+					})
+				ui.Textf(c, "%d × %d px", bounds.Dx(), bounds.Dy()).
+					FontSize(components.FontCaption).
+					FontFeatures("tnum").
+					TextColor(t.TextMuted)
 			})
 	} else {
 		page.imageError(c, p.SheetErr)
@@ -175,35 +174,47 @@ func (page *Page) effectView(
 	p *portrait.Portrait,
 	v *viewState,
 ) {
-	ui.Row(c).Wrap().Gap(20).AlignItems(ui.Start).Children(func() {
-		ui.Column(c).Gap(8).Children(func() {
-			ui.Text(c, locales.Label("portrait_main")).Bold()
-			if page.main != nil {
-				page.canvas(c, p, v)
-			} else {
-				page.imageError(c, page.frameErr)
-			}
-			if len(p.Fields) > 0 {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Checkbox(
-						c,
-						&v.markers,
-						locales.Label("portrait_markers"),
-					)
-					if p.HasEyes {
-						ui.Segmented(c.Key("part"), &v.part, locales.Label(mouthPart), locales.Label("portrait_eyes")).
-							Label(locales.Label("portrait_part"))
+	t := c.Theme()
+	hasSecondary := !p.Entry.ClassCard &&
+		(page.mini != nil || p.MiniErr != nil || page.check != nil)
+	ui.Row(c.Key("effect-row")).
+		WidthPercent(100).
+		MinWidth(0).
+		Wrap().
+		Gap(24).
+		Justify(ui.Center).
+		AlignItems(ui.Start).
+		Children(func() {
+			ui.Column(c.Key("main-col")).
+				Gap(8).
+				AlignItems(ui.Center).
+				Children(func() {
+					caption := locales.Label("portrait_main")
+					if p.Main != nil {
+						b := p.Main.Bounds()
+						caption = fmt.Sprintf("%s · %d×%d", caption, b.Dx(), b.Dy())
+					}
+					ui.Text(c, caption).
+						FontSize(components.FontCaption).
+						FontFeatures("tnum").
+						TextColor(t.TextMuted)
+					if page.main != nil {
+						ui.Box(c).
+							Padding(4).
+							Background(t.Surface).
+							Border(1, t.Border).
+							Radius(max(t.Radius-1, 2)).
+							Children(func() {
+								page.canvas(c, p, v)
+							})
 					} else {
-						v.part = 0
+						page.imageError(c, page.frameErr)
 					}
 				})
+			if hasSecondary {
+				page.secondaryPreview(c, p)
 			}
 		})
-		if !p.Entry.ClassCard {
-			page.secondaryPreview(c, p)
-		}
-	})
-	page.expressionControls(c, p, v)
 }
 
 func (page *Page) expressionControls(
@@ -214,10 +225,12 @@ func (page *Page) expressionControls(
 	if !p.HasEyes && p.MouthFrames() == 0 {
 		return
 	}
-	ui.Column(c.Key("expression-controls")).Gap(6).Children(func() {
+	ui.Column(c.Key("expression-controls")).Gap(8).Children(func() {
 		if p.HasEyes {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.Label("portrait_eye_label")).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
 					MinWidth(52)
 				ui.Segmented(c.Key("eye"), &v.eye, locales.Label("portrait_default"), locales.Label("portrait_open"), locales.Label("portrait_half"), locales.Label("portrait_closed")).
 					Label(locales.Label("portrait_eye_frame"))
@@ -228,8 +241,10 @@ func (page *Page) expressionControls(
 			for frame := 1; frame <= p.MouthFrames(); frame++ {
 				labels = append(labels, fmt.Sprint(frame))
 			}
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.Label("portrait_mouth_label")).
+					FontSize(components.FontCaption).
+					TextColor(c.Theme().TextMuted).
 					MinWidth(52)
 				ui.Segmented(c.Key("mouth"), &v.mouth, labels...).
 					Label(locales.Label("portrait_mouth_frame"))
@@ -239,15 +254,29 @@ func (page *Page) expressionControls(
 }
 
 func (page *Page) secondaryPreview(c *ui.Context, p *portrait.Portrait) {
-	ui.Column(c).Gap(16).Children(func() {
-		ui.Column(c).Gap(8).Children(func() {
-			ui.Text(c, locales.Label("portrait_mini")).
-				Bold()
+	t := c.Theme()
+	ui.Column(c.Key("secondary-col")).Gap(16).AlignItems(ui.Start).Children(func() {
+		ui.Column(c.Key("mini-col")).Gap(8).Children(func() {
+			caption := locales.Label("portrait_mini")
+			if p.Mini != nil {
+				b := p.Mini.Bounds()
+				caption = fmt.Sprintf("%s · %d×%d", caption, b.Dx(), b.Dy())
+			}
+			ui.Text(c, caption).
+				FontSize(components.FontCaption).
+				FontFeatures("tnum").
+				TextColor(t.TextMuted)
 			if page.mini != nil {
-				ui.Image(c, page.mini).
-					Size(64, 64).
-					Background(c.Theme().Surface).
-					Label(locales.Label("portrait_mini"))
+				ui.Box(c).
+					Padding(4).
+					Background(t.Surface).
+					Border(1, t.Border).
+					Radius(max(t.Radius-1, 2)).
+					Children(func() {
+						ui.Image(c, page.mini).
+							Size(64, 64).
+							Label(locales.Label("portrait_mini"))
+					})
 			} else {
 				page.imageError(c, p.MiniErr)
 			}
@@ -257,12 +286,20 @@ func (page *Page) secondaryPreview(c *ui.Context, p *portrait.Portrait) {
 			if p.HasEyes {
 				label = "portrait_closed_mouth"
 			}
-			ui.Column(c).Gap(8).Children(func() {
-				ui.Text(c, locales.Label(label)).Bold()
-				ui.Image(c, page.check).
-					Size(192, 160).
-					Background(c.Theme().Surface).
-					Label(locales.Label("portrait_expression"))
+			ui.Column(c.Key("check-col")).Gap(8).Children(func() {
+				ui.Text(c, locales.Label(label)).
+					FontSize(components.FontCaption).
+					TextColor(t.TextMuted)
+				ui.Box(c).
+					Padding(4).
+					Background(t.Surface).
+					Border(1, t.Border).
+					Radius(max(t.Radius-1, 2)).
+					Children(func() {
+						ui.Image(c, page.check).
+							Size(192, 160).
+							Label(locales.Label("portrait_expression"))
+					})
 			})
 		}
 	})
