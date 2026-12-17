@@ -3,9 +3,8 @@ package quotes
 import (
 	"slices"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -36,7 +35,7 @@ func (p *Page) matchesBattle(entry *tableState, index int) bool {
 	return true
 }
 
-func (p *Page) battleFilter(c *ui.Context, entry *tableState) {
+func (p *Page) battleFilter(entry *tableState) {
 	if !p.state.Session.Quotes.BattleConditions() || entry.draft == nil ||
 		entry.draft.Kind() != quote.Battle {
 		return
@@ -50,7 +49,7 @@ func (p *Page) battleFilter(c *ui.Context, entry *tableState) {
 	if p.scopeChoice == "" || !slices.Contains(labels, p.scopeChoice) {
 		p.scopeChoice = labels[p.battleScope]
 	}
-	ui.Select(c.Key("battle-filter"), &p.scopeChoice, labels).
+	binding.Choice(&p.scopeChoice, labels).Key("battle-filter").
 		Label(locales.QuoteView()).
 		Tooltip(locales.QuoteFe8ViewsHelp()).
 		Disabled(p.state.Busy).

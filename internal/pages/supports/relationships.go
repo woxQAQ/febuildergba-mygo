@@ -5,11 +5,13 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -101,7 +103,7 @@ func (p *Page) relationshipUnits() []records.Row {
 	return rows
 }
 
-func (p *Page) relationshipView(c *ui.Context) {
+func (p *Page) relationshipView() {
 	selectedID := -1
 	if p.relSelected >= 0 && p.relSelected < len(p.relRows) {
 		selectedID = p.relRows[p.relSelected].ID
@@ -118,76 +120,81 @@ func (p *Page) relationshipView(c *ui.Context) {
 	if p.relSelected < 0 && len(rows) > 0 {
 		p.relSelected = 0
 	}
-	p.relSidebar.Render(c, p.state, components.SidebarCompact, func() {
-		ui.Column(c.Key("rel-nav")).Fill().Padding(12).Gap(8).Children(func() {
-			if components.TextDraft(
-				p.state,
-				ui.SearchField(c.Key("rel-search"), &p.relQuery).
-					Label(locales.Search()).
-					Placeholder(locales.Search()).
-					Disabled(p.state.Busy),
-			).Changed() {
-				p.relList = ui.ListState{}
-			}
-			p.relList.Selected = &p.relSelected
-			p.relList.Key = func(i int) any {
-				return p.relRows[i].ID
-			}
-			cols := []ui.TableColumn{
-				{
-					ID:    "id",
-					Title: "ID",
-					Width: 52,
-					Fixed: true,
-				},
-				{
-					ID:    "name",
-					Title: locales.Name(),
-				},
-			}
-			ui.Table(c.Key("rel-units"), &p.relList, cols, len(p.relRows), func(row, col int) {
-				unit := p.relRows[row]
-				if col == 0 {
-					ui.Textf(c, "%02X", unit.ID).FontFeatures("tnum")
-					return
-				}
-				caption := unit.Name
-				if p.relations[unit.ID].dirty() {
-					caption += " *"
-				}
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					portrait := p.thumbnails.Portrait(
-						thumbnailSources(p.state),
-						unit.ID,
-					)
-					if portrait.Available() {
-						portrait.View(c, 28, unit.Name)
-					} else {
-						ui.Box(c).Size(28, 28).Shrink(0)
-					}
-					ui.Text(c, caption).
-						SingleLine().
-						Grow(1).
-						MinWidth(0).
-						Tooltip(caption)
+	p.relSidebar.Render(p.state, components.SidebarCompact, func() {
+		ui.Column().
+			Key("rel-nav").
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+			Children(func() {
+				components.TextDraft(
+					p.state,
+					binding.Text(&p.relQuery, ui.SearchField).
+						Placeholder(locales.Search()).Key("rel-search").
+						Label(locales.Search()).
+						Disabled(p.state.Busy),
+				).OnChange(func() {
+					p.relList = binding.Cursor{}
 				})
-			}).
-				Grow(1).
-				MinHeight(0).
-				Label(locales.Label(string(records.Units))).
-				Disabled(p.state.Busy)
-			components.RecordCount(c, len(p.relRows))
-		})
+				p.relList.Selected = &p.relSelected
+				p.relList.Key = func(i int) any {
+					return p.relRows[i].ID
+				}
+				cols := []ui.TableColumn{
+					{
+						ID:    "id",
+						Title: "ID",
+						Width: 52,
+						Fixed: true,
+					},
+					{
+						ID:    "name",
+						Title: locales.Name(),
+					},
+				}
+				binding.Table(&p.relList, cols, len(p.relRows), func(row, col int) {
+					unit := p.relRows[row]
+					if col == 0 {
+						ui.Textf("%02X", unit.ID).
+							Style(style.FontFeatures("tnum"))
+						return
+					}
+					caption := unit.Name
+					if p.relations[unit.ID].dirty() {
+						caption += " *"
+					}
+					ui.Row().
+						Style(style.Gap(6), style.Align(style.Center)).
+						Children(func() {
+							portrait := p.thumbnails.Portrait(
+								thumbnailSources(p.state),
+								unit.ID,
+							)
+							if portrait.Available() {
+								portrait.View(28, unit.Name)
+							} else {
+								ui.Box().
+									Style(style.Width(28), style.Height(28), style.NoShrink(true))
+							}
+							ui.Text(caption).
+								Style(style.SingleLine(true), style.Grow(1), style.MinWidth(0)).
+								Tooltip(caption)
+						})
+				}).
+					Key("rel-units").
+					Style(style.Grow(1), style.MinHeight(0)).
+					Label(locales.Label(string(records.Units))).
+					Disabled(p.state.Busy)
+				components.RecordCount(len(p.relRows))
+			})
 	}, func() {
 		if p.relSelected < 0 || p.relSelected >= len(p.relRows) {
-			components.EmptyPane(c, locales.NoResults())
+			components.EmptyPane(locales.NoResults())
 			return
 		}
-		p.relationshipDetail(c, p.relRows[p.relSelected])
+		p.relationshipDetail(p.relRows[p.relSelected])
 	})
 }
 
-func (p *Page) relationshipDetail(c *ui.Context, row records.Row) {
+func (p *Page) relationshipDetail(row records.Row) {
 	v := p.relationFor(row.ID)
 	editor := p.state.Session.Supports
 	reload := func() {
@@ -206,62 +213,61 @@ func (p *Page) relationshipDetail(c *ui.Context, row records.Row) {
 			v.original = v.draft.Relationships()
 		}
 	}
-	available := components.ContentWidth(c, p.state, p.relSidebar.Width(), 32)
-	ui.Scroll(c.Key(fmt.Sprintf("support/%d/%d", row.ID, v.generation))).
-		Fill().
-		Padding(16).
-		Gap(12).
+	available := components.ContentWidth(p.state, p.relSidebar.Width(), 32)
+	ui.ScrollView().Key(fmt.Sprintf("support/%d/%d", row.ID, v.generation)).
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(12)).
 		Children(func() {
 			title := row.Name
 			if strings.TrimSpace(title) == "" {
 				title = fmt.Sprintf("%02X", row.ID)
 			}
-			components.PageHeader(c.Key("rel-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				ID:        fmt.Sprintf("%02X", row.ID),
 				Title:     title,
 				HelpTitle: locales.SupportRelationships(),
 				Help:      locales.SupportRelationshipHelp(),
 				Actions: func() {
-					ui.Button(c, locales.SupportViewDialogues()).
+					ui.Button(locales.SupportViewDialogues()).
 						Disabled(p.state.Busy).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							p.OpenPair(row.ID, 0)
-						})
+						}))
 					if p.openUnit != nil {
 						unitLabel := locales.Label(string(records.Units))
-						ui.Button(c.Key("open-unit"), "").
+						ui.Button("").Key("open-unit").
 							Label(locales.OpenReference(title)).
 							Tooltip(locales.OpenReference(title)).
 							Disabled(p.state.Busy).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								p.openUnit(row.ID)
-							}).
+							})).
 							Children(func() {
-								ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-									ui.Text(c, unitLabel).SingleLine()
-									ui.Icon(c, icons.Lucide.ArrowUpRight()).
-										Size(14, 14).
-										Shrink(0)
-								})
+								ui.Row().
+									Style(style.Gap(4), style.Align(style.Center)).
+									Children(func() {
+										ui.Text(unitLabel).
+											Style(style.SingleLine(true))
+										ui.Icon(icons.Lucide.ArrowUpRight()).
+											Style(style.Width(14), style.Height(14), style.NoShrink(true))
+									})
 							})
 					}
 				},
 			})
-			components.InlineError(c, v.err)
+			components.InlineError(v.err)
 			if v.draft == nil {
-				ui.Button(c, locales.QuoteReload()).
-					AlignSelf(ui.Start).
+				ui.Button(locales.QuoteReload()).
+					Style(style.AlignSelf(style.Start)).
 					Disabled(p.state.Busy).
-					OnClick(reload)
+					OnClick(binding.Action(reload))
 				return
 			}
 			stale := !v.draft.Current(editor)
 			disabled := stale || p.state.Busy
 			if stale {
-				components.StaleBanner(c.Key("stale"), locales.SupportStale())
+				components.StaleBanner(locales.SupportStale())
 			}
 			components.SectionHeader(
-				c.Key("rel-count"),
 				fmt.Sprintf(
 					"%s (%d / %d)",
 					locales.SupportRelationships(),
@@ -272,42 +278,40 @@ func (p *Page) relationshipDetail(c *ui.Context, row records.Row) {
 				nil,
 			)
 			if v.draft.Address() == 0 {
-				ui.Text(c, locales.SupportInitialize()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.SupportInitialize()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
-			p.supportRelations(c, v, disabled, available)
-			ui.Checkbox(c, &v.synchronize, locales.SupportSynchronize()).
+			p.supportRelations(v, disabled, available)
+			binding.Checkbox(&v.synchronize, locales.SupportSynchronize()).
 				Disabled(disabled).
 				OnChange(func() {
 					v.plan = nil
 				}).
 				Tooltip(locales.SupportSynchronizeHelp())
 			if v.draft.Modified() || v.invalid() || stale {
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.Button(c, locales.SupportPreview()).
+				ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+					ui.Button(locales.SupportPreview()).
 						Disabled(disabled || v.invalid() || !v.draft.Modified()).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							v.plan, v.err = editor.Plan(v.draft, v.synchronize)
 							p.state.Report("editor.operation", v.err)
-						})
+						}))
 					label := locales.QuoteReload()
 					if v.draft.Modified() || v.invalid() {
 						label = locales.DeployReload()
 					}
-					ui.Button(c, label).
+					ui.Button(label).
 						Disabled(p.state.Busy).
-						OnClick(reload)
+						OnClick(binding.Action(reload))
 				})
 			}
 			if v.plan != nil {
-				p.supportPreview(c, v, disabled, reload)
+				p.supportPreview(v, disabled, reload)
 			}
 		})
 }
 
 func (p *Page) supportRelations(
-	c *ui.Context,
 	v *relationState,
 	disabled bool,
 	available float32,
@@ -328,11 +332,15 @@ func (p *Page) supportRelations(
 		}
 	}
 	components.FluidMatrix(
-		c.Key(v.generation),
 		available,
 		460,
 		0,
-		[]ui.Track{ui.Fr(1), ui.Fixed(72), ui.Fixed(72), ui.Fixed(136)},
+		[]style.Track{
+			style.Fr(1),
+			style.Fixed(72),
+			style.Fixed(72),
+			style.Fixed(136),
+		},
 		func() {
 			for _, label := range []string{
 				locales.SupportPartner(),
@@ -340,13 +348,11 @@ func (p *Page) supportRelations(
 				locales.SupportGrowth(),
 				"",
 			} {
-				ui.Text(c, label).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(label).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
 			for i, relation := range v.draft.Relationships() {
 				p.relationField(
-					c,
 					v,
 					i,
 					relationUnit,
@@ -363,7 +369,6 @@ func (p *Page) supportRelations(
 					},
 				)
 				p.relationField(
-					c,
 					v,
 					i,
 					relationInitial,
@@ -380,7 +385,6 @@ func (p *Page) supportRelations(
 					},
 				)
 				p.relationField(
-					c,
 					v,
 					i,
 					relationGrowth,
@@ -396,28 +400,28 @@ func (p *Page) supportRelations(
 						)
 					},
 				)
-				ui.Row(c.Key(fmt.Sprintf("actions/%d", i))).
-					Gap(4).
+				ui.Row().Key(fmt.Sprintf("actions/%d", i)).
+					Style(style.Gap(4)).
 					Children(func() {
-						ui.Button(c, locales.SupportTalkLink()).
-							Height(26).
+						ui.Button(locales.SupportTalkLink()).
+							Style(style.Height(26)).
 							Disabled(p.state.Busy || v.invalid()).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								p.OpenPair(
 									v.draft.Unit().ID,
 									int(relation.Unit),
 								)
-							})
-						components.ActionButton(c, icons.Lucide.Trash(), locales.SupportRemove()).
+							}))
+						components.ActionButton(icons.Lucide.Trash(), locales.SupportRemove()).
 							Label(fmt.Sprintf("%s / %02X", locales.SupportRemove(), relation.Unit)).
-							Height(26).
+							Style(style.Height(26)).
 							Disabled(disabled || v.invalid()).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								v.err = v.draft.Remove(i)
 								v.plan = nil
 								v.generation++
 								v.inputs = make(map[string]*relationInput)
-							})
+							}))
 					})
 			}
 		},
@@ -433,19 +437,18 @@ func (p *Page) supportRelations(
 			break
 		}
 	}
-	components.ActionButton(c, icons.Lucide.Plus(), locales.SupportAdd()).
-		AlignSelf(ui.Start).
+	components.ActionButton(icons.Lucide.Plus(), locales.SupportAdd()).
+		Style(style.AlignSelf(style.Start)).
 		Disabled(disabled || v.invalid() || len(v.draft.Relationships()) >= v.draft.Capacity() || next == 0).
-		OnClick(func() {
+		OnClick(binding.Action(func() {
 			v.err = v.draft.Add(support.Relationship{
 				Unit: next,
 			})
 			v.plan = nil
-		})
+		}))
 }
 
 func (p *Page) relationField(
-	c *ui.Context,
 	v *relationState,
 	index int,
 	column relationField,
@@ -476,15 +479,14 @@ func (p *Page) relationField(
 		byLabel[choice.label] = choice.id
 	}
 	if choices != nil {
-		control = ui.Autocomplete(c.Key(key), &current.text, labels)
+		control = binding.Autocomplete(&current.text, labels).Key(key)
 	} else {
-		control = ui.TextInput(c.Key(key), &current.text).
-			TextAlign(ui.End).
-			FontFeatures("tnum")
+		control = binding.Text(&current.text, ui.TextInput).Key(key).
+			Style(style.TextAlign(style.End), style.FontFeatures("tnum"))
 	}
 	components.TextDraft(
 		p.state,
-		control.Height(26).
+		control.Style(style.Height(26)).
 			Label(fmt.Sprintf("%s / %d / %s", locales.SupportEditor(), index+1, column.label)).
 			Disabled(disabled).
 			OnChange(func() {
@@ -508,12 +510,11 @@ func (p *Page) relationField(
 }
 
 func (p *Page) supportPreview(
-	c *ui.Context,
 	v *relationState,
 	disabled bool,
 	reload func(),
 ) {
-	components.ReviewSurface(c.Key("preview")).
+	components.ReviewSurface().
 		Children(func() {
 			current := v.draft.Relationships()
 			for _, r := range current {
@@ -521,7 +522,6 @@ func (p *Page) supportPreview(
 					continue
 				}
 				ui.Textf(
-					c,
 					"%02X %s · %s %d · %s %d",
 					r.Unit,
 					p.name(int(r.Unit)),
@@ -539,7 +539,6 @@ func (p *Page) supportPreview(
 					},
 				) {
 					ui.Textf(
-						c,
 						"%s: %02X %s",
 						locales.SupportRemove(),
 						r.Unit,
@@ -547,43 +546,46 @@ func (p *Page) supportPreview(
 					)
 				}
 			}
-			ui.Text(c, locales.SupportPreviewHelp()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.SupportPreviewHelp()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			for _, move := range v.plan.Moves() {
 				if move.Unit != v.draft.Unit().ID {
-					ui.Textf(c, "%s: %02X %s", locales.SupportSynchronize(), move.Unit, p.name(move.Unit)).
-						FontSize(components.FontCaption)
+					ui.Textf("%s: %02X %s", locales.SupportSynchronize(), move.Unit, p.name(move.Unit)).
+						Style(style.FontSize(components.FontCaption))
 				}
 				for _, other := range move.Shared {
-					ui.Textf(c, "%s: %02X %s", locales.SupportShared(), other.ID, other.Name).
-						FontSize(components.FontCaption)
+					ui.Textf("%s: %02X %s", locales.SupportShared(), other.ID, other.Name).
+						Style(style.FontSize(components.FontCaption))
 				}
 			}
 			for _, unit := range v.plan.Missing() {
-				ui.Textf(c, "%s: %02X %s", locales.SupportMissingReverse(), unit.ID, unit.Name).
-					FontSize(components.FontCaption)
+				ui.Textf("%s: %02X %s", locales.SupportMissingReverse(), unit.ID, unit.Name).
+					Style(style.FontSize(components.FontCaption))
 			}
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.PrimaryButton(c, locales.SupportApply()).
-					Disabled(disabled || v.invalid() || !v.plan.Current(p.state.Session.Supports)).
-					OnClick(func() {
-						v.err = p.state.Edit(
-							func() error {
-								return p.state.Session.Supports.Apply(v.plan)
-							},
-						)
-						if v.err == nil {
-							p.state.Session.Refresh()
-							p.state.HistoryEpoch++
-							reload()
-						}
-					})
-				ui.Button(c, locales.Cancel()).
-					Disabled(p.state.Busy).
-					OnClick(func() {
-						v.plan = nil
-					})
-			})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					ui.PrimaryButton(locales.SupportApply()).
+						Disabled(disabled || v.invalid() || !v.plan.Current(p.state.Session.Supports)).
+						OnClick(binding.Action(func() {
+							v.err = p.state.ApplyDraft(
+								func() error {
+									return p.state.Session.Supports.Apply(
+										v.plan,
+									)
+								},
+							)
+							if v.err == nil {
+								p.state.Session.Refresh()
+
+								reload()
+							}
+						}))
+					ui.Button(locales.Cancel()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							v.plan = nil
+						}))
+				})
 		})
 }

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -20,11 +21,10 @@ const (
 // subtracting the workspace navigation rail, an optional page sidebar and
 // horizontal padding.
 func ContentWidth(
-	c *ui.Context,
 	state *editor.State,
 	sidebar, padding float32,
 ) float32 {
-	return max(float32(0), WorkspaceWidth(c, state)-sidebar-padding)
+	return max(float32(0), WorkspaceWidth(state)-sidebar-padding)
 }
 
 // FieldColumns computes the number of equal-width columns that fit inside
@@ -51,48 +51,35 @@ func FieldColumns(
 // container narrows. Use FieldFlow instead when fields have compact semantic
 // widths (short numbers, coordinates, flags) that should not stretch wide.
 func FieldGrid(
-	c *ui.Context,
 	available, minCellWidth float32,
 	maxCols int,
 ) ui.Element {
 	cols := FieldColumns(available, minCellWidth, 12, 1, maxCols)
-	return ui.Grid(c).
-		Columns(cols).
-		GapX(12).
-		GapY(10).
-		WidthPercent(100).
-		MinWidth(0)
+	return ui.Box().
+		Style(style.Columns(style.Repeat(cols, style.Fr(1))), style.GapX(12), style.GapY(10), style.Width(style.Percent(
+			100)), style.MinWidth(0))
 }
 
 // FieldFlow lays out fields at their intrinsic semantic widths in a wrapping
 // horizontal flow so short numbers, flags and entity pickers stay compact on
 // wide monitors while wrapping cleanly on narrow viewports.
-func FieldFlow(c *ui.Context) ui.Element {
-	return ui.Row(c).
-		WidthPercent(100).
-		MinWidth(0).
-		Wrap().
-		Gap(12).
-		AlignItems(ui.End)
+func FieldFlow() ui.Element {
+	return ui.Row().
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Wrap(true), style.Gap(12), style.Align(style.End))
 }
 
 // FieldCell renders a standard vertical form field (caption label above,
 // fluid control below) with optional contextual help on the label.
 func FieldCell(
-	c *ui.Context,
 	label, help string,
 	content func(),
 ) ui.Element {
-	return ui.Column(c).
-		Gap(4).
-		MinWidth(0).
+	return ui.Column().
+		Style(style.Gap(4), style.MinWidth(0)).
 		Children(func() {
 			if label != "" {
-				text := ui.Text(c, label).
-					FontSize(FontCaption).
-					TextColor(c.Theme().TextMuted).
-					SingleLine().
-					MinWidth(0)
+				text := ui.Text(label).
+					Style(style.FontSize(FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.MinWidth(0))
 				if help != "" {
 					text.Tooltip(help)
 				}
@@ -108,9 +95,8 @@ func FieldCell(
 // minWidth. Capping maxWidth prevents short numeric columns from stretching
 // into absurdly wide inputs on large desktop displays.
 func FluidMatrix(
-	c *ui.Context,
 	available, minWidth, maxWidth float32,
-	tracks []ui.Track,
+	tracks []style.Track,
 	content func(),
 ) ui.Element {
 	viewWidth := max(float32(0), available)
@@ -118,39 +104,29 @@ func FluidMatrix(
 		viewWidth = maxWidth
 	}
 	gridWidth := max(viewWidth, minWidth)
-	return ui.ScrollHorizontal(c).
-		Width(viewWidth).
-		MaxWidthPercent(100).
+	return ui.ScrollView().
+		Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(viewWidth), style.MaxWidth(style.Percent(
+			100))).
 		Children(func() {
-			ui.Grid(c).
-				Width(gridWidth).
-				ColumnTracks(tracks...).
-				GapX(6).
-				GapY(4).
-				AlignItems(ui.Center).
+			ui.Box().
+				Style(style.Width(gridWidth), style.GapX(6), style.GapY(4), style.Align(style.Center)).
+				Style(style.Columns(style.Tracks(tracks...))).
 				Children(content)
 		})
 }
 
 // ToolbarDivider renders a quiet 1px vertical separator between toolbar groups.
-func ToolbarDivider(c *ui.Context) ui.Element {
-	return ui.Box(c).
-		Width(1).
-		Height(18).
-		Background(c.Theme().Border).
-		Shrink(0)
+func ToolbarDivider() ui.Element {
+	return ui.Box().
+		Style(style.Width(1), style.Height(18), style.Background(style.Palette.Border), style.NoShrink(true))
 }
 
 // CanvasToolbar combines related canvas controls (tone, tools, grid, history,
 // zoom) into a single horizontal bar with subtle dividers between groups
 // instead of stacking multiple single-purpose rows above a canvas.
-func CanvasToolbar(c *ui.Context, groups ...func()) ui.Element {
-	return ui.Row(c).
-		WidthPercent(100).
-		MinWidth(0).
-		Wrap().
-		Gap(8).
-		AlignItems(ui.Center).
+func CanvasToolbar(groups ...func()) ui.Element {
+	return ui.Row().
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 		Children(func() {
 			rendered := 0
 			for index, group := range groups {
@@ -158,14 +134,12 @@ func CanvasToolbar(c *ui.Context, groups ...func()) ui.Element {
 					continue
 				}
 				if rendered > 0 {
-					ToolbarDivider(c.Key(index))
+					ToolbarDivider()
 				}
-				ui.Row(c.Key(struct {
+				ui.Row().Key(struct {
 					g int
-				}{index})).
-					Gap(6).
-					AlignItems(ui.Center).
-					Shrink(0).
+				}{index}).
+					Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
 					Children(group)
 				rendered++
 			}
@@ -212,7 +186,6 @@ type SplitPaneOptions struct {
 // they stack vertically so both panes receive full width without forcing outer
 // horizontal scrollbars.
 func SplitPane(
-	c *ui.Context,
 	available float32,
 	opts SplitPaneOptions,
 	primary, secondary func(width float32),
@@ -241,32 +214,26 @@ func SplitPane(
 	)
 	wide := available >= effectiveBreakpoint
 	if !wide {
-		col := ui.Column(c).
-			WidthPercent(100).
-			MinWidth(0).
-			Gap(gap)
+		col := ui.Column().
+			Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(gap))
 		if opts.FillHeight {
-			col.Fill()
+			col.Style(style.Width(style.Fill), style.Height(style.Fill))
 		}
 		return col.Children(func() {
-			pri := ui.Column(c.Key("primary")).
-				WidthPercent(100).
-				MinWidth(0).
-				Gap(8)
+			pri := ui.Column().Key("primary").
+				Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(8))
 			if opts.FillHeight {
-				pri.Basis(180).Grow(1).MinHeight(0)
+				pri.Style(style.Basis(180), style.Grow(1), style.MinHeight(0))
 			}
 			pri.Children(func() {
 				if primary != nil {
 					primary(available)
 				}
 			})
-			sec := ui.Column(c.Key("secondary")).
-				WidthPercent(100).
-				MinWidth(0).
-				Gap(10)
+			sec := ui.Column().Key("secondary").
+				Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(10))
 			if opts.FillHeight {
-				sec.Basis(200).Grow(2).MinHeight(0)
+				sec.Style(style.Basis(200), style.Grow(2), style.MinHeight(0))
 			}
 			sec.Children(func() {
 				if secondary != nil {
@@ -297,50 +264,48 @@ func SplitPane(
 			primaryW = min(opts.PrimaryMaxWidth, primaryW)
 		}
 		if opts.SecondaryMinWidth > 0 {
-			primaryW = min(primaryW, max(0, available-gap-opts.SecondaryMinWidth))
+			primaryW = min(
+				primaryW,
+				max(0, available-gap-opts.SecondaryMinWidth),
+			)
 		}
 		secondaryW = max(float32(0), available-gap-primaryW)
 	}
 
-	align := ui.Start
+	align := style.Start
 	if opts.FillHeight {
-		align = ui.Stretch
+		align = style.Stretch
 	}
-	row := ui.Row(c).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(gap).
-		AlignItems(align)
+	row := ui.Row().
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(gap), style.Align(align))
 	if opts.FillHeight {
-		row.Fill()
+		row.Style(style.Width(style.Fill), style.Height(style.Fill))
 	}
 	return row.Children(func() {
-		pri := ui.Column(c.Key("primary")).
-			MinWidth(0).
-			Gap(8)
+		pri := ui.Column().Key("primary").
+			Style(style.MinWidth(0), style.Gap(8))
 		if fixedSecondary {
-			pri.Grow(1)
+			pri.Style(style.Grow(1))
 		} else {
-			pri.Width(primaryW).Shrink(0)
+			pri.Style(style.Width(primaryW), style.NoShrink(true))
 		}
 		if opts.FillHeight {
-			pri.MinHeight(0)
+			pri.Style(style.MinHeight(0))
 		}
 		pri.Children(func() {
 			if primary != nil {
 				primary(primaryW)
 			}
 		})
-		sec := ui.Column(c.Key("secondary")).
-			MinWidth(0).
-			Gap(10)
+		sec := ui.Column().Key("secondary").
+			Style(style.MinWidth(0), style.Gap(10))
 		if fixedSecondary {
-			sec.Width(secondaryW).Shrink(0)
+			sec.Style(style.Width(secondaryW), style.NoShrink(true))
 		} else {
-			sec.Grow(1)
+			sec.Style(style.Grow(1))
 		}
 		if opts.FillHeight {
-			sec.MinHeight(0)
+			sec.Style(style.MinHeight(0))
 		}
 		sec.Children(func() {
 			if secondary != nil {

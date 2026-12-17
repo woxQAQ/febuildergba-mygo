@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -28,52 +30,55 @@ type HeaderActions struct {
 	Controls    func()
 }
 
-func ApplyTheme(c *ui.Context) {
-	t := *c.Theme()
+func ApplyTheme() {
+	ui.Current().SetThemes(theme(ui.LightTheme()), theme(ui.DarkTheme()))
+}
+
+func theme(t *ui.Theme) *ui.Theme {
 	t.Spacing, t.Radius = 3, 5
 	t.FontSize = FontBody
 	t.FocusRingWidth = 2
 	t.FocusRingOffset = 1
 	if t.Dark {
-		t.Background, t.Surface = ui.Hex("#12151A"), ui.Hex("#1E232B")
-		t.Border = ui.Hex("#303845")
-		t.Text, t.TextMuted = ui.Hex("#E8EDF3"), ui.Hex("#95A2B3")
-		t.Accent = ui.Hex("#5680E0")
-		t.AccentHover = ui.Hex("#6A91EA")
-		t.AccentPressed = ui.Hex("#436CCC")
-		t.InactiveAccent = ui.Hex("#4B5B78")
-		t.Focus = ui.Hex("#82A6F2")
-		t.Success, t.Warning, t.Danger = ui.Hex(
+		t.Background, t.Surface = style.Hex("#12151A"), style.Hex("#1E232B")
+		t.Border = style.Hex("#303845")
+		t.Text, t.TextMuted = style.Hex("#E8EDF3"), style.Hex("#95A2B3")
+		t.Accent = style.Hex("#5680E0")
+		t.AccentHover = style.Hex("#6A91EA")
+		t.AccentPressed = style.Hex("#436CCC")
+		t.InactiveAccent = style.Hex("#4B5B78")
+		t.Focus = style.Hex("#82A6F2")
+		t.Success, t.Warning, t.Danger = style.Hex(
 			"#64C096",
-		), ui.Hex(
+		), style.Hex(
 			"#E0B052",
-		), ui.Hex(
+		), style.Hex(
 			"#ED7478",
 		)
-		t.Inverse, t.InverseText = ui.Hex("#E8EDF3"), ui.Hex("#12151A")
-		t.Scrollbar = ui.RGBA(232, 237, 243, 0.24)
+		t.Inverse, t.InverseText = style.Hex("#E8EDF3"), style.Hex("#12151A")
+		t.Scrollbar = style.RGBA(232, 237, 243, 0.24)
 		t.Selection = t.Focus.Alpha(0.30)
 	} else {
-		t.Background, t.Surface = ui.Hex("#FAFBFC"), ui.Hex("#F2F4F7")
-		t.Border = ui.Hex("#D1D7E0")
-		t.Text, t.TextMuted = ui.Hex("#161C24"), ui.Hex("#55606E")
-		t.Accent = ui.Hex("#23479E")
-		t.AccentHover = ui.Hex("#1D3C87")
-		t.AccentPressed = ui.Hex("#16306E")
-		t.InactiveAccent = ui.Hex("#6D7D99")
-		t.Focus = ui.Hex("#2D5CC7")
-		t.Success, t.Warning, t.Danger = ui.Hex(
+		t.Background, t.Surface = style.Hex("#FAFBFC"), style.Hex("#F2F4F7")
+		t.Border = style.Hex("#D1D7E0")
+		t.Text, t.TextMuted = style.Hex("#161C24"), style.Hex("#55606E")
+		t.Accent = style.Hex("#23479E")
+		t.AccentHover = style.Hex("#1D3C87")
+		t.AccentPressed = style.Hex("#16306E")
+		t.InactiveAccent = style.Hex("#6D7D99")
+		t.Focus = style.Hex("#2D5CC7")
+		t.Success, t.Warning, t.Danger = style.Hex(
 			"#1D6E4E",
-		), ui.Hex(
+		), style.Hex(
 			"#9A6712",
-		), ui.Hex(
+		), style.Hex(
 			"#B62B30",
 		)
-		t.Inverse, t.InverseText = ui.Hex("#1B222C"), ui.Hex("#F5F7FA")
-		t.Scrollbar = ui.RGBA(22, 28, 36, 0.24)
+		t.Inverse, t.InverseText = style.Hex("#1B222C"), style.Hex("#F5F7FA")
+		t.Scrollbar = style.RGBA(22, 28, 36, 0.24)
 		t.Selection = t.Focus.Alpha(0.22)
 	}
-	t.AccentText = ui.Hex("#FFFFFF")
+	t.AccentText = style.Hex("#FFFFFF")
 	t.SurfaceHover = t.Surface.Mix(t.Border, 0.48)
 	t.SurfacePressed = t.Surface.Mix(t.Border, 0.78)
 	t.ScrollbarStyle = ui.ScrollbarStyle{
@@ -84,40 +89,41 @@ func ApplyTheme(c *ui.Context) {
 		Hover:      t.TextMuted.Alpha(0.45),
 		Active:     t.TextMuted.Alpha(0.65),
 	}
-	c.SetTheme(&t)
+	return t
 }
 
 // ChromeSurface distinguishes the window title bar, navigation rail and footer
 // from the editable canvas.
-func ChromeSurface(t *ui.Theme) ui.Color {
+func ChromeSurface(t *ui.Theme) style.Color {
 	if t.Dark {
-		return ui.Hex("#171B22")
+		return style.Hex("#171B22")
 	}
-	return ui.Hex("#ECEFF3")
+	return style.Hex("#ECEFF3")
 }
 
 // BrowserSurface separates per-page record lists from both the outer chrome and
 // the primary editing canvas.
-func BrowserSurface(t *ui.Theme) ui.Color {
+func BrowserSurface(t *ui.Theme) style.Color {
 	if t.Dark {
-		return ui.Hex("#151920")
+		return style.Hex("#151920")
 	}
-	return ui.Hex("#F5F7FA")
+	return style.Hex("#F5F7FA")
 }
 
 // StageSurface provides a quiet neutral backdrop for pixel-art previews,
 // dialog excerpts and review insets without tinting GBA artwork.
-func StageSurface(t *ui.Theme) ui.Color {
+func StageSurface(t *ui.Theme) style.Color {
 	if t.Dark {
-		return ui.Hex("#1A1F27")
+		return style.Hex("#1A1F27")
 	}
-	return ui.Hex("#F1F4F8")
+	return style.Hex("#F1F4F8")
 }
 
 // WorkspaceWidth returns the logical width available to the active page,
 // excluding any workspace navigation rail.
-func WorkspaceWidth(c *ui.Context, state *editor.State) float32 {
-	width, _ := c.Size()
+func WorkspaceWidth(state *editor.State) float32 {
+	c := ui.Current()
+	width := c.Size().Peek().Width
 	if state != nil {
 		width -= state.RailWidth
 	}
@@ -125,74 +131,52 @@ func WorkspaceWidth(c *ui.Context, state *editor.State) float32 {
 }
 
 func Header(
-	c *ui.Context,
 	state *editor.State,
 	actions HeaderActions,
 ) {
-	t := c.Theme()
-	bar := c.TitleBar()
-	width, _ := c.Size()
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	bar := c.TitleBar().Peek()
+	width := c.Size().Peek().Width
 	leftPad := bar.Left + 10
 	bg := ChromeSurface(t)
 	if actions.Embedded {
 		leftPad = 12
-		bg = t.Background
+		bg = style.Palette.Background
 	}
-	ui.Row(c.Key("document-header")).
-		Height(max(HeaderHeight, bar.Height)).
-		Shrink(0).
-		Padding(0, bar.Right+12, 0, leftPad).
-		Gap(8).
-		AlignItems(ui.Center).
-		Background(bg).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
+	ui.Row().Key("document-header").
+		Style(style.Height(max(HeaderHeight, bar.Height)), style.NoShrink(true), style.Padding(0, bar.Right+12, 0, leftPad), style.Gap(8), style.Align(style.Center), style.Background(bg), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
 		DragWindow().
 		Children(func() {
 			if state.Session == nil {
-				ui.Text(c, locales.AppTitle()).
-					SingleLine().
-					Grow(1).
-					MinWidth(0).
-					FontSize(FontWindowTitle).
-					Bold()
+				ui.Text(locales.AppTitle()).
+					Style(style.SingleLine(true), style.Grow(1), style.MinWidth(0), style.FontSize(FontWindowTitle), style.FontWeight(style.Bold))
 				if actions.Controls != nil {
-					ui.Row(c.Key("window-settings")).
-						Gap(6).
-						Shrink(0).
-						AlignItems(ui.Center).
+					ui.Row().Key("window-settings").
+						Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center)).
 						Children(actions.Controls)
 				}
 				return
 			}
 			if actions.Leading != nil {
-				ui.Row(c.Key("header-leading")).
-					Gap(6).
-					Shrink(0).
-					AlignItems(ui.Center).
+				ui.Row().Key("header-leading").
+					Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center)).
 					Children(actions.Leading)
-				ui.Box(c).Width(1).Height(14).Background(t.Border).Shrink(0)
+				ui.Box().
+					Style(style.Width(1), style.Height(14), style.Background(style.Palette.Border), style.NoShrink(true))
 			}
-			ui.Row(c.Key("header-center")).
-				Grow(1).
-				MinWidth(0).
-				Gap(8).
-				AlignItems(ui.Center).
+			ui.Row().Key("header-center").
+				Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).
 				Children(func() {
-					headerDocumentIdentity(c, state, width)
+					headerDocumentIdentity(state, width)
 					if actions.Breadcrumbs != nil {
-						ui.Box(c).
-							Width(1).
-							Height(14).
-							Background(t.Border).
-							Shrink(0)
+						ui.Box().
+							Style(style.Width(1), style.Height(14), style.Background(style.Palette.Border), style.NoShrink(true))
 						actions.Breadcrumbs()
 					}
 				})
-			ui.Row(c.Key("document-actions")).
-				Gap(6).
-				AlignItems(ui.Center).
-				Shrink(0).
+			ui.Row().Key("document-actions").
+				Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
 				Role(ui.RoleToolbar).
 				Label(locales.File()).
 				Children(func() {
@@ -200,47 +184,45 @@ func Header(
 					if actions.Save != nil {
 						saveLabel := locales.Save()
 						saveAs := locales.SaveAs()
-						ui.Row(c.Key("save-rom")).
-							Gap(1).
-							AlignItems(ui.Center).
-							Shrink(0).
+						ui.Row().Key("save-rom").
+							Style(style.Gap(1), style.Align(style.Center), style.NoShrink(true)).
 							Children(func() {
 								GhostButton(
-									c.Key("save-action"),
 									icons.Lucide.Save(),
 									saveLabel,
 									dirty,
 									state.Busy || !dirty,
 								).
 									Tooltip(saveLabel).
-									OnClick(func() {
+									OnClick(binding.Action(func() {
 										actions.Save(false)
-									})
+									}))
 								GhostIconButton(
-									c.Key("save-as-menu"),
 									icons.Lucide.ChevronDown(),
 									saveAs,
 									state.Busy,
 								).
-									Size(22, 26).
+									Style(style.Width(22), style.Height(26)).
 									PopoverMenuButton(
 										func(menu *ui.Menu) {
-											if menu.Item(saveAs).
+											menu.Item(saveAs).
 												Disabled(state.Busy).
-												Chosen() {
-												actions.Save(true)
-											}
+												OnClick(binding.Action(func() {
+													actions.Save(true)
+												}))
 										},
 										ui.PopoverMenuButtonOptions{
-											At:   ui.AnchorBottomEnd,
-											Self: ui.AnchorTopEnd,
+											Placement: ui.Placement{
+												Side:   ui.SideBottom,
+												Align:  style.End,
+												Offset: 4,
+											},
 										},
 									)
 							})
 					}
 					if actions.Run != nil {
 						GhostButton(
-							c.Key("run-rom"),
 							icons.Lucide.Gamepad2(),
 							locales.RunShort(),
 							false,
@@ -248,26 +230,23 @@ func Header(
 						).
 							Label(locales.Run()).
 							Tooltip(locales.Run()).
-							OnClick(actions.Run)
+							OnClick(binding.Action(actions.Run))
 					}
 				})
 			if actions.Controls != nil {
-				ui.Box(c).Width(1).Height(16).Background(t.Border).Shrink(0)
-				ui.Row(c.Key("window-settings")).
-					Gap(6).
-					Shrink(0).
-					AlignItems(ui.Center).
+				ui.Box().
+					Style(style.Width(1), style.Height(16), style.Background(style.Palette.Border), style.NoShrink(true))
+				ui.Row().Key("window-settings").
+					Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center)).
 					Children(actions.Controls)
 			}
 		})
 }
 
 func headerDocumentIdentity(
-	c *ui.Context,
 	state *editor.State,
 	width float32,
 ) {
-	t := c.Theme()
 	document := state.Session.Document.State()
 	title := filepath.Base(document.Path)
 	version := state.Session.Version()
@@ -289,57 +268,37 @@ func headerDocumentIdentity(
 	if width < 980 {
 		maxName = 136
 	}
-	ui.Row(c.Key("document-identity")).
-		Shrink(0).
-		Gap(6).
-		AlignItems(ui.Center).
+	ui.Row().Key("document-identity").
+		Style(style.NoShrink(true), style.Gap(6), style.Align(style.Center)).
 		Tooltip(tip).
 		Children(func() {
-			ui.Text(c, title).
-				SingleLine().
-				MaxWidth(maxName).
-				MinWidth(0).
-				FontSize(FontBody).
-				FontWeight(600)
+			ui.Text(title).
+				Style(style.SingleLine(true), style.MaxWidth(maxName), style.MinWidth(0), style.FontSize(FontBody), style.FontWeight(600))
 			if state.Busy {
-				ui.Row(c.Key("operation-status-group")).
-					Gap(4).
-					AlignItems(ui.Center).
-					Shrink(0).
+				ui.Row().Key("operation-status-group").
+					Style(style.Gap(4), style.Align(style.Center), style.NoShrink(true)).
 					Children(func() {
-						ui.Box(c).
-							Size(6, 6).
-							Radius(3).
-							Background(t.Accent).
-							Shrink(0)
-						ui.Text(c.Key("operation-status"), locales.Working()).
+						ui.Box().
+							Style(style.Width(6), style.Height(6), style.Radius(3), style.Background(style.Palette.Accent), style.NoShrink(true))
+						ui.Text(locales.Working()).Key("operation-status").
 							Role(ui.RoleStatus).
-							FontSize(FontCaption).
-							SingleLine().
-							TextColor(t.Accent)
+							Style(style.FontSize(FontCaption), style.SingleLine(true), style.TextColor(style.Palette.Accent))
 					})
 			} else if document.Dirty {
-				ui.Box(c.Key("operation-status")).
-					Size(6, 6).
-					Radius(3).
-					Background(t.Warning).
-					Shrink(0).
+				ui.Box().Key("operation-status").
+					Style(style.Width(6), style.Height(6), style.Radius(3), style.Background(style.Palette.Warning), style.NoShrink(true)).
 					Role(ui.RoleStatus).
 					Label(locales.Dirty()).
 					Tooltip(locales.Dirty())
 			}
 			if width >= 980 {
-				ui.Text(c, version).
-					FontSize(FontAnnotation).
-					FontWeight(600).
-					TextColor(t.TextMuted).
-					SingleLine().
-					Shrink(0)
+				ui.Text(version).
+					Style(style.FontSize(FontAnnotation), style.FontWeight(600), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.NoShrink(true))
 			}
 		})
 }
 
-func bannerSurface(t *ui.Theme, accent ui.Color) ui.Color {
+func bannerSurface(t *ui.Theme, accent style.Color) style.Color {
 	alpha := float32(0.08)
 	if t.Dark {
 		alpha = 0.14
@@ -347,146 +306,120 @@ func bannerSurface(t *ui.Theme, accent ui.Color) ui.Color {
 	return t.Background.Mix(accent, alpha)
 }
 
-func ErrorBanner(c *ui.Context, state *editor.State) {
+func ErrorBanner(state *editor.State) {
+	c := ui.Current()
 	if state.Err == nil {
 		return
 	}
-	t := c.Theme()
-	ui.Row(c.Key("error-banner")).Shrink(0).Role(ui.RoleAlert).
-		AlignItems(ui.Stretch).
-		Background(bannerSurface(t, t.Danger)).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
+	t := ui.Untrack(c.Theme)
+	ui.Row().
+		Key("error-banner").
+		Style(style.NoShrink(true), style.Align(style.Stretch), style.Background(bannerSurface(t, style.Palette.Danger)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
+		Role(ui.RoleAlert).
 		Children(func() {
-			ui.Box(c).Width(3).Background(t.Danger).Shrink(0)
-			ui.Row(c).
-				Grow(1).
-				MinWidth(0).
-				Padding(8, 14, 8, 12).
-				Gap(8).
-				AlignItems(ui.Center).
+			ui.Box().
+				Style(style.Width(3), style.Background(style.Palette.Danger), style.NoShrink(true))
+			ui.Row().
+				Style(style.Grow(1), style.MinWidth(0), style.Padding(8, 14, 8, 12), style.Gap(8), style.Align(style.Center)).
 				Children(func() {
-					ui.Icon(c, icons.Lucide.AlertCircle()).
-						Size(15, 15).
-						TextColor(t.Danger).
-						Shrink(0)
-					ui.Text(c, locales.ErrorTitle()).Bold().TextColor(t.Danger).Shrink(0)
-					ui.Text(c, ErrorText(state.Err)).
-						Grow(1).
-						MinWidth(0).
+					ui.Icon(icons.Lucide.AlertCircle()).
+						Style(style.Width(15), style.Height(15), style.TextColor(style.Palette.Danger), style.NoShrink(true))
+					ui.Text(locales.ErrorTitle()).
+						Style(style.FontWeight(style.Bold), style.TextColor(style.Palette.Danger), style.NoShrink(true))
+					ui.Text(ErrorText(state.Err)).
+						Style(style.Grow(1), style.MinWidth(0)).
 						Selectable().
 						Tooltip(state.Err.Error())
-					ActionButton(c, icons.Lucide.X(), locales.Dismiss()).
-						OnClick(func() {
+					ActionButton(icons.Lucide.X(), locales.Dismiss()).
+						OnClick(binding.Action(func() {
 							state.SetErr(nil)
-						})
+						}))
 				})
 		})
 }
 
-func ExternalChangeBanner(c *ui.Context, state *editor.State, reload func()) {
+func ExternalChangeBanner(state *editor.State, reload func()) {
+	c := ui.Current()
 	if !state.External {
 		return
 	}
-	t := c.Theme()
-	ui.Row(c.Key("external-change-banner")).Shrink(0).
-		AlignItems(ui.Stretch).
-		Background(bannerSurface(t, t.Warning)).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
+	t := ui.Untrack(c.Theme)
+	ui.Row().
+		Key("external-change-banner").
+		Style(style.NoShrink(true), style.Align(style.Stretch), style.Background(bannerSurface(t, style.Palette.Warning)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
 		Children(func() {
-			ui.Box(c).Width(3).Background(t.Warning).Shrink(0)
-			ui.Row(c).
-				Grow(1).
-				MinWidth(0).
-				Padding(8, 14, 8, 12).
-				Gap(10).
-				AlignItems(ui.Center).
+			ui.Box().
+				Style(style.Width(3), style.Background(style.Palette.Warning), style.NoShrink(true))
+			ui.Row().
+				Style(style.Grow(1), style.MinWidth(0), style.Padding(8, 14, 8, 12), style.Gap(10), style.Align(style.Center)).
 				Children(func() {
-					ui.Icon(c, icons.Lucide.RefreshCw()).
-						Size(15, 15).
-						TextColor(t.Warning).
-						Shrink(0)
-					ui.Text(c, locales.External()).Grow(1).MinWidth(0)
-					ui.Button(c, locales.Reload()).
+					ui.Icon(icons.Lucide.RefreshCw()).
+						Style(style.Width(15), style.Height(15), style.TextColor(style.Palette.Warning), style.NoShrink(true))
+					ui.Text(locales.External()).
+						Style(style.Grow(1), style.MinWidth(0))
+					ui.Button(locales.Reload()).
 						Disabled(state.Busy || reload == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if reload != nil {
 								reload()
 							}
-						})
+						}))
 				})
 		})
 }
 
 // Footer keeps document or table controls outside the scrolling editor.
-func Footer(c *ui.Context) ui.Element {
-	t := c.Theme()
-	return ui.Column(c.Key("workspace-footer")).Shrink(0).MinWidth(0).
-		Padding(6, 14).Background(ChromeSurface(t)).
-		BorderWidth(1, 0, 0, 0).BorderColor(t.Border)
+func Footer() ui.Element {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	return ui.Column().
+		Key("workspace-footer").
+		Style(style.NoShrink(true), style.MinWidth(0), style.Padding(6, 14), style.Background(ChromeSurface(t)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0))
 }
 
 // DocumentStatus is used by the byte editor, which has its own system title bar.
-func DocumentStatus(c *ui.Context, state *editor.State) {
-	Footer(c).Children(func() {
-		documentMetadata(c, state, true)
+func DocumentStatus(state *editor.State) {
+	Footer().Children(func() {
+		documentMetadata(state, true)
 	})
 }
 
-func documentMetadata(c *ui.Context, state *editor.State, showSize bool) {
+func documentMetadata(state *editor.State, showSize bool) {
+	c := ui.Current()
 	document := state.Session.Document.State()
-	t := c.Theme()
-	status, color := locales.Ready(), t.TextMuted
-	dotColor := ui.Transparent
+	t := ui.Untrack(c.Theme)
+	status, color := locales.Ready(), style.Palette.TextMuted
+	dotColor := style.Transparent
 	if document.Dirty {
-		status, color, dotColor = locales.Dirty(), t.Warning, t.Warning
+		status, color, dotColor = locales.Dirty(), style.Palette.Warning, style.Palette.Warning
 	}
 	if state.Busy {
-		status, color, dotColor = locales.Working(), t.Accent, t.Accent
+		status, color, dotColor = locales.Working(), style.Palette.Accent, style.Palette.Accent
 	}
-	ui.Row(c.Key("document-metadata")).
-		MinWidth(0).
-		Shrink(0).
-		Gap(8).
-		AlignItems(ui.Center).
+	ui.Row().Key("document-metadata").
+		Style(style.MinWidth(0), style.NoShrink(true), style.Gap(8), style.Align(style.Center)).
 		Children(func() {
-			ui.Box(c).
-				Padding(2, 6).
-				Radius(max(t.Radius-1, 2)).
-				Background(t.Surface).
-				Border(1, t.Border).
-				Shrink(0).
+			ui.Box().
+				Style(style.Padding(2, 6), style.Radius(max(t.Radius-1, 2)), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.NoShrink(true)).
 				Children(func() {
-					ui.Text(c, state.Session.Version()).
-						FontSize(FontAnnotation).
-						FontWeight(600).
-						TextColor(t.Text).
-						SingleLine()
+					ui.Text(state.Session.Version()).
+						Style(style.FontSize(FontAnnotation), style.FontWeight(600), style.TextColor(style.Palette.Text), style.SingleLine(true))
 				})
 			if showSize {
-				ui.Textf(c, "%.2f MiB", float64(document.Size)/(1<<20)).
-					FontSize(FontCaption).
-					FontFeatures("tnum").
-					TextColor(t.TextMuted).
-					SingleLine().
-					Shrink(0)
+				ui.Textf("%.2f MiB", float64(document.Size)/(1<<20)).
+					Style(style.FontSize(FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.NoShrink(true))
 			}
-			ui.Box(c).Width(1).Height(12).Background(t.Border).Shrink(0)
-			ui.Row(c.Key("operation-status-group")).
-				Gap(5).
-				AlignItems(ui.Center).
-				Shrink(0).
+			ui.Box().
+				Style(style.Width(1), style.Height(12), style.Background(style.Palette.Border), style.NoShrink(true))
+			ui.Row().Key("operation-status-group").
+				Style(style.Gap(5), style.Align(style.Center), style.NoShrink(true)).
 				Children(func() {
-					if dotColor != ui.Transparent {
-						ui.Box(c).
-							Size(6, 6).
-							Radius(3).
-							Background(dotColor).
-							Shrink(0)
+					if dotColor != style.Transparent {
+						ui.Box().
+							Style(style.Width(6), style.Height(6), style.Radius(3), style.Background(dotColor), style.NoShrink(true))
 					}
-					ui.Text(c.Key("operation-status"), status).Role(ui.RoleStatus).
-						FontSize(FontCaption).SingleLine().TextColor(color)
+					ui.Text(status).Key("operation-status").Role(ui.RoleStatus).
+						Style(style.FontSize(FontCaption), style.SingleLine(true), style.TextColor(color))
 				})
 		})
 }

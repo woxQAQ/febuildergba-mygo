@@ -3,11 +3,13 @@ package chapters
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -18,7 +20,7 @@ type triggerState struct {
 	table    event.Table
 	index    int
 	selected int
-	list     ui.ListState
+	list     binding.Cursor
 	newType  string
 }
 
@@ -58,7 +60,6 @@ func triggerCaption(row triggerRow) (kind, condition string) {
 }
 
 func (v *Page) triggerEditor(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
@@ -73,8 +74,9 @@ func (v *Page) triggerEditor(
 	for _, table := range []event.Table{event.TurnEvents, event.AlwaysEvents} {
 		entry, err := v.eventDraft(state, eventKey{row.ID, table})
 		if err != nil {
-			ui.Text(c, v.labelsFor(table).title+": "+components.ErrorText(err)).
-				TextColor(c.Theme().Danger).Tooltip(err.Error())
+			ui.Text(v.labelsFor(table).title + ": " + components.ErrorText(err)).
+				Style(style.TextColor(style.Palette.Danger)).
+				Tooltip(err.Error())
 			continue
 		}
 		entries[table] = entry
@@ -94,21 +96,23 @@ func (v *Page) triggerEditor(
 		selection.table, selection.index = item.table, item.index
 		entries[item.table].selected = item.index
 	}
-	ui.Column(c.Key(selection)).Gap(12).Children(func() {
+	ui.Column().Key(selection).Style(style.Gap(12)).Children(func() {
 		if entry := entries[event.AlwaysEvents]; entry != nil {
-			v.objectiveSummary(c, state, row, entry)
+			v.objectiveSummary(state, row, entry)
 		}
-		mapWorkspace(c, width, func(c *ui.Context) {
+		mapWorkspace(width, func() {
 			if len(rows) == 0 {
-				v.renderMap(c, state, row, mapview.Overlay{})
+				v.renderMap(state, row, mapview.Overlay{})
 				return
 			}
 			entry := entries[selection.table]
-			v.eventScene(c, state, row, entry, func() {
+			v.eventScene(state, row, entry, func() {
 				selection.index = entry.selected
 			})
-		}, func(c *ui.Context) {
-			ui.Text(c, locales.ChapterTriggers()).Bold()
+		}, func() {
+			c := ui.Current()
+			ui.Text(locales.ChapterTriggers()).
+				Style(style.FontWeight(style.Bold))
 			if len(rows) > 0 {
 				selection.list.Selected = &selection.selected
 				selection.list.Key = func(index int) any {
@@ -117,7 +121,7 @@ func (v *Page) triggerEditor(
 						index int
 					}{rows[index].table, rows[index].index}
 				}
-				ui.Table(c.Key("triggers"), &selection.list, []ui.TableColumn{
+				binding.Table(&selection.list, []ui.TableColumn{
 					{
 						ID:    "type",
 						Title: locales.ChapterTriggerType(),
@@ -138,29 +142,34 @@ func (v *Page) triggerEditor(
 					kind, condition := triggerCaption(rows[index])
 					switch column {
 					case 0:
-						ui.Text(c, kind).SingleLine()
+						ui.Text(kind).Style(style.SingleLine(true))
 					case 1:
-						ui.Text(c, condition).SingleLine().Tooltip(condition)
+						ui.Text(condition).
+							Style(style.SingleLine(true)).
+							Tooltip(condition)
 					case 2:
-						ui.Textf(c, "0x%04X", rows[index].condition.Flag).
-							FontFeatures("tnum")
+						ui.Textf("0x%04X", rows[index].condition.Flag).
+							Style(style.FontFeatures("tnum"))
 					}
-				}).Height(min(220, c.Theme().Space(9)*float32(len(rows)+1))).Label(locales.ChapterTriggers())
-				item := rows[selection.selected]
-				selection.table, selection.index = item.table, item.index
-				entries[item.table].selected = item.index
+				}).Key("triggers").
+					Style(style.Height(min(220, ui.Untrack(c.Theme).Space(9)*float32(len(rows)+1)))).
+					Label(locales.ChapterTriggers()).OnChange(func() {
+					item := rows[selection.selected]
+					selection.table, selection.index = item.table, item.index
+					entries[item.table].selected = item.index
+				})
 			}
-			v.triggerActions(c, state, selection, entries, len(rows) > 0)
+			v.triggerActions(state, selection, entries, len(rows) > 0)
 			if entry := entries[selection.table]; entry != nil &&
 				len(entry.data.Events()) > 0 {
-				ui.Column(c.Key(eventKey{row.ID, selection.table})).
-					Gap(8).
+				ui.Column().Key(eventKey{row.ID, selection.table}).
+					Style(style.Gap(8)).
 					Children(func() {
 						if !entry.data.Current(state.Session.Events) {
-							ui.Text(c, locales.DeployStale()).
-								TextColor(c.Theme().Danger)
+							ui.Text(locales.DeployStale()).
+								Style(style.TextColor(style.Palette.Danger))
 						}
-						v.eventDetails(c, state, row, entry)
+						v.eventDetails(state, row, entry)
 					})
 			}
 			for _, table := range []event.Table{event.TurnEvents, event.AlwaysEvents} {
@@ -170,9 +179,10 @@ func (v *Page) triggerEditor(
 						entry.data.Current(state.Session.Events) {
 					continue
 				}
-				ui.Column(c.Key(table)).Gap(8).Children(func() {
-					ui.Text(c, v.labelsFor(table).title).Bold()
-					v.eventActions(c, state, row, entry)
+				ui.Column().Key(table).Style(style.Gap(8)).Children(func() {
+					ui.Text(v.labelsFor(table).title).
+						Style(style.FontWeight(style.Bold))
+					v.eventActions(state, row, entry)
 				})
 			}
 		})
@@ -180,7 +190,6 @@ func (v *Page) triggerEditor(
 }
 
 func (v *Page) triggerActions(
-	c *ui.Context,
 	state *editor.State,
 	selection *triggerState,
 	entries map[event.Table]*eventState,
@@ -239,39 +248,45 @@ func (v *Page) triggerActions(
 			available = available || script.Kind == kind
 		}
 	}
-	ui.Row(c.Key("trigger-actions")).Wrap().Gap(6).Children(func() {
-		ui.Select(c.Key("new-type"), &selection.newType, labels).
-			Label(locales.ChapterTriggerNewType()).
-			Width(210).MaxWidthPercent(100).Disabled(state.Busy)
-		components.ActionButton(c, icons.Lucide.Plus(), item.label).
-			Tooltip(item.help).
-			Disabled(state.Busy || !available).
-			OnClick(func() {
-				var err error
-				if item.objective {
-					err = entry.data.AddObjective(
-						state.Session.Events,
-						item.template,
-					)
-				} else {
-					err = entry.data.Add(state.Session.Events)
-				}
-				if state.SetErr(err); err == nil {
-					entry.selected = len(entry.data.Events()) - 1
-					entry.preview = nil
-					selection.table, selection.index = item.table, entry.selected
-				}
-			})
-		selected := entries[selection.table]
-		components.ActionButton(c, icons.Lucide.Trash(), locales.EventDeleteSelected()).
-			Disabled(state.Busy || !hasSelection || selected == nil || !selected.data.Current(state.Session.Events)).
-			OnClick(func() {
-				if state.SetErr(selected.removeSelected()); state.Err == nil {
-					selection.index = min(
-						selection.index,
-						max(0, len(selected.data.Events())-1),
-					)
-				}
-			})
-	})
+	ui.Row().
+		Key("trigger-actions").
+		Style(style.Wrap(true), style.Gap(6)).
+		Children(func() {
+			binding.Choice(&selection.newType, labels).Key("new-type").
+				Label(locales.ChapterTriggerNewType()).
+				Style(style.Width(210), style.MaxWidth(style.Percent(100))).
+				Disabled(state.Busy)
+			components.ActionButton(icons.Lucide.Plus(), item.label).
+				Tooltip(item.help).
+				Disabled(state.Busy || !available).
+				OnClick(binding.Action(func() {
+					var err error
+					if item.objective {
+						err = entry.data.AddObjective(
+							state.Session.Events,
+							item.template,
+						)
+					} else {
+						err = entry.data.Add(state.Session.Events)
+					}
+					if state.SetErr(err); err == nil {
+						entry.selected = len(entry.data.Events()) - 1
+						entry.preview = nil
+						selection.table, selection.index = item.table, entry.selected
+					}
+				}))
+			selected := entries[selection.table]
+			components.ActionButton(icons.Lucide.Trash(), locales.EventDeleteSelected()).
+				Disabled(state.Busy || !hasSelection || selected == nil || !selected.data.Current(state.Session.Events)).
+				OnClick(binding.Action(func() {
+					if state.SetErr(
+						selected.removeSelected(),
+					); state.Err == nil {
+						selection.index = min(
+							selection.index,
+							max(0, len(selected.data.Events())-1),
+						)
+					}
+				}))
+		})
 }

@@ -8,11 +8,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/support"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -34,7 +36,7 @@ type dialogueState struct {
 
 type Page struct {
 	section     int
-	sections    ui.Handle
+	sections    ui.Element
 	bonuses     *bonusState
 	state       *editor.State
 	openUnit    func(int)
@@ -42,7 +44,7 @@ type Page struct {
 	relSidebar  components.Sidebar
 	relQuery    string
 	relSelected int
-	relList     ui.ListState
+	relList     binding.Cursor
 	relRows     []records.Row
 	relations   map[int]*relationState
 	thumbnails  components.Thumbnails
@@ -51,7 +53,7 @@ type Page struct {
 	unit        int
 	partner     int
 	selected    int
-	list        ui.ListState
+	list        binding.Cursor
 	rows        []support.Talk
 	entry       *dialogueState
 	rank        int
@@ -93,18 +95,18 @@ func (p *Page) OpenUnit(unit int) {
 	p.relQuery = ""
 	rows := p.relationshipUnits()
 	p.relRows = rows
-	p.relList = ui.ListState{}
+	p.relList = binding.Cursor{}
 	if unit == 0 {
 		if len(rows) > 0 {
 			p.relSelected = 0
-			p.relList.ScrollTo(0, ui.Center)
+			p.relList.ScrollTo(0, style.Center)
 		}
 		return
 	}
 	for i, row := range rows {
 		if row.ID == unit {
 			p.relSelected = i
-			p.relList.ScrollTo(i, ui.Center)
+			p.relList.ScrollTo(i, style.Center)
 			return
 		}
 	}
@@ -119,7 +121,7 @@ func (p *Page) OpenPair(unit, partner int) {
 	p.unit, p.partner, p.query = unit, partner, ""
 	p.selected = 0
 	p.rows = nil
-	p.list = ui.ListState{}
+	p.list = binding.Cursor{}
 }
 
 func (p *Page) OpenTalk(index int, field string) {
@@ -205,8 +207,16 @@ func (p *Page) NavState() components.NavState {
 	}
 	row := p.rows[p.selected]
 	rank := min(max(0, p.rank), 2)
-	rankLabels := [3]string{locales.SupportC(), locales.SupportB(), locales.SupportA()}
-	pairLabel := fmt.Sprintf("%s / %s", p.name(int(row.Unit)), p.name(int(row.Partner)))
+	rankLabels := [3]string{
+		locales.SupportC(),
+		locales.SupportB(),
+		locales.SupportA(),
+	}
+	pairLabel := fmt.Sprintf(
+		"%s / %s",
+		p.name(int(row.Unit)),
+		p.name(int(row.Partner)),
+	)
 	crumbs = append(crumbs,
 		components.NavCrumb{
 			Label: pairLabel,
@@ -230,7 +240,7 @@ func (p *Page) NavState() components.NavState {
 				for i, r := range entry.draft.Talks() {
 					if r.Index == talkIdx {
 						p.selected = i
-						p.list.ScrollTo(i, ui.Center)
+						p.list.ScrollTo(i, style.Center)
 						break
 					}
 				}
@@ -282,42 +292,42 @@ func (p *Page) talkCaption(row support.Talk) string {
 	)
 }
 
-func (p *Page) View(c *ui.Context) {
-	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-		ui.Tabs(
-			c.Key("support-section"),
-			&p.section,
-			locales.SupportRelationships(),
+func (p *Page) View() {
+	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
+		binding.Tabs(&p.section, locales.SupportRelationships(),
 			locales.SupportDialogues(),
 			locales.SupportBonuses(),
-		).
-			Bind(&p.sections).
-			Shrink(0).
+		).Key("support-section").
+			Ref(&p.sections).
+			Style(style.NoShrink(true)).
 			Disabled(p.state.Busy)
-		ui.Column(c.Key(p.section)).Grow(1).MinHeight(0).Children(func() {
-			switch p.section {
-			case supportRelationshipsSection:
-				p.relationshipView(c)
-			case supportBonusesSection:
-				p.bonusView(c)
-			default:
-				p.dialogView(c)
-			}
-		})
+		ui.Column().
+			Key(p.section).
+			Style(style.Grow(1), style.MinHeight(0)).
+			Children(func() {
+				switch p.section {
+				case supportRelationshipsSection:
+					p.relationshipView()
+				case supportBonusesSection:
+					p.bonusView()
+				default:
+					p.dialogView()
+				}
+			})
 	})
 }
 
-func (p *Page) dialogView(c *ui.Context) {
+func (p *Page) dialogView() {
 	entry := p.draft()
 	if entry.draft == nil {
-		ui.Column(c).Padding(16).Gap(8).Children(func() {
-			ui.Text(c, components.ErrorText(entry.err)).
-				TextColor(c.Theme().Danger)
-			ui.Button(c, locales.QuoteReload()).
+		ui.Column().Style(style.Padding(16), style.Gap(8)).Children(func() {
+			ui.Text(components.ErrorText(entry.err)).
+				Style(style.TextColor(style.Palette.Danger))
+			ui.Button(locales.QuoteReload()).
 				Disabled(p.state.Busy).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					p.entry = nil
-				})
+				}))
 		})
 		return
 	}
@@ -361,80 +371,89 @@ func (p *Page) dialogView(c *ui.Context) {
 		}
 	}
 	stale := !entry.draft.Current(p.state.Session.Supports)
-	p.sidebar.Render(c, p.state, components.SidebarWide, func() {
-		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-			components.TextDraft(
-				p.state,
-				ui.SearchField(c.Key("search"), &p.query).
-					Label(locales.SupportSearch()).
-					Placeholder(locales.SupportSearch()).Disabled(p.state.Busy),
-			)
-			if p.unit != 0 {
-				caption := fmt.Sprintf("%02X %s", p.unit, p.name(p.unit))
-				if p.partner != 0 {
-					caption += fmt.Sprintf(
-						" / %02X %s",
-						p.partner,
-						p.name(p.partner),
-					)
+	p.sidebar.Render(p.state, components.SidebarWide, func() {
+		ui.Column().
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+			Children(func() {
+				components.TextDraft(
+					p.state,
+					binding.Text(&p.query, ui.SearchField).
+						Placeholder(locales.SupportSearch()).Key("search").
+						Label(locales.SupportSearch()).
+						Disabled(p.state.Busy),
+				)
+				if p.unit != 0 {
+					caption := fmt.Sprintf("%02X %s", p.unit, p.name(p.unit))
+					if p.partner != 0 {
+						caption += fmt.Sprintf(
+							" / %02X %s",
+							p.partner,
+							p.name(p.partner),
+						)
+					}
+					ui.Text(caption).
+						Style(style.FontSize(components.FontCaption))
+					ui.Button(locales.SupportAllDialogues()).
+						OnClick(binding.Action(func() {
+							p.OpenPair(0, 0)
+						}))
 				}
-				ui.Text(c, caption).FontSize(components.FontCaption)
-				ui.Button(c, locales.SupportAllDialogues()).
-					OnClick(func() {
-						p.OpenPair(0, 0)
-					})
-			}
-			p.list.Selected = &p.selected
-			p.list.Key = func(i int) any {
-				return p.rows[i].Index
-			}
-			ui.Table(c, &p.list, []ui.TableColumn{
-				{
-					ID:    "pair",
-					Title: locales.SupportDialogues(),
-				},
-			}, len(p.rows), func(row, _ int) {
-				r := p.rows[row]
-				caption := p.talkCaption(r)
-				if r.Texts != entry.original[r.Index].Texts {
-					caption += " *"
+				p.list.Selected = &p.selected
+				p.list.Key = func(i int) any {
+					return p.rows[i].Index
 				}
-				ui.Text(c, caption).SingleLine().Tooltip(caption)
-			}).
-				Grow(1).
-				Disabled(p.state.Busy)
-			components.RecordCount(c, len(p.rows))
-		})
+				binding.Table(&p.list, []ui.TableColumn{
+					{
+						ID:    "pair",
+						Title: locales.SupportDialogues(),
+					},
+				}, len(p.rows), func(row, _ int) {
+					r := p.rows[row]
+					caption := p.talkCaption(r)
+					if r.Texts != entry.original[r.Index].Texts {
+						caption += " *"
+					}
+					ui.Text(caption).
+						Style(style.SingleLine(true)).
+						Tooltip(caption)
+				}).
+					Style(style.Grow(1)).
+					Disabled(p.state.Busy)
+				components.RecordCount(len(p.rows))
+			})
 	}, func() {
 		if p.selected < 0 || p.selected >= len(p.rows) {
-			components.EmptyPane(c, locales.SupportNoDialogue())
+			components.EmptyPane(locales.SupportNoDialogue())
 			return
 		}
-		ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
-			if stale {
-				components.StaleBanner(
-					c.Key("stale"),
-					locales.SupportStale(),
-				)
-			}
-			row := p.rows[p.selected]
-			ui.Column(c.Key(row.Index)).Gap(12).Children(func() {
-				p.detail(c, entry, row, stale)
+		binding.ScrollView(entry).
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(12)).
+			Children(func() {
+				if stale {
+					components.StaleBanner(
+						locales.SupportStale(),
+					)
+				}
+				row := p.rows[p.selected]
+				ui.Column().
+					Key(row.Index).
+					Style(style.Gap(12)).
+					Children(func() {
+						p.detail(entry, row, stale)
+					})
+				components.InlineError(entry.err)
+				p.actions(entry, stale)
 			})
-			components.InlineError(c, entry.err)
-			p.actions(c, entry, stale)
-		})
 	})
-	p.textChoiceView(c)
+	p.textChoiceView()
 }
 
 func (p *Page) detail(
-	c *ui.Context,
 	entry *dialogueState,
 	row support.Talk,
 	stale bool,
 ) {
-	components.PageHeader(c.Key("support-header"), components.PageHeaderOptions{
+	components.PageHeader(components.PageHeaderOptions{
 		ID: fmt.Sprintf("#%03X", row.Index),
 		Title: fmt.Sprintf(
 			"%s / %s",
@@ -445,25 +464,27 @@ func (p *Page) detail(
 		Actions: func() {
 			for _, id := range []uint16{row.Unit, row.Partner} {
 				label := fmt.Sprintf("%02X %s", id, p.name(int(id)))
-				ui.Button(c.Key(id), "").
+				ui.Button("").Key(id).
 					Label(label).
 					Tooltip(locales.SupportOpenUnit()).
 					Disabled(p.state.Busy || id == 0 || id > 255).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						p.OpenUnit(int(id))
-					}).
+					})).
 					Children(func() {
-						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, label).SingleLine()
-							ui.Icon(c, icons.Lucide.ArrowUpRight()).
-								Size(14, 14).
-								Shrink(0)
-						})
+						ui.Row().
+							Style(style.Gap(4), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(label).Style(style.SingleLine(true))
+								ui.Icon(icons.Lucide.ArrowUpRight()).
+									Style(style.Width(14), style.Height(14), style.NoShrink(true))
+							})
 					})
 			}
 		},
 	})
-	ui.Tabs(c.Key("rank"), &p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
+	binding.Tabs(&p.rank, locales.SupportC(), locales.SupportB(), locales.SupportA()).
+		Key("rank").
 		Disabled(p.state.Busy)
 	target := dialogueTextTarget{
 		entry: entry,
@@ -484,7 +505,6 @@ func (p *Page) detail(
 		actions.EditLabel = locales.QuoteApplyThenEdit()
 	}
 	p.content.Render(
-		c.Key("text"),
 		p.state,
 		row.Texts[p.rank],
 		stale,
@@ -493,83 +513,86 @@ func (p *Page) detail(
 	)
 }
 
-func (p *Page) actions(c *ui.Context, entry *dialogueState, stale bool) {
+func (p *Page) actions(entry *dialogueState, stale bool) {
 	p.checkTextNavigation(entry, stale)
 	if !entry.draft.Modified() && !stale && entry.err == nil {
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c, locales.SupportPreview()).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.Button(locales.SupportPreview()).
 			Disabled(p.state.Busy || stale || !entry.draft.Modified()).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				entry.editText = nil
 				entry.plan, entry.err = p.state.Session.Supports.PlanTalks(
 					entry.draft,
 				)
 				p.state.Report("editor.operation", entry.err)
-			})
+			}))
 		label := locales.QuoteReload()
 		if entry.draft.Modified() {
 			label = locales.DeployReload()
 		}
-		ui.Button(c, label).
+		ui.Button(label).
 			Disabled(p.state.Busy).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				p.entry = nil
-			})
+			}))
 	})
 	if entry.plan == nil {
 		return
 	}
-	components.ReviewSurface(c.Key("preview")).Children(func() {
+	components.ReviewSurface().Children(func() {
 		for _, row := range entry.draft.Talks() {
 			if row.Texts == entry.original[row.Index].Texts {
 				continue
 			}
-			ui.Text(c, p.talkCaption(row)).Bold()
+			ui.Text(p.talkCaption(row)).Style(style.FontWeight(style.Bold))
 			for rank, id := range row.Texts {
 				before := entry.original[row.Index].Texts[rank]
 				if before != id {
-					ui.Textf(c, "%s: %04X → %04X", []string{
+					ui.Textf("%s: %04X → %04X", []string{
 						locales.SupportC(),
 						locales.SupportB(),
 						locales.SupportA(),
 					}[rank], before, id).
-						FontSize(components.FontCaption)
+						Style(style.FontSize(components.FontCaption))
 				}
 			}
 		}
-		ui.Text(c, locales.SupportTalkApplyHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.SupportTalkApplyHelp()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		label := locales.SupportApply()
 		if entry.editText != nil {
 			label = locales.QuoteApplyAndEdit()
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c, label).
-				Disabled(p.state.Busy || stale || !entry.plan.Current(p.state.Session.Supports)).
-				OnClick(func() {
-					next := entry.editText
-					entry.err = p.state.Edit(
-						func() error {
-							return p.state.Session.Supports.Apply(entry.plan)
-						},
-					)
-					if entry.err == nil {
-						p.entry = nil
-						p.state.HistoryEpoch++
-						p.state.Session.Refresh()
-						if next != nil && p.openText != nil {
-							p.openText(next.id)
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(label).
+					Disabled(p.state.Busy || stale || !entry.plan.Current(p.state.Session.Supports)).
+					OnClick(binding.Action(func() {
+						next := entry.editText
+						entry.err = p.state.ApplyDraft(
+							func() error {
+								return p.state.Session.Supports.Apply(
+									entry.plan,
+								)
+							},
+						)
+						if entry.err == nil {
+							p.entry = nil
+
+							p.state.Session.Refresh()
+							if next != nil && p.openText != nil {
+								p.openText(next.id)
+							}
 						}
-					}
-				})
-			ui.Button(c, locales.Cancel()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					entry.plan, entry.editText = nil, nil
-				})
-		})
+					}))
+				ui.Button(locales.Cancel()).
+					Disabled(p.state.Busy).
+					OnClick(binding.Action(func() {
+						entry.plan, entry.editText = nil, nil
+					}))
+			})
 	})
 }

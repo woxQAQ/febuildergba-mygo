@@ -1,7 +1,7 @@
 package eventeditor
 
 import (
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 )
@@ -14,7 +14,7 @@ func (page *Page) OpenQuote(source string, record, site int) {
 		if entry.Pointer == site && entry.Source == source &&
 			entry.Record == record {
 			page.selected = index
-			page.list.ScrollTo(index, ui.Center)
+			page.list.ScrollTo(index, style.Center)
 			return
 		}
 	}

@@ -3,10 +3,12 @@ package pages
 import (
 	"runtime"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -43,7 +45,10 @@ func (h *navHistory) canForward() bool {
 // record appends a new location when navigation moves away from the current
 // cursor. Transient empty keys on the same page (such as an empty search filter)
 // are ignored so filtering does not pollute Back/Forward history.
-func (h *navHistory) record(page workspacePage, state components.NavState) bool {
+func (h *navHistory) record(
+	page workspacePage,
+	state components.NavState,
+) bool {
 	if h.restoring {
 		h.restoring = false
 		return false
@@ -166,52 +171,51 @@ func (w *Workspace) pageNavState(recordTab int) components.NavState {
 	}
 }
 
-func (w *Workspace) syncNavigation(c *ui.Context, recordTab int) {
+func (w *Workspace) syncNavigation(recordTab int) {
+	c := ui.Current()
 	state := w.pageNavState(recordTab)
 	w.navHistory.record(w.page, state)
 	fullKey := string(w.page) + "\x00" + state.Key
 	if fullKey != w.lastNavKey {
 		w.lastNavKey = fullKey
-		// Trigger one immediate repaint so the breadcrumb bar reflects selection
-		// changes that happened inside editorPage on this frame.
-		c.After(0)
+		// Page selection may settle after the header has mounted.
+		crumbs := w.crumbs
+		c.Post(func() {
+			if w.crumbs == crumbs {
+				crumbs.Set(fullKey)
+			}
+		})
 	}
 }
 
-func (w *Workspace) historyButtons(c *ui.Context) {
+func (w *Workspace) historyButtons() {
 	backTip := locales.WorkspaceBack() + " (Alt+←)"
 	fwdTip := locales.WorkspaceForward() + " (Alt+→)"
 	if runtime.GOOS == "darwin" {
 		backTip = locales.WorkspaceBack() + " (⌘[)"
 		fwdTip = locales.WorkspaceForward() + " (⌘])"
 	}
-	ui.Row(c.Key("nav-history-buttons")).
-		Gap(2).
-		AlignItems(ui.Center).
-		Shrink(0).
+	ui.Row().Key("nav-history-buttons").
+		Style(style.Gap(2), style.Align(style.Center), style.NoShrink(true)).
 		Children(func() {
 			components.GhostIconButton(
-				c.Key("nav-back"),
 				icons.Lucide.ChevronLeft(),
 				locales.WorkspaceBack(),
 				!w.CanGoBack() || w.Editor.Busy,
-			).
-				Size(26, 26).
+			).Style(style.Width(26), style.Height(26)).
 				Tooltip(backTip).
-				OnClick(w.GoBack)
+				OnClick(binding.Action(w.GoBack))
 			components.GhostIconButton(
-				c.Key("nav-forward"),
 				icons.Lucide.ChevronRight(),
 				locales.WorkspaceForward(),
 				!w.CanGoForward() || w.Editor.Busy,
-			).
-				Size(26, 26).
+			).Style(style.Width(26), style.Height(26)).
 				Tooltip(fwdTip).
-				OnClick(w.GoForward)
+				OnClick(binding.Action(w.GoForward))
 		})
 }
 
-func (w *Workspace) headerBreadcrumbs(c *ui.Context, recordTab int) {
+func (w *Workspace) headerBreadcrumbs(recordTab int) {
 	nav := w.pageNavState(recordTab)
 
 	labels := make([]string, 0, 1+len(nav.Crumbs))
@@ -229,18 +233,13 @@ func (w *Workspace) headerBreadcrumbs(c *ui.Context, recordTab int) {
 		actions = append(actions, crumb.OnClick)
 	}
 
-	chosen := len(labels) - 1
-	if ui.Breadcrumbs(c.Key("path"), labels, &chosen).
-		MinWidth(0).
-		Shrink(1).
-		FontSize(components.FontCaption).
-		Label(locales.WorkspaceBreadcrumbs()).
-		Changed() {
+	ui.Breadcrumbs(labels, func(chosen int) {
 		if chosen >= 0 && chosen < len(actions) && actions[chosen] != nil &&
 			!w.Editor.Busy {
 			actions[chosen]()
 		}
-	}
+		binding.Changed()
+	}).Key("path").Style(style.MinWidth(0), style.Shrink(1), style.FontSize(components.FontCaption)).Label(locales.WorkspaceBreadcrumbs())
 }
 
 func (w *Workspace) resetPageToRoot(recordTab int) {

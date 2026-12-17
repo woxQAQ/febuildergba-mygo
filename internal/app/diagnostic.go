@@ -36,6 +36,7 @@ func (m *application) openDiagnostic(owner *mygo.Window) *diagnosticWindow {
 		if workspace == nil || !workspace.OpenOwner(resource) {
 			return false
 		}
+		workspace.Refresh()
 		owner.Focus()
 		return true
 	}
@@ -53,8 +54,8 @@ func (m *application) openDiagnostic(owner *mygo.Window) *diagnosticWindow {
 		MinWidth:  760,
 		MinHeight: 420,
 		Title:     locales.Diagnostic(),
-		Content: ui.View(func(c *ui.Context) {
-			page.View(c)
+		Content: ui.View(func() {
+			page.View()
 		}),
 	})
 	tool.window = win

@@ -8,10 +8,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/applog"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -41,9 +43,9 @@ type Page struct {
 	paused           bool
 	selection        int
 	selected         *logRow
-	list             ui.ListState
+	list             binding.Cursor
 	split            float32
-	search           ui.Handle
+	search           ui.Element
 }
 
 func New(source *applog.RingBuffer) *Page {
@@ -51,7 +53,7 @@ func New(source *applog.RingBuffer) *Page {
 		source:    source,
 		selection: -1,
 		split:     62,
-		list: ui.ListState{
+		list: binding.Cursor{
 			FollowEnd: true,
 		},
 	}
@@ -113,16 +115,18 @@ func (viewer *Page) filter() {
 	}
 }
 
-func (viewer *Page) copyFiltered(c *ui.Context) {
+func (viewer *Page) copyFiltered() {
+	c := ui.Current()
 	var content strings.Builder
 	for _, index := range viewer.rows {
 		content.WriteString(viewer.entries[index].json)
 	}
-	c.Services().WriteClipboard(content.String())
+	c.WriteClipboard(content.String())
 }
 
-func (viewer *Page) View(c *ui.Context) {
-	components.ApplyTheme(c)
+func (viewer *Page) View() {
+	c := ui.Current()
+
 	all := locales.LogAllLevels()
 	if viewer.level == "" || viewer.level == viewer.allLabel {
 		viewer.level = all
@@ -131,109 +135,98 @@ func (viewer *Page) View(c *ui.Context) {
 	viewer.refresh()
 	viewer.filter()
 	if !viewer.paused {
-		c.After(250 * time.Millisecond)
+		ui.OnCleanup(c.After(250*time.Millisecond, binding.Changed))
 	}
-	t := c.Theme()
-	ui.Column(c.Key("application-logs")).Fill().Children(func() {
-		ui.Row(c.Key("tools")).
-			Wrap().
-			Gap(8).
-			Padding(8, 12).
-			AlignItems(ui.Center).
-			Background(components.ChromeSurface(t)).
-			BorderWidth(0, 0, 1, 0).
-			BorderColor(t.Border).
-			Children(func() {
-				ui.SearchField(c.Key("search"), &viewer.query).
-					Bind(&viewer.search).
-					Basis(260).
-					Grow(1).
-					MinWidth(200).
-					MaxWidth(380).
-					Label(locales.LogSearch()).
-					Placeholder(locales.LogSearch())
-				ui.Select(c.Key("level"), &viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
-					Width(128).
-					Label(locales.LogMinimumLevel())
-				ui.Box(c).Grow(1)
-				viewer.actions(c)
-			})
-		ui.SplitVerticalPercent(c.Key("log-panes"), &viewer.split, func() {
-			viewer.table(c)
-		}, func() {
-			viewer.details(c)
-		}).
-			Grow(1)
-		ui.Row(c.Key("status")).
-			Wrap().
-			Gap(10).
-			Padding(6, 12).
-			Background(components.ChromeSurface(t)).
-			BorderWidth(1, 0, 0, 0).
-			BorderColor(t.Border).
-			Children(func() {
-				capacity := 0
-				if viewer.source != nil {
-					capacity = viewer.source.Capacity()
-				}
-				ui.Text(c, locales.LogVisibleCount(len(viewer.rows), capacity)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				if viewer.paused {
-					ui.Text(c, locales.LogPaused()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				}
-				if viewer.selected != nil && viewer.selection < 0 {
-					ui.Text(c, locales.LogSelectionOutside()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-				}
-			})
-	})
-	c.OnShortcut(ui.Cmd, ui.KeyF, func() {
-		viewer.search.Focus(c)
-	})
+	t := ui.Untrack(c.Theme)
+	ui.Column().
+		Key("application-logs").
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			ui.Row().Key("tools").
+				Style(style.Wrap(true), style.Gap(8), style.Padding(8, 12), style.Align(style.Center), style.Background(components.ChromeSurface(t)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
+				Children(func() {
+					binding.Text(&viewer.query, ui.SearchField).
+						Placeholder(locales.LogSearch()).Key("search").
+						Ref(&viewer.search).
+						Style(style.Basis(260), style.Grow(1), style.MinWidth(200), style.MaxWidth(380)).
+						Label(locales.LogSearch())
+
+					binding.Choice(&viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
+						Key("level").
+						Style(style.Width(128)).
+						Label(locales.LogMinimumLevel())
+					ui.Box().Style(style.Grow(1))
+					viewer.actions()
+				})
+			ui.SplitVerticalPercent(binding.Position(&viewer.split), func() {
+				viewer.table()
+			}, func() {
+				viewer.details()
+			}).Key("log-panes").
+				Style(style.Grow(1))
+			ui.Row().Key("status").
+				Style(style.Wrap(true), style.Gap(10), style.Padding(6, 12), style.Background(components.ChromeSurface(t)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
+				Children(func() {
+					capacity := 0
+					if viewer.source != nil {
+						capacity = viewer.source.Capacity()
+					}
+					ui.Text(locales.LogVisibleCount(len(viewer.rows), capacity)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					if viewer.paused {
+						ui.Text(locales.LogPaused()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					}
+					if viewer.selected != nil && viewer.selection < 0 {
+						ui.Text(locales.LogSelectionOutside()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					}
+				})
+		})
+	ui.Shortcut(ui.Cmd, ui.KeyF, binding.Action(func() {
+		viewer.search.Focus()
+	}))
 }
 
-func (viewer *Page) actions(c *ui.Context) {
-	ui.Toolbar(c.Key("actions"), func() {
+func (viewer *Page) actions() {
+	ui.Toolbar(func() {
 		pause, pauseIcon := locales.LogPause(), icons.Lucide.Pause()
 		if viewer.paused {
 			pause, pauseIcon = locales.LogResume(), icons.Lucide.Play()
 		}
-		components.ActionButton(c.Key("pause"), pauseIcon, pause).
-			OnClick(func() {
+		components.ActionButton(pauseIcon, pause).
+			OnClick(binding.Action(func() {
 				viewer.paused = !viewer.paused
-			})
-		components.ActionButton(c.Key("latest"), icons.Lucide.ChevronsDown(), locales.LogLatest()).
+			}))
+		components.ActionButton(icons.Lucide.ChevronsDown(), locales.LogLatest()).
 			Disabled(len(viewer.rows) == 0).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				viewer.list.ScrollToEnd()
-			})
-		components.ActionButton(c.Key("copy"), icons.Lucide.Copy(), locales.LogCopyFiltered()).
+			}))
+		components.ActionButton(icons.Lucide.Copy(), locales.LogCopyFiltered()).
 			Disabled(len(viewer.rows) == 0).
-			OnClick(func() {
-				viewer.copyFiltered(c)
-			})
-		components.ActionButton(c.Key("clear"), icons.Lucide.Trash(), locales.LogClearView()).
+			OnClick(binding.Action(func() {
+				viewer.copyFiltered()
+			}))
+		components.ActionButton(icons.Lucide.Trash(), locales.LogClearView()).
 			Tooltip(locales.LogClearHelp()).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if viewer.source != nil {
 					viewer.cutoff = viewer.source.Sequence()
 				}
 				viewer.selected = nil
 				viewer.selection = -1
-				viewer.list = ui.ListState{
+				viewer.list = binding.Cursor{
 					FollowEnd: true,
 				}
-			})
-	}).Label(locales.LogViewer())
+			}))
+	}).Key("actions").
+		Label(locales.LogViewer())
 }
 
-func (viewer *Page) table(c *ui.Context) {
+func (viewer *Page) table() {
 	if len(viewer.rows) == 0 {
-		components.EmptyPane(c, locales.LogNoEntries())
+		components.EmptyPane(locales.LogNoEntries())
 		return
 	}
 	viewer.list.Selected = &viewer.selection
@@ -266,29 +259,29 @@ func (viewer *Page) table(c *ui.Context) {
 			Title: locales.LogMessage(),
 		},
 	}
-	ui.Table(c.Key("entries"), &viewer.list, columns, len(viewer.rows), func(row, column int) {
+	binding.Table(&viewer.list, columns, len(viewer.rows), func(row, column int) {
 		entry := viewer.entries[viewer.rows[row]].entry
 		switch column {
 		case 0:
-			ui.Text(c, entry.Time.Format("15:04:05.000")).
-				FontFeatures("tnum").
-				SingleLine()
+			ui.Text(entry.Time.Format("15:04:05.000")).
+				Style(style.FontFeatures("tnum"), style.SingleLine(true))
 		case 1:
-			text := ui.Text(c, entry.Level.String()).SingleLine()
+			text := ui.Text(entry.Level.String()).Style(style.SingleLine(true))
 			if row != viewer.selection {
 				if entry.Level >= slog.LevelError {
-					text.TextColor(c.Theme().Danger)
+					text.Style(style.TextColor(style.Palette.Danger))
 				} else if entry.Level >= slog.LevelWarn {
-					text.TextColor(c.Theme().Warning)
+					text.Style(style.TextColor(style.Palette.Warning))
 				}
 			}
 		case 2:
-			components.TableCell(c, entry.Operation)
+			components.TableCell(entry.Operation)
 		case 3:
-			components.TableCell(c, entry.Message)
+			components.TableCell(entry.Message)
 		}
 	}).
-		Grow(1).
+		Key("entries").
+		Style(style.Grow(1)).
 		Label(locales.LogEntries()).
 		OnChange(func() {
 			if viewer.selection >= 0 && viewer.selection < len(viewer.rows) {
@@ -298,28 +291,35 @@ func (viewer *Page) table(c *ui.Context) {
 		})
 }
 
-func (viewer *Page) details(c *ui.Context) {
-	ui.Column(c.Key("details")).Fill().Padding(12).Gap(8).Children(func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.LogDetails()).Bold().Grow(1)
-			components.ActionButton(c, icons.Lucide.Copy(), locales.LogCopySelected()).
-				Disabled(viewer.selected == nil).
-				OnClick(func() {
-					if viewer.selected != nil {
-						c.Services().WriteClipboard(viewer.selected.json)
-					}
+func (viewer *Page) details() {
+	c := ui.Current()
+	ui.Column().
+		Key("details").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+		Children(func() {
+			ui.Row().
+				Style(style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					ui.Text(locales.LogDetails()).
+						Style(style.FontWeight(style.Bold), style.Grow(1))
+					components.ActionButton(icons.Lucide.Copy(), locales.LogCopySelected()).
+						Disabled(viewer.selected == nil).
+						OnClick(binding.Action(func() {
+							if viewer.selected != nil {
+								c.WriteClipboard(viewer.selected.json)
+							}
+						}))
 				})
+			ui.ScrollView().Style(style.Grow(1)).Children(func() {
+				if viewer.selected == nil {
+					ui.Text(locales.LogSelectEntry()).
+						Style(style.TextColor(style.Palette.TextMuted))
+					return
+				}
+				ui.Text(viewer.selected.details).
+					Style(style.Font("monospace")).
+					Selectable().
+					Label(locales.LogDetailsBody())
+			})
 		})
-		ui.Scroll(c).Grow(1).Children(func() {
-			if viewer.selected == nil {
-				ui.Text(c, locales.LogSelectEntry()).
-					TextColor(c.Theme().TextMuted)
-				return
-			}
-			ui.Text(c, viewer.selected.details).
-				Font("monospace").
-				Selectable().
-				Label(locales.LogDetailsBody())
-		})
-	})
 }

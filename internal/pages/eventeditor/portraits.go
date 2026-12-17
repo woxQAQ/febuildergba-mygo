@@ -3,11 +3,13 @@ package eventeditor
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -37,7 +39,6 @@ func (page *Page) portraitOptions(field event.ScriptField) ([]int64, []string) {
 }
 
 func (page *Page) portraitOperand(
-	c *ui.Context,
 	draft *draftState,
 	field event.ScriptField,
 ) {
@@ -57,30 +58,29 @@ func (page *Page) portraitOperand(
 	if preview.source != nil {
 		err = preview.source.MainErr
 	}
-	ui.Row(c.Key("portrait-preview")).
-		Gap(12).
-		AlignItems(ui.Start).
+	ui.Row().Key("portrait-preview").
+		Style(style.Gap(12), style.Align(style.Start)).
 		Children(func() {
 			if preview.bitmap != nil {
 				bounds := preview.source.Main.Bounds()
-				ui.Image(c, preview.bitmap).
-					Size(float32(bounds.Dx()), float32(bounds.Dy())).
-					Shrink(0).
+				ui.Image(preview.bitmap).
+					Style(style.Width(float32(bounds.Dx())), style.Height(float32(bounds.Dy())), style.NoShrink(true)).
 					Label(locales.Label("script_portrait_preview"))
 			}
-			ui.Column(c).Gap(4).Grow(1).AlignItems(ui.Start).Children(func() {
-				ui.Text(c, locales.Label("script_portrait_preview")).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				if err != nil {
-					ui.Text(c, components.ErrorText(err)).
-						FontSize(components.FontCaption)
-				}
-				ui.Button(c, locales.Label("script_open_portrait")).
-					Disabled(page.state.Busy || page.openPortrait == nil || preview.source == nil || !draft.data.Current(page.state.Session.Events)).
-					OnClick(func() {
-						page.openPortrait(int(value))
-					})
-			})
+			ui.Column().
+				Style(style.Gap(4), style.Grow(1), style.Align(style.Start)).
+				Children(func() {
+					ui.Text(locales.Label("script_portrait_preview")).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					if err != nil {
+						ui.Text(components.ErrorText(err)).
+							Style(style.FontSize(components.FontCaption))
+					}
+					ui.Button(locales.Label("script_open_portrait")).
+						Disabled(page.state.Busy || page.openPortrait == nil || preview.source == nil || !draft.data.Current(page.state.Session.Events)).
+						OnClick(binding.Action(func() {
+							page.openPortrait(int(value))
+						}))
+				})
 		})
 }

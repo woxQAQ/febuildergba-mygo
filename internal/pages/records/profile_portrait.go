@@ -5,12 +5,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
@@ -24,9 +26,9 @@ type portraitChoice struct {
 	rows     []portrait.Entry
 	query    string
 	selected int
-	list     ui.ListState
-	search   ui.Handle
-	returnTo *ui.Handle
+	list     binding.Cursor
+	search   ui.Element
+	returnTo *ui.Element
 	previews map[int]*portraitChoicePreview
 	err      error
 }
@@ -40,12 +42,12 @@ type portraitChoicePreview struct {
 }
 
 func (a *form) profilePortrait(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	entry *profileState,
 	preview *assetPreview,
 ) {
+	c := ui.Current()
 	source, err := a.state.Session.Records.Portrait(kind, row.ID)
 	zero := source.Inherited || source.Ref.ID == 0
 	help := locales.PortraitInteractionHelp()
@@ -61,88 +63,81 @@ func (a *form) profilePortrait(
 		width, height = float32(bounds.Dx())*scale, float32(bounds.Dy())*scale
 	}
 	portraitWidth := width + 8
-	ui.Column(c.Key("portrait")).
-		Width(portraitWidth).
-		Shrink(0).
-		Gap(6).
+	ui.Column().Key("portrait").
+		Style(style.Width(portraitWidth), style.NoShrink(true), style.Gap(6)).
 		Children(func() {
-			t := c.Theme()
-			control := ui.ButtonBase(c.Key("portrait-link")).
-				Size(width+8, height+8).
-				Padding(3).
-				Radius(t.Radius).
-				Background(components.StageSurface(t)).
-				Border(1, t.Border).
-				Bind(&entry.portrait).
+			t := ui.Untrack(c.Theme)
+			control := ui.ButtonBase().Key("portrait-link").
+				Style(style.Width(width+8), style.Height(height+8), style.Padding(3), style.Radius(t.Radius), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+				Ref(&entry.portrait).
 				FocusRing(true).
 				Label(locales.Label("portrait_id")).
 				Tooltip(help).
 				Disabled(a.state.Busy || err != nil).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					if source.Ref.ID != 0 && a.openPortrait != nil {
 						a.openPortrait(source.Ref.ID)
 					} else {
 						a.beginPortraitChoice(kind, row.ID, &entry.portrait)
 					}
-				}).
+				})).
 				ContextMenu(func(menu *ui.Menu) {
-					if menu.Item(locales.PortraitChoose()).
+					menu.Item(locales.PortraitChoose()).
 						Disabled(a.state.Busy || err != nil).
-						Chosen() {
-						a.beginPortraitChoice(kind, row.ID, &entry.portrait)
-					}
+						OnClick(binding.Action(func() {
+							a.beginPortraitChoice(kind, row.ID, &entry.portrait)
+						}))
 					label := locales.PortraitInheritClass()
 					if kind == records.Classes {
 						label = locales.PortraitClear()
 					}
-					if menu.Item(label).Checked(zero).
+					menu.Item(label).Checked(zero).
 						Disabled(a.state.Busy || err != nil || zero).
-						Chosen() {
-						a.state.SetErr(
-							a.setProfilePortrait(kind, row.ID, source, 0),
-						)
-					}
+						OnClick(binding.Action(func() {
+							a.state.SetErr(
+								a.setProfilePortrait(kind, row.ID, source, 0),
+							)
+						}))
 				})
-			if control.Hovered() {
-				control.Cursor(ui.CursorPointer).
-					Background(c.Theme().SurfaceHover).
-					BorderColor(c.Theme().Accent)
-			}
-			if control.Pressed() {
-				control.Background(c.Theme().SurfacePressed).
-					BorderColor(c.Theme().AccentPressed)
-			}
+			control.Style(
+				style.Cursor(style.CursorPointer),
+				style.Hover(
+					style.Background(style.Palette.SurfaceHover),
+					style.BorderColor(style.Palette.Accent),
+				),
+			)
+			control.Style(
+				style.Pressed(
+					style.Background(style.Palette.SurfacePressed),
+					style.BorderColor(style.Palette.AccentPressed),
+				),
+			)
 			control.Children(func() {
 				if preview != nil && preview.bitmap != nil {
-					ui.Image(c, preview.bitmap).Size(width, height)
+					ui.Image(preview.bitmap).
+						Style(style.Width(width), style.Height(height))
 				} else {
-					ui.Box(c).
-						Size(width, height).
-						Background(c.Theme().Surface).
-						Center().
+					ui.Box().
+						Style(style.Width(width), style.Height(height), style.Background(style.Palette.Surface), style.Align(style.Center), style.Justify(style.Center)).
 						Children(func() {
-							ui.Text(c, placeholder).
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().TextMuted)
+							ui.Text(placeholder).
+								Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 						})
 				}
 			})
 			if source.Inherited {
-				ui.Textf(c, "%s %04X", locales.Label("portrait_inherit"), source.Ref.ID).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted).
-					SingleLine()
+				ui.Textf("%s %04X", locales.Label("portrait_inherit"), source.Ref.ID).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
 			}
 			if source.Ref.ID != 0 {
-				ui.Button(c.Key("portrait-change"), locales.PortraitChangeShort()).
-					Height(24).
-					WidthPercent(100).
-					FontSize(components.FontCaption).
+				ui.Button(locales.PortraitChangeShort()).Key("portrait-change").
+					Style(style.Height(24), style.Width(style.Percent(
+						100)), style.FontSize(components.FontCaption)).
 					Tooltip(locales.PortraitChoose()).
 					Disabled(a.state.Busy || err != nil).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						a.beginPortraitChoice(kind, row.ID, &entry.portrait)
-					})
+					}))
 			}
 		})
 }
@@ -169,7 +164,7 @@ func (a *form) setProfilePortrait(
 func (a *form) beginPortraitChoice(
 	kind records.Kind,
 	id int,
-	returnTo *ui.Handle,
+	returnTo *ui.Element,
 ) {
 	if a.state.Busy {
 		return
@@ -201,7 +196,7 @@ func (a *form) beginPortraitChoice(
 	}
 	choice.rows = choice.entries
 	if choice.selected >= 0 {
-		choice.list.ScrollTo(choice.selected, ui.Center)
+		choice.list.ScrollTo(choice.selected, style.Center)
 	}
 	a.portraitChoice = choice
 	choice.search.Focus()
@@ -215,41 +210,42 @@ func (a *form) closePortraitChoice() {
 	}
 }
 
-func (a *form) choosePortrait(c *ui.Context) {
+func (a *form) choosePortrait() {
+	c := ui.Current()
 	choice := a.portraitChoice
 	if choice == nil {
 		return
 	}
-	width, height := c.Size()
-	modal := ui.Modal(c.Key(choice), &choice.open, func() {
-		ui.Column(c).
-			Width(min(float32(520), max(float32(0), width-120))).
-			Gap(12).
+	width, height := c.Size().Peek().Width, c.Size().Peek().Height
+	open := ui.NewSignal(choice.open)
+	ui.Dialog(open, func(panel ui.Element) {
+		panel.Key(choice)
+		ui.Column().
+			Style(style.Width(min(float32(520), max(float32(0), width-120))), style.Gap(12)).
 			Children(func() {
-				ui.Scroll(c).
-					MaxHeight(max(float32(80), height-200)).
-					Gap(10).
+				ui.ScrollView().
+					Style(style.MaxHeight(max(float32(80), height-200)), style.Gap(10)).
 					Children(func() {
-						ui.Text(c, locales.PortraitChoose()).
-							FontSize(components.FontPanelTitle).
-							Bold()
+						ui.Text(locales.PortraitChoose()).
+							Style(style.FontSize(components.FontPanelTitle), style.FontWeight(style.Bold))
 						if !choice.source.Current(a.state.Session.Records) {
-							ui.Text(c, components.ErrorText(rom.ErrStale)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(rom.ErrStale)).
+								Style(style.TextColor(style.Palette.Danger))
 							return
 						}
 						components.TextDraft(
 							a.state,
-							ui.SearchField(c.Key("portrait-search"), &choice.query).
-								Bind(&choice.search).
-								Label(locales.PortraitSearch()).
+							binding.Text(&choice.query, ui.SearchField).
 								Placeholder(locales.PortraitSearch()).
+								OnShortcut(0, ui.KeyEnter, binding.Action(func() {
+									a.commitPortraitChoice(choice)
+								})).
+								Key("portrait-search").
+								Ref(&choice.search).
+								Label(locales.PortraitSearch()).
 								Disabled(a.state.Busy).
 								OnChange(func() {
-									choice.list = ui.ListState{}
-								}).
-								OnSubmit(func() {
-									a.commitPortraitChoice(choice)
+									choice.list = binding.Cursor{}
 								}),
 						)
 						choice.refresh()
@@ -283,7 +279,7 @@ func (a *form) choosePortrait(c *ui.Context) {
 								Title: locales.PortraitUses(),
 							},
 						}
-						ui.Table(c.Key("portrait-choices"), &choice.list, columns, len(rows), func(row, col int) {
+						binding.Table(&choice.list, columns, len(rows), func(row, col int) {
 							candidate := rows[row]
 							switch col {
 							case 0:
@@ -293,67 +289,70 @@ func (a *form) choosePortrait(c *ui.Context) {
 									bitmap = preview.main
 								}
 								if bitmap != nil {
-									ui.Image(c, bitmap).Size(28, 28)
+									ui.Image(bitmap).
+										Style(style.Width(28), style.Height(28))
 								}
 							case 1:
-								ui.Textf(c, "%04X", candidate.ID).
-									FontFeatures("tnum")
+								ui.Textf("%04X", candidate.ID).
+									Style(style.FontFeatures("tnum"))
 							case 2:
-								ui.Text(c, portraitChoiceName(candidate)).
-									SingleLine()
+								ui.Text(portraitChoiceName(candidate)).
+									Style(style.SingleLine(true))
 							}
 						}).
-							Height(min(float32(240), max(float32(96), height/3))).
+							Key("portrait-choices").
+							Style(style.Height(min(float32(240), max(float32(96), height/3)))).
 							Label(locales.PortraitTable()).
 							Disabled(a.state.Busy).
-							OnSubmit(func() {
+							OnShortcut(0, ui.KeyEnter, binding.Action(func() {
 								a.commitPortraitChoice(choice)
-							})
+							}))
 						if len(rows) == 0 {
-							ui.Text(c, locales.NoResults()).
-								TextColor(c.Theme().TextMuted)
+							ui.Text(locales.NoResults()).
+								Style(style.TextColor(style.Palette.TextMuted))
 						}
 						if choice.selected >= 0 && choice.selected < len(rows) {
 							candidate := rows[choice.selected]
 							preview := choice.preview(a, candidate.ID)
-							ui.Row(c).
-								Wrap().
-								Gap(10).
-								AlignItems(ui.Start).
+							ui.Row().
+								Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).
 								Children(func() {
 									if preview.main != nil {
-										ui.Image(c, preview.main).
-											Size(preview.width, preview.height).
+										ui.Image(preview.main).
+											Style(style.Width(preview.width), style.Height(preview.height)).
 											Label(locales.ImagePreview())
 									}
-									ui.Textf(c, "%04X · %s", candidate.ID, portraitChoiceName(candidate)).
-										MinWidth(0).
-										MaxWidthPercent(100)
+									ui.Textf("%04X · %s", candidate.ID, portraitChoiceName(candidate)).
+										Style(style.MinWidth(0), style.MaxWidth(style.Percent(
+											100)))
 								})
 							if preview.err != nil {
-								ui.Text(c, components.ErrorText(preview.err)).
-									TextColor(c.Theme().Danger)
+								ui.Text(components.ErrorText(preview.err)).
+									Style(style.TextColor(style.Palette.Danger))
 							}
 						}
 						if choice.err != nil {
-							ui.Text(c, components.ErrorText(choice.err)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(choice.err)).
+								Style(style.TextColor(style.Palette.Danger))
 						}
 					})
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.PrimaryButton(c, locales.PortraitChooseApply()).
+				ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+					ui.PrimaryButton(locales.PortraitChooseApply()).
 						Disabled(a.state.Busy || !choice.canApply(a)).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							a.commitPortraitChoice(choice)
-						})
-					ui.Button(c, locales.Cancel()).
-						OnClick(a.closePortraitChoice)
+						}))
+					ui.Button(locales.Cancel()).
+						OnClick(binding.Action(a.closePortraitChoice))
 				})
 			})
 	})
-	if modal.Dismissed() {
-		a.closePortraitChoice()
-	}
+	ui.Watch(open.Get, func(shown, was bool) {
+		if !shown && was {
+			a.closePortraitChoice()
+			binding.Changed()
+		}
+	})
 }
 
 func portraitChoiceName(entry portrait.Entry) string {

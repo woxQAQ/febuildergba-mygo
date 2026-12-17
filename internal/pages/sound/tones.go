@@ -5,28 +5,32 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
 // tones shows the voice group the selected song names. The type byte decides what
 // the rest of the row means, so only the three parameter bytes are editable.
-func (p *Page) tones(c *ui.Context, current *entry) {
+func (p *Page) tones(current *entry) {
 	group, err := current.draft.Group(current.song)
 	if err != nil || group == nil || len(group.Tones) == 0 {
-		ui.Column(c.Key("tones")).Grow(1).MinHeight(0).Gap(8).Children(func() {
-			ui.Text(c, locales.SongNoVoiceGroup()).
-				TextColor(c.Theme().TextMuted)
-			if err != nil {
-				ui.Text(c, components.ErrorText(err)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().Danger)
-			}
-		})
+		ui.Column().
+			Key("tones").
+			Style(style.Grow(1), style.MinHeight(0), style.Gap(8)).
+			Children(func() {
+				ui.Text(locales.SongNoVoiceGroup()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				if err != nil {
+					ui.Text(components.ErrorText(err)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+				}
+			})
 		return
 	}
 	if current.tone >= len(group.Tones) {
@@ -37,7 +41,7 @@ func (p *Page) tones(c *ui.Context, current *entry) {
 			ID:    "tone",
 			Title: "#",
 			Width: 44,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:       "type",
@@ -48,45 +52,46 @@ func (p *Page) tones(c *ui.Context, current *entry) {
 			ID:    "key",
 			Title: locales.SongToneKey(),
 			Width: 82,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "length",
 			Title: locales.SongToneLength(),
 			Width: 60,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "pan",
 			Title: locales.SongTonePan(),
 			Width: 60,
-			Align: ui.End,
+			Align: style.End,
 		},
 	}
 	current.tones.Selected = &current.tone
-	ui.Table(c.Key("tone-rows"), &current.tones, columns, len(group.Tones),
+	binding.Table(&current.tones, columns, len(group.Tones),
 		func(row, column int) {
 			tone := group.Tones[row]
 			switch column {
 			case 0:
-				ui.Textf(c, "%d", tone.Index).FontFeatures("tnum")
+				ui.Textf("%d", tone.Index).Style(style.FontFeatures("tnum"))
 			case 1:
-				element := components.TableCell(c, toneKindLabel(tone.Kind))
+				element := components.TableCell(toneKindLabel(tone.Kind))
 				if tone.Err != nil {
-					element.TextColor(c.Theme().Danger)
+					element.Style(style.TextColor(style.Palette.Danger))
 				}
 			case 2:
-				components.TableCellNumber(c, formatMIDIKey(int(tone.Key)))
+				components.TableCellNumber(formatMIDIKey(int(tone.Key)))
 			case 3:
-				ui.Textf(c, "%d", tone.Length).FontFeatures("tnum")
+				ui.Textf("%d", tone.Length).Style(style.FontFeatures("tnum"))
 			case 4:
-				ui.Textf(c, "%d", tone.Pan).FontFeatures("tnum")
+				ui.Textf("%d", tone.Pan).Style(style.FontFeatures("tnum"))
 			}
-		}).Grow(1).Height(0).MinHeight(96)
-	p.toneForm(c, current, group)
+		}).Key("tone-rows").
+		Style(style.Grow(1), style.Height(0), style.MinHeight(96))
+	p.toneForm(current, group)
 }
 
-func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
+func (p *Page) toneForm(current *entry, group *sound.Group) {
 	tone := group.Tones[current.tone]
 	if current.toneAddress != group.Address ||
 		current.toneLoaded != current.tone {
@@ -103,28 +108,24 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 		}
 	}
 	editable := tone.Err == nil && tone.Kind != sound.ToneUnknown
-	ui.Row(c.Key("tone-form")).
-		Wrap().
-		Gap(8).
-		AlignItems(ui.End).
-		Shrink(0).
+	ui.Row().Key("tone-form").
+		Style(style.Wrap(true), style.Gap(8), style.Align(style.End), style.NoShrink(true)).
 		Children(func() {
 			if editable {
-				p.toneField(c, current, tone, sound.ToneKey, &current.key)
-				p.toneField(c, current, tone, sound.ToneLength, &current.length)
-				p.toneField(c, current, tone, sound.TonePan, &current.pan)
+				p.toneField(current, tone, sound.ToneKey, &current.key)
+				p.toneField(current, tone, sound.ToneLength, &current.length)
+				p.toneField(current, tone, sound.TonePan, &current.pan)
 				if p.Playback.PlayTone != nil {
-					ui.Button(c.Key("tone-preview"), "").
-						Shrink(0).
+					ui.Button("").Key("tone-preview").
+						Style(style.NoShrink(true)).
 						Label(locales.SongTonePlay()).
 						Tooltip(locales.SongTonePlayHint()).
 						Disabled(p.state.Busy).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							p.previewTone(tone)
-						}).
+						})).
 						Children(func() {
 							components.ActionLabel(
-								c,
 								icons.Lucide.Play(),
 								locales.SongTonePlay(),
 							)
@@ -134,65 +135,67 @@ func (p *Page) toneForm(c *ui.Context, current *entry, group *sound.Group) {
 			if tone.At >= 0 &&
 				(tone.Kind == sound.ToneDirectSound || tone.Kind == sound.ToneWave) {
 				if tone.Err == nil {
-					ui.Button(c, locales.SongExportSample()).Shrink(0).
+					ui.Button(locales.SongExportSample()).
+						Style(style.NoShrink(true)).
 						Tooltip(locales.SongExportSampleHint()).
 						Disabled(p.state.Busy || p.ExportWave == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							p.exportSample(tone)
-						})
+						}))
 				}
-				ui.Button(c, locales.SongImportSample()).Shrink(0).
+				ui.Button(locales.SongImportSample()).
+					Style(style.NoShrink(true)).
 					Tooltip(locales.SongImportSampleHint()).
 					Disabled(p.state.Busy || p.ChooseSample == nil).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						p.importSample(current, tone)
-					})
+					}))
 			}
 		})
 	if !editable {
-		ui.Text(c, locales.SongToneReadOnly()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.SongToneReadOnly()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
 }
 
 func (p *Page) toneField(
-	c *ui.Context,
 	current *entry,
 	tone sound.Tone,
 	field sound.ToneField,
 	state *value,
 ) {
 	label := toneFieldTitle(field)
-	ui.Column(c.Key(field)).Width(124).MaxWidthPercent(100).Gap(3).Children(func() {
-		ui.Text(c, label).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted).
-			SingleLine().
-			Tooltip(label)
-		input := components.TextDraft(
-			p.state,
-			ui.TextInput(c, &state.text).Label(label).
-				FontFeatures("tnum").TextAlign(ui.End).Disabled(p.state.Busy),
-		)
-		if state.invalid {
-			input.Error(locales.GameInvalidValue())
-		}
-		input.OnChange(func() {
-			current.plan = nil
-			state.invalid = false
-			parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
-			if err != nil ||
-				current.draft.SetTone(
-					current.song,
-					tone.Index,
-					field,
-					parsed,
-				) != nil {
-				state.invalid = true
+	ui.Column().
+		Key(field).
+		Style(style.Width(124), style.MaxWidth(style.Percent(100)), style.Gap(3)).
+		Children(func() {
+			ui.Text(label).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true)).
+				Tooltip(label)
+			input := components.TextDraft(
+				p.state,
+				binding.Text(&state.text, ui.TextInput).Label(label).
+					Style(style.FontFeatures("tnum"), style.TextAlign(style.End)).
+					Disabled(p.state.Busy),
+			)
+			if state.invalid {
+				input.Error(locales.GameInvalidValue())
 			}
+			input.OnChange(func() {
+				current.plan = nil
+				state.invalid = false
+				parsed, err := strconv.Atoi(strings.TrimSpace(state.text))
+				if err != nil ||
+					current.draft.SetTone(
+						current.song,
+						tone.Index,
+						field,
+						parsed,
+					) != nil {
+					state.invalid = true
+				}
+			})
 		})
-	})
 }
 
 func toneFieldTitle(field sound.ToneField) string {
@@ -227,7 +230,20 @@ func toneKindLabel(kind sound.ToneKind) string {
 	}
 }
 
-var midiNoteNames = [...]string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
+var midiNoteNames = [...]string{
+	"C",
+	"C#",
+	"D",
+	"D#",
+	"E",
+	"F",
+	"F#",
+	"G",
+	"G#",
+	"A",
+	"A#",
+	"B",
+}
 
 func formatMIDIKey(key int) string {
 	if key < 0 || key > 127 {

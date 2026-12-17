@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"image/color"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -22,7 +24,7 @@ type paletteReplacement struct {
 	err       error
 	preview   bool
 	unchanged bool
-	changes   ui.ListState
+	changes   binding.Cursor
 }
 
 type paletteRenderKey struct {
@@ -42,7 +44,7 @@ type paletteState struct {
 	section      int
 	tone         int
 	replacements [3]paletteReplacement
-	filesFocus   ui.Handle
+	filesFocus   ui.Element
 	key          paletteRenderKey
 	loaded       bool
 	chart        *ui.Bitmap
@@ -123,36 +125,35 @@ func (s *paletteState) prepare() {
 }
 
 func (v *Page) paletteEditor(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
 ) {
 	entry := v.paletteDraft(state, row)
-	ui.Column(c.Key(entry)).Gap(12).Children(func() {
+	ui.Column().Key(entry).Style(style.Gap(12)).Children(func() {
 		if entry.err != nil {
-			ui.Text(c, components.ErrorText(entry.err)).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(entry.err)).
+				Style(style.TextColor(style.Palette.Danger))
 		}
 		if entry.source == nil {
-			ui.Button(c, locales.MapPaletteReload()).
+			ui.Button(locales.MapPaletteReload()).
 				Disabled(state.Busy).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					delete(v.paletteDrafts, row.ID)
-				})
+				}))
 			return
 		}
 		e := state.Session.Maps
 		stale := !entry.source.Current(e)
 		if stale {
-			components.StaleBanner(c.Key("stale"), locales.DeployStale())
+			components.StaleBanner(locales.DeployStale())
 		}
 		section := maps.PaletteSection(entry.section)
 		replacement := &entry.replacements[entry.section]
 		components.CanvasToolbar(
-			c.Key("palette-toolbar"),
 			func() {
-				ui.Segmented(c.Key("section"), &entry.section, locales.MapPaletteNormal(), locales.MapPaletteFog(), locales.MapPaletteAll()).
+				binding.Segmented(&entry.section, locales.MapPaletteNormal(), locales.MapPaletteFog(), locales.MapPaletteAll()).
+					Key("section").
 					Label(locales.MapPaletteSection()).
 					Disabled(state.Busy).
 					OnChange(func() {
@@ -162,17 +163,17 @@ func (v *Page) paletteEditor(
 					})
 			},
 			func() {
-				ui.Button(c.Key("export"), locales.MapPaletteExport()).
+				ui.Button(locales.MapPaletteExport()).Key("export").
 					Tooltip(locales.MapPaletteFormat()).
-					Bind(&entry.filesFocus).
+					Ref(&entry.filesFocus).
 					Disabled(state.Busy || stale || v.exportPalette == nil).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						v.exportPalette(entry.source, section)
-					})
-				ui.Button(c.Key("import"), locales.MapPaletteImport()).
+					}))
+				ui.Button(locales.MapPaletteImport()).Key("import").
 					Tooltip(locales.MapPaletteFormat()).
 					Disabled(state.Busy || stale || v.importPalette == nil).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						source, session, epoch := entry.source, state.Session, v.resourceEpoch
 						v.importPalette(
 							source,
@@ -195,7 +196,10 @@ func (v *Page) paletteEditor(
 								replacement.plan, replacement.err = e.PlanPalette(
 									draft,
 								)
-								state.Report("editor.operation", replacement.err)
+								state.Report(
+									"editor.operation",
+									replacement.err,
+								)
 								if errors.Is(replacement.err, edit.ErrValue) {
 									replacement.draft, replacement.plan, replacement.err = nil, nil, nil
 									replacement.unchanged = true
@@ -203,57 +207,57 @@ func (v *Page) paletteEditor(
 								entry.filesFocus.Focus()
 							},
 						)
-					})
+					}))
 				if entry.pending() {
-					ui.Button(c.Key("reload"), locales.MapPaletteReload()).
+					ui.Button(locales.MapPaletteReload()).Key("reload").
 						Disabled(state.Busy).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							delete(v.paletteDrafts, row.ID)
 							next := v.paletteDraft(state, row)
 							next.section, next.tone = entry.section, entry.tone
-							next.filesFocus.Focus(c)
-						})
+							next.filesFocus.Focus()
+						}))
 				}
 			},
 		)
-		components.InlineError(c, replacement.err)
+		components.InlineError(replacement.err)
 		if replacement.unchanged {
-			ui.Text(c, locales.MapPaletteUnchanged()).
-				FontSize(components.FontCaption)
+			ui.Text(locales.MapPaletteUnchanged()).
+				Style(style.FontSize(components.FontCaption))
 		}
 		if entry.pending() {
-			ui.Text(c, locales.MapPaletteDrafts()).
-				FontSize(components.FontCaption)
+			ui.Text(locales.MapPaletteDrafts()).
+				Style(style.FontSize(components.FontCaption))
 		}
 		if replacement.draft != nil {
-			v.paletteReview(c, state, row, entry, replacement)
+			v.paletteReview(state, row, entry, replacement)
 		}
 		entry.prepare()
-		mapWorkspace(c, width, func(c *ui.Context) {
+		mapWorkspace(width, func() {
 			if !stale {
 				entry.view.Render(
-					c,
 					entry.image,
 					entry.render.MapErr,
 					mapview.Overlay{},
 				)
 			}
-		}, func(c *ui.Context) {
-			ui.Image(c.Key("palette-chart"), entry.chart).
-				Size(256, float32(entry.chartHeight)).
-				Shrink(0).Label(locales.MapPaletteChart())
+		}, func() {
+			ui.Image(entry.chart).Key("palette-chart").
+				Style(style.Width(256), style.Height(float32(entry.chartHeight)), style.NoShrink(true)).
+				Label(locales.MapPaletteChart())
 			if stale {
 				return
 			}
-			ui.Segmented(c.Key("preview-tone"), &entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
+			binding.Segmented(&entry.tone, locales.MapPaletteNormal(), locales.MapPaletteFog()).
+				Key("preview-tone").
 				Label(locales.MapPalettePreviewTone()).
 				Tooltip(locales.MapPalettePreviewTone()).
 				Disabled(state.Busy)
 			if entry.render.TilesetErr != nil {
-				ui.Text(c, components.ErrorText(entry.render.TilesetErr)).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(entry.render.TilesetErr)).
+					Style(style.TextColor(style.Palette.Danger))
 			} else {
-				entry.palette(c, true)
+				entry.palette(true)
 			}
 		})
 	})
@@ -264,77 +268,73 @@ func paletteColorText(value color.RGBA) string {
 }
 
 func (v *Page) paletteReview(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *paletteState,
 	replacement *paletteReplacement,
 ) {
-	ui.Column(c.Key(replacement)).Gap(8).Children(func() {
-		ui.Row(c.Key("actions")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
+	ui.Column().Key(replacement).Style(style.Gap(8)).Children(func() {
+		ui.Row().Key("actions").
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 			Children(func() {
-				ui.Checkbox(c.Key("preview"), &replacement.preview, locales.MapPaletteShowReplacement()).
+				binding.Checkbox(&replacement.preview, locales.MapPaletteShowReplacement()).
+					Key("preview").
 					Disabled(state.Busy || !replacement.draft.Current(state.Session.Maps))
-				ui.PrimaryButton(c.Key("apply"), locales.MapPaletteApply()).
+				ui.PrimaryButton(locales.MapPaletteApply()).Key("apply").
 					Disabled(state.Busy || !replacement.plan.Current(state.Session.Maps)).
-					OnClick(func() {
-						replacement.err = state.Edit(func() error {
+					OnClick(binding.Action(func() {
+						replacement.err = state.ApplyDraft(func() error {
 							return state.Session.Maps.ApplyPalette(
 								replacement.plan,
 							)
 						})
 						if replacement.err == nil {
-							state.HistoryEpoch++
+
 							*replacement = paletteReplacement{}
 							if !entry.pending() {
 								delete(v.paletteDrafts, row.ID)
 								next := v.paletteDraft(state, row)
 								next.section, next.tone = entry.section, entry.tone
-								next.filesFocus.Focus(c)
+								next.filesFocus.Focus()
 							} else {
-								entry.filesFocus.Focus(c)
+								entry.filesFocus.Focus()
 							}
 						}
-					})
-				ui.Button(c.Key("cancel"), locales.Cancel()).
+					}))
+				ui.Button(locales.Cancel()).Key("cancel").
 					Disabled(state.Busy).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						*replacement = paletteReplacement{}
-						entry.filesFocus.Focus(c)
-					})
+						entry.filesFocus.Focus()
+					}))
 			})
 		if replacement.plan == nil {
 			return
 		}
 		changes := replacement.plan.Changes()
 		ui.Textf(
-			c,
 			"%s: %d · +%d B",
 			locales.MapPaletteChanges(),
 			len(changes),
 			replacement.plan.Length(),
 		)
-		paletteChangesTable(c, &replacement.changes, changes)
+		paletteChangesTable(&replacement.changes, changes)
 		mapUses(
-			c,
 			state,
 			replacement.plan.Uses(),
 			locales.MapPaletteScope(),
 			v.nav.Jump,
 		)
-		ui.Text(c, locales.MapPaletteScope()).FontSize(components.FontCaption)
+		ui.Text(locales.MapPaletteScope()).
+			Style(style.FontSize(components.FontCaption))
 	})
 }
 
 func paletteChangesTable(
-	c *ui.Context,
-	state *ui.ListState,
+	state *binding.Cursor,
 	changes []maps.PaletteChange,
 ) {
-	ui.Table(c.Key("colors"), state, []ui.TableColumn{
+	binding.Table(state, []ui.TableColumn{
 		{
 			ID:    "slot",
 			Title: locales.MapPaletteSlot(),
@@ -353,21 +353,21 @@ func paletteChangesTable(
 	}, len(changes), func(index, column int) {
 		change := changes[index]
 		if column == 0 {
-			ui.Textf(c, "%03d", change.Index).FontFeatures("tnum")
+			ui.Textf("%03d", change.Index).Style(style.FontFeatures("tnum"))
 			return
 		}
 		value := change.Before
 		if column == 2 {
 			value = change.After
 		}
-		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Box(c).
-				Size(14, 14).
-				Background(ui.RGB(value.R, value.G, value.B))
-			ui.Text(c, paletteColorText(value)).
-				Font("monospace").
-				SingleLine().
-				FontSize(components.FontCaption)
-		})
-	}).Height(float32(min(240, max(70, (len(changes)+1)*28)))).MaxWidthPercent(100)
+		ui.Row().
+			Style(style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				ui.Box().
+					Style(style.Width(14), style.Height(14), style.Background(style.RGB(value.R, value.G, value.B)))
+				ui.Text(paletteColorText(value)).
+					Style(style.Font("monospace"), style.SingleLine(true), style.FontSize(components.FontCaption))
+			})
+	}).Key("colors").
+		Style(style.Height(float32(min(240, max(70, (len(changes)+1)*28)))), style.MaxWidth(style.Percent(100)))
 }

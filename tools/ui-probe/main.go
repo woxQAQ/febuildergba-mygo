@@ -3,25 +3,25 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"log"
 	"strings"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 )
 
 type probe struct {
 	bitmap *ui.Bitmap
 	code   *editor.State
 	zoom   int
-	x      int
-	y      int
-	input  string
 }
 
 func newProbe() *probe {
@@ -56,40 +56,48 @@ func newProbe() *probe {
 		bitmap: bitmap,
 		code:   code,
 		zoom:   3,
-		x:      -1,
-		y:      -1,
 	}
 }
 
-func (p *probe) view(c *ui.Context) {
-	ui.Column(c).Fill().Padding(16).Gap(12).Children(func() {
-		ui.Text(c, "原生交互验证 / Native interaction probe").
-			FontSize(components.FontTitle).
-			Bold()
-		ui.Text(c, "此窗口使用合成图块和 10,000 行文本，不读写 ROM。")
-		ui.Row(c).Gap(12).Children(func() {
-			ui.Column(c).Width(300).Gap(10).Children(func() {
-				ui.Tabs(c, &p.zoom, "1×", "2×", "4×", "8×")
-				scale := float32(uint32(1) << p.zoom)
-				canvas := ui.Image(c, p.bitmap).
-					Size(32*scale, 32*scale).
-					Label("Tile canvas").
-					Cursor(ui.CursorCrosshair)
-				if canvas.Clicked() {
-					x, y, ok := canvas.PointerPosition()
-					if ok {
-						p.x, p.y = int(x/scale), int(y/scale)
-					}
-				}
-				ui.Textf(c, "Pixel: %d, %d", p.x, p.y)
-				ui.TextInput(c, &p.input).
-					Label("IME input").
-					Placeholder("中文输入法 / IME")
-				ui.Text(c, p.input)
+func (p *probe) view() {
+	ui.Column().
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(12)).
+		Children(func() {
+			ui.Text("原生交互验证 / Native interaction probe").
+				Style(style.FontSize(components.FontTitle), style.FontWeight(style.Bold))
+			ui.Text("此窗口使用合成图块和 10,000 行文本，不读写 ROM。")
+			ui.Row().Style(style.Gap(12), style.Grow(1)).Children(func() {
+				ui.Column().
+					Style(style.Width(300), style.Gap(10)).
+					Children(func() {
+						zoom := ui.NewSignal(p.zoom)
+						pixel := ui.NewSignal(image.Pt(-1, -1))
+						ui.Tabs(zoom, "1×", "2×", "4×", "8×")
+						ui.DynamicOn(zoom.Get, func(n int) {
+							scale := float32(uint32(1) << n)
+							canvas := ui.Image(p.bitmap).
+								Style(style.Width(32*scale), style.Height(32*scale), style.Cursor(style.CursorCrosshair)).
+								Label("Tile canvas")
+							binding.Pick(
+								canvas,
+								func(x, y float32) { pixel.Set(image.Pt(int(x/scale), int(y/scale))) },
+							)
+						})
+						ui.Text(
+							func() string { p := pixel.Get(); return fmt.Sprintf("Pixel: %d, %d", p.X, p.Y) },
+						)
+						input := ui.NewSignal("")
+						ui.TextInput(input).
+							Placeholder("中文输入法 / IME").
+							Label("IME input")
+						ui.Text(input)
+					})
+				editor.View(p.code).
+					Label("Script editor").
+					Style(style.Grow(1)).
+					Style(style.Height(560))
 			})
-			editor.View(c, p.code).Label("Script editor").Grow(1).Height(560)
-		}).Grow(1)
-	})
+		})
 }
 
 func main() {

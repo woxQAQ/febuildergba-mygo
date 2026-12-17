@@ -5,12 +5,14 @@ import (
 	"image"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -25,17 +27,17 @@ type mapChangesState struct {
 	preview           *maps.ChangesPlan
 	selected          int
 	lastSelected      int
-	list              ui.ListState
-	referenceList     ui.ListState
+	list              binding.Cursor
+	referenceList     binding.Cursor
 	referenceSelected int
 	fields            [5]string
 	showBase          bool
 	showReferences    bool
 	details           bool
 	references        maps.ChangeReferences
-	editFocus         ui.Handle
-	reviewFocus       ui.Handle
-	historyFocus      ui.Handle
+	editFocus         ui.Element
+	reviewFocus       ui.Element
+	historyFocus      ui.Element
 	err               error
 	imageErr          error
 	revision          uint64
@@ -84,7 +86,7 @@ func (entry *mapChangesState) refresh() {
 	entry.showReferences = false
 	entry.references = maps.ChangeReferences{}
 	entry.referenceSelected = -1
-	entry.referenceList = ui.ListState{}
+	entry.referenceList = binding.Cursor{}
 	rows := entry.data.Entries()
 	entry.selected = max(0, min(entry.selected, len(rows)-1))
 	entry.lastSelected = entry.selected
@@ -132,7 +134,13 @@ func (entry *mapChangesState) pending() bool {
 		return false
 	}
 	row := rows[entry.selected]
-	original := [5]int{row.ID, row.Bounds.Min.X, row.Bounds.Min.Y, row.Bounds.Dx(), row.Bounds.Dy()}
+	original := [5]int{
+		row.ID,
+		row.Bounds.Min.X,
+		row.Bounds.Min.Y,
+		row.Bounds.Dx(),
+		row.Bounds.Dy(),
+	}
 	for index, text := range entry.fields {
 		value, err := input.ParseInteger(text)
 		if err != nil || value != int64(original[index]) {
@@ -176,30 +184,30 @@ func (v *Page) OpenMapChange(state *editor.State, chapter, id int) {
 }
 
 func (v *Page) mapChangesEditor(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
 ) {
 	entry := v.changeDraft(state, row.ID)
 	if entry.err != nil {
-		ui.Text(c, components.ErrorText(entry.err)).
-			TextColor(c.Theme().Danger).
+		ui.Text(components.ErrorText(entry.err)).
+			Style(style.TextColor(style.Palette.Danger)).
 			Tooltip(entry.err.Error())
 		return
 	}
 	stale := !entry.data.Current(state.Session.Maps)
 	disabled := state.Busy || stale
 	if entry.restoreFocus {
-		entry.editFocus.Focus(c)
+		entry.editFocus.Focus()
 		entry.restoreFocus = false
 	}
-	ui.Column(c.Key("map-changes-editor")).
-		Bind(&entry.historyFocus).
-		Gap(12).
+	ui.Column().Key("map-changes-editor").
+		Ref(&entry.historyFocus).
+		Style(style.Gap(12)).
 		Children(func() {
 			if stale {
-				ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+				ui.Text(locales.DeployStale()).
+					Style(style.TextColor(style.Palette.Danger))
 			}
 			undo := func() {
 				if !state.Busy && entry.data.Current(state.Session.Maps) &&
@@ -215,26 +223,27 @@ func (v *Page) mapChangesEditor(
 					entry.restoreFocus = true
 				}
 			}
-			entry.historyActive = entry.historyFocus.FocusWithin(c) ||
-				(entry.historyActive && !c.Root().FocusWithin())
-			if entry.historyActive {
-				state.DraftHistory = &editor.History{}
-				if !disabled && entry.data.CanUndo() {
-					state.DraftHistory.Undo = undo
-				}
-				if !disabled && entry.data.CanRedo() {
-					state.DraftHistory.Redo = redo
-				}
+
+			history := &editor.History{}
+			if !disabled && entry.data.CanUndo() {
+				history.Undo = undo
 			}
+			if !disabled && entry.data.CanRedo() {
+				history.Redo = redo
+			}
+			binding.DraftFocus(
+				entry.historyFocus,
+				&entry.historyActive,
+				state,
+				history,
+			)
 			if entry.preview != nil {
-				v.changeReview(c, state, row, entry)
+				v.changeReview(state, row, entry)
 				return
 			}
 			components.CanvasToolbar(
-				c.Key("map-change-toolbar"),
 				func() {
 					components.IconSegments(
-						c.Key("change-tools"),
 						&entry.tool,
 						components.IconOption{
 							Icon:  icons.Lucide.Paintbrush(),
@@ -256,37 +265,36 @@ func (v *Page) mapChangesEditor(
 						Label(locales.MapTools()).
 						Tooltip(locales.MapChangePaintHelp()).
 						Disabled(disabled || entry.pending())
-					ui.Image(c, entry.brush).Size(24, 24).Shrink(0)
-					ui.Textf(c, "0x%04X", entry.tile.Tile).
-						FontSize(components.FontCaption).
-						FontFeatures("tnum").
-						TextColor(c.Theme().TextMuted)
-					ui.Button(c, locales.MapChangeKeepCell()).
+					ui.Image(entry.brush).
+						Style(style.Width(24), style.Height(24), style.NoShrink(true))
+					ui.Textf("0x%04X", entry.tile.Tile).
+						Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+					ui.Button(locales.MapChangeKeepCell()).
 						Disabled(disabled).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							entry.tile = maps.Cell{}
 							entry.brush = nil
-						})
+						}))
 				},
 				func() {
-					components.ActionButton(c, icons.Lucide.CornerUpLeft(), locales.MapUndo()).
+					components.ActionButton(icons.Lucide.CornerUpLeft(), locales.MapUndo()).
 						Disabled(disabled || !entry.data.CanUndo()).
-						OnClick(undo)
-					components.ActionButton(c, icons.Lucide.CornerUpRight(), locales.MapRedo()).
+						OnClick(binding.Action(undo))
+					components.ActionButton(icons.Lucide.CornerUpRight(), locales.MapRedo()).
 						Disabled(disabled || !entry.data.CanRedo()).
-						OnClick(redo)
+						OnClick(binding.Action(redo))
 				},
 				func() {
-					ui.Checkbox(c, &entry.showBase, locales.MapChangeShowBase()).
-						Bind(&entry.editFocus).
+					binding.Checkbox(&entry.showBase, locales.MapChangeShowBase()).
+						Ref(&entry.editFocus).
 						Disabled(disabled || entry.pending()).
 						OnChange(entry.refresh)
 				},
 				func() {
 					if entry.data.Modified() {
-						ui.Button(c, locales.MapChangesReview()).
+						ui.Button(locales.MapChangesReview()).
 							Disabled(disabled || entry.pending()).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								preview, err := state.Session.Maps.PlanChanges(
 									entry.data,
 								)
@@ -294,32 +302,31 @@ func (v *Page) mapChangesEditor(
 								state.SetErr(err)
 								entry.details = false
 								if state.Err == nil {
-									entry.reviewFocus.Focus(c)
+									entry.reviewFocus.Focus()
 								}
-							})
-						ui.Button(c, locales.MapChangesReload()).
+							}))
+						ui.Button(locales.MapChangesReload()).
 							Disabled(state.Busy).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								delete(v.changeDrafts, row.ID)
-							})
+							}))
 					}
 				},
 			)
 			if entry.tile.Tile == 0 {
-				ui.Text(c, locales.MapChangeZero()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.MapChangeZero()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
-			mapWorkspace(c, width, func(c *ui.Context) {
-				entry.drawing(c, state, disabled || entry.pending())
-			}, func(c *ui.Context) {
-				v.changeRows(c, state, entry, disabled)
+			mapWorkspace(width, func() {
+				entry.drawing(state, disabled || entry.pending())
+			}, func() {
+				v.changeRows(state, entry, disabled)
 				if len(entry.data.Entries()) > 0 {
-					entry.properties(c, state, disabled)
+					entry.properties(state, disabled)
 				}
-				entry.palette(c, disabled || entry.pending())
+				entry.palette(disabled || entry.pending())
 			})
-			ui.Checkbox(c, &entry.showReferences, locales.MapChangesReferences()).
+			binding.Checkbox(&entry.showReferences, locales.MapChangesReferences()).
 				Disabled(disabled || entry.pending()).
 				OnChange(func() {
 					if entry.showReferences {
@@ -331,20 +338,21 @@ func (v *Page) mapChangesEditor(
 					}
 				})
 			if entry.showReferences {
-				v.changeReferences(c, state, entry, entry.references)
+				v.changeReferences(state, entry, entry.references)
 			}
 		})
 }
 
 func (v *Page) changeRows(
-	c *ui.Context,
 	state *editor.State,
 	entry *mapChangesState,
 	disabled bool,
 ) {
+	c := ui.Current()
 	rows := entry.data.Entries()
 	if len(rows) == 0 {
-		ui.Text(c, locales.MapChangesEmpty()).TextColor(c.Theme().TextMuted)
+		ui.Text(locales.MapChangesEmpty()).
+			Style(style.TextColor(style.Palette.TextMuted))
 	} else {
 		entry.list.Selected = &entry.selected
 		entry.list.Key = func(index int) any {
@@ -362,7 +370,7 @@ func (v *Page) changeRows(
 				Title: locales.MapImpactBounds(),
 			},
 		}
-		ui.Table(c.Key("changes"), &entry.list, columns, len(rows), func(index, column int) {
+		binding.Table(&entry.list, columns, len(rows), func(index, column int) {
 			change := rows[index]
 			text := ""
 			switch column {
@@ -377,19 +385,20 @@ func (v *Page) changeRows(
 					change.Bounds.Dy(),
 				)
 			}
-			ui.Text(c, text).SingleLine().FontFeatures("tnum")
-		}).
-			Height(min(144, float32(len(rows)+1)*max(28, c.Theme().Space(8)))).
+			ui.Text(text).
+				Style(style.SingleLine(true), style.FontFeatures("tnum"))
+		}).Key("changes").
+			Style(style.Height(min(144, float32(len(rows)+1)*max(28, ui.Untrack(c.Theme).Space(8))))).
 			Label(locales.MapChangeList()).
 			Disabled(disabled || entry.pending())
 		if entry.selected != entry.lastSelected {
 			entry.refresh()
 		}
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		components.ActionButton(c, icons.Lucide.Plus(), locales.MapChangeAdd()).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		components.ActionButton(icons.Lucide.Plus(), locales.MapChangeAdd()).
 			Disabled(disabled || entry.pending()).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				id, err := entry.data.FreeID()
 				if err == nil {
 					err = entry.data.Add(id, image.Rect(0, 0, 1, 1))
@@ -399,10 +408,10 @@ func (v *Page) changeRows(
 					entry.selected = len(entry.data.Entries()) - 1
 					entry.refresh()
 				}
-			})
-		components.ActionButton(c, icons.Lucide.Copy(), locales.MapChangeCopy()).
+			}))
+		components.ActionButton(icons.Lucide.Copy(), locales.MapChangeCopy()).
 			Disabled(disabled || entry.pending() || len(rows) == 0).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				id, err := entry.data.FreeID()
 				if err == nil {
 					err = entry.data.Copy(entry.selected, id)
@@ -412,20 +421,19 @@ func (v *Page) changeRows(
 					entry.selected = len(entry.data.Entries()) - 1
 					entry.refresh()
 				}
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.MapChangeDelete()).
+			}))
+		components.ActionButton(icons.Lucide.Trash(), locales.MapChangeDelete()).
 			Disabled(disabled || entry.pending() || len(rows) == 0).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				state.SetErr(entry.data.Delete(entry.selected))
 				if state.Err == nil {
 					entry.refresh()
 				}
-			})
+			}))
 	})
 }
 
 func (entry *mapChangesState) properties(
-	c *ui.Context,
 	state *editor.State,
 	disabled bool,
 ) {
@@ -436,56 +444,59 @@ func (entry *mapChangesState) properties(
 		locales.MapChangeWidth(),
 		locales.MapChangeHeight(),
 	}
-	ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).Children(func() {
-		for index, label := range labels {
-			ui.Row(c.Key(index)).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).Tooltip(locales.MapChangeGeometryHelp())
-				components.TextDraft(
-					state,
-					ui.TextInput(c, &entry.fields[index]).
-						Width(64).
-						Label(locales.MapChangesEditor()+" / "+label).
-						Disabled(disabled).
-						OnChange(func() {
-							entry.preview = nil
-							entry.showReferences = false
-						}),
-				)
-			})
-		}
-		id, bounds, valid := entry.values()
-		ui.Button(c, locales.MapChangeUpdate()).
-			Disabled(disabled || !valid || !entry.pending()).
-			OnClick(func() {
-				state.SetErr(entry.data.Set(entry.selected, id, bounds))
-				if state.Err == nil {
-					entry.refresh()
-					entry.editFocus.Focus(c)
-				}
-			})
-		if entry.pending() {
-			ui.Button(c, locales.MapChangeReset()).
-				Disabled(disabled).
-				OnClick(entry.refresh)
-		}
-	})
+	ui.Row().
+		Style(style.Wrap(true), style.Gap(10), style.Align(style.Center)).
+		Children(func() {
+			for index, label := range labels {
+				ui.Row().
+					Key(index).
+					Style(style.Gap(6), style.Align(style.Center)).
+					Children(func() {
+						ui.Text(label).Tooltip(locales.MapChangeGeometryHelp())
+						components.TextDraft(
+							state,
+							binding.Text(&entry.fields[index], ui.TextInput).
+								Style(style.Width(64)).
+								Label(locales.MapChangesEditor()+" / "+label).
+								Disabled(disabled).
+								OnChange(func() {
+									entry.preview = nil
+									entry.showReferences = false
+								}),
+						)
+					})
+			}
+			id, bounds, valid := entry.values()
+			ui.Button(locales.MapChangeUpdate()).
+				Disabled(disabled || !valid || !entry.pending()).
+				OnClick(binding.Action(func() {
+					state.SetErr(entry.data.Set(entry.selected, id, bounds))
+					if state.Err == nil {
+						entry.refresh()
+						entry.editFocus.Focus()
+					}
+				}))
+			if entry.pending() {
+				ui.Button(locales.MapChangeReset()).
+					Disabled(disabled).
+					OnClick(binding.Action(entry.refresh))
+			}
+		})
 	if entry.pending() {
 		components.NoticeBanner(
-			c.Key("pending-notice"),
-			c.Theme().Warning,
+			style.Palette.Warning,
 			locales.MapChangesPendingNotice(),
 		)
 	}
 }
 
 func (entry *mapChangesState) drawing(
-	c *ui.Context,
 	state *editor.State,
 	disabled bool,
 ) {
 	if entry.imageErr != nil {
-		ui.Text(c, components.ErrorText(entry.imageErr)).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(entry.imageErr)).
+			Style(style.TextColor(style.Palette.Danger))
 		return
 	}
 	rows := entry.data.Entries()
@@ -550,5 +561,5 @@ func (entry *mapChangesState) drawing(
 			}
 		},
 	}
-	entry.view.Render(c.Key("change-map"), entry.image, nil, overlay)
+	entry.view.Render(entry.image, nil, overlay)
 }

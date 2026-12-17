@@ -6,12 +6,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -24,7 +26,6 @@ func characterCaption(session *game.Session, id int, anyInitiator bool) string {
 }
 
 func (v *Page) talkCharacter(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	field records.Field,
@@ -68,9 +69,9 @@ func (v *Page) talkCharacter(
 	}
 	components.TextDraft(
 		state,
-		ui.Combobox(c.Key("value"), &input.text, choices).
-			Width(180).Grow(1).MinWidth(0).
-			MaxWidthPercent(100).
+		binding.Combobox(&input.text, choices).Key("value").
+			Style(style.Width(180), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(
+				100))).
 			Label(locales.TalkEvents()+" / "+locales.Label(field.ID)).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
 			OnChange(func() {
@@ -85,27 +86,24 @@ func (v *Page) talkCharacter(
 }
 
 func (v *Page) talkDetails(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
 ) {
 	fields := entry.data.Fields(entry.selected)
 	if len(fields) > 0 && condition.Flag == 0 {
-		ui.Text(c, locales.TalkRepeat()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.TalkRepeat()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
 	if len(fields) == 5 && fields[3].Width == 2 &&
 		(condition.TalkMode == 1 || condition.TalkMode == 2) {
-		ui.Text(c, locales.TalkDisabledMode()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.TalkDisabledMode()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
 	if id, created := entry.data.Dialog(entry.selected); created {
-		v.dialogueContent(c, state, entry, id)
+		v.dialogueContent(state, entry, id)
 	} else {
-		v.eventLinks(c, state, condition)
-		eventTexts(c, state, entry, condition, v.nav.OpenText)
+		v.eventLinks(state, condition)
+		eventTexts(state, entry, condition, v.nav.OpenText)
 	}
 }

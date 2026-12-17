@@ -5,9 +5,11 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -25,7 +27,7 @@ func appearanceOptions() [3]appearanceOption {
 	}
 }
 
-func (w *Workspace) settingsControl(c *ui.Context) {
+func (w *Workspace) settingsControl() {
 	options := appearanceOptions()
 	source := mygo.Theme.Source()
 	appearanceValue := options[0].label
@@ -42,41 +44,43 @@ func (w *Workspace) settingsControl(c *ui.Context) {
 		langValue = "中文"
 	}
 	components.GhostIconButton(
-		c.Key("interface-settings"),
 		icons.Lucide.SlidersHorizontal(),
 		locales.InterfaceSettings(),
 		false,
 	).PopoverMenuButton(func(menu *ui.Menu) {
 		menu.Submenu(locales.InterfaceZoom(), func(sub *ui.Menu) {
 			for index, percent := range zoomLevels {
-				if sub.Item(fmt.Sprintf("%d%%", percent)).
+				sub.Item(fmt.Sprintf("%d%%", percent)).
 					Radio(index == w.zoomLevel).
-					Chosen() {
-					w.zoomLevel = index
-				}
+					OnClick(binding.Action(func() {
+						w.zoomLevel = index
+					}))
 			}
 		}).Trailing(zoomValue)
 		if w.Actions.SetAppearance != nil {
 			menu.Submenu(locales.InterfaceAppearance(), func(sub *ui.Menu) {
 				for _, option := range options {
-					if sub.Item(option.label).
+					sub.Item(option.label).
 						Radio(option.source == source).
-						Chosen() {
-						w.Actions.SetAppearance(option.source)
-					}
+						OnClick(binding.Action(func() {
+							w.Actions.SetAppearance(option.source)
+						}))
 				}
 			}).Trailing(appearanceValue)
 		}
 		menu.Submenu(locales.InterfaceLanguage(), func(sub *ui.Menu) {
-			if sub.Item("中文").Radio(isZh).Chosen() {
+			sub.Item("中文").Radio(isZh).OnClick(binding.Action(func() {
 				mygo.App.SetLocale("zh-Hans")
-			}
-			if sub.Item("English").Radio(!isZh).Chosen() {
+			}))
+			sub.Item("English").Radio(!isZh).OnClick(binding.Action(func() {
 				mygo.App.SetLocale("en")
-			}
+			}))
 		}).Trailing(langValue)
 	}, ui.PopoverMenuButtonOptions{
-		At:   ui.AnchorBottomEnd,
-		Self: ui.AnchorTopEnd,
+		Placement: ui.Placement{
+			Side:   ui.SideBottom,
+			Align:  style.End,
+			Offset: 4,
+		},
 	})
 }

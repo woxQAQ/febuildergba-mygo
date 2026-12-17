@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -51,7 +53,7 @@ func (p *Page) chooseFile() {
 		}
 		p.fileDraft, p.fileName, p.fileRows = draft, name, draft.Entries()
 		p.fileComparison = nil
-		p.fileSelection, p.fileList = 0, ui.ListState{}
+		p.fileSelection, p.fileList = 0, binding.Cursor{}
 		p.filePlan, p.fileErr = session.Texts.PlanImport(draft)
 		if p.filePlan != nil {
 			p.fileRows = p.filePlan.Entries()
@@ -64,7 +66,7 @@ func (p *Page) chooseFile() {
 	})
 }
 
-func (p *Page) fileActions(c *ui.Context) {
+func (p *Page) fileActions() {
 	var ids []uint16
 	pending := false
 	for _, entry := range p.rows {
@@ -77,45 +79,48 @@ func (p *Page) fileActions(c *ui.Context) {
 			pending = true
 		}
 	}
-	ui.Column(c.Key("text-files")).Gap(6).Shrink(0).Children(func() {
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Button(c.Key("export"), locales.TextFileExport()).
-				Disabled(p.state.Busy || p.exportFile == nil || len(ids) == 0).
-				OnClick(func() {
-					source, err := p.state.Session.Texts.File()
-					p.fileErr = err
-					p.state.Report("editor.operation", err)
-					if err == nil {
-						p.exportFile(source, ids)
-					}
-				})
-			ui.Button(c.Key("import"), locales.TextFileImport()).
-				Bind(&p.filesFocus).
-				Disabled(p.state.Busy || p.importFile == nil).
-				OnClick(p.chooseFile)
+	ui.Column().
+		Key("text-files").
+		Style(style.Gap(6), style.NoShrink(true)).
+		Children(func() {
+			ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+				ui.Button(locales.TextFileExport()).Key("export").
+					Disabled(p.state.Busy || p.exportFile == nil || len(ids) == 0).
+					OnClick(binding.Action(func() {
+						source, err := p.state.Session.Texts.File()
+						p.fileErr = err
+						p.state.Report("editor.operation", err)
+						if err == nil {
+							p.exportFile(source, ids)
+						}
+					}))
+				ui.Button(locales.TextFileImport()).Key("import").
+					Ref(&p.filesFocus).
+					Disabled(p.state.Busy || p.importFile == nil).
+					OnClick(binding.Action(p.chooseFile))
+			})
+			if skipped := len(p.rows) - len(ids); skipped > 0 {
+				ui.Text(locales.TextFileSkipped(skipped)).
+					Style(style.FontSize(components.FontCaption))
+			}
+			if pending {
+				ui.Text(locales.TextFileExportDrafts()).
+					Style(style.FontSize(components.FontCaption))
+			}
+			if p.fileErr != nil {
+				ui.Text(components.ErrorText(p.fileErr)).
+					Style(style.TextColor(style.Palette.Danger)).
+					Tooltip(p.fileErr.Error())
+			}
 		})
-		if skipped := len(p.rows) - len(ids); skipped > 0 {
-			ui.Text(c, locales.TextFileSkipped(skipped)).
-				FontSize(components.FontCaption)
-		}
-		if pending {
-			ui.Text(c, locales.TextFileExportDrafts()).
-				FontSize(components.FontCaption)
-		}
-		if p.fileErr != nil {
-			ui.Text(c, components.ErrorText(p.fileErr)).
-				TextColor(c.Theme().Danger).
-				Tooltip(p.fileErr.Error())
-		}
-	})
 }
 
-func (p *Page) closeFileReview(c *ui.Context) {
+func (p *Page) closeFileReview() {
 	p.fileDraft, p.filePlan, p.fileRows, p.fileErr = nil, nil, nil, nil
 	p.fileComparison = nil
 	p.fileName = ""
 	p.fileEpoch++
-	p.filesFocus.Focus(c)
+	p.filesFocus.Focus()
 }
 
 func fileRowStatus(row text.FileEntry) string {
@@ -177,24 +182,30 @@ func (p *Page) comparisonFor(row text.FileEntry) *editor.DiffState {
 // DiffView: side by side on wide windows and unified on narrow ones, in a
 // bounded height that scrolls internally so the full texts stay reachable.
 // Theme and font size follow the window defaults.
-func (p *Page) comparisonView(c *ui.Context, row text.FileEntry) {
+func (p *Page) comparisonView(row text.FileEntry) {
 	diff := p.comparisonFor(row)
-	width := components.WorkspaceWidth(c, p.state)
+	width := components.WorkspaceWidth(p.state)
 	if width-24 >= comparisonSplitWidth {
 		diff.Layout = editor.DiffSplit
-		ui.Row(c.Key("sides")).Gap(12).Children(func() {
-			ui.Text(c.Key("before"), locales.Before()).Bold().Grow(1)
-			ui.Text(c.Key("after"), locales.After()).Bold().Grow(1)
+		ui.Row().Key("sides").Style(style.Gap(12)).Children(func() {
+			ui.Text(locales.Before()).
+				Key("before").
+				Style(style.FontWeight(style.Bold), style.Grow(1))
+			ui.Text(locales.After()).
+				Key("after").
+				Style(style.FontWeight(style.Bold), style.Grow(1))
 		})
 	} else {
 		diff.Layout = editor.DiffUnified
-		ui.Text(c.Key("sides"), locales.Before()+" → "+locales.After()).
-			Bold()
+		ui.Text(locales.Before() + " → " + locales.After()).Key("sides").
+			Style(style.FontWeight(style.Bold))
 	}
-	editor.DiffView(c.Key("comparison"), diff).FillWidth().Height(240)
+	editor.DiffView(diff).
+		Style(style.Width(style.Fill)).
+		Style(style.Height(240))
 }
 
-func (p *Page) fileReview(c *ui.Context) {
+func (p *Page) fileReview() {
 	changed, invalid := 0, 0
 	for _, row := range p.fileRows {
 		if row.Err != nil {
@@ -204,19 +215,16 @@ func (p *Page) fileReview(c *ui.Context) {
 		}
 	}
 	current := p.fileDraft.Current(p.state.Session.Texts)
-	ui.Column(c.Key("file-review")).
-		Fill().
-		MinHeight(0).
-		Padding(16).
-		Gap(10).
+	ui.Column().Key("file-review").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Padding(16), style.Gap(10)).
 		Children(func() {
-			components.PageHeader(c.Key("file-review-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				Title: p.fileName,
 				Actions: func() {
-					ui.PrimaryButton(c, locales.TextFileApply()).
+					ui.PrimaryButton(locales.TextFileApply()).
 						Disabled(p.state.Busy || p.fileErr != nil || !p.filePlan.Current(p.state.Session.Texts)).
-						OnClick(func() {
-							p.fileErr = p.state.Edit(
+						OnClick(binding.Action(func() {
+							p.fileErr = p.state.ApplyDraft(
 								func() error {
 									return p.state.Session.Texts.ApplyImport(
 										p.filePlan,
@@ -231,44 +239,40 @@ func (p *Page) fileReview(c *ui.Context) {
 									delete(p.drafts, row.ID)
 								}
 							}
-							p.state.HistoryEpoch++
-							p.closeFileReview(c)
+
+							p.closeFileReview()
 							p.refresh()
-						})
-					ui.Button(c.Key("choose"), locales.TextFileChoose()).
-						Bind(&p.reviewFocus).
+						}))
+					ui.Button(locales.TextFileChoose()).Key("choose").
+						Ref(&p.reviewFocus).
 						Disabled(p.state.Busy || p.importFile == nil).
-						OnClick(p.chooseFile)
-					ui.Button(c, locales.TextFileReturn()).
+						OnClick(binding.Action(p.chooseFile))
+					ui.Button(locales.TextFileReturn()).
 						Disabled(p.state.Busy).
-						OnClick(func() {
-							p.closeFileReview(c)
-						})
+						OnClick(binding.Action(func() {
+							p.closeFileReview()
+						}))
 				},
 			})
-			components.InlineError(c, p.fileErr)
+			components.InlineError(p.fileErr)
 			if !current {
-				components.StaleBanner(c.Key("stale"), locales.DeployStale())
+				components.StaleBanner(locales.DeployStale())
 			}
 			for _, row := range p.fileRows {
 				if draft := p.drafts[row.ID]; row.Changed && row.Err == nil &&
 					draft != nil &&
 					draft.text != draft.original {
 					components.NoticeBanner(
-						c.Key("draft-replace"),
-						c.Theme().Warning,
+						style.Palette.Warning,
 						locales.TextFileReplaceDrafts(),
 					)
 					break
 				}
 			}
-			ui.Row(c.Key("summary")).
-				Wrap().
-				Gap(12).
-				AlignItems(ui.Center).
+			ui.Row().Key("summary").
+				Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
 				Children(func() {
 					ui.Textf(
-						c,
 						"%s: %d · %s: %d · %s: %d",
 						locales.TextFileChanged(),
 						changed,
@@ -276,21 +280,21 @@ func (p *Page) fileReview(c *ui.Context) {
 						len(p.fileRows)-changed-invalid,
 						locales.TextFileErrors(),
 						invalid,
-					).FontSize(components.FontCaption).FontFeatures("tnum")
+					).Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"))
 					if p.filePlan != nil {
-						ui.Textf(c, "+%d B", p.filePlan.AddedBytes()).
-							FontSize(components.FontCaption).
-							FontFeatures("tnum").
-							TextColor(c.Theme().TextMuted)
+						ui.Textf("+%d B", p.filePlan.AddedBytes()).
+							Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
 					}
 				})
 			p.fileList.Selected = &p.fileSelection
 			p.fileList.Key = func(index int) any {
 				return p.fileRows[index].ID
 			}
-			ratio := float32(0.45)
-			ui.SplitVerticalPercent(c.Key("file-review-split"), &ratio, func() {
-				ui.Table(c.Key("entries"), &p.fileList, []ui.TableColumn{
+			if p.fileSplit == 0 {
+				p.fileSplit = 45
+			}
+			ui.SplitVerticalPercent(binding.Position(&p.fileSplit), func() {
+				binding.Table(&p.fileList, []ui.TableColumn{
 					{
 						ID:    "id",
 						Title: "ID",
@@ -317,44 +321,53 @@ func (p *Page) fileReview(c *ui.Context) {
 					row := p.fileRows[index]
 					switch column {
 					case 0:
-						ui.Textf(c, "%04X", row.ID).FontFeatures("tnum")
+						ui.Textf("%04X", row.ID).
+							Style(style.FontFeatures("tnum"))
 					case 1:
-						ui.Textf(c, "%d", row.Line).FontFeatures("tnum")
+						ui.Textf("%d", row.Line).
+							Style(style.FontFeatures("tnum"))
 					case 2:
-						ui.Text(c, fileRowStatus(row))
+						ui.Text(fileRowStatus(row))
 					default:
 						if row.Err != nil {
-							ui.Text(c, components.ErrorText(row.Err)).
-								SingleLine().
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(row.Err)).
+								Style(style.SingleLine(true), style.TextColor(style.Palette.Danger))
 						} else {
-							ui.Text(c, strings.ReplaceAll(row.After, "\n", " ")).
-								SingleLine()
+							ui.Text(strings.ReplaceAll(row.After, "\n", " ")).
+								Style(style.SingleLine(true))
 						}
 					}
-				}).Fill().Disabled(p.state.Busy)
+				}).Key("entries").
+					Style(style.Width(style.Fill), style.Height(style.Fill)).
+					Disabled(p.state.Busy)
 			}, func() {
-				ui.Scroll(c.Key("details")).Fill().Padding(8, 0, 0, 0).Gap(8).Children(func() {
-					if p.fileSelection < 0 || p.fileSelection >= len(p.fileRows) {
-						return
-					}
-					row := p.fileRows[p.fileSelection]
-					components.InlineError(c, row.Err)
-					ui.Column(c.Key(row.ID)).Gap(8).Children(func() {
-						p.comparisonView(c, row)
-						if p.filePlan != nil && row.Changed {
-							ui.Text(c, locales.TextEditSummary(fmt.Sprintf("0x%04X", row.ID), len(row.Uses))).
-								FontSize(components.FontCaption)
-							components.TextUses(
-								c.Key("file-uses"),
-								p.state,
-								row.Uses,
-								!row.UsesIncomplete,
-								p.openUse,
-							)
+				binding.ScrollView("details").
+					Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(8, 0, 0, 0), style.Gap(8)).
+					Children(func() {
+						if p.fileSelection < 0 ||
+							p.fileSelection >= len(p.fileRows) {
+							return
 						}
+						row := p.fileRows[p.fileSelection]
+						components.InlineError(row.Err)
+						ui.Column().
+							Key(row.ID).
+							Style(style.Gap(8)).
+							Children(func() {
+								p.comparisonView(row)
+								if p.filePlan != nil && row.Changed {
+									ui.Text(locales.TextEditSummary(fmt.Sprintf("0x%04X", row.ID), len(row.Uses))).
+										Style(style.FontSize(components.FontCaption))
+									components.TextUses(
+										p.state,
+										row.Uses,
+										!row.UsesIncomplete,
+										p.openUse,
+									)
+								}
+							})
 					})
-				})
-			}).Grow(1).MinHeight(0)
+			}).Key("file-review-split").
+				Style(style.Grow(1), style.MinHeight(0))
 		})
 }

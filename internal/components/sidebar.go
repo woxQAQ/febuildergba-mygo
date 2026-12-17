@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -27,29 +28,33 @@ func (s *Sidebar) Width() float32 {
 }
 
 func (s *Sidebar) Render(
-	c *ui.Context,
 	state *editor.State,
 	initial float32,
 	navigation, editor func(),
 ) ui.Element {
+	c := ui.Current()
 	if s.preferred == 0 {
 		s.preferred = initial
 	}
-	width := WorkspaceWidth(c, state)
+	width := WorkspaceWidth(state)
 	maxShown := max(float32(160), min(float32(460), width-420))
 	if width != s.available {
 		s.available = width
 		s.shown = min(max(160, s.preferred), maxShown)
 	}
-	return ui.Split(c, &s.shown, func() {
-		t := c.Theme()
-		ui.Column(c.Key("resource-browser")).Fill().MinWidth(0).MinHeight(0).
-			Background(BrowserSurface(t)).Children(navigation)
+	position := ui.NewSignal(s.shown)
+	return ui.Split(position, func() {
+		t := ui.Untrack(c.Theme)
+		ui.Column().
+			Key("resource-browser").
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.MinHeight(0), style.Background(BrowserSurface(t))).
+			Children(navigation)
 	}, editor).
-		SplitReset(initial).
-		Grow(1).
+		Limits(ui.SplitLimits{FirstMin: 160, FirstMax: maxShown}).
+		Reset(initial).
+		Style(style.Grow(1)).
 		OnChange(func() {
-			s.shown = min(max(160, s.shown), maxShown)
+			s.shown = position.Peek()
 			s.preferred = s.shown
 		})
 }

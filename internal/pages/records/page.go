@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
@@ -12,6 +13,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -22,8 +24,8 @@ type pane struct {
 	selected    int
 	visible     []records.Row
 	initialized bool
-	list        ui.ListState
-	chosen      ui.Selection[int]
+	list        binding.Cursor
+	chosen      *ui.Set[any]
 	layout      layoutDraft
 	batch       batchDraft
 }
@@ -51,10 +53,10 @@ func New(
 		state:      state,
 		selectKind: selectKind,
 		assets:     assets,
-		panes:      make([]pane, len(records.Kinds)),
 	}
 	a.form = newForm(state, openHex, openText, a.Open)
 	a.form.openItemIcon = a.openItemIcon
+	a.Reset()
 	return a
 }
 
@@ -94,6 +96,9 @@ func (a *Page) SetMapGraphicsActions(
 
 func (a *Page) Reset() {
 	a.panes = make([]pane, len(records.Kinds))
+	for i := range a.panes {
+		a.panes[i].chosen = ui.NewSet[any]()
+	}
 	a.tab = 0
 	a.itemMode = 0
 	a.icons = itemIconState{
@@ -114,7 +119,7 @@ func (a *Page) Deactivate() {
 	}
 }
 
-func (a *Page) View(c *ui.Context, tab int) {
+func (a *Page) View(tab int) {
 	if a.tab != tab {
 		a.panes[a.tab].layout.move = nil
 		a.panes[a.tab].layout.grow = nil
@@ -134,37 +139,36 @@ func (a *Page) View(c *ui.Context, tab int) {
 		initial = components.SidebarCompact
 	}
 	pane.sidebar.Render(
-		c,
 		a.state,
 		initial,
 		func() {
 			if records.Kinds[tab] == records.Items {
-				a.itemNavigation(c)
+				a.itemNavigation()
 			} else {
-				a.records(c)
+				a.records()
 			}
 		},
 		func() {
 			if records.Kinds[tab] == records.Items &&
 				a.itemMode == itemIconTable {
-				a.iconDetails(c)
+				a.iconDetails()
 			} else {
-				a.details(c)
+				a.details()
 			}
 		},
 	)
 }
 
 // Footer supplies table controls to the application status bar.
-func (a *Page) Footer(c *ui.Context) {
+func (a *Page) Footer() {
 	if a.state.Session == nil ||
 		(records.Kinds[a.tab] == records.Items && a.itemMode == itemIconTable) {
 		return
 	}
-	a.tableLayout(c)
+	a.tableLayout()
 }
 
-func (a *Page) details(c *ui.Context) {
+func (a *Page) details() {
 	kind := records.Kinds[a.tab]
 	table := a.state.Session.Records.Table(kind)
 	if table == nil {
@@ -173,25 +177,24 @@ func (a *Page) details(c *ui.Context) {
 	}
 	if table.Err != nil {
 		a.form.textChoice = nil
-		ui.Text(c, components.ErrorText(table.Err)).
-			Padding(16).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(table.Err)).
+			Style(style.Padding(16), style.TextColor(style.Palette.Danger))
 		return
 	}
 	rows := a.panes[a.tab].visible
 	ids := a.panes[a.tab].selectedIDs(rows)
 	if len(ids) > 1 {
 		a.form.textChoice = nil
-		a.batchEditor(c, table, ids)
+		a.batchEditor(table, ids)
 		return
 	}
 	selected := a.panes[a.tab].selected
 	if len(rows) == 0 || selected < 0 || selected >= len(rows) {
 		a.form.textChoice = nil
-		components.EmptyPane(c, locales.NoResults())
+		components.EmptyPane(locales.NoResults())
 		return
 	}
-	a.form.View(c, kind, rows[selected], table, a.panes[a.tab].sidebar.Width())
+	a.form.View(kind, rows[selected], table, a.panes[a.tab].sidebar.Width())
 }
 
 func (a *Page) rows() []records.Row {
@@ -217,102 +220,115 @@ func (a *Page) rows() []records.Row {
 	return rows
 }
 
-func (a *Page) records(c *ui.Context) {
+func (a *Page) records() {
 	pane := &a.panes[a.tab]
-	ui.Column(c.Key(a.tab)).FillWidth().Grow(1).MinWidth(0).MinHeight(0).Gap(8).Padding(12).Children(func() {
-		if components.TextDraft(
-			a.state,
-			ui.SearchField(c.Key("search"), &pane.query).
-				Placeholder(locales.Search()).
-				Label(locales.Search()).
-				Disabled(a.state.Busy),
-		).Changed() {
-			pane.chosen.Clear()
-			pane.initialized = false
-			pane.list = ui.ListState{}
-		}
-		selectedID := -1
-		if pane.selected >= 0 && pane.selected < len(pane.visible) {
-			selectedID = pane.visible[pane.selected].ID
-		}
-		rows := a.rows()
-		pane.visible = rows
-		pane.selected = -1
-		for index, row := range rows {
-			if row.ID == selectedID {
-				pane.selected = index
-				break
+	ui.Column().
+		Key(a.tab).
+		Style(style.Width(style.Fill), style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(8), style.Padding(12)).
+		Children(func() {
+			components.TextDraft(
+				a.state,
+				binding.Text(&pane.query, ui.SearchField).
+					Placeholder(locales.Search()).Key("search").
+					Label(locales.Search()).
+					Disabled(a.state.Busy),
+			).OnChange(func() {
+				pane.chosen.Clear()
+				pane.initialized = false
+				pane.list = binding.Cursor{}
+			})
+			selectedID := -1
+			if pane.selected >= 0 && pane.selected < len(pane.visible) {
+				selectedID = pane.visible[pane.selected].ID
 			}
-		}
-		if pane.selected < 0 && len(rows) > 0 {
-			pane.selected = 0
-		}
-		if !pane.initialized && len(rows) > 0 {
-			pane.chosen.Add(rows[pane.selected].ID)
-			pane.initialized = true
-		}
-		pane.list.Selected = &pane.selected
-		pane.list.Selection = &pane.chosen
-		pane.list.Key = func(i int) any {
-			return rows[i].ID
-		}
-		cols := []ui.TableColumn{
-			{
-				ID:    "id",
-				Title: "ID",
-				Width: 52,
-				Fixed: true,
-			},
-			{
-				ID:    "name",
-				Title: locales.Name(),
-			},
-		}
-		ui.Table(c, &pane.list, cols, len(rows), func(row, col int) {
-			if col == 0 {
-				ui.Textf(c, "%02X", rows[row].ID).FontFeatures("tnum")
-			} else {
-				kind := records.Kinds[a.tab]
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					switch kind {
-					case records.Units:
-						portrait := a.thumbnails.Portrait(
-							thumbnailSources(a.state),
-							rows[row].ID,
-						)
-						if portrait.Available() {
-							portrait.View(c, 28, rows[row].Name)
-						} else {
-							ui.Box(c).Size(28, 28).Shrink(0)
-						}
-					case records.Classes:
-						standing := a.thumbnails.Standing(
-							thumbnailSources(a.state),
-							rows[row].ID,
-						)
-						ui.Row(c).Size(22, 22).Shrink(0).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
-							standing.Inline(c, 22, rows[row].Name)
-						})
-					case records.Items:
-						if iconID, err := a.state.Session.Records.Value(
-							records.Items,
-							rows[row].ID,
-							"icon_id",
-						); err == nil {
-							preview := a.iconSource().preview(a, int(iconID))
-							if preview != nil && preview.bitmap != nil {
-								ui.Image(c, preview.bitmap).Size(20, 20).Shrink(0)
-							} else {
-								ui.Box(c).Size(20, 20).Shrink(0)
+			rows := a.rows()
+			pane.visible = rows
+			pane.selected = -1
+			for index, row := range rows {
+				if row.ID == selectedID {
+					pane.selected = index
+					break
+				}
+			}
+			if pane.selected < 0 && len(rows) > 0 {
+				pane.selected = 0
+			}
+			if !pane.initialized && len(rows) > 0 {
+				pane.chosen = ui.NewSet[any](rows[pane.selected].ID)
+				pane.initialized = true
+			}
+			pane.list.Selected = &pane.selected
+			pane.list.Selection = pane.chosen
+			pane.list.Key = func(i int) any {
+				return rows[i].ID
+			}
+			cols := []ui.TableColumn{
+				{
+					ID:    "id",
+					Title: "ID",
+					Width: 52,
+					Fixed: true,
+				},
+				{
+					ID:    "name",
+					Title: locales.Name(),
+				},
+			}
+			binding.Table(&pane.list, cols, len(rows), func(row, col int) {
+				if col == 0 {
+					ui.Textf("%02X", rows[row].ID).
+						Style(style.FontFeatures("tnum"))
+				} else {
+					kind := records.Kinds[a.tab]
+					ui.Row().
+						Style(style.Gap(6), style.Align(style.Center)).
+						Children(func() {
+							switch kind {
+							case records.Units:
+								portrait := a.thumbnails.Portrait(
+									thumbnailSources(a.state),
+									rows[row].ID,
+								)
+								if portrait.Available() {
+									portrait.View(28, rows[row].Name)
+								} else {
+									ui.Box().
+										Style(style.Width(28), style.Height(28), style.NoShrink(true))
+								}
+							case records.Classes:
+								standing := a.thumbnails.Standing(
+									thumbnailSources(a.state),
+									rows[row].ID,
+								)
+								ui.Row().
+									Style(style.Width(22), style.Height(22), style.NoShrink(true), style.Justify(style.Center), style.Align(style.Center)).
+									Children(func() {
+										standing.Inline(22, rows[row].Name)
+									})
+							case records.Items:
+								if iconID, err := a.state.Session.Records.Value(
+									records.Items,
+									rows[row].ID,
+									"icon_id",
+								); err == nil {
+									preview := a.iconSource().
+										preview(a, int(iconID))
+									if preview != nil && preview.bitmap != nil {
+										ui.Image(preview.bitmap).
+											Style(style.Width(20), style.Height(20), style.NoShrink(true))
+									} else {
+										ui.Box().
+											Style(style.Width(20), style.Height(20), style.NoShrink(true))
+									}
+								}
 							}
-						}
-					}
-					ui.Text(c, rows[row].Name).SingleLine().Grow(1).MinWidth(0)
-				})
-			}
-		}).Grow(1).MinHeight(0).Label(locales.Label(string(records.Kinds[a.tab])))
-		components.RecordCount(c, len(rows))
-	})
+							ui.Text(rows[row].Name).
+								Style(style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+						})
+				}
+			}).Style(style.Grow(1), style.MinHeight(0)).Label(locales.Label(string(records.Kinds[a.tab])))
+			components.RecordCount(len(rows))
+		})
 }
 
 func (a *Page) SetSupportOpener(
@@ -377,7 +393,7 @@ func (a *Page) Open(kind records.Kind, id int) {
 				a.panes[i].selected = index
 				a.panes[i].chosen.Clear()
 				a.panes[i].chosen.Add(id)
-				a.panes[i].list.ScrollTo(index, ui.Center)
+				a.panes[i].list.ScrollTo(index, style.Center)
 				return
 			}
 		}
@@ -420,7 +436,7 @@ func (a *Page) NavState(tab int) components.NavState {
 				for i, id := range a.icons.visible {
 					if id == capturedID {
 						a.icons.selected = i
-						a.icons.list.ScrollTo(i, ui.Center)
+						a.icons.list.ScrollTo(i, style.Center)
 						break
 					}
 				}

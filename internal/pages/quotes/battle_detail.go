@@ -1,63 +1,64 @@
 package quotes
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
 func (p *Page) battleDetail(
-	c *ui.Context,
 	table quote.Table,
 	entry *tableState,
 ) {
-	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
+	available := components.ContentWidth(p.state, p.sidebar.Width(), 32)
 	stale := entry.draft == nil || !entry.draft.Current(p.state.Session.Quotes)
 	disabled := stale || p.state.Busy
-	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
-		components.PageHeader(c.Key("battle-header"), components.PageHeaderOptions{
-			Title:     p.battleTitle(entry),
-			HelpTitle: locales.QuoteMatchingRules(),
-			Help:      p.tableHelp(table.Kind),
+	binding.ScrollView(entry).
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(12)).
+		Children(func() {
+			components.PageHeader(components.PageHeaderOptions{
+				Title:     p.battleTitle(entry),
+				HelpTitle: locales.QuoteMatchingRules(),
+				Help:      p.tableHelp(table.Kind),
+			})
+			components.InlineError(entry.err)
+			if stale && entry.draft != nil {
+				components.StaleBanner(locales.DeployStale())
+			}
+			if entry.draft == nil {
+				p.actions(entry, stale)
+				return
+			}
+			index := entry.index()
+			if index < 0 {
+				ui.Text(locales.QuoteNoMatches()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				p.actions(entry, stale)
+				return
+			}
+			row := entry.rows[index]
+			ui.Column().Key(row.ID).Style(style.Gap(16)).Children(func() {
+				p.battleFields(
+					entry,
+					disabled,
+					available,
+					true,
+				)
+				p.battleFields(
+					entry,
+					disabled,
+					available,
+					false,
+				)
+				p.dialogueBody(entry, index, disabled)
+			})
+			p.actions(entry, stale)
 		})
-		components.InlineError(c, entry.err)
-		if stale && entry.draft != nil {
-			components.StaleBanner(c.Key("stale"), locales.DeployStale())
-		}
-		if entry.draft == nil {
-			p.actions(c, entry, stale)
-			return
-		}
-		index := entry.index()
-		if index < 0 {
-			ui.Text(c, locales.QuoteNoMatches()).
-				TextColor(c.Theme().TextMuted)
-			p.actions(c, entry, stale)
-			return
-		}
-		row := entry.rows[index]
-		ui.Column(c.Key(row.ID)).Gap(16).Children(func() {
-			p.battleFields(
-				c.Key("participants"),
-				entry,
-				disabled,
-				available,
-				true,
-			)
-			p.battleFields(
-				c.Key("conditions"),
-				entry,
-				disabled,
-				available,
-				false,
-			)
-			p.dialogueBody(c.Key("dialog"), entry, index, disabled)
-		})
-		p.actions(c, entry, stale)
-	})
 }
 
 func (p *Page) battleTitle(entry *tableState) string {
@@ -90,7 +91,6 @@ func (p *Page) battleTitle(entry *tableState) string {
 }
 
 func (p *Page) battleFields(
-	c *ui.Context,
 	entry *tableState,
 	disabled bool,
 	available float32,
@@ -108,25 +108,22 @@ func (p *Page) battleFields(
 		fields = append(fields, field)
 	}
 	if !participants {
-		components.FieldFlow(c).AlignItems(ui.Start).Children(func() {
+		components.FieldFlow().Style(style.Align(style.Start)).Children(func() {
 			for _, field := range fields {
 				if field.ID == quote.Flag {
-					ui.Column(c.Key(field.ID)).
-						Width(116).
-						MaxWidthPercent(100).
+					ui.Column().Key(field.ID).
+						Style(style.Width(116), style.MaxWidth(style.Percent(
+							100))).
 						Children(func() {
-							p.field(c, entry, field, disabled, 116, true)
+							p.field(entry, field, disabled, 116, true)
 						})
 					continue
 				}
-				ui.Column(c.Key(field.ID)).
-					Basis(240).
-					Grow(1).
-					MinWidth(0).
-					MaxWidth(340).
-					MaxWidthPercent(100).
+				ui.Column().Key(field.ID).
+					Style(style.Basis(240), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(
+						100))).
 					Children(func() {
-						p.field(c, entry, field, disabled, 240, true)
+						p.field(entry, field, disabled, 240, true)
 					})
 			}
 		})
@@ -135,9 +132,9 @@ func (p *Page) battleFields(
 	paired := len(fields) == 2 && available >= 520
 	var flow ui.Element
 	if !paired {
-		flow = ui.Column(c).Gap(16)
+		flow = ui.Column().Style(style.Gap(16))
 	} else {
-		flow = ui.Row(c).Gap(16).AlignItems(ui.Center)
+		flow = ui.Row().Style(style.Gap(16), style.Align(style.Center))
 	}
 	flow.Children(func() {
 		for position, field := range fields {
@@ -146,18 +143,15 @@ func (p *Page) battleFields(
 			case paired:
 				width = (available - 48) / 2
 				if position > 0 {
-					ui.Icon(c, icons.Lucide.Swords()).Size(16, 16).Shrink(0)
+					ui.Icon(icons.Lucide.Swords()).
+						Style(style.Width(16), style.Height(16), style.NoShrink(true))
 				}
 			case len(fields) == 1:
 				width = min(420, available)
 			}
-			ui.Row(c.Key(field.ID)).
-				Width(width).
-				MinWidth(0).
-				Shrink(0).
-				MaxWidthPercent(100).
-				Gap(8).
-				AlignItems(ui.Center).
+			ui.Row().Key(field.ID).
+				Style(style.Width(width), style.MinWidth(0), style.NoShrink(true), style.MaxWidth(style.Percent(
+					100)), style.Gap(8), style.Align(style.Center)).
 				Children(func() {
 					fieldWidth := width
 					value, _ := entry.draft.Value(index, field.ID)
@@ -167,28 +161,28 @@ func (p *Page) battleFields(
 							int(value),
 						)
 						if portrait.Available() {
-							portrait.View(c, 32, p.unitName(value))
+							portrait.View(32, p.unitName(value))
 							fieldWidth -= 40
 						}
 					}
 					fieldWidth -= 34
-					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(4).Children(func() {
-						sideLabel := locales.QuoteAttackerSide()
-						if field.ID == quote.Opponent {
-							sideLabel = locales.QuoteDefenderSide()
-						}
-						ui.Text(c, sideLabel).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
-						p.field(
-							c,
-							entry,
-							field,
-							disabled,
-							max(100, fieldWidth),
-							false,
-						)
-					})
+					ui.Column().
+						Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(4)).
+						Children(func() {
+							sideLabel := locales.QuoteAttackerSide()
+							if field.ID == quote.Opponent {
+								sideLabel = locales.QuoteDefenderSide()
+							}
+							ui.Text(sideLabel).
+								Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+							p.field(
+								entry,
+								field,
+								disabled,
+								max(100, fieldWidth),
+								false,
+							)
+						})
 				})
 		}
 	})

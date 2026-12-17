@@ -5,16 +5,18 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-func (page *Page) commands(c *ui.Context, draft *draftState) {
+func (page *Page) commands(draft *draftState) {
 	ops := page.state.Session.Events.ScriptCommands()
 	labels := make([]string, len(ops))
 	for index, op := range ops {
@@ -27,14 +29,14 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 	disabled := page.state.Busy ||
 		!draft.data.Current(page.state.Session.Events) ||
 		!draft.data.Relocatable()
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Select(c.Key("new-command"), &draft.command, labels).
-			Width(190).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		binding.Choice(&draft.command, labels).Key("new-command").
+			Style(style.Width(190)).
 			Label(locales.ScriptNewCommand()).
 			Disabled(disabled)
-		components.ActionButton(c, icons.Lucide.Plus(), locales.ScriptInsert()).
+		components.ActionButton(icons.Lucide.Plus(), locales.ScriptInsert()).
 			Disabled(disabled).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if index := slices.Index(labels, draft.command); index >= 0 {
 					page.state.SetErr(
 						draft.data.Insert(draft.selected, ops[index]),
@@ -43,10 +45,10 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 						draft.structuralChanged(draft.selected)
 					}
 				}
-			})
-		components.ActionButton(c.Key("insert-below"), icons.Lucide.ListPlus(), locales.EventInsertBelow()).
+			}))
+		components.ActionButton(icons.Lucide.ListPlus(), locales.EventInsertBelow()).
 			Disabled(disabled).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if index := slices.Index(labels, draft.command); index >= 0 {
 					pos := min(draft.selected+1, len(draft.data.Instructions()))
 					page.state.SetErr(
@@ -56,7 +58,7 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 						draft.structuralChanged(pos)
 					}
 				}
-			})
+			}))
 		for _, action := range []struct {
 			icon     *ui.SVG
 			label    string
@@ -77,30 +79,28 @@ func (page *Page) commands(c *ui.Context, draft *draftState) {
 				return draft.data.Move(draft.selected, draft.selected+1)
 			}, draft.selected + 1},
 		} {
-			components.ActionButton(c, action.icon, action.label).
+			components.ActionButton(action.icon, action.label).
 				Disabled(disabled || !action.enabled).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					page.state.SetErr(action.run())
 					if page.state.Err == nil {
 						draft.structuralChanged(action.selected)
 					}
-				})
+				}))
 		}
 	})
 }
 
 func (page *Page) operands(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 ) {
 	fields := draft.data.Fields(draft.selected)
 	if !draft.data.Complete() {
 		for _, operand := range draft.data.TextOperands(draft.selected) {
-			ui.Column(c.Key(operand.Field)).Gap(4).Children(func() {
-				ui.Text(c, locales.Label(operand.Field))
+			ui.Column().Key(operand.Field).Style(style.Gap(4)).Children(func() {
+				ui.Text(locales.Label(operand.Field))
 				components.ReferenceLink(
-					c,
 					locales.QuoteOpenText()+fmt.Sprintf(" %04X", operand.ID),
 					page.state.Busy || !draft.data.Current(page.state.Session.Events) ||
 						page.openText == nil,
@@ -109,7 +109,6 @@ func (page *Page) operands(
 					},
 				)
 				components.TextPreview(
-					c,
 					page.state.Session.Texts,
 					uint32(operand.ID),
 				)
@@ -117,16 +116,14 @@ func (page *Page) operands(
 		}
 	}
 	if row.Help != "" {
-		ui.Text(c, locales.Label(row.Help)).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.Label(row.Help)).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
 	if !row.Editable {
-		ui.Text(c, locales.ScriptReadonlyInstruction()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.ScriptReadonlyInstruction()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
-	components.FieldFlow(c.Key("operand-fields")).Children(func() {
+	components.FieldFlow().Children(func() {
 		for _, field := range fields {
 			if field.Target == event.ScriptTextTarget {
 				continue
@@ -135,17 +132,17 @@ func (page *Page) operands(
 			if field.Help != "" {
 				tooltip = locales.Label(field.Help)
 			}
-			components.FieldCell(c.Key(field.ID), locales.Label(field.ID), tooltip, func() {
-				page.number(c, draft, row, field)
-			}).Width(136).MaxWidthPercent(100)
+			components.FieldCell(locales.Label(field.ID), tooltip, func() {
+				page.number(draft, row, field)
+			}).Style(style.Width(136)).Style(style.MaxWidth(style.Percent(100)))
 		}
 	})
 	for _, field := range fields {
 		if field.Target == event.ScriptTextTarget {
-			page.textOperand(c, draft, row, field)
+			page.textOperand(draft, row, field)
 		}
 		if field.Target == event.ScriptMovementTarget {
-			page.movement(c, draft, row, field)
+			page.movement(draft, row, field)
 		}
 	}
 	var references []event.ScriptField
@@ -159,20 +156,19 @@ func (page *Page) operands(
 		}
 	}
 	for _, field := range references {
-		page.referenceChoice(c, draft, row, field, len(references) > 1)
+		page.referenceChoice(draft, row, field, len(references) > 1)
 		if field.Target == event.ScriptPortraitTarget {
-			page.portraitOperand(c, draft, field)
+			page.portraitOperand(draft, field)
 		}
 	}
-	page.operandLinks(c, draft, row, fields)
-	page.mapChanges(c, draft, row)
+	page.operandLinks(draft, row, fields)
+	page.mapChanges(draft, row)
 	if !row.Editable {
-		ui.Textf(c, "% X", row.Raw).Font("monospace").Selectable()
+		ui.Textf("% X", row.Raw).Style(style.Font("monospace")).Selectable()
 	}
 }
 
 func (page *Page) textOperand(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	field event.ScriptField,
@@ -185,15 +181,15 @@ func (page *Page) textOperand(
 	}
 	index := draft.selected
 	value, _ := draft.data.Value(index, field.ID)
-	ui.Column(c.Key(key)).Gap(4).Children(func() {
+	ui.Column().Key(key).Style(style.Gap(4)).Children(func() {
 		label := locales.Label(field.ID)
-		ui.Text(c, label).Tooltip(locales.Label(field.Help))
+		ui.Text(label).Tooltip(locales.Label(field.Help))
 		if value < 0 || value > 0xFFFFFFFF {
-			ui.Text(c, locales.GameInvalidValue()).TextColor(c.Theme().Danger)
+			ui.Text(locales.GameInvalidValue()).
+				Style(style.TextColor(style.Palette.Danger))
 			return
 		}
 		components.TextReference(
-			c,
 			page.state,
 			&current.reference,
 			uint32(value),
@@ -215,32 +211,30 @@ func (page *Page) textOperand(
 }
 
 func (page *Page) operandLinks(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	fields []event.ScriptField,
 ) {
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for _, field := range fields {
 			value, _ := draft.data.Value(draft.selected, field.ID)
 			switch {
 			case field.Target == event.ScriptWorldMapNodeTarget || field.Target == event.ScriptWorldMapRouteTarget:
-				page.worldMapLink(c, draft, field, value)
+				page.worldMapLink(draft, field, value)
 			case field.Target == event.ScriptEventTarget || field.Target == event.ScriptDeploymentTarget:
 				reference, err := draft.data.Reference(draft.selected, field.ID)
 				if err == nil && reference.Indirect {
-					ui.Textf(c, locales.ScriptIndirectUnitsReference(), 0x08000000+reference.Address, reference.Pointer).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+					ui.Textf(locales.ScriptIndirectUnitsReference(), 0x08000000+reference.Address, reference.Pointer).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 				}
 				label := locales.ScriptOpenCall()
 				if field.Target == event.ScriptDeploymentTarget {
 					label = locales.TurnOpenUnits()
 				}
-				ui.Button(c.Key(field.ID), label).
+				ui.Button(label).Key(field.ID).
 					Tooltip(locales.ScriptReferenceHelp()).
 					Disabled(page.state.Busy || err != nil || draft.data.Modified() || !draft.data.Current(page.state.Session.Events)).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						if field.Target == event.ScriptEventTarget {
 							page.Open(reference.Chapter, reference.Pointer)
 						} else {
@@ -249,14 +243,14 @@ func (page *Page) operandLinks(
 								reference.Pointer,
 							)
 						}
-					})
+					}))
 			case field.ID == event.ScriptLabelID:
 				if row.Op == event.ScriptLabel {
 					continue
 				}
-				ui.Button(c, locales.ScriptFindLabel()).
+				ui.Button(locales.ScriptFindLabel()).
 					Disabled(page.state.Busy).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						for index, instruction := range draft.data.Instructions() {
 							if instruction.Op != event.ScriptLabel {
 								continue
@@ -265,26 +259,25 @@ func (page *Page) operandLinks(
 								index,
 								event.ScriptLabelID,
 							); label == value {
-								draft.list.Choose(index)
+								draft.selected = index
 								draft.list.ScrollIntoView(index)
 								break
 							}
 						}
-					})
+					}))
 			}
 		}
 		if !row.Editable && row.Address >= 0xC0 {
-			ui.Button(c, locales.EditBytes()).
+			ui.Button(locales.EditBytes()).
 				Disabled(page.state.Busy).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					page.openHex(row.Address, len(row.Raw))
-				})
+				}))
 		}
 	})
 }
 
 func (page *Page) number(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	field event.ScriptField,
@@ -313,12 +306,8 @@ func (page *Page) number(
 	index := draft.selected
 	control := components.TextDraft(
 		page.state,
-		ui.TextInput(c.Key("operand"), &numberInput.text).
-			Width(130).
-			Height(28).
-			Padding(4, 8).
-			FontFeatures("tnum").
-			TextAlign(ui.End).
+		binding.Text(&numberInput.text, ui.TextInput).Key("operand").
+			Style(style.Width(130), style.Height(28), style.Padding(4, 8), style.FontFeatures("tnum"), style.TextAlign(style.End)).
 			Label(locales.ScriptEditor()+" / "+locales.Label(field.ID)).
 			Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
 			OnChange(func() {
@@ -408,7 +397,6 @@ func (page *Page) referenceOptions(
 }
 
 func (page *Page) referenceChoice(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	field event.ScriptField,
@@ -438,14 +426,17 @@ func (page *Page) referenceChoice(
 	if named {
 		label += " · " + locales.Label(field.ID)
 	}
-	components.FieldCell(c.Key(key), label, "", func() {
-		ui.Select(c.Key("select"), &reference.choice, captions).
-			FillWidth().
+	components.FieldCell(label, "", func() {
+		binding.Choice(&reference.choice, captions).Key("select").
+			Style(style.Width(style.Fill)).
 			Label(label).
-			Placeholder(locales.ScriptChooseReference()).
+			Tooltip(locales.ScriptChooseReference()).
 			Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
 			OnChange(func() {
-				if index := slices.Index(captions, reference.choice); index >= 0 {
+				if index := slices.Index(
+					captions,
+					reference.choice,
+				); index >= 0 {
 					page.state.SetErr(draft.data.Set(
 						draft.selected,
 						field.ID,
@@ -454,51 +445,49 @@ func (page *Page) referenceChoice(
 					draft.preview = nil
 				}
 			})
-	}).WidthPercent(100).MaxWidth(440)
+	}).Style(style.Width(style.Percent(100))).Style(style.MaxWidth(440))
 }
 
-func (page *Page) actions(c *ui.Context, draft *draftState) {
+func (page *Page) actions(draft *draftState) {
 	stale := !draft.data.Current(page.state.Session.Events)
 	if !draft.data.Modified() && !draft.invalid() && !stale {
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c, locales.ScriptPreview()).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.Button(locales.ScriptPreview()).
 			Disabled(page.state.Busy || stale || draft.invalid() || !draft.data.Modified()).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				preview, err := page.state.Session.Events.PlanScriptEdit(
 					draft.data,
 				)
 				draft.preview = preview
 				page.state.SetErr(err)
-			})
-		ui.Button(c, locales.ScriptReload()).
+			}))
+		ui.Button(locales.ScriptReload()).
 			Disabled(page.state.Busy).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				delete(page.drafts, draft.key)
-			})
+			}))
 	})
 	if draft.preview == nil {
 		return
 	}
 	preview := draft.preview
-	components.ReviewSurface(c.Key("script-preview")).Children(func() {
-		ui.Textf(c, "%d → %d · 0x%08X · %d B", preview.Before(), preview.After(), preview.Destination(), preview.Length()).
+	components.ReviewSurface().Children(func() {
+		ui.Textf("%d → %d · 0x%08X · %d B", preview.Before(), preview.After(), preview.Destination(), preview.Length()).
 			Selectable().
-			Font("monospace").
-			FontSize(components.FontCaption)
+			Style(style.Font("monospace"), style.FontSize(components.FontCaption))
 		scope := locales.ScriptPatchScope()
 		if preview.MovementCount() > 0 {
-			ui.Textf(c, locales.Label("script_movement_preview"), preview.MovementCount()).
-				FontSize(components.FontCaption)
+			ui.Textf(locales.Label("script_movement_preview"), preview.MovementCount()).
+				Style(style.FontSize(components.FontCaption))
 		}
 		if preview.Relocated() {
 			scope = locales.ScriptRelocateScope()
 		}
-		ui.Text(c, scope).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.Scroll(c).MaxHeight(120).Children(func() {
+		ui.Text(scope).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		ui.ScrollView().Style(style.MaxHeight(120)).Children(func() {
 			for _, use := range preview.Uses() {
 				caption := entryCaption(
 					event.ScriptEntry{
@@ -510,34 +499,34 @@ func (page *Page) actions(c *ui.Context, draft *draftState) {
 				if use.Chapter >= 0 {
 					caption = fmt.Sprintf("%02X · %s", use.Chapter, caption)
 				}
-				ui.Textf(c, "%s · 0x%08X", caption, use.Pointer).
-					FontSize(components.FontCaption).
-					FontFeatures("tnum")
+				ui.Textf("%s · 0x%08X", caption, use.Pointer).
+					Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"))
 			}
 		})
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c, locales.ScriptApply()).
-				Disabled(page.state.Busy || stale || draft.invalid()).
-				OnClick(func() {
-					page.state.SetErr(
-						page.state.Edit(
-							func() error {
-								return page.state.Session.Events.ApplyScriptEdit(
-									preview,
-								)
-							},
-						),
-					)
-					if page.state.Err == nil {
-						delete(page.drafts, draft.key)
-						page.state.HistoryEpoch++
-					}
-				})
-			ui.Button(c, locales.Cancel()).
-				Disabled(page.state.Busy).
-				OnClick(func() {
-					draft.preview = nil
-				})
-		})
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(locales.ScriptApply()).
+					Disabled(page.state.Busy || stale || draft.invalid()).
+					OnClick(binding.Action(func() {
+						page.state.SetErr(
+							page.state.ApplyDraft(
+								func() error {
+									return page.state.Session.Events.ApplyScriptEdit(
+										preview,
+									)
+								},
+							),
+						)
+						if page.state.Err == nil {
+							delete(page.drafts, draft.key)
+						}
+					}))
+				ui.Button(locales.Cancel()).
+					Disabled(page.state.Busy).
+					OnClick(binding.Action(func() {
+						draft.preview = nil
+					}))
+			})
 	})
 }

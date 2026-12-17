@@ -4,135 +4,109 @@ package pages
 import (
 	"runtime"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
 var supportedEditions = [...]string{"FE6", "FE7J", "FE7U", "FE8J", "FE8U"}
 
-func (w *Workspace) empty(c *ui.Context) {
-	t := c.Theme()
+func (w *Workspace) empty() {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	shortcut := "Ctrl+O"
 	if runtime.GOOS == "darwin" {
 		shortcut = "⌘O"
 	}
-	ui.Scroll(c.Key("empty-workspace")).
-		Grow(1).
-		Padding(32, 24).
+	binding.ScrollView("empty-workspace").
+		Style(style.Grow(1), style.Padding(32, 24)).
 		Children(func() {
-			ui.Column(c).
-				Width(560).
-				MaxWidthPercent(100).
-				AlignSelf(ui.Center).
-				Margin(36, 0, 0, 0).
-				Gap(24).
+			ui.Column().
+				Style(style.Width(560), style.MaxWidth(style.Percent(
+					100,
+				)), style.AlignSelf(style.Center), style.Margin(36, 0, 0, 0), style.Gap(24)).
 				Children(func() {
-					ui.Row(c.Key("empty-lead")).
-						Gap(18).
-						AlignItems(ui.Start).
+					ui.Row().Key("empty-lead").
+						Style(style.Gap(18), style.Align(style.Start)).
 						Children(func() {
-							emblem(c)
-							ui.Column(c).
-								Grow(1).
-								MinWidth(0).
-								Gap(8).
-								AlignItems(ui.Start).
+							emblem()
+							ui.Column().
+								Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Start)).
 								Children(func() {
-									ui.Text(c, locales.EmptyTitle()).
-										FontSize(components.FontTitle).
-										Bold().
+									ui.Text(locales.EmptyTitle()).
+										Style(style.FontSize(components.FontTitle), style.FontWeight(style.Bold)).
 										Role(ui.RoleHeading).
 										Level(1)
-									ui.Text(c, locales.EmptyDetail()).
-										TextColor(t.TextMuted).
-										MaxWidth(440)
+									ui.Text(locales.EmptyDetail()).
+										Style(style.TextColor(style.Palette.TextMuted), style.MaxWidth(440))
 									label := locales.Open()
 									if w.Editor.Busy {
 										label = locales.Working()
 									}
-									ui.Row(c).
-										Margin(6, 0, 0, 0).
-										Gap(10).
-										AlignItems(ui.Center).
+									ui.Row().
+										Style(style.Margin(6, 0, 0, 0), style.Gap(10), style.Align(style.Center)).
 										Children(func() {
-											ui.PrimaryButton(c.Key("open-rom"), "").
+											ui.PrimaryButton("").
+												Key("open-rom").
 												Label(label).
 												Disabled(w.Editor.Busy || w.Actions.Open == nil).
-												OnClick(w.Actions.Open).
+												OnClick(binding.Action(w.Actions.Open)).
 												Children(func() {
 													components.ActionLabel(
-														c,
 														icons.Lucide.FolderOpen(),
 														label,
 													)
 												})
-											ui.Text(c, shortcut).
-												FontSize(components.FontCaption).
-												FontFeatures("tnum").
-												TextColor(t.TextMuted)
+											ui.Text(shortcut).
+												Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
 										})
 								})
 						})
 
-					ui.Column(c.Key("empty-editions")).
-						Padding(18, 0, 0, 0).
-						BorderWidth(1, 0, 0, 0).
-						BorderColor(t.Border).
-						Gap(10).
+					ui.Column().Key("empty-editions").
+						Style(style.Padding(18, 0, 0, 0), style.BorderColor(style.Palette.Border), style.Gap(10), style.BorderWidth(1, 0, 0, 0)).
 						Children(func() {
-							ui.Text(c, locales.EmptyEditions()).
-								FontSize(components.FontCaption).
-								FontWeight(600).
-								TextColor(t.TextMuted)
-							ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-								for _, edition := range supportedEditions {
-									ui.Box(c.Key(edition)).
-										Padding(4, 10).
-										Radius(max(t.Radius-1, 2)).
-										Background(components.StageSurface(t)).
-										Border(1, t.Border).
-										Children(func() {
-											ui.Text(c, edition).
-												Font("monospace").
-												FontSize(components.FontCaption).
-												FontWeight(600).
-												TextColor(t.Text)
-										})
-								}
-							})
+							ui.Text(locales.EmptyEditions()).
+								Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+							ui.Row().
+								Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+								Children(func() {
+									for _, edition := range supportedEditions {
+										ui.Box().Key(edition).
+											Style(style.Padding(4, 10), style.Radius(max(t.Radius-1, 2)), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+											Children(func() {
+												ui.Text(edition).
+													Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.Text))
+											})
+									}
+								})
 						})
 
-					ui.Column(c.Key("empty-capabilities")).
-						Padding(18, 0, 0, 0).
-						BorderWidth(1, 0, 0, 0).
-						BorderColor(t.Border).
-						Gap(12).
+					ui.Column().Key("empty-capabilities").
+						Style(style.Padding(18, 0, 0, 0), style.BorderColor(style.Palette.Border), style.Gap(12), style.BorderWidth(1, 0, 0, 0)).
 						Children(func() {
-							ui.Text(c, locales.EmptyCapabilities()).
-								FontSize(components.FontCaption).
-								FontWeight(600).
-								TextColor(t.TextMuted)
-							ui.Grid(c).
-								Columns(4).
-								Gap(14).
-								AlignItems(ui.Start).
+							ui.Text(locales.EmptyCapabilities()).
+								Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+							ui.Box().
+								Style(style.Columns(style.Repeat(4, style.Fr(1))), style.Gap(14), style.Align(style.Start)).
 								Children(func() {
 									for groupIndex, groupPages := range workspaceGroups {
 										group := workspaceGroup(groupIndex)
-										ui.Column(c.Key(group)).Gap(6).Children(func() {
-											ui.Text(c, workspaceGroupLabel(group)).
-												FontSize(components.FontCaption).
-												FontWeight(600).
-												TextColor(t.Text)
-											for _, destination := range groupPages {
-												ui.Text(c, locales.Label(string(destination))).
-													FontSize(components.FontCaption).
-													TextColor(t.TextMuted)
-											}
-										})
+										ui.Column().
+											Key(group).
+											Style(style.Gap(6)).
+											Children(func() {
+												ui.Text(workspaceGroupLabel(group)).
+													Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.Text))
+												for _, destination := range groupPages {
+													ui.Text(locales.Label(string(destination))).
+														Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+												}
+											})
 									}
 								})
 						})
@@ -142,18 +116,18 @@ func (w *Workspace) empty(c *ui.Context) {
 
 // emblem draws a compact 3x3 tactical-map crest with a single selected tile in
 // heraldic cobalt and a brass coordinate register mark.
-func emblem(c *ui.Context) {
-	t := c.Theme()
+func emblem() {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	stage := components.StageSurface(t)
-	border := t.Border
-	accent := t.Accent
-	warning := t.Warning
-	ui.Box(c.Key("tactical-emblem")).
-		Size(48, 48).
-		Shrink(0).
+	border := style.Palette.Border
+	accent := style.Palette.Accent
+	warning := style.Palette.Warning
+	ui.Box().Key("tactical-emblem").
+		Style(style.Width(48), style.Height(48), style.NoShrink(true)).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			p.Fill(r, stage, 6)
-			p.Stroke(r, border, 6, 1)
+			p.Border(r, border, 1, 6)
 			cell := float32(10)
 			gap := float32(2)
 			originX := r.X + (r.W-(3*cell+2*gap))/2
@@ -175,7 +149,7 @@ func emblem(c *ui.Context) {
 					case row == 0 && col == 2:
 						p.Fill(tile, warning.Alpha(0.75), 2)
 					default:
-						p.Stroke(tile, border, 2, 1)
+						p.Border(tile, border, 1, 2)
 					}
 				}
 			}

@@ -5,8 +5,10 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -21,7 +23,7 @@ type NumberCell struct {
 	Label    string
 	Help     string
 	Selected bool
-	Focus    *ui.Handle
+	Focus    *ui.Element
 	CanEdit  func() bool
 	Select   func()
 	Changed  func()
@@ -50,11 +52,11 @@ type numberCellEdit struct {
 type NumberCells struct {
 	drafts map[any]*numberCellDraft
 	active *numberCellEdit
-	focus  ui.Handle
+	focus  ui.Element
 	click  struct {
 		key   any
 		at    time.Time
-		scope *ui.Handle
+		scope *ui.Element
 	}
 }
 
@@ -97,12 +99,12 @@ func (cells *NumberCells) Forget(key any) {
 
 // Flush confirms focus leaving before the page constructs preview/apply
 // actions. A stale or busy domain binding retains its unconfirmed input.
-func (cells *NumberCells) Flush(c *ui.Context) {
-	if cells.click.scope != nil && !cells.click.scope.FocusWithin(c) {
+func (cells *NumberCells) Flush() {
+	if cells.click.scope != nil && !cells.click.scope.FocusWithin() {
 		cells.click.at = time.Time{}
 	}
 	edit := cells.active
-	if edit == nil || edit.fresh || cells.focus.FocusWithin(c) {
+	if edit == nil || edit.fresh || cells.focus.FocusWithin() {
 		return
 	}
 	draft := cells.drafts[edit.key]
@@ -182,7 +184,8 @@ func (cells *NumberCells) commit() bool {
 
 // Cell renders plain text until activation. Header, text and input share the
 // native table's trailing padding; the entire cell is the pointer target.
-func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
+func (cells *NumberCells) Cell(cell NumberCell) ui.Element {
+	c := ui.Current()
 	if cells.drafts == nil {
 		cells.drafts = make(map[any]*numberCellDraft)
 	}
@@ -200,30 +203,18 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 	draft.cell = cell
 	edit := cells.active
 	editing := edit != nil && edit.key == cell.Key && cell.editable()
-	vertical, horizontal := c.Theme().Space(1.5), c.Theme().Space(2.5)
-	box := ui.Row(c.Key("cell")).Grow(1).MinWidth(0).Height(26+2*vertical).
-		Margin(-vertical, -horizontal).
-		Padding(vertical, horizontal).AlignItems(ui.Center)
+	vertical, horizontal := ui.Untrack(c.Theme).
+		Space(1.5),
+		ui.Untrack(c.Theme).
+			Space(2.5)
+	box := ui.Row().
+		Key("cell").
+		Style(style.Grow(1), style.MinWidth(0), style.Height(26+2*vertical), style.Margin(-vertical, -horizontal), style.Padding(vertical, horizontal), style.Align(style.Center))
 	var control ui.Element
 	box.Children(func() {
 		if editing {
-			control = ui.TextInput(c.Key("input"), &draft.text).
-				Bind(&cells.focus).
-				Grow(1).
-				MinWidth(0).
-				Height(26).
-				Margin(0, -1).
-				Padding(3, 0).
-				TextAlign(ui.End).
-				FontFeatures("tnum").
-				TextColor(c.Theme().Text).
-				Label(cell.Label).
-				OnChange(func() {
-					draft.validate()
-					if cell.Changed != nil {
-						cell.Changed()
-					}
-				}).
+			input := binding.Text(&draft.text, ui.TextInput)
+			control = input.
 				OnTextKey(func(key ui.TextKey) bool {
 					if key.Mods != 0 {
 						return false
@@ -235,30 +226,47 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 					case ui.KeyEnter:
 						draft.text = key.Text()
 						if !cells.commit() {
+							binding.Changed()
 							return true
 						}
 					default:
 						return false
 					}
 					cells.active = nil
+					binding.Changed()
 					if cell.Focus != nil {
-						cell.Focus.Focus(c)
+						cell.Focus.Focus()
 					}
 					return true
+				}).Key("input").
+				Ref(&cells.focus).
+				Style(style.Grow(1), style.MinWidth(0), style.Height(26), style.Margin(0, -1), style.Padding(3, 0), style.TextAlign(style.End), style.FontFeatures("tnum"), style.TextColor(style.Palette.Text)).
+				Label(cell.Label).
+				OnChange(func() {
+					draft.validate()
+					if cell.Changed != nil {
+						cell.Changed()
+					}
 				})
+
+				// Moving to a different input does not itself change any draft.
+			// Give Flush a chance to confirm the value on that focus change.
+			ui.Watch(control.FocusWithin, func(focused, was bool) {
+				if was && !focused && cells.active == edit {
+					binding.Changed()
+				}
+			})
 			if edit.fresh {
-				cells.focus.SelectAll(c)
+				input.AutoFocus()
+				input.SetTextSelection(0, len([]rune(draft.text)))
 				edit.fresh = false
 			}
 			if problem := draft.problem(); problem != "" {
 				control.Error(problem).Tooltip(problem)
 			}
 		} else {
-			ui.Text(c, draft.text).
-				WidthPercent(100).
-				SingleLine().
-				TextAlign(ui.End).
-				FontFeatures("tnum")
+			ui.Text(draft.text).
+				Style(style.Width(style.Percent(100)), style.SingleLine(true), style.TextAlign(style.End), style.FontFeatures("tnum"))
 		}
 	})
 	if editing {
@@ -266,13 +274,13 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 	}
 	box.Label(cell.Label).Tooltip(cell.Help)
 	if problem := draft.problem(); problem != "" {
-		box.Background(c.Theme().Background).TextColor(c.Theme().Text).
-			Border(1, c.Theme().Danger).
-			Radius(c.Theme().Radius).Error(problem).Tooltip(problem)
-	} else if cell.Selected && cell.Focus != nil && cell.Focus.FocusWithin(c) && cell.editable() {
-		color := c.Theme().AccentText
+		box.Style(style.Background(style.Palette.Background), style.TextColor(style.Palette.Text), style.BorderWidth(1), style.BorderColor(style.Palette.Danger), style.Radius(ui.Untrack(c.Theme).Radius)).
+			Error(problem).
+			Tooltip(problem)
+	} else if cell.Selected && cell.Focus != nil && cell.Focus.FocusWithin() && cell.editable() {
+		color := style.Palette.AccentText
 		box.DrawOver(func(p *ui.Painter, r ui.Rect) {
-			p.Stroke(
+			p.Border(
 				ui.Rect{
 					X: r.X + 1,
 					Y: r.Y + 1,
@@ -280,12 +288,11 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 					H: r.H - 2,
 				},
 				color,
-				2,
-				1,
+				1, 2,
 			)
 		})
 	}
-	box.OnClick(func() {
+	box.OnClick(binding.Action(func() {
 		if cell.Select != nil {
 			cell.Select()
 		}
@@ -296,8 +303,8 @@ func (cells *NumberCells) Cell(c *ui.Context, cell NumberCell) ui.Element {
 			now.Sub(previousTime) <= 500*time.Millisecond {
 			cells.Begin(cell.Key)
 		} else if cell.Focus != nil {
-			cell.Focus.Focus(c)
+			cell.Focus.Focus()
 		}
-	})
+	}))
 	return box
 }

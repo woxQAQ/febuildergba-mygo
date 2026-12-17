@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -12,6 +13,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/itemicon"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -25,9 +27,9 @@ const (
 type itemIconState struct {
 	query       string
 	selected    int
-	list        ui.ListState
+	list        binding.Cursor
 	visible     []int
-	search      ui.Handle
+	search      ui.Element
 	source      itemicon.Table
 	previews    map[int]*itemIconPreview
 	uses        map[int][]records.Row
@@ -37,7 +39,7 @@ type itemIconState struct {
 	assetBound  bool
 	assetIcon   int
 	generation  uint64
-	usesList    ui.ListState
+	usesList    binding.Cursor
 	useSelected int
 }
 
@@ -72,26 +74,29 @@ func (target *itemIconTarget) current(state *editor.State) bool {
 	return err == nil && value == target.original
 }
 
-func (a *Page) itemNavigation(c *ui.Context) {
-	ui.Column(c.Key("item-navigation")).Fill().Children(func() {
-		ui.Row(c).Padding(12, 12, 0, 12).Children(func() {
-			ui.Tabs(c, &a.itemMode, locales.Label(string(records.Items)), locales.ItemIconTable()).
-				Label(locales.ItemNavigation()).
-				OnChange(func() {
-					a.form.textChoice = nil
-					a.panes[a.tab].layout.move = nil
-					if a.itemMode == itemRecords {
-						a.icons.target = nil
-						a.icons.imageEditor.Deactivate()
-					}
-				})
+func (a *Page) itemNavigation() {
+	ui.Column().
+		Key("item-navigation").
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			ui.Row().Style(style.Padding(12, 12, 0, 12)).Children(func() {
+				binding.Tabs(&a.itemMode, locales.Label(string(records.Items)), locales.ItemIconTable()).
+					Label(locales.ItemNavigation()).
+					OnChange(func() {
+						a.form.textChoice = nil
+						a.panes[a.tab].layout.move = nil
+						if a.itemMode == itemRecords {
+							a.icons.target = nil
+							a.icons.imageEditor.Deactivate()
+						}
+					})
+			})
+			if a.itemMode == itemIconTable {
+				a.iconRecords()
+			} else {
+				a.records()
+			}
 		})
-		if a.itemMode == itemIconTable {
-			a.iconRecords(c)
-		} else {
-			a.records(c)
-		}
-	})
 }
 
 func (a *Page) iconSource() *itemIconState {
@@ -176,95 +181,93 @@ func (state *itemIconState) caption(id int) string {
 	return strings.Join(names, ", ")
 }
 
-func (a *Page) iconRecords(c *ui.Context) {
+func (a *Page) iconRecords() {
 	state := a.iconSource()
-	ui.Column(c.Key("icon-records")).FillWidth().Grow(1).MinWidth(0).MinHeight(0).Gap(8).Padding(12).Children(func() {
-		components.TextDraft(
-			a.state,
-			ui.SearchField(c.Key("search"), &state.query).
-				Bind(&state.search).
-				Label(locales.ItemIconSearch()).
-				Placeholder(locales.ItemIconSearch()).
-				Disabled(a.state.Busy).
-				OnChange(func() {
-					state.list = ui.ListState{}
-				}),
-		)
-		if state.source.Err != nil {
-			ui.Text(c, components.ErrorText(state.source.Err)).
-				TextColor(c.Theme().Danger)
-			return
-		}
-		state.refresh()
-		rows := state.visible
-		state.list.Selected = &state.selected
-		state.list.Key = func(index int) any {
-			return rows[index]
-		}
-		columns := []ui.TableColumn{
-			{
-				ID:    "id",
-				Title: "ID",
-				Width: 44,
-				Fixed: true,
-			},
-			{
-				ID:    "image",
-				Title: "",
-				Width: 28,
-				Fixed: true,
-			},
-			{
-				ID:    "uses",
-				Title: locales.ItemIconUses(),
-			},
-		}
-		ui.Table(c.Key("icons"), &state.list, columns, len(rows), func(row, col int) {
-			id := rows[row]
-			switch col {
-			case 0:
-				ui.Textf(c, "%02X", id).FontFeatures("tnum")
-			case 1:
-				if preview := state.preview(a, id); preview.bitmap != nil {
-					ui.Image(c, preview.bitmap).
-						Size(24, 24).
-						Label(fmt.Sprintf("%s %02X", locales.ItemIconTable(), id))
-				}
-			case 2:
-				ui.Text(c, state.caption(id)).SingleLine()
+	ui.Column().
+		Key("icon-records").
+		Style(style.Width(style.Fill), style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(8), style.Padding(12)).
+		Children(func() {
+			components.TextDraft(
+				a.state,
+				binding.Text(&state.query, ui.SearchField).
+					Placeholder(locales.ItemIconSearch()).Key("search").
+					Ref(&state.search).
+					Label(locales.ItemIconSearch()).
+					Disabled(a.state.Busy).
+					OnChange(func() {
+						state.list = binding.Cursor{}
+					}),
+			)
+			if state.source.Err != nil {
+				ui.Text(components.ErrorText(state.source.Err)).
+					Style(style.TextColor(style.Palette.Danger))
+				return
 			}
-		}).
-			Grow(1).
-			MinHeight(0).
-			Label(locales.ItemIconTable())
-		components.RecordCount(c, len(rows))
-	})
+			state.refresh()
+			rows := state.visible
+			state.list.Selected = &state.selected
+			state.list.Key = func(index int) any {
+				return rows[index]
+			}
+			columns := []ui.TableColumn{
+				{
+					ID:    "id",
+					Title: "ID",
+					Width: 44,
+					Fixed: true,
+				},
+				{
+					ID:    "image",
+					Title: "",
+					Width: 28,
+					Fixed: true,
+				},
+				{
+					ID:    "uses",
+					Title: locales.ItemIconUses(),
+				},
+			}
+			binding.Table(&state.list, columns, len(rows), func(row, col int) {
+				id := rows[row]
+				switch col {
+				case 0:
+					ui.Textf("%02X", id).Style(style.FontFeatures("tnum"))
+				case 1:
+					if preview := state.preview(a, id); preview.bitmap != nil {
+						ui.Image(preview.bitmap).
+							Style(style.Width(24), style.Height(24)).
+							Label(fmt.Sprintf("%s %02X", locales.ItemIconTable(), id))
+					}
+				case 2:
+					ui.Text(state.caption(id)).Style(style.SingleLine(true))
+				}
+			}).Key("icons").
+				Style(style.Grow(1), style.MinHeight(0)).
+				Label(locales.ItemIconTable())
+			components.RecordCount(len(rows))
+		})
 }
 
-func (a *Page) iconDetails(c *ui.Context) {
+func (a *Page) iconDetails() {
 	state := a.iconSource()
 	rows := state.visible
 	available := components.ContentWidth(
-		c,
 		a.state,
 		a.panes[a.tab].sidebar.Width(),
 		32,
 	)
-	ui.Column(c.Key("icon-details")).
-		Grow(1).
-		MinHeight(0).
-		Padding(16).
-		Gap(16).
+	ui.Column().Key("icon-details").
+		Style(style.Grow(1), style.MinHeight(0), style.Padding(16), style.Gap(16)).
 		Children(func() {
 			if state.source.Err != nil {
 				state.imageEditor.Deactivate()
-				components.InlineError(c, state.source.Err)
+				components.InlineError(state.source.Err)
 				return
 			}
 			if len(rows) == 0 || state.selected < 0 ||
 				state.selected >= len(rows) {
 				state.imageEditor.Deactivate()
-				components.EmptyPane(c, locales.NoResults())
+				components.EmptyPane(locales.NoResults())
 				return
 			}
 			id := rows[state.selected]
@@ -272,7 +275,7 @@ func (a *Page) iconDetails(c *ui.Context) {
 			if !state.assetBound || state.assetIcon != id {
 				a.cancelIconEdit()
 				state.assetBound, state.assetIcon = true, id
-				state.usesList, state.useSelected = ui.ListState{}, -1
+				state.usesList, state.useSelected = binding.Cursor{}, -1
 			}
 			state.imageEditor.SetTarget(
 				a.state,
@@ -281,12 +284,11 @@ func (a *Page) iconDetails(c *ui.Context) {
 					ID:   id,
 				},
 			)
-			components.PageHeader(c.Key("icon-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				ID:    fmt.Sprintf("%02X", id),
 				Title: locales.ItemIconSingle(),
 			})
 			components.SplitPane(
-				c.Key("icon-content"),
 				available,
 				components.SplitPaneOptions{
 					Breakpoint:      680,
@@ -296,70 +298,63 @@ func (a *Page) iconDetails(c *ui.Context) {
 					FillHeight:      true,
 				},
 				func(_ float32) {
-					ui.Scroll(c.Key("icon-artwork")).
-						Grow(1).
-						Gap(16).
-						MinHeight(0).
-						MinWidth(0).
+					binding.ScrollView("icon-artwork").
+						Style(style.Grow(1), style.Gap(16), style.MinHeight(0), style.MinWidth(0)).
 						Children(func() {
-							a.iconArtwork(c, id, preview)
+							a.iconArtwork(id, preview)
 						})
 				},
 				func(_ float32) {
-					ui.Column(c.Key("icon-users")).
-						Gap(8).
-						MinWidth(0).
-						MinHeight(0).
-						Grow(1).
+					ui.Column().Key("icon-users").
+						Style(style.Gap(8), style.MinWidth(0), style.MinHeight(0), style.Grow(1)).
 						Children(func() {
-							a.iconUses(c, id)
+							a.iconUses(id)
 						})
 				},
 			)
 		})
 }
 
-func (a *Page) iconArtwork(c *ui.Context, id int, preview *itemIconPreview) {
+func (a *Page) iconArtwork(id int, preview *itemIconPreview) {
+	c := ui.Current()
 	state := &a.icons
 	if preview.err != nil {
-		ui.Text(c, components.ErrorText(preview.err)).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(preview.err)).
+			Style(style.TextColor(style.Palette.Danger))
 	}
-	ui.Row(c).Wrap().Gap(16).AlignItems(ui.Start).Children(func() {
-		if preview.bitmap != nil {
-			t := c.Theme()
-			ui.Box(c).
-				Padding(10).
-				Background(components.StageSurface(t)).
-				Border(1, t.Border).
-				Radius(t.Radius).
-				Shrink(0).
-				Children(func() {
-					ui.Image(c, preview.bitmap).
-						Size(128, 128).
-						Label(locales.ImagePreview())
-				})
-		}
-		ui.Column(c).Gap(12).Grow(1).MinWidth(176).Children(func() {
+	ui.Row().
+		Style(style.Wrap(true), style.Gap(16), style.Align(style.Start)).
+		Children(func() {
 			if preview.bitmap != nil {
-				state.imageEditor.RenderButtons(
-					c,
-					a.state,
-					graphics.Ref{
-						Kind: graphics.ItemIcon,
-						ID:   id,
-					},
-					a.iconAssetActions(),
-				)
+				t := ui.Untrack(c.Theme)
+				ui.Box().
+					Style(style.Padding(10), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.NoShrink(true)).
+					Children(func() {
+						ui.Image(preview.bitmap).
+							Style(style.Width(128), style.Height(128)).
+							Label(locales.ImagePreview())
+					})
 			}
-			a.iconTargetActions(c, id, preview)
+			ui.Column().
+				Style(style.Gap(12), style.Grow(1), style.MinWidth(176)).
+				Children(func() {
+					if preview.bitmap != nil {
+						state.imageEditor.RenderButtons(
+							a.state,
+							graphics.Ref{
+								Kind: graphics.ItemIcon,
+								ID:   id,
+							},
+							a.iconAssetActions(),
+						)
+					}
+					a.iconTargetActions(id, preview)
+				})
 		})
-	})
-	state.imageEditor.RenderPreview(c, a.state)
+	state.imageEditor.RenderPreview(a.state)
 }
 
 func (a *Page) iconTargetActions(
-	c *ui.Context,
 	id int,
 	preview *itemIconPreview,
 ) {
@@ -367,10 +362,10 @@ func (a *Page) iconTargetActions(
 	if target == nil {
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.PrimaryButton(c, locales.ItemIconUseFor(target.name)).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.PrimaryButton(locales.ItemIconUseFor(target.name)).
 			Disabled(a.state.Busy || preview.err != nil || !target.current(a.state)).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if a.state.Busy {
 					return
 				}
@@ -391,30 +386,31 @@ func (a *Page) iconTargetActions(
 				}
 				a.Open(records.Items, target.item)
 				a.form.itemIcon.Focus()
-			})
-		ui.Button(c, locales.ItemIconReturn()).
-			OnClick(func() {
+			}))
+		ui.Button(locales.ItemIconReturn()).
+			OnClick(binding.Action(func() {
 				a.Open(records.Items, target.item)
 				a.form.itemIcon.Focus()
-			})
+			}))
 	})
 	if !target.current(a.state) {
-		ui.Text(c, components.ErrorText(rom.ErrStale)).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(components.ErrorText(rom.ErrStale)).
+			Style(style.TextColor(style.Palette.TextMuted))
 	}
 }
 
-func (a *Page) iconUses(c *ui.Context, id int) {
+func (a *Page) iconUses(id int) {
 	state := &a.icons
-	components.SectionHeader(c, locales.ItemIconUses(), "", nil)
+	components.SectionHeader(locales.ItemIconUses(), "", nil)
 	if state.usesErr != nil {
-		ui.Text(c, components.ErrorText(state.usesErr)).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(state.usesErr)).
+			Style(style.TextColor(style.Palette.Danger))
 		return
 	}
 	uses := state.uses[id]
 	if len(uses) == 0 {
-		ui.Text(c, locales.ItemIconUnused()).TextColor(c.Theme().TextMuted)
+		ui.Text(locales.ItemIconUnused()).
+			Style(style.TextColor(style.Palette.TextMuted))
 		return
 	}
 	state.usesList.Selected = &state.useSelected
@@ -424,25 +420,27 @@ func (a *Page) iconUses(c *ui.Context, id int) {
 	state.usesList.Label = func(index int) string {
 		return fmt.Sprintf("%02X · %s", uses[index].ID, uses[index].Name)
 	}
-	ui.List(c.Key("uses"), &state.usesList, len(uses), func(index int) {
+	binding.List(&state.usesList, len(uses), func(index int) {
 		row := uses[index]
-		ui.Row(c).
-			WidthPercent(100).
-			Gap(10).
-			Padding(4, 6).
-			Cursor(ui.CursorPointer).
-			OnClick(func() {
+		ui.Row().
+			Style(style.Width(style.Percent(100)), style.Gap(10), style.Padding(4, 6), style.Cursor(style.CursorPointer)).
+			OnClick(binding.Action(func() {
 				a.Open(records.Items, row.ID)
-			}).
+			})).
 			Children(func() {
-				ui.Textf(c, "%02X", row.ID).Width(36).FontFeatures("tnum")
-				ui.Text(c, row.Name).SingleLine().Grow(1).MinWidth(0)
+				ui.Textf("%02X", row.ID).
+					Style(style.Width(36), style.FontFeatures("tnum"))
+				ui.Text(row.Name).
+					Style(style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 			})
-	}).Grow(1).MinHeight(0).Label(fmt.Sprintf("%s %02X", locales.ItemIconUses(), id)).OnSubmit(func() {
-		if state.useSelected >= 0 && state.useSelected < len(uses) {
-			a.Open(records.Items, uses[state.useSelected].ID)
-		}
-	})
+	}).Key("uses").
+		Style(style.Grow(1), style.MinHeight(0)).
+		Label(fmt.Sprintf("%s %02X", locales.ItemIconUses(), id)).
+		OnShortcut(0, ui.KeyEnter, binding.Action(func() {
+			if state.useSelected >= 0 && state.useSelected < len(uses) {
+				a.Open(records.Items, uses[state.useSelected].ID)
+			}
+		}))
 }
 
 func (a *Page) cancelIconEdit() {
@@ -510,7 +508,7 @@ func (a *Page) openItemIcon(icon, item int) {
 	a.iconSource()
 	a.icons.visible = a.icons.rows()
 	a.icons.selected = icon
-	a.icons.list.ScrollTo(icon, ui.Center)
+	a.icons.list.ScrollTo(icon, style.Center)
 	a.icons.search.Focus()
 	a.icons.target = &itemIconTarget{
 		session:  a.state.Session,

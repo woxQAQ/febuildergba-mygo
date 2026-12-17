@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -59,7 +60,6 @@ func (page *Page) worldMapOptions(field event.ScriptField) ([]int64, []string) {
 }
 
 func (page *Page) worldMapLink(
-	c *ui.Context,
 	draft *draftState,
 	field event.ScriptField,
 	value int64,
@@ -70,9 +70,10 @@ func (page *Page) worldMapLink(
 	if field.Target == event.ScriptWorldMapRouteTarget {
 		label = "script_wm_open_route_resource"
 	}
-	ui.Button(c.Key(field.ID), locales.Label(label)+" · "+locales.Label(field.ID)).
+	ui.Button(locales.Label(label) + " · " + locales.Label(field.ID)).
+		Key(field.ID).
 		Disabled(page.state.Busy || !valid || !draft.data.Current(page.state.Session.Events) || page.openWorldMap == nil).
-		OnClick(func() {
+		OnClick(binding.Action(func() {
 			page.openWorldMap(field.Target, int(value))
-		})
+		}))
 }

@@ -5,12 +5,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -33,7 +35,6 @@ func portraitValue(p *portrait.Portrait, name string) int64 {
 }
 
 func (page *Page) number(
-	c *ui.Context,
 	p *portrait.Portrait,
 	v *viewState,
 	name string,
@@ -75,14 +76,7 @@ func (page *Page) number(
 			v.part = 1
 		}
 	}
-	input := ui.TextInput(c.Key(name), &draft.text).
-		Width(64).
-		Height(26).
-		Padding(3, 6).
-		FontFeatures("tnum").
-		TextAlign(ui.End).
-		Label(locales.Label(name)).
-		Disabled(page.state.Busy).
+	input := binding.Text(&draft.text, ui.TextInput).
 		OnTextKey(func(k ui.TextKey) bool {
 			switch {
 			case k.Key == ui.KeyZ && k.Mods == ui.Cmd:
@@ -106,10 +100,14 @@ func (page *Page) number(
 				draft.value = current
 				draft.invalid = false
 				draft.epoch = page.state.HistoryEpoch
-				k.SetText(strconv.FormatInt(current, 10))
+				draft.text = strconv.FormatInt(current, 10)
+				k.SetText(draft.text)
 			}
 			return true
-		}).
+		}).Key(name).
+		Style(style.Width(64), style.Height(26), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).
+		Label(locales.Label(name)).
+		Disabled(page.state.Busy).
 		OnChange(func() {
 			parsed, err := input.ParseInteger(draft.text)
 			if err != nil || parsed < 0 || parsed > 255 {
@@ -118,13 +116,22 @@ func (page *Page) number(
 			}
 			commit(parsed)
 		})
-	if input.Focused() {
+	ui.Watch(input.Focused, func(focused, _ bool) {
+		if !focused {
+			return
+		}
+		before := v.part
+
 		if name == mouthXField || name == mouthYField {
 			v.part = 0
 		} else if name != blinkField {
 			v.part = 1
 		}
-	}
+
+		if before != v.part {
+			binding.Changed()
+		}
+	})
 	if draft.invalid {
 		message := locales.AllowedRange() + ": 0…255"
 		input.Error(message).Tooltip(message)
@@ -135,12 +142,12 @@ func (page *Page) number(
 }
 
 func (page *Page) positionInputs(
-	c *ui.Context,
 	p *portrait.Portrait,
 	v *viewState,
 ) {
-	ui.Column(c).Gap(8).Children(func() {
-		ui.Text(c, locales.Label("portrait_position")).Bold()
+	ui.Column().Style(style.Gap(8)).Children(func() {
+		ui.Text(locales.Label("portrait_position")).
+			Style(style.FontWeight(style.Bold))
 		parts := []struct {
 			label string
 			name  string
@@ -160,28 +167,26 @@ func (page *Page) positionInputs(
 			)
 		}
 		for _, part := range parts {
-			ui.Row(c.Key(part.name)).
-				Gap(6).
-				AlignItems(ui.Center).
+			ui.Row().Key(part.name).
+				Style(style.Gap(6), style.Align(style.Center)).
 				Children(func() {
-					ui.Text(c, locales.Label(part.label)).
-						MinWidth(52)
-					ui.Text(c, "X").FontSize(components.FontCaption)
-					page.number(c, p, v, part.name+"_x")
-					ui.Text(c, "Y").FontSize(components.FontCaption)
-					page.number(c, p, v, part.name+"_y")
+					ui.Text(locales.Label(part.label)).
+						Style(style.MinWidth(52))
+					ui.Text("X").Style(style.FontSize(components.FontCaption))
+					page.number(p, v, part.name+"_x")
+					ui.Text("Y").Style(style.FontSize(components.FontCaption))
+					page.number(p, v, part.name+"_y")
 				})
 		}
 	})
 }
 
 func (page *Page) blinkInput(
-	c *ui.Context,
 	p *portrait.Portrait,
 	v *viewState,
 ) {
-	ui.Column(c).Gap(8).Children(func() {
-		ui.Text(c, locales.Label(blinkField)).Bold()
+	ui.Column().Style(style.Gap(8)).Children(func() {
+		ui.Text(locales.Label(blinkField)).Style(style.FontWeight(style.Bold))
 		label := fmt.Sprintf("%d", p.Blink)
 		switch p.Blink {
 		case 1:
@@ -199,8 +204,8 @@ func (page *Page) blinkInput(
 		if p.Blink != 1 && p.Blink != 6 {
 			options = append(options, label)
 		}
-		ui.Select(c.Key("blink"), &v.blink, options).
-			WidthPercent(100).
+		binding.Choice(&v.blink, options).Key("blink").
+			Style(style.Width(style.Percent(100))).
 			Label(locales.PortraitTable() + " / " + locales.Label(blinkField)).
 			Disabled(page.state.Busy).
 			OnChange(func() {
@@ -222,103 +227,116 @@ func (page *Page) blinkInput(
 	})
 }
 
-func (page *Page) inspector(c *ui.Context, p *portrait.Portrait, v *viewState) {
-	page.inspectorErrors(c, p)
-	page.inspectorSummary(c, p)
+func (page *Page) inspector(p *portrait.Portrait, v *viewState) {
+	page.inspectorErrors(p)
+	page.inspectorSummary(p)
 	if len(p.Fields) > 0 {
-		page.inspectorSection(c.Key("position"), func() {
-			page.positionInputs(c, p, v)
+		page.inspectorSection(func() {
+			page.positionInputs(p, v)
 			if p.HasEyes {
-				page.blinkInput(c, p, v)
+				page.blinkInput(p, v)
 			}
 		})
 	}
 	if len(p.Palette) > 0 {
-		page.inspectorSection(c.Key("palette"), func() {
-			page.paletteSection(c, p)
+		page.inspectorSection(func() {
+			page.paletteSection(p)
 		})
 	}
-	page.inspectorSection(c.Key("uses"), func() {
-		page.usesSection(c, p)
+	page.inspectorSection(func() {
+		page.usesSection(p)
 	})
 }
 
-func (page *Page) inspectorSection(c *ui.Context, content func()) {
-	ui.Column(c).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(10).
-		Padding(12, 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).
-		BorderColor(c.Theme().Border).
+func (page *Page) inspectorSection(content func()) {
+	ui.Column().
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(10), style.Padding(12, 0, 0, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
 		Children(content)
 }
 
-func (page *Page) inspectorErrors(c *ui.Context, p *portrait.Portrait) {
+func (page *Page) inspectorErrors(p *portrait.Portrait) {
 	for _, resource := range p.Resources {
 		if resource.Err != nil {
-			ui.Text(c, locales.Label(resource.Label)+": "+components.ErrorText(resource.Err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
+			ui.Text(locales.Label(resource.Label)+": "+components.ErrorText(resource.Err)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 		}
 	}
 }
 
-func (page *Page) inspectorSummary(c *ui.Context, p *portrait.Portrait) {
+func (page *Page) inspectorSummary(p *portrait.Portrait) {
 	var specs []string
 	if p.Main != nil {
 		b := p.Main.Bounds()
-		specs = append(specs, fmt.Sprintf("%s %d×%d", locales.Label("portrait_main"), b.Dx(), b.Dy()))
+		specs = append(
+			specs,
+			fmt.Sprintf(
+				"%s %d×%d",
+				locales.Label("portrait_main"),
+				b.Dx(),
+				b.Dy(),
+			),
+		)
 	}
 	if p.Mini != nil && !p.Entry.ClassCard {
 		b := p.Mini.Bounds()
-		specs = append(specs, fmt.Sprintf("%s %d×%d", locales.Label("portrait_mini"), b.Dx(), b.Dy()))
+		specs = append(
+			specs,
+			fmt.Sprintf(
+				"%s %d×%d",
+				locales.Label("portrait_mini"),
+				b.Dx(),
+				b.Dy(),
+			),
+		)
 	}
 	if p.Sheet != nil {
 		b := p.Sheet.Bounds()
-		specs = append(specs, fmt.Sprintf("%s %d×%d", locales.Label("portrait_sheet"), b.Dx(), b.Dy()))
+		specs = append(
+			specs,
+			fmt.Sprintf(
+				"%s %d×%d",
+				locales.Label("portrait_sheet"),
+				b.Dx(),
+				b.Dy(),
+			),
+		)
 	}
-	ui.Column(c.Key("summary")).WidthPercent(100).MinWidth(0).Gap(4).Children(func() {
-		ui.Text(c, portraitKind(p.Entry)).
-			FontSize(components.FontCaption).
-			FontWeight(600)
-		if len(specs) > 0 {
-			ui.Text(c, strings.Join(specs, " · ")).
-				FontSize(components.FontCaption).
-				FontFeatures("tnum").
-				TextColor(c.Theme().TextMuted)
-		}
-	})
+	ui.Column().
+		Key("summary").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(4)).
+		Children(func() {
+			ui.Text(portraitKind(p.Entry)).
+				Style(style.FontSize(components.FontCaption), style.FontWeight(600))
+			if len(specs) > 0 {
+				ui.Text(strings.Join(specs, " · ")).
+					Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+			}
+		})
 }
 
-func (page *Page) paletteSection(c *ui.Context, p *portrait.Portrait) {
-	t := c.Theme()
-	ui.Row(c).WidthPercent(100).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.Label("portrait_palette")).Bold().Grow(1)
-		ui.Textf(c, "%d", len(p.Palette)).
-			FontSize(components.FontCaption).
-			FontFeatures("tnum").
-			TextColor(t.TextMuted)
-	})
-	ui.Grid(c.Key("swatches")).
-		Columns(8).
-		GapX(4).
-		GapY(4).
-		WidthPercent(100).
-		MinWidth(0).
+func (page *Page) paletteSection(p *portrait.Portrait) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Row().
+		Style(style.Width(style.Percent(100)), style.Align(style.Center)).
+		Children(func() {
+			ui.Text(locales.Label("portrait_palette")).
+				Style(style.FontWeight(style.Bold), style.Grow(1))
+			ui.Textf("%d", len(p.Palette)).
+				Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+		})
+	ui.Box().Key("swatches").
+		Style(style.Columns(style.Repeat(8, style.Fr(1))), style.GapX(4), style.GapY(4), style.Width(style.Percent(
+			100)), style.MinWidth(0)).
 		Children(func() {
 			for index, value := range p.Palette {
 				hex := fmt.Sprintf("#%02X%02X%02X", value.R, value.G, value.B)
 				tip := fmt.Sprintf("#%d  %s", index, hex)
-				box := ui.Box(c.Key(index)).
-					WidthPercent(100).
-					Height(26).
-					Radius(max(t.Radius-2, 2)).
-					Background(ui.Hex(hex)).
-					Border(1, t.Border).
+				box := ui.Box().Key(index).
+					Style(style.Width(style.Percent(100)), style.Height(26), style.Radius(max(t.Radius-2, 2)), style.Background(style.Hex(hex)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 					Tooltip(tip)
 				if index == 0 {
-					color := t.TextMuted
+					color := style.Palette.TextMuted
 					box.Tooltip(locales.Label("portrait_transparent") + " (" + hex + ")").
 						DrawOver(func(p *ui.Painter, r ui.Rect) {
 							p.Line(r.X, r.Y+r.H, r.X+r.W, r.Y, 1, color)
@@ -328,69 +346,58 @@ func (page *Page) paletteSection(c *ui.Context, p *portrait.Portrait) {
 		})
 }
 
-func (page *Page) usesSection(c *ui.Context, p *portrait.Portrait) {
-	t := c.Theme()
-	ui.Row(c).WidthPercent(100).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.PortraitUses()).Bold().Grow(1)
-		if len(p.Entry.Uses) > 0 {
-			ui.Textf(c, "%d", len(p.Entry.Uses)).
-				FontSize(components.FontCaption).
-				FontFeatures("tnum").
-				TextColor(t.TextMuted)
-		}
-	})
+func (page *Page) usesSection(p *portrait.Portrait) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Row().
+		Style(style.Width(style.Percent(100)), style.Align(style.Center)).
+		Children(func() {
+			ui.Text(locales.PortraitUses()).
+				Style(style.FontWeight(style.Bold), style.Grow(1))
+			if len(p.Entry.Uses) > 0 {
+				ui.Textf("%d", len(p.Entry.Uses)).
+					Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+			}
+		})
 	if len(p.Entry.Uses) == 0 {
-		ui.Text(c, locales.PortraitNoKnownUses()).
-			FontSize(components.FontCaption).
-			TextColor(t.TextMuted)
+		ui.Text(locales.PortraitNoKnownUses()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		return
 	}
-	ui.Column(c.Key("use-list")).WidthPercent(100).MinWidth(0).Gap(2).Children(func() {
-		for _, use := range p.Entry.Uses {
-			label := page.useLabel(use)
-			btn := ui.ButtonBase(c.Key(use)).
-				WidthPercent(100).
-				Height(28).
-				Padding(0, 8).
-				Radius(t.Radius).
-				FocusRing(true).
-				Label(label).
-				Tooltip(locales.Label(use.Field)).
-				Disabled(page.state.Busy).
-				OnClick(func() {
-					page.openRecord(records.Kind(use.Kind), use.ID)
+	ui.Column().
+		Key("use-list").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(2)).
+		Children(func() {
+			for _, use := range p.Entry.Uses {
+				label := page.useLabel(use)
+				btn := ui.ButtonBase().Key(use).
+					Style(style.Width(style.Percent(100)), style.Height(28), style.Padding(0, 8), style.Radius(t.Radius)).
+					FocusRing(true).
+					Label(label).
+					Tooltip(locales.Label(use.Field)).
+					Disabled(page.state.Busy).
+					OnClick(binding.Action(func() {
+						page.openRecord(records.Kind(use.Kind), use.ID)
+					}))
+				btn.Style(
+					style.Hover(style.Background(style.Palette.SurfaceHover)),
+					style.Pressed(
+						style.Background(style.Palette.SurfacePressed),
+					),
+				)
+				iconColor := style.Palette.TextMuted
+				btn.Children(func() {
+					ui.Row().
+						Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(6), style.Align(style.Center)).
+						Children(func() {
+							ui.Text(label).
+								Style(style.FontSize(components.FontCaption), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+							ui.Icon(icons.Lucide.ArrowUpRight()).
+								Style(style.Width(14), style.Height(14), style.TextColor(iconColor), style.NoShrink(true))
+						})
 				})
-			if !page.state.Busy {
-				if btn.Pressed() {
-					btn.Background(t.SurfacePressed)
-				} else if btn.Hovered() {
-					btn.Background(t.SurfaceHover)
-				}
 			}
-			iconColor := t.TextMuted
-			if !page.state.Busy && btn.Hovered() {
-				iconColor = t.Accent
-			}
-			btn.Children(func() {
-				ui.Row(c).
-					WidthPercent(100).
-					MinWidth(0).
-					Gap(6).
-					AlignItems(ui.Center).
-					Children(func() {
-						ui.Text(c, label).
-							FontSize(components.FontCaption).
-							SingleLine().
-							Grow(1).
-							MinWidth(0)
-						ui.Icon(c, icons.Lucide.ArrowUpRight()).
-							Size(14, 14).
-							TextColor(iconColor).
-							Shrink(0)
-					})
-			})
-		}
-	})
+		})
 }
 
 func (page *Page) useLabel(use graphics.Use) string {

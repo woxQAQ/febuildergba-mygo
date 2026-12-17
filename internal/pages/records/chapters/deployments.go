@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -19,7 +21,7 @@ type entryDraft struct {
 	preview      *deployment.Plan
 	selected     int
 	lastSelected int
-	list         ui.ListState
+	list         binding.Cursor
 	inputs       map[inputKey]*numberDraft
 	pathMode     int
 	paths        map[int]*pathState
@@ -96,13 +98,12 @@ func (v *Page) caption(group deployment.Group) string {
 }
 
 func (v *Page) group(
-	c *ui.Context,
 	state *editor.State,
 ) (deployment.Group, bool) {
 	if v.err != nil {
-		ui.Text(c, components.ErrorText(v.err)).
+		ui.Text(components.ErrorText(v.err)).
 			Tooltip(v.err.Error()).
-			TextColor(c.Theme().Danger)
+			Style(style.TextColor(style.Palette.Danger))
 		return deployment.Group{}, false
 	}
 	if len(v.resource.Groups) == 0 {
@@ -132,17 +133,16 @@ func (v *Page) group(
 	if !slices.Contains(options, selection.choice) {
 		selection.choice = options[selected]
 	}
-	ui.Row(c.Key("deployment-source")).
-		Wrap().
-		Gap(8).
-		AlignItems(ui.Center).
+	ui.Row().Key("deployment-source").
+		Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 		Children(func() {
-			ui.Text(c, locales.DeployEntry()).
-				Bold().
+			ui.Text(locales.DeployEntry()).
+				Style(style.FontWeight(style.Bold)).
 				Tooltip(locales.DeployScope())
-			ui.Select(c.Key("deployment-entry"), &selection.choice, options).
-				Label(locales.Deployments() + " / " + locales.DeployEntry()).
-				Width(520).MaxWidthPercent(100).Disabled(state.Busy).
+			binding.Choice(&selection.choice, options).Key("deployment-entry").
+				Label(locales.Deployments()+" / "+locales.DeployEntry()).
+				Style(style.Width(520), style.MaxWidth(style.Percent(100))).
+				Disabled(state.Busy).
 				OnChange(func() {
 					if index := slices.Index(
 						options,
@@ -176,7 +176,6 @@ func (e *entryDraft) invalid() bool {
 }
 
 func (v *Page) actions(
-	c *ui.Context,
 	state *editor.State,
 	group deployment.Group,
 	entry *entryDraft,
@@ -184,35 +183,36 @@ func (v *Page) actions(
 	stale := !entry.data.Current(state.Session.Deployments)
 	disabled := state.Busy || stale
 	if stale {
-		ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+		ui.Text(locales.DeployStale()).
+			Style(style.TextColor(style.Palette.Danger))
 	}
 	if entry.data.Modified() || stale || entry.invalid() {
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Button(c, locales.DeployPreview()).
-				Disabled(disabled || entry.invalid() || !entry.data.Modified()).
-				OnClick(func() {
-					preview, err := state.Session.Deployments.Plan(
-						entry.data,
-					)
-					entry.preview = preview
-					state.SetErr(err)
-				})
-			ui.Button(c, locales.DeployReload()).
-				Disabled(state.Busy).
-				OnClick(func() {
-					delete(v.entries, group.Pointer)
-				})
-			if entry.data.Modified() {
-				ui.Text(c, locales.DeployDraft()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-			}
-		})
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.Button(locales.DeployPreview()).
+					Disabled(disabled || entry.invalid() || !entry.data.Modified()).
+					OnClick(binding.Action(func() {
+						preview, err := state.Session.Deployments.Plan(
+							entry.data,
+						)
+						entry.preview = preview
+						state.SetErr(err)
+					}))
+				ui.Button(locales.DeployReload()).
+					Disabled(state.Busy).
+					OnClick(binding.Action(func() {
+						delete(v.entries, group.Pointer)
+					}))
+				if entry.data.Modified() {
+					ui.Text(locales.DeployDraft()).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+				}
+			})
 	}
 }
 
 func (v *Page) preview(
-	c *ui.Context,
 	state *editor.State,
 	group deployment.Group,
 	entry *entryDraft,
@@ -221,42 +221,42 @@ func (v *Page) preview(
 		return
 	}
 	preview := entry.preview
-	components.ReviewSurface(c.Key("deployment-preview")).Children(func() {
-		ui.Text(c, locales.DeployPreview()).Bold()
-		ui.Textf(c, "%s: %d → %d · 0x%08X · %d B", locales.Deployments(), preview.Before(), preview.After(), preview.Destination(), preview.Length()).
-			FontFeatures("tnum").
+	components.ReviewSurface().Children(func() {
+		ui.Text(locales.DeployPreview()).Style(style.FontWeight(style.Bold))
+		ui.Textf("%s: %d → %d · 0x%08X · %d B", locales.Deployments(), preview.Before(), preview.After(), preview.Destination(), preview.Length()).
+			Style(style.FontFeatures("tnum")).
 			Selectable()
-		ui.Text(c, locales.DeployPreviewScope()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.Text(c, locales.DeployUses()).Bold()
-		ui.Row(c).Wrap().Gap(8).Children(func() {
+		ui.Text(locales.DeployPreviewScope()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		ui.Text(locales.DeployUses()).Style(style.FontWeight(style.Bold))
+		ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 			for _, use := range preview.Uses() {
-				ui.Button(c, fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
+				ui.Button(fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
 					Disabled(state.Busy).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						v.nav.Jump(records.Chapters, use.Chapter)
-					})
+					}))
 			}
 		})
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c, locales.DeployApply()).
-				Disabled(state.Busy || !entry.data.Current(state.Session.Deployments) || entry.invalid()).
-				OnClick(func() {
-					if state.SetErr(state.Edit(func() error {
-						return state.Session.Deployments.Apply(
-							preview,
-						)
-					})); state.Err == nil {
-						delete(v.entries, group.Pointer)
-						state.HistoryEpoch++
-					}
-				})
-			ui.Button(c, locales.Cancel()).
-				Disabled(state.Busy).
-				OnClick(func() {
-					entry.preview = nil
-				})
-		})
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(locales.DeployApply()).
+					Disabled(state.Busy || !entry.data.Current(state.Session.Deployments) || entry.invalid()).
+					OnClick(binding.Action(func() {
+						if state.SetErr(state.ApplyDraft(func() error {
+							return state.Session.Deployments.Apply(
+								preview,
+							)
+						})); state.Err == nil {
+							delete(v.entries, group.Pointer)
+						}
+					}))
+				ui.Button(locales.Cancel()).
+					Disabled(state.Busy).
+					OnClick(binding.Action(func() {
+						entry.preview = nil
+					}))
+			})
 	})
 }

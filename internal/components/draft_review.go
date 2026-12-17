@@ -1,8 +1,10 @@
 package components
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -10,8 +12,8 @@ import (
 // DraftReview shares preview, continue-editing and discard controls. The owner
 // retains the draft and immutable plan, validates its source and commits changes.
 type DraftReview struct {
-	preview ui.Handle
-	edit    ui.Handle
+	preview ui.Element
+	edit    ui.Element
 }
 
 type DraftReviewActions struct {
@@ -26,51 +28,47 @@ type DraftReviewActions struct {
 }
 
 func (view *DraftReview) Render(
-	c *ui.Context,
 	state *editor.State,
 	actions DraftReviewActions,
 ) {
-	t := c.Theme()
-	ui.Column(c.Key(view)).Gap(8).Children(func() {
+	ui.Column().Key(view).Style(style.Gap(8)).Children(func() {
 		if actions.Reviewed && actions.Stale {
-			NoticeBanner(c.Key("stale"), t.Danger, locales.DraftReviewStale())
+			NoticeBanner(style.Palette.Danger, locales.DraftReviewStale())
 		}
-		ui.Row(c.Key("actions")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
+		ui.Row().Key("actions").
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 			Children(func() {
 				if actions.Reviewed {
-					ui.Button(c.Key("edit"), locales.DraftReviewEdit()).
-						Bind(&view.edit).
+					ui.Button(locales.DraftReviewEdit()).Key("edit").
+						Ref(&view.edit).
 						Disabled(state.Busy || actions.Stale || actions.Edit == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if !state.Busy && !actions.Stale &&
 								actions.Edit != nil {
 								actions.Edit()
 							}
-						})
+						}))
 				} else {
-					ui.Button(c.Key("preview"), actions.PreviewLabel).
+					ui.Button(actions.PreviewLabel).Key("preview").
 						Tooltip(actions.PreviewHelp).
-						Bind(&view.preview).
+						Ref(&view.preview).
 						Disabled(state.Busy || actions.Stale || !actions.CanPreview || actions.Preview == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if !state.Busy && !actions.Stale &&
 								actions.CanPreview &&
 								actions.Preview != nil &&
 								actions.Preview() {
-								view.edit.Focus(c)
+								view.edit.Focus()
 							}
-						})
+						}))
 				}
-				ui.Button(c.Key("reload"), locales.DeployReload()).
+				ui.Button(locales.DeployReload()).Key("reload").
 					Disabled(state.Busy || actions.Reload == nil).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						if !state.Busy && actions.Reload != nil {
 							actions.Reload()
 						}
-					})
+					}))
 			})
 	})
 }

@@ -3,6 +3,7 @@ package components
 import (
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
@@ -131,25 +132,22 @@ func (t *Thumbnails) Affinity(sources ThumbnailSources, id int) Thumbnail {
 	return result
 }
 
-func (t Thumbnail) View(c *ui.Context, size float32, label string) {
-	ui.Row(c).
-		Size(size, size).
-		Shrink(0).
-		Justify(ui.Center).
-		AlignItems(ui.Center).
+func (t Thumbnail) View(size float32, label string) {
+	ui.Row().
+		Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Justify(style.Center), style.Align(style.Center)).
 		Children(func() {
 			if t.bitmap != nil {
 				scale := min(float32(1), size/t.width, size/t.height)
-				ui.Image(c, t.bitmap).
-					Size(t.width*scale, t.height*scale).
+				ui.Image(t.bitmap).
+					Style(style.Width(t.width*scale), style.Height(t.height*scale)).
 					Label(label)
 			} else {
 				help := label
 				if t.err != nil {
 					help += "\n" + ErrorText(t.err)
 				}
-				ui.Text(c, "—").
-					TextColor(c.Theme().TextMuted).
+				ui.Text("—").
+					Style(style.TextColor(style.Palette.TextMuted)).
 					Label(label).
 					Tooltip(help)
 			}
@@ -176,14 +174,13 @@ func visiblePixels(bitmap *image.RGBA) *image.RGBA {
 }
 
 // Inline uses only the image's visible width and at most one text row of height.
-func (t Thumbnail) Inline(c *ui.Context, height float32, label string) {
+func (t Thumbnail) Inline(height float32, label string) {
 	if !t.Available() {
 		return
 	}
 	scale := min(float32(1), height/t.height)
-	ui.Image(c, t.bitmap).
-		Size(t.width*scale, t.height*scale).
-		Shrink(0).
+	ui.Image(t.bitmap).
+		Style(style.Width(t.width*scale), style.Height(t.height*scale), style.NoShrink(true)).
 		Label(label)
 }
 

@@ -4,11 +4,13 @@ import (
 	"image"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -63,13 +65,14 @@ func (v *Page) overlay(
 }
 
 func (v *Page) unitList(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	units []deployment.Unit,
 ) {
+	c := ui.Current()
 	if len(units) == 0 {
-		ui.Text(c, locales.DeployEmpty()).TextColor(c.Theme().TextMuted)
+		ui.Text(locales.DeployEmpty()).
+			Style(style.TextColor(style.Palette.TextMuted))
 		return
 	}
 	entry.list.Selected = &entry.selected
@@ -94,23 +97,24 @@ func (v *Page) unitList(
 			Fixed: true,
 		},
 	}
-	ui.Table(c.Key("deployment-units"), &entry.list, columns, len(units), func(row, col int) {
+	binding.Table(&entry.list, columns, len(units), func(row, col int) {
 		unit := units[row]
 		switch col {
 		case 0:
-			ui.Textf(c, "%02X", row).FontFeatures("tnum")
+			ui.Textf("%02X", row).Style(style.FontFeatures("tnum"))
 		case 1:
-			ui.Text(c, nameOf(state.Session, records.Units, unit.Character)).
-				SingleLine()
+			ui.Text(nameOf(state.Session, records.Units, unit.Character)).
+				Style(style.SingleLine(true))
 		case 2:
 			point := unit.Start
 			if v.positionMode == 1 {
 				point = unit.End
 			}
-			ui.Textf(c, "%d, %d", point.X, point.Y).FontFeatures("tnum")
+			ui.Textf("%d, %d", point.X, point.Y).
+				Style(style.FontFeatures("tnum"))
 		}
-	}).
-		Height(min(180, c.Theme().Space(9)*float32(len(units)+1))).
+	}).Key("deployment-units").
+		Style(style.Height(min(180, ui.Untrack(c.Theme).Space(9)*float32(len(units)+1)))).
 		Label(locales.Deployments() + " · " + locales.Name()).
 		Tooltip(locales.DeployPickHelp())
 }
@@ -156,8 +160,9 @@ func (v *Page) unitMap(
 		overlay.Focus = new(point)
 	}
 	v.pathOverlay(entry, &overlay, units)
-	overlay.Tools = func(c *ui.Context) {
-		ui.Segmented(c.Key("position-mode"), &v.positionMode, locales.DeployStart(), locales.DeployEnd()).
+	overlay.Tools = func() {
+		binding.Segmented(&v.positionMode, locales.DeployStart(), locales.DeployEnd()).
+			Key("position-mode").
 			Label(locales.DeployPosition()).
 			OnChange(func() {
 				entry.lastSelected = -1
@@ -167,45 +172,41 @@ func (v *Page) unitMap(
 }
 
 func (v *Page) unitScene(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *entryDraft,
 	width float32,
 ) {
-	mapWorkspace(c, width, func(c *ui.Context) {
-		v.renderMap(c, state, row, v.unitMap(entry, nil))
-		v.placeActions(c, state, entry)
-	}, func(c *ui.Context) {
-		v.unitInspector(c, state, entry)
+	mapWorkspace(width, func() {
+		v.renderMap(state, row, v.unitMap(entry, nil))
+		v.placeActions(state, entry)
+	}, func() {
+		v.unitInspector(state, entry)
 	})
 }
 
 func (v *Page) unitInspector(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 ) {
 	units := entry.data.Units()
-	ui.Row(c.Key("unit-list-tools")).
-		Wrap().
-		Gap(6).
-		AlignItems(ui.Center).
+	ui.Row().Key("unit-list-tools").
+		Style(style.Wrap(true), style.Gap(6), style.Align(style.Center)).
 		Children(func() {
-			ui.Text(c, locales.MoveUnits()).Bold().Grow(1)
-			v.unitActions(c, state, entry)
+			ui.Text(locales.MoveUnits()).
+				Style(style.FontWeight(style.Bold), style.Grow(1))
+			v.unitActions(state, entry)
 		})
-	v.unitList(c, state, entry, units)
-	v.unitSidebar(c, state, entry, units)
+	v.unitList(state, entry, units)
+	v.unitSidebar(state, entry, units)
 }
 
 func (v *Page) unitActions(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 ) {
 	disabled := state.Busy || !entry.data.Current(state.Session.Deployments)
-	components.CrudBar(c.Key("unit-crud"), disabled, components.CrudActions{
+	components.CrudBar(disabled, components.CrudActions{
 		Add: components.CrudAction{
 			Label: locales.DeployAdd(),
 			OnClick: func() {
@@ -242,22 +243,24 @@ func (v *Page) unitActions(
 }
 
 func (v *Page) placeActions(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 ) {
 	disabled := state.Busy || !entry.data.Current(state.Session.Deployments)
-	ui.Row(c.Key("place-unit")).Wrap().Gap(8).Children(func() {
-		point, selected := v.mapView.Selection()
-		ui.Button(c, locales.DeployPlaceStart()).
-			Disabled(disabled || !selected || entry.data.Count() == 0).
-			OnClick(func() {
-				v.place(state, entry, point, false)
-			})
-		ui.Button(c, locales.DeployPlaceEnd()).
-			Disabled(disabled || !selected || entry.data.Count() == 0).
-			OnClick(func() {
-				v.place(state, entry, point, true)
-			})
-	})
+	ui.Row().
+		Key("place-unit").
+		Style(style.Wrap(true), style.Gap(8)).
+		Children(func() {
+			point, selected := v.mapView.Selection()
+			ui.Button(locales.DeployPlaceStart()).
+				Disabled(disabled || !selected || entry.data.Count() == 0).
+				OnClick(binding.Action(func() {
+					v.place(state, entry, point, false)
+				}))
+			ui.Button(locales.DeployPlaceEnd()).
+				Disabled(disabled || !selected || entry.data.Count() == 0).
+				OnClick(binding.Action(func() {
+					v.place(state, entry, point, true)
+				}))
+		})
 }

@@ -4,76 +4,73 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
 
 // installPlan renders one frozen preview and applies it as one document edit.
 func (p *Page) installPlan(
-	c *ui.Context,
 	plan *patch.InstallPlan,
 	scope string,
 	apply, cancel func(),
 ) {
 	current := plan.Current(p.state.Session.PatchInstall)
-	components.ReviewSurface(c.Key("moves")).Children(func() {
+	components.ReviewSurface().Children(func() {
 		if !current {
 			components.NoticeBanner(
-				c.Key("stale"),
-				c.Theme().Danger,
+				style.Palette.Danger,
 				components.ErrorText(rom.ErrStale),
 			)
 		}
 		shown := plan.Moves()
 		for _, move := range shown {
-			ui.Text(c, installMoveText(move)).
-				Font("monospace").
-				FontSize(components.FontCaption).
+			ui.Text(installMoveText(move)).
+				Style(style.Font("monospace"), style.FontSize(components.FontCaption)).
 				Selectable()
 		}
 		if total := plan.MoveCount(); total > len(shown) {
-			ui.Text(c, locales.PatchesInstallMovesTruncated(
+			ui.Text(locales.PatchesInstallMovesTruncated(
 				strconv.Itoa(len(shown)),
 				strconv.Itoa(total),
 			)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
 		conflicts := plan.Conflicts()
 		if len(conflicts) > 0 {
 			components.NoticeBanner(
-				c.Key("conflicts"),
-				c.Theme().Danger,
+				style.Palette.Danger,
 				locales.PatchesInstallConflicts(),
 			)
 			for _, conflict := range conflicts {
-				ui.Text(c, installConflictText(conflict)).
-					Font("monospace").
-					FontSize(components.FontCaption).
+				ui.Text(installConflictText(conflict)).
+					Style(style.Font("monospace"), style.FontSize(components.FontCaption)).
 					Selectable()
 			}
 		}
-		ui.Text(c, scope).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(scope).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		label := locales.PatchesApplyInstall()
 		if len(conflicts) > 0 {
 			label = locales.PatchesInstallAuthorize()
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c, label).
-				Disabled(p.state.Busy || !current).
-				OnClick(apply)
-			if cancel != nil {
-				ui.Button(c, locales.Cancel()).
-					Disabled(p.state.Busy).
-					OnClick(cancel)
-			}
-		})
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(label).
+					Disabled(p.state.Busy || !current).
+					OnClick(binding.Action(apply))
+				if cancel != nil {
+					ui.Button(locales.Cancel()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(cancel))
+				}
+			})
 	})
 }
 

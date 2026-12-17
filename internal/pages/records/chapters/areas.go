@@ -3,10 +3,12 @@ package chapters
 import (
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -64,7 +66,6 @@ func areaOverlay(
 }
 
 func (v *Page) areaControls(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	event event.Condition,
@@ -72,25 +73,25 @@ func (v *Page) areaControls(
 	point, selected := v.mapView.Selection()
 	disabled := state.Busy || !selected ||
 		!entry.data.Current(state.Session.Events)
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c, locales.AreaPlaceFirst()).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.Button(locales.AreaPlaceFirst()).
 			Disabled(disabled).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				v.placeArea(state, entry, point, false)
-			})
-		ui.Button(c, locales.AreaPlaceLast()).
+			}))
+		ui.Button(locales.AreaPlaceLast()).
 			Disabled(disabled).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				v.placeArea(state, entry, point, true)
-			})
+			}))
 	})
 	if event.Area().Empty() {
-		ui.Text(c, locales.AreaEmpty()).TextColor(c.Theme().TextMuted)
+		ui.Text(locales.AreaEmpty()).
+			Style(style.TextColor(style.Palette.TextMuted))
 	}
 	if event.Flag == 0 {
-		ui.Text(c, locales.AreaRepeats()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+		ui.Text(locales.AreaRepeats()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	}
 }
 

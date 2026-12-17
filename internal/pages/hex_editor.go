@@ -1,10 +1,12 @@
 package pages
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/hexeditor"
 )
@@ -12,6 +14,7 @@ import (
 // HexEditor owns a tool window's byte draft and history focus. Its document
 // state is shared with the owning workspace.
 type HexEditor struct {
+	window           binding.Window
 	Editor           *editor.State
 	Reload           func()
 	MenuStateChanged func()
@@ -35,6 +38,7 @@ func NewHexEditor(source *editor.State) *HexEditor {
 
 func (viewer *HexEditor) syncSession() {
 	if viewer.session != viewer.Editor.Session {
+		viewer.window.ResetSession()
 		viewer.session = viewer.Editor.Session
 		viewer.page.Reset()
 	}
@@ -43,23 +47,38 @@ func (viewer *HexEditor) syncSession() {
 func (viewer *HexEditor) Open(address, length int) {
 	viewer.syncSession()
 	viewer.page.Open(address, length)
+	viewer.Refresh()
 }
 
-func (viewer *HexEditor) View(c *ui.Context) {
-	viewer.syncSession()
-	state := viewer.Editor
-	state.HistoryClaim = editor.HistoryClaimNone
-	state.DraftHistory = nil
-	components.ApplyTheme(c)
-	ui.Column(c.Key("hex-window")).Fill().Children(func() {
-		components.ErrorBanner(c, state)
-		components.ExternalChangeBanner(c, state, viewer.Reload)
-		viewer.page.View(c)
-		if state.Session != nil {
-			components.DocumentStatus(c, state)
-		}
+func (viewer *HexEditor) Refresh() { viewer.window.Refresh() }
+
+func (viewer *HexEditor) View() {
+	components.ApplyTheme()
+	viewer.window.Mount(viewer.menu)
+	viewer.window.Content(func() {
+		viewer.syncSession()
+		state := viewer.Editor
+		ui.Column().
+			Key("hex-window").
+			Style(style.Width(style.Fill), style.Height(style.Fill)).
+			Children(func() {
+				components.ErrorBanner(state)
+				components.ExternalChangeBanner(state, viewer.Reload)
+				viewer.page.View()
+				if state.Session != nil {
+					components.DocumentStatus(state)
+				}
+			})
+		viewer.menu(editor.HistoryClaimNone)
 	})
-	state.ResolveHistoryFocus(c.FocusTakesText())
+	ui.Shortcut(ui.Cmd, ui.KeyZ, binding.Action(viewer.Editor.Undo))
+	ui.Shortcut(ui.Cmd|ui.Shift, ui.KeyZ, binding.Action(viewer.Editor.Redo))
+}
+
+func (viewer *HexEditor) menu(claim editor.HistoryClaim) {
+	state := viewer.Editor
+	state.HistoryClaim = claim
+	state.ResolveHistoryFocus(ui.Current().FocusTakesText())
 	history := state.History()
 	context := struct {
 		text bool
@@ -77,9 +96,5 @@ func (viewer *HexEditor) View(c *ui.Context) {
 		if viewer.MenuStateChanged != nil {
 			viewer.MenuStateChanged()
 		}
-	}
-	if !state.Busy && !state.TextFocused {
-		c.OnShortcut(ui.Cmd, ui.KeyZ, state.Undo)
-		c.OnShortcut(ui.Cmd|ui.Shift, ui.KeyZ, state.Redo)
 	}
 }

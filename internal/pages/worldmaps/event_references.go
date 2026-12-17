@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -46,7 +48,6 @@ func worldMapEventCaption(entry event.ScriptEntry) string {
 }
 
 func (p *Page) relatedEvents(
-	c *ui.Context,
 	target event.ScriptTarget,
 	id int,
 	open *bool,
@@ -54,25 +55,23 @@ func (p *Page) relatedEvents(
 	if !p.state.Session.Events.WorldMapEventsAvailable() {
 		return
 	}
-	ui.Collapsible(c.Key("related-events"), locales.Label("worldmap_related_events"), open, func() {
+	ui.Collapsible(locales.Label("worldmap_related_events"), binding.Disclosure(open), func() {
 		rows, complete, err := p.state.Session.Events.WorldMapUses(target, id)
 		if err != nil {
-			components.InlineError(c, err)
+			components.InlineError(err)
 			return
 		}
 		if !complete {
-			ui.Text(c, locales.Label("worldmap_event_partial")).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.Label("worldmap_event_partial")).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
 		if len(rows) == 0 {
-			ui.Text(c, locales.Label("worldmap_no_event_references")).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.Label("worldmap_no_event_references")).
+				Style(style.TextColor(style.Palette.TextMuted))
 			return
 		}
-		ui.Scroll(c.Key("event-references")).
-			MaxHeight(240).
-			Gap(8).
+		binding.ScrollView("event-references").
+			Style(style.MaxHeight(240), style.Gap(8)).
 			Children(func() {
 				for _, item := range rows {
 					entry := item.Entry
@@ -80,30 +79,24 @@ func (p *Page) relatedEvents(
 						pointer int
 						source  string
 					}{entry.Pointer, entry.Source}
-					ui.Row(c.Key(key)).
-						Gap(8).
-						AlignItems(ui.Center).
+					ui.Row().Key(key).
+						Style(style.Gap(8), style.Align(style.Center)).
 						Children(func() {
-							ui.Column(c).
-								Grow(1).
-								MinWidth(0).
-								Gap(2).
+							ui.Column().
+								Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).
 								Children(func() {
 									if chapters := p.eventChapters(
 										item,
 									); chapters != "" {
-										ui.Text(c, chapters).
-											SingleLine().
+										ui.Text(chapters).
+											Style(style.SingleLine(true)).
 											Tooltip(chapters)
 									}
-									ui.Text(c, worldMapEventCaption(entry)).
-										SingleLine().
-										Tooltip(worldMapEventCaption(entry)).
-										FontSize(components.FontCaption).
-										TextColor(c.Theme().TextMuted)
+									ui.Text(worldMapEventCaption(entry)).
+										Style(style.SingleLine(true), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
+										Tooltip(worldMapEventCaption(entry))
 								})
 							components.ReferenceLink(
-								c,
 								locales.Label(
 									"worldmap_open_event",
 								)+" / "+worldMapEventCaption(
@@ -121,5 +114,6 @@ func (p *Page) relatedEvents(
 				}
 			})
 	}).
+		Key("related-events").
 		Disabled(p.state.Busy)
 }

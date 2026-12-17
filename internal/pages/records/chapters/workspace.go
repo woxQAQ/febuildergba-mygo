@@ -1,8 +1,6 @@
 package chapters
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 )
 
@@ -10,21 +8,19 @@ import (
 // them vertically when narrow so neither pane is squeezed behind an outer
 // horizontal scrollbar.
 func mapWorkspace(
-	c *ui.Context,
 	width float32,
-	mapView, controls func(*ui.Context),
+	mapView, controls func(),
 ) {
 	mapWorkspaceMeasured(
-		c,
 		width,
-		func(c *ui.Context, _ float32) {
+		func(_ float32) {
 			if mapView != nil {
-				mapView(c)
+				mapView()
 			}
 		},
-		func(c *ui.Context, _ float32) {
+		func(_ float32) {
 			if controls != nil {
-				controls(c)
+				controls()
 			}
 		},
 	)
@@ -33,12 +29,10 @@ func mapWorkspace(
 // mapWorkspaceMeasured behaves like mapWorkspace while passing the computed
 // width of each pane so nested adaptive grids size themselves accurately.
 func mapWorkspaceMeasured(
-	c *ui.Context,
 	width float32,
-	mapView, controls func(*ui.Context, float32),
+	mapView, controls func(float32),
 ) {
 	components.SplitPane(
-		c.Key("map-workspace"),
 		width,
 		components.SplitPaneOptions{
 			Breakpoint:        740,
@@ -49,12 +43,12 @@ func mapWorkspaceMeasured(
 		},
 		func(mapWidth float32) {
 			if mapView != nil {
-				mapView(c, mapWidth)
+				mapView(mapWidth)
 			}
 		},
 		func(controlsWidth float32) {
 			if controls != nil {
-				controls(c, controlsWidth)
+				controls(controlsWidth)
 			}
 		},
 	)

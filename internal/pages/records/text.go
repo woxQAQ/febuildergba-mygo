@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
@@ -105,7 +107,6 @@ func (a *form) previewText(key fieldKey, draft *textDraft) {
 }
 
 func (a *form) textPreview(
-	c *ui.Context,
 	key fieldKey,
 	draft *textDraft,
 	label string,
@@ -116,45 +117,45 @@ func (a *form) textPreview(
 		return
 	}
 	uses := edit.Uses()
-	components.ReviewSurface(c.Key("text-preview")).Children(func() {
+	components.ReviewSurface().Children(func() {
 		ui.Text(
-			c,
 			locales.TextEditSummary(
 				fmt.Sprintf("0x%04X", edit.TextID()),
 				len(uses),
 			),
-		).FontSize(components.FontCaption)
+		).Style(style.FontSize(components.FontCaption))
 		components.TextUses(
-			c.Key("text-uses"),
 			a.state,
 			uses,
 			edit.UsesComplete(),
 			nil,
 		)
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c, label).
-				Disabled(a.state.Busy || unavailable).
-				OnClick(func() {
-					if err := a.state.Edit(func() error {
-						if err := a.checkTextDraft(key, draft); err != nil {
-							return err
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(label).
+					Disabled(a.state.Busy || unavailable).
+					OnClick(binding.Action(func() {
+						if err := a.state.Edit(func() error {
+							if err := a.checkTextDraft(key, draft); err != nil {
+								return err
+							}
+							if draft.preview != edit {
+								return rom.ErrStale
+							}
+							return a.state.Session.Texts.Apply(edit)
+						}); err != nil {
+							draft.err, draft.preview = err, nil
+							return
 						}
-						if draft.preview != edit {
-							return rom.ErrStale
-						}
-						return a.state.Session.Texts.Apply(edit)
-					}); err != nil {
-						draft.err, draft.preview = err, nil
-						return
-					}
-					delete(a.texts, key)
-				})
-			ui.Button(c, locales.Cancel()).
-				Disabled(a.state.Busy).
-				OnClick(func() {
-					draft.preview = nil
-				})
-		})
+						delete(a.texts, key)
+					}))
+				ui.Button(locales.Cancel()).
+					Disabled(a.state.Busy).
+					OnClick(binding.Action(func() {
+						draft.preview = nil
+					}))
+			})
 	})
 }
 
@@ -169,7 +170,6 @@ func (a *form) textReferenceDraft(key fieldKey) *fieldDraft {
 }
 
 func (a *form) textReferenceField(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	field records.Field,
@@ -177,27 +177,27 @@ func (a *form) textReferenceField(
 	key := fieldKey{kind, row.ID, field.ID}
 	draft := a.textReferenceDraft(key)
 	value, err := a.state.Session.Records.Value(kind, row.ID, field.ID)
-	ui.Column(c.Key(field.ID)).Gap(4).Children(func() {
+	ui.Column().Key(field.ID).Style(style.Gap(4)).Children(func() {
 		label := locales.Label(field.ID)
 		help := label
 		if kind == records.Chapters &&
 			(field.ID == "objective_text_id" || field.ID == "objective_detail_text_id") {
 			help += "\n" + locales.ChapterObjectiveHelp()
 		}
-		ui.Text(c, label).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted).
+		ui.Text(label).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
 			Tooltip(help)
 		if err != nil {
-			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(err)).
+				Style(style.TextColor(style.Palette.Danger))
 			return
 		}
 		if value < 0 || value > 0xFFFFFFFF {
-			ui.Text(c, locales.GameInvalidValue()).TextColor(c.Theme().Danger)
+			ui.Text(locales.GameInvalidValue()).
+				Style(style.TextColor(style.Palette.Danger))
 			return
 		}
 		components.TextReference(
-			c,
 			a.state,
 			&draft.reference,
 			uint32(value),
@@ -217,21 +217,19 @@ func (a *form) textReferenceField(
 				Open: a.openText,
 			},
 		).
-			Bind(&draft.input)
+			Ref(&draft.input)
 	})
 }
 
 func (a *form) descriptionEditors(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	table *records.Table,
 ) {
-	a.descriptions(c, kind, row, table, 112)
+	a.descriptions(kind, row, table, 112)
 }
 
 func (a *form) descriptions(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	table *records.Table,
@@ -239,13 +237,12 @@ func (a *form) descriptions(
 ) {
 	for _, field := range table.Fields {
 		if field.Text == text.Description {
-			a.descriptionEditor(c, kind, row, field, height)
+			a.descriptionEditor(kind, row, field, height)
 		}
 	}
 }
 
 func (a *form) descriptionEditor(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	field records.Field,
@@ -263,30 +260,55 @@ func (a *form) descriptionEditor(
 	unavailable := err != nil || !value.Editable || stale
 	label := locales.Label(strings.TrimSuffix(field.ID, "_id"))
 	compact := kind == records.Units || kind == records.Classes
-	return ui.Column(c.Key(field.ID + "-editor")).Gap(4).Children(func() {
-		if err == nil && value.ID == 0 && !pending {
-			if compact {
-				a.recordTextAction(c, key, label, 0)
+	return ui.Column().
+		Key(field.ID + "-editor").
+		Style(style.Gap(4)).
+		Children(func() {
+			if err == nil && value.ID == 0 && !pending {
+				if compact {
+					a.recordTextAction(key, label, 0)
+					return
+				}
+				ui.Row().
+					Style(style.Height(26), style.Align(style.Center)).
+					Children(func() {
+						ui.Text(label).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
+					})
+				a.recordTextAction(key, label, 0)
 				return
 			}
-			ui.Row(c).Height(26).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted).
-					SingleLine()
-			})
-			a.recordTextAction(c, key, label, 0)
-			return
-		}
-		if compact {
-			ui.Row(c).Gap(6).AlignItems(ui.Start).Children(func() {
+			if compact {
+				ui.Row().
+					Style(style.Gap(6), style.Align(style.Start)).
+					Children(func() {
+						components.TextDraft(
+							a.state,
+							binding.Text(&draft.text, ui.TextArea).
+								Placeholder(label).
+								Style(style.Height(height), style.Grow(1), style.MinWidth(0)).
+								Label(label).
+								Tooltip(locales.DescriptionEditScope()).
+								ReadOnly(err != nil || !value.Editable).
+								Disabled(a.state.Busy).
+								OnChange(func() {
+									draft.preview, draft.err = nil, nil
+								}),
+						)
+						a.recordTextAction(key, label, value.ID)
+					})
+			} else {
+				ui.Row().
+					Style(style.Height(26), style.Gap(6), style.Align(style.Center)).
+					Children(func() {
+						ui.Text(label).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.Grow(1))
+						a.recordTextAction(key, label, value.ID)
+					})
 				components.TextDraft(
 					a.state,
-					ui.TextArea(c, &draft.text).
-						Height(height).
-						Grow(1).
-						MinWidth(0).
-						Placeholder(label).
+					binding.Text(&draft.text, ui.TextArea).
+						Style(style.Height(height)).
 						Label(label).
 						Tooltip(locales.DescriptionEditScope()).
 						ReadOnly(err != nil || !value.Editable).
@@ -295,71 +317,46 @@ func (a *form) descriptionEditor(
 							draft.preview, draft.err = nil, nil
 						}),
 				)
-				a.recordTextAction(c, key, label, value.ID)
-			})
-		} else {
-			ui.Row(c).Height(26).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted).
-					SingleLine().
-					Grow(1)
-				a.recordTextAction(c, key, label, value.ID)
-			})
-			components.TextDraft(
-				a.state,
-				ui.TextArea(c, &draft.text).
-					Height(height).
-					Label(label).
-					Tooltip(locales.DescriptionEditScope()).
-					ReadOnly(err != nil || !value.Editable).
-					Disabled(a.state.Busy).
-					OnChange(func() {
-						draft.preview, draft.err = nil, nil
-					}),
-			)
-		}
-		if pending {
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Button(c, locales.PreviewText()).
-					Disabled(a.state.Busy || unavailable).
-					OnClick(func() {
-						a.previewText(key, draft)
-					})
-				cancel := locales.Cancel()
-				if stale || err != nil {
-					cancel = locales.ReloadText()
-				}
-				ui.Button(c, cancel).
-					Disabled(a.state.Busy).
-					OnClick(func() {
-						delete(a.texts, key)
-					})
-			})
-		}
-		if stale {
-			ui.Text(c, locales.TextDraftStale()).TextColor(c.Theme().Danger)
-		}
-		switch {
-		case err != nil:
-			ui.Text(c, components.ErrorText(err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-		case !value.Editable:
-			ui.Text(c, components.ErrorText(value.ReadOnlyReason)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		}
-		if draft.err != nil {
-			ui.Text(c, components.ErrorText(draft.err)).
-				TextColor(c.Theme().Danger)
-		}
-		a.textPreview(c, key, draft, locales.ApplyText(), unavailable)
-	})
+			}
+			if pending {
+				ui.Row().Style(style.Gap(8)).Children(func() {
+					ui.Button(locales.PreviewText()).
+						Disabled(a.state.Busy || unavailable).
+						OnClick(binding.Action(func() {
+							a.previewText(key, draft)
+						}))
+					cancel := locales.Cancel()
+					if stale || err != nil {
+						cancel = locales.ReloadText()
+					}
+					ui.Button(cancel).
+						Disabled(a.state.Busy).
+						OnClick(binding.Action(func() {
+							delete(a.texts, key)
+						}))
+				})
+			}
+			if stale {
+				ui.Text(locales.TextDraftStale()).
+					Style(style.TextColor(style.Palette.Danger))
+			}
+			switch {
+			case err != nil:
+				ui.Text(components.ErrorText(err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+			case !value.Editable:
+				ui.Text(components.ErrorText(value.ReadOnlyReason)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			}
+			if draft.err != nil {
+				ui.Text(components.ErrorText(draft.err)).
+					Style(style.TextColor(style.Palette.Danger))
+			}
+			a.textPreview(key, draft, locales.ApplyText(), unavailable)
+		})
 }
 
 func (a *form) nameEditor(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 ) ui.Element {
@@ -373,55 +370,57 @@ func (a *form) nameEditor(
 	stale := err == nil && !draft.matches(value)
 	pending := draft.modified() || stale
 	unavailable := err != nil || !value.Editable || stale
-	return ui.Column(c.Key("name-editor")).Gap(6).Children(func() {
-		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-			if value.ID == 0 && !pending {
-				a.recordTextAction(c, key, locales.Name(), 0)
-				return
-			}
-			components.TextDraft(
-				a.state,
-				ui.TextInput(c, &draft.text).
-					Placeholder(locales.Name()).
-					Label(locales.Label(string(kind))+" / "+locales.Name()).
-					Tooltip(locales.NameEditScope()).
-					FontSize(components.FontTitle).
-					Height(34).
-					Grow(1).
-					ReadOnly(err != nil || !value.Editable).
-					Disabled(a.state.Busy).
-					OnChange(func() {
-						draft.preview, draft.err = nil, nil
-					}),
-			)
-			a.recordTextAction(c, key, locales.Name(), value.ID)
-			if pending {
-				ui.Button(c, locales.PreviewName()).
-					Disabled(a.state.Busy || unavailable).
-					OnClick(func() {
-						a.previewText(key, draft)
-					})
-				cancel := locales.Cancel()
-				if stale || err != nil {
-					cancel = locales.ReloadText()
+	return ui.Column().Key("name-editor").Style(style.Gap(6)).Children(func() {
+		ui.Row().
+			Style(style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				if value.ID == 0 && !pending {
+					a.recordTextAction(key, locales.Name(), 0)
+					return
 				}
-				ui.Button(c, cancel).
-					Disabled(a.state.Busy).
-					OnClick(func() {
-						delete(a.texts, key)
-					})
-			}
-		})
+				components.TextDraft(
+					a.state,
+					binding.Text(&draft.text, ui.TextInput).
+						Placeholder(locales.Name()).
+						Label(locales.Label(string(kind))+" / "+locales.Name()).
+						Tooltip(locales.NameEditScope()).
+						Style(style.FontSize(components.FontTitle), style.Height(34), style.Grow(1)).
+						ReadOnly(err != nil || !value.Editable).
+						Disabled(a.state.Busy).
+						OnChange(func() {
+							draft.preview, draft.err = nil, nil
+						}),
+				)
+				a.recordTextAction(key, locales.Name(), value.ID)
+				if pending {
+					ui.Button(locales.PreviewName()).
+						Disabled(a.state.Busy || unavailable).
+						OnClick(binding.Action(func() {
+							a.previewText(key, draft)
+						}))
+					cancel := locales.Cancel()
+					if stale || err != nil {
+						cancel = locales.ReloadText()
+					}
+					ui.Button(cancel).
+						Disabled(a.state.Busy).
+						OnClick(binding.Action(func() {
+							delete(a.texts, key)
+						}))
+				}
+			})
 		if stale {
-			ui.Text(c, locales.TextDraftStale()).TextColor(c.Theme().Danger)
+			ui.Text(locales.TextDraftStale()).
+				Style(style.TextColor(style.Palette.Danger))
 		}
 		if err != nil {
-			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(err)).
+				Style(style.TextColor(style.Palette.Danger))
 		}
 		if draft.err != nil {
-			ui.Text(c, components.ErrorText(draft.err)).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(draft.err)).
+				Style(style.TextColor(style.Palette.Danger))
 		}
-		a.textPreview(c, key, draft, locales.ApplyName(), unavailable)
+		a.textPreview(key, draft, locales.ApplyName(), unavailable)
 	})
 }

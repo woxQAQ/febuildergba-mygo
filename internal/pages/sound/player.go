@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -101,13 +103,14 @@ func (p *Page) previewTone(tone sound.Tone) {
 
 // playerBar draws the built-in GBA m4a transport strip (play/pause, stop, seek,
 // loop and volume) directly inside the song detail pane.
-func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
+func (p *Page) playerBar(song sound.Song, readable bool) {
+	c := ui.Current()
 	if p.Playback.PlaySong == nil {
 		return
 	}
 	status := p.playbackStatus()
 	if status.Playing {
-		c.After(60 * time.Millisecond)
+		ui.OnCleanup(c.After(60*time.Millisecond, binding.Changed))
 	}
 	isCurrent := status.Active && !status.IsTone && status.SongID == song.ID
 	playingCurrent := isCurrent && status.Playing
@@ -117,38 +120,32 @@ func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
 		playIcon, playLabel = icons.Lucide.Pause(), locales.SongPause()
 	}
 
-	t := c.Theme()
-	ui.Row(c.Key("song-player")).
-		Wrap().
-		Gap(8).
-		Padding(6, 10).
-		AlignItems(ui.Center).
-		Background(components.StageSurface(t)).
-		Border(1, t.Border).
-		Radius(t.Radius).
-		Shrink(0).
+	t := ui.Untrack(c.Theme)
+	ui.Row().Key("song-player").
+		Style(style.Wrap(true), style.Gap(8), style.Padding(6, 10), style.Align(style.Center), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.NoShrink(true)).
 		Children(func() {
-			playBtn := ui.Button
+			playBtn := ui.Button[string]
 			if playingCurrent {
-				playBtn = ui.PrimaryButton
+				playBtn = ui.PrimaryButton[string]
 			}
-			playBtn(c.Key("play-toggle"), "").
-				Size(30, 26).
-				Padding(0).
-				Shrink(0).
+			playBtn(
+				"",
+			).Style(style.Width(30), style.Height(26)).
+				Style(style.Padding(0)).
+				Style(style.NoShrink(true)).
 				Label(playLabel).
 				Tooltip(locales.SongPlayHint()).
 				Disabled(p.state.Busy || !readable).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					p.playOrToggle(song)
-				}).
+				})).
 				Children(func() {
-					ui.Icon(c, playIcon).Size(15, 15)
+					ui.Icon(playIcon).Style(style.Width(15), style.Height(15))
 				})
 
-			components.ActionButton(c.Key("play-stop"), icons.Lucide.Square(), locales.SongStop()).
+			components.ActionButton(icons.Lucide.Square(), locales.SongStop()).
 				Disabled(p.state.Busy || !status.Active).
-				OnClick(p.stopPlayback)
+				OnClick(binding.Action(p.stopPlayback))
 
 			var posSec, durSec float64
 			if isCurrent {
@@ -161,14 +158,15 @@ func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
 			if posSec > durSec {
 				posSec = durSec
 			}
-			ui.Slider(c.Key("play-seek"), &posSec, 0, durSec).
-				Grow(1).
-				MinWidth(110).
+			binding.Slider(&posSec, 0, durSec).Key("play-seek").
+				Style(style.Grow(1), style.MinWidth(110)).
 				Label(locales.SongSeek()).
 				Disabled(p.state.Busy || !isCurrent || p.Playback.Seek == nil).
 				OnChange(func() {
 					if p.Playback.Seek != nil {
-						p.Playback.Seek(time.Duration(posSec * float64(time.Second)))
+						p.Playback.Seek(
+							time.Duration(posSec * float64(time.Second)),
+						)
 					}
 				})
 
@@ -180,17 +178,13 @@ func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
 					formatPlaybackTime(status.Duration),
 				)
 			}
-			ui.Text(c, timeText).
-				FontSize(components.FontCaption).
-				FontFeatures("tnum").
-				TextColor(t.TextMuted).
-				Shrink(0)
+			ui.Text(timeText).
+				Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
 
-			components.ToolbarDivider(c)
+			components.ToolbarDivider()
 
 			loopOn := status.Loop
 			components.ActionToggle(
-				c.Key("play-loop"),
 				&loopOn,
 				icons.Lucide.Repeat(),
 				locales.SongLoop(),
@@ -209,9 +203,9 @@ func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
 			if muted {
 				volIcon, volLabel = icons.Lucide.VolumeX(), locales.SongUnmute()
 			}
-			components.ActionButton(c.Key("play-mute"), volIcon, volLabel).
+			components.ActionButton(volIcon, volLabel).
 				Disabled(p.state.Busy || p.Playback.SetVolume == nil).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					if p.Playback.SetVolume == nil {
 						return
 					}
@@ -225,11 +219,10 @@ func (p *Page) playerBar(c *ui.Context, song sound.Song, readable bool) {
 						p.prevVolume = status.Volume
 						p.Playback.SetVolume(0)
 					}
-				})
+				}))
 
-			ui.Slider(c.Key("play-volume"), &vol, 0, 100).
-				Width(76).
-				Shrink(0).
+			binding.Slider(&vol, 0, 100).Key("play-volume").
+				Style(style.Width(76), style.NoShrink(true)).
 				Label(locales.SongVolume()).
 				Tooltip(fmt.Sprintf("%s %d%%", locales.SongVolume(), int(vol+0.5))).
 				Disabled(p.state.Busy || p.Playback.SetVolume == nil).

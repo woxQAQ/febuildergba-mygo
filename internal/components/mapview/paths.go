@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func (v *View) path(
 	p *ui.Painter,
 	r ui.Rect,
 	cell float32,
-	accent ui.Color,
+	accent style.Color,
 	path *Path,
 ) {
 	if path == nil {
@@ -34,7 +35,7 @@ func (v *View) path(
 			x, y := center(point)
 			line.LineTo(x, y)
 		}
-		p.StrokePath(line, 4, ui.RGB(255, 255, 255))
+		p.StrokePath(line, 4, style.RGB(255, 255, 255))
 		p.StrokePath(line, 2, accent)
 		for index, point := range path.Steps {
 			if _, valid := v.resource.Cell(point.X, point.Y); !valid {
@@ -48,20 +49,23 @@ func (v *View) path(
 				W: size,
 				H: size,
 			}
-			fill, text := ui.RGB(255, 255, 255), ui.RGB(30, 30, 30)
+			fill, text := style.RGB(255, 255, 255), style.RGB(30, 30, 30)
 			border := float32(1)
 			if index == path.Selected {
-				fill, text, border = accent, ui.RGB(255, 255, 255), 2
+				fill, text, border = accent, style.RGB(255, 255, 255), 2
 			}
 			p.Fill(box, fill, 0)
-			p.Stroke(box, ui.RGB(255, 255, 255), 0, border+2)
-			p.Stroke(box, accent, 0, border)
+			p.Border(box, style.RGB(255, 255, 255), border+2, 0)
+			p.Border(box, accent, border, 0)
 			if cell >= 16 {
 				p.Text(
+					p.ShapeText(
+						fmt.Sprintf("%02X", index),
+						style.FontSize(min(cell*0.6, 12)),
+						0,
+					),
 					box.X+1,
 					box.Y,
-					fmt.Sprintf("%02X", index),
-					min(cell*0.6, 12),
 					text,
 				)
 			}

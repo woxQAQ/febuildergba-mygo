@@ -3,16 +3,18 @@ package records
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
-	available := components.ContentWidth(c, a.state, a.sidebar, 32)
+func (a *form) item(row records.Row, table *records.Table) {
+	available := components.ContentWidth(a.state, a.sidebar, 32)
 	preview := a.previewFor(records.Items, row.ID)
 	options := []string{"weapon_type", "weapon_rank", "combat.range"}
 	combat := []string{
@@ -52,139 +54,134 @@ func (a *form) item(c *ui.Context, row records.Row, table *records.Table) {
 		}
 	}
 
-	ui.Column(c.Key(fmt.Sprintf("item/%d", row.ID))).Fill().Children(func() {
-		ui.Scroll(c.Key("item")).
-			Grow(1).
-			Padding(16).
-			Gap(16).
-			Children(func() {
-				a.itemIdentity(c, row, preview, remaining, descFields, available)
-				if preview != nil && preview.err != nil {
-					ui.Text(c, components.ErrorText(preview.err)).
-						TextColor(c.Theme().Danger)
-				}
-				if row.TextError != nil {
-					ui.Text(c, locales.TextError()).
-						TextColor(c.Theme().Danger)
-				}
+	ui.Column().
+		Key(fmt.Sprintf("item/%d", row.ID)).
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			binding.ScrollView("item").
+				Style(style.Grow(1), style.Padding(16), style.Gap(16)).
+				Children(func() {
+					a.itemIdentity(
+						row,
+						preview,
+						remaining,
+						descFields,
+						available,
+					)
+					if preview != nil && preview.err != nil {
+						ui.Text(components.ErrorText(preview.err)).
+							Style(style.TextColor(style.Palette.Danger))
+					}
+					if row.TextError != nil {
+						ui.Text(locales.TextError()).
+							Style(style.TextColor(style.Palette.Danger))
+					}
 
-				const splitBreakpoint float32 = 840
-				sideBySide := available >= splitBreakpoint
-				components.SplitPane(
-					c.Key("item-body"),
-					available,
-					components.SplitPaneOptions{
-						Breakpoint:        splitBreakpoint,
-						PrimaryRatio:      0.55,
-						PrimaryMinWidth:   460,
-						PrimaryMaxWidth:   620,
-						SecondaryMinWidth: 340,
-						Gap:               16,
-					},
-					func(primaryW float32) {
-						a.itemCombatPane(
-							c,
-							row,
-							table,
-							options,
-							combatFields,
-							primaryW,
-						)
-					},
-					func(secondaryW float32) {
-						pane := ui.Column(c.Key("traits-pane")).
-							WidthPercent(100).
-							MinWidth(0)
-						traitsW := secondaryW
-						if sideBySide {
-							pane.Padding(0, 0, 0, 16).
-								BorderWidth(0, 0, 0, 1).
-								BorderColor(c.Theme().Border)
-							traitsW = max(0, secondaryW-17)
-						}
-						pane.Children(func() {
-							a.itemTraits(c, row, traitsW)
-						})
-					},
-				)
-			})
-	})
-	a.chooseRecordText(c)
+					const splitBreakpoint float32 = 840
+					sideBySide := available >= splitBreakpoint
+					components.SplitPane(
+						available,
+						components.SplitPaneOptions{
+							Breakpoint:        splitBreakpoint,
+							PrimaryRatio:      0.55,
+							PrimaryMinWidth:   460,
+							PrimaryMaxWidth:   620,
+							SecondaryMinWidth: 340,
+							Gap:               16,
+						},
+						func(primaryW float32) {
+							a.itemCombatPane(
+								row,
+								table,
+								options,
+								combatFields,
+								primaryW,
+							)
+						},
+						func(secondaryW float32) {
+							pane := ui.Column().Key("traits-pane").
+								Style(style.Width(style.Percent(100)), style.MinWidth(0))
+							traitsW := secondaryW
+							if sideBySide {
+								pane.Style(style.Padding(0, 0, 0, 16)).
+									Style(style.BorderWidth(0, 0, 0, 1), style.BorderColor(style.Palette.Border))
+								traitsW = max(0, secondaryW-17)
+							}
+							pane.Children(func() {
+								a.itemTraits(row, traitsW)
+							})
+						},
+					)
+				})
+		})
+	a.chooseRecordText()
 }
 
 func (a *form) itemIdentity(
-	c *ui.Context,
 	row records.Row,
 	preview *assetPreview,
 	remaining []string,
 	descFields []records.Field,
 	available float32,
 ) {
+	c := ui.Current()
 	wide := available >= 820
 
 	identityBlock := func() {
-		col := ui.Column(c.Key("item-id-block")).
-			MinWidth(0).
-			MaxWidthPercent(100).
-			Gap(10)
+		col := ui.Column().Key("item-id-block").
+			Style(style.MinWidth(0), style.MaxWidth(style.Percent(
+				100)), style.Gap(10))
 		if wide {
-			col.Basis(300).Grow(3).MinWidth(260).MaxWidth(380)
+			col.Style(style.Basis(300)).
+				Style(style.Grow(3)).
+				Style(style.MinWidth(260)).
+				Style(style.MaxWidth(380))
 		} else {
-			col.WidthPercent(100)
+			col.Style(style.Width(style.Percent(100)))
 		}
 		col.Children(func() {
-			ui.Row(c.Key("item-title-row")).
-				WidthPercent(100).
-				MinWidth(0).
-				Gap(10).
-				AlignItems(ui.Center).
+			ui.Row().Key("item-title-row").
+				Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(10), style.Align(style.Center)).
 				Children(func() {
 					if preview != nil {
-						t := c.Theme()
-						iconBtn := ui.ButtonBase(c.Key("icon-link")).
-							Bind(&a.itemIcon).
-							Size(40, 40).
-							Padding(3).
-							Radius(t.Radius).
-							Background(components.StageSurface(t)).
-							Border(1, t.Border).
+						t := ui.Untrack(c.Theme)
+						iconBtn := ui.ButtonBase().Key("icon-link").
+							Ref(&a.itemIcon).
+							Style(style.Width(40), style.Height(40), style.Padding(3), style.Radius(t.Radius), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 							FocusRing(true).
 							Label(locales.OpenReference(locales.ItemIconTable())).
 							Tooltip(locales.ItemIconOpenHelp()).
 							Disabled(a.state.Busy || a.openItemIcon == nil).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								a.openItemIcon(preview.ref.ID, row.ID)
-							})
-						if iconBtn.Hovered() {
-							iconBtn.Cursor(ui.CursorPointer).
-								Background(t.SurfaceHover).
-								BorderColor(t.Accent)
-						}
+							}))
+						iconBtn.Style(
+							style.Cursor(style.CursorPointer),
+							style.Hover(
+								style.Background(style.Palette.SurfaceHover),
+								style.BorderColor(style.Palette.Accent),
+							),
+						)
 						iconBtn.Children(func() {
 							if preview.bitmap != nil {
-								ui.Image(c, preview.bitmap).
-									Size(32, 32).
+								ui.Image(preview.bitmap).
+									Style(style.Width(32), style.Height(32)).
 									Label(row.Name + " " + locales.ImagePreview())
 							} else {
-								ui.Text(c, "—").
-									TextColor(t.TextMuted)
+								ui.Text("—").
+									Style(style.TextColor(style.Palette.TextMuted))
 							}
 						})
 					}
-					a.nameEditor(c, records.Items, row).
-						Grow(1).
-						MinWidth(0)
+					a.nameEditor(records.Items, row).
+						Style(style.Grow(1), style.MinWidth(0))
 				})
 			if len(remaining) > 0 {
-				ui.Row(c.Key("identifiers")).
-					WidthPercent(100).
-					MinWidth(0).
-					Wrap().
-					Gap(12).
-					AlignItems(ui.Center).
+				ui.Row().Key("identifiers").
+					Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Wrap(true), style.Gap(12), style.Align(style.Center)).
 					Children(func() {
 						for _, id := range remaining {
-							a.itemInlineIdentifier(c, row, id)
+							a.itemInlineIdentifier(row, id)
 						}
 					})
 			}
@@ -195,16 +192,14 @@ func (a *form) itemIdentity(
 		if len(descFields) == 0 {
 			return
 		}
-		rowEl := ui.Row(c.Key("descriptions")).
-			MinWidth(0).
-			MaxWidthPercent(100).
-			Wrap().
-			Gap(14).
-			AlignItems(ui.Start)
+		rowEl := ui.Row().Key("descriptions").
+			Style(style.MinWidth(0), style.MaxWidth(style.Percent(
+				100,
+			)), style.Wrap(true), style.Gap(14), style.Align(style.Start))
 		if wide {
-			rowEl.Basis(420).Grow(5)
+			rowEl.Style(style.Basis(420)).Style(style.Grow(5))
 		} else {
-			rowEl.WidthPercent(100)
+			rowEl.Style(style.Width(style.Percent(100)))
 		}
 		rowEl.Children(func() {
 			for _, field := range descFields {
@@ -217,39 +212,32 @@ func (a *form) itemIdentity(
 				draft := a.texts[key]
 				active := err != nil || val.ID != 0 ||
 					(draft != nil && (draft.modified() || !draft.matches(val)))
-				el := a.descriptionEditor(c, records.Items, row, field, 50)
+				el := a.descriptionEditor(records.Items, row, field, 50)
 				if active {
-					el.Basis(220).Grow(1).MinWidth(0).MaxWidthPercent(100)
+					el.Style(style.Basis(220)).
+						Style(style.Grow(1)).
+						Style(style.MinWidth(0)).
+						Style(style.MaxWidth(style.Percent(100)))
 				} else {
-					el.Shrink(0).MinWidth(0).MaxWidthPercent(100)
+					el.Style(style.NoShrink(true)).
+						Style(style.MinWidth(0)).
+						Style(style.MaxWidth(style.Percent(100)))
 				}
 			}
 		})
 	}
 
-	ui.Column(c.Key("identity")).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(12).
-		Padding(0, 0, 14, 0).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(c.Theme().Border).
+	ui.Column().Key("identity").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(12), style.Padding(0, 0, 14, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
 		Children(func() {
 			if wide {
-				ui.Row(c.Key("identity-wide")).
-					WidthPercent(100).
-					MinWidth(0).
-					Gap(16).
-					AlignItems(ui.Start).
+				ui.Row().Key("identity-wide").
+					Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(16), style.Align(style.Start)).
 					Children(func() {
 						identityBlock()
 						if len(descFields) > 0 {
-							ui.Box(c.Key("identity-divider")).
-								Width(1).
-								Height(72).
-								Margin(4, 0, 0, 0).
-								Background(c.Theme().Border).
-								Shrink(0)
+							ui.Box().Key("identity-divider").
+								Style(style.Width(1), style.Height(72), style.Margin(4, 0, 0, 0), style.Background(style.Palette.Border), style.NoShrink(true))
 							descriptionsBlock()
 						}
 					})
@@ -261,7 +249,6 @@ func (a *form) itemIdentity(
 }
 
 func (a *form) itemInlineIdentifier(
-	c *ui.Context,
 	row records.Row,
 	id string,
 ) {
@@ -271,39 +258,37 @@ func (a *form) itemInlineIdentifier(
 		return
 	}
 	value, err := a.state.Session.Records.Value(records.Items, row.ID, id)
-	ui.Row(c.Key(id)).Gap(6).AlignItems(ui.Center).Shrink(0).Children(func() {
-		label := locales.Label(id)
-		caption := ui.Text(c, label).
-			Label(a.fieldLabel(records.Items, field)).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted).
-			SingleLine()
-		if err != nil {
-			ui.Text(c, components.ErrorText(err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-			return
-		}
-		a.numberField(c, records.Items, row, field, value).
-			LabelledBy(caption).
-			Width(56)
-	})
+	ui.Row().
+		Key(id).
+		Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+		Children(func() {
+			label := locales.Label(id)
+			caption := ui.Text(label).
+				Label(a.fieldLabel(records.Items, field)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
+			if err != nil {
+				ui.Text(components.ErrorText(err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+				return
+			}
+			a.numberField(records.Items, row, field, value).
+				LabelledBy(caption).
+				Style(style.Width(56))
+		})
 }
 
 func (a *form) itemCombatPane(
-	c *ui.Context,
 	row records.Row,
 	table *records.Table,
 	options []string,
 	combatFields []records.Field,
 	width float32,
 ) {
-	ui.Column(c.Key("combat")).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(12).
+	ui.Column().Key("combat").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(12)).
 		Children(func() {
-			ui.Text(c, locales.Label(records.GroupCombat)).Bold()
+			ui.Text(locales.Label(records.GroupCombat)).
+				Style(style.FontWeight(style.Bold))
 			optCols := 3
 			if width < 420 {
 				optCols = 2
@@ -311,16 +296,13 @@ func (a *form) itemCombatPane(
 			if width < 260 {
 				optCols = 1
 			}
-			ui.Grid(c.Key("requirements")).
-				Columns(optCols).
-				GapX(10).
-				GapY(10).
-				WidthPercent(100).
-				MinWidth(0).
+			ui.Box().Key("requirements").
+				Style(style.Columns(style.Repeat(optCols, style.Fr(1))), style.GapX(10), style.GapY(10), style.Width(style.Percent(
+					100)), style.MinWidth(0)).
 				Children(func() {
 					for _, id := range options {
 						if field, exists := profileField(table, id); exists {
-							a.itemOptionField(c, row, field)
+							a.itemOptionField(row, field)
 						}
 					}
 				})
@@ -332,26 +314,21 @@ func (a *form) itemCombatPane(
 				statCols = min(2, statCols)
 			}
 			if statCols > 0 {
-				ui.Grid(c.Key("combat-stats")).
-					Columns(statCols).
-					GapX(6).
-					GapY(8).
-					WidthPercent(100).
-					MinWidth(0).
+				ui.Box().Key("combat-stats").
+					Style(style.Columns(style.Repeat(statCols, style.Fr(1))), style.GapX(6), style.GapY(8), style.Width(style.Percent(
+						100)), style.MinWidth(0)).
 					Children(func() {
 						for _, field := range combatFields {
-							a.itemStatCell(c, row, field)
+							a.itemStatCell(row, field)
 						}
 					})
 			}
-			ui.Column(c.Key("effects")).
-				WidthPercent(100).
-				MinWidth(0).
-				Gap(10).
+			ui.Column().Key("effects").
+				Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(10)).
 				Children(func() {
 					for _, id := range []string{"use_effect", "weapon_effect"} {
 						if field, exists := profileField(table, id); exists {
-							a.itemOptionField(c, row, field)
+							a.itemOptionField(row, field)
 						}
 					}
 				})
@@ -359,20 +336,16 @@ func (a *form) itemCombatPane(
 }
 
 func (a *form) itemStatCell(
-	c *ui.Context,
 	row records.Row,
 	field records.Field,
 ) {
-	ui.Column(c.Key(field.ID)).
-		MinWidth(0).
-		Gap(4).
+	ui.Column().Key(field.ID).
+		Style(style.MinWidth(0), style.Gap(4)).
 		Children(func() {
 			label := locales.Label(field.ID)
-			caption := ui.Text(c, label).
+			caption := ui.Text(label).
 				Label(a.fieldLabel(records.Items, field)).
-				SingleLine().
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted).
+				Style(style.SingleLine(true), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
 				Tooltip(label)
 			value, err := a.state.Session.Records.Value(
 				records.Items,
@@ -380,13 +353,12 @@ func (a *form) itemStatCell(
 				field.ID,
 			)
 			if err != nil {
-				ui.Text(c, components.ErrorText(err)).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(err)).
+					Style(style.TextColor(style.Palette.Danger))
 				return
 			}
-			a.numberField(c, records.Items, row, field, value).
+			a.numberField(records.Items, row, field, value).
 				LabelledBy(caption).
-				WidthPercent(100).
-				MinWidth(0)
+				Style(style.Width(style.Percent(100)), style.MinWidth(0))
 		})
 }

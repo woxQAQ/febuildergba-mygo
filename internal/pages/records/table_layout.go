@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -51,10 +53,10 @@ type layoutDraft struct {
 	count      string
 	err        error
 	manualOpen bool
-	inputs     [3]ui.Handle
-	moveButton ui.Handle
+	inputs     [3]ui.Element
+	moveButton ui.Element
 	move       *tableMoveReview
-	growButton ui.Handle
+	growButton ui.Element
 	grow       *tableGrowReview
 }
 
@@ -116,7 +118,7 @@ func (draft *layoutDraft) parse() (records.Layout, error) {
 	}, nil
 }
 
-func (a *Page) tableLayout(c *ui.Context) {
+func (a *Page) tableLayout() {
 	pane := &a.panes[a.tab]
 	table := a.state.Session.Records.Table(records.Kinds[a.tab])
 	if table == nil {
@@ -127,184 +129,179 @@ func (a *Page) tableLayout(c *ui.Context) {
 		!draft.dirty() && !draft.source.current(a.state, table) {
 		draft.read(a.state, table)
 	}
-	components.Footer(c).
-		Gap(6).
+	components.Footer().Style(style.Gap(6)).
 		Label(locales.TableLayout()).
 		Children(func() {
 			_, parseErr := draft.parse()
 			current := draft.source.current(a.state, table)
 			showInputs := draft.manualOpen || table.Manual || draft.dirty()
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-				if !showInputs {
-					ui.Textf(
-						c,
-						"0x%08X · %d × %d B",
-						table.Layout.Address,
-						table.Layout.Count,
-						table.Layout.Stride,
-					).
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted).
-						Tooltip(locales.LayoutScope())
-				} else {
-					fields := []struct {
-						label string
-						value *string
-						width float32
-						help  string
-					}{
-						{
-							locales.TableStartAddress(),
-							&draft.address,
-							118,
-							locales.RomAddress(),
-						},
-						{
-							locales.RecordSize(),
-							&draft.stride,
-							44,
-							locales.LayoutScope(),
-						},
-						{
-							locales.RecordCount(),
-							&draft.count,
-							44,
-							locales.LayoutScope(),
-						},
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
+				Children(func() {
+					if !showInputs {
+						ui.Textf(
+							"0x%08X · %d × %d B",
+							table.Layout.Address,
+							table.Layout.Count,
+							table.Layout.Stride,
+						).
+							Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
+							Tooltip(locales.LayoutScope())
+					} else {
+						fields := []struct {
+							label string
+							value *string
+							width float32
+							help  string
+						}{
+							{
+								locales.TableStartAddress(),
+								&draft.address,
+								118,
+								locales.RomAddress(),
+							},
+							{
+								locales.RecordSize(),
+								&draft.stride,
+								44,
+								locales.LayoutScope(),
+							},
+							{
+								locales.RecordCount(),
+								&draft.count,
+								44,
+								locales.LayoutScope(),
+							},
+						}
+						for index, field := range fields {
+							ui.Row().Key(index).
+								Style(style.Gap(6), style.Align(style.Center)).
+								Children(func() {
+									ui.Text(field.label).
+										Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+									inputField := binding.Text(field.value, ui.TextInput).
+										OnSubmit(binding.Action(func() {
+											a.applyTableLayout()
+										})).
+										Style(style.Width(field.width), style.Height(24), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).
+										Ref(&draft.inputs[index]).
+										Label(field.label).
+										Tooltip(field.help).
+										Disabled(a.state.Busy).
+										OnChange(func() {
+											draft.err = nil
+										})
+
+									if index == 0 {
+										inputField.Style(
+											style.Font("monospace"),
+										)
+									}
+									components.TextDraft(a.state, inputField)
+								})
+						}
 					}
-					for index, field := range fields {
-						ui.Row(c.Key(index)).
-							Gap(6).
-							AlignItems(ui.Center).
-							Children(func() {
-								ui.Text(c, field.label).
-									FontSize(components.FontCaption).
-									TextColor(c.Theme().TextMuted)
-								inputField := ui.TextInput(c, field.value).
-									Width(field.width).
-									Height(24).
-									Padding(3, 6).Bind(&draft.inputs[index]).
-									Label(field.label).
-									Tooltip(field.help).
-									FontFeatures("tnum").TextAlign(ui.End).
+					ui.Row().
+						Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+						Children(func() {
+							mode := locales.AutomaticLayout()
+							modeColor := style.Palette.TextMuted
+							if table.Manual {
+								mode = locales.ManualLayout()
+								modeColor = style.Palette.Warning
+							}
+							ui.Text(mode).
+								Style(style.FontSize(components.FontCaption), style.TextColor(modeColor)).
+								Tooltip(locales.LayoutScope())
+							if !table.Manual && !draft.dirty() {
+								binding.Toggle(&draft.manualOpen, locales.TableLayoutManualToggle()).
+									Key("manual-toggle").
+									Style(style.FontSize(components.FontCaption)).
+									Tooltip(locales.LayoutScope()).
+									Disabled(a.state.Busy)
+							}
+							if table.Manual {
+								ui.Button(locales.ResetLayout()).
 									Disabled(a.state.Busy).
-									OnChange(func() {
-										draft.err = nil
-									}).
-									OnSubmit(func() {
-										a.applyTableLayout(c)
-									})
-								if index == 0 {
-									inputField.Font("monospace")
-								}
-								components.TextDraft(a.state, inputField)
-							})
-					}
-				}
-				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-					mode := locales.AutomaticLayout()
-					modeColor := c.Theme().TextMuted
-					if table.Manual {
-						mode = locales.ManualLayout()
-						modeColor = c.Theme().Warning
-					}
-					ui.Text(c, mode).
-						FontSize(components.FontCaption).
-						TextColor(modeColor).
-						Tooltip(locales.LayoutScope())
-					if !table.Manual && !draft.dirty() {
-						ui.Toggle(c.Key("manual-toggle"), &draft.manualOpen, locales.TableLayoutManualToggle()).
-							FontSize(components.FontCaption).
-							Tooltip(locales.LayoutScope()).
-							Disabled(a.state.Busy)
-					}
-					if table.Manual {
-						ui.Button(c, locales.ResetLayout()).
-							Disabled(a.state.Busy).
-							OnClick(func() {
-								a.state.Session.Records.UseAutomaticLayout(
-									table.Kind,
-								)
-								a.tableLayoutChanged()
-								draft.manualOpen = false
-								draft.read(
-									a.state,
-									a.state.Session.Records.Table(table.Kind),
-								)
-							})
-					}
-					ui.Button(c, locales.PreviewMove()).Bind(&draft.moveButton).
-						Disabled(a.state.Busy || table.Manual || table.Err != nil || draft.dirty()).
-						Tooltip(locales.MoveTableScope()).
-						OnClick(func() {
-							a.previewTableMove()
+									OnClick(binding.Action(func() {
+										a.state.Session.Records.UseAutomaticLayout(
+											table.Kind,
+										)
+										a.tableLayoutChanged()
+										draft.manualOpen = false
+										draft.read(
+											a.state,
+											a.state.Session.Records.Table(
+												table.Kind,
+											),
+										)
+									}))
+							}
+							ui.Button(locales.PreviewMove()).
+								Ref(&draft.moveButton).
+								Disabled(a.state.Busy || table.Manual || table.Err != nil || draft.dirty()).
+								Tooltip(locales.MoveTableScope()).
+								OnClick(binding.Action(func() {
+									a.previewTableMove()
+								}))
+							if limit := a.state.Session.Records.GrowLimit(
+								table.Kind,
+							); limit > 0 {
+								ui.Button(locales.PreviewGrow()).
+									Ref(&draft.growButton).
+									Disabled(
+										a.state.Busy || table.Manual || table.Err != nil ||
+											draft.dirty() ||
+											table.Count >= limit,
+									).
+									Tooltip(locales.GrowTableScope()).
+									OnClick(binding.Action(func() {
+										a.previewTableGrow(limit)
+									}))
+							}
 						})
-					if limit := a.state.Session.Records.GrowLimit(
-						table.Kind,
-					); limit > 0 {
-						ui.Button(c, locales.PreviewGrow()).
-							Bind(&draft.growButton).
-							Disabled(
-								a.state.Busy || table.Manual || table.Err != nil ||
-									draft.dirty() ||
-									table.Count >= limit,
-							).
-							Tooltip(locales.GrowTableScope()).
-							OnClick(func() {
-								a.previewTableGrow(limit)
-							})
+					if draft.dirty() {
+						ui.Row().Style(style.Gap(8)).Children(func() {
+							ui.PrimaryButton(locales.UseLayout()).
+								Disabled(a.state.Busy || !current || parseErr != nil).
+								Tooltip(locales.LayoutPendingScope()).
+								OnClick(binding.Action(func() {
+									a.applyTableLayout()
+								}))
+							ui.Button(locales.Cancel()).Disabled(a.state.Busy).
+								OnClick(binding.Action(func() {
+									draft.read(a.state, table)
+									draft.inputs[0].Focus()
+								}))
+						})
 					}
 				})
-				if draft.dirty() {
-					ui.Row(c).Gap(8).Children(func() {
-						ui.PrimaryButton(c, locales.UseLayout()).
-							Disabled(a.state.Busy || !current || parseErr != nil).
-							Tooltip(locales.LayoutPendingScope()).
-							OnClick(func() {
-								a.applyTableLayout(c)
-							})
-						ui.Button(c, locales.Cancel()).Disabled(a.state.Busy).
-							OnClick(func() {
-								draft.read(a.state, table)
-								draft.inputs[0].Focus(c)
-							})
-					})
-				}
-			})
 			if draft.dirty() {
-				c.OnShortcut(
-					0,
-					ui.KeyEscape,
-					func() {
-						draft.read(a.state, table)
-						draft.inputs[0].Focus(c)
-					},
-				)
+				ui.Shortcut(0, ui.KeyEscape, binding.Action(func() {
+					draft.read(a.state, table)
+					draft.inputs[0].Focus()
+				}))
 				if !current {
-					ui.Text(c, locales.TableLayoutStale()).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
+					ui.Text(locales.TableLayoutStale()).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 					return
 				}
 				if parseErr != nil {
-					ui.Text(c, components.ErrorText(parseErr)).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
+					ui.Text(components.ErrorText(parseErr)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 					return
 				}
 			}
 			if draft.err != nil {
-				ui.Text(c, components.ErrorText(draft.err)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(draft.err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 			}
 		})
-	a.tableMove(c, table)
-	a.tableGrow(c, table)
+	a.tableMove(table)
+	a.tableGrow(table)
 }
 
-func (a *Page) applyTableLayout(c *ui.Context) {
+func (a *Page) applyTableLayout() {
 	if a.state.Busy {
 		return
 	}
@@ -331,7 +328,7 @@ func (a *Page) applyTableLayout(c *ui.Context) {
 	}
 	a.tableLayoutChanged()
 	draft.read(a.state, a.state.Session.Records.Table(table.Kind))
-	draft.inputs[0].Focus(c)
+	draft.inputs[0].Focus()
 }
 
 func (a *Page) tableLayoutChanged() {
@@ -342,9 +339,9 @@ func (a *Page) tableLayoutChanged() {
 	pane.selected = 0
 	pane.chosen.Clear()
 	pane.initialized = false
-	pane.list = ui.ListState{}
+	pane.list = binding.Cursor{}
 	a.form.ClearDrafts()
-	a.state.HistoryEpoch++
+	a.state.LayoutChanged()
 }
 
 func (a *Page) previewTableMove() {
@@ -403,103 +400,111 @@ func freeEvidence(available []romwrite.FreeRange, target, length int) string {
 	return ""
 }
 
-func (a *Page) closeTableMove(c *ui.Context) {
+func (a *Page) closeTableMove() {
 	draft := &a.panes[a.tab].layout
 	draft.move = nil
-	draft.moveButton.Focus(c)
+	draft.moveButton.Focus()
 }
 
-func (a *Page) tableMove(c *ui.Context, table *records.Table) {
+func (a *Page) tableMove(table *records.Table) {
+	c := ui.Current()
 	draft := &a.panes[a.tab].layout
 	review := draft.move
 	if review == nil {
 		return
 	}
-	width, height := c.Size()
-	modal := ui.Modal(c.Key(review), &review.open, func() {
-		ui.Column(c).
-			Width(min(float32(560), max(float32(0), width-64))).
-			Gap(14).
+	width, height := c.Size().Peek().Width, c.Size().Peek().Height
+	open := ui.NewSignal(review.open)
+	ui.Dialog(open, func(panel ui.Element) {
+		panel.Key(review)
+		ui.Column().
+			Style(style.Width(min(float32(560), max(float32(0), width-64))), style.Gap(14)).
 			Children(func() {
-				ui.Text(c, locales.MoveTable()).
-					FontSize(components.FontPanelTitle).
-					Bold()
+				ui.Text(locales.MoveTable()).
+					Style(style.FontSize(components.FontPanelTitle), style.FontWeight(style.Bold))
 				current := review.source.current(a.state, table)
-				ui.Scroll(c).
-					MaxHeight(max(float32(100), height-240)).
-					Gap(12).
+				ui.ScrollView().
+					Style(style.MaxHeight(max(float32(100), height-240)), style.Gap(12)).
 					Children(func() {
-						ui.Text(c, locales.MoveTableScope())
-						ui.Checkbox(c.Key("reuse"), &review.reuse, locales.TableMoveReuse()).
+						ui.Text(locales.MoveTableScope())
+						binding.Checkbox(&review.reuse, locales.TableMoveReuse()).
+							Key("reuse").
 							Disabled(a.state.Busy).
 							OnChange(func() {
 								a.replanTableMove(table, review)
 							})
-						ui.Grid(c).Columns(2).Gap(8).Children(func() {
-							fields := []struct {
-								label string
-								value string
-							}{
-								{
-									locales.TableMoveSource(),
-									fmt.Sprintf("0x%08X", review.plan.Source()),
-								},
-								{
-									locales.TableMoveTarget(),
-									fmt.Sprintf(
-										"0x%08X",
-										review.plan.Destination(),
-									),
-								},
-								{
-									locales.TableMoveLength(),
-									strconv.Itoa(review.plan.Length()),
-								},
-								{
-									locales.TableMoveReferences(),
-									strconv.Itoa(review.plan.ReferenceCount()),
-								},
-								{
-									locales.TableMoveEvidence(),
-									review.evidence,
-								},
-								{
-									locales.TableMoveSize(),
-									fmt.Sprintf(
-										"%.2f MiB",
-										float64(review.plan.Size())/(1<<20),
-									),
-								},
-							}
-							for _, field := range fields {
-								if field.value == "" {
-									continue
+						ui.Box().
+							Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Gap(8)).
+							Children(func() {
+								fields := []struct {
+									label string
+									value string
+								}{
+									{
+										locales.TableMoveSource(),
+										fmt.Sprintf(
+											"0x%08X",
+											review.plan.Source(),
+										),
+									},
+									{
+										locales.TableMoveTarget(),
+										fmt.Sprintf(
+											"0x%08X",
+											review.plan.Destination(),
+										),
+									},
+									{
+										locales.TableMoveLength(),
+										strconv.Itoa(review.plan.Length()),
+									},
+									{
+										locales.TableMoveReferences(),
+										strconv.Itoa(
+											review.plan.ReferenceCount(),
+										),
+									},
+									{
+										locales.TableMoveEvidence(),
+										review.evidence,
+									},
+									{
+										locales.TableMoveSize(),
+										fmt.Sprintf(
+											"%.2f MiB",
+											float64(review.plan.Size())/(1<<20),
+										),
+									},
 								}
-								ui.Text(c, field.label).
-									TextColor(c.Theme().TextMuted)
-								ui.Text(c, field.value).
-									FontFeatures("tnum").
-									Selectable()
-							}
-						})
+								for _, field := range fields {
+									if field.value == "" {
+										continue
+									}
+									ui.Text(field.label).
+										Style(style.TextColor(style.Palette.TextMuted))
+									ui.Text(field.value).
+										Style(style.FontFeatures("tnum")).
+										Selectable()
+								}
+							})
 						if review.reuse && review.evidence == "" &&
 							review.plan != nil {
-							ui.Text(c, locales.TableMoveReuseNone()).
-								TextColor(c.Theme().TextMuted)
+							ui.Text(locales.TableMoveReuseNone()).
+								Style(style.TextColor(style.Palette.TextMuted))
 						}
 						if !current {
-							ui.Text(c, components.ErrorText(rom.ErrStale)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(rom.ErrStale)).
+								Style(style.TextColor(style.Palette.Danger))
 						}
 						if review.err != nil {
-							ui.Text(c, components.ErrorText(review.err)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(review.err)).
+								Style(style.TextColor(style.Palette.Danger))
 						}
 					})
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.PrimaryButton(c, locales.ApplyMove()).
+				ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+					ui.PrimaryButton(locales.ApplyMove()).
 						Disabled(a.state.Busy || !current).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if !review.source.current(
 								a.state,
 								a.state.Session.Records.Table(table.Kind),
@@ -522,26 +527,29 @@ func (a *Page) tableMove(c *ui.Context, table *records.Table) {
 								a.state,
 								a.state.Session.Records.Table(table.Kind),
 							)
-							draft.moveButton.Focus(c)
-						})
+							draft.moveButton.Focus()
+						}))
 					if !current {
-						ui.Button(c, locales.PreviewMoveAgain()).
+						ui.Button(locales.PreviewMoveAgain()).
 							Disabled(a.state.Busy || table.Manual || table.Err != nil).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								a.previewTableMove()
-							})
+							}))
 					}
-					ui.Button(c, locales.Cancel()).
+					ui.Button(locales.Cancel()).
 						Disabled(a.state.Busy).
-						OnClick(func() {
-							a.closeTableMove(c)
-						})
+						OnClick(binding.Action(func() {
+							a.closeTableMove()
+						}))
 				})
 			})
 	})
-	if modal.Dismissed() {
-		a.closeTableMove(c)
-	}
+	ui.Watch(open.Get, func(shown, was bool) {
+		if !shown && was {
+			a.closeTableMove()
+			binding.Changed()
+		}
+	})
 }
 
 func (a *Page) previewTableGrow(limit int) {
@@ -588,131 +596,131 @@ func (a *Page) replanTableGrow() {
 	a.state.Report("editor.operation", err)
 }
 
-func (a *Page) closeTableGrow(c *ui.Context) {
+func (a *Page) closeTableGrow() {
 	draft := &a.panes[a.tab].layout
 	draft.grow = nil
-	draft.growButton.Focus(c)
+	draft.growButton.Focus()
 }
 
-func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
+func (a *Page) tableGrow(table *records.Table) {
+	c := ui.Current()
 	draft := &a.panes[a.tab].layout
 	review := draft.grow
 	if review == nil {
 		return
 	}
-	width, height := c.Size()
-	modal := ui.Modal(c.Key(review), &review.open, func() {
-		ui.Column(c).
-			Width(min(float32(560), max(float32(0), width-64))).
-			Gap(14).
+	width, height := c.Size().Peek().Width, c.Size().Peek().Height
+	open := ui.NewSignal(review.open)
+	ui.Dialog(open, func(panel ui.Element) {
+		panel.Key(review)
+		ui.Column().
+			Style(style.Width(min(float32(560), max(float32(0), width-64))), style.Gap(14)).
 			Children(func() {
-				ui.Text(c, locales.GrowTable()).
-					FontSize(components.FontPanelTitle).
-					Bold()
+				ui.Text(locales.GrowTable()).
+					Style(style.FontSize(components.FontPanelTitle), style.FontWeight(style.Bold))
 				current := review.source.current(a.state, table)
-				ui.Scroll(c).
-					MaxHeight(max(float32(100), height-240)).
-					Gap(12).
+				ui.ScrollView().
+					Style(style.MaxHeight(max(float32(100), height-240)), style.Gap(12)).
 					Children(func() {
-						ui.Text(c, locales.GrowTableScope())
-						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, locales.GrowTargetCount()).
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().TextMuted)
-							components.TextDraft(
-								a.state,
-								ui.TextInput(c, &review.count).
-									Width(56).
-									Height(24).
-									Padding(3, 6).
-									Label(locales.GrowTargetCount()).
-									Tooltip(locales.GrowTableScope()).
-									FontFeatures("tnum").TextAlign(ui.End).
-									Disabled(a.state.Busy).
-									OnChange(func() {
-										review.plan = nil
-										review.err = nil
-									}).
-									OnSubmit(func() {
+						ui.Text(locales.GrowTableScope())
+						ui.Row().
+							Style(style.Gap(8), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(locales.GrowTargetCount()).
+									Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+								components.TextDraft(
+									a.state,
+									binding.Text(&review.count, ui.TextInput).
+										OnSubmit(binding.Action(func() {
+											a.replanTableGrow()
+										})).Style(style.Width(56), style.Height(24), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).Label(locales.GrowTargetCount()).
+										Tooltip(locales.GrowTableScope()).
+										Disabled(a.state.Busy).
+										OnChange(func() {
+											review.plan = nil
+											review.err = nil
+										}),
+								)
+								ui.Button(locales.PreviewGrowAgain()).
+									Disabled(a.state.Busy || !current).
+									OnClick(binding.Action(func() {
 										a.replanTableGrow()
-									}),
-							)
-							ui.Button(c, locales.PreviewGrowAgain()).
-								Disabled(a.state.Busy || !current).
-								OnClick(func() {
-									a.replanTableGrow()
-								})
-						})
-						if review.plan != nil {
-							ui.Grid(c).Columns(2).Gap(8).Children(func() {
-								fields := []struct {
-									label string
-									value string
-								}{
-									{
-										locales.RecordCount(),
-										strconv.Itoa(review.from),
-									},
-									{
-										locales.GrowAddedRecords(),
-										strconv.Itoa(
-											review.plan.Count() - review.from,
-										),
-									},
-									{
-										locales.TableMoveSource(),
-										fmt.Sprintf(
-											"0x%08X",
-											review.plan.Source(),
-										),
-									},
-									{
-										locales.TableMoveTarget(),
-										fmt.Sprintf(
-											"0x%08X",
-											review.plan.Destination(),
-										),
-									},
-									{
-										locales.GrowImageLength(),
-										strconv.Itoa(review.plan.Length()),
-									},
-									{
-										locales.TableMoveReferences(),
-										strconv.Itoa(
-											review.plan.ReferenceCount(),
-										),
-									},
-									{
-										locales.GrowTableSize(),
-										fmt.Sprintf(
-											"%.2f MiB",
-											float64(review.plan.Size())/(1<<20),
-										),
-									},
-								}
-								for _, field := range fields {
-									ui.Text(c, field.label).
-										TextColor(c.Theme().TextMuted)
-									ui.Text(c, field.value).
-										FontFeatures("tnum").
-										Selectable()
-								}
+									}))
 							})
+						if review.plan != nil {
+							ui.Box().
+								Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Gap(8)).
+								Children(func() {
+									fields := []struct {
+										label string
+										value string
+									}{
+										{
+											locales.RecordCount(),
+											strconv.Itoa(review.from),
+										},
+										{
+											locales.GrowAddedRecords(),
+											strconv.Itoa(
+												review.plan.Count() - review.from,
+											),
+										},
+										{
+											locales.TableMoveSource(),
+											fmt.Sprintf(
+												"0x%08X",
+												review.plan.Source(),
+											),
+										},
+										{
+											locales.TableMoveTarget(),
+											fmt.Sprintf(
+												"0x%08X",
+												review.plan.Destination(),
+											),
+										},
+										{
+											locales.GrowImageLength(),
+											strconv.Itoa(review.plan.Length()),
+										},
+										{
+											locales.TableMoveReferences(),
+											strconv.Itoa(
+												review.plan.ReferenceCount(),
+											),
+										},
+										{
+											locales.GrowTableSize(),
+											fmt.Sprintf(
+												"%.2f MiB",
+												float64(
+													review.plan.Size(),
+												)/(1<<20),
+											),
+										},
+									}
+									for _, field := range fields {
+										ui.Text(field.label).
+											Style(style.TextColor(style.Palette.TextMuted))
+										ui.Text(field.value).
+											Style(style.FontFeatures("tnum")).
+											Selectable()
+									}
+								})
 						}
 						if !current {
-							ui.Text(c, components.ErrorText(rom.ErrStale)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(rom.ErrStale)).
+								Style(style.TextColor(style.Palette.Danger))
 						}
 						if review.err != nil {
-							ui.Text(c, components.ErrorText(review.err)).
-								TextColor(c.Theme().Danger)
+							ui.Text(components.ErrorText(review.err)).
+								Style(style.TextColor(style.Palette.Danger))
 						}
 					})
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					ui.PrimaryButton(c, locales.ApplyGrow()).
+				ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+					ui.PrimaryButton(locales.ApplyGrow()).
 						Disabled(a.state.Busy || !current || review.plan == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if !review.source.current(
 								a.state,
 								a.state.Session.Records.Table(table.Kind),
@@ -735,17 +743,20 @@ func (a *Page) tableGrow(c *ui.Context, table *records.Table) {
 								a.state,
 								a.state.Session.Records.Table(table.Kind),
 							)
-							draft.growButton.Focus(c)
-						})
-					ui.Button(c, locales.Cancel()).
+							draft.growButton.Focus()
+						}))
+					ui.Button(locales.Cancel()).
 						Disabled(a.state.Busy).
-						OnClick(func() {
-							a.closeTableGrow(c)
-						})
+						OnClick(binding.Action(func() {
+							a.closeTableGrow()
+						}))
 				})
 			})
 	})
-	if modal.Dismissed() {
-		a.closeTableGrow(c)
-	}
+	ui.Watch(open.Get, func(shown, was bool) {
+		if !shown && was {
+			a.closeTableGrow()
+			binding.Changed()
+		}
+	})
 }

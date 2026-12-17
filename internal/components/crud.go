@@ -1,8 +1,10 @@
 package components
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 )
 
@@ -28,14 +30,11 @@ type CrudActions struct {
 // CrudBar renders a consistent, compact icon-only collection toolbar in a fixed
 // order (Leading, Add, Duplicate, MoveUp, MoveDown, Remove, Trailing).
 func CrudBar(
-	c *ui.Context,
 	disabled bool,
 	actions CrudActions,
 ) ui.Element {
-	return ui.Row(c).
-		Wrap().
-		Gap(4).
-		AlignItems(ui.Center).
+	return ui.Row().
+		Style(style.Wrap(true), style.Gap(4), style.Align(style.Center)).
 		Children(func() {
 			if actions.Leading != nil {
 				actions.Leading()
@@ -55,9 +54,9 @@ func CrudBar(
 				if item.action.OnClick == nil {
 					continue
 				}
-				ActionButton(c.Key(item.key), item.icon, item.action.Label).
+				ActionButton(item.icon, item.action.Label).
 					Disabled(disabled || item.action.Disabled).
-					OnClick(item.action.OnClick)
+					OnClick(binding.Action(item.action.OnClick))
 			}
 			if actions.Trailing != nil {
 				actions.Trailing()

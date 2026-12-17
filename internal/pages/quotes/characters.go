@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -26,8 +28,8 @@ func (p *Page) selectIndex(entry *tableState, index int) {
 			break
 		}
 	}
-	entry.list = ui.ListState{}
-	entry.list.ScrollTo(entry.selected, ui.Center)
+	entry.list = binding.Cursor{}
+	entry.list.ScrollTo(entry.selected, style.Center)
 }
 
 func (p *Page) conditions(entry *tableState, index int) string {
@@ -58,65 +60,61 @@ func (p *Page) conditions(entry *tableState, index int) string {
 	return strings.Join(parts, " · ")
 }
 
-func (p *Page) listRow(c *ui.Context, entry *tableState, index int) {
-	ui.Column(c).FillWidth().Gap(2).Children(func() {
-		ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
-			unit, _ := entry.draft.Value(index, quote.Unit)
-			if condition, err := entry.draft.BattleCondition(
-				index,
-			); err == nil {
-				switch condition.Participants {
-				case quote.Attacker:
-					p.person(c.Key("unit"), unit)
-					ui.Text(c, locales.QuoteAttackerOnly()).
-						FontSize(components.FontCaption)
-					return
-				case quote.Defender:
-					other, _ := entry.draft.Value(index, quote.Opponent)
-					p.person(c.Key("opponent"), other)
-					ui.Text(c, locales.QuoteDefenderOnly()).
-						FontSize(components.FontCaption)
-					return
-				case quote.Neither:
-					ui.Text(c, locales.QuoteInactive())
-					return
+func (p *Page) listRow(entry *tableState, index int) {
+	ui.Column().Style(style.Width(style.Fill), style.Gap(2)).Children(func() {
+		ui.Row().
+			Style(style.Width(style.Fill), style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				unit, _ := entry.draft.Value(index, quote.Unit)
+				if condition, err := entry.draft.BattleCondition(
+					index,
+				); err == nil {
+					switch condition.Participants {
+					case quote.Attacker:
+						p.person(unit)
+						ui.Text(locales.QuoteAttackerOnly()).
+							Style(style.FontSize(components.FontCaption))
+						return
+					case quote.Defender:
+						other, _ := entry.draft.Value(index, quote.Opponent)
+						p.person(other)
+						ui.Text(locales.QuoteDefenderOnly()).
+							Style(style.FontSize(components.FontCaption))
+						return
+					case quote.Neither:
+						ui.Text(locales.QuoteInactive())
+						return
+					}
 				}
-			}
-			p.person(c.Key("unit"), unit)
-			if other, err := entry.draft.Value(
-				index,
-				quote.Opponent,
-			); err == nil {
-				ui.Icon(c, icons.Lucide.Swords()).Size(14, 14).Shrink(0)
-				p.person(c.Key("opponent"), other)
-			}
-		})
-		ui.Text(c, p.conditions(entry, index)).
-			FontSize(components.FontAnnotation).
-			SingleLine()
+				p.person(unit)
+				if other, err := entry.draft.Value(
+					index,
+					quote.Opponent,
+				); err == nil {
+					ui.Icon(icons.Lucide.Swords()).
+						Style(style.Width(14), style.Height(14), style.NoShrink(true))
+					p.person(other)
+				}
+			})
+		ui.Text(p.conditions(entry, index)).
+			Style(style.FontSize(components.FontAnnotation), style.SingleLine(true))
 	})
 }
 
-func (p *Page) person(c *ui.Context, id uint32) {
+func (p *Page) person(id uint32) {
 	name := p.unitName(id)
-	ui.Row(c).
-		Gap(4).
-		Grow(1).
-		Basis(0).
-		MinWidth(0).
-		AlignItems(ui.Center).
+	ui.Row().
+		Style(style.Gap(4), style.Grow(1), style.Basis(0), style.MinWidth(0), style.Align(style.Center)).
 		Children(func() {
 			if id != 0 && id <= 255 {
 				portrait := p.thumbnails.Portrait(
 					thumbnailSources(p.state),
 					int(id),
 				)
-				portrait.Inline(c, 24, name)
+				portrait.Inline(24, name)
 			}
-			ui.Text(c, name).
-				SingleLine().
-				Grow(1).
-				MinWidth(0).
+			ui.Text(name).
+				Style(style.SingleLine(true), style.Grow(1), style.MinWidth(0)).
 				Tooltip(name)
 		})
 }

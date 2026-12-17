@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/references"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
 )
@@ -67,35 +69,27 @@ func (a *Page) jump(address int) {
 
 // referencesSection reports the three answers separately: what the session
 // declares here, what declared places name, and what only looks like it does.
-func (a *Page) referencesSection(c *ui.Context) {
+func (a *Page) referencesSection() {
+	c := ui.Current()
 	if !a.refs.ready {
 		return
 	}
 	report := a.refs.report
-	t := c.Theme()
-	muted := t.TextMuted
-	ui.Scroll(c.Key("references")).
-		Shrink(0).
-		MaxHeight(160).
-		Padding(8, 10).
-		Gap(4).
-		Background(components.StageSurface(t)).
-		Border(1, t.Border).
-		Radius(t.Radius).
+	t := ui.Untrack(c.Theme)
+	muted := style.Palette.TextMuted
+	binding.ScrollView("references").
+		Style(style.NoShrink(true), style.MaxHeight(160), style.Padding(8, 10), style.Gap(4), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius)).
 		Children(func() {
-			ui.Text(c, locales.HexDeclaredRegions()).
-				FontSize(components.FontCaption).
-				TextColor(muted)
+			ui.Text(locales.HexDeclaredRegions()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			if len(report.Covered) == 0 {
-				ui.Text(c, locales.HexDeclaredNone()).
-					FontSize(components.FontCaption).
-					TextColor(muted)
+				ui.Text(locales.HexDeclaredNone()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			}
 			for index, node := range report.Covered {
 				if index == referenceLimit {
-					ui.Textf(c, "+%d", len(report.Covered)-referenceLimit).
-						FontSize(components.FontCaption).
-						TextColor(muted)
+					ui.Textf("+%d", len(report.Covered)-referenceLimit).
+						Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 					break
 				}
 				label := fmt.Sprintf(
@@ -104,70 +98,68 @@ func (a *Page) referencesSection(c *ui.Context) {
 					node.End-1,
 					components.OwnerLabel(node.Owner),
 				)
-				ui.Row(c.Key(fmt.Sprintf("covered-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
-					components.LinkButton(
-						c,
-						label,
-						true,
-						a.state.Busy,
-						func() {
-							a.jump(node.Start)
-						},
-					)
-				})
+				ui.Row().
+					Key(fmt.Sprintf("covered-%d", index)).
+					Style(style.Gap(8), style.Align(style.Center)).
+					Children(func() {
+						components.LinkButton(
+							label,
+							true,
+							a.state.Busy,
+							func() {
+								a.jump(node.Start)
+							},
+						)
+					})
 			}
-			ui.Text(c, locales.HexUses()).
-				FontSize(components.FontCaption).
-				TextColor(muted)
+			ui.Text(locales.HexUses()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			if len(report.Uses) == 0 {
-				ui.Text(c, locales.HexUsesNone()).
-					FontSize(components.FontCaption).
-					TextColor(muted)
+				ui.Text(locales.HexUsesNone()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			}
 			for index, use := range report.Uses {
 				if index == referenceLimit {
-					ui.Textf(c, "+%d", len(report.Uses)-referenceLimit).
-						FontSize(components.FontCaption).
-						TextColor(muted)
+					ui.Textf("+%d", len(report.Uses)-referenceLimit).
+						Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 					break
 				}
-				ui.Row(c.Key(fmt.Sprintf("use-%d", index))).Gap(8).AlignItems(ui.Center).Children(func() {
-					components.LinkButton(
-						c,
-						useLabel(use),
-						true,
-						a.state.Busy,
-						func() {
-							a.jump(use.Address)
-						},
-					)
-				})
+				ui.Row().
+					Key(fmt.Sprintf("use-%d", index)).
+					Style(style.Gap(8), style.Align(style.Center)).
+					Children(func() {
+						components.LinkButton(
+							useLabel(use),
+							true,
+							a.state.Busy,
+							func() {
+								a.jump(use.Address)
+							},
+						)
+					})
 			}
-			ui.Text(c, locales.HexCandidates()).
-				FontSize(components.FontCaption).
-				TextColor(muted)
+			ui.Text(locales.HexCandidates()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			if len(report.Candidates) == 0 {
-				ui.Text(c, locales.HexCandidatesNone()).
-					FontSize(components.FontCaption).
-					TextColor(muted)
+				ui.Text(locales.HexCandidatesNone()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(muted))
 			} else {
 				// A candidate is not navigable: the word may be data that happens to
 				// resolve here, so the list only says the bytes are not provably unused.
 				ui.Textf(
-					c,
 					"%d · %s",
 					len(report.Candidates),
 					offsets(report.Candidates),
-				).Font("monospace").FontSize(components.FontCaption)
+				).Style(style.Font("monospace"), style.FontSize(components.FontCaption))
 			}
-			a.reuseNote(c)
+			a.reuseNote()
 		})
 }
 
 // reuseNote names the proven interval the read bytes belong to. Silence means the
 // session cannot prove anything here, which is not the same as claiming the bytes
 // are in use, so nothing is said.
-func (a *Page) reuseNote(c *ui.Context) {
+func (a *Page) reuseNote() {
 	region := romwrite.Range{
 		Start: a.refs.address,
 		End:   a.refs.address + a.refs.length,
@@ -175,13 +167,12 @@ func (a *Page) reuseNote(c *ui.Context) {
 	for _, free := range a.refs.free {
 		if free.Start <= region.Start && region.End <= free.End {
 			ui.Textf(
-				c,
 				"%s 0x%08X–0x%08X · %s",
 				locales.HexReusable(),
 				free.Start,
 				free.End-1,
 				free.Source,
-			).TextColor(c.Theme().TextMuted)
+			).Style(style.TextColor(style.Palette.TextMuted))
 			return
 		}
 	}

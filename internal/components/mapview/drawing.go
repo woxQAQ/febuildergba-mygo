@@ -4,7 +4,10 @@ import (
 	"image"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 )
 
 // Tool selects pointer behavior; Pan retains the inspection view's gestures.
@@ -34,62 +37,62 @@ func (v *View) drawInput(canvas ui.Element, scale float32, drawing *Drawing) {
 		return
 	}
 	if drawing.Tool == Eyedropper {
-		v.stroke = nil
-		v.chooseCell(canvas, scale, drawing.Pick)
+		binding.Pick(canvas, v.pick(scale, drawing.Pick))
 		return
 	}
-	_, _, pressed := canvas.Dragged()
-	if len(v.stroke) > 0 && v.strokeTool != drawing.Tool {
-		v.stroke = nil
-	}
-	if !pressed {
-		v.finishStroke(canvas, drawing)
-		return
-	}
-	x, y, over := canvas.PointerPosition()
-	point := image.Pt(int(x/(16*scale)), int(y/(16*scale)))
-	if _, valid := v.resource.Cell(point.X, point.Y); !over || !valid {
-		return
-	}
-	if len(v.stroke) == 0 {
-		v.strokeTool = drawing.Tool
-	}
-	if len(v.stroke) == 0 || v.stroke[len(v.stroke)-1] != point {
-		v.stroke = append(v.stroke, point)
-	}
-	v.selection, v.selected = point, true
-}
-
-func (v *View) finishStroke(canvas ui.Element, drawing *Drawing) {
-	if len(v.stroke) == 0 {
-		return
-	}
-	// A press the system canceled discards the unfinished stroke; it is
-	// not a release.
-	if canvas.PressCanceled() {
-		v.stroke = nil
-		return
-	}
-	// Consume the release notice so changes made after the toolbar was
-	// built are visible in this frame as well. Only a real click or
-	// release commits; the stroke is dropped otherwise.
-	clicked := canvas.Clicked()
-	_, _, released := canvas.DragEnded()
-	points := slices.Clone(v.stroke)
-	v.stroke = nil
-	if !clicked && !released {
-		return
-	}
-	if drawing.Commit != nil {
-		drawing.Commit(points)
-	}
+	var active bool
+	ui.OnCleanup(func() {
+		if active {
+			v.stroke = nil
+		}
+	})
+	canvas.OnPointer(func(e ui.PointerEvent) {
+		if e.Kind == ui.PointerCancel {
+			active = false
+			v.stroke = nil
+			canvas.Repaint()
+			return
+		}
+		if e.Button != 0 {
+			return
+		}
+		if e.Kind == ui.PointerPress {
+			v.stroke = nil
+			v.strokeTool = drawing.Tool
+			active = true
+		}
+		if !active {
+			return
+		}
+		point := image.Pt(int(e.X/(16*scale)), int(e.Y/(16*scale)))
+		if _, valid := v.resource.Cell(
+			point.X,
+			point.Y,
+		); e.X >= 0 && e.Y >= 0 &&
+			valid {
+			if len(v.stroke) == 0 || v.stroke[len(v.stroke)-1] != point {
+				v.stroke = append(v.stroke, point)
+			}
+			v.selection, v.selected = point, true
+		}
+		canvas.Repaint()
+		if e.Kind == ui.PointerRelease {
+			active = false
+			points := slices.Clone(v.stroke)
+			v.stroke = nil
+			if len(points) > 0 && drawing.Commit != nil {
+				drawing.Commit(points)
+			}
+			binding.Changed()
+		}
+	})
 }
 
 func (v *View) drawStroke(
 	p *ui.Painter,
 	r ui.Rect,
 	size float32,
-	accent ui.Color,
+	accent style.Color,
 	drawing *Drawing,
 ) {
 	if drawing == nil || len(v.stroke) == 0 {
@@ -108,7 +111,7 @@ func (v *View) drawStroke(
 		if drawing.Brush != nil {
 			p.Image(drawing.Brush, at, ui.FillBox)
 		}
-		p.Stroke(at, accent, 0, 1)
+		p.Border(at, accent, 1, 0)
 	}
 	if drawing.Tool == Rectangle {
 		a, b := v.stroke[0], v.stroke[len(v.stroke)-1]

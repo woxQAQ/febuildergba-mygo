@@ -1,6 +1,10 @@
 package pages
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+)
 
 var zoomLevels = [...]int{75, 100, 125, 150}
 
@@ -29,9 +33,9 @@ func (w *Workspace) ResetZoom() {
 	w.zoomLevel = 1
 }
 
-func (w *Workspace) zoomShortcuts(c *ui.Context) {
-	c.OnShortcut(ui.Cmd, ui.KeyEqual, w.ZoomIn)
-	c.OnShortcut(ui.Cmd|ui.Shift, ui.KeyEqual, w.ZoomIn)
-	c.OnShortcut(ui.Cmd, ui.KeyMinus, w.ZoomOut)
-	c.OnShortcut(ui.Cmd, ui.Key0, w.ResetZoom)
+func (w *Workspace) zoomShortcuts() {
+	ui.Shortcut(ui.Cmd, ui.KeyEqual, binding.Action(w.ZoomIn))
+	ui.Shortcut(ui.Cmd|ui.Shift, ui.KeyEqual, binding.Action(w.ZoomIn))
+	ui.Shortcut(ui.Cmd, ui.KeyMinus, binding.Action(w.ZoomOut))
+	ui.Shortcut(ui.Cmd, ui.Key0, binding.Action(w.ResetZoom))
 }

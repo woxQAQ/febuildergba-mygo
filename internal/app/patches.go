@@ -33,6 +33,7 @@ func (m *application) loadPatches(
 		}
 		win.Update(func() {
 			done(catalog, evals, index, err)
+			a.Refresh()
 		})
 	}()
 }

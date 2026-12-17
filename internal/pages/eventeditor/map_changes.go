@@ -4,15 +4,16 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
 func (page *Page) mapChanges(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 ) {
@@ -24,12 +25,13 @@ func (page *Page) mapChanges(
 		draft.selected,
 	)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().TextMuted)
+		ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.TextMuted))
 		return
 	}
 	for _, field := range draft.data.Fields(draft.selected) {
 		if field.Target == event.ScriptMapChangeTarget {
-			page.mapChangeChoice(c, draft, row, field, chapter)
+			page.mapChangeChoice(draft, row, field, chapter)
 		}
 	}
 	links, err := page.state.Session.Events.MapChanges(
@@ -37,22 +39,23 @@ func (page *Page) mapChanges(
 		draft.selected,
 	)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().TextMuted)
+		ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.TextMuted))
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for index, link := range links {
-			ui.Button(c.Key(index), fmt.Sprintf("%s · %02X", locales.MapChangesEditor(), link.ID)).
+			ui.Button(fmt.Sprintf("%s · %02X", locales.MapChangesEditor(), link.ID)).
+				Key(index).
 				Disabled(page.state.Busy || draft.data.Modified() || draft.invalid() || !draft.data.Current(page.state.Session.Events) || page.openMapChange == nil).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					page.openMapChange(link.Chapter, link.ID)
-				})
+				}))
 		}
 	})
 }
 
 func (page *Page) mapChangeChoice(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	field event.ScriptField,
@@ -98,11 +101,11 @@ func (page *Page) mapChangeChoice(
 			reference.choice = captions[index]
 		}
 	}
-	ui.Select(c.Key(key), &reference.choice, captions).
-		Width(380).
-		MaxWidthPercent(100).
+	binding.Choice(&reference.choice, captions).Key(key).
+		Style(style.Width(380), style.MaxWidth(style.Percent(
+			100))).
 		Label(locales.MapChangeChoose()).
-		Placeholder(locales.MapChangeChoose()).
+		Tooltip(locales.MapChangeChoose()).
 		Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
 		OnChange(func() {
 			if index := slices.Index(captions, reference.choice); index >= 0 {

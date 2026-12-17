@@ -5,10 +5,12 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -46,7 +48,6 @@ type TextReferenceActions struct {
 // editor owns the index cache and invalidates it with document/layout changes.
 // Typing filters choices; only choosing an entry changes the reference.
 func TextReference(
-	c *ui.Context,
 	state *editor.State,
 	reference *TextReferenceState,
 	id uint32,
@@ -81,39 +82,39 @@ func TextReference(
 		reference.id, reference.initialized = id, true
 	}
 	selected := &reference.choice
-	ui.Column(c).Gap(6).Children(func() {
-		ui.Row(c).Gap(0).AlignItems(ui.Center).Children(func() {
-			control = TextDraft(
-				state,
-				ui.Combobox(c.Key("text-id"), selected, labels).
-					Width(240).Grow(1).MinWidth(0).MaxWidthPercent(100).
-					Label(label).Tooltip(locales.QuoteReferenceHelp()).
-					Disabled(state.Busy || disabled || err != nil).
-					OnChange(func() {
-						if value, ok := values[*selected]; ok &&
-							actions.Choose != nil {
-							actions.Choose(value)
-						}
-					}),
-			)
-			if actions.Open != nil {
-				ReferenceLink(
-					c,
-					locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
-					state.Busy || id == 0 || id > 65535,
-					func() {
-						actions.Open(uint16(id))
-					},
+	ui.Column().Style(style.Gap(6)).Children(func() {
+		ui.Row().
+			Style(style.Gap(0), style.Align(style.Center)).
+			Children(func() {
+				control = TextDraft(
+					state,
+					binding.Combobox(selected, labels).Key("text-id").
+						Style(style.Width(240), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(100))).
+						Label(label).Tooltip(locales.QuoteReferenceHelp()).
+						Disabled(state.Busy || disabled || err != nil).
+						OnChange(func() {
+							if value, ok := values[*selected]; ok &&
+								actions.Choose != nil {
+								actions.Choose(value)
+							}
+						}),
 				)
-				// #nosec G115 -- Enabled only for bounded IDs.
-			}
-		})
+				if actions.Open != nil {
+					ReferenceLink(
+						locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
+						state.Busy || id == 0 || id > 65535,
+						func() {
+							actions.Open(uint16(id))
+						},
+					)
+					// #nosec G115 -- Enabled only for bounded IDs.
+				}
+			})
 		if err != nil {
-			ui.Text(c, ErrorText(err)).
-				FontSize(FontCaption).
-				TextColor(c.Theme().Danger)
+			ui.Text(ErrorText(err)).
+				Style(style.FontSize(FontCaption), style.TextColor(style.Palette.Danger))
 		}
-		TextPreview(c, state.Session.Texts, id)
+		TextPreview(state.Session.Texts, id)
 	})
 	return control
 }
@@ -121,7 +122,6 @@ func TextReference(
 // TextReferences browses texts discovered in an existing script. Choosing a
 // reference changes only the reader, never the script or its operands.
 func TextReferences(
-	c *ui.Context,
 	state *editor.State,
 	selected *string,
 	ids []uint16,
@@ -141,115 +141,111 @@ func TextReferences(
 	if !slices.Contains(labels, *selected) {
 		*selected = labels[0]
 	}
-	ui.Column(c).Gap(6).Children(func() {
-		ui.Row(c).Gap(0).AlignItems(ui.Center).Children(func() {
-			ui.Select(c.Key("text-reference"), selected, labels).
-				Width(240).Grow(1).MinWidth(0).MaxWidthPercent(100).
-				Label(locales.EventTextRefs()).Disabled(state.Busy)
-			id := ids[max(0, slices.Index(labels, *selected))]
-			ReferenceLink(c, locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
-				state.Busy || id == 0 || open == nil, func() {
-					open(id)
-				},
-			)
-		})
+	ui.Column().Style(style.Gap(6)).Children(func() {
+		ui.Row().
+			Style(style.Gap(0), style.Align(style.Center)).
+			Children(func() {
+				binding.Choice(selected, labels).Key("text-reference").
+					Style(style.Width(240), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(100))).
+					Label(locales.EventTextRefs()).Disabled(state.Busy)
+				id := ids[max(0, slices.Index(labels, *selected))]
+				ReferenceLink(locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
+					state.Busy || id == 0 || open == nil, func() {
+						open(id)
+					},
+				)
+			})
 		id := ids[max(0, slices.Index(labels, *selected))]
-		TextPreview(c, state.Session.Texts, uint32(id))
+		TextPreview(state.Session.Texts, uint32(id))
 	})
 }
 
 // TextUses renders the same confirmed usage scope in browsing and write reviews.
 func TextUses(
-	c *ui.Context,
 	state *editor.State,
 	uses []text.Use,
 	complete bool,
 	open func(text.Use),
 ) {
-	ui.Text(c, locales.TextKnownUses(len(uses))).
-		FontSize(FontCaption)
+	c := ui.Current()
+	ui.Text(locales.TextKnownUses(len(uses))).
+		Style(style.FontSize(FontCaption))
 	if !complete {
-		ui.Text(c, locales.TextUsesIncomplete()).
-			FontSize(FontCaption).
-			TextColor(c.Theme().Warning)
+		ui.Text(locales.TextUsesIncomplete()).
+			Style(style.FontSize(FontCaption), style.TextColor(style.Palette.Warning))
 	}
 	if len(uses) == 0 {
 		return
 	}
-	ui.List(c.Key("uses"), nil, len(uses)).
-		Label(locales.TextKnownUses(len(uses))).
-		Height(min(140, c.Theme().Space(9)*float32(len(uses)))).
-		ItemKey(func(index int) any {
-			return uses[index]
-		}).
-		Rows(func(row ui.ListRow) {
-			use := uses[row.Index]
-			c := row.Context
-			caption := fmt.Sprintf(
-				"%s %02X · %s",
-				locales.Label(use.Kind),
+	ui.List(uses, func(use text.Use) text.Use { return use }, func(use text.Use, _ ui.ListRow) {
+		caption := fmt.Sprintf(
+			"%s %02X · %s",
+			locales.Label(use.Kind),
+			use.ID,
+			locales.Label(use.Field),
+		)
+		if use.Kind == event.TextUse {
+			scope := fmt.Sprintf(
+				"%s %02X",
+				locales.Label("chapters"),
 				use.ID,
-				locales.Label(use.Field),
 			)
-			if use.Kind == event.TextUse {
-				scope := fmt.Sprintf(
-					"%s %02X",
-					locales.Label("chapters"),
-					use.ID,
-				)
-				switch use.ID {
-				case event.WorldMapScripts:
-					scope = locales.ScriptWorldmapDirectory()
-				case event.QuoteScripts:
-					scope = locales.ScriptQuoteDirectory()
-					if use.Record >= 0 {
-						scope += fmt.Sprintf(" · %04X", use.Record)
-					}
+			switch use.ID {
+			case event.WorldMapScripts:
+				scope = locales.ScriptWorldmapDirectory()
+			case event.QuoteScripts:
+				scope = locales.ScriptQuoteDirectory()
+				if use.Record >= 0 {
+					scope += fmt.Sprintf(" · %04X", use.Record)
 				}
-				caption = fmt.Sprintf(
-					"%s · %s · %s · %08X",
-					scope,
-					locales.Label(use.Source),
-					locales.Label(use.Field),
-					use.Address,
-				)
 			}
-			if open == nil {
-				ui.Text(c.Key(use), caption).Selectable()
-				return
-			}
-			tooltip := caption
-			if use.Pointer != 0 {
-				tooltip += fmt.Sprintf(
-					" · %s %08X",
-					locales.Address(),
-					use.Pointer,
-				)
-			}
-			ui.Button(c.Key(use), caption).
-				AlignSelf(ui.Start).
-				MaxWidthPercent(100).
-				MinWidth(0).
-				Tooltip(tooltip).
-				Disabled(state.Busy).
-				OnClick(func() {
-					open(use)
-				})
-		})
+			caption = fmt.Sprintf(
+				"%s · %s · %s · %08X",
+				scope,
+				locales.Label(use.Source),
+				locales.Label(use.Field),
+				use.Address,
+			)
+		}
+		if open == nil {
+			ui.Text(caption).Selectable()
+			return
+		}
+		tooltip := caption
+		if use.Pointer != 0 {
+			tooltip += fmt.Sprintf(
+				" · %s %08X",
+				locales.Address(),
+				use.Pointer,
+			)
+		}
+		ui.Button(caption).
+			Style(style.AlignSelf(style.Start), style.MaxWidth(style.Percent(
+				100)), style.MinWidth(0)).
+			Tooltip(tooltip).
+			Disabled(state.Busy).
+			OnClick(binding.Action(func() {
+				open(use)
+			}))
+	}).
+		Label(locales.TextKnownUses(len(uses))).
+		Style(style.Height(min(140, ui.Untrack(c.Theme).Space(9)*float32(len(uses))))).
+		Key("uses")
 }
 
 // TextPreview uses the decoded reading view without truncation. Long content
 // scrolls inside a bounded surface, including in a surrounding page scroller.
-func TextPreview(c *ui.Context, texts *text.Editor, id uint32) {
+func TextPreview(texts *text.Editor, id uint32) {
+	c := ui.Current()
 	if id > 65535 {
-		ui.Text(c, locales.GameInvalidValue()).TextColor(c.Theme().Danger)
+		ui.Text(locales.GameInvalidValue()).
+			Style(style.TextColor(style.Palette.Danger))
 		return
 	}
 	value, err := texts.Value(uint16(id))
 	if err != nil {
-		ui.Text(c, ErrorText(err)).
-			FontSize(FontCaption).
-			TextColor(c.Theme().Danger)
+		ui.Text(ErrorText(err)).
+			Style(style.FontSize(FontCaption), style.TextColor(style.Palette.Danger))
 		return
 	}
 	body := value.Plain
@@ -262,10 +258,9 @@ func TextPreview(c *ui.Context, texts *text.Editor, id uint32) {
 		float32(144),
 		max(float32(52), float32(strings.Count(body, "\n")+1)*18+16),
 	)
-	ui.Scroll(c.Key(id)).
-		Height(height).Padding(8, 12).Background(StageSurface(c.Theme())).
-		Border(1, c.Theme().Border).Radius(c.Theme().Radius).
+	binding.ScrollView(id).
+		Style(style.Height(height), style.Padding(8, 12), style.Background(StageSurface(ui.Untrack(c.Theme))), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(ui.Untrack(c.Theme).Radius)).
 		Label(locales.QuoteReadingPreview()).Children(func() {
-		ui.Text(c, body).Selectable()
+		ui.Text(body).Selectable()
 	})
 }

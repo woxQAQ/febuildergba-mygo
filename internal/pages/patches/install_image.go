@@ -3,10 +3,12 @@ package patches
 import (
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -14,10 +16,10 @@ import (
 // operator's picture into it. The legacy page for these definitions is a picture
 // editor, so there is nothing to install until a picture is chosen.
 func (p *Page) installImage(
-	c *ui.Context,
 	index int,
 	definition *patch.Definition,
 ) {
+	c := ui.Current()
 	editor := p.state.Session.PatchInstall
 	spec := definition.Install.Image
 	st := p.installState(index, "IMAGE")
@@ -28,65 +30,66 @@ func (p *Page) installImage(
 			st.err = err
 		}
 	}
-	t := c.Theme()
-	ui.Column(c.Key("install")).Gap(8).Children(func() {
-		ui.Text(c, locales.PatchesInstallPicture()).Bold()
-		ui.Textf(c, "%d×%d · %s", spec.Width, spec.Height,
+	t := ui.Untrack(c.Theme)
+	ui.Column().Key("install").Style(style.Gap(8)).Children(func() {
+		ui.Text(locales.PatchesInstallPicture()).
+			Style(style.FontWeight(style.Bold))
+		ui.Textf("%d×%d · %s", spec.Width, spec.Height,
 			locales.PatchesInstallPalettes(strconv.Itoa(spec.Palettes))).
-			FontSize(components.FontCaption).
-			TextColor(t.TextMuted)
-		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
-			if st.picture != nil {
-				ui.Column(c.Key("current")).MaxWidthPercent(100).Gap(4).Children(func() {
-					ui.Text(c, locales.Before()).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted)
-					ui.ScrollHorizontal(c.Key("current-scroll")).
-						MaxWidthPercent(100).
-						Padding(6).
-						Background(components.StageSurface(t)).
-						Border(1, t.Border).
-						Radius(t.Radius).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(12), style.Align(style.Start)).
+			Children(func() {
+				if st.picture != nil {
+					ui.Column().
+						Key("current").
+						Style(style.MaxWidth(style.Percent(100)), style.Gap(4)).
 						Children(func() {
-							ui.Image(c, st.picture).
-								Size(float32(spec.Width)*2, float32(spec.Height)*2).
-								Shrink(0).
-								Label(locales.PatchesInstallPicture())
+							ui.Text(locales.Before()).
+								Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+							ui.ScrollView().
+								Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.MaxWidth(style.Percent(
+									100),
+								), style.Padding(6), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius)).
+								Key("current-scroll").
+								Children(func() {
+									ui.Image(st.picture).
+										Style(style.Width(float32(spec.Width)*2), style.Height(float32(spec.Height)*2), style.NoShrink(true)).
+										Label(locales.PatchesInstallPicture())
+								})
 						})
-				})
-			}
-			if st.imported != nil {
-				ui.Column(c.Key("imported")).MaxWidthPercent(100).Gap(4).Children(func() {
-					ui.Text(c, locales.After()).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted)
-					ui.ScrollHorizontal(c.Key("imported-scroll")).
-						MaxWidthPercent(100).
-						Padding(6).
-						Background(components.StageSurface(t)).
-						Border(1, t.Border).
-						Radius(t.Radius).
+				}
+				if st.imported != nil {
+					ui.Column().
+						Key("imported").
+						Style(style.MaxWidth(style.Percent(100)), style.Gap(4)).
 						Children(func() {
-							ui.Image(c, st.imported).
-								Size(float32(spec.Width)*2, float32(spec.Height)*2).
-								Shrink(0).
-								Label(locales.ImportedImage())
+							ui.Text(locales.After()).
+								Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+							ui.ScrollView().
+								Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.MaxWidth(style.Percent(
+									100),
+								), style.Padding(6), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius)).
+								Key("imported-scroll").
+								Children(func() {
+									ui.Image(st.imported).
+										Style(style.Width(float32(spec.Width)*2), style.Height(float32(spec.Height)*2), style.NoShrink(true)).
+										Label(locales.ImportedImage())
+								})
 						})
+				}
+				ui.Column().Style(style.Gap(6)).Children(func() {
+					ui.Button(locales.PatchesImportPicture()).
+						Style(style.AlignSelf(style.Start)).
+						Disabled(p.state.Busy || p.actions.ImportPNG == nil).
+						OnClick(binding.Action(func() {
+							p.importPicture(editor, definition, st)
+						}))
+					components.InlineError(st.err)
 				})
-			}
-			ui.Column(c).Gap(6).Children(func() {
-				ui.Button(c, locales.PatchesImportPicture()).
-					AlignSelf(ui.Start).
-					Disabled(p.state.Busy || p.actions.ImportPNG == nil).
-					OnClick(func() {
-						p.importPicture(editor, definition, st)
-					})
-				components.InlineError(c, st.err)
 			})
-		})
 		if st.plan != nil {
 			p.installPlan(
-				c,
 				st.plan,
 				locales.PatchesInstallImageScope(),
 				func() {

@@ -12,14 +12,14 @@
 
 ## 环境与工具
 
-工具链由 Nix + devenv 提供（`devenv.nix`、`devenv.yaml`、`devenv.lock`）。不要手工安装或升级 Go、golangci-lint、oxfmt、pnpm；工具缺失时更新 Nix 输入。Go 与 MyGo 版本要求查 `go.mod`（当前 Go 1.27.3、MyGo v0.10.0）。
+工具链由 Nix + devenv 提供（`devenv.nix`、`devenv.yaml`、`devenv.lock`）。不要手工安装或升级 Go、golangci-lint、oxfmt、pnpm；工具缺失时更新 Nix 输入。Go 与 MyGo 版本要求查 `go.mod`。
 
 ```nu
 devenv shell                 # 或首次 direnv allow，之后进入仓库自动加载
 just --list                  # 浏览全部 recipe
 ```
 
-`justfile` 统一设置 `GOTOOLCHAIN=local`。直接调用 Go 或语言服务器时同样设置该变量，不启用 Go 自动下载工具链。Linux 的 `LD_LIBRARY_PATH` 与 `XDG_DATA_DIRS` 由 `devenv.nix` 提供，供 MyGo 的 purego 后端加载 GTK 3；运行应用需要图形桌面会话。
+`justfile` 统一设置 `GOTOOLCHAIN=local`。直接调用 Go 或语言服务器时同样设置该变量，不启用 Go 自动下载工具链。Linux 的 `LD_LIBRARY_PATH` 与 `XDG_DATA_DIRS` 由 `devenv.nix` 提供，供 MyGo 的 purego 后端加载 GTK 4；运行应用需要图形桌面会话。
 
 ## 常用命令
 

@@ -19,7 +19,7 @@
         with pkgs;
         [
           glib
-          gtk3
+          gtk4
           cairo
           gdk-pixbuf
           pango
@@ -38,6 +38,6 @@
 
   # 未打包的 Go 程序没有 wrapGAppsHook 包装，需要提供 GTK 的设置定义。
   enterShell = lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-    export XDG_DATA_DIRS="${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    export XDG_DATA_DIRS="${pkgs.gtk4}/share/gsettings-schemas/${pkgs.gtk4.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
   '';
 }

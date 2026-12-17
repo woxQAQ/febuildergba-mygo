@@ -5,10 +5,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -168,67 +170,73 @@ func (p *Page) chooseSource(current *entry) {
 }
 
 // importForm asks which song of the chosen image to copy.
-func (p *Page) importForm(c *ui.Context, current *entry) {
-	ui.Column(c.Key("song-import")).Gap(4).Shrink(0).Children(func() {
-		source := locales.SongImportSource(p.sourceName)
-		ui.Text(c, source).
-			FontSize(components.FontCaption).
-			SingleLine().
-			Tooltip(source)
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
-			label := locales.SongImportId()
-			ui.Column(c.Key("song-import-field")).
-				Width(100).
-				Gap(3).
+func (p *Page) importForm(current *entry) {
+	ui.Column().
+		Key("song-import").
+		Style(style.Gap(4), style.NoShrink(true)).
+		Children(func() {
+			source := locales.SongImportSource(p.sourceName)
+			ui.Text(source).
+				Style(style.FontSize(components.FontCaption), style.SingleLine(true)).
+				Tooltip(source)
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.End)).
 				Children(func() {
-					ui.Text(c, label).FontSize(components.FontCaption)
-					input := components.TextDraft(
-						p.state,
-						ui.TextInput(c, &current.importID.text).
-							Bind(&p.importSong).
-							Label(label).
-							FontFeatures("tnum").
-							TextAlign(ui.End).
-							Disabled(p.state.Busy),
-					)
-					if current.importID.invalid {
-						input.TextColor(c.Theme().Danger)
-					}
-				})
-			ui.Button(c.Key("song-import-preview"), locales.SongImportGo()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					id, err := strconv.Atoi(
-						strings.TrimSpace(current.importID.text),
-					)
-					if err != nil {
-						current.importID.invalid = true
-						return
-					}
-					current.importID.invalid = false
-					plan, _, planErr := p.state.Session.Songs.PlanImport(
-						current.draft,
-						p.source,
-						id,
-					)
-					current.plan = plan
-					current.err = planErr
-					if planErr == nil {
-						p.source, p.sourceName = nil, ""
-						current.importID = value{}
-						p.applyAction.Focus()
-					}
-					p.state.Report("editor.operation", planErr)
-				})
-			ui.Button(c.Key("song-import-cancel"), locales.Cancel()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					p.source, p.sourceName = nil, ""
-					current.importID = value{}
-					p.songActions.Focus()
+					label := locales.SongImportId()
+					ui.Column().Key("song-import-field").
+						Style(style.Width(100), style.Gap(3)).
+						Children(func() {
+							ui.Text(label).
+								Style(style.FontSize(components.FontCaption))
+							input := components.TextDraft(
+								p.state,
+								binding.Text(&current.importID.text, ui.TextInput).
+									Ref(&p.importSong).
+									Label(label).
+									Style(style.FontFeatures("tnum"), style.TextAlign(style.End)).
+									Disabled(p.state.Busy),
+							)
+							if current.importID.invalid {
+								input.Style(
+									style.TextColor(style.Palette.Danger),
+								)
+							}
+						})
+					ui.Button(locales.SongImportGo()).
+						Key("song-import-preview").
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							id, err := strconv.Atoi(
+								strings.TrimSpace(current.importID.text),
+							)
+							if err != nil {
+								current.importID.invalid = true
+								return
+							}
+							current.importID.invalid = false
+							plan, _, planErr := p.state.Session.Songs.PlanImport(
+								current.draft,
+								p.source,
+								id,
+							)
+							current.plan = plan
+							current.err = planErr
+							if planErr == nil {
+								p.source, p.sourceName = nil, ""
+								current.importID = value{}
+								p.applyAction.Focus()
+							}
+							p.state.Report("editor.operation", planErr)
+						}))
+					ui.Button(locales.Cancel()).Key("song-import-cancel").
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							p.source, p.sourceName = nil, ""
+							current.importID = value{}
+							p.songActions.Focus()
+						}))
 				})
 		})
-	})
 }
 
 // duplicate plans a copy of the selected song into the first reserved row.

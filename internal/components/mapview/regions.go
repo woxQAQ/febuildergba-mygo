@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,7 @@ func (v *View) regions(
 	p *ui.Painter,
 	r ui.Rect,
 	cell float32,
-	accent ui.Color,
+	accent style.Color,
 	regions []Region,
 ) {
 	for _, selected := range []bool{false, true} {
@@ -31,15 +32,15 @@ func (v *View) regions(
 				W: float32(bounds.Dx()) * cell,
 				H: float32(bounds.Dy()) * cell,
 			}
-			color := ui.RGBA(40, 40, 40, 0.65)
+			color := style.RGBA(40, 40, 40, 0.65)
 			width := float32(1)
 			if selected {
 				color = accent
 				width = 2
 				p.Fill(box, color.Alpha(0.14), 0)
 			}
-			p.Stroke(box, ui.RGBA(255, 255, 255, 0.8), 0, width+2)
-			p.Stroke(box, color, 0, width)
+			p.Border(box, style.RGBA(255, 255, 255, 0.8), width+2, 0)
+			p.Border(box, color, width, 0)
 			if cell >= 16 {
 				label := ui.Rect{
 					X: box.X,
@@ -49,11 +50,14 @@ func (v *View) regions(
 				}
 				p.Fill(label, color, 0)
 				p.Text(
+					p.ShapeText(
+						fmt.Sprintf("%02X", region.Index),
+						style.FontSize(12),
+						0,
+					),
 					label.X+1,
 					label.Y,
-					fmt.Sprintf("%02X", region.Index),
-					12,
-					ui.RGB(255, 255, 255),
+					style.RGB(255, 255, 255),
 				)
 			}
 		}

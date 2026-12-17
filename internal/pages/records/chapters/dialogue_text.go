@@ -1,8 +1,6 @@
 package chapters
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -48,7 +46,6 @@ func (v *Page) dialogueText(
 }
 
 func (v *Page) dialogueContent(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	id uint16,
@@ -85,7 +82,6 @@ func (v *Page) dialogueContent(
 		actions.EditLabel = locales.QuoteApplyThenEdit()
 	}
 	entry.content.Render(
-		c,
 		state,
 		uint32(id),
 		!entry.data.Current(state.Session.Events),
@@ -94,13 +90,13 @@ func (v *Page) dialogueContent(
 	)
 }
 
-func (v *Page) dialogueChoiceView(c *ui.Context, state *editor.State) {
+func (v *Page) dialogueChoiceView(state *editor.State) {
 	choice := v.textChoice
 	if choice == nil {
 		return
 	}
 	target := choice.target
-	choice.view.Render(c, state, components.TextChoiceTask{
+	choice.view.Render(state, components.TextChoiceTask{
 		Field: locales.TalkText(),
 		Check: func() error {
 			_, err := v.dialogueText(state, target)

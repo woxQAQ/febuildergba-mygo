@@ -5,10 +5,12 @@ import (
 	"image"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -18,8 +20,8 @@ import (
 type pathState struct {
 	selected     int
 	lastSelected int
-	list         ui.ListState
-	focus        ui.Handle
+	list         binding.Cursor
+	focus        ui.Element
 	field        string
 	cells        components.NumberCells
 	// Stable row IDs keep cell drafts attached to segments through reordering.
@@ -102,7 +104,6 @@ func (v *Page) pathOverlay(
 }
 
 func (v *Page) unitSidebar(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	units []deployment.Unit,
@@ -111,7 +112,8 @@ func (v *Page) unitSidebar(
 		return
 	}
 	if entry.data.SupportsPaths() {
-		ui.Tabs(c.Key("deployment-sidebar"), &entry.pathMode, locales.DeployUnitDetails(), locales.MovePath()).
+		binding.Tabs(&entry.pathMode, locales.DeployUnitDetails(), locales.MovePath()).
+			Key("deployment-sidebar").
 			Label(locales.Deployments() + " / " + locales.DeployUnitDetails()).
 			OnChange(func() {
 				entry.lastSelected = -1
@@ -120,20 +122,20 @@ func (v *Page) unitSidebar(
 				}
 			})
 	}
-	ui.Column(c.Key(entry.selected)).Gap(10).Children(func() {
+	ui.Column().Key(entry.selected).Style(style.Gap(10)).Children(func() {
 		if entry.pathMode == 1 && entry.data.SupportsPaths() {
-			v.pathEditor(c, state, entry)
+			v.pathEditor(state, entry)
 		} else {
-			v.fields(c, state, entry)
+			v.fields(state, entry)
 		}
 	})
 }
 
 func (v *Page) pathEditor(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 ) {
+	c := ui.Current()
 	path := entry.pathState()
 	steps := entry.data.Path(entry.selected)
 	fields := entry.data.MovementFields()
@@ -152,7 +154,7 @@ func (v *Page) pathEditor(
 				Title: "#",
 				Width: 34,
 				Fixed: true,
-				Align: ui.End,
+				Align: style.End,
 			},
 		}
 		for _, field := range fields {
@@ -174,7 +176,7 @@ func (v *Page) pathEditor(
 					Title:    title,
 					Width:    width,
 					MinWidth: width,
-					Align:    ui.End,
+					Align:    style.End,
 				},
 			)
 		}
@@ -204,40 +206,40 @@ func (v *Page) pathEditor(
 				}
 			}
 		}
-		ui.Text(c, locales.DeploymentPathEditHint()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.Table(c.Key("path-steps"), &path.list, columns, len(steps), func(node, column int) {
+		ui.Text(locales.DeploymentPathEditHint()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		binding.Table(&path.list, columns, len(steps), func(node, column int) {
 			if column == 0 {
-				ui.Textf(c, "%02X", node).FontFeatures("tnum")
+				ui.Textf("%02X", node).Style(style.FontFeatures("tnum"))
 				return
 			}
 			if column > len(fields) {
 				point, selected := v.mapView.Selection()
-				components.ActionButton(c, icons.Lucide.Crosshair(), fmt.Sprintf("%s %02X", locales.MovePlace(), node)).
+				components.ActionButton(icons.Lucide.Crosshair(), fmt.Sprintf("%s %02X", locales.MovePlace(), node)).
 					Disabled(disabled || !selected).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						state.SetErr(entry.placePathStep(node, point))
-					})
+					}))
 				return
 			}
-			v.pathCell(c, state, entry, node, fields[column-1])
-		}).
-			Height(min(360, c.Theme().Space(9)+float32(len(steps))*38)).
-			Bind(&path.focus).
+			v.pathCell(state, entry, node, fields[column-1])
+		}).Key("path-steps").
+			Style(style.Height(min(360, ui.Untrack(c.Theme).Space(9)+float32(len(steps))*38))).
+			Ref(&path.focus).
 			Label(locales.MoveSteps()).
-			OnSubmit(begin).
-			OnShortcut(0, ui.KeyF2, begin).
-			OnShortcut(0, ui.KeyLeft, func() {
+			OnShortcut(0, ui.KeyEnter, binding.Action(begin)).
+			OnShortcut(0, ui.KeyF2, binding.Action(begin)).
+			OnShortcut(0, ui.KeyLeft, binding.Action(func() {
 				path.moveField(fields, -1)
-			}).
-			OnShortcut(0, ui.KeyRight, func() {
+			})).
+			OnShortcut(0, ui.KeyRight, binding.Action(func() {
 				path.moveField(fields, 1)
-			})
+			}))
 	} else {
-		ui.Text(c, locales.MoveEmpty()).TextColor(c.Theme().TextMuted)
+		ui.Text(locales.MoveEmpty()).
+			Style(style.TextColor(style.Palette.TextMuted))
 	}
-	ui.Row(c).Wrap().Gap(6).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(6)).Children(func() {
 		for _, action := range []struct {
 			icon    *ui.SVG
 			label   string
@@ -254,24 +256,23 @@ func (v *Page) pathEditor(
 				return entry.movePathStep(path.selected + 1)
 			}},
 		} {
-			components.ActionButton(c, action.icon, action.label).
+			components.ActionButton(action.icon, action.label).
 				Disabled(disabled || !action.enabled).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					state.SetErr(action.run())
-				})
+				}))
 		}
 	})
 	if len(steps) > deployment.MaxMovementSteps {
-		ui.Text(c, locales.MoveLimit()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().Danger)
+		ui.Text(locales.MoveLimit()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 	}
 }
 
-func (v *Page) flushPathCells(c *ui.Context) {
+func (v *Page) flushPathCells() {
 	flush := func(entry *entryDraft) {
 		for _, path := range entry.paths {
-			path.cells.Flush(c)
+			path.cells.Flush()
 		}
 	}
 	for _, entry := range v.entries {
@@ -304,7 +305,6 @@ func (path *pathState) moveField(fields []deployment.Field, direction int) {
 }
 
 func (v *Page) pathCell(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	node int,
@@ -328,7 +328,7 @@ func (v *Page) pathCell(
 	if canEdit() {
 		help = locales.MoveEditCellHelp() + "\n" + help
 	}
-	components.TextDraft(state, path.cells.Cell(c, components.NumberCell{
+	components.TextDraft(state, path.cells.Cell(components.NumberCell{
 		Key:   pathInputKey(unit, row, field.ID),
 		Value: value,
 		Min:   field.Min,

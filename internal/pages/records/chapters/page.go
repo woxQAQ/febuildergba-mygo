@@ -4,6 +4,7 @@ package chapters
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -126,15 +127,14 @@ func (v *Page) SetNavigation(nav Navigation) {
 // Render renders the chapter page. The embedded records page supplies only its
 // own configuration panel; navigation openers arrive through SetNavigation.
 func (v *Page) Render(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
-	configuration func(*ui.Context, float32),
+	configuration func(float32),
 ) {
 	v.load(state, row)
-	v.flushPathCells(c)
-	v.tabs(c, width)
+	v.flushPathCells()
+	v.tabs(width)
 	mode := v.mode()
 	dialogueMode := mode == talkMode || mode == locationMode
 	dialogueTable := event.TalkEvents
@@ -156,47 +156,47 @@ func (v *Page) Render(
 	}
 	switch mode {
 	case mapMode:
-		v.mapEditor(c, state, row, width)
+		v.mapEditor(state, row, width)
 		return
 	case mapChangesMode:
-		v.mapChangesEditor(c, state, row, width)
+		v.mapChangesEditor(state, row, width)
 		return
 	case graphicsMode:
-		v.graphicsEditor(c, state, row, width)
+		v.graphicsEditor(state, row, width)
 		return
 	case paletteMode:
-		v.paletteEditor(c, state, row, width)
+		v.paletteEditor(state, row, width)
 		return
 	case locationMode:
-		v.locationEditor(c, state, row, width)
+		v.locationEditor(state, row, width)
 		return
 	case configurationMode:
-		mapWorkspaceMeasured(c, width, func(c *ui.Context, _ float32) {
-			v.renderMap(c, state, row, mapview.Overlay{})
-		}, func(c *ui.Context, controlsWidth float32) {
+		mapWorkspaceMeasured(width, func(_ float32) {
+			v.renderMap(state, row, mapview.Overlay{})
+		}, func(controlsWidth float32) {
 			if configuration != nil {
-				configuration(c, controlsWidth)
+				configuration(controlsWidth)
 			}
 		})
 		return
 	case triggerMode:
-		v.triggerEditor(c, state, row, width)
+		v.triggerEditor(state, row, width)
 		return
 	case talkMode:
-		v.talkEditor(c, state, row)
+		v.talkEditor(state, row)
 		return
 	}
-	ui.Column(c.Key("deployments")).Gap(12).Children(func() {
-		group, exists := v.group(c, state)
+	ui.Column().Key("deployments").Style(style.Gap(12)).Children(func() {
+		group, exists := v.group(state)
 		if !exists {
-			v.renderMap(c, state, row, mapview.Overlay{})
+			v.renderMap(state, row, mapview.Overlay{})
 			return
 		}
 		if group.Err != nil {
-			v.renderMap(c, state, row, mapview.Overlay{})
-			ui.Text(c, components.ErrorText(group.Err)).
+			v.renderMap(state, row, mapview.Overlay{})
+			ui.Text(components.ErrorText(group.Err)).
 				Tooltip(group.Err.Error()).
-				TextColor(c.Theme().Danger)
+				Style(style.TextColor(style.Palette.Danger))
 			return
 		}
 		entry := v.draft(state, group)
@@ -204,13 +204,13 @@ func (v *Page) Render(
 			return
 		}
 		if len(v.resource.Warnings) > 0 {
-			ui.Text(c, locales.GameIncompleteDeploymentScript()).
-				FontSize(components.FontCaption).
+			ui.Text(locales.GameIncompleteDeploymentScript()).
+				Style(style.FontSize(components.FontCaption)).
 				Tooltip(v.resource.Warnings[0].Error())
 		}
-		v.actions(c, state, group, entry)
-		v.preview(c, state, group, entry)
-		v.unitScene(c, state, row, entry, width)
+		v.actions(state, group, entry)
+		v.preview(state, group, entry)
+		v.unitScene(state, row, entry, width)
 	})
 }
 
@@ -226,7 +226,6 @@ func nameOf(session *game.Session, kind records.Kind, id int) string {
 }
 
 func (v *Page) renderMap(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	overlay mapview.Overlay,
@@ -239,5 +238,5 @@ func (v *Page) renderMap(
 		v.baseMap, v.mapErr = state.Session.Maps.Read(row.ID)
 		v.mapChapter, v.mapAddress = row.ID, row.Address
 	}
-	v.mapView.Render(c, v.baseMap, v.mapErr, overlay)
+	v.mapView.Render(v.baseMap, v.mapErr, overlay)
 }

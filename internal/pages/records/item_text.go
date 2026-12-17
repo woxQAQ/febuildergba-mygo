@@ -10,6 +10,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -26,37 +27,36 @@ type recordTextChoice struct {
 }
 
 func (a *form) recordTextAction(
-	c *ui.Context,
 	key fieldKey,
 	label string,
 	id uint16,
 ) {
 	action := &a.textReferenceDraft(key).input
 	if id == 0 {
-		ui.Button(c, locales.TextChoiceTitle(label)+"…").Bind(action).
+		ui.Button(locales.TextChoiceTitle(label) + "…").Ref(action).
 			Disabled(a.state.Busy).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				a.beginRecordTextChoice(key)
-			})
+			}))
 		return
 	}
 	components.GhostIconButton(
-		c,
 		icons.Lucide.Ellipsis(),
 		locales.ItemTextActions(label),
 		a.state.Busy,
 	).
-		Bind(action).
+		Ref(action).
 		PopoverMenuButton(func(menu *ui.Menu) {
-			if menu.Item(locales.ItemChangeText()).
+			menu.Item(locales.ItemChangeText()).
 				Disabled(a.state.Busy).
-				Chosen() {
-				a.beginRecordTextChoice(key)
-			}
-			if menu.Item(fmt.Sprintf("%s (%04X)", locales.QuoteOpenText(), id)).
-				Disabled(a.state.Busy || a.openText == nil).Chosen() {
-				a.openText(id)
-			}
+				OnClick(binding.Action(func() {
+					a.beginRecordTextChoice(key)
+				}))
+			menu.Item(fmt.Sprintf("%s (%04X)", locales.QuoteOpenText(), id)).
+				Disabled(a.state.Busy || a.openText == nil).
+				OnClick(binding.Action(func() {
+					a.openText(id)
+				}))
 		})
 }
 
@@ -115,7 +115,7 @@ func (choice *recordTextChoice) current(state *editor.State) bool {
 	return err == nil && value == int64(choice.original)
 }
 
-func (a *form) chooseRecordText(c *ui.Context) {
+func (a *form) chooseRecordText() {
 	choice := a.textChoice
 	if choice == nil {
 		return
@@ -125,7 +125,7 @@ func (a *form) chooseRecordText(c *ui.Context) {
 		draft.text != draft.original {
 		notice = locales.ItemTextDiscardDraft()
 	}
-	choice.view.Render(c, a.state, components.TextChoiceTask{
+	choice.view.Render(a.state, components.TextChoiceTask{
 		Field: locales.Label(
 			strings.TrimSuffix(choice.key.Field, "_id"),
 		),

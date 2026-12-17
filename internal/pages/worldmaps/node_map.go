@@ -6,10 +6,12 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -20,8 +22,8 @@ type nodeCanvas struct {
 	background *image.RGBA
 	bitmap     *ui.Bitmap
 	zoom       int
-	scroll     ui.ScrollState
-	handle     ui.Handle
+	scroll     *ui.ScrollState
+	handle     ui.Element
 	placing    bool
 }
 
@@ -49,7 +51,8 @@ func (s *nodeState) setPosition(point image.Point) {
 	}
 }
 
-func (p *Page) nodeMap(c *ui.Context, entry *nodeState, paneWidth float32) {
+func (p *Page) nodeMap(entry *nodeState, paneWidth float32) {
+	c := ui.Current()
 	if entry.draft == nil {
 		return
 	}
@@ -79,167 +82,174 @@ func (p *Page) nodeMap(c *ui.Context, entry *nodeState, paneWidth float32) {
 			}
 		}
 	}
-	ui.Column(c.Key("node-map")).WidthPercent(100).MinWidth(0).Gap(8).Children(func() {
-		components.CanvasToolbar(
-			c.Key("node-map-toolbar"),
-			func() {
-				ui.Segmented(c.Key("tone"), &p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
-					Label(locales.WorldmapBackgroundTone()).
-					Disabled(p.state.Busy).
-					OnChange(p.cancelBackgroundImports)
-			},
-			func() {
-				ui.Segmented(c.Key("zoom"), &v.zoom, "50%", "100%", "200%").
-					Label(locales.MapZoom())
-			},
-			func() {
-				ui.Checkbox(c.Key("place"), &v.placing, locales.WorldmapPlaceNode()).
-					Disabled(disabled).
-					OnClick(func() {
-						if v.placing {
-							v.handle.Focus(c)
-						}
-					})
-			},
-		)
-		scale := float32(1)
-		switch v.zoom {
-		case 0:
-			scale = 0.5
-		case 2:
-			scale = 2
-		}
-		width, height := float32(
-			worldmap.MapWidth,
-		)*scale, float32(
-			worldmap.MapHeight,
-		)*scale
-		viewWidth := min(width+2, max(120, paneWidth))
-		ui.ScrollBoth(c.Key("viewport")).
-			Width(viewWidth).
-			Height(min(height+2, 420)).Shrink(0).
-			TrackScroll(&v.scroll).
-			Background(components.StageSurface(c.Theme())).
-			BorderWidth(1).BorderColor(c.Theme().Border).
-			Children(func() {
-				canvas := ui.Image(c.Key("canvas"), v.bitmap).
-					Size(width, height).Shrink(0).
-					Bind(&v.handle).Focusable().
-					Label(locales.WorldmapNodeCanvas()).Disabled(p.state.Busy)
-				if v.placing {
-					canvas.Cursor(ui.CursorCrosshair)
-				}
-				v.handle.OnShortcut(
-					c,
-					0,
-					ui.KeyEscape,
-					func() {
-						v.placing = false
-					},
-				)
-				if canvas.Clicked() && !p.state.Busy {
-					x, y, over := canvas.PointerPosition()
-					point := image.Pt(int(x/scale), int(y/scale))
-					if over && point.In(mapBounds) {
-						if v.placing && !disabled {
-							entry.setPosition(point)
-						} else {
-							var hits []int
-							for _, node := range nodes {
-								if math.Hypot(
-									float64(node.Value(worldmap.X)-point.X),
-									float64(node.Value(worldmap.Y)-point.Y),
-								)*float64(
-									scale,
-								) <= 9 {
-									hits = append(hits, node.ID)
-								}
+	ui.Column().
+		Key("node-map").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(8)).
+		Children(func() {
+			components.CanvasToolbar(
+				func() {
+					binding.Segmented(&p.backgroundTone, locales.WorldmapDaytime(), locales.WorldmapDarkened()).
+						Key("tone").
+						Label(locales.WorldmapBackgroundTone()).
+						Disabled(p.state.Busy).
+						OnChange(p.cancelBackgroundImports)
+				},
+				func() {
+					binding.Segmented(&v.zoom, "50%", "100%", "200%").
+						Key("zoom").
+						Label(locales.MapZoom())
+				},
+				func() {
+					binding.Checkbox(&v.placing, locales.WorldmapPlaceNode()).
+						Key("place").
+						Disabled(disabled).
+						OnChange(func() {
+							if v.placing {
+								v.handle.Focus()
 							}
-							if len(hits) > 0 {
-								next := hits[0]
-								for i, id := range hits {
-									if id == selected {
-										next = hits[(i+1)%len(hits)]
-										break
+						})
+				},
+			)
+			scale := float32(1)
+			switch v.zoom {
+			case 0:
+				scale = 0.5
+			case 2:
+				scale = 2
+			}
+			width, height := float32(
+				worldmap.MapWidth,
+			)*scale, float32(
+				worldmap.MapHeight,
+			)*scale
+			viewWidth := min(width+2, max(120, paneWidth))
+			ui.ScrollView().
+				Style(style.Overflow(style.ScrollBoth), style.Width(viewWidth), style.Height(min(height+2, 420)), style.NoShrink(true), style.Background(components.StageSurface(ui.Untrack(c.Theme))), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+				Key("viewport").
+				TrackScroll(binding.Scroll(&v.scroll)).
+				Children(func() {
+					canvas := ui.Image(v.bitmap).Key("canvas").
+						Style(style.Width(width), style.Height(height), style.NoShrink(true)).
+						Ref(&v.handle).Focusable().
+						Label(locales.WorldmapNodeCanvas()).
+						Disabled(p.state.Busy)
+					if v.placing {
+						canvas.Style(style.Cursor(style.CursorCrosshair))
+					}
+					v.handle.OnShortcut(0, ui.KeyEscape, binding.Action(func() {
+						v.placing = false
+					}))
+					binding.Pick(canvas, func(x, y float32) {
+						if p.state.Busy {
+							return
+						}
+						point := image.Pt(int(x/scale), int(y/scale))
+						if point.In(mapBounds) {
+							if v.placing && !disabled {
+								entry.setPosition(point)
+							} else {
+								var hits []int
+								for _, node := range nodes {
+									if math.Hypot(
+										float64(node.Value(worldmap.X)-point.X),
+										float64(node.Value(worldmap.Y)-point.Y),
+									)*float64(
+										scale,
+									) <= 9 {
+										hits = append(hits, node.ID)
 									}
 								}
-								p.Open(next)
-							}
-						}
-					}
-				}
-				accent := c.Theme().Accent
-				canvas.DrawOver(func(painter *ui.Painter, bounds ui.Rect) {
-					painter.Clip(bounds, 0, func() {
-						// Paint the selection last so overlapping nodes remain visible.
-						for _, active := range []bool{false, true} {
-							for _, node := range nodes {
-								if (node.ID == selected) != active {
-									continue
+								if len(hits) > 0 {
+									next := hits[0]
+									for i, id := range hits {
+										if id == selected {
+											next = hits[(i+1)%len(hits)]
+											break
+										}
+									}
+									p.Open(next)
 								}
-								x := bounds.X + float32(
-									node.Value(worldmap.X),
-								)*scale
-								y := bounds.Y + float32(
-									node.Value(worldmap.Y),
-								)*scale
-								box := ui.Rect{
-									X: x - 7,
-									Y: y - 7,
-									W: 14,
-									H: 14,
-								}
-								fill := ui.RGB(40, 40, 40)
-								if active {
-									fill = accent
-									painter.Stroke(
-										ui.Rect{
-											X: x - 10,
-											Y: y - 10,
-											W: 20,
-											H: 20,
-										},
-										accent,
-										10,
-										2,
-									)
-								}
-								painter.Fill(box, fill, 7)
-								painter.Stroke(box, ui.RGB(255, 255, 255), 7, 1)
-								painter.Fill(
-									ui.Rect{
-										X: x + 7,
-										Y: y - 8,
-										W: 22,
-										H: 16,
-									},
-									fill,
-									2,
-								)
-								painter.Text(
-									x+9,
-									y-7,
-									fmt.Sprintf("%02X", node.ID),
-									12,
-									ui.RGB(255, 255, 255),
-								)
 							}
 						}
 					})
+					accent := style.Palette.Accent
+					canvas.DrawOver(func(painter *ui.Painter, bounds ui.Rect) {
+						painter.Clip(bounds, 0, func() {
+							// Paint the selection last so overlapping nodes remain visible.
+							for _, active := range []bool{false, true} {
+								for _, node := range nodes {
+									if (node.ID == selected) != active {
+										continue
+									}
+									x := bounds.X + float32(
+										node.Value(worldmap.X),
+									)*scale
+									y := bounds.Y + float32(
+										node.Value(worldmap.Y),
+									)*scale
+									box := ui.Rect{
+										X: x - 7,
+										Y: y - 7,
+										W: 14,
+										H: 14,
+									}
+									fill := style.RGB(40, 40, 40)
+									if active {
+										fill = accent
+										painter.Border(
+											ui.Rect{
+												X: x - 10,
+												Y: y - 10,
+												W: 20,
+												H: 20,
+											},
+											accent,
+											2, 10,
+										)
+									}
+									painter.Fill(box, fill, 7)
+									painter.Border(
+										box,
+										style.RGB(255, 255, 255),
+										1,
+										7,
+									)
+									painter.Fill(
+										ui.Rect{
+											X: x + 7,
+											Y: y - 8,
+											W: 22,
+											H: 16,
+										},
+										fill,
+										2,
+									)
+									painter.Text(
+										painter.ShapeText(
+											fmt.Sprintf("%02X", node.ID),
+											style.FontSize(12),
+											0,
+										),
+										x+9,
+										y-7,
+										style.RGB(255, 255, 255),
+									)
+								}
+							}
+						})
+					})
 				})
-			})
-		if current {
-			node := entry.draft.Node()
-			if !image.Pt(node.Value(worldmap.X), node.Value(worldmap.Y)).
-				In(mapBounds) {
-				ui.Text(c, locales.WorldmapNodeOffMap()).
-					FontSize(components.FontCaption)
+			if current {
+				node := entry.draft.Node()
+				if !image.Pt(node.Value(worldmap.X), node.Value(worldmap.Y)).
+					In(mapBounds) {
+					ui.Text(locales.WorldmapNodeOffMap()).
+						Style(style.FontSize(components.FontCaption))
+				}
 			}
-		}
-		if err != nil {
-			ui.Text(c, components.ErrorText(err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-		}
-	})
+			if err != nil {
+				ui.Text(components.ErrorText(err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+			}
+		})
 }

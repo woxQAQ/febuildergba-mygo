@@ -6,10 +6,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -41,7 +43,6 @@ var movementLabels = [...]string{
 }
 
 func (page *Page) movement(
-	c *ui.Context,
 	draft *draftState,
 	row event.ScriptInstruction,
 	field event.ScriptField,
@@ -58,18 +59,18 @@ func (page *Page) movement(
 	disabled := page.state.Busy ||
 		!draft.data.Current(page.state.Session.Events)
 	steps, err := draft.data.Movement(draft.selected, field.ID)
-	ui.Column(c.Key(key)).Gap(8).Children(func() {
+	ui.Column().Key(key).Style(style.Gap(8)).Children(func() {
 		components.SectionHeader(
-			c,
 			locales.Label(field.ID),
 			"",
 			nil,
 		).Tooltip(locales.Label("script_movement_editor_help"))
 		if err != nil {
-			ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().TextMuted)
-			ui.Button(c, locales.Label("script_movement_create")).
+			ui.Text(components.ErrorText(err)).
+				Style(style.TextColor(style.Palette.TextMuted))
+			ui.Button(locales.Label("script_movement_create")).
 				Disabled(disabled).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					page.state.SetErr(draft.data.SetMovement(
 						draft.selected,
 						field.ID,
@@ -80,7 +81,7 @@ func (page *Page) movement(
 						},
 					))
 					draft.preview = nil
-				})
+				}))
 			return
 		}
 		var captions []string
@@ -109,17 +110,19 @@ func (page *Page) movement(
 			if page.state.Err == nil {
 				state.selected = ""
 				if selected >= 0 && selected < len(next) {
-					label := locales.Label(movementLabels[next[selected].Command])
+					label := locales.Label(
+						movementLabels[next[selected].Command],
+					)
 					state.selected = fmt.Sprintf("%d · %s", selected+1, label)
 				}
 			}
 		}
-		ui.Text(c, strings.Join(captions, "  →  ")).
-			FontSize(components.FontCaption)
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Select(c.Key("step"), &state.selected, captions).
-				Width(230).
-				MaxWidthPercent(100).
+		ui.Text(strings.Join(captions, "  →  ")).
+			Style(style.FontSize(components.FontCaption))
+		ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+			binding.Choice(&state.selected, captions).Key("step").
+				Style(style.Width(230), style.MaxWidth(style.Percent(
+					100))).
 				Label(locales.Label("script_movement_step")).
 				Disabled(disabled)
 			if steps[index].Command == 9 || steps[index].Command == 12 {
@@ -129,8 +132,8 @@ func (page *Page) movement(
 				}
 				control := components.TextDraft(
 					page.state,
-					ui.TextInput(c.Key("value"), &state.value).
-						Width(100).
+					binding.Text(&state.value, ui.TextInput).Key("value").
+						Style(style.Width(100)).
 						Label(locales.Label("script_movement_value")).
 						Disabled(disabled).
 						OnChange(func() {
@@ -155,26 +158,26 @@ func (page *Page) movement(
 					control.Error(fmt.Sprintf("%d…127", minimum))
 				}
 			}
-			components.ActionButton(c, icons.Lucide.Trash(), locales.ScriptDelete()).
+			components.ActionButton(icons.Lucide.Trash(), locales.ScriptDelete()).
 				Disabled(disabled || index == len(steps)-1).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					next := slices.Delete(slices.Clone(steps), index, index+1)
 					update(next, min(index, len(next)-1))
-				})
-			components.ActionButton(c.Key("move-up"), icons.Lucide.ArrowUp(), locales.MoveUp()).
+				}))
+			components.ActionButton(icons.Lucide.ArrowUp(), locales.MoveUp()).
 				Disabled(disabled || index == 0 || index == len(steps)-1).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					next := slices.Clone(steps)
 					next[index-1], next[index] = next[index], next[index-1]
 					update(next, index-1)
-				})
-			components.ActionButton(c.Key("move-down"), icons.Lucide.ArrowDown(), locales.MoveDown()).
+				}))
+			components.ActionButton(icons.Lucide.ArrowDown(), locales.MoveDown()).
 				Disabled(disabled || index >= len(steps)-2).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					next := slices.Clone(steps)
 					next[index+1], next[index] = next[index], next[index+1]
 					update(next, index+1)
-				})
+				}))
 		})
 		var commands []string
 		var codes []byte
@@ -191,15 +194,15 @@ func (page *Page) movement(
 		if !slices.Contains(commands, state.command) {
 			state.command = commands[1]
 		}
-		ui.Row(c).Wrap().Gap(8).Children(func() {
-			ui.Select(c.Key("command"), &state.command, commands).
-				Width(230).
-				MaxWidthPercent(100).
+		ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+			binding.Choice(&state.command, commands).Key("command").
+				Style(style.Width(230), style.MaxWidth(style.Percent(
+					100))).
 				Label(locales.ScriptNewCommand()).
 				Disabled(disabled)
-			ui.Button(c, locales.Label("script_movement_insert")).
+			ui.Button(locales.Label("script_movement_insert")).
 				Disabled(disabled).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					choice := slices.Index(commands, state.command)
 					if choice < 0 {
 						return
@@ -213,8 +216,11 @@ func (page *Page) movement(
 					if step.Command == 12 {
 						step.Value = 16
 					}
-					update(slices.Insert(slices.Clone(steps), index, step), index)
-				})
+					update(
+						slices.Insert(slices.Clone(steps), index, step),
+						index,
+					)
+				}))
 		})
 	})
 }

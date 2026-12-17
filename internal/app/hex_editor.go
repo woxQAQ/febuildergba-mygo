@@ -51,10 +51,7 @@ func (m *application) openHexEditor(owner *mygo.Window) *hexEditorWindow {
 		Height:    700,
 		MinWidth:  760,
 		MinHeight: 480,
-		Content: ui.View(func(c *ui.Context) {
-			viewer.View(c)
-			m.refreshHexEditor(owner)
-		}),
+		Content:   ui.View(viewer.View),
 	})
 	tool.window = win
 	m.hexWindows[owner] = tool
@@ -95,7 +92,7 @@ func updateHexTitle(win *mygo.Window, a *pages.Workspace) {
 
 func (m *application) refreshHexEditor(owner *mygo.Window) {
 	tool := m.hexWindows[owner]
-	if tool == nil {
+	if tool == nil || m.windows[owner] == nil {
 		return
 	}
 	a := m.windows[owner]
@@ -114,8 +111,7 @@ func (m *application) refreshHexEditor(owner *mygo.Window) {
 	}
 	tool.state = state
 	updateHexTitle(tool.window, a)
-	owner.Invalidate()
-	tool.window.Invalidate()
+	tool.page.Refresh()
 }
 
 // workspace resolves document actions from either the main or byte window.

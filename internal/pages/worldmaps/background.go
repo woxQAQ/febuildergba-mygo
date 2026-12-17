@@ -1,13 +1,14 @@
 package worldmaps
 
 import (
-	"fmt"
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -29,117 +30,121 @@ func (p *Page) SetBackgroundActions(
 	p.importBackground, p.exportBackground = importPNG, exportPNG
 }
 
-func (p *Page) backgroundFiles(c *ui.Context) {
+func (p *Page) backgroundFiles() {
 	tone := worldmap.BackgroundTone(p.backgroundTone)
 	b, e := p.backgrounds[p.backgroundTone], p.state.Session.WorldMap
 	exportLabel, importLabel := locales.WorldmapExportBackground(), locales.WorldmapImportBackground()
 	if tone == worldmap.Darkened {
 		exportLabel, importLabel = locales.WorldmapExportDarkBackground(), locales.WorldmapImportDarkBackground()
 	}
-	ui.Row(c.Key("background-files")).Wrap().Gap(8).Children(func() {
-		ui.Button(c.Key("export-background"), exportLabel).
-			Disabled(p.state.Busy || p.exportBackground == nil).
-			OnClick(func() {
-				source, err := e.Background(tone)
-				b.err = err
-				if err == nil {
-					p.exportBackground(source)
-				}
-			})
-		ui.Button(c.Key("import-background"), importLabel).
-			Disabled(p.state.Busy || p.importBackground == nil).
-			OnClick(func() {
-				source, err := e.Background(tone)
-				b.err = err
-				if err != nil {
-					return
-				}
-				session, tab := p.state.Session, p.tab
-				b.request = source
-				p.importBackground(
-					source,
-					func(draft *worldmap.BackgroundDraft, err error) {
-						if p.state.Session != session ||
-							p.backgrounds[tone] != b || b.request != source || p.tab != tab ||
-							worldmap.BackgroundTone(
-								p.backgroundTone,
-							) != tone {
-							return
-						}
-						b.request = nil
-						if !source.Current(e) {
-							return
-						}
-						b.err = err
-						if err != nil || draft == nil {
-							return
-						}
-						b.draft, b.image, b.preview = draft, draft.Image(), true
-						b.plan, b.err = e.PlanBackground(draft)
-						p.state.Report("editor.operation", b.err)
-						p.imagesOpen = false
-						p.imageFiles.Focus()
-					},
-				)
-			})
-	})
+	ui.Row().
+		Key("background-files").
+		Style(style.Wrap(true), style.Gap(8)).
+		Children(func() {
+			ui.Button(exportLabel).Key("export-background").
+				Disabled(p.state.Busy || p.exportBackground == nil).
+				OnClick(binding.Action(func() {
+					source, err := e.Background(tone)
+					b.err = err
+					if err == nil {
+						p.exportBackground(source)
+					}
+				}))
+			ui.Button(importLabel).Key("import-background").
+				Disabled(p.state.Busy || p.importBackground == nil).
+				OnClick(binding.Action(func() {
+					source, err := e.Background(tone)
+					b.err = err
+					if err != nil {
+						return
+					}
+					session, tab := p.state.Session, p.tab
+					b.request = source
+					p.importBackground(
+						source,
+						func(draft *worldmap.BackgroundDraft, err error) {
+							if p.state.Session != session ||
+								p.backgrounds[tone] != b || b.request != source || p.tab != tab ||
+								worldmap.BackgroundTone(
+									p.backgroundTone,
+								) != tone {
+								return
+							}
+							b.request = nil
+							if !source.Current(e) {
+								return
+							}
+							b.err = err
+							if err != nil || draft == nil {
+								return
+							}
+							b.draft, b.image, b.preview = draft, draft.Image(), true
+							b.plan, b.err = e.PlanBackground(draft)
+							p.state.Report("editor.operation", b.err)
+							p.imagesOpen = false
+							p.imageFiles.Focus()
+						},
+					)
+				}))
+		})
 }
 
-func (p *Page) backgroundPreview(c *ui.Context) {
+func (p *Page) backgroundPreview() {
 	tone := worldmap.BackgroundTone(p.backgroundTone)
 	b, e := p.backgrounds[p.backgroundTone], p.state.Session.WorldMap
 	if b.err == nil && b.draft == nil {
 		return
 	}
-	components.ReviewSurface(c.Key("background-preview")).Gap(6).Children(func() {
-		components.InlineError(c, b.err)
+	components.ReviewSurface().Style(style.Gap(6)).Children(func() {
+		components.InlineError(b.err)
 		if b.draft == nil {
 			return
 		}
 		stale := !b.draft.Current(e)
 		if stale {
-			components.StaleBanner(c.Key("stale"), locales.AssetImportStale())
+			components.StaleBanner(locales.AssetImportStale())
 		}
 		scope := locales.WorldmapBackgroundScope()
 		if tone == worldmap.Darkened {
 			scope = locales.WorldmapDarkBackgroundScope()
 		}
-		ui.Text(c, scope).FontSize(components.FontCaption)
+		ui.Text(scope).Style(style.FontSize(components.FontCaption))
 		previewLabel, applyLabel := locales.WorldmapPreviewBackground(), locales.WorldmapApplyBackground()
 		if tone == worldmap.Darkened {
 			previewLabel, applyLabel = locales.WorldmapPreviewDarkBackground(), locales.WorldmapApplyDarkBackground()
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Checkbox(c.Key("preview-background"), &b.preview, previewLabel).
-				Disabled(p.state.Busy || stale)
-			ui.PrimaryButton(c.Key("apply-background"), applyLabel).
-				Disabled(p.state.Busy || stale || !b.plan.Current(e)).
-				OnClick(func() {
-					b.err = p.state.Edit(
-						func() error {
-							return e.ApplyBackground(b.plan)
-						},
-					)
-					if b.err == nil {
-						p.state.Session.Refresh()
-						p.state.HistoryEpoch++
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				binding.Checkbox(&b.preview, previewLabel).
+					Key("preview-background").
+					Disabled(p.state.Busy || stale)
+				ui.PrimaryButton(applyLabel).Key("apply-background").
+					Disabled(p.state.Busy || stale || !b.plan.Current(e)).
+					OnClick(binding.Action(func() {
+						b.err = p.state.ApplyDraft(
+							func() error {
+								return e.ApplyBackground(b.plan)
+							},
+						)
+						if b.err == nil {
+							p.state.Session.Refresh()
+
+							p.backgrounds[tone] = &backgroundState{}
+							p.imageFiles.Focus()
+						}
+					}))
+				ui.Button(locales.Cancel()).Key("cancel-background").
+					Disabled(p.state.Busy).
+					OnClick(binding.Action(func() {
 						p.backgrounds[tone] = &backgroundState{}
-						p.imageFiles.Focus(c)
-					}
-				})
-			ui.Button(c.Key("cancel-background"), locales.Cancel()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					p.backgrounds[tone] = &backgroundState{}
-					p.imageFiles.Focus(c)
-				})
-			if b.plan != nil {
-				added := b.plan.Appended()
-				ui.Text(c, fmt.Sprintf("+%d B", added.End-added.Start)).
-					FontSize(components.FontCaption).
-					Font("monospace").
-					TextColor(c.Theme().TextMuted)
-			}
-		})
+						p.imageFiles.Focus()
+					}))
+				if b.plan != nil {
+					added := b.plan.Appended()
+					ui.Textf("+%d B", added.End-added.Start).
+						Style(style.FontSize(components.FontCaption), style.Font("monospace"), style.TextColor(style.Palette.TextMuted))
+				}
+			})
 	})
 }

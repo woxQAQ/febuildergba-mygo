@@ -5,11 +5,13 @@ import (
 	"image"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
@@ -27,7 +29,7 @@ type tilesetState struct {
 	data         *maps.TilesetDraft
 	imported     *tilesetState
 	unchanged    bool
-	filesFocus   ui.Handle
+	filesFocus   ui.Element
 	preview      *maps.TilesetPlan
 	inputs       map[int]*tileDefinitionInputs
 	selected     int
@@ -39,10 +41,10 @@ type tilesetState struct {
 	err          error
 	mapErr       error
 	tilesetErr   error
-	editFocus    ui.Handle
-	reviewFocus  ui.Handle
-	historyFocus ui.Handle
-	changes      ui.ListState
+	editFocus    ui.Element
+	reviewFocus  ui.Element
+	historyFocus ui.Element
+	changes      binding.Cursor
 }
 
 func (v *Page) SetTilesetActions(
@@ -142,7 +144,6 @@ func (s *tilesetState) selectDefinition(index int) {
 }
 
 func (v *Page) tilesetControls(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	selectDefinition func(int),
@@ -156,117 +157,123 @@ func (v *Page) tilesetControls(
 			next.selectDefinition(min(selected, next.data.Count()-1))
 		}
 		if entry.imported != nil {
-			next.filesFocus.Focus(c)
+			next.filesFocus.Focus()
 		} else {
-			next.editFocus.Focus(c)
+			next.editFocus.Focus()
 		}
 	}
-	ui.Column(c.Key(entry)).Bind(&entry.historyFocus).Gap(12).Children(func() {
-		if entry.data == nil {
-			ui.Text(c, components.ErrorText(entry.err)).
-				TextColor(c.Theme().Danger)
-			ui.Button(c, locales.MapTilesetReload()).
-				Disabled(state.Busy).
-				OnClick(reload)
-			return
-		}
-		stale := !entry.data.Current(state.Session.Maps)
-		disabled := state.Busy || stale
-		// Configuration fields use native text history. The map/grid has no
-		// local undo, so it must not undo an unrelated ROM edit while focused.
-		entry.historyActive = entry.historyFocus.FocusWithin(c) ||
-			(entry.historyActive && !c.Root().FocusWithin())
-		if entry.historyActive {
-			state.DraftHistory = &editor.History{}
-		}
-		if stale {
-			entry.preview = nil
-			ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
-		}
-		if entry.imported != nil {
-			v.tilesetImportReview(c, state, entry, reload)
-			return
-		}
-		v.tilesetFiles(c, state, row, entry, disabled)
-		if entry.invalid() {
-			ui.Text(c, locales.SupportInvalidInput()).
-				TextColor(c.Theme().Danger)
-			ui.Row(c.Key("invalid-definitions")).Wrap().Gap(6).Children(func() {
-				for index := range entry.data.Count() {
-					if fields := entry.inputs[index]; fields != nil &&
-						fields.invalid() {
-						ui.Button(c.Key(index), fmt.Sprintf("0x%03X", index)).
-							Disabled(state.Busy).
-							OnClick(func() {
-								selectDefinition(index)
-								entry.editFocus.Focus(c)
-							})
-					}
-				}
-			})
-		}
-		if entry.err != nil {
-			ui.Text(c, components.ErrorText(entry.err)).
-				TextColor(c.Theme().Danger)
-		}
-		if entry.preview != nil {
-			v.tilesetReview(
-				c,
+	ui.Column().
+		Key(entry).
+		Ref(&entry.historyFocus).
+		Style(style.Gap(12)).
+		Children(func() {
+			if entry.data == nil {
+				ui.Text(components.ErrorText(entry.err)).
+					Style(style.TextColor(style.Palette.Danger))
+				ui.Button(locales.MapTilesetReload()).
+					Disabled(state.Busy).
+					OnClick(binding.Action(reload))
+				return
+			}
+			stale := !entry.data.Current(state.Session.Maps)
+			disabled := state.Busy || stale
+			// Configuration fields use native text history. The map/grid has no
+			// local undo, so it must not undo an unrelated ROM edit while focused.
+
+			history := &editor.History{}
+			binding.DraftFocus(
+				entry.historyFocus,
+				&entry.historyActive,
 				state,
-				entry,
-				locales.MapBackToEdit(),
-				reload,
-				func() {
-					entry.preview = nil
-					entry.editFocus.Focus(c)
-				},
+				history,
 			)
-			return
-		}
-		ui.Row(c.Key("actions")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
-			Children(func() {
-				ui.Button(c.Key("preview"), locales.MapTilesetPreview()).
-					Disabled(disabled || entry.invalid() || !entry.data.Modified()).
-					OnClick(func() {
-						entry.preview, entry.err = state.Session.Maps.PlanTileset(
-							entry.data,
-						)
-						state.Report("editor.operation", entry.err)
-						if entry.err == nil {
-							entry.reviewFocus.Focus(c)
+			if stale {
+				entry.preview = nil
+				ui.Text(locales.DeployStale()).
+					Style(style.TextColor(style.Palette.Danger))
+			}
+			if entry.imported != nil {
+				v.tilesetImportReview(state, entry, reload)
+				return
+			}
+			v.tilesetFiles(state, row, entry, disabled)
+			if entry.invalid() {
+				ui.Text(locales.SupportInvalidInput()).
+					Style(style.TextColor(style.Palette.Danger))
+				ui.Row().
+					Key("invalid-definitions").
+					Style(style.Wrap(true), style.Gap(6)).
+					Children(func() {
+						for index := range entry.data.Count() {
+							if fields := entry.inputs[index]; fields != nil &&
+								fields.invalid() {
+								ui.Button(fmt.Sprintf("0x%03X", index)).
+									Key(index).
+									Disabled(state.Busy).
+									OnClick(binding.Action(func() {
+										selectDefinition(index)
+										entry.editFocus.Focus()
+									}))
+							}
 						}
 					})
-				ui.Button(c.Key("reload"), locales.MapTilesetReload()).
-					Disabled(state.Busy).
-					OnClick(reload)
-			})
-		entry.definitionControls(c, state, disabled, selectDefinition)
-		if entry.data.Modified() {
-			ui.Text(c, locales.MapTilesetDrafts()).
-				FontSize(components.FontCaption)
-		}
-	})
+			}
+			if entry.err != nil {
+				ui.Text(components.ErrorText(entry.err)).
+					Style(style.TextColor(style.Palette.Danger))
+			}
+			if entry.preview != nil {
+				v.tilesetReview(
+					state,
+					entry,
+					locales.MapBackToEdit(),
+					reload,
+					func() {
+						entry.preview = nil
+						entry.editFocus.Focus()
+					},
+				)
+				return
+			}
+			ui.Row().Key("actions").
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					ui.Button(locales.MapTilesetPreview()).Key("preview").
+						Disabled(disabled || entry.invalid() || !entry.data.Modified()).
+						OnClick(binding.Action(func() {
+							entry.preview, entry.err = state.Session.Maps.PlanTileset(
+								entry.data,
+							)
+							state.Report("editor.operation", entry.err)
+							if entry.err == nil {
+								entry.reviewFocus.Focus()
+							}
+						}))
+					ui.Button(locales.MapTilesetReload()).Key("reload").
+						Disabled(state.Busy).
+						OnClick(binding.Action(reload))
+				})
+			entry.definitionControls(state, disabled, selectDefinition)
+			if entry.data.Modified() {
+				ui.Text(locales.MapTilesetDrafts()).
+					Style(style.FontSize(components.FontCaption))
+			}
+		})
 }
 
 func (entry *tilesetState) definitionControls(
-	c *ui.Context,
 	state *editor.State,
 	disabled bool,
 	selectDefinition func(int),
 ) {
-	ui.Row(c.Key("selection")).
-		Wrap().
-		Gap(12).
-		AlignItems(ui.Center).
+	ui.Row().Key("selection").
+		Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
 		Children(func() {
-			ui.Text(c, locales.MapDefinitionId()).
+			ui.Text(locales.MapDefinitionId()).
 				Tooltip(locales.MapTilesetHelp())
-			ui.Select(c.Key("definition"), &entry.choice, entry.choices).
-				Bind(&entry.editFocus).
-				Label(locales.MapDefinitionId()).Width(140).
+			binding.Choice(&entry.choice, entry.choices).Key("definition").
+				Ref(&entry.editFocus).
+				Label(locales.MapDefinitionId()).Style(style.Width(140)).
 				Disabled(state.Busy).
 				OnChange(func() {
 					if index, err := strconv.ParseInt(
@@ -278,23 +285,20 @@ func (entry *tilesetState) definitionControls(
 					}
 				})
 			if entry.brush != nil {
-				ui.Image(c.Key("selected-image"), entry.brush).
-					Size(64, 64).
-					Shrink(0)
+				ui.Image(entry.brush).Key("selected-image").
+					Style(style.Width(64), style.Height(64), style.NoShrink(true))
 			}
 		})
-	ui.Column(c.Key(entry.selected)).Gap(8).Children(func() {
-		entry.definitionFields(c, state, disabled)
+	ui.Column().Key(entry.selected).Style(style.Gap(8)).Children(func() {
+		entry.definitionFields(state, disabled)
 	})
 }
 
 func (v *Page) tilesetMap(
-	c *ui.Context,
 	state *editor.State,
 	entry *tilesetState,
 ) {
 	entry.view.Render(
-		c,
 		entry.image,
 		entry.mapErr,
 		mapview.Overlay{
@@ -310,90 +314,90 @@ func (v *Page) tilesetMap(
 }
 
 func (v *Page) tilesetFiles(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *tilesetState,
 	disabled bool,
 ) {
-	ui.Row(c.Key("files")).Wrap().Gap(8).Children(func() {
-		ui.Button(c.Key("export"), locales.MapTilesetExport()).
-			Disabled(disabled || entry.invalid() || v.exportTileset == nil).
-			OnClick(func() {
-				v.exportTileset(entry.data.Config())
-			})
-		ui.Button(c.Key("import"), locales.MapTilesetImport()).
-			Bind(&entry.filesFocus).
-			Disabled(disabled || v.importTileset == nil).
-			OnClick(func() {
-				source, session, epoch := entry.data.Config(), state.Session, v.resourceEpoch
-				v.importTileset(
-					source,
-					func(draft *maps.TilesetDraft, err error) {
-						if state.Session != session ||
-							v.tilesetDrafts[row.ID] != entry ||
-							v.chapter != row.ID ||
-							v.mode() != mapMode ||
-							v.resourceEpoch != epoch ||
-							!source.Current(session.Maps) {
-							return
-						}
-						entry.err = err
-						if err != nil || draft == nil {
-							entry.filesFocus.Focus()
-							return
-						}
-						entry.unchanged = !draft.Modified()
-						if entry.unchanged {
-							entry.filesFocus.Focus()
-							return
-						}
-						next := &tilesetState{
-							data:     draft,
-							selected: entry.selected,
-						}
-						next.refresh()
-						next.preview, next.err = session.Maps.PlanTileset(draft)
-						state.Report("editor.operation", next.err)
-						entry.imported = next
-						next.reviewFocus.Focus()
-					},
-				)
-			})
-	})
-	ui.Text(c, locales.MapTilesetFileFormat(entry.data.ConfigSize())).
-		FontSize(components.FontCaption).
-		TextColor(c.Theme().TextMuted)
+	ui.Row().
+		Key("files").
+		Style(style.Wrap(true), style.Gap(8)).
+		Children(func() {
+			ui.Button(locales.MapTilesetExport()).Key("export").
+				Disabled(disabled || entry.invalid() || v.exportTileset == nil).
+				OnClick(binding.Action(func() {
+					v.exportTileset(entry.data.Config())
+				}))
+			ui.Button(locales.MapTilesetImport()).Key("import").
+				Ref(&entry.filesFocus).
+				Disabled(disabled || v.importTileset == nil).
+				OnClick(binding.Action(func() {
+					source, session, epoch := entry.data.Config(), state.Session, v.resourceEpoch
+					v.importTileset(
+						source,
+						func(draft *maps.TilesetDraft, err error) {
+							if state.Session != session ||
+								v.tilesetDrafts[row.ID] != entry ||
+								v.chapter != row.ID ||
+								v.mode() != mapMode ||
+								v.resourceEpoch != epoch ||
+								!source.Current(session.Maps) {
+								return
+							}
+							entry.err = err
+							if err != nil || draft == nil {
+								entry.filesFocus.Focus()
+								return
+							}
+							entry.unchanged = !draft.Modified()
+							if entry.unchanged {
+								entry.filesFocus.Focus()
+								return
+							}
+							next := &tilesetState{
+								data:     draft,
+								selected: entry.selected,
+							}
+							next.refresh()
+							next.preview, next.err = session.Maps.PlanTileset(
+								draft,
+							)
+							state.Report("editor.operation", next.err)
+							entry.imported = next
+							next.reviewFocus.Focus()
+						},
+					)
+				}))
+		})
+	ui.Text(locales.MapTilesetFileFormat(entry.data.ConfigSize())).
+		Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 	if entry.unchanged {
-		ui.Text(c, locales.MapTilesetUnchanged()).
-			FontSize(components.FontCaption)
+		ui.Text(locales.MapTilesetUnchanged()).
+			Style(style.FontSize(components.FontCaption))
 	}
 }
 
 func (v *Page) tilesetImportReview(
-	c *ui.Context,
 	state *editor.State,
 	entry *tilesetState,
 	reload func(),
 ) {
 	next := entry.imported
-	ui.Column(c.Key(next)).Gap(12).Children(func() {
-		ui.Text(c, locales.MapTilesetImportDraft()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+	ui.Column().Key(next).Style(style.Gap(12)).Children(func() {
+		ui.Text(locales.MapTilesetImportDraft()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		if next.err != nil {
-			ui.Text(c, components.ErrorText(next.err)).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(next.err)).
+				Style(style.TextColor(style.Palette.Danger))
 		}
-		v.tilesetReview(c, state, next, locales.Cancel(), reload, func() {
+		v.tilesetReview(state, next, locales.Cancel(), reload, func() {
 			entry.imported, entry.err = nil, nil
-			entry.filesFocus.Focus(c)
+			entry.filesFocus.Focus()
 		})
 	})
 }
 
 func (s *tilesetState) definitionFields(
-	c *ui.Context,
 	state *editor.State,
 	disabled bool,
 ) {
@@ -418,106 +422,110 @@ func (s *tilesetState) definitionFields(
 		}
 		s.inputs[index] = fields
 	}
-	ui.Row(c.Key("terrain")).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.MapTerrainId())
-		s.definitionNumber(
-			c,
-			state,
-			&fields.terrain,
-			locales.MapTerrainId(),
-			0,
-			255,
-			func(value int) error {
-				return s.data.SetTerrain(index, value)
-			},
-		)
-	})
-	ui.Grid(c.Key("parts")).Columns(2).Gap(12).Children(func() {
-		for i, part := range definition.Parts {
-			ui.Column(c.Key(i)).
-				Width(250).
-				MaxWidthPercent(100).
-				Gap(4).
-				Children(func() {
-					name := tilePartName(i)
-					ui.Text(c, name).Bold()
-					ui.Row(c.Key("tile")).
-						Gap(8).
-						AlignItems(ui.Center).
-						Children(func() {
-							ui.Text(c, locales.MapPartTile()).
-								Grow(1)
-							s.definitionNumber(
-								c,
-								state,
-								&fields.parts[i][0],
-								name+" / "+locales.MapPartTile(),
-								0,
-								min(1023, max(0, s.data.GraphicsCount()-1)),
-								func(value int) error {
-									current, _ := s.data.Definition(index)
-									current.Parts[i].Tile = value
-									return s.data.SetPart(
-										index,
-										i,
-										current.Parts[i],
-									)
-								},
-							)
-						})
-					ui.Row(c.Key("palette")).
-						Gap(8).
-						AlignItems(ui.Center).
-						Children(func() {
-							ui.Text(c, locales.MapPartPalette()).
-								Grow(1)
-							s.definitionNumber(
-								c,
-								state,
-								&fields.parts[i][1],
-								name+" / "+locales.MapPartPalette(),
-								0,
-								s.data.PaletteCount()-1,
-								func(value int) error {
-									current, _ := s.data.Definition(index)
-									current.Parts[i].Palette = value
-									return s.data.SetPart(
-										index,
-										i,
-										current.Parts[i],
-									)
-								},
-							)
-						})
-					ui.Row(c.Key("flips")).Wrap().Gap(8).Children(func() {
-						ui.Checkbox(c.Key("x"), &part.FlipX, locales.MapPartFlipX()).
-							Label(name + " / " + locales.MapPartFlipX()).
-							Disabled(disabled).
-							OnClick(func() {
-								s.preview = nil
-								s.err = s.data.SetPart(index, i, part)
-								if s.err == nil {
-									s.refresh()
-								}
+	ui.Row().
+		Key("terrain").
+		Style(style.Gap(8), style.Align(style.Center)).
+		Children(func() {
+			ui.Text(locales.MapTerrainId())
+			s.definitionNumber(
+				state,
+				&fields.terrain,
+				locales.MapTerrainId(),
+				0,
+				255,
+				func(value int) error {
+					return s.data.SetTerrain(index, value)
+				},
+			)
+		})
+	ui.Box().
+		Key("parts").
+		Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Gap(12)).
+		Children(func() {
+			for i, part := range definition.Parts {
+				ui.Column().Key(i).
+					Style(style.Width(250), style.MaxWidth(style.Percent(
+						100)), style.Gap(4)).
+					Children(func() {
+						name := tilePartName(i)
+						ui.Text(name).Style(style.FontWeight(style.Bold))
+						ui.Row().Key("tile").
+							Style(style.Gap(8), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(locales.MapPartTile()).
+									Style(style.Grow(1))
+								s.definitionNumber(
+									state,
+									&fields.parts[i][0],
+									name+" / "+locales.MapPartTile(),
+									0,
+									min(1023, max(0, s.data.GraphicsCount()-1)),
+									func(value int) error {
+										current, _ := s.data.Definition(index)
+										current.Parts[i].Tile = value
+										return s.data.SetPart(
+											index,
+											i,
+											current.Parts[i],
+										)
+									},
+								)
 							})
-						ui.Checkbox(c.Key("y"), &part.FlipY, locales.MapPartFlipY()).
-							Label(name + " / " + locales.MapPartFlipY()).
-							Disabled(disabled).
-							OnClick(func() {
-								s.preview = nil
-								s.err = s.data.SetPart(index, i, part)
-								if s.err == nil {
-									s.refresh()
-								}
+						ui.Row().Key("palette").
+							Style(style.Gap(8), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(locales.MapPartPalette()).
+									Style(style.Grow(1))
+								s.definitionNumber(
+									state,
+									&fields.parts[i][1],
+									name+" / "+locales.MapPartPalette(),
+									0,
+									s.data.PaletteCount()-1,
+									func(value int) error {
+										current, _ := s.data.Definition(index)
+										current.Parts[i].Palette = value
+										return s.data.SetPart(
+											index,
+											i,
+											current.Parts[i],
+										)
+									},
+								)
+							})
+						ui.Row().
+							Key("flips").
+							Style(style.Wrap(true), style.Gap(8)).
+							Children(func() {
+								binding.Checkbox(&part.FlipX, locales.MapPartFlipX()).
+									Key("x").
+									Label(name + " / " + locales.MapPartFlipX()).
+									Disabled(disabled).
+									OnChange(func() {
+										s.preview = nil
+										s.err = s.data.SetPart(index, i, part)
+										if s.err == nil {
+											s.refresh()
+										}
+									})
+								binding.Checkbox(&part.FlipY, locales.MapPartFlipY()).
+									Key("y").
+									Label(name + " / " + locales.MapPartFlipY()).
+									Disabled(disabled).
+									OnChange(func() {
+										s.preview = nil
+										s.err = s.data.SetPart(index, i, part)
+										if s.err == nil {
+											s.refresh()
+										}
+									})
 							})
 					})
-				})
-		}
-	})
+			}
+		})
 }
 
 func (s *tilesetState) definitionNumber(
-	c *ui.Context,
 	state *editor.State,
 	field *numberDraft,
 	label string,
@@ -526,10 +534,9 @@ func (s *tilesetState) definitionNumber(
 ) {
 	control := components.TextDraft(
 		state,
-		ui.TextInput(c.Key("value"), &field.text).
-			Width(64).
-			TextAlign(ui.End).
-			FontFeatures("tnum").Label(label).
+		binding.Text(&field.text, ui.TextInput).Key("value").
+			Style(style.Width(64), style.TextAlign(style.End), style.FontFeatures("tnum")).
+			Label(label).
 			Disabled(state.Busy || !s.data.Current(state.Session.Maps)).
 			OnChange(func() {
 				s.preview, s.err = nil, nil
@@ -566,17 +573,15 @@ func tileFlipValue(value bool) string {
 }
 
 func (v *Page) tilesetReview(
-	c *ui.Context,
 	state *editor.State,
 	entry *tilesetState,
 	backLabel string,
 	reload, back func(),
 ) {
 	plan := entry.preview
-	ui.Column(c.Key("review")).Gap(12).Children(func() {
-		ui.Text(c, locales.MapTilesetPreview()).
-			FontSize(components.FontPanelTitle).
-			Bold()
+	ui.Column().Key("review").Style(style.Gap(12)).Children(func() {
+		ui.Text(locales.MapTilesetPreview()).
+			Style(style.FontSize(components.FontPanelTitle), style.FontWeight(style.Bold))
 		type changeRow struct {
 			index  int
 			field  string
@@ -623,7 +628,7 @@ func (v *Page) tilesetReview(
 					}
 				}
 			}
-			ui.Table(c.Key("changes"), &entry.changes, []ui.TableColumn{
+			binding.Table(&entry.changes, []ui.TableColumn{
 				{
 					ID:    "id",
 					Title: locales.MapDefinitionId(),
@@ -652,42 +657,43 @@ func (v *Page) tilesetReview(
 					row.before,
 					row.after,
 				}
-				ui.Text(c, values[column]).
-					SingleLine().
+				ui.Text(values[column]).
+					Style(style.SingleLine(true)).
 					Tooltip(values[column])
-			}).Height(float32(min(270, max(72, (len(rows)+1)*32)))).MaxWidthPercent(100)
+			}).Key("changes").
+				Style(style.Height(float32(min(270, max(72, (len(rows)+1)*32)))), style.MaxWidth(style.Percent(100)))
 			mapUses(
-				c,
 				state,
 				plan.Uses(),
 				locales.MapTilesetScope(),
 				v.nav.Jump,
 			)
-			ui.Text(c, locales.MapTilesetScope()).
-				FontSize(components.FontCaption)
-			ui.Textf(c, "0x%08X → 0x%08X · %d B", plan.Source(), plan.Destination(), plan.Length()).
-				FontFeatures("tnum").
-				FontSize(components.FontCaption).
+			ui.Text(locales.MapTilesetScope()).
+				Style(style.FontSize(components.FontCaption))
+			ui.Textf("0x%08X → 0x%08X · %d B", plan.Source(), plan.Destination(), plan.Length()).
+				Style(style.FontFeatures("tnum"), style.FontSize(components.FontCaption)).
 				Selectable()
 		}
-		ui.Row(c.Key("actions")).Wrap().Gap(8).Children(func() {
-			ui.PrimaryButton(c.Key("apply"), locales.MapTilesetApply()).
-				Disabled(state.Busy || entry.invalid() || !plan.Current(state.Session.Maps)).
-				OnClick(func() {
-					entry.err = state.Edit(
-						func() error {
-							return state.Session.Maps.ApplyTileset(plan)
-						},
-					)
-					if entry.err == nil {
-						state.HistoryEpoch++
-						reload()
-					}
-				})
-			ui.Button(c.Key("back"), backLabel).
-				Bind(&entry.reviewFocus).
-				Disabled(state.Busy).
-				OnClick(back)
-		})
+		ui.Row().
+			Key("actions").
+			Style(style.Wrap(true), style.Gap(8)).
+			Children(func() {
+				ui.PrimaryButton(locales.MapTilesetApply()).Key("apply").
+					Disabled(state.Busy || entry.invalid() || !plan.Current(state.Session.Maps)).
+					OnClick(binding.Action(func() {
+						entry.err = state.ApplyDraft(
+							func() error {
+								return state.Session.Maps.ApplyTileset(plan)
+							},
+						)
+						if entry.err == nil {
+							reload()
+						}
+					}))
+				ui.Button(backLabel).Key("back").
+					Ref(&entry.reviewFocus).
+					Disabled(state.Busy).
+					OnClick(binding.Action(back))
+			})
 	})
 }

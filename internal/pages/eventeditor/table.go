@@ -4,14 +4,15 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
 func (page *Page) instructionTable(
-	c *ui.Context,
 	draft *draftState,
 	rows []event.ScriptInstruction,
 ) {
@@ -34,25 +35,24 @@ func (page *Page) instructionTable(
 			Title: locales.ScriptOperands(),
 		},
 	}
-	ui.Table(c.Key("script-instructions"), &draft.list, columns, len(rows), func(index, column int) {
+	binding.Table(&draft.list, columns, len(rows), func(index, column int) {
 		row := rows[index]
 		switch column {
 		case 0:
 			if row.Address == 0 {
-				ui.Text(c, "+")
+				ui.Text("+")
 			} else {
-				ui.Textf(c, "%08X", row.Address).
-					Font("monospace")
+				ui.Textf("%08X", row.Address).
+					Style(style.Font("monospace"))
 			}
 		case 1:
-			ui.Text(c, locales.Label(string(row.Op))).
-				SingleLine().
+			ui.Text(locales.Label(string(row.Op))).
+				Style(style.SingleLine(true)).
 				Tooltip(locales.Label(string(row.Op)))
 		case 2:
 			if row.Op == event.ScriptUnknown || row.Op == event.ScriptASM {
-				ui.Textf(c, "% X", row.Raw).
-					SingleLine().
-					Font("monospace")
+				ui.Textf("% X", row.Raw).
+					Style(style.SingleLine(true), style.Font("monospace"))
 			} else {
 				var values []string
 				for _, field := range draft.data.Fields(index) {
@@ -63,13 +63,11 @@ func (page *Page) instructionTable(
 					}
 					values = append(values, fmt.Sprintf(format, value))
 				}
-				ui.Text(c, strings.Join(values, " · ")).
-					SingleLine().
-					FontFeatures("tnum")
+				ui.Text(strings.Join(values, " · ")).
+					Style(style.SingleLine(true), style.FontFeatures("tnum"))
 			}
 		}
-	}).
-		Grow(1).
-		MinHeight(120).
+	}).Key("script-instructions").
+		Style(style.Grow(1), style.MinHeight(120)).
 		Label(locales.ScriptInstructions())
 }

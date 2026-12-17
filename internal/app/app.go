@@ -80,11 +80,12 @@ func Run(paths []string) (err error) {
 			}
 			for owner, tool := range m.hexWindows {
 				updateHexTitle(tool.window, m.windows[owner])
-				tool.window.Invalidate()
+			}
+			for _, tool := range m.diagnosticWindows {
+				tool.window.SetTitle(locales.Diagnostic())
 			}
 			if m.logWindow != nil {
 				m.logWindow.SetTitle(locales.LogViewer())
-				m.logWindow.Invalidate()
 			}
 		})
 		for _, path := range paths {

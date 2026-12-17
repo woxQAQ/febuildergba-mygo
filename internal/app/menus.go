@@ -32,9 +32,9 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 			Label:       label,
 			Accelerator: shortcut,
 			Click: func(_ *mygo.MenuItem, w *mygo.Window) {
-				if m.workspace(w) != nil {
+				if page := m.workspace(w); page != nil {
 					run(w)
-					w.Invalidate()
+					page.Refresh()
 				}
 			},
 		}
@@ -89,16 +89,24 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 		},
 	)
 	main := m.windows[win]
-	back := action(locales.WorkspaceBack(), "CmdOrCtrl+[", func(w *mygo.Window) {
-		if workspace := m.windows[w]; workspace != nil {
-			workspace.GoBack()
-		}
-	})
-	forward := action(locales.WorkspaceForward(), "CmdOrCtrl+]", func(w *mygo.Window) {
-		if workspace := m.windows[w]; workspace != nil {
-			workspace.GoForward()
-		}
-	})
+	back := action(
+		locales.WorkspaceBack(),
+		"CmdOrCtrl+[",
+		func(w *mygo.Window) {
+			if workspace := m.windows[w]; workspace != nil {
+				workspace.GoBack()
+			}
+		},
+	)
+	forward := action(
+		locales.WorkspaceForward(),
+		"CmdOrCtrl+]",
+		func(w *mygo.Window) {
+			if workspace := m.windows[w]; workspace != nil {
+				workspace.GoForward()
+			}
+		},
+	)
 	back.Disabled = main == nil || !main.CanGoBack() || main.Editor.Busy
 	forward.Disabled = main == nil || !main.CanGoForward() || main.Editor.Busy
 	zoomIn.Disabled = main == nil || !main.CanZoomIn()

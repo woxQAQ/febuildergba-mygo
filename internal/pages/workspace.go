@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -21,6 +22,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages/animations"
@@ -111,6 +113,8 @@ type Actions struct {
 }
 
 type Workspace struct {
+	window        binding.Window
+	crumbs        *ui.Signal[string]
 	Editor        *editor.State
 	Actions       Actions
 	page          workspacePage
@@ -525,6 +529,7 @@ func New() *Workspace {
 }
 
 func (w *Workspace) SetSession(session *game.Session) {
+	w.window.ResetSession()
 	w.Editor.SetSession(session)
 	w.records.Reset()
 	w.texts.Reset()
@@ -677,135 +682,163 @@ func (w *Workspace) UsesTextHistory() bool {
 	return w.Editor.TextFocused || w.Editor.Busy
 }
 
-func (w *Workspace) View(c *ui.Context) {
-	c.SetZoom(float32(w.ZoomPercent()) / 100)
-	w.zoomShortcuts(c)
-	state := w.Editor
-	state.HistoryClaim = editor.HistoryClaimNone
-	state.DraftHistory = nil
-	state.RailWidth = w.railWidth(c)
-	components.ApplyTheme(c)
-	recordTab := -1
-	if state.Session != nil {
-		recordTab = slices.Index(records.Kinds, records.Kind(w.page))
+// Refresh schedules the local changes made by an app command.
+func (w *Workspace) Refresh() { w.window.Refresh() }
+
+func (w *Workspace) View() {
+	c := ui.Current()
+	components.ApplyTheme()
+	w.crumbs = ui.NewSignal("")
+	w.window.Mount(w.menu)
+	w.zoomShortcuts()
+	ui.Effect(
+		func() { w.window.Version(); c.SetZoom(float32(w.ZoomPercent()) / 100) },
+	)
+	type layout struct {
+		session *game.Session
+		compact bool
+		size    ui.Size
+		bar     ui.TitleBar
+		theme   *ui.Theme
+		locale  string
 	}
-	fullHeight := w.sidebarFullHeight(c)
-	header := func(embedded bool) {
-		components.Header(c, state, components.HeaderActions{
-			Embedded: embedded,
-			Leading: func() {
-				if !embedded {
-					w.railToggleButton(c)
-				}
-				w.historyButtons(c)
-			},
-			Breadcrumbs: func() {
-				w.headerBreadcrumbs(c, recordTab)
-			},
-			Save: w.Actions.Save,
-			Run:  w.Actions.Run,
-			Controls: func() {
-				w.settingsControl(c)
-			},
+	ui.DynamicOn(func() layout {
+		w.window.Version()
+		return layout{
+			w.Editor.Session,
+			w.railIsCompact(),
+			c.Size().Get(),
+			c.TitleBar().Get(),
+			c.Theme(),
+			c.Locale(),
+		}
+	}, func(layout) { w.shell() })
+}
+
+func (w *Workspace) recordTab() int {
+	if w.Editor.Session == nil {
+		return -1
+	}
+	return slices.Index(records.Kinds, records.Kind(w.page))
+}
+
+func (w *Workspace) shell() {
+	w.window.PreserveFocus()
+	state := w.Editor
+	fullHeight := w.sidebarFullHeight()
+	navigation := func(inSplit bool) {
+		type route struct {
+			page     workspacePage
+			busy     bool
+			worldMap bool
+		}
+		ui.DynamicOn(func() route {
+			w.window.Version()
+			return route{w.page, state.Busy, state.Session.WorldMap.Available()}
+		}, func(route) { w.navigation(fullHeight, inSplit) })
+	}
+	header := func() {
+		ui.Dynamic(func() {
+			w.window.Version()
+			w.crumbs.Get()
+			embedded := fullHeight
+			recordTab := w.recordTab()
+			components.Header(state, components.HeaderActions{
+				Embedded: embedded,
+				Leading: func() {
+					if !embedded {
+						w.railToggleButton()
+					}
+					w.historyButtons()
+				},
+				Breadcrumbs: func() {
+					w.headerBreadcrumbs(recordTab)
+				},
+				Save: w.Actions.Save,
+				Run:  w.Actions.Run,
+				Controls: func() {
+					w.settingsControl()
+				},
+			})
+			components.ErrorBanner(state)
+			if state.Session != nil {
+				components.ExternalChangeBanner(state, w.Actions.Reload)
+			}
 		})
 	}
-	stage := func(embedded bool) {
-		ui.Column(c.Key("workspace-stage")).
-			Fill().
-			MinWidth(0).
-			MinHeight(0).
+	page := func() {
+		ui.DynamicOn(w.window.Version, func(uint64) {
+			state.DraftHistory = nil
+			state.RailWidth = w.railWidth()
+			recordTab := w.recordTab()
+			ui.Column().
+				Key(w.page).
+				Style(style.Grow(1), style.MinHeight(0)).
+				Role(ui.RoleRegion).
+				Label(locales.Label(string(w.page))).
+				Children(func() { w.editorPage(recordTab) })
+			w.syncNavigation(recordTab)
+			if recordTab >= 0 {
+				w.records.Footer()
+			}
+			w.menu(editor.HistoryClaimNone)
+			w.shortcuts()
+		})
+	}
+	stage := func() {
+		ui.Column().
+			Key("workspace-stage").
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.MinHeight(0)).
 			Children(func() {
-				header(embedded)
-				components.ErrorBanner(c, state)
-				components.ExternalChangeBanner(
-					c,
-					state,
-					w.Actions.Reload,
-				)
-				ui.Column(c.Key(w.page)).
-					Grow(1).
-					MinHeight(0).
-					Role(ui.RoleRegion).
-					Label(locales.Label(string(w.page))).
-					Children(func() {
-						w.editorPage(c, recordTab)
-					})
-				w.syncNavigation(c, recordTab)
-				if recordTab >= 0 {
-					w.records.Footer(c)
+				if fullHeight {
+					header()
 				}
+				page()
 			})
 	}
-	if fullHeight && !w.railIsCompact(c) {
-		ui.Split(
-			c.Key("workspace-split"),
-			&w.railSize,
-			func() {
-				w.navigation(c, true, true)
-			},
-			func() {
-				stage(true)
-			},
-		).
-			Fill().
-			SplitReset(railExpandedWidth).
+	if fullHeight && !w.railIsCompact() {
+		rail := ui.NewSignal(w.railSize)
+		ui.Split(rail, func() { navigation(true) }, stage).
+			Limits(ui.SplitLimits{FirstMin: w.clampRailSize(1), FirstMax: w.clampRailSize(railMaxWidth)}).
+			Reset(railExpandedWidth).Key("workspace-split").
+			Style(style.Width(style.Fill), style.Height(style.Fill)).
 			OnChange(func() {
-				w.railSize = w.clampRailSize(c, w.railSize)
+				w.railSize = w.clampRailSize(rail.Peek())
 				w.railPreferred = w.railSize
+				w.Refresh()
 			})
-	} else if fullHeight {
-		ui.Row(c.Key("workspace-shell")).
-			Fill().
-			AlignItems(ui.Stretch).
-			Children(func() {
-				w.navigation(c, true, false)
-				ui.Column(c.Key("workspace-main")).
-					Grow(1).
-					MinWidth(0).
-					MinHeight(0).
-					Children(func() {
-						stage(true)
-					})
-			})
-	} else {
-		ui.Column(c).Fill().Children(func() {
-			header(false)
-			components.ErrorBanner(c, state)
+		return
+	}
+	ui.Column().
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			if !fullHeight {
+				header()
+			}
 			if state.Session == nil {
-				w.empty(c)
+				ui.DynamicOn(
+					w.window.Version,
+					func(uint64) { w.empty(); w.menu(editor.HistoryClaimNone); w.shortcuts() },
+				)
 				return
 			}
-			components.ExternalChangeBanner(c, state, w.Actions.Reload)
-			ui.Row(c.Key("workspace-body")).
-				Grow(1).
-				MinHeight(0).
-				AlignItems(ui.Stretch).
+			ui.Row().
+				Key("workspace-body").
+				Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch)).
 				Children(func() {
-					w.navigation(c, false, false)
-					ui.Column(c.Key("workspace-stage")).
-						Grow(1).
-						MinWidth(0).
-						MinHeight(0).
-						Children(func() {
-							ui.Column(c.Key(w.page)).
-								Grow(1).
-								MinHeight(0).
-								Role(ui.RoleRegion).
-								Label(locales.Label(string(w.page))).
-								Children(func() {
-									w.editorPage(c, recordTab)
-								})
-							w.syncNavigation(c, recordTab)
-							if recordTab >= 0 {
-								w.records.Footer(c)
-							}
-						})
+					navigation(false)
+					ui.Column().
+						Key("workspace-main").
+						Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0)).
+						Children(stage)
 				})
 		})
-	}
-	// Pages and popovers are built; settle history routing once so the menu
-	// snapshot and the shortcuts below consume the same result.
-	state.ResolveHistoryFocus(c.FocusTakesText())
+}
+
+func (w *Workspace) menu(claim editor.HistoryClaim) {
+	state := w.Editor
+	state.HistoryClaim = claim
+	state.ResolveHistoryFocus(ui.Current().FocusTakesText())
 	history := state.History()
 	context := struct {
 		text    bool
@@ -834,33 +867,39 @@ func (w *Workspace) View(c *ui.Context) {
 			w.Actions.MenuStateChanged()
 		}
 	}
+}
+
+func (w *Workspace) shortcuts() {
+	state := w.Editor
 	if state.Busy {
 		return
 	}
-	if !state.TextFocused {
-		c.OnShortcut(ui.Cmd, ui.KeyZ, state.Undo)
-		c.OnShortcut(ui.Cmd|ui.Shift, ui.KeyZ, state.Redo)
-	}
-	if c.Shortcut(ui.Cmd, ui.KeyO) && w.Actions.Open != nil {
-		w.Actions.Open()
+
+	ui.Shortcut(ui.Cmd, ui.KeyZ, binding.Action(state.Undo))
+	ui.Shortcut(ui.Cmd|ui.Shift, ui.KeyZ, binding.Action(state.Redo))
+	if w.Actions.Open != nil {
+		ui.Shortcut(ui.Cmd, ui.KeyO, binding.Action(w.Actions.Open))
 	}
 	if state.Session != nil {
-		c.OnShortcut(ui.Cmd, ui.KeyBackslash, func() {
-			w.toggleRail(c)
-		})
-		c.OnShortcut(ui.Cmd, ui.KeyBracketLeft, w.GoBack)
-		c.OnShortcut(ui.Cmd, ui.KeyBracketRight, w.GoForward)
-		if !state.TextFocused {
-			c.OnShortcut(ui.Alt, ui.KeyLeft, w.GoBack)
-			c.OnShortcut(ui.Alt, ui.KeyRight, w.GoForward)
-		}
+		ui.Shortcut(ui.Cmd, ui.KeyBackslash, binding.Action(func() {
+			w.toggleRail()
+		}))
+		ui.Shortcut(ui.Cmd, ui.KeyBracketLeft, binding.Action(w.GoBack))
+		ui.Shortcut(ui.Cmd, ui.KeyBracketRight, binding.Action(w.GoForward))
+
+		ui.Shortcut(ui.Alt, ui.KeyLeft, binding.Action(w.GoBack))
+		ui.Shortcut(ui.Alt, ui.KeyRight, binding.Action(w.GoForward))
 	}
-	if c.Shortcut(ui.Cmd, ui.KeyS) && state.Session != nil &&
-		w.Actions.Save != nil {
-		w.Actions.Save(false)
-	}
-	if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyS) && state.Session != nil &&
-		w.Actions.Save != nil {
-		w.Actions.Save(true)
+	if state.Session != nil && w.Actions.Save != nil {
+		ui.Shortcut(
+			ui.Cmd,
+			ui.KeyS,
+			binding.Action(func() { w.Actions.Save(false) }),
+		)
+		ui.Shortcut(
+			ui.Cmd|ui.Shift,
+			ui.KeyS,
+			binding.Action(func() { w.Actions.Save(true) }),
+		)
 	}
 }

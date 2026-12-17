@@ -22,12 +22,20 @@ func TestDocumentViewsShareEditsAndKeepHistoryTargets(t *testing.T) {
 	}
 	replacement := region.Bytes()
 	replacement[0] ^= 0xFF
-	if err := tool.Edit(
+	// A tool window commits bytes and invalidates existing field drafts
+	// together. Observe the shared state at notification time.
+	initial := workspace.HistoryEpoch
+	var observed uint64
+	workspace.Changed = func() { observed = workspace.HistoryEpoch }
+	if err := tool.ApplyDraft(
 		func() error {
 			return tool.Session.Bytes.Apply(region, replacement)
 		},
 	); err != nil {
 		t.Fatal(err)
+	}
+	if observed != initial+1 || observed != tool.HistoryEpoch {
+		t.Fatal("the workspace observed the tool edit before the new epoch")
 	}
 	if !workspace.Session.Document.State().Dirty {
 		t.Fatal("tool edit did not reach the workspace document")

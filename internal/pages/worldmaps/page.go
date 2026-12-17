@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
@@ -13,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -31,7 +33,7 @@ type nodeState struct {
 	name       components.TextReferenceState
 	eventsOpen bool
 	review     components.DraftReview
-	focus      ui.Handle
+	focus      ui.Element
 }
 
 func (s *nodeState) invalid() bool {
@@ -52,14 +54,14 @@ type Page struct {
 	sidebar           components.Sidebar
 	query             string
 	selected          int
-	list              ui.ListState
+	list              binding.Cursor
 	rows              []worldmap.Node
 	drafts            map[int]*nodeState
 	tab               int
 	nodeCanvas        nodeCanvas
 	routes            routePage
 	imagesOpen        bool
-	imageFiles        ui.Handle
+	imageFiles        ui.Element
 	backgroundTone    int
 	backgrounds       [2]*backgroundState
 	importBackground  func(*worldmap.Background, func(*worldmap.BackgroundDraft, error))
@@ -140,7 +142,7 @@ func (p *Page) Open(id int) {
 	for index, node := range p.rows {
 		if node.ID == id {
 			p.selected = index
-			p.list.ScrollTo(index, ui.Center)
+			p.list.ScrollTo(index, style.Center)
 			return
 		}
 	}
@@ -257,81 +259,85 @@ func (p *Page) refresh() error {
 	return err
 }
 
-func (p *Page) View(c *ui.Context) {
-	ui.Column(c.Key("worldmap")).Grow(1).MinHeight(0).Children(func() {
-		ui.Tabs(
-			c.Key("mode"),
-			&p.tab,
-			locales.WorldmapNodes(),
-			locales.WorldmapRoutes(),
-			locales.WorldmapImagesTab(),
-		).
-			Shrink(0).
-			Disabled(p.state.Busy).
-			OnChange(p.cancelImageImports)
-		switch p.tab {
-		case 1:
-			p.nodeCanvas.placing = false
-			p.viewRoutes(c)
-		case 2:
-			p.nodeCanvas.placing = false
-			p.activateRoute(nil)
-			p.viewImages(c)
-		default:
-			p.activateRoute(nil)
-			p.viewNodes(c)
-		}
-	})
+func (p *Page) View() {
+	ui.Column().
+		Key("worldmap").
+		Style(style.Grow(1), style.MinHeight(0)).
+		Children(func() {
+			binding.Tabs(&p.tab, locales.WorldmapNodes(),
+				locales.WorldmapRoutes(),
+				locales.WorldmapImagesTab(),
+			).Key("mode").
+				Style(style.NoShrink(true)).
+				Disabled(p.state.Busy).
+				OnChange(p.cancelImageImports)
+			switch p.tab {
+			case 1:
+				p.nodeCanvas.placing = false
+				p.viewRoutes()
+			case 2:
+				p.nodeCanvas.placing = false
+				p.activateRoute(nil)
+				p.viewImages()
+			default:
+				p.activateRoute(nil)
+				p.viewNodes()
+			}
+		})
 }
 
-func (p *Page) viewNodes(c *ui.Context) {
+func (p *Page) viewNodes() {
 	if !p.state.Session.WorldMap.Available() {
-		ui.Text(c, locales.WorldmapUnavailable()).Padding(16)
+		ui.Text(locales.WorldmapUnavailable()).Style(style.Padding(16))
 		return
 	}
 	err := p.refresh()
-	p.sidebar.Render(c, p.state, components.SidebarCompact, func() {
-		ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-			components.TextDraft(
-				p.state,
-				ui.SearchField(c.Key("search"), &p.query).
-					Label(locales.WorldmapSearch()).
-					Placeholder(locales.WorldmapSearch()).
-					Disabled(p.state.Busy).
-					OnChange(func() {
-						p.list = ui.ListState{}
-					}),
-			)
-			p.list.Selected = &p.selected
-			p.list.Key = func(index int) any {
-				return p.rows[index].ID
-			}
-			ui.Table(c.Key("nodes"), &p.list, []ui.TableColumn{
-				{
-					ID:    "node",
-					Title: locales.WorldmapNodes(),
-				},
-			}, len(p.rows), func(row, _ int) {
-				node := p.rows[row]
-				caption := p.caption(node)
-				if draft := p.drafts[node.ID]; draft != nil &&
-					draft.draft != nil &&
-					(draft.draft.Modified() || draft.invalid()) {
-					caption += " *"
+	p.sidebar.Render(p.state, components.SidebarCompact, func() {
+		ui.Column().
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+			Children(func() {
+				components.TextDraft(
+					p.state,
+					binding.Text(&p.query, ui.SearchField).
+						Placeholder(locales.WorldmapSearch()).Key("search").
+						Label(locales.WorldmapSearch()).
+						Disabled(p.state.Busy).
+						OnChange(func() {
+							p.list = binding.Cursor{}
+						}),
+				)
+				p.list.Selected = &p.selected
+				p.list.Key = func(index int) any {
+					return p.rows[index].ID
 				}
-				ui.Text(c, caption).SingleLine().Tooltip(caption)
-			}).
-				Grow(1).
-				Label(locales.WorldmapNodes()).
-				Disabled(p.state.Busy)
-			components.RecordCount(c, len(p.rows))
-			if err != nil {
-				ui.Text(c, components.ErrorText(err)).
-					TextColor(c.Theme().Danger)
-			}
-		})
+				binding.Table(&p.list, []ui.TableColumn{
+					{
+						ID:    "node",
+						Title: locales.WorldmapNodes(),
+					},
+				}, len(p.rows), func(row, _ int) {
+					node := p.rows[row]
+					caption := p.caption(node)
+					if draft := p.drafts[node.ID]; draft != nil &&
+						draft.draft != nil &&
+						(draft.draft.Modified() || draft.invalid()) {
+						caption += " *"
+					}
+					ui.Text(caption).
+						Style(style.SingleLine(true)).
+						Tooltip(caption)
+				}).Key("nodes").
+					Style(style.Grow(1)).
+					Label(locales.WorldmapNodes()).
+					Disabled(p.state.Busy)
+				components.RecordCount(len(p.rows))
+				if err != nil {
+					ui.Text(components.ErrorText(err)).
+						Style(style.TextColor(style.Palette.Danger))
+				}
+			})
 	}, func() {
-		p.detail(c)
+		p.detail()
 	})
 }
 
@@ -353,10 +359,10 @@ func (p *Page) draft(id int) *nodeState {
 	return entry
 }
 
-func (p *Page) detail(c *ui.Context) {
+func (p *Page) detail() {
 	if p.selected < 0 || p.selected >= len(p.rows) {
 		p.nodeCanvas.placing = false
-		components.EmptyPane(c, locales.NoResults())
+		components.EmptyPane(locales.NoResults())
 		return
 	}
 	node := p.rows[p.selected]
@@ -368,14 +374,11 @@ func (p *Page) detail(c *ui.Context) {
 		delete(p.drafts, node.ID)
 		p.draft(node.ID).focus.Focus()
 	}
-	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
-	ui.Scroll(c.Key("node-detail")).
-		Fill().
-		MinWidth(0).
-		Padding(16).
-		Gap(14).
+	available := components.ContentWidth(p.state, p.sidebar.Width(), 32)
+	binding.ScrollView("node-detail").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.Padding(16), style.Gap(14)).
 		Children(func() {
-			components.PageHeader(c.Key("node-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				Title: p.caption(node),
 				Help: strings.Join([]string{
 					locales.WorldmapScope(),
@@ -384,15 +387,15 @@ func (p *Page) detail(c *ui.Context) {
 					locales.WorldmapNextHelp(),
 				}, "\n\n"),
 				Actions: func() {
-					p.connectedRoutes(c, node.ID)
+					p.connectedRoutes(node.ID)
 				},
 			})
 			if entry.draft == nil {
-				components.InlineError(c, entry.err)
-				ui.Button(c, locales.QuoteReload()).
-					Bind(&entry.focus).
+				components.InlineError(entry.err)
+				ui.Button(locales.QuoteReload()).
+					Ref(&entry.focus).
 					Disabled(p.state.Busy).
-					OnClick(reload)
+					OnClick(binding.Action(reload))
 				return
 			}
 			e := p.state.Session.WorldMap
@@ -400,13 +403,11 @@ func (p *Page) detail(c *ui.Context) {
 			disabled := p.state.Busy || stale
 			if stale && entry.plan == nil {
 				components.StaleBanner(
-					c.Key("stale"),
 					locales.WorldmapStale(),
 				)
 			}
 			if entry.draft.Modified() || entry.invalid() || stale {
 				entry.review.Render(
-					c,
 					p.state,
 					components.DraftReviewActions{
 						PreviewLabel: locales.WorldmapPreview(),
@@ -441,16 +442,14 @@ func (p *Page) detail(c *ui.Context) {
 				)
 			}
 			if entry.invalid() {
-				ui.Text(c, locales.SupportInvalidInput()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().Danger)
+				ui.Text(locales.SupportInvalidInput()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 			}
-			components.InlineError(c, entry.err)
+			components.InlineError(entry.err)
 			if entry.plan != nil {
-				p.preview(c, entry, reload)
+				p.preview(entry, reload)
 			}
 			components.SplitPane(
-				c.Key("node-workspace"),
 				available,
 				components.SplitPaneOptions{
 					Breakpoint:        840,
@@ -461,122 +460,142 @@ func (p *Page) detail(c *ui.Context) {
 					Gap:               20,
 				},
 				func(mapWidth float32) {
-					p.nodeMap(c, entry, mapWidth)
+					p.nodeMap(entry, mapWidth)
 				},
 				func(_ float32) {
-					ui.Column(c.Key(entry)).WidthPercent(100).MinWidth(0).Gap(14).Children(func() {
-						value := entry.draft.Node()
-						ui.Column(c.Key("identity-pos")).Gap(10).Children(func() {
-							components.FieldCell(c.Key("name"), locales.WorldmapName(), "", func() {
-								components.TextReference(
-									c,
-									p.state,
-									&entry.name,
-									uint32(value.Name),
-									locales.WorldmapName(),
-									disabled,
-									components.TextReferenceActions{
-										Choose: func(id uint16) {
-											entry.plan = nil
-											entry.err = entry.draft.Set(
-												worldmap.Name,
-												int(id),
+					ui.Column().
+						Key(entry).
+						Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(14)).
+						Children(func() {
+							value := entry.draft.Node()
+							ui.Column().
+								Key("identity-pos").
+								Style(style.Gap(10)).
+								Children(func() {
+									components.FieldCell(
+										locales.WorldmapName(),
+										"",
+										func() {
+											components.TextReference(
+												p.state,
+												&entry.name,
+												uint32(value.Name),
+												locales.WorldmapName(),
+												disabled,
+												components.TextReferenceActions{
+													Choose: func(id uint16) {
+														entry.plan = nil
+														entry.err = entry.draft.Set(
+															worldmap.Name,
+															int(id),
+														)
+													},
+													Open: p.openText,
+												},
 											)
 										},
-										Open: p.openText,
-									},
-								)
-							})
-							p.fields(c, entry, disabled, worldmap.X, worldmap.Y)
-						})
-						ui.Column(c.Key("chapters-section")).Gap(8).Children(func() {
-							components.SectionHeader(
-								c,
-								locales.WorldmapChapters(),
-								"",
-								nil,
-							)
-							p.fields(
-								c,
-								entry,
-								disabled,
-								worldmap.EirikaChapter,
-								worldmap.EphraimChapter,
-							)
-						})
-						ui.Column(c.Key("destinations-section")).Gap(8).Children(func() {
-							components.SectionHeader(
-								c,
-								locales.WorldmapDestinations(),
-								"",
-								nil,
-							)
-							p.fields(
-								c,
-								entry,
-								disabled,
-								worldmap.EirikaNext,
-								worldmap.EphraimNext,
-								worldmap.BranchFlag,
-							)
-							p.fields(
-								c,
-								entry,
-								disabled,
-								worldmap.EirikaAlternate,
-								worldmap.EphraimAlternate,
-							)
-						})
-						ui.Column(c.Key("rules")).Gap(8).Children(func() {
-							components.SectionHeader(
-								c,
-								locales.WorldmapOtherRules(),
-								"",
-								nil,
-							)
-							p.fields(
-								c,
-								entry,
-								disabled,
-								worldmap.UnclearedIcon,
-								worldmap.ClearedIcon,
-								worldmap.Placement,
-								worldmap.Encounters,
-								worldmap.ShipTravel,
-							)
-						})
-						ui.Column(c.Key("shops-section")).Gap(6).Children(func() {
-							components.SectionHeader(
-								c,
-								locales.WorldmapShopsSection(),
-								"",
-								nil,
-							)
-							ui.Row(c.Key("shops")).Wrap().Gap(8).Children(func() {
-								for slot, label := range []string{
-									locales.ShopArmory(),
-									locales.ShopVendor(),
-									locales.ShopSecret(),
-								} {
-									ui.Button(c.Key(slot), label).
-										Disabled(p.state.Busy || p.openShop == nil).
-										OnClick(func() {
-											p.openShop(shop.Key{
-												Origin: shop.WorldMap,
-												ID:     node.ID,
-												Slot:   slot,
-											})
+									)
+									p.fields(
+										entry,
+										disabled,
+										worldmap.X,
+										worldmap.Y,
+									)
+								})
+							ui.Column().
+								Key("chapters-section").
+								Style(style.Gap(8)).
+								Children(func() {
+									components.SectionHeader(
+										locales.WorldmapChapters(),
+										"",
+										nil,
+									)
+									p.fields(
+										entry,
+										disabled,
+										worldmap.EirikaChapter,
+										worldmap.EphraimChapter,
+									)
+								})
+							ui.Column().
+								Key("destinations-section").
+								Style(style.Gap(8)).
+								Children(func() {
+									components.SectionHeader(
+										locales.WorldmapDestinations(),
+										"",
+										nil,
+									)
+									p.fields(
+										entry,
+										disabled,
+										worldmap.EirikaNext,
+										worldmap.EphraimNext,
+										worldmap.BranchFlag,
+									)
+									p.fields(
+										entry,
+										disabled,
+										worldmap.EirikaAlternate,
+										worldmap.EphraimAlternate,
+									)
+								})
+							ui.Column().
+								Key("rules").
+								Style(style.Gap(8)).
+								Children(func() {
+									components.SectionHeader(
+										locales.WorldmapOtherRules(),
+										"",
+										nil,
+									)
+									p.fields(
+										entry,
+										disabled,
+										worldmap.UnclearedIcon,
+										worldmap.ClearedIcon,
+										worldmap.Placement,
+										worldmap.Encounters,
+										worldmap.ShipTravel,
+									)
+								})
+							ui.Column().
+								Key("shops-section").
+								Style(style.Gap(6)).
+								Children(func() {
+									components.SectionHeader(
+										locales.WorldmapShopsSection(),
+										"",
+										nil,
+									)
+									ui.Row().
+										Key("shops").
+										Style(style.Wrap(true), style.Gap(8)).
+										Children(func() {
+											for slot, label := range []string{
+												locales.ShopArmory(),
+												locales.ShopVendor(),
+												locales.ShopSecret(),
+											} {
+												ui.Button(label).Key(slot).
+													Disabled(p.state.Busy || p.openShop == nil).
+													OnClick(binding.Action(func() {
+														p.openShop(shop.Key{
+															Origin: shop.WorldMap,
+															ID:     node.ID,
+															Slot:   slot,
+														})
+													}))
+											}
 										})
-								}
-							})
+								})
+							p.relatedEvents(
+								event.ScriptWorldMapNodeTarget,
+								node.ID,
+								&entry.eventsOpen,
+							)
 						})
-						p.relatedEvents(
-							c,
-							event.ScriptWorldMapNodeTarget,
-							node.ID,
-							&entry.eventsOpen,
-						)
-					})
 				},
 			)
 		})
@@ -654,24 +673,23 @@ func (p *Page) optionFor(field worldmap.Field, value int) string {
 }
 
 func (p *Page) fields(
-	c *ui.Context,
 	entry *nodeState,
 	disabled bool,
 	fields ...worldmap.Field,
 ) {
-	components.FieldFlow(c.Key(fields[0])).Children(func() {
+	components.FieldFlow().Children(func() {
 		for _, field := range fields {
 			label := fieldLabel(field)
 			value := entry.draft.Node().Value(field)
 			if field == worldmap.ShipTravel {
-				ui.Box(c.Key(field)).
-					Padding(0, 0, 4, 0).
+				ui.Box().Key(field).
+					Style(style.Padding(0, 0, 4, 0)).
 					Children(func() {
 						checked := value != 0
-						ui.Checkbox(c.Key("ship"), &checked, label).
+						binding.Checkbox(&checked, label).Key("ship").
 							Tooltip(fieldHelp(field)).
 							Disabled(disabled).
-							OnClick(func() {
+							OnChange(func() {
 								entry.plan, entry.err = nil, nil
 								next := 0
 								if checked {
@@ -682,7 +700,7 @@ func (p *Page) fields(
 					})
 				continue
 			}
-			cell := components.FieldCell(c.Key(field), label, fieldHelp(field), func() {
+			cell := components.FieldCell(label, fieldHelp(field), func() {
 				inputState := entry.inputs[field]
 				if inputState == nil {
 					inputState = &valueInput{
@@ -692,50 +710,49 @@ func (p *Page) fields(
 				}
 				options := p.options(field)
 				if field == worldmap.Placement || field == worldmap.Encounters {
-					p.enumSelectField(c, entry, field, label, value, disabled)
+					p.enumSelectField(entry, field, label, value, disabled)
 					return
 				}
-				ui.Row(c.Key("reference")).
-					Gap(4).
-					AlignItems(ui.Center).
+				ui.Row().Key("reference").
+					Style(style.Gap(4), style.Align(style.Center)).
 					Children(func() {
 						var control ui.Element
 						if len(options) > 0 {
-							control = ui.Autocomplete(
-								c.Key("value"),
-								&inputState.text,
-								options,
-							)
+							control = binding.Autocomplete(&inputState.text, options).
+								Key("value")
 						} else {
-							control = ui.TextInput(c.Key("value"), &inputState.text).
-								TextAlign(ui.End)
+							control = binding.Text(&inputState.text, ui.TextInput).
+								Key("value").
+								Style(style.TextAlign(style.End))
 						}
-						control.Grow(1).MinWidth(0)
+						control.Style(style.Grow(1)).Style(style.MinWidth(0))
 						if field == worldmap.X {
-							control.Bind(&entry.focus)
+							control.Ref(&entry.focus)
 						}
 						components.TextDraft(
 							p.state,
-							control.Label(label).Tooltip(fieldHelp(field)).
-								FontFeatures("tnum").
-								Disabled(disabled).OnChange(func() {
-								entry.plan, entry.err = nil, nil
-								text, _, _ := strings.Cut(
-									inputState.text,
-									" · ",
-								)
-								parsed, err := input.ParseInteger(text)
-								minimum, maximum := field.Bounds()
-								inputState.invalid = err != nil ||
-									parsed < int64(minimum) ||
-									parsed > int64(maximum)
-								if !inputState.invalid {
-									inputState.invalid = entry.draft.Set(
-										field,
-										int(parsed),
-									) != nil
-								}
-							}),
+							control.Label(label).
+								Tooltip(fieldHelp(field)).
+								Style(style.FontFeatures("tnum")).
+								Disabled(disabled).
+								OnChange(func() {
+									entry.plan, entry.err = nil, nil
+									text, _, _ := strings.Cut(
+										inputState.text,
+										" · ",
+									)
+									parsed, err := input.ParseInteger(text)
+									minimum, maximum := field.Bounds()
+									inputState.invalid = err != nil ||
+										parsed < int64(minimum) ||
+										parsed > int64(maximum)
+									if !inputState.invalid {
+										inputState.invalid = entry.draft.Set(
+											field,
+											int(parsed),
+										) != nil
+									}
+								}),
 						)
 						if inputState.invalid {
 							minimum, maximum := field.Bounds()
@@ -746,7 +763,6 @@ func (p *Page) fields(
 						if field == worldmap.EirikaChapter ||
 							field == worldmap.EphraimChapter {
 							components.ReferenceLink(
-								c,
 								locales.OpenReference(
 									fmt.Sprintf("%s %02X", label, value),
 								),
@@ -759,7 +775,6 @@ func (p *Page) fields(
 						} else if field >= worldmap.EirikaNext &&
 							field <= worldmap.EphraimAlternate {
 							components.ReferenceLink(
-								c,
 								locales.OpenReference(
 									fmt.Sprintf("%s %02X", label, value),
 								),
@@ -774,9 +789,13 @@ func (p *Page) fields(
 			})
 			w := fieldWidth(field)
 			if w >= components.EntityFieldWidth {
-				cell.Basis(w).Grow(1).MaxWidth(components.EntityFieldMaxWidth).MaxWidthPercent(100)
+				cell.Style(style.Basis(w)).
+					Style(style.Grow(1)).
+					Style(style.MaxWidth(components.EntityFieldMaxWidth)).
+					Style(style.MaxWidth(style.Percent(100)))
 			} else {
-				cell.Width(w).MaxWidthPercent(100)
+				cell.Style(style.Width(w)).
+					Style(style.MaxWidth(style.Percent(100)))
 			}
 		}
 	})
@@ -829,7 +848,6 @@ func (p *Page) options(field worldmap.Field) []string {
 }
 
 func (p *Page) enumSelectField(
-	c *ui.Context,
 	entry *nodeState,
 	field worldmap.Field,
 	label string,
@@ -876,7 +894,7 @@ func (p *Page) enumSelectField(
 		entry.inputs[field] = inputState
 	}
 	inputState.text = selected
-	ui.Select(c.Key("enum"), &inputState.text, labels).
+	binding.Choice(&inputState.text, labels).Key("enum").
 		Label(label).
 		Tooltip(fieldHelp(field)).
 		Disabled(disabled).
@@ -892,39 +910,37 @@ func (p *Page) enumSelectField(
 		})
 }
 
-func (p *Page) preview(c *ui.Context, entry *nodeState, reload func()) {
+func (p *Page) preview(entry *nodeState, reload func()) {
 	plan := entry.plan
-	components.ReviewSurface(c.Key("preview")).Children(func() {
-		ui.Text(c, locales.WorldmapApplyHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+	components.ReviewSurface().Children(func() {
+		ui.Text(locales.WorldmapApplyHelp()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		for _, change := range plan.Changes() {
 			ui.Textf(
-				c,
 				"%s: %d → %d",
 				fieldLabel(change.Field),
 				change.Before,
 				change.After,
-			).FontSize(components.FontCaption)
+			).Style(style.FontSize(components.FontCaption))
 		}
-		ui.PrimaryButton(c, locales.WorldmapApply()).
-			AlignSelf(ui.Start).
+		ui.PrimaryButton(locales.WorldmapApply()).
+			Style(style.AlignSelf(style.Start)).
 			Disabled(p.state.Busy || entry.invalid() || !plan.Current(p.state.Session.WorldMap)).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if p.state.Busy || entry.plan != plan ||
 					!plan.Current(p.state.Session.WorldMap) {
 					return
 				}
-				entry.err = p.state.Edit(
+				entry.err = p.state.ApplyDraft(
 					func() error {
 						return p.state.Session.WorldMap.Apply(plan)
 					},
 				)
 				if entry.err == nil {
 					entry.plan = nil
-					p.state.HistoryEpoch++
+
 					reload()
 				}
-			})
+			}))
 	})
 }

@@ -3,10 +3,12 @@ package records
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -18,17 +20,18 @@ type itemFieldChoice struct {
 }
 
 func (a *form) itemOptionField(
-	c *ui.Context,
 	row records.Row,
 	field records.Field,
 ) ui.Element {
 	value, err := a.state.Session.Records.Value(records.Items, row.ID, field.ID)
 	if err != nil {
-		return ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+		return ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.Danger))
 	}
 	options, err := a.state.Session.Records.ItemChoices(field.ID)
 	if err != nil {
-		return ui.Text(c, components.ErrorText(err)).TextColor(c.Theme().Danger)
+		return ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.Danger))
 	}
 	key := fieldKey{records.Items, row.ID, field.ID}
 	if a.itemChoices == nil {
@@ -66,46 +69,45 @@ func (a *form) itemOptionField(
 	if field.ID == "combat.range" {
 		label = locales.ItemRange()
 	}
-	return ui.Column(c.Key(field.ID)).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(4).
+	return ui.Column().Key(field.ID).
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(4)).
 		Children(func() {
-			ui.Text(c, label).FontSize(components.FontCaption)
+			ui.Text(label).Style(style.FontSize(components.FontCaption))
 			if draft.custom {
-				ui.Row(c).Gap(4).Children(func() {
+				ui.Row().Style(style.Gap(4)).Children(func() {
 					if field.ID == "combat.range" {
 						field.Hex = true
 					}
 					// The custom value commits immediately like any
 					// number field; undo belongs to the document
 					// history, so no TextDraft claim here.
-					a.numberField(c, records.Items, row, field, value).
-						Grow(1).
-						MinWidth(0)
-					ui.Button(c, "▾").Width(26).Padding(0).
+					a.numberField(records.Items, row, field, value).
+						Style(style.Grow(1), style.MinWidth(0))
+					ui.Button("▾").Style(style.Width(26), style.Padding(0)).
 						Label(locales.ItemUsePresets()).
 						Tooltip(locales.ItemUsePresets()).
 						Disabled(a.state.Busy).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							draft.custom, draft.focus = false, true
-						})
+						}))
 				})
 				if draft.focus {
-					a.textReferenceDraft(key).input.Focus(c)
+					a.textReferenceDraft(key).input.Focus()
 					draft.focus = false
 				}
 				return
 			}
-			chooser := ui.Select
+			var choice ui.Element
 			if effect {
-				chooser = ui.Combobox
+				choice = binding.Combobox(&draft.text, labels).Element
+			} else {
+				choice = binding.Choice(&draft.text, labels)
 			}
-			control := chooser(c.Key("choice"), &draft.text, labels).
-				WidthPercent(100).Height(26).
+			control := choice.Style(style.Width(style.Percent(100))).
+				Style(style.Height(26)).
 				Label(a.fieldLabel(records.Items, field)).
 				Tooltip(fmt.Sprintf("%s\n0x%02X", label, value)).
-				Bind(&a.textReferenceDraft(key).input).
+				Ref(&a.textReferenceDraft(key).input).
 				Disabled(a.state.Busy).
 				OnChange(func() {
 					if draft.text == locales.ItemCustomCode() {
@@ -125,15 +127,14 @@ func (a *form) itemOptionField(
 					}
 				})
 			if help != "" {
-				ui.Text(c, locales.Label(help)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.Label(help)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
 			if effect {
 				components.TextDraft(a.state, control)
 			}
 			if draft.focus {
-				a.textReferenceDraft(key).input.Focus(c)
+				a.textReferenceDraft(key).input.Focus()
 				draft.focus = false
 			}
 		})

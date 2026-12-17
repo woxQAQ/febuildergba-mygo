@@ -3,6 +3,7 @@ package chapters
 import (
 	"fmt"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
@@ -11,6 +12,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/shopview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -27,7 +29,7 @@ type eventState struct {
 	preview       *event.ConditionPlan
 	selected      int
 	lastSelected  int
-	list          ui.ListState
+	list          binding.Cursor
 	inputs        map[inputKey]*numberDraft
 	units         map[*deployment.Draft]*entryDraft
 	generations   map[*deployment.Draft]uint64
@@ -36,7 +38,7 @@ type eventState struct {
 	editText      *dialogueTextNavigation
 	textReference string
 	location      locationInteraction
-	positionFocus ui.Handle
+	positionFocus ui.Element
 	shops         map[*shop.Draft]*shopview.View
 }
 
@@ -215,15 +217,14 @@ func phaseLabel(value int) string {
 }
 
 func (v *Page) talkEditor(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 ) {
 	key := eventKey{row.ID, event.TalkEvents}
 	entry, err := v.eventDraft(state, key)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).
-			TextColor(c.Theme().Danger).
+		ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.Danger)).
 			Tooltip(err.Error())
 		return
 	}
@@ -231,49 +232,52 @@ func (v *Page) talkEditor(
 	stale := !entry.data.Current(state.Session.Events)
 	events := entry.data.Events()
 	entry.selected = min(entry.selected, max(0, len(events)-1))
-	ui.Column(c.Key(key)).Gap(12).Children(func() {
+	ui.Column().Key(key).Style(style.Gap(12)).Children(func() {
 		if stale {
-			ui.Text(c, locales.DeployStale()).TextColor(c.Theme().Danger)
+			ui.Text(locales.DeployStale()).
+				Style(style.TextColor(style.Palette.Danger))
 		}
-		ui.Row(c).Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, labels.title).Bold().Grow(1)
-			ui.Button(c, labels.add).Tooltip(labels.scope).
-				Disabled(state.Busy || stale).
-				OnClick(func() {
-					if state.SetErr(
-						entry.data.Add(state.Session.Events),
-					); state.Err == nil {
-						entry.topology++
-						entry.editText = nil
-						entry.selected = len(entry.data.Events()) - 1
-						entry.preview = nil
-					}
-				})
-			components.ActionButton(c, icons.Lucide.Trash(), labels.remove).
-				Disabled(state.Busy || stale || len(events) == 0).
-				OnClick(func() {
-					state.SetErr(entry.removeSelected())
-				})
-		})
-		v.eventTable(c, entry, events, state.Session)
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				ui.Text(labels.title).
+					Style(style.FontWeight(style.Bold), style.Grow(1))
+				ui.Button(labels.add).Tooltip(labels.scope).
+					Disabled(state.Busy || stale).
+					OnClick(binding.Action(func() {
+						if state.SetErr(
+							entry.data.Add(state.Session.Events),
+						); state.Err == nil {
+							entry.topology++
+							entry.editText = nil
+							entry.selected = len(entry.data.Events()) - 1
+							entry.preview = nil
+						}
+					}))
+				components.ActionButton(icons.Lucide.Trash(), labels.remove).
+					Disabled(state.Busy || stale || len(events) == 0).
+					OnClick(binding.Action(func() {
+						state.SetErr(entry.removeSelected())
+					}))
+			})
+		v.eventTable(entry, events, state.Session)
 		if len(events) > 0 {
-			v.eventDetails(c, state, row, entry)
+			v.eventDetails(state, row, entry)
 		} else {
-			ui.Text(c, locales.TalkEmpty()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.TalkEmpty()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
-		v.eventActions(c, state, row, entry)
+		v.eventActions(state, row, entry)
 	})
-	v.dialogueChoiceView(c, state)
+	v.dialogueChoiceView(state)
 }
 
 func (v *Page) eventTable(
-	c *ui.Context,
 	entry *eventState,
 	events []event.Condition,
 	session *game.Session,
 ) {
+	c := ui.Current()
 	if len(events) == 0 {
 		return
 	}
@@ -313,62 +317,64 @@ func (v *Page) eventTable(
 		columns[1].Title = locales.Label(event.TalkInitiator)
 		columns[2].Title = locales.Label(event.TalkTarget)
 	}
-	ui.Table(c.Key("conditions"), &entry.list, columns, len(events), func(index, column int) {
+	binding.Table(&entry.list, columns, len(events), func(index, column int) {
 		condition := events[index]
 		switch column {
 		case 0:
-			ui.Textf(c, "%02X", index).FontFeatures("tnum")
+			ui.Textf("%02X", index).Style(style.FontFeatures("tnum"))
 		case 1:
 			switch {
 			case location:
-				ui.Text(c, locationCaption(condition)).SingleLine()
+				ui.Text(locationCaption(condition)).
+					Style(style.SingleLine(true))
 			case talk && len(entry.data.Fields(index)) > 0:
-				ui.Text(c, characterCaption(session, condition.Initiator, len(entry.data.Fields(index)) > 3)).
-					SingleLine()
+				ui.Text(characterCaption(session, condition.Initiator, len(entry.data.Fields(index)) > 3)).
+					Style(style.SingleLine(true))
 			default:
-				ui.Textf(c, "0x%02X", condition.Kind)
+				ui.Textf("0x%02X", condition.Kind)
 			}
 		case 2:
 			switch {
 			case location:
 				if condition.Location.Kind != "" {
-					ui.Textf(c, "%d, %d", condition.Location.Position.X, condition.Location.Position.Y).
-						FontFeatures("tnum")
+					ui.Textf("%d, %d", condition.Location.Position.X, condition.Location.Position.Y).
+						Style(style.FontFeatures("tnum"))
 				} else {
-					ui.Text(c, "—")
+					ui.Text("—")
 				}
 			case talk && len(entry.data.Fields(index)) > 0:
-				ui.Text(c, characterCaption(session, condition.Target, false)).
-					SingleLine()
+				ui.Text(characterCaption(session, condition.Target, false)).
+					Style(style.SingleLine(true))
 			case talk:
-				ui.Textf(c, "0x%08X", condition.Script).FontFeatures("tnum")
+				ui.Textf("0x%08X", condition.Script).
+					Style(style.FontFeatures("tnum"))
 			default:
-				ui.Text(c, phaseLabel(condition.Phase)).SingleLine()
+				ui.Text(phaseLabel(condition.Phase)).
+					Style(style.SingleLine(true))
 			}
 		case 3:
-			ui.Textf(c, "0x%04X", condition.Flag).FontFeatures("tnum")
+			ui.Textf("0x%04X", condition.Flag).Style(style.FontFeatures("tnum"))
 		}
-	}).
-		Height(min(160, c.Theme().Space(9)*float32(len(events)+1))).
+	}).Key("conditions").
+		Style(style.Height(min(160, ui.Untrack(c.Theme).Space(9)*float32(len(events)+1)))).
 		Label(v.labelsFor(entry.data.Table()).title)
 }
 
 func (v *Page) eventLinks(
-	c *ui.Context,
 	state *editor.State,
 	condition event.Condition,
 ) {
 	if len(condition.Warnings) > 0 {
-		ui.Text(c, locales.GameIncompleteDeploymentScript()).
-			FontSize(components.FontCaption).
+		ui.Text(locales.GameIncompleteDeploymentScript()).
+			Style(style.FontSize(components.FontCaption)).
 			Tooltip(condition.Warnings[0].Error())
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for _, group := range condition.Groups {
-			ui.Button(c, fmt.Sprintf("%s · %d · 0x%08X", locales.TurnOpenUnits(), len(group.Units), group.Pointer)).
+			ui.Button(fmt.Sprintf("%s · %d · 0x%08X", locales.TurnOpenUnits(), len(group.Units), group.Pointer)).
 				Tooltip(locales.TurnExistingScript()).
 				Disabled(state.Busy || group.Err != nil).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					found := false
 					for _, known := range v.resource.Groups {
 						if known.Pointer == group.Pointer {
@@ -383,13 +389,12 @@ func (v *Page) eventLinks(
 						pointer: group.Pointer,
 					}
 					v.selectMode(deploymentMode)
-				})
+				}))
 		}
 	})
 }
 
 func (v *Page) eventActions(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *eventState,
@@ -402,10 +407,10 @@ func (v *Page) eventActions(
 	table := entry.data.Table()
 	key := eventKey{row.ID, table}
 	labels := v.labelsFor(table)
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c.Key("preview"), labels.preview).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.Button(labels.preview).Key("preview").
 			Disabled(state.Busy || stale || entry.invalid() || !entry.data.Modified()).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				entry.editText = nil
 				preview, err := state.Session.Events.PlanConditions(
 					entry.data,
@@ -416,7 +421,7 @@ func (v *Page) eventActions(
 				for data := range entry.units {
 					entry.generations[data] = data.Generation()
 				}
-			})
+			}))
 		reload, help := labels.reload, ""
 		if table == event.LocationEvents {
 			help = locales.LocationReloadHelp()
@@ -424,40 +429,38 @@ func (v *Page) eventActions(
 				reload = locales.LocationDiscardReload()
 			}
 		}
-		ui.Button(c.Key("reload"), reload).
+		ui.Button(reload).Key("reload").
 			Tooltip(help).
 			Disabled(state.Busy).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				delete(v.events, key)
-			})
+			}))
 	})
 	if entry.preview == nil {
 		return
 	}
 	preview := entry.preview
-	components.ReviewSurface(c.Key("event-preview")).Children(func() {
-		ui.Textf(c, "%s: %d → %d · 0x%08X · %d B", labels.title, preview.Before(), preview.After(), preview.Destination(), preview.Length()).
+	components.ReviewSurface().Children(func() {
+		ui.Textf("%s: %d → %d · 0x%08X · %d B", labels.title, preview.Before(), preview.After(), preview.Destination(), preview.Length()).
 			Selectable().
-			FontFeatures("tnum")
-		ui.Text(c, labels.previewScope).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+			Style(style.FontFeatures("tnum"))
+		ui.Text(labels.previewScope).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		for _, chapter := range preview.Uses() {
-			ui.Textf(c, "%02X %s", chapter, nameOf(state.Session, records.Chapters, chapter)).
-				FontSize(components.FontCaption)
+			ui.Textf("%02X %s", chapter, nameOf(state.Session, records.Chapters, chapter)).
+				Style(style.FontSize(components.FontCaption))
 		}
 		for _, change := range preview.Inventories() {
-			ui.Textf(c, "%s %02X · %d/%d · 0x%08X → 0x%08X", locales.ShopInventory(), change.Location, change.Count, shop.MaxItems, change.Before, change.After).
+			ui.Textf("%s %02X · %d/%d · 0x%08X → 0x%08X", locales.ShopInventory(), change.Location, change.Count, shop.MaxItems, change.Before, change.After).
 				Selectable()
-			ui.Text(c, locales.ShopPreviewScope()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.ShopPreviewScope()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			if len(change.Uses) > 0 {
-				ui.Text(c, locales.ShopKnownUses()).
-					FontSize(components.FontCaption)
+				ui.Text(locales.ShopKnownUses()).
+					Style(style.FontSize(components.FontCaption))
 				for _, use := range change.Uses {
-					ui.Text(c, shopview.Caption(use)).
-						FontSize(components.FontCaption)
+					ui.Text(shopview.Caption(use)).
+						Style(style.FontSize(components.FontCaption))
 				}
 			}
 		}
@@ -465,41 +468,46 @@ func (v *Page) eventActions(
 		if entry.editText != nil {
 			applyLabel = locales.QuoteApplyAndEdit()
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c.Key("apply"), applyLabel).
-				Disabled(state.Busy || stale || entry.invalid()).
-				OnClick(func() {
-					next := entry.editText
-					if state.SetErr(state.Edit(func() error {
-						return state.Session.Events.ApplyConditions(
-							preview,
-						)
-					})); state.Err != nil {
-						return
-					}
-					fresh, err := state.Session.Events.NewConditions(row.ID, table)
-					state.SetErr(err)
-					if err == nil {
-						v.events[key] = &eventState{
-							data:         fresh,
-							selected:     entry.selected,
-							lastSelected: -1,
-							units: make(
-								map[*deployment.Draft]*entryDraft,
-							),
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(applyLabel).Key("apply").
+					Disabled(state.Busy || stale || entry.invalid()).
+					OnClick(binding.Action(func() {
+						next := entry.editText
+						if state.SetErr(state.ApplyDraft(func() error {
+							return state.Session.Events.ApplyConditions(
+								preview,
+							)
+						})); state.Err != nil {
+							return
 						}
-					}
-					state.HistoryEpoch++
-					if next != nil && next.open != nil {
-						next.open(next.id)
-					}
-				})
-			ui.Button(c.Key("cancel-preview"), locales.Cancel()).
-				Disabled(state.Busy).
-				OnClick(func() {
-					entry.preview, entry.editText = nil, nil
-				})
-		})
+						fresh, err := state.Session.Events.NewConditions(
+							row.ID,
+							table,
+						)
+						state.SetErr(err)
+						if err == nil {
+							v.events[key] = &eventState{
+								data:         fresh,
+								selected:     entry.selected,
+								lastSelected: -1,
+								units: make(
+									map[*deployment.Draft]*entryDraft,
+								),
+							}
+						}
+
+						if next != nil && next.open != nil {
+							next.open(next.id)
+						}
+					}))
+				ui.Button(locales.Cancel()).Key("cancel-preview").
+					Disabled(state.Busy).
+					OnClick(binding.Action(func() {
+						entry.preview, entry.editText = nil, nil
+					}))
+			})
 	})
 }
 

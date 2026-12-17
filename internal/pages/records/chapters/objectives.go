@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -59,63 +61,64 @@ func (v *Page) conditionHelp(entry *eventState) string {
 }
 
 func (v *Page) objectiveSummary(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *eventState,
 ) {
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.ObjectiveDisplay()).
-			Tooltip(locales.ObjectiveDisplayHelp())
-		for _, field := range []string{"objective_text_id", "objective_detail_text_id"} {
-			value, err := state.Session.Records.Value(
-				records.Chapters,
-				row.ID,
-				field,
-			)
-			if err != nil || value <= 0 || value >= 0x7FFF {
-				continue
-			}
-			id := uint16(value)
-			ui.Button(c.Key(field), fmt.Sprintf("%s · %04X", locales.Label(field), value)).
-				Disabled(state.Busy).
-				OnClick(func() {
-					v.nav.OpenText(id)
-				})
+	ui.Row().
+		Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+		Children(func() {
+			ui.Text(locales.ObjectiveDisplay()).
+				Tooltip(locales.ObjectiveDisplayHelp())
+			for _, field := range []string{"objective_text_id", "objective_detail_text_id"} {
+				value, err := state.Session.Records.Value(
+					records.Chapters,
+					row.ID,
+					field,
+				)
+				if err != nil || value <= 0 || value >= 0x7FFF {
+					continue
+				}
+				id := uint16(value)
+				ui.Button(fmt.Sprintf("%s · %04X", locales.Label(field), value)).
+					Key(field).
+					Disabled(state.Busy).
+					OnClick(binding.Action(func() {
+						v.nav.OpenText(id)
+					}))
 
-		}
-		for _, ref := range entry.data.Scripts() {
-			if ref.Kind != event.ChapterEndingScript {
-				continue
 			}
-			pointer := 0
-			if sources, err := state.Session.Events.ScriptEntries(
-				row.ID,
-			); err == nil {
-				for _, source := range sources {
-					if source.Address == ref.Address {
-						pointer = source.Pointer
-						break
+			for _, ref := range entry.data.Scripts() {
+				if ref.Kind != event.ChapterEndingScript {
+					continue
+				}
+				pointer := 0
+				if sources, err := state.Session.Events.ScriptEntries(
+					row.ID,
+				); err == nil {
+					for _, source := range sources {
+						if source.Address == ref.Address {
+							pointer = source.Pointer
+							break
+						}
 					}
 				}
+				ui.Button(scriptCaption(ref)).Tooltip(locales.ObjectiveScope()).
+					Disabled(state.Busy || pointer == 0 || v.nav.OpenScript == nil).
+					OnClick(binding.Action(func() {
+						v.nav.OpenScript(row.ID, pointer)
+					}))
 			}
-			ui.Button(c, scriptCaption(ref)).Tooltip(locales.ObjectiveScope()).
-				Disabled(state.Busy || pointer == 0 || v.nav.OpenScript == nil).
-				OnClick(func() {
-					v.nav.OpenScript(row.ID, pointer)
-				})
-		}
-	})
+		})
 }
 
 func (v *Page) objectiveDetails(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
 ) {
 	if condition.Kind == 1 || condition.Rout {
-		v.conditionScript(c, state, entry, condition)
+		v.conditionScript(state, entry, condition)
 		if condition.Kind == 1 && condition.TriggerFlag == 0 {
 			message := locales.ObjectiveZeroNever()
 			for _, field := range entry.data.Fields(entry.selected) {
@@ -123,29 +126,27 @@ func (v *Page) objectiveDetails(
 					message = locales.ObjectiveZeroAlways()
 				}
 			}
-			ui.Text(c, message).FontSize(components.FontCaption)
+			ui.Text(message).Style(style.FontSize(components.FontCaption))
 		}
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		if condition.Script >= 0xC0 {
-			ui.Button(c, locales.ObjectiveOpenScript()).
+			ui.Button(locales.ObjectiveOpenScript()).
 				Disabled(state.Busy || entry.data.Modified() || entry.invalid() || condition.Address == 0 || v.nav.OpenScript == nil).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					v.nav.OpenScript(v.chapter, condition.Address+4)
-				})
+				}))
 		}
 		if condition.Script == 1 {
-			ui.Text(c, locales.ObjectiveFlagOnly()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.ObjectiveFlagOnly()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
 	})
-	v.eventLinks(c, state, condition)
-	eventTexts(c, state, entry, condition, v.nav.OpenText)
+	v.eventLinks(state, condition)
+	eventTexts(state, entry, condition, v.nav.OpenText)
 }
 
 func (v *Page) conditionScript(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
@@ -184,29 +185,31 @@ func (v *Page) conditionScript(
 		!slices.Contains(captions, input.text) {
 		input.text, input.value = selected, int64(condition.Script)
 	}
-	ui.Column(c).Width(400).MaxWidthPercent(100).Gap(4).Children(func() {
-		ui.Text(c, label)
-		components.TextDraft(
-			state,
-			ui.Combobox(c.Key("objective-script"), &input.text, captions).
-				WidthPercent(100).MinWidth(0).
-				Label(v.labelsFor(entry.data.Table()).title+" / "+label).
-				Tooltip(help).
-				Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
-				OnChange(func() {
-					if index := slices.Index(
-						captions,
-						input.text,
-					); index >= 0 &&
-						index < len(refs) {
-						state.SetErr(entry.data.SetEventScript(
-							state.Session.Events,
-							entry.selected,
-							refs[index].Address,
-						))
-						entry.preview = nil
-					}
-				}),
-		)
-	})
+	ui.Column().
+		Style(style.Width(400), style.MaxWidth(style.Percent(100)), style.Gap(4)).
+		Children(func() {
+			ui.Text(label)
+			components.TextDraft(
+				state,
+				binding.Combobox(&input.text, captions).Key("objective-script").
+					Style(style.Width(style.Percent(100)), style.MinWidth(0)).
+					Label(v.labelsFor(entry.data.Table()).title+" / "+label).
+					Tooltip(help).
+					Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
+					OnChange(func() {
+						if index := slices.Index(
+							captions,
+							input.text,
+						); index >= 0 &&
+							index < len(refs) {
+							state.SetErr(entry.data.SetEventScript(
+								state.Session.Events,
+								entry.selected,
+								refs[index].Address,
+							))
+							entry.preview = nil
+						}
+					}),
+			)
+		})
 }

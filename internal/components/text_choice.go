@@ -1,9 +1,11 @@
 package components
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -15,7 +17,7 @@ type TextChoice struct {
 	initial   uint32
 	selected  uint32
 	reference TextReferenceState
-	search    ui.Handle
+	search    ui.Element
 	restore   func()
 	err       error
 }
@@ -44,9 +46,9 @@ func (choice *TextChoice) IsOpen() bool {
 	return choice.open
 }
 
-func (choice *TextChoice) close(c *ui.Context) {
+func (choice *TextChoice) close() {
 	choice.open = false
-	choice.search.CancelFocus(c)
+
 	if choice.restore != nil {
 		restore := choice.restore
 		choice.restore = nil
@@ -65,10 +67,10 @@ func (choice *TextChoice) read(state *editor.State) error {
 // Render shares selection, readback, failure feedback and focus restoration.
 // Check and Choose operate on the captured owner, never the current selection.
 func (choice *TextChoice) Render(
-	c *ui.Context,
 	state *editor.State,
 	task TextChoiceTask,
 ) {
+	c := ui.Current()
 	if !choice.open {
 		return
 	}
@@ -76,29 +78,27 @@ func (choice *TextChoice) Render(
 	if field == "" {
 		field = locales.QuoteText()
 	}
-	width, height := c.Size()
-	modal := ui.Modal(c.Key(choice), &choice.open, func() {
+	width, height := c.Size().Peek().Width, c.Size().Peek().Height
+	open := ui.NewSignal(choice.open)
+	ui.Dialog(open, func(panel ui.Element) {
+		panel.Key(choice)
 		var currentErr error = rom.ErrStale
 		if task.Check != nil {
 			currentErr = task.Check()
 		}
-		ui.Column(c).
-			Width(min(float32(560), max(float32(0), width-64))).
-			Gap(12).
+		ui.Column().
+			Style(style.Width(min(float32(560), max(float32(0), width-64))), style.Gap(12)).
 			Children(func() {
-				ui.Text(c, locales.TextChoiceTitle(field)).
-					FontSize(FontPanelTitle).
-					Bold()
+				ui.Text(locales.TextChoiceTitle(field)).
+					Style(style.FontSize(FontPanelTitle), style.FontWeight(style.Bold))
 				if currentErr != nil {
-					ui.Text(c, ErrorText(currentErr)).
-						TextColor(c.Theme().Danger)
+					ui.Text(ErrorText(currentErr)).
+						Style(style.TextColor(style.Palette.Danger))
 				}
-				ui.Scroll(c).
-					MaxHeight(max(float32(100), height-200)).
-					Gap(8).
+				ui.ScrollView().
+					Style(style.MaxHeight(max(float32(100), height-200)), style.Gap(8)).
 					Children(func() {
 						TextReference(
-							c,
 							state,
 							&choice.reference,
 							choice.selected,
@@ -112,11 +112,11 @@ func (choice *TextChoice) Render(
 								},
 							},
 						).
-							Bind(&choice.search)
+							Ref(&choice.search)
 						if choice.selected != choice.initial &&
 							task.ChangedNotice != "" {
-							ui.Text(c, task.ChangedNotice).
-								TextColor(c.Theme().Warning)
+							ui.Text(task.ChangedNotice).
+								Style(style.TextColor(style.Palette.Warning))
 						}
 					})
 				readErr := choice.read(state)
@@ -126,20 +126,20 @@ func (choice *TextChoice) Render(
 					selectionErr = task.Validate(uint16(choice.selected))
 				}
 				if choice.err != nil {
-					ui.Text(c, ErrorText(choice.err)).
-						TextColor(c.Theme().Danger)
+					ui.Text(ErrorText(choice.err)).
+						Style(style.TextColor(style.Palette.Danger))
 				} else if selectionErr != nil && currentErr == nil && choice.selected != 0 {
-					ui.Text(c, ErrorText(selectionErr)).
-						TextColor(c.Theme().Danger)
+					ui.Text(ErrorText(selectionErr)).
+						Style(style.TextColor(style.Palette.Danger))
 				}
-				ui.Row(c).Gap(8).Children(func() {
+				ui.Row().Style(style.Gap(8)).Children(func() {
 					label := locales.TextChoiceUse()
 					if choice.selected == 0 && selectionErr == nil {
 						label = locales.TextChoiceClear()
 					}
-					ui.PrimaryButton(c, label).
+					ui.PrimaryButton(label).
 						Disabled(state.Busy || currentErr != nil || readErr != nil || selectionErr != nil || task.Choose == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							if state.Busy || task.Check == nil ||
 								task.Choose == nil {
 								return
@@ -166,17 +166,20 @@ func (choice *TextChoice) Render(
 							choice.err = task.Choose(id)
 							state.Report("text.choose", choice.err)
 							if choice.err == nil {
-								choice.close(c)
+								choice.close()
 							}
-						})
-					ui.Button(c, locales.Cancel()).
-						OnClick(func() {
-							choice.close(c)
-						})
+						}))
+					ui.Button(locales.Cancel()).
+						OnClick(binding.Action(func() {
+							choice.close()
+						}))
 				})
 			})
 	})
-	if modal.Dismissed() {
-		choice.close(c)
-	}
+	ui.Watch(open.Get, func(shown, was bool) {
+		if !shown && was {
+			choice.close()
+			binding.Changed()
+		}
+	})
 }

@@ -4,11 +4,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -74,7 +76,6 @@ func profileStats(table *records.Table) profileMatrix {
 }
 
 func (a *form) profileAbilities(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	table *records.Table,
@@ -93,46 +94,44 @@ func (a *form) profileAbilities(
 	}
 	available := max(
 		float32(300),
-		components.ContentWidth(c, a.state, a.sidebar, 32),
+		components.ContentWidth(a.state, a.sidebar, 32),
 	)
-	ui.Column(c.Key("profile-abilities")).Gap(6).Children(func() {
-		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.Abilities()).Bold().Grow(1)
-			if kind == records.Units {
-				ui.Checkbox(c, &entry.source, locales.RecordClassSource()).
-					FontSize(components.FontCaption)
-			}
-			ui.Checkbox(c, &entry.estimate, locales.RecordEstimate()).
-				FontSize(components.FontCaption).
-				Tooltip(locales.RecordEstimateHelp())
-			if entry.estimate {
-				a.profileTarget(c, kind, entry, referenceErr)
-			}
-		})
+	ui.Column().Key("profile-abilities").Style(style.Gap(6)).Children(func() {
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
+			Children(func() {
+				ui.Text(locales.Abilities()).
+					Style(style.FontWeight(style.Bold), style.Grow(1))
+				if kind == records.Units {
+					binding.Checkbox(&entry.source, locales.RecordClassSource()).
+						Style(style.FontSize(components.FontCaption))
+				}
+				binding.Checkbox(&entry.estimate, locales.RecordEstimate()).
+					Style(style.FontSize(components.FontCaption)).
+					Tooltip(locales.RecordEstimateHelp())
+				if entry.estimate {
+					a.profileTarget(kind, entry, referenceErr)
+				}
+			})
 		if referenceErr != nil && (kind == records.Units || entry.estimate) {
-			ui.Text(c, locales.RecordReferenceUnavailable()+": "+components.ErrorText(referenceErr)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.RecordReferenceUnavailable()+": "+components.ErrorText(referenceErr)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
-		tracks := []ui.Track{ui.Fixed(92)}
+		tracks := []style.Track{style.Fixed(92)}
 		for range matrix.stats {
-			tracks = append(tracks, ui.Fr(1))
+			tracks = append(tracks, style.Fr(1))
 		}
 		components.FluidMatrix(
-			c.Key("ability-matrix"),
 			available,
 			92+float32(len(matrix.stats))*54,
 			0,
 			tracks,
 			func() {
-				ui.Text(c, locales.RecordAbilityRow()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.RecordAbilityRow()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 				for _, stat := range matrix.stats {
-					ui.Text(c, locales.Label(stat)).
-						FontSize(components.FontCaption).
-						TextAlign(ui.End).
-						PaddingX(6)
+					ui.Text(locales.Label(stat)).
+						Style(style.FontSize(components.FontCaption), style.TextAlign(style.End), style.Padding(0, 6, 0, 6))
 				}
 				for _, group := range matrix.groups {
 					label := locales.Label("matrix_" + group)
@@ -140,11 +139,11 @@ func (a *form) profileAbilities(
 						kind == records.Units {
 						label = locales.PersonalBase()
 					}
-					ui.Text(c, label)
+					ui.Text(label)
 					for _, stat := range matrix.stats {
 						field, exists := matrix.fields[group+"."+stat]
 						if !exists {
-							profileMissing(c)
+							profileMissing()
 							continue
 						}
 						value, err := a.state.Session.Records.Value(
@@ -153,15 +152,14 @@ func (a *form) profileAbilities(
 							field.ID,
 						)
 						if err != nil {
-							components.InlineError(c, err)
+							components.InlineError(err)
 							continue
 						}
-						a.numberField(c, kind, row, field, value)
+						a.numberField(kind, row, field, value)
 					}
 				}
 				if kind == records.Units && entry.source {
 					a.profileReferenceRow(
-						c,
 						matrix,
 						locales.RecordClassBase(),
 						reference.ClassBase,
@@ -178,7 +176,6 @@ func (a *form) profileAbilities(
 						values = nil
 					}
 					a.profileReferenceRow(
-						c,
 						matrix,
 						label,
 						values,
@@ -187,12 +184,11 @@ func (a *form) profileAbilities(
 				}
 			},
 		)
-		a.profileWeapons(c, kind, row, table, available)
+		a.profileWeapons(kind, row, table, available)
 	})
 }
 
 func (a *form) profileTarget(
-	c *ui.Context,
 	kind records.Kind,
 	entry *profileState,
 	err error,
@@ -201,19 +197,14 @@ func (a *form) profileTarget(
 	if kind == records.Classes {
 		label = locales.RecordGrowthCount()
 	}
-	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, label).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
+	ui.Row().Style(style.Gap(6), style.Align(style.Center)).Children(func() {
+		ui.Text(label).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		input := components.TextDraft(
 			a.state,
-			ui.TextInput(c, &entry.target).
-				Width(48).
-				Height(26).
-				Padding(3, 6).
-				TextAlign(ui.End).
-				FontFeatures("tnum").
-				Label(label).Bind(&entry.targetInput).
+			binding.Text(&entry.target, ui.TextInput).
+				Style(style.Width(48), style.Height(26), style.Padding(3, 6), style.TextAlign(style.End), style.FontFeatures("tnum")).
+				Label(label).Ref(&entry.targetInput).
 				Disabled(a.state.Busy),
 		)
 		if err != nil {
@@ -223,13 +214,12 @@ func (a *form) profileTarget(
 }
 
 func (a *form) profileReferenceRow(
-	c *ui.Context,
 	matrix profileMatrix,
 	label string,
 	values []records.AbilityValue,
 	decimal bool,
 ) {
-	ui.Text(c, label).Tooltip(locales.RecordEstimateHelp())
+	ui.Text(label).Tooltip(locales.RecordEstimateHelp())
 	for _, stat := range matrix.stats {
 		found := false
 		for _, value := range values {
@@ -245,24 +235,18 @@ func (a *form) profileReferenceRow(
 					64,
 				), "0"), ".")
 			}
-			ui.Text(c, text).
-				FontFeatures("tnum").
-				TextAlign(ui.End).
-				PaddingX(6).
-				Height(26)
+			ui.Text(text).
+				Style(style.FontFeatures("tnum"), style.TextAlign(style.End), style.Padding(0, 6, 0, 6), style.Height(26))
 			found = true
 			break
 		}
 		if !found {
-			profileMissing(c)
+			profileMissing()
 		}
 	}
 }
 
-func profileMissing(c *ui.Context) {
-	ui.Text(c, "—").
-		TextAlign(ui.End).
-		PaddingX(6).
-		TextColor(c.Theme().TextMuted).
-		Height(26)
+func profileMissing() {
+	ui.Text("—").
+		Style(style.TextAlign(style.End), style.Padding(0, 6, 0, 6), style.TextColor(style.Palette.TextMuted), style.Height(26))
 }

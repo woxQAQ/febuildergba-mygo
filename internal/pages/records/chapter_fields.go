@@ -1,6 +1,7 @@
 package records
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
@@ -10,7 +11,6 @@ import (
 )
 
 func (a *form) chapterFields(
-	c *ui.Context,
 	row records.Row,
 	table *records.Table,
 	available float32,
@@ -29,10 +29,8 @@ func (a *form) chapterFields(
 		sections[group] = append(sections[group], field)
 	}
 	groups = append(groups, records.GroupAdvanced)
-	ui.Column(c.Key("chapter-fields")).
-		WidthPercent(100).
-		MinWidth(0).
-		Gap(16).
+	ui.Column().Key("chapter-fields").
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(16)).
 		Children(func() {
 			for _, group := range groups {
 				fields := sections[group]
@@ -48,18 +46,16 @@ func (a *form) chapterFields(
 						scalarFields = append(scalarFields, field)
 					}
 				}
-				ui.Column(c.Key(group)).
-					WidthPercent(100).
-					MinWidth(0).
-					Gap(8).
+				ui.Column().Key(group).
+					Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(8)).
 					Children(func() {
 						title := locales.Label(group)
 						if group == records.GroupAdvanced {
 							title = locales.Advanced()
 						}
-						components.SectionHeader(c, title, "", nil)
+						components.SectionHeader(title, "", nil)
 						if len(scalarFields) > 0 {
-							components.FieldGrid(c.Key("scalars"), available, 190, 3).
+							components.FieldGrid(available, 190, 3).
 								Children(func() {
 									for _, field := range scalarFields {
 										inputWidth := float32(56)
@@ -69,7 +65,6 @@ func (a *form) chapterFields(
 											inputWidth = 72
 										}
 										a.inlineField(
-											c,
 											records.Chapters,
 											row,
 											field,
@@ -81,11 +76,10 @@ func (a *form) chapterFields(
 								})
 						}
 						if len(textFields) > 0 {
-							components.FieldGrid(c.Key("texts"), available, 300, 2).
+							components.FieldGrid(available, 300, 2).
 								Children(func() {
 									for _, field := range textFields {
 										a.textReferenceField(
-											c,
 											records.Chapters,
 											row,
 											field,

@@ -6,12 +6,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/portrait"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -44,6 +46,7 @@ type viewState struct {
 	blinkLabel string
 	blinkValue int
 }
+
 type Page struct {
 	state         *editor.State
 	actions       components.AssetActions
@@ -51,7 +54,7 @@ type Page struct {
 	sidebar       components.Sidebar
 	query         string
 	selected      int
-	list          ui.ListState
+	list          binding.Cursor
 	rows          []portrait.Entry
 	err           error
 	portrait      *portrait.Portrait
@@ -140,11 +143,11 @@ func (page *Page) Open(id int) {
 	page.query = ""
 	page.selected = -1
 	page.refresh()
-	page.list = ui.ListState{}
+	page.list = binding.Cursor{}
 	for index, entry := range page.rows {
 		if entry.ID == id {
 			page.selected = index
-			page.list.ScrollTo(index, ui.Center)
+			page.list.ScrollTo(index, style.Center)
 			return
 		}
 	}
@@ -178,100 +181,105 @@ func (page *Page) NavState() components.NavState {
 	}
 }
 
-func (page *Page) View(c *ui.Context) {
+func (page *Page) View() {
 	page.refresh()
 	page.sidebar.Render(
-		c,
 		page.state,
 		components.SidebarCompact,
 		func() {
-			page.navigation(c)
+			page.navigation()
 		},
 		func() {
-			page.detail(c)
+			page.detail()
 		},
 	)
 }
 
-func (page *Page) navigation(c *ui.Context) {
-	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-		components.TextDraft(
-			page.state,
-			ui.SearchField(c.Key("search"), &page.query).
-				Placeholder(locales.PortraitSearch()).
-				Label(locales.PortraitSearch()).
-				Disabled(page.state.Busy).
-				OnChange(func() {
-					page.list = ui.ListState{}
-				}),
-		)
-		if page.err != nil {
-			ui.Text(c, components.ErrorText(page.err)).
-				TextColor(c.Theme().Danger)
-			return
-		}
-		page.list.Selected = &page.selected
-		page.list.Key = func(index int) any {
-			return page.rows[index].ID
-		}
-		columns := []ui.TableColumn{
-			{
-				ID:    "preview",
-				Title: "",
-				Width: 38,
-				Fixed: true,
-			},
-			{
-				ID:    "id",
-				Title: "ID",
-				Width: 48,
-				Fixed: true,
-			},
-			{
-				ID:    "name",
-				Title: locales.PortraitUses(),
-			},
-		}
-		ui.Table(c, &page.list, columns, len(page.rows), func(row, col int) {
-			entry := page.rows[row]
-			switch col {
-			case 0:
-				thumb, loaded := page.thumbnails[entry.ID]
-				if !loaded {
-					preview, _ := page.state.Session.Portraits.Mini(entry.ID)
-					if entry.ClassCard {
-						preview, _ = page.state.Session.Images.Preview(
-							graphics.Ref{
-								Kind: graphics.Portrait,
-								ID:   entry.ID,
-							},
-						)
-					}
-					if preview.Image != nil {
-						thumb = ui.NewBitmap(preview.Image)
-						thumb.Pixelated()
-					}
-					page.thumbnails[entry.ID] = thumb
-				}
-				if thumb != nil {
-					ui.Image(c, thumb).Size(28, 28)
-				} else {
-					ui.Box(c).Size(28, 28)
-				}
-			case 1:
-				ui.Textf(c, "%04X", entry.ID).
-					FontFeatures("tnum").
-					FontSize(components.FontCaption)
-			case 2:
-				name := entry.Name
-				if name == "" {
-					name = portraitKind(entry)
-				}
-				ui.Text(c, name).SingleLine()
+func (page *Page) navigation() {
+	ui.Column().
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+		Children(func() {
+			components.TextDraft(
+				page.state,
+				binding.Text(&page.query, ui.SearchField).
+					Placeholder(locales.PortraitSearch()).Key("search").
+					Label(locales.PortraitSearch()).
+					Disabled(page.state.Busy).
+					OnChange(func() {
+						page.list = binding.Cursor{}
+					}),
+			)
+			if page.err != nil {
+				ui.Text(components.ErrorText(page.err)).
+					Style(style.TextColor(style.Palette.Danger))
+				return
 			}
-		}).Grow(1).Label(locales.PortraitTable()).Disabled(page.state.Busy)
-		components.RecordCount(c, len(page.rows))
-	})
+			page.list.Selected = &page.selected
+			page.list.Key = func(index int) any {
+				return page.rows[index].ID
+			}
+			columns := []ui.TableColumn{
+				{
+					ID:    "preview",
+					Title: "",
+					Width: 38,
+					Fixed: true,
+				},
+				{
+					ID:    "id",
+					Title: "ID",
+					Width: 48,
+					Fixed: true,
+				},
+				{
+					ID:    "name",
+					Title: locales.PortraitUses(),
+				},
+			}
+			binding.Table(&page.list, columns, len(page.rows), func(row, col int) {
+				entry := page.rows[row]
+				switch col {
+				case 0:
+					thumb, loaded := page.thumbnails[entry.ID]
+					if !loaded {
+						preview, _ := page.state.Session.Portraits.Mini(
+							entry.ID,
+						)
+						if entry.ClassCard {
+							preview, _ = page.state.Session.Images.Preview(
+								graphics.Ref{
+									Kind: graphics.Portrait,
+									ID:   entry.ID,
+								},
+							)
+						}
+						if preview.Image != nil {
+							thumb = ui.NewBitmap(preview.Image)
+							thumb.Pixelated()
+						}
+						page.thumbnails[entry.ID] = thumb
+					}
+					if thumb != nil {
+						ui.Image(thumb).Style(style.Width(28), style.Height(28))
+					} else {
+						ui.Box().Style(style.Width(28), style.Height(28))
+					}
+				case 1:
+					ui.Textf("%04X", entry.ID).
+						Style(style.FontFeatures("tnum"), style.FontSize(components.FontCaption))
+				case 2:
+					name := entry.Name
+					if name == "" {
+						name = portraitKind(entry)
+					}
+					ui.Text(name).Style(style.SingleLine(true))
+				}
+			}).
+				Style(style.Grow(1)).
+				Label(locales.PortraitTable()).
+				Disabled(page.state.Busy)
+			components.RecordCount(len(page.rows))
+		})
 }
 
 func portraitKind(entry portrait.Entry) string {
@@ -319,10 +327,11 @@ func (page *Page) load(id int) {
 	}
 }
 
-func (page *Page) detail(c *ui.Context) {
+func (page *Page) detail() {
+	c := ui.Current()
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
 		page.editor.Deactivate()
-		components.EmptyPane(c, locales.NoResults())
+		components.EmptyPane(locales.NoResults())
 		return
 	}
 	entry := page.rows[page.selected]
@@ -333,16 +342,16 @@ func (page *Page) detail(c *ui.Context) {
 	page.editor.SetTarget(page.state, ref)
 	page.load(entry.ID)
 	if page.err != nil || page.portrait == nil {
-		ui.Column(c).Padding(16).Gap(8).Children(func() {
-			components.InlineError(c, page.err)
-			page.editor.RenderButtons(c, page.state, ref, page.actions)
-			page.editor.RenderPreview(c, page.state)
+		ui.Column().Style(style.Padding(16), style.Gap(8)).Children(func() {
+			components.InlineError(page.err)
+			page.editor.RenderButtons(page.state, ref, page.actions)
+			page.editor.RenderPreview(page.state)
 		})
 		return
 	}
 	p, v := page.portrait, page.viewFor(entry.ID)
-	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 0)
-	t := c.Theme()
+	available := components.ContentWidth(page.state, page.sidebar.Width(), 0)
+	t := ui.Untrack(c.Theme)
 	name := entry.Name
 	status := ""
 	if name == "" {
@@ -350,86 +359,72 @@ func (page *Page) detail(c *ui.Context) {
 	} else {
 		status = portraitKind(entry)
 	}
-	ui.Column(c.Key(entry.ID)).Fill().Children(func() {
-		ui.Column(c.Key("header-wrap")).
-			Shrink(0).
-			Padding(12, 16, 0, 16).
-			Children(func() {
-				help := ""
-				if len(p.Fields) > 0 {
-					help = locales.Label("portrait_grid_help")
-				}
-				components.PageHeader(c.Key("portrait-header"), components.PageHeaderOptions{
-					ID:           fmt.Sprintf("%04X", entry.ID),
-					Title:        name,
-					Status:       status,
-					StatusAccent: t.TextMuted,
-					Help:         help,
-					Actions: func() {
-						if page.sheet != nil {
-							page.editor.RenderButtons(
-								c,
-								page.state,
-								graphics.Ref{
-									Kind: graphics.Portrait,
-									ID:   entry.ID,
-								},
-								page.actions,
-							)
-						}
-					},
-				})
-			})
-		if available >= 780 {
-			components.SplitPane(
-				c.Key("portrait-split"),
-				available,
-				components.SplitPaneOptions{
-					Breakpoint:     780,
-					SecondaryWidth: 300,
-					NoGap:          true,
-					FillHeight:     true,
-				},
-				func(_ float32) {
-					ui.Scroll(c.Key("workspace")).
-						Grow(1).
-						Padding(16).
-						Gap(14).
-						Children(func() {
-							page.workspace(c, p, v)
-						})
-				},
-				func(_ float32) {
-					ui.Scroll(c.Key("inspector")).
-						Grow(1).
-						Padding(16).
-						Gap(16).
-						Background(components.BrowserSurface(t)).
-						BorderWidth(0, 0, 0, 1).
-						BorderColor(t.Border).
-						Children(func() {
-							page.inspector(c, p, v)
-						})
-				},
-			)
-		} else {
-			ui.Scroll(c.Key("narrow")).
-				Grow(1).
-				Padding(16).
-				Gap(16).
+	ui.Column().
+		Key(entry.ID).
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			ui.Column().Key("header-wrap").
+				Style(style.NoShrink(true), style.Padding(12, 16, 0, 16)).
 				Children(func() {
-					page.workspace(c, p, v)
-					ui.Column(c.Key("inspector-narrow")).
-						WidthPercent(100).
-						MinWidth(0).
-						Gap(16).
-						Padding(14, 0, 0, 0).
-						BorderWidth(1, 0, 0, 0).
-						BorderColor(t.Border).
-						Children(func() {
-							page.inspector(c, p, v)
-						})
+					help := ""
+					if len(p.Fields) > 0 {
+						help = locales.Label("portrait_grid_help")
+					}
+					components.PageHeader(components.PageHeaderOptions{
+						ID:           fmt.Sprintf("%04X", entry.ID),
+						Title:        name,
+						Status:       status,
+						StatusAccent: style.Palette.TextMuted,
+						Help:         help,
+						Actions: func() {
+							if page.sheet != nil {
+								page.editor.RenderButtons(
+									page.state,
+									graphics.Ref{
+										Kind: graphics.Portrait,
+										ID:   entry.ID,
+									},
+									page.actions,
+								)
+							}
+						},
+					})
 				})
-		}
-	})
+			if available >= 780 {
+				components.SplitPane(
+					available,
+					components.SplitPaneOptions{
+						Breakpoint:     780,
+						SecondaryWidth: 300,
+						NoGap:          true,
+						FillHeight:     true,
+					},
+					func(_ float32) {
+						binding.ScrollView("workspace").
+							Style(style.Grow(1), style.Padding(16), style.Gap(14)).
+							Children(func() {
+								page.workspace(p, v)
+							})
+					},
+					func(_ float32) {
+						binding.ScrollView("inspector").
+							Style(style.Grow(1), style.Padding(16), style.Gap(16), style.Background(components.BrowserSurface(t)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 0, 1)).
+							Children(func() {
+								page.inspector(p, v)
+							})
+					},
+				)
+			} else {
+				binding.ScrollView("narrow").
+					Style(style.Grow(1), style.Padding(16), style.Gap(16)).
+					Children(func() {
+						page.workspace(p, v)
+						ui.Column().Key("inspector-narrow").
+							Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(16), style.Padding(14, 0, 0, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
+							Children(func() {
+								page.inspector(p, v)
+							})
+					})
+			}
+		})
 }

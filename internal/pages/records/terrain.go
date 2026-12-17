@@ -5,11 +5,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/terrain"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -17,7 +19,7 @@ import (
 type terrainInput struct {
 	text    string
 	invalid bool
-	focus   ui.Handle
+	focus   ui.Element
 }
 
 type terrainState struct {
@@ -29,7 +31,7 @@ type terrainState struct {
 	generation   int
 	format       terrain.Format
 	review       components.DraftReview
-	search       ui.Handle
+	search       ui.Element
 	focusKey     string
 	restoreFocus bool
 	globals      terrainGlobalsState
@@ -78,13 +80,13 @@ func (v *terrainState) invalid() bool {
 	return false
 }
 
-func (v *terrainState) focusEditor(c *ui.Context) {
+func (v *terrainState) focusEditor() {
 	if field := v.inputs[v.focusKey]; field != nil &&
-		c.Resolve(field.focus).Valid() {
-		field.focus.Focus(c)
+		field.focus.Valid() {
+		field.focus.Focus()
 		return
 	}
-	v.search.Focus(c)
+	v.search.Focus()
 }
 
 func terrainColumn(
@@ -94,7 +96,6 @@ func terrainColumn(
 }
 
 func (a *form) profileTerrain(
-	c *ui.Context,
 	row records.Row,
 	entry *profileState,
 ) {
@@ -135,43 +136,44 @@ func (a *form) profileTerrain(
 			restoreFocus: true,
 		}
 	}
-	ui.Column(c.Key(fmt.Sprintf("terrain/%d", v.generation))).
-		Gap(10).
+	ui.Column().Key(fmt.Sprintf("terrain/%d", v.generation)).
+		Style(style.Gap(10)).
 		Children(func() {
 			if v.draft == nil {
-				ui.Text(c, components.ErrorText(v.err)).
-					TextColor(c.Theme().Danger)
-				ui.Button(c, locales.TerrainReload()).
-					Bind(&v.search).
+				ui.Text(components.ErrorText(v.err)).
+					Style(style.TextColor(style.Palette.Danger))
+				ui.Button(locales.TerrainReload()).
+					Ref(&v.search).
 					Disabled(a.state.Busy).
-					OnClick(reload)
+					OnClick(binding.Action(reload))
 				return
 			}
 			current := v.draft.Current(editor)
 			if !current && v.plan == nil {
-				ui.Text(c, locales.TerrainStale()).
-					TextColor(c.Theme().Danger)
+				ui.Text(locales.TerrainStale()).
+					Style(style.TextColor(style.Palette.Danger))
 			}
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				components.TextDraft(
-					a.state,
-					ui.SearchField(c.Key("search"), &v.query).
-						Bind(&v.search).
-						Width(190).
-						Height(26).
-						Label(locales.TerrainSearch()).
-						Placeholder(locales.TerrainSearch()).
-						Tooltip(locales.TerrainNamesHelp()).
-						Disabled(a.state.Busy),
-				)
-			})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					components.TextDraft(
+						a.state,
+						binding.Text(&v.query, ui.SearchField).
+							Placeholder(locales.TerrainSearch()).Key("search").
+							Ref(&v.search).
+							Style(style.Width(190), style.Height(26)).
+							Label(locales.TerrainSearch()).
+							Tooltip(locales.TerrainNamesHelp()).
+							Disabled(a.state.Busy),
+					)
+				})
 			available := max(
 				float32(300),
-				components.ContentWidth(c, a.state, a.sidebar, 32),
+				components.ContentWidth(a.state, a.sidebar, 32),
 			)
 			renderClassTable := func(width float32) {
 				if v.draft.Modified() || v.invalid() || !current {
-					v.review.Render(c, a.state, components.DraftReviewActions{
+					v.review.Render(a.state, components.DraftReviewActions{
 						PreviewLabel: locales.TerrainPreview(),
 						PreviewHelp:  locales.TerrainScope(),
 						Reviewed:     v.plan != nil,
@@ -190,23 +192,22 @@ func (a *form) profileTerrain(
 							if sameDraft() &&
 								source.Current(a.state.Session.Terrain) {
 								v.plan = nil
-								v.focusEditor(c)
+								v.focusEditor()
 							}
 						},
 						Reload: reload,
 					})
 					if v.invalid() {
-						ui.Text(c, locales.TerrainRange()).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().Danger)
+						ui.Text(locales.TerrainRange()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 					}
 				}
 				if v.err != nil {
-					ui.Text(c, components.ErrorText(v.err)).
-						TextColor(c.Theme().Danger)
+					ui.Text(components.ErrorText(v.err)).
+						Style(style.TextColor(style.Palette.Danger))
 				}
 				if v.plan != nil {
-					a.terrainPreview(c, v, reload)
+					a.terrainPreview(v, reload)
 				}
 				tables := v.draft.Tables()
 				for _, table := range tables {
@@ -215,41 +216,39 @@ func (a *form) profileTerrain(
 						if table.Err != nil {
 							message = components.ErrorText(table.Err)
 						}
-						ui.Text(c, terrainColumn(table.Kind)+": "+message).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
+						ui.Text(terrainColumn(table.Kind)+": "+message).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 					}
 				}
 				format := v.format
 				matched := false
-				tracks := []ui.Track{ui.Fixed(154)}
+				tracks := []style.Track{style.Fixed(154)}
 				for range tables {
-					tracks = append(tracks, ui.Fr(1))
+					tracks = append(tracks, style.Fr(1))
 				}
 				components.FluidMatrix(
-					c.Key("tables"),
 					max(float32(300), width),
 					154+float32(len(tables))*80,
 					0,
 					tracks,
 					func() {
-						ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, locales.TerrainName()).Bold()
-							components.HelpButton(
-								c.Key("terrain-help"),
-								locales.TerrainEditor(),
-								locales.TerrainImpassableHint(),
-							)
-						})
+						ui.Row().
+							Style(style.Gap(4), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(locales.TerrainName()).
+									Style(style.FontWeight(style.Bold))
+								components.HelpButton(
+									locales.TerrainEditor(),
+									locales.TerrainImpassableHint(),
+								)
+							})
 						for _, table := range tables {
 							help := locales.TerrainBonusHelp()
 							if table.Kind.Movement() {
 								help = locales.TerrainMovementHelp()
 							}
-							ui.Text(c, terrainColumn(table.Kind)).
-								FontSize(components.FontCaption).
-								TextAlign(ui.End).
-								PaddingX(6).
+							ui.Text(terrainColumn(table.Kind)).
+								Style(style.FontSize(components.FontCaption), style.TextAlign(style.End), style.Padding(0, 6, 0, 6)).
 								Tooltip(help)
 						}
 						query := strings.ToLower(strings.TrimSpace(v.query))
@@ -271,23 +270,23 @@ func (a *form) profileTerrain(
 								continue
 							}
 							matched = true
-							ui.Textf(c, "%02X  %s", id, name).
-								SingleLine().
+							ui.Textf("%02X  %s", id, name).
+								Style(style.SingleLine(true)).
 								Tooltip(name)
 							for _, table := range tables {
 								if table.Empty || table.Err != nil {
-									ui.Text(c, "—").
-										TextAlign(ui.End).
-										PaddingX(6)
+									ui.Text("—").
+										Style(style.TextAlign(style.End), style.Padding(0, 6, 0, 6))
 									continue
 								}
-								a.terrainField(c, v, table, id, name)
+								a.terrainField(v, table, id, name)
 							}
 						}
 					},
 				)
 				if !matched {
-					ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+					ui.Text(locales.NoResults()).
+						Style(style.TextColor(style.Palette.TextMuted))
 				}
 			}
 
@@ -295,7 +294,6 @@ func (a *form) profileTerrain(
 				const splitBreakpoint float32 = 880
 				sideBySide := available >= splitBreakpoint
 				components.SplitPane(
-					c.Key("terrain-split"),
 					available,
 					components.SplitPaneOptions{
 						Breakpoint:      splitBreakpoint,
@@ -307,7 +305,7 @@ func (a *form) profileTerrain(
 						renderClassTable(leftW)
 					},
 					func(rightW float32) {
-						a.terrainGlobals(c, v, rightW, sideBySide)
+						a.terrainGlobals(v, rightW, sideBySide)
 					},
 				)
 			} else {
@@ -315,13 +313,12 @@ func (a *form) profileTerrain(
 			}
 		})
 	if v.restoreFocus {
-		v.focusEditor(c)
+		v.focusEditor()
 		v.restoreFocus = false
 	}
 }
 
 func (a *form) terrainField(
-	c *ui.Context,
 	v *terrainState,
 	table terrain.Table,
 	id int,
@@ -345,10 +342,9 @@ func (a *form) terrainField(
 	}
 	control := components.TextDraft(
 		a.state,
-		ui.TextInput(c.Key(key), &field.text).
-			Bind(&field.focus).
-			Height(26).
-			Padding(3, 6).FontFeatures("tnum").TextAlign(ui.End).
+		binding.Text(&field.text, ui.TextInput).Key(key).
+			Ref(&field.focus).
+			Style(style.Height(26), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).
 			Label(fmt.Sprintf("%02X %s / %s", id, name, terrainColumn(table.Kind))).
 			Tooltip(help).
 			Disabled(a.state.Busy || stale).
@@ -361,9 +357,11 @@ func (a *form) terrainField(
 				}
 			}),
 	)
-	if control.Focused() {
-		v.focusKey = key
-	}
+	ui.Watch(control.Focused, func(focused, _ bool) {
+		if focused {
+			v.focusKey = key
+		}
+	})
 	if field.invalid {
 		control.Error(locales.TerrainRange()).Tooltip(locales.TerrainRange())
 	}
@@ -372,7 +370,6 @@ func (a *form) terrainField(
 // terrainGlobals renders the version's shared terrain tables inside the
 // class terrain tab. The section reuses the tab's search filter.
 func (a *form) terrainGlobals(
-	c *ui.Context,
 	v *terrainState,
 	available float32,
 	sideBySide bool,
@@ -410,27 +407,26 @@ func (a *form) terrainGlobals(
 		labels[i] = terrainColumn(site.Kind)
 	}
 	current := terrainColumn(g.kind)
-	col := ui.Column(c.Key("globals")).Gap(8).WidthPercent(100).MinWidth(0)
+	col := ui.Column().
+		Key("globals").
+		Style(style.Gap(8), style.Width(style.Percent(100)), style.MinWidth(0))
 	tableWidth := available
 	if sideBySide {
-		col.Padding(0, 0, 0, 16).
-			BorderWidth(0, 0, 0, 1).
-			BorderColor(c.Theme().Border)
+		col.Style(style.Padding(0, 0, 0, 16)).
+			Style(style.BorderWidth(0, 0, 0, 1), style.BorderColor(style.Palette.Border))
 		tableWidth = max(0, available-17)
 	} else {
-		col.Padding(10, 0, 0).
-			BorderWidth(1, 0, 0, 0).
-			BorderColor(c.Theme().Border)
+		col.Style(style.Padding(10, 0, 0)).
+			Style(style.BorderWidth(1, 0, 0, 0), style.BorderColor(style.Palette.Border))
 	}
 	col.Children(func() {
 		components.SectionHeader(
-			c.Key("globals-heading"),
 			locales.TerrainGlobals(),
 			locales.TerrainGlobalsHelp(),
 			func() {
-				ui.Select(c.Key("kind"), &current, labels).
-					Width(150).
-					MaxWidthPercent(100).
+				binding.Choice(&current, labels).Key("kind").
+					Style(style.Width(150), style.MaxWidth(style.Percent(
+						100))).
 					Label(locales.TerrainGlobals()).
 					Disabled(a.state.Busy).
 					OnChange(func() {
@@ -443,20 +439,19 @@ func (a *form) terrainGlobals(
 			},
 		)
 		components.NoticeBanner(
-			c.Key("globals-warning"),
-			c.Theme().Warning,
+			style.Palette.Warning,
 			locales.TerrainGlobalsWarning(),
 		)
 		if gd.draft == nil {
-			components.InlineError(c, gd.err)
+			components.InlineError(gd.err)
 			return
 		}
 		current2 := gd.draft.Current(editor)
 		if !current2 && gd.plan == nil {
-			components.StaleBanner(c.Key("stale"), locales.TerrainStale())
+			components.StaleBanner(locales.TerrainStale())
 		}
 		if gd.draft.Modified() || gd.invalid() || !current2 {
-			gd.review.Render(c, a.state, components.DraftReviewActions{
+			gd.review.Render(a.state, components.DraftReviewActions{
 				PreviewLabel: locales.TerrainPreview(),
 				PreviewHelp:  locales.TerrainGlobalsHelp(),
 				Reviewed:     gd.plan != nil,
@@ -489,39 +484,35 @@ func (a *form) terrainGlobals(
 				},
 			})
 			if gd.invalid() {
-				ui.Text(c, locales.TerrainRange()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().Danger)
+				ui.Text(locales.TerrainRange()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 			}
 		}
 		if gd.err != nil {
-			ui.Text(c, components.ErrorText(gd.err)).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(gd.err)).
+				Style(style.TextColor(style.Palette.Danger))
 		}
 		if gd.plan != nil {
-			a.terrainGlobalPreview(c, v, gd)
+			a.terrainGlobalPreview(v, gd)
 		}
 		if gd.draft.Empty() {
-			ui.Text(c, locales.TerrainEmpty()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.TerrainEmpty()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			return
 		}
 		values := gd.draft.Values()
 		query := strings.ToLower(strings.TrimSpace(v.query))
 		matched := false
 		components.FluidMatrix(
-			c.Key("globals-table"),
 			max(float32(240), tableWidth),
 			240,
 			0,
-			[]ui.Track{ui.Fixed(154), ui.Fr(1)},
+			[]style.Track{style.Fixed(154), style.Fr(1)},
 			func() {
-				ui.Text(c, locales.TerrainName()).Bold()
-				ui.Text(c, terrainColumn(gd.draft.Kind())).
-					FontSize(components.FontCaption).
-					TextAlign(ui.End).
-					PaddingX(6)
+				ui.Text(locales.TerrainName()).
+					Style(style.FontWeight(style.Bold))
+				ui.Text(terrainColumn(gd.draft.Kind())).
+					Style(style.FontSize(components.FontCaption), style.TextAlign(style.End), style.Padding(0, 6, 0, 6))
 				for id := range values {
 					name := locales.Label(v.format.NameKey(id))
 					if query != "" &&
@@ -540,21 +531,21 @@ func (a *form) terrainGlobals(
 						continue
 					}
 					matched = true
-					ui.Textf(c, "%02X  %s", id, name).
-						SingleLine().
+					ui.Textf("%02X  %s", id, name).
+						Style(style.SingleLine(true)).
 						Tooltip(name)
-					a.terrainGlobalField(c, v, gd, id, name)
+					a.terrainGlobalField(v, gd, id, name)
 				}
 			},
 		)
 		if !matched {
-			ui.Text(c, locales.NoResults()).TextColor(c.Theme().TextMuted)
+			ui.Text(locales.NoResults()).
+				Style(style.TextColor(style.Palette.TextMuted))
 		}
 	})
 }
 
 func (a *form) terrainGlobalField(
-	c *ui.Context,
 	v *terrainState,
 	gd *terrainGlobalDraft,
 	id int,
@@ -574,10 +565,9 @@ func (a *form) terrainGlobalField(
 	}
 	control := components.TextDraft(
 		a.state,
-		ui.TextInput(c.Key(id), &field.text).
-			Bind(&field.focus).
-			Height(26).
-			Padding(3, 6).FontFeatures("tnum").TextAlign(ui.End).
+		binding.Text(&field.text, ui.TextInput).Key(id).
+			Ref(&field.focus).
+			Style(style.Height(26), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).
 			Label(fmt.Sprintf("%02X %s / %s", id, name, terrainColumn(gd.draft.Kind()))).
 			Tooltip(help).
 			Disabled(a.state.Busy || stale).
@@ -596,40 +586,37 @@ func (a *form) terrainGlobalField(
 }
 
 func (a *form) terrainGlobalPreview(
-	c *ui.Context,
 	v *terrainState,
 	gd *terrainGlobalDraft,
 ) {
 	plan := gd.plan
 	move := plan.Move()
-	components.ReviewSurface(c.Key("global-preview")).Children(func() {
-		ui.Row(c).Wrap().Gap(12).Children(func() {
+	components.ReviewSurface().Children(func() {
+		ui.Row().Style(style.Wrap(true), style.Gap(12)).Children(func() {
 			for _, change := range move.Changes {
-				ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
-					FontSize(components.FontCaption)
+				ui.Textf("%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
+					Style(style.FontSize(components.FontCaption))
 			}
 		})
 		if len(move.Shared) > 0 {
-			ui.Text(c, locales.TerrainShared()).
-				FontSize(components.FontCaption).
+			ui.Text(locales.TerrainShared()).
+				Style(style.FontSize(components.FontCaption)).
 				Tooltip(locales.TerrainSharedHelp())
-			ui.Scroll(c.Key("shared")).
-				MaxHeight(100).
-				Gap(2).
+			binding.ScrollView("shared").
+				Style(style.MaxHeight(100), style.Gap(2)).
 				Children(func() {
 					for _, ref := range move.Shared {
-						ui.Textf(c, "%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
-							FontSize(components.FontCaption)
+						ui.Textf("%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
+							Style(style.FontSize(components.FontCaption))
 					}
 				})
 		}
-		ui.Text(c, locales.TerrainGlobalsHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.PrimaryButton(c, locales.TerrainApply()).
-			AlignSelf(ui.Start).
+		ui.Text(locales.TerrainGlobalsHelp()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		ui.PrimaryButton(locales.TerrainApply()).
+			Style(style.AlignSelf(style.Start)).
 			Disabled(a.state.Busy || gd.invalid() || !plan.Current(a.state.Session.Terrain)).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if a.state.Busy || gd.plan != plan ||
 					!plan.Current(a.state.Session.Terrain) {
 					return
@@ -647,43 +634,42 @@ func (a *form) terrainGlobalPreview(
 					gd.plan = nil
 					gd.inputs = make(map[int]*terrainInput)
 				}
-			})
+			}))
 	})
 }
 
-func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
+func (a *form) terrainPreview(v *terrainState, reload func()) {
 	plan := v.plan
-	components.ReviewSurface(c.Key("preview")).Children(func() {
+	components.ReviewSurface().Children(func() {
 		for _, move := range plan.Moves() {
-			ui.Text(c, terrainColumn(move.Kind)).Bold()
-			ui.Row(c).Wrap().Gap(12).Children(func() {
+			ui.Text(terrainColumn(move.Kind)).
+				Style(style.FontWeight(style.Bold))
+			ui.Row().Style(style.Wrap(true), style.Gap(12)).Children(func() {
 				for _, change := range move.Changes {
-					ui.Textf(c, "%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
-						FontSize(components.FontCaption)
+					ui.Textf("%02X %s: %d → %d", change.Terrain, locales.Label(v.format.NameKey(change.Terrain)), change.Before, change.After).
+						Style(style.FontSize(components.FontCaption))
 				}
 			})
 			if len(move.Shared) > 0 {
-				ui.Text(c, locales.TerrainShared()).
-					FontSize(components.FontCaption).
+				ui.Text(locales.TerrainShared()).
+					Style(style.FontSize(components.FontCaption)).
 					Tooltip(locales.TerrainSharedHelp())
-				ui.Scroll(c.Key(move.Kind)).
-					MaxHeight(100).
-					Gap(2).
+				binding.ScrollView(move.Kind).
+					Style(style.MaxHeight(100), style.Gap(2)).
 					Children(func() {
 						for _, ref := range move.Shared {
-							ui.Textf(c, "%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
-								FontSize(components.FontCaption)
+							ui.Textf("%02X %s / %s", ref.Class.ID, ref.Class.Name, terrainColumn(ref.Kind)).
+								Style(style.FontSize(components.FontCaption))
 						}
 					})
 			}
 		}
-		ui.Text(c, locales.TerrainApplyHelp()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		ui.PrimaryButton(c, locales.TerrainApply()).
-			AlignSelf(ui.Start).
+		ui.Text(locales.TerrainApplyHelp()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		ui.PrimaryButton(locales.TerrainApply()).
+			Style(style.AlignSelf(style.Start)).
 			Disabled(a.state.Busy || v.invalid() || !plan.Current(a.state.Session.Terrain)).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				if a.state.Busy || v.plan != plan ||
 					!plan.Current(a.state.Session.Terrain) {
 					return
@@ -697,6 +683,6 @@ func (a *form) terrainPreview(c *ui.Context, v *terrainState, reload func()) {
 					a.state.Session.Refresh()
 					reload()
 				}
-			})
+			}))
 	})
 }

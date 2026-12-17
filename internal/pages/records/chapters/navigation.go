@@ -1,8 +1,10 @@
 package chapters
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -74,51 +76,52 @@ func (v *Page) selectMode(mode chapterMode) {
 	v.navigation.selected = int(mode)
 }
 
-func (v *Page) tabs(c *ui.Context, width float32) {
+func (v *Page) tabs(width float32) {
+	c := ui.Current()
 	labels := chapterModeLabels()
 	navigation := &v.navigation
 	follow := navigation.previous != navigation.selected ||
 		navigation.width != width ||
 		navigation.locale != c.Locale()
-	ui.ScrollHorizontal(c.Key("chapter-navigation")).
+	binding.ScrollView("chapter-navigation").
+		Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(width), style.MaxWidth(style.Percent(
+			100))).
 		Scrollbars(false).
-		Width(width).
-		MaxWidthPercent(100).
 		Children(func() {
-			tabs := ui.TabsBase(
-				c.Key("chapter-mode"),
-				&navigation.selected,
-				len(labels),
-			)
+			choice := ui.NewSignal(navigation.selected)
+			tabs := ui.TabsBase(choice)
+
 			items := make([]ui.Element, len(labels))
-			tabs.List.Label(locales.Chapters()).
-				Gap(c.Theme().Space(1)).
+			tabs.List.Key("chapter-mode").
+				Label(locales.Chapters()).
+				Style(style.Gap(ui.Untrack(c.Theme).Space(1))).
 				OnChange(func() {
-					v.resourceEpoch++
+					v.selectMode(chapterMode(choice.Peek()))
+					binding.Changed()
 				}).
 				Children(func() {
 					for index, label := range labels {
-						tab := tabs.Tab(index).
-							Padding(c.Theme().Space(2), c.Theme().Space(3)).
+						tab := tabs.Tab().
+							Style(style.Padding(ui.Untrack(c.Theme).Space(2), ui.Untrack(c.Theme).Space(3))).
 							Label(label).
-							BorderWidth(0, 0, 2, 0).
-							BorderColor(ui.Transparent).
-							TextColor(c.Theme().TextMuted)
+							Style(style.BorderWidth(0, 0, 2, 0), style.BorderColor(style.Transparent), style.TextColor(style.Palette.TextMuted), style.Hover(style.TextColor(style.Palette.Text)), style.Pressed(style.TextColor(style.Palette.Text)))
 						if index == navigation.selected {
-							tab.Bold().
-								TextColor(c.Theme().Text).
-								BorderColor(c.Theme().Accent)
-						} else if tab.Hovered() || tab.Pressed() {
-							tab.TextColor(c.Theme().Text)
+							tab.Style(
+								style.FontWeight(style.Bold),
+								style.TextColor(style.Palette.Text),
+								style.BorderColor(style.Palette.Accent),
+							)
 						}
 						items[index] = tab
 						tab.Children(func() {
-							ui.Text(c, label).SingleLine()
+							ui.Text(label).Style(style.SingleLine(true))
 						})
 					}
 				})
 			if follow || navigation.previous != navigation.selected {
-				items[navigation.selected].ScrollIntoView()
+				items[navigation.selected].ScrollIntoView(
+					ui.ScrollIntoViewOptions{},
+				)
 			}
 		})
 	navigation.previous, navigation.width, navigation.locale = navigation.selected, width, c.Locale()

@@ -94,13 +94,12 @@ func (s *State) SetExternal(external bool) {
 
 func (s *State) SetSession(session *game.Session) {
 	s.Session = session
-	s.SetErr(nil)
 	s.External = false
 	s.TextFocused = false
 	s.HistoryClaim = HistoryClaimNone
 	s.DraftHistory = nil
 	s.HistoryEpoch++
-	s.notify()
+	s.SetErr(nil)
 }
 
 // Report records a changed diagnostic without changing the page's presentation.
@@ -128,9 +127,28 @@ func (s *State) SetErr(err error) {
 // Edit observes a synchronous domain commit without moving logging into the
 // domain. No-op writes and failed plans produce no history event.
 func (s *State) Edit(work func() error) error {
+	return s.edit(work, false)
+}
+
+// ApplyDraft commits a plan that supersedes the current field drafts. All
+// views must observe the new epoch with the edit, including the byte window.
+func (s *State) ApplyDraft(work func() error) error {
+	return s.edit(work, true)
+}
+
+// LayoutChanged invalidates field drafts even if the bytes did not change.
+func (s *State) LayoutChanged() {
+	s.HistoryEpoch++
+	s.notify()
+}
+
+func (s *State) edit(work func() error, resetDrafts bool) error {
 	before := s.Session.Document.State()
 	err := work()
 	after := s.Session.Document.State()
+	if resetDrafts && err == nil {
+		s.HistoryEpoch++
+	}
 	if err == nil && after.Revision != before.Revision {
 		slog.Debug(
 			"document history",

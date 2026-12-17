@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/game/graphics"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -37,7 +39,7 @@ type AssetEditor struct {
 	edit     *graphics.Plan
 	imported *ui.Bitmap
 	request  *assetImport
-	file     ui.Handle
+	file     ui.Element
 }
 
 func (view *AssetEditor) SetTarget(state *editor.State, ref graphics.Ref) {
@@ -57,106 +59,111 @@ func (view *AssetEditor) Deactivate() {
 }
 
 func (view *AssetEditor) Render(
-	c *ui.Context,
 	state *editor.State,
 	ref graphics.Ref,
 	actions AssetActions,
 ) {
-	view.RenderButtons(c, state, ref, actions)
-	view.RenderPreview(c, state)
+	view.RenderButtons(state, ref, actions)
+	view.RenderPreview(state)
 }
 
 func (view *AssetEditor) RenderButtons(
-	c *ui.Context,
 	state *editor.State,
 	ref graphics.Ref,
 	actions AssetActions,
 ) {
 	view.SetTarget(state, ref)
-	ui.Row(c).Wrap().Gap(8).Children(func() {
-		ui.Button(c, locales.ExportPng()).
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+		ui.Button(locales.ExportPng()).
 			Disabled(state.Busy || actions.Export == nil).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				actions.Export(ref)
-			})
-		ui.Button(c, locales.ReplacePng()).Bind(&view.file).
+			}))
+		ui.Button(locales.ReplacePng()).Ref(&view.file).
 			Disabled(state.Busy || actions.Import == nil).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				view.importPNG(state, actions)
-			})
+			}))
 	})
 }
 
-func (view *AssetEditor) RenderPreview(c *ui.Context, state *editor.State) {
+func (view *AssetEditor) RenderPreview(state *editor.State) {
+	c := ui.Current()
 	plan := view.edit
 	if plan == nil || state.Session == nil ||
 		view.images != state.Session.Images {
 		return
 	}
 	stale := !plan.Current(view.images)
-	t := c.Theme()
-	ReviewSurface(c).
-		Gap(10).
+	t := ui.Untrack(c.Theme)
+	ReviewSurface().
+		Style(style.Gap(10)).
 		Children(func() {
 			if stale {
-				StaleBanner(c.Key("stale"), locales.AssetImportStale())
+				StaleBanner(locales.AssetImportStale())
 			}
-			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Start).Children(func() {
-				bounds := plan.Bounds()
-				scale := float32(2)
-				if view.ref.Kind == graphics.ItemIcon {
-					scale = 4
-				}
-				ui.Box(c).
-					Padding(6).
-					Background(t.Background).
-					Border(1, t.Border).
-					Radius(max(t.Radius-1, 2)).
-					Shrink(0).
-					Children(func() {
-						ui.Image(c, view.imported).
-							Size(float32(bounds.Dx())*scale, float32(bounds.Dy())*scale).
-							Label(locales.ImportedImage())
-					})
-				ui.Column(c).Gap(6).Grow(1).MinWidth(0).Children(func() {
-					ui.Text(c, locales.ImportedImage()).Bold()
-					if view.ref.Kind == graphics.Portrait {
-						ui.Text(c, locales.PortraitColors()).
-							FontSize(FontCaption).
-							TextColor(t.TextMuted)
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(12), style.Align(style.Start)).
+				Children(func() {
+					bounds := plan.Bounds()
+					scale := float32(2)
+					if view.ref.Kind == graphics.ItemIcon {
+						scale = 4
 					}
-					assetUses(c, state, plan)
-					ui.Row(c).Wrap().Gap(8).Children(func() {
-						ui.PrimaryButton(c, locales.ApplyImage()).
-							Disabled(state.Busy || stale).
-							OnClick(func() {
-								if state.Busy || view.edit != plan ||
-									state.Session == nil ||
-									view.images != state.Session.Images ||
-									!plan.Current(view.images) {
-									state.SetErr(rom.ErrStale)
-									return
-								}
-								if err := state.Edit(
-									func() error {
-										return state.Session.Images.Apply(plan)
-									},
-								); err != nil {
-									state.SetErr(err)
-									return
-								}
-								state.SetErr(nil)
-								view.edit, view.imported, view.request = nil, nil, nil
-								view.file.Focus(c)
-							})
-						ui.Button(c, locales.Cancel()).Disabled(state.Busy).
-							OnClick(func() {
-								view.edit, view.imported, view.request = nil, nil, nil
-								view.file.Focus(c)
-							})
-					})
+					ui.Box().
+						Style(style.Padding(6), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(max(t.Radius-1, 2)), style.NoShrink(true)).
+						Children(func() {
+							ui.Image(view.imported).
+								Style(style.Width(float32(bounds.Dx())*scale), style.Height(float32(bounds.Dy())*scale)).
+								Label(locales.ImportedImage())
+						})
+					ui.Column().
+						Style(style.Gap(6), style.Grow(1), style.MinWidth(0)).
+						Children(func() {
+							ui.Text(locales.ImportedImage()).
+								Style(style.FontWeight(style.Bold))
+							if view.ref.Kind == graphics.Portrait {
+								ui.Text(locales.PortraitColors()).
+									Style(style.FontSize(FontCaption), style.TextColor(style.Palette.TextMuted))
+							}
+							assetUses(state, plan)
+							ui.Row().
+								Style(style.Wrap(true), style.Gap(8)).
+								Children(func() {
+									ui.PrimaryButton(locales.ApplyImage()).
+										Disabled(state.Busy || stale).
+										OnClick(binding.Action(func() {
+											if state.Busy ||
+												view.edit != plan ||
+												state.Session == nil ||
+												view.images != state.Session.Images ||
+												!plan.Current(view.images) {
+												state.SetErr(rom.ErrStale)
+												return
+											}
+											if err := state.Edit(
+												func() error {
+													return state.Session.Images.Apply(
+														plan,
+													)
+												},
+											); err != nil {
+												state.SetErr(err)
+												return
+											}
+											state.SetErr(nil)
+											view.edit, view.imported, view.request = nil, nil, nil
+											view.file.Focus()
+										}))
+									ui.Button(locales.Cancel()).
+										Disabled(state.Busy).
+										OnClick(binding.Action(func() {
+											view.edit, view.imported, view.request = nil, nil, nil
+											view.file.Focus()
+										}))
+								})
+						})
 				})
-			})
 		})
 }
 
@@ -210,9 +217,10 @@ func (view *AssetEditor) importPNG(state *editor.State, actions AssetActions) {
 	})
 }
 
-func assetUses(c *ui.Context, state *editor.State, plan *graphics.Plan) {
+func assetUses(state *editor.State, plan *graphics.Plan) {
 	uses := plan.Uses()
-	ui.Text(c, locales.AssetEditSummary(len(uses))).FontSize(FontCaption)
+	ui.Text(locales.AssetEditSummary(len(uses))).
+		Style(style.FontSize(FontCaption))
 	for _, kind := range records.Kinds {
 		var names map[int]string
 		if state != nil && state.Session != nil {
@@ -239,9 +247,8 @@ func assetUses(c *ui.Context, state *editor.State, plan *graphics.Plan) {
 			}
 		}
 		if len(fields) > 0 {
-			ui.Text(c, locales.Label(string(kind))+": "+strings.Join(fields, ", ")).
-				FontSize(FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.Label(string(kind))+": "+strings.Join(fields, ", ")).
+				Style(style.FontSize(FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
 	}
 }

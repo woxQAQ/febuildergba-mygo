@@ -5,26 +5,27 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
-func (a *form) profileRelated(c *ui.Context, row records.Row) {
-	ui.Column(c.Key("profile-related")).Gap(8).Children(func() {
+func (a *form) profileRelated(row records.Row) {
+	ui.Column().Key("profile-related").Style(style.Gap(8)).Children(func() {
 		components.SectionHeader(
-			c.Key("related-header"),
 			locales.RecordRelated(),
 			"",
 			nil,
 		)
-		a.relatedSupportsRow(c, row)
-		a.relatedQuotesRow(c, row, true)
-		a.relatedQuotesRow(c, row, false)
+		a.relatedSupportsRow(row)
+		a.relatedQuotesRow(row, true)
+		a.relatedQuotesRow(row, false)
 	})
 }
 
@@ -42,7 +43,7 @@ func (a *form) unitCaption(id int) string {
 	return fmt.Sprintf("%02X", id)
 }
 
-func (a *form) relatedSupportsRow(c *ui.Context, row records.Row) {
+func (a *form) relatedSupportsRow(row records.Row) {
 	editor := a.state.Session.Supports
 	summary := locales.RecordNone()
 	var errText string
@@ -83,14 +84,12 @@ func (a *form) relatedSupportsRow(c *ui.Context, row records.Row) {
 		}
 	}
 	a.relatedSummaryRow(
-		c.Key("related-supports"),
 		locales.SupportRelationships(),
 		summary,
 		errText,
 		func() {
 			if a.openSupport != nil {
 				a.relatedLinkButton(
-					c.Key("open-support"),
 					locales.SupportRelationships(),
 					func() {
 						a.openSupport(row.ID)
@@ -99,7 +98,6 @@ func (a *form) relatedSupportsRow(c *ui.Context, row records.Row) {
 			}
 			if a.openSupportTalk != nil {
 				a.relatedLinkButton(
-					c.Key("open-support-talk"),
 					locales.SupportDialogues(),
 					func() {
 						a.openSupportTalk(row.ID, 0)
@@ -115,7 +113,7 @@ func isDefeatQuoteKind(kind quote.Kind) bool {
 		kind == quote.DeathOther
 }
 
-func (a *form) relatedQuotesRow(c *ui.Context, row records.Row, defeat bool) {
+func (a *form) relatedQuotesRow(row records.Row, defeat bool) {
 	tables := a.state.Session.Quotes.Tables()
 	count := 0
 	var firstKind quote.Kind
@@ -215,13 +213,9 @@ func (a *form) relatedQuotesRow(c *ui.Context, row records.Row, defeat bool) {
 		}
 	}
 
-	key := "related-battle"
-	if defeat {
-		key = "related-defeat"
-	}
-	a.relatedSummaryRow(c.Key(key), title, summary, errText, func() {
+	a.relatedSummaryRow(title, summary, errText, func() {
 		if a.openQuote != nil {
-			a.relatedLinkButton(c.Key("open-quote"), title, func() {
+			a.relatedLinkButton(title, func() {
 				a.openQuote(firstKind, row.ID)
 			})
 		}
@@ -253,75 +247,53 @@ func (a *form) defeatQuoteSnippet(table quote.Table, index int) string {
 }
 
 func (a *form) relatedSummaryRow(
-	c *ui.Context,
 	title, summary, errText string,
 	actions func(),
 ) {
-	t := c.Theme()
-	ui.Row(c).
-		WidthPercent(100).
-		MinWidth(0).
-		Wrap().
-		Gap(10).
-		AlignItems(ui.Center).
-		Padding(6, 0).
-		BorderWidth(0, 0, 1, 0).
-		BorderColor(t.Border).
+	ui.Row().
+		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Wrap(true), style.Gap(10), style.Align(style.Center), style.Padding(6, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
 		Children(func() {
-			ui.Text(c, title).
-				Width(108).
-				Shrink(0).
-				FontSize(components.FontCaption).
-				FontWeight(600).
-				SingleLine()
+			ui.Text(title).
+				Style(style.Width(108), style.NoShrink(true), style.FontSize(components.FontCaption), style.FontWeight(600), style.SingleLine(true))
 			if errText != "" {
-				ui.Text(c, errText).
-					FontSize(components.FontCaption).
-					TextColor(t.Danger).
-					Grow(1).
-					Basis(220).
-					MinWidth(0).
-					SingleLine().
+				ui.Text(errText).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger), style.Grow(1), style.Basis(220), style.MinWidth(0), style.SingleLine(true)).
 					Tooltip(errText)
 			} else {
-				color := t.Text
+				color := style.Palette.Text
 				if summary == locales.RecordNone() {
-					color = t.TextMuted
+					color = style.Palette.TextMuted
 				}
-				ui.Text(c, summary).
-					FontSize(components.FontCaption).
-					TextColor(color).
-					Grow(1).
-					Basis(220).
-					MinWidth(0).
-					SingleLine().
+				ui.Text(summary).
+					Style(style.FontSize(components.FontCaption), style.TextColor(color), style.Grow(1), style.Basis(220), style.MinWidth(0), style.SingleLine(true)).
 					Tooltip(summary)
 			}
 			if actions != nil {
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Shrink(0).Children(actions)
+				ui.Row().
+					Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+					Children(actions)
 			}
 		})
 }
 
 func (a *form) relatedLinkButton(
-	c *ui.Context,
 	label string,
 	onClick func(),
 ) {
-	ui.Button(c, "").
-		Height(26).
+	ui.Button("").
+		Style(style.Height(26)).
 		Label(locales.OpenReference(label)).
 		Tooltip(locales.OpenReference(label)).
 		Disabled(a.state.Busy || onClick == nil).
-		OnClick(onClick).
+		OnClick(binding.Action(onClick)).
 		Children(func() {
-			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).
-					FontSize(components.FontCaption).
-					SingleLine()
-				ui.Icon(c, icons.Lucide.ArrowUpRight()).
-					Size(14, 14).
-					Shrink(0)
-			})
+			ui.Row().
+				Style(style.Gap(4), style.Align(style.Center)).
+				Children(func() {
+					ui.Text(label).
+						Style(style.FontSize(components.FontCaption), style.SingleLine(true))
+					ui.Icon(icons.Lucide.ArrowUpRight()).
+						Style(style.Width(14), style.Height(14), style.NoShrink(true))
+				})
 		})
 }

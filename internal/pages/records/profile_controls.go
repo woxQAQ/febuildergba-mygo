@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
 
@@ -28,7 +30,6 @@ func (entry *profileState) choice(
 }
 
 func (a *form) profileClass(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	entry *profileState,
@@ -66,63 +67,64 @@ func (a *form) profileClass(
 		ids = append(ids, int(value))
 	}
 	draft := entry.choice(id, value, caption)
-	return ui.Column(c.Key(id)).Gap(4).Children(func() {
+	return ui.Column().Key(id).Style(style.Gap(4)).Children(func() {
 		help := locales.RecordDefaultClassHelp()
 		if kind == records.Classes {
 			help = locales.RecordRelatedClassHelp()
 		}
-		ui.Text(c, locales.Label(id)).
-			FontSize(components.FontCaption).
+		ui.Text(locales.Label(id)).
+			Style(style.FontSize(components.FontCaption)).
 			Tooltip(help)
-		ui.Row(c).WidthPercent(100).MinWidth(0).Gap(0).AlignItems(ui.Center).Children(func() {
-			if target >= 0 {
-				icon := a.thumbnails.Standing(thumbnailSources(a.state), target)
-				if icon.Available() {
-					ui.Row(c.Key("class-icon")).
-						Padding(0, 6, 0, 0).
-						Shrink(0).
-						Children(func() {
-							icon.Inline(c, 22, caption)
-						})
+		ui.Row().
+			Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(0), style.Align(style.Center)).
+			Children(func() {
+				if target >= 0 {
+					icon := a.thumbnails.Standing(
+						thumbnailSources(a.state),
+						target,
+					)
+					if icon.Available() {
+						ui.Row().Key("class-icon").
+							Style(style.Padding(0, 6, 0, 0), style.NoShrink(true)).
+							Children(func() {
+								icon.Inline(22, caption)
+							})
+					}
 				}
-			}
-			components.TextDraft(
-				a.state,
-				ui.Combobox(c, &draft.text, labels).
-					Grow(1).
-					MinWidth(0).
-					Height(26).
-					Label(a.fieldLabel(kind, field)).
-					Tooltip(help).
-					Disabled(a.state.Busy).
-					OnChange(func() {
-						if index := slices.Index(
-							labels,
-							draft.text,
-						); index >= 0 {
-							a.state.SetErr(a.state.Edit(func() error {
-								return a.state.Session.Records.Set(
-									kind,
-									[]int{row.ID},
-									id,
-									int64(ids[index]),
-								)
-							}))
-						}
-					}),
-			)
-			components.ReferenceLink(c, locales.OpenReference(caption),
-				a.state.Busy || target < 0 || a.jump == nil,
-				func() {
-					a.jump(records.Classes, target)
-				},
-			)
-		})
+				components.TextDraft(
+					a.state,
+					binding.Combobox(&draft.text, labels).
+						Style(style.Grow(1), style.MinWidth(0), style.Height(26)).
+						Label(a.fieldLabel(kind, field)).
+						Tooltip(help).
+						Disabled(a.state.Busy).
+						OnChange(func() {
+							if index := slices.Index(
+								labels,
+								draft.text,
+							); index >= 0 {
+								a.state.SetErr(a.state.Edit(func() error {
+									return a.state.Session.Records.Set(
+										kind,
+										[]int{row.ID},
+										id,
+										int64(ids[index]),
+									)
+								}))
+							}
+						}),
+				)
+				components.ReferenceLink(locales.OpenReference(caption),
+					a.state.Busy || target < 0 || a.jump == nil,
+					func() {
+						a.jump(records.Classes, target)
+					},
+				)
+			})
 	})
 }
 
 func (a *form) profileEnum(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	id string,
@@ -149,41 +151,40 @@ func (a *form) profileEnum(
 		labels = append(labels, caption)
 	}
 	draft := entry.choice(id, value, caption)
-	return ui.Column(c.Key(id)).Gap(4).Children(func() {
-		ui.Text(c, locales.Label(id)).FontSize(components.FontCaption)
-		ui.Row(c).WidthPercent(100).MinWidth(0).Gap(6).AlignItems(ui.Center).Children(func() {
-			if id == "affinity" {
-				a.thumbnails.Affinity(thumbnailSources(a.state), int(value)).
-					Inline(c, 16, caption)
-			}
-			ui.Select(c, &draft.text, labels).
-				Grow(1).
-				MinWidth(0).
-				Height(26).
-				Label(a.fieldLabel(kind, field)).
-				Disabled(a.state.Busy).
-				OnChange(func() {
-					if index := slices.Index(
-						labels,
-						draft.text,
-					); index >= 0 &&
-						index < len(keys) {
-						a.state.SetErr(a.state.Edit(func() error {
-							return a.state.Session.Records.Set(
-								kind,
-								[]int{row.ID},
-								id,
-								int64(index),
-							)
-						}))
-					}
-				})
-		})
+	return ui.Column().Key(id).Style(style.Gap(4)).Children(func() {
+		ui.Text(locales.Label(id)).Style(style.FontSize(components.FontCaption))
+		ui.Row().
+			Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				if id == "affinity" {
+					a.thumbnails.Affinity(thumbnailSources(a.state), int(value)).
+						Inline(16, caption)
+				}
+				binding.Choice(&draft.text, labels).
+					Style(style.Grow(1), style.MinWidth(0), style.Height(26)).
+					Label(a.fieldLabel(kind, field)).
+					Disabled(a.state.Busy).
+					OnChange(func() {
+						if index := slices.Index(
+							labels,
+							draft.text,
+						); index >= 0 &&
+							index < len(keys) {
+							a.state.SetErr(a.state.Edit(func() error {
+								return a.state.Session.Records.Set(
+									kind,
+									[]int{row.ID},
+									id,
+									int64(index),
+								)
+							}))
+						}
+					})
+			})
 	})
 }
 
 func (a *form) profileWeapons(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	table *records.Table,
@@ -191,39 +192,37 @@ func (a *form) profileWeapons(
 ) {
 	weapons, err := a.state.Session.Records.WeaponSkills(kind, row.ID)
 	if err != nil {
-		components.InlineError(c, err)
+		components.InlineError(err)
 		return
 	}
-	tracks := []ui.Track{ui.Fixed(92)}
+	tracks := []style.Track{style.Fixed(92)}
 	for range weapons {
-		tracks = append(tracks, ui.Fr(1))
+		tracks = append(tracks, style.Fr(1))
 	}
 	components.FluidMatrix(
-		c.Key("weapons"),
 		available,
 		620,
 		0,
 		tracks,
 		func() {
-			ui.Text(c, "")
+			ui.Text("")
 			for _, weapon := range weapons {
-				a.profileRank(c, kind, row, weapon)
+				a.profileRank(kind, row, weapon)
 			}
 			label := locales.Label(records.GroupWeapon)
 			if kind == records.Classes {
 				label = locales.RecordClassRanks()
 			}
-			ui.Text(c, label)
+			ui.Text(label)
 			for _, weapon := range weapons {
 				field, _ := profileField(table, weapon.Field)
-				a.numberField(c, kind, row, field, weapon.Value)
+				a.numberField(kind, row, field, weapon.Value)
 			}
 		},
 	)
 }
 
 func (a *form) profileRank(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 	weapon records.WeaponSkill,
@@ -239,33 +238,30 @@ func (a *form) profileRank(
 	if weapon.ReferenceError != nil {
 		help += "\n" + components.ErrorText(weapon.ReferenceError)
 	}
-	control := ui.ButtonBase(c.Key("rank/"+weapon.Field)).
-		Height(24).Padding(2, 4).Radius(2).
-		Cursor(ui.CursorPointer).
+	control := ui.ButtonBase().Key("rank/"+weapon.Field).
+		Style(style.Height(24), style.Padding(2, 4), style.Radius(2), style.Cursor(style.CursorPointer)).
 		Label(locales.RecordWeaponRank() + " / " + locales.Label(weapon.Weapon)).
 		Value(rank).
 		Tooltip(help).
 		Disabled(a.state.Busy)
-	if control.Hovered() {
-		control.Background(c.Theme().SurfaceHover)
-	}
+	control.Style(style.Hover(style.Background(style.Palette.SurfaceHover)))
 	control.Children(func() {
-		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-			icon := a.thumbnails.Weapon(
-				thumbnailSources(a.state),
-				slices.Index(records.WeaponNames, weapon.Weapon),
-			)
-			if icon.Available() {
-				icon.View(c, 16, locales.Label(weapon.Weapon))
-			} else {
-				ui.Text(c, locales.Label(weapon.Weapon)).
-					FontSize(components.FontCaption)
-			}
-			ui.Textf(c, "%s ▾", rank).
-				FontSize(components.FontCaption).
-				TextAlign(ui.End).
-				Grow(1)
-		})
+		ui.Row().
+			Style(style.Gap(4), style.Align(style.Center)).
+			Children(func() {
+				icon := a.thumbnails.Weapon(
+					thumbnailSources(a.state),
+					slices.Index(records.WeaponNames, weapon.Weapon),
+				)
+				if icon.Available() {
+					icon.View(16, locales.Label(weapon.Weapon))
+				} else {
+					ui.Text(locales.Label(weapon.Weapon)).
+						Style(style.FontSize(components.FontCaption))
+				}
+				ui.Textf("%s ▾", rank).
+					Style(style.FontSize(components.FontCaption), style.TextAlign(style.End), style.Grow(1))
+			})
 	})
 	control.PopoverMenuButton(func(menu *ui.Menu) {
 		for _, option := range []string{"none", "E", "D", "C", "B", "A", "S"} {
@@ -277,13 +273,15 @@ func (a *form) profileRank(
 				}
 				label = locales.RecordInherit() + " " + inherited
 			}
-			if menu.Item(label).Radio(option == weapon.Rank).Chosen() {
-				a.state.SetErr(a.state.Edit(func() error {
-					return a.state.Session.Records.SetWeaponRank(
-						kind, row.ID, weapon.Field, option,
-					)
+			menu.Item(label).
+				Radio(option == weapon.Rank).
+				OnClick(binding.Action(func() {
+					a.state.SetErr(a.state.Edit(func() error {
+						return a.state.Session.Records.SetWeaponRank(
+							kind, row.ID, weapon.Field, option,
+						)
+					}))
 				}))
-			}
 		}
 	})
 }
@@ -296,7 +294,6 @@ func rankCaption(rank string) string {
 }
 
 func (a *form) profileTraits(
-	c *ui.Context,
 	kind records.Kind,
 	row records.Row,
 ) {
@@ -305,67 +302,61 @@ func (a *form) profileTraits(
 		return
 	}
 	traits := a.state.Session.Records.RecordTraits(kind)
-	width := components.WorkspaceWidth(c, a.state)
+	width := components.WorkspaceWidth(a.state)
 	columns := 4
 	if width-a.sidebar < 800 {
 		columns = 2
 	}
-	ui.Column(c.Key("profile-traits")).Gap(6).Children(func() {
-		ui.Text(c, locales.RecordTraits()).
-			Bold().
+	ui.Column().Key("profile-traits").Style(style.Gap(6)).Children(func() {
+		ui.Text(locales.RecordTraits()).
+			Style(style.FontWeight(style.Bold)).
 			Tooltip(locales.RecordTraitsHelp())
-		ui.Grid(c).Columns(columns).GapX(16).GapY(12).Children(func() {
-			for bank := range 4 {
-				ui.Column(c.Key(bank)).Gap(1).Children(func() {
-					ui.Row(c).
-						Gap(8).
-						AlignItems(ui.Center).
-						Padding(0, 0, 4, 0).
-						BorderWidth(0, 0, 1, 0).
-						BorderColor(c.Theme().Border).
-						Children(func() {
-							ui.Textf(c, "%s %d", locales.RecordTraits(), bank+1).
-								FontSize(components.FontCaption).
-								Grow(1)
-							ui.Textf(c, "0x%02X", (flags>>(bank*8))&0xFF).
-								Font("monospace").
-								FontSize(components.FontCaption).
-								TextColor(c.Theme().TextMuted)
-						})
-					for bit := range 8 {
-						trait := traits[bank*8+bit]
-						on := flags&(int64(1)<<trait.Bit) != 0
-						label := locales.Label(trait.Label)
-						if !trait.Known {
-							label = fmt.Sprintf(
-								"%s %d",
-								locales.RecordUnknownBit(),
-								trait.Bit,
-							)
-						}
-						ui.Checkbox(c.Key(trait.Bit), &on, label).
-							Height(23).
-							FontSize(components.FontCaption).
-							Label(locales.RecordTraits() + " / " + label).
-							Tooltip(locales.Label(trait.Help)).
-							Disabled(a.state.Busy || !trait.Known).
-							OnClick(func() {
-								a.state.SetErr(
-									a.state.Edit(
-										func() error {
-											return a.state.Session.Records.SetRecordTrait(
-												kind,
-												row.ID,
-												trait.Bit,
-												on,
-											)
-										},
-									),
-								)
+		ui.Box().
+			Style(style.Columns(style.Repeat(columns, style.Fr(1))), style.GapX(16), style.GapY(12)).
+			Children(func() {
+				for bank := range 4 {
+					ui.Column().Key(bank).Style(style.Gap(1)).Children(func() {
+						ui.Row().
+							Style(style.Gap(8), style.Align(style.Center), style.Padding(0, 0, 4, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
+							Children(func() {
+								ui.Textf("%s %d", locales.RecordTraits(), bank+1).
+									Style(style.FontSize(components.FontCaption), style.Grow(1))
+								ui.Textf("0x%02X", (flags>>(bank*8))&0xFF).
+									Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 							})
-					}
-				})
-			}
-		})
+						for bit := range 8 {
+							trait := traits[bank*8+bit]
+							on := flags&(int64(1)<<trait.Bit) != 0
+							label := locales.Label(trait.Label)
+							if !trait.Known {
+								label = fmt.Sprintf(
+									"%s %d",
+									locales.RecordUnknownBit(),
+									trait.Bit,
+								)
+							}
+							binding.Checkbox(&on, label).Key(trait.Bit).
+								Style(style.Height(23), style.FontSize(components.FontCaption)).
+								Label(locales.RecordTraits() + " / " + label).
+								Tooltip(locales.Label(trait.Help)).
+								Disabled(a.state.Busy || !trait.Known).
+								OnChange(func() {
+									a.state.SetErr(
+										a.state.Edit(
+											func() error {
+												return a.state.Session.Records.SetRecordTrait(
+													kind,
+													row.ID,
+													trait.Bit,
+													on,
+												)
+											},
+										),
+									)
+								})
+						}
+					})
+				}
+			})
 	})
 }

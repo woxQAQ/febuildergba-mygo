@@ -3,6 +3,7 @@ package chapters
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
@@ -10,6 +11,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/game/shop"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/shopview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -43,14 +45,13 @@ func (v *Page) OpenShop(state *editor.State, chapter, location int) {
 		}
 		v.selectMode(locationMode)
 		entry.selected = location
-		entry.list.ScrollTo(location, ui.Center)
+		entry.list.ScrollTo(location, style.Center)
 		return
 	}
 	state.SetErr(edit.ErrField)
 }
 
 func (v *Page) shopKind(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	kind event.ShopKind,
@@ -65,12 +66,17 @@ func (v *Page) shopKind(
 		entry.inputs[key] = value
 	}
 	kinds := []event.ShopKind{event.Armory, event.Vendor, event.SecretShop}
-	labels := []string{locales.ShopArmory(), locales.ShopVendor(), locales.ShopSecret()}
+	labels := []string{
+		locales.ShopArmory(),
+		locales.ShopVendor(),
+		locales.ShopSecret(),
+	}
 	if value.value != int64(kind) || !slices.Contains(labels, value.text) {
 		value.text, value.value = labels[slices.Index(kinds, kind)], int64(kind)
 	}
-	ui.Select(c.Key("shop-kind"), &value.text, labels).
-		Label(locales.ShopKind()).Width(180).MaxWidthPercent(100).
+	binding.Choice(&value.text, labels).Key("shop-kind").
+		Label(locales.ShopKind()).
+		Style(style.Width(180), style.MaxWidth(style.Percent(100))).
 		Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
 		OnChange(func() {
 			if index := slices.Index(labels, value.text); index >= 0 {
@@ -83,16 +89,15 @@ func (v *Page) shopKind(
 }
 
 func (v *Page) shopInventory(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	condition event.Condition,
 ) {
-	v.shopKind(c, state, entry, condition.Location.ShopKind)
+	v.shopKind(state, entry, condition.Location.ShopKind)
 	inventory, err := entry.data.Shop(entry.selected)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).
-			TextColor(c.Theme().Danger).
+		ui.Text(components.ErrorText(err)).
+			Style(style.TextColor(style.Palette.Danger)).
 			Tooltip(err.Error())
 		return
 	}
@@ -105,7 +110,6 @@ func (v *Page) shopInventory(
 		entry.shops[inventory] = view
 	}
 	view.Render(
-		c,
 		state,
 		inventory,
 		state.Busy || !entry.data.Current(state.Session.Events),

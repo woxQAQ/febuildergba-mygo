@@ -9,12 +9,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/animation"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -102,7 +104,7 @@ type Page struct {
 	split      components.Sidebar
 	// query filters the list; rows and picked hold its own selection and scroll.
 	query  string
-	rows   ui.ListState
+	rows   binding.Cursor
 	picked int
 	record int
 	// openID is a row a reference asked for, applied once the list is read.
@@ -243,16 +245,18 @@ func (p *Page) reading() *reading {
 	return read
 }
 
-func (p *Page) View(c *ui.Context) {
+func (p *Page) View() {
 	read := p.reading()
 	if read.err != nil {
-		ui.Column(c.Key("animation-error")).Fill().Padding(12, 16).Children(func() {
-			ui.Text(c, locales.AnimationNoList()).
-				TextColor(c.Theme().TextMuted)
-			ui.Text(c, components.ErrorText(read.err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-		})
+		ui.Column().
+			Key("animation-error").
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12, 16)).
+			Children(func() {
+				ui.Text(locales.AnimationNoList()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				ui.Text(components.ErrorText(read.err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+			})
 		return
 	}
 	if p.openID >= 0 {
@@ -261,20 +265,19 @@ func (p *Page) View(c *ui.Context) {
 		p.read = read
 	}
 	p.split.Render(
-		c,
 		p.state,
 		components.SidebarWide,
 		func() {
-			p.index(c, read)
+			p.index(read)
 		},
 		func() {
-			p.detail(c, read)
+			p.detail(read)
 		},
 	)
 }
 
 // index lists the rows the table holds, filtered by name or number.
-func (p *Page) index(c *ui.Context, read *reading) {
+func (p *Page) index(read *reading) {
 	records := read.list.Records
 	query := strings.ToLower(strings.TrimSpace(p.query))
 	visible := make([]int, 0, len(records))
@@ -285,62 +288,66 @@ func (p *Page) index(c *ui.Context, read *reading) {
 			visible = append(visible, record.ID)
 		}
 	}
-	ui.Column(c.Key("animation-index")).Fill().MinWidth(0).MinHeight(0).
-		Padding(12).Gap(8).Children(func() {
-		components.TextDraft(
-			p.state,
-			ui.SearchField(c.Key("animation-search"), &p.query).
-				Placeholder(locales.Search()).
-				Label(locales.Search()).
-				MinWidth(0).
-				Shrink(0).
-				Disabled(p.state.Busy),
-		)
-		if len(visible) == 0 {
-			p.picked = -1
-			ui.Text(c, locales.AnimationNoMatch()).
-				TextColor(c.Theme().TextMuted)
-			components.RecordCount(c, 0)
-			return
-		}
-		p.picked = indexOf(visible, p.record)
-		p.rows.Selected = &p.picked
-		ui.List(c.Key("animation-rows"), &p.rows, len(visible)).
-			Grow(1).
-			MinHeight(0).
-			ItemKey(func(index int) any {
+	ui.Column().
+		Key("animation-index").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.MinHeight(0), style.Padding(12), style.Gap(8)).
+		Children(func() {
+			components.TextDraft(
+				p.state,
+				binding.Text(&p.query, ui.SearchField).
+					Placeholder(locales.Search()).Key("animation-search").
+					Label(locales.Search()).
+					Style(style.MinWidth(0), style.NoShrink(true)).
+					Disabled(p.state.Busy),
+			)
+			if len(visible) == 0 {
+				p.picked = -1
+				ui.Text(locales.AnimationNoMatch()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				components.RecordCount(0)
+				return
+			}
+			p.picked = indexOf(visible, p.record)
+			if p.picked >= 0 && p.picked < len(visible) {
+				p.record = visible[p.picked]
+			}
+			p.rows.Selected = &p.picked
+			p.rows.Key = func(index int) any {
 				return visible[index]
-			}).
-			Rows(func(row ui.ListRow) {
-				record := records[visible[row.Index]]
-				ui.Row(c).Padding(2, 10).Gap(8).AlignItems(ui.Center).
+			}
+			binding.Rows(&p.rows, len(visible), func(index int, row ui.ListRow) {
+				record := records[visible[index]]
+				ui.Row().
+					Style(style.Padding(2, 10), style.Gap(8), style.Align(style.Center)).
 					Children(func() {
 						components.TableCellNumber(
-							c,
 							fmt.Sprintf("%03d", record.ID),
-						).Width(44).Shrink(0)
+						).Style(style.Width(44)).Style(style.NoShrink(true))
 						name := record.Name
 						if name == "" {
 							name = locales.AnimationUnnamed()
 						}
-						cell := components.TableCell(c, name).Grow(1).
-							MinWidth(0)
-						if record.Err != nil && !row.Selected() {
-							cell.TextColor(c.Theme().Danger)
+						cell := components.TableCell(name).
+							Style(style.Grow(1)).
+							Style(style.MinWidth(0))
+						if record.Err != nil && !ui.Untrack(row.Selected) {
+							cell.Style(style.TextColor(style.Palette.Danger))
 						}
 						used := len(read.users[record.ID])
-						components.TableCellNumber(c, strconv.Itoa(used)).
-							Width(36).
-							Shrink(0).
-							TextAlign(ui.End).
+						components.TableCellNumber(strconv.Itoa(used)).
+							Style(style.Width(36)).
+							Style(style.NoShrink(true)).
+							Style(style.TextAlign(style.End)).
 							Tooltip(locales.AnimationUsedBy())
 					})
-			})
-		if p.picked >= 0 && p.picked < len(visible) {
-			p.record = visible[p.picked]
-		}
-		components.RecordCount(c, len(visible))
-	})
+			}).
+				OnChange(func() {
+					if p.picked >= 0 && p.picked < len(visible) {
+						p.record = visible[p.picked]
+					}
+				})
+			components.RecordCount(len(visible))
+		})
 }
 
 func indexOf(visible []int, id int) int {
@@ -354,138 +361,141 @@ func indexOf(visible []int, id int) int {
 
 // detail leads with the selected animation's header and live frame preview, then
 // groups class assignments and raw payload pointers into clear lower tabs.
-func (p *Page) detail(c *ui.Context, read *reading) {
+func (p *Page) detail(read *reading) {
 	record, ok := read.list.Record(p.record)
 	if !ok {
-		components.EmptyPane(c, locales.AnimationNoMatch())
+		components.EmptyPane(locales.AnimationNoMatch())
 		return
 	}
-	available := components.ContentWidth(c, p.state, p.split.Width(), 32)
-	ui.Column(c.Key("animation-detail-shell")).Fill().MinWidth(0).MinHeight(0).Children(func() {
-		p.header(c, read, record)
-		ui.Scroll(c.Key("animation-detail")).Grow(1).MinWidth(0).MinHeight(0).
-			Padding(16).Gap(14).Children(func() {
-			p.importReview(c)
-			components.SplitPane(
-				c.Key("animation-workspace"),
-				available,
-				components.SplitPaneOptions{
-					Breakpoint:        920,
-					PrimaryRatio:      0.54,
-					PrimaryMinWidth:   440,
-					PrimaryMaxWidth:   620,
-					SecondaryMinWidth: 360,
-					Gap:               20,
-				},
-				func(_ float32) {
-					p.canvas(c, record)
-				},
-				func(_ float32) {
-					ui.Column(c.Key("animation-lower")).WidthPercent(100).MinWidth(0).Gap(10).
-						Children(func() {
-							ui.Tabs(
-								c.Key("animation-detail-tabs"),
-								&p.detailTab,
-								locales.AnimationTabClasses(),
-								locales.AnimationTabData(),
-							).Shrink(0)
-							if p.detailTab == 0 {
-								p.users(c, read, record)
-							} else {
-								p.payloads(c, read, record)
-							}
-						})
-				},
-			)
+	available := components.ContentWidth(p.state, p.split.Width(), 32)
+	ui.Column().
+		Key("animation-detail-shell").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.MinHeight(0)).
+		Children(func() {
+			p.header(read, record)
+			binding.ScrollView("animation-detail").
+				Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Padding(16), style.Gap(14)).
+				Children(func() {
+					p.importReview()
+					components.SplitPane(
+						available,
+						components.SplitPaneOptions{
+							Breakpoint:        920,
+							PrimaryRatio:      0.54,
+							PrimaryMinWidth:   440,
+							PrimaryMaxWidth:   620,
+							SecondaryMinWidth: 360,
+							Gap:               20,
+						},
+						func(_ float32) {
+							p.canvas(record)
+						},
+						func(_ float32) {
+							ui.Column().
+								Key("animation-lower").
+								Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Gap(10)).
+								Children(func() {
+									binding.Tabs(&p.detailTab, locales.AnimationTabClasses(),
+										locales.AnimationTabData(),
+									).
+										Key("animation-detail-tabs").
+										Style(style.NoShrink(true))
+									if p.detailTab == 0 {
+										p.users(read, record)
+									} else {
+										p.payloads(read, record)
+									}
+								})
+						},
+					)
+				}).
+				Key("animation-rows").
+				Style(style.Grow(1), style.MinHeight(0))
+			ui.Column().Key("animation-review-dock").
+				Style(style.NoShrink(true), style.Padding(0, 16, 12, 16)).
+				Children(func() {
+					p.review()
+				})
 		})
-		ui.Column(c.Key("animation-review-dock")).
-			Shrink(0).
-			Padding(0, 16, 12, 16).
-			Children(func() {
-				p.review(c)
-			})
-	})
 }
 
-func (p *Page) header(c *ui.Context, read *reading, record animation.Record) {
-	t := c.Theme()
+func (p *Page) header(read *reading, record animation.Record) {
 	draft := p.draftNow()
 	shared := len(read.sharing[record.ID]) > 0
-	status, statusAccent := "", ui.Color{}
+	status, statusAccent := "", style.Color{}
 	if shared {
-		status, statusAccent = locales.AnimationSharedBadge(), t.Warning
+		status, statusAccent = locales.AnimationSharedBadge(), style.Palette.Warning
 	}
-	ui.Column(c.Key("animation-header-wrap")).
-		Shrink(0).
-		Padding(12, 16, 0, 16).
+	ui.Column().Key("animation-header-wrap").
+		Style(style.NoShrink(true), style.Padding(12, 16, 0, 16)).
 		Children(func() {
-			components.PageHeader(c.Key("animation-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				ID:           fmt.Sprintf("#%03d", record.ID),
 				Status:       status,
 				StatusAccent: statusAccent,
 				Leading: func() {
-					p.nameField(c, read, record)
-					ui.Text(c, fmt.Sprintf("0x%06X", record.At)).
-						FontSize(components.FontCaption).
-						Font("monospace").
-						TextColor(t.TextMuted).
-						Shrink(0)
+					p.nameField(read, record)
+					ui.Textf("0x%06X", record.At).
+						Style(style.FontSize(components.FontCaption), style.Font("monospace"), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
 				},
 				Actions: func() {
 					if shared {
-						ui.Button(c.Key("animation-independent"), locales.AnimationMakeIndependent()).
+						ui.Button(locales.AnimationMakeIndependent()).
+							Key("animation-independent").
 							Tooltip(locales.AnimationMakeIndependentHint()).
 							Disabled(p.state.Busy || draft == nil).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								p.plan, p.err = nil, nil
-								if err := draft.Independent(record.ID); err != nil {
+								if err := draft.Independent(
+									record.ID,
+								); err != nil {
 									p.err = err
 								}
-							})
+							}))
 					}
 					ui.PopoverMenuButton(
-						c.Key("animation-files"),
 						locales.AnimationFiles(),
 						func(menu *ui.Menu) {
-							if menu.Item(locales.AnimationExportGif()).
+							menu.Item(locales.AnimationExportGif()).
 								Tooltip(locales.AnimationExportGifHint()).
 								Disabled(p.state.Busy || p.ExportGIF == nil).
-								Chosen() {
-								p.exportGIF(record)
-							}
-							if menu.Item(locales.AnimationExportScript()).
+								OnClick(binding.Action(func() {
+									p.exportGIF(record)
+								}))
+							menu.Item(locales.AnimationExportScript()).
 								Tooltip(locales.AnimationExportScriptHint()).
 								Disabled(p.state.Busy || p.ExportScript == nil).
-								Chosen() {
-								p.exportScript(record)
-							}
-							if menu.Item(locales.AnimationExportStream()).
+								OnClick(binding.Action(func() {
+									p.exportScript(record)
+								}))
+							menu.Item(locales.AnimationExportStream()).
 								Tooltip(locales.AnimationExportStreamHint()).
 								Disabled(p.state.Busy || p.ExportSerialize == nil).
-								Chosen() {
-								p.exportSerialize(record)
-							}
-							if menu.Item(locales.AnimationExportDump()).
+								OnClick(binding.Action(func() {
+									p.exportSerialize(record)
+								}))
+							menu.Item(locales.AnimationExportDump()).
 								Tooltip(locales.AnimationExportDumpHint()).
 								Disabled(p.state.Busy || p.ExportDump == nil).
-								Chosen() {
-								p.exportDump(record)
-							}
+								OnClick(binding.Action(func() {
+									p.exportDump(record)
+								}))
 							menu.Separator()
-							if menu.Item(locales.AnimationImportScript()).
+							menu.Item(locales.AnimationImportScript()).
 								Tooltip(locales.AnimationImportScriptHint()).
 								Disabled(p.state.Busy || p.ChooseText == nil).
-								Chosen() {
-								p.chooseText(record)
-							}
-							if menu.Item(locales.AnimationImportStream()).
+								OnClick(binding.Action(func() {
+									p.chooseText(record)
+								}))
+							menu.Item(locales.AnimationImportStream()).
 								Tooltip(locales.AnimationImportStreamHint()).
 								Disabled(p.state.Busy || p.ChooseStream == nil).
-								Chosen() {
-								p.chooseStream(record)
-							}
+								OnClick(binding.Action(func() {
+									p.chooseStream(record)
+								}))
 						},
-					).Shrink(0).Disabled(p.state.Busy)
+					).Key("animation-files").
+						Style(style.NoShrink(true)).Disabled(p.state.Busy)
 				},
 			})
 		})
@@ -494,15 +504,13 @@ func (p *Page) header(c *ui.Context, read *reading, record animation.Record) {
 // nameField edits the twelve-byte name the record holds. The draft is the authority: a name
 // the field cannot carry is shown as invalid rather than silently dropped.
 func (p *Page) nameField(
-	c *ui.Context,
 	read *reading,
 	record animation.Record,
 ) {
 	draft := p.draftNow()
 	if draft == nil {
-		ui.Text(c, components.ErrorText(p.err)).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(p.err)).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 		return
 	}
 	if p.nameID != record.ID {
@@ -518,12 +526,10 @@ func (p *Page) nameField(
 	}
 	input := components.TextDraft(
 		p.state,
-		ui.TextInput(c.Key("animation-name"), &p.name).
-			Width(220).
-			MaxWidthPercent(100).
-			Label(locales.AnimationName()).
-			Placeholder(locales.AnimationUnnamed()).
-			Font("monospace").
+		binding.Text(&p.name, ui.TextInput).
+			Placeholder(locales.AnimationUnnamed()).Key("animation-name").
+			Style(style.Width(220), style.MaxWidth(style.Percent(
+				100)), style.Font("monospace")).Label(locales.AnimationName()).
 			Disabled(p.state.Busy),
 	)
 	if p.nameErr {
@@ -532,7 +538,10 @@ func (p *Page) nameField(
 	input.OnChange(func() {
 		p.plan = nil
 		p.err = nil
-		if err := draft.SetName(record.ID, strings.TrimSpace(p.name)); err != nil {
+		if err := draft.SetName(
+			record.ID,
+			strings.TrimSpace(p.name),
+		); err != nil {
 			p.err = err
 			p.nameErr = true
 		} else {
@@ -550,7 +559,7 @@ func (p *Page) discardDraft() {
 }
 
 // review shows what the draft holds and offers the preview, apply and discard steps.
-func (p *Page) review(c *ui.Context) {
+func (p *Page) review() {
 	draft := p.draft
 	if draft == nil {
 		return
@@ -559,98 +568,102 @@ func (p *Page) review(c *ui.Context) {
 	if !modified && p.plan == nil && p.err == nil {
 		return
 	}
-	components.ReviewSurface(c.Key("animation-review")).Children(func() {
+	components.ReviewSurface().Children(func() {
 		if p.err != nil {
-			ui.Text(c, components.ErrorText(p.err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(p.err)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 		}
 		if p.plan != nil {
 			stale := !p.plan.Current(p.state.Session.Animations)
 			if stale {
 				components.NoticeBanner(
-					c.Key("stale"),
-					c.Theme().Danger,
+					style.Palette.Danger,
 					locales.DraftReviewStale(),
 				)
 			}
 			for _, copied := range p.plan.Copies() {
-				ui.Text(c, locales.AnimationIndependent(
+				ui.Text(locales.AnimationIndependent(
 					copied.ID,
 					copied.Payloads,
 					copied.Bytes,
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 			}
 			for _, change := range p.plan.PayloadChanges() {
 				if change.Copied {
 					continue
 				}
-				ui.Text(c, locales.AnimationPayloadChange(
+				ui.Text(locales.AnimationPayloadChange(
 					strconv.Itoa(change.ID),
 					strconv.Itoa(int(change.Payload)),
 					fmt.Sprintf("0x%06X", change.Before),
 					fmt.Sprintf("0x%06X", change.After),
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 			}
 			for _, change := range p.plan.Changes() {
-				ui.Text(c, locales.AnimationNameChange(
+				ui.Text(locales.AnimationNameChange(
 					strconv.Itoa(change.ID),
 					change.Before,
 					change.After,
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 			}
 			for _, change := range p.plan.SPChanges() {
 				copied := ""
 				if change.Copied {
 					copied = locales.AnimationSpCopied()
 				}
-				ui.Text(c, locales.AnimationSpChange(
+				ui.Text(locales.AnimationSpChange(
 					change.Class,
 					change.Index,
 					change.Before.Animation,
 					change.After.Animation,
 					copied,
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 				if change.Before.Value == change.After.Value &&
 					change.Before.Selector == change.After.Selector {
 					continue
 				}
-				ui.Text(c, locales.AnimationSpSelectChange(
+				ui.Text(locales.AnimationSpSelectChange(
 					change.Class,
 					change.Index,
 					p.selectorLabel(change.Before),
 					p.selectorLabel(change.After),
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 			}
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.PrimaryButton(c.Key("animation-apply"), locales.AnimationApply()).
-					Disabled(p.state.Busy || stale).
-					OnClick(func() {
-						p.applyPlan()
-					})
-				ui.Button(c.Key("animation-edit"), locales.DraftReviewEdit()).
-					Disabled(p.state.Busy || stale).
-					OnClick(func() {
-						p.plan = nil
-					})
-				ui.Button(c.Key("animation-discard"), locales.DeployReload()).
-					Disabled(p.state.Busy).
-					OnClick(p.discardDraft)
-			})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					ui.PrimaryButton(locales.AnimationApply()).
+						Key("animation-apply").
+						Disabled(p.state.Busy || stale).
+						OnClick(binding.Action(func() {
+							p.applyPlan()
+						}))
+					ui.Button(locales.DraftReviewEdit()).Key("animation-edit").
+						Disabled(p.state.Busy || stale).
+						OnClick(binding.Action(func() {
+							p.plan = nil
+						}))
+					ui.Button(locales.DeployReload()).Key("animation-discard").
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(p.discardDraft))
+				})
 			return
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			if modified {
-				ui.Button(c.Key("animation-preview"), locales.AnimationPreview()).
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				if modified {
+					ui.Button(locales.AnimationPreview()).
+						Key("animation-preview").
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							p.buildPlan()
+						}))
+				}
+				ui.Button(locales.DeployReload()).Key("animation-discard").
 					Disabled(p.state.Busy).
-					OnClick(func() {
-						p.buildPlan()
-					})
-			}
-			ui.Button(c.Key("animation-discard"), locales.DeployReload()).
-				Disabled(p.state.Busy).
-				OnClick(p.discardDraft)
-		})
+					OnClick(binding.Action(p.discardDraft))
+			})
 	})
 }
 
@@ -668,13 +681,13 @@ func (p *Page) buildPlan() {
 func (p *Page) applyPlan() {
 	plan, record := p.plan, p.record
 	p.err = nil
-	if err := p.state.Edit(func() error {
+	if err := p.state.ApplyDraft(func() error {
 		return p.state.Session.Animations.Apply(plan)
 	}); err != nil {
 		p.err = err
 		return
 	}
-	p.state.HistoryEpoch++
+
 	p.state.Session.Refresh()
 	p.draft, p.plan = nil, nil
 	p.read = nil
@@ -688,7 +701,6 @@ func (p *Page) applyPlan() {
 // payloads lists what the row names: the section table and the three compressed streams,
 // each with the bytes it occupies and an address the operator can point elsewhere.
 func (p *Page) payloads(
-	c *ui.Context,
 	read *reading,
 	record animation.Record,
 ) {
@@ -702,8 +714,8 @@ func (p *Page) payloads(
 		locales.AnimationLeftOam(),
 		locales.AnimationPalette(),
 	}
-	p.sharing(c, read, record, labels)
-	ui.Table(c.Key("animation-payloads"), nil, []ui.TableColumn{
+	p.sharing(read, record, labels)
+	binding.Table(nil, []ui.TableColumn{
 		{
 			ID:       "payload",
 			Title:    locales.AnimationPayload(),
@@ -718,7 +730,7 @@ func (p *Page) payloads(
 			ID:    "bytes",
 			Title: locales.AnimationBytes(),
 			Width: 70,
-			Align: ui.End,
+			Align: style.End,
 		},
 	}, animation.PayloadCount, func(row, column int) {
 		// #nosec G115 -- the table has exactly as many rows as there are payloads.
@@ -726,7 +738,7 @@ func (p *Page) payloads(
 		entry := payloadValue(record, payload)
 		switch column {
 		case 0:
-			components.TableCell(c, labels[row])
+			components.TableCell(labels[row])
 		case 1:
 			state := &p.payloadValues[row]
 			address := entry
@@ -739,9 +751,9 @@ func (p *Page) payloads(
 			}
 			input := components.TextDraft(
 				p.state,
-				ui.TextInput(c.Key(row), &state.text).
+				binding.Text(&state.text, ui.TextInput).Key(row).
 					Label(locales.AnimationAddress()).
-					Font("monospace").
+					Style(style.Font("monospace")).
 					Disabled(p.state.Busy),
 			)
 			if state.invalid || address < 0 || size <= 0 {
@@ -757,10 +769,10 @@ func (p *Page) payloads(
 				}
 			})
 		case 2:
-			components.TableCellNumber(c, strconv.Itoa(streamSize(data, entry)))
+			components.TableCellNumber(strconv.Itoa(streamSize(data, entry)))
 		}
-	}).Shrink(0).
-		Height(float32((animation.PayloadCount + 1) * 30))
+	}).Key("animation-payloads").
+		Style(style.NoShrink(true), style.Height(float32((animation.PayloadCount+1)*30)))
 	_ = read
 }
 
@@ -768,7 +780,6 @@ func (p *Page) payloads(
 // independence step changes and the reason a write to them is refused. A record alone keeps one
 // muted line, so the answer is never a blank space.
 func (p *Page) sharing(
-	c *ui.Context,
 	read *reading,
 	record animation.Record,
 	labels [animation.PayloadCount]string,
@@ -777,22 +788,24 @@ func (p *Page) sharing(
 	if len(shared) == 0 {
 		return
 	}
-	ui.Column(c.Key("animation-sharing")).Shrink(0).Gap(2).Children(func() {
-		ui.Text(c, locales.AnimationSharedPayloads()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		for _, one := range shared {
-			name := locales.AnimationTileSheet()
-			if !one.Sheet {
-				name = labels[one.Payload]
+	ui.Column().
+		Key("animation-sharing").
+		Style(style.NoShrink(true), style.Gap(2)).
+		Children(func() {
+			ui.Text(locales.AnimationSharedPayloads()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			for _, one := range shared {
+				name := locales.AnimationTileSheet()
+				if !one.Sheet {
+					name = labels[one.Payload]
+				}
+				ui.Text(locales.AnimationSharedLine(
+					name,
+					fmt.Sprintf("0x%06X", one.At),
+					recordList(one.Records),
+				)).Style(style.FontSize(components.FontCaption))
 			}
-			ui.Text(c, locales.AnimationSharedLine(
-				name,
-				fmt.Sprintf("0x%06X", one.At),
-				recordList(one.Records),
-			)).FontSize(components.FontCaption)
-		}
-	})
+		})
 }
 
 // recordList names the rows that share one payload, as the numbered cells the list shows.
@@ -811,14 +824,17 @@ func (p *Page) exportScript(record animation.Record) {
 	if p.ExportScript == nil {
 		return
 	}
-	p.ExportScript(p.exportName(record)+".txt", func(chosen string) ([]byte, []NamedFile, error) {
-		data := p.state.Session.Document.Snapshot().Data
-		exported, err := animation.ExportText(data, record, chosen)
-		if err != nil {
-			return nil, nil, err
-		}
-		return exported.Script, namedImages(exported.Frames), nil
-	})
+	p.ExportScript(
+		p.exportName(record)+".txt",
+		func(chosen string) ([]byte, []NamedFile, error) {
+			data := p.state.Session.Document.Snapshot().Data
+			exported, err := animation.ExportText(data, record, chosen)
+			if err != nil {
+				return nil, nil, err
+			}
+			return exported.Script, namedImages(exported.Frames), nil
+		},
+	)
 }
 
 // namedImages turns the images an export wrote into the files that go beside it.
@@ -839,26 +855,29 @@ func (p *Page) exportSerialize(record animation.Record) {
 	if p.ExportSerialize == nil {
 		return
 	}
-	p.ExportSerialize(p.exportName(record)+".bin", func(chosen string) ([]byte, []NamedFile, error) {
-		data := p.state.Session.Document.Snapshot().Data
-		exported, err := animation.ExportSerialize(data, record, chosen)
-		if err != nil {
-			return nil, nil, err
-		}
-		files := []NamedFile{
-			{
-				Name:    chosen + " Frame Data.dmp",
-				Content: exported.FrameData,
-			},
-		}
-		for _, sheet := range exported.Sheets {
-			files = append(files, NamedFile{
-				Name:    sheet.Name,
-				Content: sheet.PNG,
-			})
-		}
-		return exported.Stream, files, nil
-	})
+	p.ExportSerialize(
+		p.exportName(record)+".bin",
+		func(chosen string) ([]byte, []NamedFile, error) {
+			data := p.state.Session.Document.Snapshot().Data
+			exported, err := animation.ExportSerialize(data, record, chosen)
+			if err != nil {
+				return nil, nil, err
+			}
+			files := []NamedFile{
+				{
+					Name:    chosen + " Frame Data.dmp",
+					Content: exported.FrameData,
+				},
+			}
+			for _, sheet := range exported.Sheets {
+				files = append(files, NamedFile{
+					Name:    sheet.Name,
+					Content: sheet.PNG,
+				})
+			}
+			return exported.Stream, files, nil
+		},
+	)
 }
 
 // exportGIF writes one record as an animated GIF of every section, which is how the pinned editor
@@ -867,11 +886,14 @@ func (p *Page) exportGIF(record animation.Record) {
 	if p.ExportGIF == nil {
 		return
 	}
-	p.ExportGIF(p.exportName(record)+".gif", func(string) ([]byte, []NamedFile, error) {
-		data := p.state.Session.Document.Snapshot().Data
-		encoded, err := animation.ExportGIF(data, record)
-		return encoded, nil, err
-	})
+	p.ExportGIF(
+		p.exportName(record)+".gif",
+		func(string) ([]byte, []NamedFile, error) {
+			data := p.state.Session.Document.Snapshot().Data
+			encoded, err := animation.ExportGIF(data, record)
+			return encoded, nil, err
+		},
+	)
 }
 
 // exportDump writes one record in every form the pinned editor offers at once: the GIF, the
@@ -881,44 +903,47 @@ func (p *Page) exportDump(record animation.Record) {
 	if p.ExportDump == nil {
 		return
 	}
-	p.ExportDump(p.exportName(record)+".gif", func(chosen string) ([]byte, []NamedFile, error) {
-		data := p.state.Session.Document.Snapshot().Data
-		base := strings.TrimSuffix(chosen, ".gif")
-		pictures, err := animation.ExportGIF(data, record)
-		if err != nil {
-			return nil, nil, err
-		}
-		serialized, err := animation.ExportSerialize(data, record, base)
-		if err != nil {
-			return nil, nil, err
-		}
-		text, err := animation.ExportText(data, record, base)
-		if err != nil {
-			return nil, nil, err
-		}
-		files := []NamedFile{
-			{
-				Name:    base + " Frame Data.dmp",
-				Content: serialized.FrameData,
-			},
-			{
-				Name:    base + ".bin",
-				Content: serialized.Stream,
-			},
-			{
-				Name:    base + ".txt",
-				Content: text.Script,
-			},
-		}
-		for _, sheet := range serialized.Sheets {
-			files = append(files, NamedFile{
-				Name:    sheet.Name,
-				Content: sheet.PNG,
-			})
-		}
-		files = append(files, namedImages(text.Frames)...)
-		return pictures, files, nil
-	})
+	p.ExportDump(
+		p.exportName(record)+".gif",
+		func(chosen string) ([]byte, []NamedFile, error) {
+			data := p.state.Session.Document.Snapshot().Data
+			base := strings.TrimSuffix(chosen, ".gif")
+			pictures, err := animation.ExportGIF(data, record)
+			if err != nil {
+				return nil, nil, err
+			}
+			serialized, err := animation.ExportSerialize(data, record, base)
+			if err != nil {
+				return nil, nil, err
+			}
+			text, err := animation.ExportText(data, record, base)
+			if err != nil {
+				return nil, nil, err
+			}
+			files := []NamedFile{
+				{
+					Name:    base + " Frame Data.dmp",
+					Content: serialized.FrameData,
+				},
+				{
+					Name:    base + ".bin",
+					Content: serialized.Stream,
+				},
+				{
+					Name:    base + ".txt",
+					Content: text.Script,
+				},
+			}
+			for _, sheet := range serialized.Sheets {
+				files = append(files, NamedFile{
+					Name:    sheet.Name,
+					Content: sheet.PNG,
+				})
+			}
+			files = append(files, namedImages(text.Frames)...)
+			return pictures, files, nil
+		},
+	)
 }
 
 // exportName is the base name the exports suggest: the record's own name when it has one.
@@ -958,73 +983,76 @@ func (p *Page) chooseText(record animation.Record) {
 		return
 	}
 	p.importPlan, p.importErr, p.importName = nil, nil, ""
-	p.ChooseText(func(content []byte, images map[string][]byte, name string, err error) {
-		p.importName = name
-		if err != nil {
-			p.importErr = err
-			return
-		}
-		script, err := animation.ParseText(content)
-		if err != nil {
-			p.importErr = err
-			return
-		}
-		p.importPlan, p.importErr = p.state.Session.Animations.ImportText(
-			record.ID,
-			animation.TextFile{
-				Script: script,
-				Images: images,
-			},
-		)
-		p.state.Report("editor.operation", p.importErr)
-	})
+	p.ChooseText(
+		func(content []byte, images map[string][]byte, name string, err error) {
+			p.importName = name
+			if err != nil {
+				p.importErr = err
+				return
+			}
+			script, err := animation.ParseText(content)
+			if err != nil {
+				p.importErr = err
+				return
+			}
+			p.importPlan, p.importErr = p.state.Session.Animations.ImportText(
+				record.ID,
+				animation.TextFile{
+					Script: script,
+					Images: images,
+				},
+			)
+			p.state.Report("editor.operation", p.importErr)
+		},
+	)
 }
 
 // importReview shows what a chosen serialized animation would write and offers the apply step.
-func (p *Page) importReview(c *ui.Context) {
+func (p *Page) importReview() {
 	if p.importPlan == nil && p.importErr == nil {
 		return
 	}
-	components.ReviewSurface(c.Key("animation-import-review")).Children(func() {
-		ui.Text(c, locales.AnimationImportReview(p.importName)).
-			FontSize(components.FontCaption).
-			FontWeight(600)
+	components.ReviewSurface().Children(func() {
+		ui.Text(locales.AnimationImportReview(p.importName)).
+			Style(style.FontSize(components.FontCaption), style.FontWeight(600))
 		if p.importErr != nil {
-			ui.Text(c, components.ErrorText(p.importErr)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(p.importErr)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 		}
 		if p.importPlan != nil {
 			stale := !p.importPlan.Current(p.state.Session.Animations)
 			if stale {
 				components.NoticeBanner(
-					c.Key("import-stale"),
-					c.Theme().Danger,
+					style.Palette.Danger,
 					locales.DraftReviewStale(),
 				)
 			}
 			for _, change := range p.importPlan.PayloadChanges() {
-				ui.Text(c, locales.AnimationPayloadChange(
+				ui.Text(locales.AnimationPayloadChange(
 					strconv.Itoa(change.ID),
 					strconv.Itoa(int(change.Payload)),
 					fmt.Sprintf("0x%06X", change.Before),
 					fmt.Sprintf("0x%06X", change.After),
-				)).FontSize(components.FontCaption)
+				)).Style(style.FontSize(components.FontCaption))
 			}
 		}
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.PrimaryButton(c.Key("animation-import-apply"), locales.AnimationApply()).
-				Disabled(p.state.Busy || p.importPlan == nil ||
-					!p.importPlan.Current(p.state.Session.Animations)).
-				OnClick(func() {
-					p.applyImport()
-				})
-			ui.Button(c.Key("animation-import-cancel"), locales.AnimationImportCancel()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					p.importPlan, p.importErr, p.importName = nil, nil, ""
-				})
-		})
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+			Children(func() {
+				ui.PrimaryButton(locales.AnimationApply()).
+					Key("animation-import-apply").
+					Disabled(p.state.Busy || p.importPlan == nil ||
+						!p.importPlan.Current(p.state.Session.Animations)).
+					OnClick(binding.Action(func() {
+						p.applyImport()
+					}))
+				ui.Button(locales.AnimationImportCancel()).
+					Key("animation-import-cancel").
+					Disabled(p.state.Busy).
+					OnClick(binding.Action(func() {
+						p.importPlan, p.importErr, p.importName = nil, nil, ""
+					}))
+			})
 	})
 }
 
@@ -1032,13 +1060,13 @@ func (p *Page) importReview(c *ui.Context) {
 func (p *Page) applyImport() {
 	plan, record := p.importPlan, p.record
 	p.importErr = nil
-	if err := p.state.Edit(func() error {
+	if err := p.state.ApplyDraft(func() error {
 		return p.state.Session.Animations.Apply(plan)
 	}); err != nil {
 		p.importErr = err
 		return
 	}
-	p.state.HistoryEpoch++
+
 	p.state.Session.Refresh()
 	p.importPlan, p.importName = nil, ""
 	p.draft, p.plan = nil, nil
@@ -1128,92 +1156,89 @@ type spRow struct {
 
 // users lists the class rows that select this animation, with what selects it and which
 // fields of those rows the draft can change.
-func (p *Page) users(c *ui.Context, read *reading, record animation.Record) {
+func (p *Page) users(read *reading, record animation.Record) {
 	users := read.users[record.ID]
-	ui.Column(c.Key("animation-users")).Shrink(0).Gap(4).Children(func() {
-		ui.Text(c, locales.AnimationUsers()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		if len(users) == 0 {
-			ui.Text(c, locales.AnimationNoUsers()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-			return
-		}
-		draft := p.draftNow()
-		p.loadUserValues(read, record)
-		ui.Table(c.Key("animation-user-rows"), nil, []ui.TableColumn{
-			{
-				ID:       "class",
-				Title:    locales.AnimationClass(),
-				MinWidth: 88,
-			},
-			{
-				ID:    "selector",
-				Title: locales.AnimationSelection(),
-				Width: 132,
-			},
-			{
-				ID:       "value",
-				Title:    locales.AnimationSelectedValue(),
-				MinWidth: 120,
-			},
-			{
-				ID:    "animation",
-				Title: locales.AnimationNumber(),
-				Width: 84,
-			},
-			{
-				ID:    "offset",
-				Title: locales.AnimationAddress(),
-				Width: 96,
-			},
-		}, len(users), func(row, column int) {
-			user := users[row]
-			state := p.rowFor(user)
-			switch column {
-			case 0:
-				name := user.Name
-				if name == "" {
-					name = fmt.Sprintf("#%03d", user.Class)
-				}
-				components.TableCell(c, name)
-			case 1:
-				p.selectorCell(c, draft, user, state)
-			case 2:
-				p.valueCell(c, draft, user, state)
-			case 3:
-				input := components.TextDraft(
-					p.state,
-					ui.TextInput(
-						c.Key("animation-number"),
-						&state.animation,
-					).
-						Label(locales.AnimationNumber()).
-						FontFeatures("tnum").
-						TextAlign(ui.End).
-						Disabled(p.state.Busy).
-						OnChange(func() {
-							p.applyRow(draft, user, state)
-						}),
-				)
-				if state.bad[2] {
-					input.TextColor(c.Theme().Danger)
-				}
-			case 4:
-				components.TableCell(
-					c,
-					fmt.Sprintf("0x%06X", user.Entry.At),
-				).Font("monospace")
+	ui.Column().
+		Key("animation-users").
+		Style(style.NoShrink(true), style.Gap(4)).
+		Children(func() {
+			ui.Text(locales.AnimationUsers()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			if len(users) == 0 {
+				ui.Text(locales.AnimationNoUsers()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+				return
 			}
-		}).Shrink(0).Height(float32(min(220, (len(users)+1)*30)))
-	})
+			draft := p.draftNow()
+			p.loadUserValues(read, record)
+			binding.Table(nil, []ui.TableColumn{
+				{
+					ID:       "class",
+					Title:    locales.AnimationClass(),
+					MinWidth: 88,
+				},
+				{
+					ID:    "selector",
+					Title: locales.AnimationSelection(),
+					Width: 132,
+				},
+				{
+					ID:       "value",
+					Title:    locales.AnimationSelectedValue(),
+					MinWidth: 120,
+				},
+				{
+					ID:    "animation",
+					Title: locales.AnimationNumber(),
+					Width: 84,
+				},
+				{
+					ID:    "offset",
+					Title: locales.AnimationAddress(),
+					Width: 96,
+				},
+			}, len(users), func(row, column int) {
+				user := users[row]
+				state := p.rowFor(user)
+				switch column {
+				case 0:
+					name := user.Name
+					if name == "" {
+						name = fmt.Sprintf("#%03d", user.Class)
+					}
+					components.TableCell(name)
+				case 1:
+					p.selectorCell(draft, user, state)
+				case 2:
+					p.valueCell(draft, user, state)
+				case 3:
+					input := components.TextDraft(
+						p.state,
+						binding.Text(&state.animation, ui.TextInput).
+							Key("animation-number").
+							Label(locales.AnimationNumber()).
+							Style(style.FontFeatures("tnum"), style.TextAlign(style.End)).
+							Disabled(p.state.Busy).
+							OnChange(func() {
+								p.applyRow(draft, user, state)
+							}),
+					)
+					if state.bad[2] {
+						input.Style(style.TextColor(style.Palette.Danger))
+					}
+				case 4:
+					components.TableCell(
+						fmt.Sprintf("0x%06X", user.Entry.At),
+					).Style(style.Font("monospace"))
+				}
+			}).Key("animation-user-rows").
+				Style(style.NoShrink(true), style.Height(float32(min(220, (len(users)+1)*30))))
+		})
 }
 
 // selectorCell offers the two selectors the engine reads: an item, or a weapon type. A row
 // holding any other byte keeps it in the list, so choosing again is a deliberate act.
 func (p *Page) selectorCell(
-	c *ui.Context,
 	draft *animation.Draft,
 	user game.AnimationUser,
 	state *spRow,
@@ -1228,12 +1253,13 @@ func (p *Page) selectorCell(
 		)
 	}
 	want := selectorOptionLabel(state.selector, labels)
-	if !slices.Contains(labels, state.selectorLabel) || state.selectorLabel != want {
+	if !slices.Contains(labels, state.selectorLabel) ||
+		state.selectorLabel != want {
 		state.selectorLabel = want
 	}
-	ui.Select(c.Key("animation-selector"), &state.selectorLabel, labels).
+	binding.Choice(&state.selectorLabel, labels).Key("animation-selector").
 		Label(locales.AnimationSelector()).
-		Height(26).
+		Style(style.Height(26)).
 		Disabled(p.state.Busy).
 		OnChange(func() {
 			index := slices.Index(labels, state.selectorLabel)
@@ -1266,24 +1292,19 @@ func selectorOptionLabel(raw string, labels []string) string {
 // valueCell edits the item or weapon type the selector reads, and names it when the image
 // holds that entry.
 func (p *Page) valueCell(
-	c *ui.Context,
 	draft *animation.Draft,
 	user game.AnimationUser,
 	state *spRow,
 ) {
-	ui.Row(c.Key("animation-value")).
-		Gap(6).
-		AlignItems(ui.Center).
-		MinWidth(0).
+	ui.Row().Key("animation-value").
+		Style(style.Gap(6), style.Align(style.Center), style.MinWidth(0)).
 		Children(func() {
 			input := components.TextDraft(
 				p.state,
-				ui.TextInput(c.Key("animation-value-input"), &state.value).
-					Width(48).
-					Shrink(0).
+				binding.Text(&state.value, ui.TextInput).
+					Key("animation-value-input").
+					Style(style.Width(48), style.NoShrink(true), style.FontFeatures("tnum"), style.TextAlign(style.End)).
 					Label(locales.AnimationSelectedValueField()).
-					FontFeatures("tnum").
-					TextAlign(ui.End).
 					Disabled(p.state.Busy).
 					OnChange(func() {
 						p.applyRow(draft, user, state)
@@ -1304,13 +1325,9 @@ func (p *Page) valueCell(
 			if name == "" {
 				return
 			}
-			ui.Text(c, name).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted).
-				Tooltip(name).
-				SingleLine().
-				MinWidth(0).
-				Grow(1)
+			ui.Text(name).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.MinWidth(0), style.Grow(1)).
+				Tooltip(name)
 		})
 }
 
@@ -1372,16 +1389,19 @@ func parseAnimation(text string) (int, bool) {
 // OAM stream, the palette group exchanged with the first, the canvas scale and playback. A
 // row whose payloads do not decode says so instead of showing an empty canvas that looks
 // like a real frame.
-func (p *Page) canvas(c *ui.Context, record animation.Record) {
+func (p *Page) canvas(record animation.Record) {
+	c := ui.Current()
 	held := p.decode(record)
 	if held.err != nil {
-		ui.Column(c.Key("animation-canvas-error")).Shrink(0).Gap(4).Children(func() {
-			ui.Text(c, locales.AnimationRenderFailed()).
-				TextColor(c.Theme().TextMuted)
-			ui.Text(c, components.ErrorText(held.err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-		})
+		ui.Column().
+			Key("animation-canvas-error").
+			Style(style.NoShrink(true), style.Gap(4)).
+			Children(func() {
+				ui.Text(locales.AnimationRenderFailed()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				ui.Text(components.ErrorText(held.err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+			})
 		return
 	}
 	sections := held.renderer.Sections()
@@ -1389,45 +1409,42 @@ func (p *Page) canvas(c *ui.Context, record animation.Record) {
 	for _, section := range sections {
 		modes = append(modes, modeOptionLabel(section.Index))
 	}
-	p.advance(c, framesOf(sections, selectedMode(p.section)))
+	p.advance(framesOf(sections, selectedMode(p.section)))
 	view := p.view(sections)
 	snapshot := p.drawView(view)
-	t := c.Theme()
-	ui.Column(c.Key("animation-canvas")).Shrink(0).Gap(10).Children(func() {
-		p.controls(c, modes, framesOf(sections, view.Mode))
-		if snapshot.err != nil {
-			ui.Text(c, locales.AnimationFrameMissing()).
-				TextColor(t.TextMuted)
-			ui.Text(c, components.ErrorText(snapshot.err)).
-				FontSize(components.FontCaption).
-				TextColor(t.Danger)
-			return
-		}
-		scale := float32(p.zoom + 1)
-		ui.Box(c.Key("animation-stage")).
-			AlignSelf(ui.Start).
-			MaxWidthPercent(100).
-			Padding(10).
-			Background(components.StageSurface(t)).
-			Border(1, t.Border).
-			Radius(t.Radius).
-			Shrink(0).
-			Children(func() {
-				ui.ScrollHorizontal(c.Key("animation-viewport")).
-					MaxWidthPercent(100).
-					Shrink(0).
-					Children(func() {
-						ui.Image(
-							c.Key("animation-image"),
-							snapshot.bitmap,
-						).
-							Size(animation.CanvasWidth*scale, animation.CanvasHeight*scale).
-							Shrink(0).
-							Label(locales.AnimationCanvas())
-					})
-			})
-		p.budget(c, snapshot.drawing)
-	})
+	t := ui.Untrack(c.Theme)
+	ui.Column().
+		Key("animation-canvas").
+		Style(style.NoShrink(true), style.Gap(10)).
+		Children(func() {
+			p.controls(modes, framesOf(sections, view.Mode))
+			if snapshot.err != nil {
+				ui.Text(locales.AnimationFrameMissing()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				ui.Text(components.ErrorText(snapshot.err)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+				return
+			}
+			scale := float32(p.zoom + 1)
+			ui.Box().Key("animation-stage").
+				Style(style.AlignSelf(style.Start), style.MaxWidth(style.Percent(
+					100,
+				)), style.Padding(10), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.NoShrink(true)).
+				Children(func() {
+					ui.ScrollView().
+						Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.MaxWidth(style.Percent(
+							100)), style.NoShrink(true)).
+						Key("animation-viewport").
+						Children(func() {
+							ui.Image(
+								snapshot.bitmap,
+							).Key("animation-image").
+								Style(style.Width(animation.CanvasWidth*scale), style.Height(animation.CanvasHeight*scale), style.NoShrink(true)).
+								Label(locales.AnimationCanvas())
+						})
+				})
+			p.budget(snapshot.drawing)
+		})
 }
 
 func modeOptionLabel(mode int) string {
@@ -1453,7 +1470,7 @@ func modeOptionLabel(mode int) string {
 
 // controls offers the selectors the drawing reads: the mode, the frame, playback,
 // which OAM stream places the sprites, palette group swap and canvas scale.
-func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
+func (p *Page) controls(modes []string, frames []int) {
 	labels := make([]string, 0, len(frames))
 	for _, frame := range frames {
 		labels = append(labels, strconv.Itoa(frame))
@@ -1468,47 +1485,36 @@ func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
 		p.frame = labels[index]
 	}
 	components.CanvasToolbar(
-		c.Key("animation-controls"),
 		func() {
-			ui.Select(
-				c.Key("animation-mode-select"),
-				&p.section,
-				modes,
-			).
-				Width(180).
-				MaxWidthPercent(100).
+			binding.Choice(&p.section, modes).Key("animation-mode-select").
+				Style(style.Width(180), style.MaxWidth(style.Percent(
+					100))).
 				Label(locales.AnimationMode()).
 				Tooltip(locales.AnimationMode()).
 				Disabled(p.state.Busy)
 		},
 		func() {
 			components.ActionButton(
-				c.Key("animation-prev-frame"),
 				icons.Lucide.ChevronLeft(),
 				locales.AnimationFrameIndex(),
 			).
 				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					stepFrame(-1)
-				})
-			ui.Select(
-				c.Key("animation-frame-select"),
-				&p.frame,
-				labels,
-			).
-				Width(68).
+				}))
+			binding.Choice(&p.frame, labels).Key("animation-frame-select").
+				Style(style.Width(68)).
 				Label(locales.AnimationFrameIndex()).
 				Tooltip(locales.AnimationFrameIndex()).
 				Disabled(p.state.Busy || p.playing)
 			components.ActionButton(
-				c.Key("animation-next-frame"),
 				icons.Lucide.ChevronRight(),
 				locales.AnimationFrameIndex(),
 			).
 				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					stepFrame(1)
-				})
+				}))
 			playIcon := icons.Lucide.Play()
 			playLabel := locales.AnimationPlay()
 			if p.playing {
@@ -1516,41 +1522,34 @@ func (p *Page) controls(c *ui.Context, modes []string, frames []int) {
 				playLabel = locales.AnimationPause()
 			}
 			components.ActionButton(
-				c.Key("animation-play-toggle"),
 				playIcon,
 				playLabel,
 			).
 				Tooltip(locales.AnimationPlayHint()).
 				Disabled(p.state.Busy || len(frames) == 0).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					p.playing = !p.playing
 					p.rewind()
-				})
+				}))
 		},
 		func() {
-			ui.Segmented(
-				c.Key("animation-hand"),
-				&p.hand,
-				locales.AnimationHandRight(),
+			binding.Segmented(&p.hand, locales.AnimationHandRight(),
 				locales.AnimationHandLeft(),
-			).
+			).Key("animation-hand").
 				Label(locales.AnimationHand()).
 				Tooltip(locales.AnimationPosition())
 		},
 		func() {
-			ui.Segmented(
-				c.Key("animation-swap"),
-				&p.swap,
-				locales.AnimationExchangeNone(),
+			binding.Segmented(&p.swap, locales.AnimationExchangeNone(),
 				"1",
 				"2",
 				"3",
-			).
+			).Key("animation-swap").
 				Label(locales.AnimationPaletteExchange()).
 				Tooltip(locales.AnimationPaletteGroup())
 		},
 		func() {
-			ui.Segmented(c.Key("animation-zoom"), &p.zoom, zoomLevels[:]...).
+			binding.Segmented(&p.zoom, zoomLevels[:]...).Key("animation-zoom").
 				Label(locales.AnimationZoom()).
 				Tooltip(locales.AnimationZoom())
 		},
@@ -1566,7 +1565,8 @@ func (p *Page) rewind() {
 
 // advance moves the frame selector while the operator plays a section, and asks for the next
 // frame so the drawing follows the clock rather than a click.
-func (p *Page) advance(c *ui.Context, frames []int) {
+func (p *Page) advance(frames []int) {
+	c := ui.Current()
 	if !p.playing {
 		return
 	}
@@ -1580,7 +1580,7 @@ func (p *Page) advance(c *ui.Context, frames []int) {
 	}
 	steps := int(time.Since(p.playedAt) / playbackInterval)
 	p.frame = strconv.Itoa(frames[(p.playedFrom+steps)%len(frames)])
-	c.After(playbackInterval)
+	ui.OnCleanup(c.After(playbackInterval, binding.Changed))
 }
 
 // frameAt is where one frame number sits in a mode's list, and zero when it is not there.
@@ -1683,39 +1683,37 @@ func (p *Page) drawView(view animation.View) *drawn {
 
 // budget reports what drawing the frame cost and the two limits the pinned editor warns
 // about, because an animation over either may not run in the game.
-func (p *Page) budget(c *ui.Context, d *animation.Drawing) {
-	ui.Column(c.Key("animation-budget")).Shrink(0).Gap(2).Children(func() {
-		ui.Text(c, locales.AnimationBudget(d.FrameBytes, d.OAMBytes)).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		if d.FrameBytes > animation.FrameDataLimit {
-			ui.Text(c, locales.AnimationFrameOver(
-				d.FrameBytes,
-				animation.FrameDataLimit,
-			)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Warning)
-		}
-		if d.OAMBytes > animation.OAMDataLimit {
-			ui.Text(c, locales.AnimationOamOver(
-				d.OAMBytes,
-				animation.OAMDataLimit,
-			)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Warning)
-		}
-		if p.decoded != nil && p.decoded.renderer != nil &&
-			p.decoded.renderer.MagicMotion() {
-			ui.Text(c, locales.AnimationCastMotion()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		}
-		if d.Groups > 1 {
-			ui.Text(c, locales.AnimationOverSixteen(d.Groups)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Warning)
-		}
-	})
+func (p *Page) budget(d *animation.Drawing) {
+	ui.Column().
+		Key("animation-budget").
+		Style(style.NoShrink(true), style.Gap(2)).
+		Children(func() {
+			ui.Text(locales.AnimationBudget(d.FrameBytes, d.OAMBytes)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			if d.FrameBytes > animation.FrameDataLimit {
+				ui.Text(locales.AnimationFrameOver(
+					d.FrameBytes,
+					animation.FrameDataLimit,
+				)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Warning))
+			}
+			if d.OAMBytes > animation.OAMDataLimit {
+				ui.Text(locales.AnimationOamOver(
+					d.OAMBytes,
+					animation.OAMDataLimit,
+				)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Warning))
+			}
+			if p.decoded != nil && p.decoded.renderer != nil &&
+				p.decoded.renderer.MagicMotion() {
+				ui.Text(locales.AnimationCastMotion()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			}
+			if d.Groups > 1 {
+				ui.Text(locales.AnimationOverSixteen(d.Groups)).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Warning))
+			}
+		})
 }
 
 // framesOf lists the frame numbers one mode holds.
@@ -1753,7 +1751,10 @@ func selectedFrame(text string) int {
 	return value
 }
 
-func sectionAt(sections []animation.Section, mode int) (animation.Section, bool) {
+func sectionAt(
+	sections []animation.Section,
+	mode int,
+) (animation.Section, bool) {
 	for _, section := range sections {
 		if section.Index == mode && len(section.Frames) > 0 {
 			return section, true

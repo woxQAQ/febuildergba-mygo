@@ -5,10 +5,12 @@ import (
 	"image"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/worldmap"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -31,7 +33,7 @@ type roadPainter struct {
 	brushBitmap   *ui.Bitmap
 	shownBrush    worldmap.RoadCell
 	palette       []*ui.Bitmap
-	tiles         ui.GridState
+	tiles         *ui.ScrollState
 	atlas         *image.RGBA
 	stroke        []image.Point
 	strokeTool    roadTool
@@ -39,8 +41,8 @@ type roadPainter struct {
 	selection     image.Point
 	selected      bool
 	canceled      bool
-	history       ui.Handle
-	canvas        ui.Handle
+	history       ui.Element
+	canvas        ui.Element
 	historyActive bool
 	restoreFocus  bool
 }
@@ -61,14 +63,13 @@ func (s *routeState) clearRoadGesture() {
 	s.road.canceled = false
 }
 
-func (p *Page) roadHistory(c *ui.Context, s *routeState, disabled bool) {
+func (p *Page) roadHistory(s *routeState, disabled bool) {
 	r := &s.road
 	road, err := s.draft.Road()
 	if err != nil {
 		return
 	}
-	r.historyActive = r.history.FocusWithin(c) ||
-		r.historyActive && !c.Root().FocusWithin()
+
 	undo := func() {
 		if !p.state.Busy && s.draft.Current(p.state.Session.WorldMap) &&
 			road.Undo() {
@@ -85,28 +86,27 @@ func (p *Page) roadHistory(c *ui.Context, s *routeState, disabled bool) {
 			r.restoreFocus = roadTool(r.tool) != roadInspect
 		}
 	}
-	if r.historyActive {
-		p.state.DraftHistory = &editor.History{}
-		if !disabled && road.CanUndo() {
-			p.state.DraftHistory.Undo = undo
-		}
-		if !disabled && road.CanRedo() {
-			p.state.DraftHistory.Redo = redo
-		}
+
+	history := &editor.History{}
+	if !disabled && road.CanUndo() {
+		history.Undo = undo
 	}
+	if !disabled && road.CanRedo() {
+		history.Redo = redo
+	}
+	binding.DraftFocus(r.history, &r.historyActive, p.state, history)
 	if disabled {
 		s.clearRoadGesture()
 	}
-	components.ActionButton(c.Key("road-undo"), icons.Lucide.CornerUpLeft(), locales.WorldmapUndoRoad()).
+	components.ActionButton(icons.Lucide.CornerUpLeft(), locales.WorldmapUndoRoad()).
 		Disabled(disabled || !road.CanUndo()).
-		OnClick(undo)
-	components.ActionButton(c.Key("road-redo"), icons.Lucide.CornerUpRight(), locales.WorldmapRedoRoad()).
+		OnClick(binding.Action(undo))
+	components.ActionButton(icons.Lucide.CornerUpRight(), locales.WorldmapRedoRoad()).
 		Disabled(disabled || !road.CanRedo()).
-		OnClick(redo)
+		OnClick(binding.Action(redo))
 }
 
 func (p *Page) roadToolButtons(
-	c *ui.Context,
 	s *routeState,
 	disabled bool,
 ) {
@@ -115,7 +115,6 @@ func (p *Page) roadToolButtons(
 		return
 	}
 	components.IconSegments(
-		c.Key("tool"),
 		&r.tool,
 		components.IconOption{
 			Icon:  icons.Lucide.MousePointer2(),
@@ -144,11 +143,11 @@ func (p *Page) roadToolButtons(
 			s.clearRoadGesture()
 			s.placing = false
 		})
-	components.ActionToggle(c, &r.grid, icons.Lucide.Grid2x2(), locales.MapGrid()).
+	components.ActionToggle(&r.grid, icons.Lucide.Grid2x2(), locales.MapGrid()).
 		Disabled(disabled)
 }
 
-func (p *Page) roadBrushPanel(c *ui.Context, s *routeState, disabled bool) {
+func (p *Page) roadBrushPanel(s *routeState, disabled bool) {
 	r := &s.road
 	road, err := s.draft.Road()
 	if err != nil {
@@ -179,19 +178,17 @@ func (p *Page) roadBrushPanel(c *ui.Context, s *routeState, disabled bool) {
 		return
 	}
 	if roadTool(r.tool) != roadErase {
-		ui.Row(c.Key("brush-properties")).
-			Wrap().
-			Gap(8).
-			AlignItems(ui.Center).
+		ui.Row().Key("brush-properties").
+			Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 			Children(func() {
-				ui.Textf(c, "%s %02X", locales.MapTile(), r.brush.Tile).
-					FontFeatures("tnum")
-				components.ActionToggle(c, &r.brush.FlipX, icons.Lucide.FlipHorizontal(), locales.WorldmapFlipX()).
+				ui.Textf("%s %02X", locales.MapTile(), r.brush.Tile).
+					Style(style.FontFeatures("tnum"))
+				components.ActionToggle(&r.brush.FlipX, icons.Lucide.FlipHorizontal(), locales.WorldmapFlipX()).
 					Disabled(disabled)
-				components.ActionToggle(c, &r.brush.FlipY, icons.Lucide.FlipVertical(), locales.WorldmapFlipY()).
+				components.ActionToggle(&r.brush.FlipY, icons.Lucide.FlipVertical(), locales.WorldmapFlipY()).
 					Disabled(disabled)
 			})
-		s.roadPalette(c, disabled)
+		s.roadPalette(disabled)
 	}
 	if r.brushBitmap == nil || r.shownBrush != r.brush {
 		brush, err := road.Brush(r.brush)
@@ -205,7 +202,7 @@ func (p *Page) roadBrushPanel(c *ui.Context, s *routeState, disabled bool) {
 	}
 }
 
-func (s *routeState) roadPalette(c *ui.Context, disabled bool) {
+func (s *routeState) roadPalette(disabled bool) {
 	r := &s.road
 	selected := r.brush.Tile
 	if roadTool(r.tool) == roadPick {
@@ -213,27 +210,32 @@ func (s *routeState) roadPalette(c *ui.Context, disabled bool) {
 		// Any palette choice, including that tile, resumes painting.
 		selected = -1
 	}
-	r.tiles.Selected = &selected
+	tile := ui.NewSignal(selected)
 	label := locales.WorldmapRoadTile()
-	r.tiles.Label = func(index int) string {
-		return fmt.Sprintf("%s %02X", label, index)
+	indices := make([]int, len(r.palette))
+	for i := range indices {
+		indices[i] = i
 	}
-	ui.GridView(c.Key("road-palette"), &r.tiles, len(r.palette), 30, 28, func(index int) {
-		ui.Box(c).
-			Fill().
-			Center().
-			Tooltip(r.tiles.Label(index)).
+	ui.GridView(indices, func(i int) int { return i }, func(index int, _ ui.ListRow) {
+		ui.Box().
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).
+			Tooltip(fmt.Sprintf("%s %02X", label, index)).
 			Children(func() {
-				ui.Image(c, r.palette[index]).Size(24, 24)
+				ui.Image(r.palette[index]).
+					Style(style.Width(24), style.Height(24))
 			})
 	}).
+		CellSize(30, 28).
+		Select(tile).
+		TrackScroll(binding.Scroll(&r.tiles)).
+		Key("road-palette").
 		Label(label).
-		Height(96).
-		WidthPercent(100).
-		Shrink(0).
+		Style(style.Height(96), style.Width(style.Percent(
+			100)), style.NoShrink(true)).
 		Disabled(disabled).
 		OnChange(func() {
-			r.brush.Tile = selected
+			r.brush.Tile = tile.Peek()
+			binding.Changed()
 			r.tool = int(roadPaint)
 			s.clearRoadGesture()
 		})
@@ -242,7 +244,6 @@ func (s *routeState) roadPalette(c *ui.Context, disabled bool) {
 // roadInput accumulates one gesture. The domain joins sparse samples;
 // no ROM or draft writes occur before release. Cancellation discards the stroke.
 func (p *Page) roadInput(
-	c *ui.Context,
 	canvas ui.Element,
 	s *routeState,
 	scale float32,
@@ -254,32 +255,24 @@ func (p *Page) roadInput(
 		s.clearRoadGesture()
 		return false
 	}
-	canvas.Focusable().Bind(&r.canvas).Disabled(disabled)
+	canvas.Focusable().Ref(&r.canvas).Disabled(disabled)
 	if r.restoreFocus && !disabled {
-		r.canvas.Focus(c)
+		r.canvas.Focus()
 		r.restoreFocus = false
 	}
-	canvas.OnShortcut(
-		0,
-		ui.KeyEscape,
-		func() {
-			r.stroke = nil
-			r.canceled = true
-		},
-	)
+	canvas.OnShortcut(0, ui.KeyEscape, binding.Action(func() {
+		r.stroke = nil
+		r.canceled = true
+	}))
 	if disabled {
 		s.clearRoadGesture()
 		return true
 	}
 	if roadTool(r.tool) == roadPan {
-		if dx, dy, dragging := canvas.Dragged(); dragging {
-			p.routes.canvas.scroll.X -= dx
-			p.routes.canvas.scroll.Y -= dy
-		}
-		canvas.Cursor(ui.CursorGrab)
+		binding.Pan(canvas, binding.Scroll(&p.routes.canvas.scroll), nil)
 		return true
 	}
-	canvas.Cursor(ui.CursorCrosshair)
+	canvas.Style(style.Cursor(style.CursorCrosshair))
 	for _, move := range []struct {
 		key    ui.Key
 		offset image.Point
@@ -289,15 +282,15 @@ func (p *Page) roadInput(
 		{ui.KeyUp, image.Pt(0, -1)},
 		{ui.KeyDown, image.Pt(0, 1)},
 	} {
-		canvas.OnShortcut(0, move.key, func() {
+		canvas.OnShortcut(0, move.key, binding.Action(func() {
 			point := r.selection.Add(move.offset)
 			if _, ok := road.Cell(point.X, point.Y); ok {
 				r.selection = point
 				r.selected = true
 			}
-		})
+		}))
 	}
-	canvas.OnShortcut(0, ui.KeySpace, func() {
+	canvas.OnShortcut(0, ui.KeySpace, binding.Action(func() {
 		if p.state.Busy || !s.draft.Current(p.state.Session.WorldMap) ||
 			!r.selected {
 			return
@@ -312,58 +305,69 @@ func (p *Page) roadInput(
 		}
 		s.err = road.Stroke([]image.Point{r.selection}, cell)
 		s.plan = nil
+	}))
+	var active bool
+	ui.OnCleanup(func() {
+		if active {
+			s.clearRoadGesture()
+		}
 	})
-	x, y, over := canvas.PointerPosition()
-	point := image.Pt(
-		int(x/(worldmap.RoadTileSize*scale)),
-		int(y/(worldmap.RoadTileSize*scale)),
-	)
-	_, valid := road.Cell(point.X, point.Y)
-	if roadTool(r.tool) == roadPick {
-		if canvas.Clicked() && over && valid {
+	canvas.OnPointer(func(e ui.PointerEvent) {
+		if e.Kind == ui.PointerCancel {
+			active = false
+			s.clearRoadGesture()
+			canvas.Repaint()
+			return
+		}
+		if e.Button != 0 {
+			return
+		}
+		if e.Kind == ui.PointerPress {
+			s.clearRoadGesture()
+			active = true
+		}
+		if !active || r.canceled || p.state.Busy ||
+			!s.draft.Current(p.state.Session.WorldMap) {
+			return
+		}
+		point := image.Pt(
+			int(e.X/(worldmap.RoadTileSize*scale)),
+			int(e.Y/(worldmap.RoadTileSize*scale)),
+		)
+		_, valid := road.Cell(point.X, point.Y)
+		if e.X >= 0 && e.Y >= 0 && valid {
 			r.selection, r.selected = point, true
-			p.pickRoad(s, road, point)
+			if roadTool(r.tool) == roadPick {
+				if e.Kind == ui.PointerRelease {
+					p.pickRoad(s, road, point)
+				}
+			} else {
+				if len(r.stroke) == 0 {
+					r.strokeTool = roadTool(r.tool)
+					r.strokeBrush = r.brush
+				}
+				if len(r.stroke) == 0 || r.stroke[len(r.stroke)-1] != point {
+					r.stroke = append(r.stroke, point)
+				}
+			}
 		}
-		return true
-	}
-	_, _, pressed := canvas.Dragged()
-	if r.canceled {
-		if !pressed {
-			r.canceled = false
+		canvas.Repaint()
+		if e.Kind != ui.PointerRelease {
+			return
 		}
-		return true
-	}
-	if pressed {
-		if !over || !valid {
-			return true
-		}
-		if len(r.stroke) == 0 {
-			r.strokeTool = roadTool(r.tool)
-			r.strokeBrush = r.brush
-		}
-		if len(r.stroke) == 0 || r.stroke[len(r.stroke)-1] != point {
-			r.stroke = append(r.stroke, point)
-		}
-		r.selection, r.selected = point, true
-		return true
-	}
-	if len(r.stroke) > 0 {
-		clicked := canvas.Clicked()
-		_, _, released := canvas.DragEnded()
+		active = false
 		samples := slices.Clone(r.stroke)
 		cell := r.strokeBrush
 		if r.strokeTool == roadErase {
 			cell = worldmap.RoadCell{}
 		}
 		s.clearRoadGesture()
-		if !clicked && !released {
-			return true
-		}
-		if !p.state.Busy && s.draft.Current(p.state.Session.WorldMap) {
+		if len(samples) > 0 {
 			s.err = road.Stroke(samples, cell)
 			s.plan = nil
 		}
-	}
+		binding.Changed()
+	})
 	return true
 }
 
@@ -383,7 +387,7 @@ func (s *routeState) roadOverlay(
 	p *ui.Painter,
 	r ui.Rect,
 	scale float32,
-	accent ui.Color,
+	accent style.Color,
 ) {
 	v := &s.road
 	size := float32(worldmap.RoadTileSize) * scale
@@ -423,13 +427,13 @@ func (s *routeState) roadOverlay(
 		if v.strokeTool == roadPaint && v.brushBitmap != nil {
 			p.Image(v.brushBitmap, at, ui.FillBox)
 		}
-		p.Stroke(at, accent, 0, 1)
+		p.Border(at, accent, 1, 0)
 		if v.strokeTool == roadErase {
 			p.Line(at.X, at.Y, at.X+at.W, at.Y+at.H, 1, accent)
 		}
 	}
 	if v.selected && roadTool(v.tool) != roadInspect {
-		p.Stroke(box(v.selection), ui.RGB(255, 255, 255), 0, 3)
-		p.Stroke(box(v.selection), accent, 0, 1)
+		p.Border(box(v.selection), style.RGB(255, 255, 255), 3, 0)
+		p.Border(box(v.selection), accent, 1, 0)
 	}
 }

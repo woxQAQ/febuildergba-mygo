@@ -5,10 +5,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/sound"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -22,19 +24,17 @@ type operandKey struct {
 // tracks lists the command streams the song's header names and offers the selected
 // one for editing. The walk is the only way to know a track's extent, so a stream
 // that does not reach FINE is listed as read only rather than guessed at.
-func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
+func (p *Page) tracks(current *entry, song sound.Song) {
 	views, err := current.draft.Tracks(song.ID)
 	if err != nil || len(views) == 0 {
-		ui.Column(c.Key("song-tracks-empty")).
-			Grow(1).
-			MinHeight(0).
+		ui.Column().Key("song-tracks-empty").
+			Style(style.Grow(1), style.MinHeight(0)).
 			Children(func() {
-				ui.Text(c, locales.SongTrackNone()).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.SongTrackNone()).
+					Style(style.TextColor(style.Palette.TextMuted))
 				if err != nil {
-					ui.Text(c, components.ErrorText(err)).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
+					ui.Text(components.ErrorText(err)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 				}
 			})
 		return
@@ -54,25 +54,25 @@ func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 			ID:    "track",
 			Title: locales.SongTrackIndex(),
 			Width: 52,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "notes",
 			Title: locales.SongTrackNotes(),
 			Width: 60,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "ticks",
 			Title: locales.SongTrackTicks(),
 			Width: 68,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "bytes",
 			Title: locales.SongTrackBytes(),
 			Width: 64,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:       "address",
@@ -81,23 +81,22 @@ func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 		},
 	}
 	current.trackList.Selected = &current.track
-	ui.Table(c.Key("track-rows"), &current.trackList, columns, len(views),
+	binding.Table(&current.trackList, columns, len(views),
 		func(row, column int) {
 			view := views[row]
 			switch column {
 			case 0:
-				muted := view.Index < 64 && (status.TrackMask&(1<<view.Index)) != 0
+				muted := view.Index < 64 &&
+					(status.TrackMask&(1<<view.Index)) != 0
 				icon := icons.Lucide.Volume2()
 				if muted {
 					icon = icons.Lucide.VolumeX()
 				}
 				components.ActionToggle(
-					c.Key(view.Index),
 					&muted,
 					icon,
 					locales.SongTrackMute(),
-				).
-					Size(24, 22).
+				).Style(style.Width(24), style.Height(22)).
 					Disabled(p.state.Busy || p.Playback.SetTrackMuted == nil).
 					OnChange(func() {
 						if p.Playback.SetTrackMuted != nil {
@@ -105,51 +104,47 @@ func (p *Page) tracks(c *ui.Context, current *entry, song sound.Song) {
 						}
 					})
 			case 1:
-				ui.Textf(c, "%d", view.Index).FontFeatures("tnum")
+				ui.Textf("%d", view.Index).Style(style.FontFeatures("tnum"))
 			case 2:
-				ui.Textf(c, "%d", view.Notes).FontFeatures("tnum")
+				ui.Textf("%d", view.Notes).Style(style.FontFeatures("tnum"))
 			case 3:
-				ui.Textf(c, "%d", view.Ticks).FontFeatures("tnum")
+				ui.Textf("%d", view.Ticks).Style(style.FontFeatures("tnum"))
 			case 4:
-				ui.Textf(c, "%d", view.End-view.At).FontFeatures("tnum")
+				ui.Textf("%d", view.End-view.At).
+					Style(style.FontFeatures("tnum"))
 			case 5:
 				element := components.TableCell(
-					c,
 					fmt.Sprintf("0x%08X", view.Address),
-				).Font("monospace")
+				).Style(style.Font("monospace"))
 				if view.Err != nil {
-					element.TextColor(c.Theme().Danger).
+					element.Style(style.TextColor(style.Palette.Danger)).
 						Tooltip(locales.SongTrackUnreadable())
 				} else if view.Edited {
 					element.Tooltip(locales.SongTrackEdited())
 				}
 			}
-		}).Shrink(0).Height(float32(min(150, max(66, (len(views)+1)*30))))
-	p.commands(c, current, song.ID, views[current.track])
+		}).Key("track-rows").
+		Style(style.NoShrink(true), style.Height(float32(min(150, max(66, (len(views)+1)*30)))))
+	p.commands(current, song.ID, views[current.track])
 }
 
 // commands shows the selected stream's commands and the fields of the one the
 // operator picked. A command the draft added has no bytes yet, so its offset reads as
 // pending rather than as a place in the image.
 func (p *Page) commands(
-	c *ui.Context,
 	current *entry,
 	songID int,
 	view sound.TrackView,
 ) {
 	if !view.Editable {
-		ui.Column(c.Key("song-commands-read-only")).
-			Grow(1).
-			MinHeight(0).
-			Gap(4).
+		ui.Column().Key("song-commands-read-only").
+			Style(style.Grow(1), style.MinHeight(0), style.Gap(4)).
 			Children(func() {
-				ui.Text(c, locales.SongTrackReadOnly()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.SongTrackReadOnly()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 				if view.Err != nil {
-					ui.Text(c, components.ErrorText(view.Err)).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().Danger)
+					ui.Text(components.ErrorText(view.Err)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 				}
 			})
 		return
@@ -162,7 +157,7 @@ func (p *Page) commands(
 			ID:    "index",
 			Title: "#",
 			Width: 44,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "kind",
@@ -178,7 +173,7 @@ func (p *Page) commands(
 			ID:    "wait",
 			Title: locales.SongCommandWait(),
 			Width: 84,
-			Align: ui.End,
+			Align: style.End,
 		},
 		{
 			ID:    "offset",
@@ -187,37 +182,37 @@ func (p *Page) commands(
 		},
 	}
 	current.commandList.Selected = &current.command
-	ui.Table(c.Key("command-rows"), &current.commandList, columns,
+	binding.Table(&current.commandList, columns,
 		len(view.Commands), func(row, column int) {
 			command := view.Commands[row]
 			switch column {
 			case 0:
-				ui.Textf(c, "%d", row).FontFeatures("tnum")
+				ui.Textf("%d", row).Style(style.FontFeatures("tnum"))
 			case 1:
-				components.TableCell(c, commandKindLabel(command.Kind()))
+				components.TableCell(commandKindLabel(command.Kind()))
 			case 2:
-				components.TableCell(c, operandsText(command)).
-					Font("monospace")
+				components.TableCell(operandsText(command)).
+					Style(style.Font("monospace"))
 			case 3:
-				ui.Textf(c, "%d", command.Wait).FontFeatures("tnum")
+				ui.Textf("%d", command.Wait).Style(style.FontFeatures("tnum"))
 			case 4:
 				if command.At < 0 {
-					components.TableCell(c, locales.SongCommandPending()).
-						TextColor(c.Theme().TextMuted)
+					components.TableCell(locales.SongCommandPending()).
+						Style(style.TextColor(style.Palette.TextMuted))
 					return
 				}
-				components.TableCell(c, fmt.Sprintf("0x%06X", command.At)).
-					Font("monospace")
+				components.TableCell(fmt.Sprintf("0x%06X", command.At)).
+					Style(style.Font("monospace"))
 			}
-		}).Grow(1).Height(0).MinHeight(88)
-	p.commandForm(c, current, songID, view)
+		}).Key("command-rows").
+		Style(style.Grow(1), style.Height(0), style.MinHeight(88))
+	p.commandForm(current, songID, view)
 }
 
 // commandForm edits the selected command and offers the sequence edits this slice
 // supports. Inserting a template rather than arbitrary bytes keeps every command the
 // draft writes one the pinned parser can read back.
 func (p *Page) commandForm(
-	c *ui.Context,
 	current *entry,
 	songID int,
 	view sound.TrackView,
@@ -242,69 +237,79 @@ func (p *Page) commandForm(
 			}
 		}
 	}
-	ui.Column(c.Key("command-form")).Shrink(0).Gap(6).Children(func() {
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.End).Children(func() {
-			if limit := command.TypeLimit(); limit.Max > 0 {
-				p.commandTypeField(c, current, songID, command, limit)
-			}
-			for index := range command.Operands {
-				p.commandOperandField(c, current, songID, command, index)
-			}
+	ui.Column().
+		Key("command-form").
+		Style(style.NoShrink(true), style.Gap(6)).
+		Children(func() {
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.End)).
+				Children(func() {
+					if limit := command.TypeLimit(); limit.Max > 0 {
+						p.commandTypeField(current, songID, command, limit)
+					}
+					for index := range command.Operands {
+						p.commandOperandField(current, songID, command, index)
+					}
+				})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.NoShrink(true)).
+				Children(func() {
+					insertion := current.command + 1
+					ui.Button(locales.SongCommandAddNote()).
+						Key("command-add-note").
+						Tooltip(locales.SongCommandAddNoteHint()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							p.insertCommand(
+								current,
+								songID,
+								insertion,
+								sound.CommandValue{
+									Type:     0xD0,
+									Operands: []int{0x3C, 0x64},
+								},
+							)
+						}))
+					ui.Button(locales.SongCommandAddWait()).
+						Key("command-add-wait").
+						Tooltip(locales.SongCommandAddWaitHint()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							p.insertCommand(
+								current,
+								songID,
+								insertion,
+								sound.CommandValue{
+									Type: 0x98,
+								},
+							)
+						}))
+					ui.Button(locales.SongCommandDelete()).
+						Key("command-delete").
+						Tooltip(locales.SongCommandDeleteHint()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							current.err = current.draft.DeleteCommand(
+								songID,
+								current.track,
+								current.command,
+							)
+							current.plan = nil
+							p.state.Report("editor.operation", current.err)
+						}))
+					ui.Button(locales.SongCommandReset()).Key("command-reset").
+						Tooltip(locales.SongCommandResetHint()).
+						Disabled(p.state.Busy || !view.Edited).
+						OnClick(binding.Action(func() {
+							current.err = current.draft.ResetTrack(
+								songID,
+								current.track,
+							)
+							current.plan = nil
+							p.state.Report("editor.operation", current.err)
+						}))
+				})
 		})
-		ui.Row(c).Wrap().Gap(8).Shrink(0).Children(func() {
-			insertion := current.command + 1
-			ui.Button(c.Key("command-add-note"), locales.SongCommandAddNote()).
-				Tooltip(locales.SongCommandAddNoteHint()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					p.insertCommand(
-						current,
-						songID,
-						insertion,
-						sound.CommandValue{
-							Type:     0xD0,
-							Operands: []int{0x3C, 0x64},
-						},
-					)
-				})
-			ui.Button(c.Key("command-add-wait"), locales.SongCommandAddWait()).
-				Tooltip(locales.SongCommandAddWaitHint()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					p.insertCommand(
-						current,
-						songID,
-						insertion,
-						sound.CommandValue{
-							Type: 0x98,
-						},
-					)
-				})
-			ui.Button(c.Key("command-delete"), locales.SongCommandDelete()).
-				Tooltip(locales.SongCommandDeleteHint()).
-				Disabled(p.state.Busy).
-				OnClick(func() {
-					current.err = current.draft.DeleteCommand(
-						songID,
-						current.track,
-						current.command,
-					)
-					current.plan = nil
-					p.state.Report("editor.operation", current.err)
-				})
-			ui.Button(c.Key("command-reset"), locales.SongCommandReset()).
-				Tooltip(locales.SongCommandResetHint()).
-				Disabled(p.state.Busy || !view.Edited).
-				OnClick(func() {
-					current.err = current.draft.ResetTrack(
-						songID,
-						current.track,
-					)
-					current.plan = nil
-					p.state.Report("editor.operation", current.err)
-				})
-		})
-	})
 }
 
 // insertCommand adds one command after the selected one. The read-back check refuses
@@ -327,58 +332,58 @@ func (p *Page) insertCommand(
 // commandTypeField edits the command's own byte, which is how a note's length and a
 // wait's index are changed.
 func (p *Page) commandTypeField(
-	c *ui.Context,
 	current *entry,
 	songID int,
 	command sound.Command,
 	limit sound.OperandLimit,
 ) {
 	label := commandTypeTitle(limit.Kind)
-	ui.Column(c.Key("command-type")).Width(116).Gap(3).Children(func() {
-		ui.Text(c, label).
-			FontSize(components.FontCaption).
-			SingleLine().
-			Tooltip(label)
-		input := components.TextDraft(
-			p.state,
-			ui.TextInput(c, &current.commandType.text).
-				Label(label).
-				Font("monospace").
-				Disabled(p.state.Busy),
-		)
-		if current.commandType.invalid {
-			input.Error(locales.GameInvalidValue())
-		}
-		input.OnChange(func() {
-			current.plan = nil
-			current.commandType.invalid = true
-			parsed, err := strconv.ParseUint(
-				strings.TrimPrefix(
-					strings.TrimPrefix(
-						strings.TrimSpace(current.commandType.text),
-						"0x",
-					),
-					"0X",
-				),
-				16,
-				8,
+	ui.Column().
+		Key("command-type").
+		Style(style.Width(116), style.Gap(3)).
+		Children(func() {
+			ui.Text(label).
+				Style(style.FontSize(components.FontCaption), style.SingleLine(true)).
+				Tooltip(label)
+			input := components.TextDraft(
+				p.state,
+				binding.Text(&current.commandType.text, ui.TextInput).
+					Label(label).
+					Style(style.Font("monospace")).
+					Disabled(p.state.Busy),
 			)
-			if err == nil && current.draft.SetType(
-				songID,
-				current.track,
-				current.command,
-				byte(parsed),
-			) == nil {
-				current.commandType.invalid = false
+			if current.commandType.invalid {
+				input.Error(locales.GameInvalidValue())
 			}
+			input.OnChange(func() {
+				current.plan = nil
+				current.commandType.invalid = true
+				parsed, err := strconv.ParseUint(
+					strings.TrimPrefix(
+						strings.TrimPrefix(
+							strings.TrimSpace(current.commandType.text),
+							"0x",
+						),
+						"0X",
+					),
+					16,
+					8,
+				)
+				if err == nil && current.draft.SetType(
+					songID,
+					current.track,
+					current.command,
+					byte(parsed),
+				) == nil {
+					current.commandType.invalid = false
+				}
+			})
 		})
-	})
 }
 
 // commandOperandField edits one operand. The limit comes from the command's own form,
 // so a value that would change the command's width is refused instead of written.
 func (p *Page) commandOperandField(
-	c *ui.Context,
 	current *entry,
 	songID int,
 	command sound.Command,
@@ -395,26 +400,25 @@ func (p *Page) commandOperandField(
 	if limit.Kind == sound.OperandTarget {
 		width = 136
 	}
-	ui.Column(c.Key(operandKey{
+	ui.Column().Key(operandKey{
 		operand: index,
-	})).
-		Width(width).
-		Gap(3).
+	}).
+		Style(style.Width(width), style.Gap(3)).
 		Children(func() {
-			ui.Text(c, label).
-				FontSize(components.FontCaption).
-				SingleLine().
+			ui.Text(label).
+				Style(style.FontSize(components.FontCaption), style.SingleLine(true)).
 				Tooltip(label)
 			input := components.TextDraft(
 				p.state,
-				ui.TextInput(c, &state.text).
+				binding.Text(&state.text, ui.TextInput).
 					Label(label).
 					Disabled(p.state.Busy),
 			)
 			if limit.Kind == sound.OperandTarget {
-				input.Font("monospace")
+				input.Style(style.Font("monospace"))
 			} else {
-				input.FontFeatures("tnum").TextAlign(ui.End)
+				input.Style(style.FontFeatures("tnum")).
+					Style(style.TextAlign(style.End))
 			}
 			if state.invalid {
 				input.Error(locales.GameInvalidValue())

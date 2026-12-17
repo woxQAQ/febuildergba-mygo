@@ -5,6 +5,9 @@
   "main": "./cmd/app",
   "out": "build",
   "icon": "resources/icon.png",
+  "linux": {
+    "webview": false
+  },
   "i18n": {
     "dir": "internal/locales",
     "source": "en"

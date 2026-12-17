@@ -7,11 +7,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
@@ -36,7 +38,7 @@ type (
 		rows     []quote.Entry
 		filtered []int
 		selected int
-		list     ui.ListState
+		list     binding.Cursor
 		scripts  map[uint64]bool
 		editText *textNavigation
 	}
@@ -216,10 +218,10 @@ func (p *Page) OpenUnit(kind quote.Kind, unitID int) {
 	entry := p.draft(p.tables[target])
 	entry.selected = 0
 	entry.filtered = nil
-	entry.list = ui.ListState{}
+	entry.list = binding.Cursor{}
 	p.filter(entry)
 	if len(entry.filtered) > 0 {
-		entry.list.ScrollTo(0, ui.Center)
+		entry.list.ScrollTo(0, style.Center)
 	}
 }
 
@@ -331,7 +333,7 @@ func (p *Page) filter(entry *tableState) {
 	}
 }
 
-func (p *Page) View(c *ui.Context) {
+func (p *Page) View() {
 	p.refreshTables()
 	if len(p.tables) == 0 {
 		return
@@ -341,195 +343,192 @@ func (p *Page) View(c *ui.Context) {
 	entry := p.draft(table)
 	p.filter(entry)
 	p.sidebar.Render(
-		c,
 		p.state,
 		components.SidebarWide,
 		func() {
-			p.navigation(c, entry)
+			p.navigation(entry)
 		},
 		func() {
-			p.detail(c, table, entry)
+			p.detail(table, entry)
 		},
 	)
-	p.textChoiceView(c)
+	p.textChoiceView()
 }
 
-func (p *Page) navigation(c *ui.Context, entry *tableState) {
-	ui.Column(c.Key("navigation")).Fill().Padding(12).Gap(8).Children(func() {
-		labels := make([]string, len(p.tables))
-		for i, table := range p.tables {
-			labels[i] = p.tableLabel(table.Kind)
-		}
-		if !slices.Contains(labels, p.categoryChoice) {
-			p.categoryChoice = labels[p.category]
-		}
-		if len(p.tables) > 1 {
-			ui.Select(c, &p.categoryChoice, labels).
-				Label(locales.QuoteTable()).
-				Disabled(p.state.Busy).
-				OnChange(func() {
-					if index := slices.Index(
-						labels,
-						p.categoryChoice,
-					); index >= 0 {
-						p.category = index
-						p.query = ""
-					}
-				})
-		}
-		p.battleFilter(c, entry)
-		components.TextDraft(
-			p.state,
-			ui.SearchField(c.Key("quote-search"), &p.query).
-				Label(locales.QuoteSearch()).
-				Placeholder(locales.QuoteSearch()).
-				Tooltip(locales.QuoteSearchHelp()).
-				Disabled(p.state.Busy),
-		)
-		if p.filterUnit > 0 && p.filterUnit <= 255 {
-			unitID := uint32(p.filterUnit) // #nosec G115 -- Character IDs are bounded above.
-			ui.Row(c.Key("unit-filter")).
-				Gap(6).
-				AlignItems(ui.Center).
-				Children(func() {
-					ui.Textf(c, "%02X · %s", p.filterUnit, p.unitName(unitID)).
-						FontSize(components.FontCaption).
-						SingleLine().
-						Grow(1).
-						MinWidth(0)
-					ui.Button(c, locales.QuoteAllEntries()).
-						Height(24).
-						Disabled(p.state.Busy).
-						OnClick(func() {
-							p.filterUnit = 0
-						})
-				})
-		}
-		entry.list.Selected = &entry.selected
-		entry.list.Key = func(index int) any {
-			return entry.rows[entry.filtered[index]].ID
-		}
-		list := ui.Table(c.Key(entry), &entry.list, []ui.TableColumn{
-			{
-				ID:    "quote",
-				Title: locales.QuoteRecords(),
-			},
-		}, len(entry.filtered), func(row, _ int) {
-			p.listRow(c, entry, entry.filtered[row])
-		}).
-			Label(locales.QuoteRecords()).
-			Disabled(p.state.Busy)
-		list.Grow(1)
-		// Keyed lists can clear selection when a deleted row disappears.
-		entry.selected = min(max(0, entry.selected), len(entry.filtered)-1)
-		if entry.draft != nil {
-			ui.Row(c.Key("list-actions")).
-				Wrap().
-				Gap(8).
-				AlignItems(ui.Center).
-				Children(func() {
-					p.structure(
-						c,
-						entry,
-						p.state.Busy ||
-							!entry.draft.Current(p.state.Session.Quotes),
-					)
-					ui.Box(c).Grow(1)
-					components.RecordCount(c, len(entry.filtered))
-				})
-		}
-		if len(entry.filtered) == 0 {
-			ui.Text(c, locales.QuoteNoMatches()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-		}
-	})
+func (p *Page) navigation(entry *tableState) {
+	ui.Column().
+		Key("navigation").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+		Children(func() {
+			labels := make([]string, len(p.tables))
+			for i, table := range p.tables {
+				labels[i] = p.tableLabel(table.Kind)
+			}
+			if !slices.Contains(labels, p.categoryChoice) {
+				p.categoryChoice = labels[p.category]
+			}
+			if len(p.tables) > 1 {
+				binding.Choice(&p.categoryChoice, labels).
+					Label(locales.QuoteTable()).
+					Disabled(p.state.Busy).
+					OnChange(func() {
+						if index := slices.Index(
+							labels,
+							p.categoryChoice,
+						); index >= 0 {
+							p.category = index
+							p.query = ""
+						}
+					})
+			}
+			p.battleFilter(entry)
+			components.TextDraft(
+				p.state,
+				binding.Text(&p.query, ui.SearchField).
+					Placeholder(locales.QuoteSearch()).Key("quote-search").
+					Label(locales.QuoteSearch()).
+					Tooltip(locales.QuoteSearchHelp()).
+					Disabled(p.state.Busy),
+			)
+			if p.filterUnit > 0 && p.filterUnit <= 255 {
+				unitID := uint32(
+					p.filterUnit,
+				) // #nosec G115 -- Character IDs are bounded above.
+				ui.Row().Key("unit-filter").
+					Style(style.Gap(6), style.Align(style.Center)).
+					Children(func() {
+						ui.Textf("%02X · %s", p.filterUnit, p.unitName(unitID)).
+							Style(style.FontSize(components.FontCaption), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+						ui.Button(locales.QuoteAllEntries()).
+							Style(style.Height(24)).
+							Disabled(p.state.Busy).
+							OnClick(binding.Action(func() {
+								p.filterUnit = 0
+							}))
+					})
+			}
+			entry.list.Selected = &entry.selected
+			entry.list.Key = func(index int) any {
+				return entry.rows[entry.filtered[index]].ID
+			}
+			list := binding.Table(&entry.list, []ui.TableColumn{
+				{
+					ID:    "quote",
+					Title: locales.QuoteRecords(),
+				},
+			}, len(entry.filtered), func(row, _ int) {
+				p.listRow(entry, entry.filtered[row])
+			}).Key(entry).
+				Label(locales.QuoteRecords()).
+				Disabled(p.state.Busy)
+			list.Style(style.Grow(1))
+			// Keyed lists can clear selection when a deleted row disappears.
+			entry.selected = min(max(0, entry.selected), len(entry.filtered)-1)
+			if entry.draft != nil {
+				ui.Row().Key("list-actions").
+					Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+					Children(func() {
+						p.structure(
+							entry,
+							p.state.Busy ||
+								!entry.draft.Current(p.state.Session.Quotes),
+						)
+						ui.Box().Style(style.Grow(1))
+						components.RecordCount(len(entry.filtered))
+					})
+			}
+			if len(entry.filtered) == 0 {
+				ui.Text(locales.QuoteNoMatches()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			}
+		})
 }
 
-func (p *Page) detail(c *ui.Context, table quote.Table, entry *tableState) {
+func (p *Page) detail(table quote.Table, entry *tableState) {
 	if !defeatTable(table.Kind) {
-		p.battleDetail(c, table, entry)
+		p.battleDetail(table, entry)
 		return
 	}
 	state, s := p.state, p.state.Session
 	stale := entry.draft == nil || !entry.draft.Current(s.Quotes)
 	disabled := stale || state.Busy
-	available := components.ContentWidth(c, p.state, p.sidebar.Width(), 32)
-	ui.Scroll(c.Key(entry)).Fill().Padding(16).Gap(12).Children(func() {
-		components.PageHeader(c.Key("defeat-header"), components.PageHeaderOptions{
-			Title:     p.tableLabel(table.Kind),
-			HelpTitle: locales.QuoteMatchingRules(),
-			Help:      p.tableHelp(table.Kind),
-		})
-		components.InlineError(c, entry.err)
-		if stale && entry.draft != nil {
-			components.StaleBanner(c.Key("stale"), locales.DeployStale())
-		}
-		if entry.draft == nil {
-			p.actions(c, entry, stale)
-			return
-		}
-		index := entry.index()
-		if index < 0 {
-			ui.Text(c, locales.QuoteNoMatches()).
-				TextColor(c.Theme().TextMuted)
-			p.actions(c, entry, stale)
-			return
-		}
-		row := entry.rows[index]
-		ui.Column(c.Key(row.ID)).Gap(12).Children(func() {
-			components.FieldFlow(c.Key("defeat-meta")).AlignItems(ui.Start).Children(func() {
+	available := components.ContentWidth(p.state, p.sidebar.Width(), 32)
+	binding.ScrollView(entry).
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(12)).
+		Children(func() {
+			components.PageHeader(components.PageHeaderOptions{
+				Title:     p.tableLabel(table.Kind),
+				HelpTitle: locales.QuoteMatchingRules(),
+				Help:      p.tableHelp(table.Kind),
+			})
+			components.InlineError(entry.err)
+			if stale && entry.draft != nil {
+				components.StaleBanner(locales.DeployStale())
+			}
+			if entry.draft == nil {
+				p.actions(entry, stale)
+				return
+			}
+			index := entry.index()
+			if index < 0 {
+				ui.Text(locales.QuoteNoMatches()).
+					Style(style.TextColor(style.Palette.TextMuted))
+				p.actions(entry, stale)
+				return
+			}
+			row := entry.rows[index]
+			ui.Column().Key(row.ID).Style(style.Gap(12)).Children(func() {
+				components.FieldFlow().
+					Style(style.Align(style.Start)).
+					Children(func() {
+						for _, field := range entry.draft.Fields() {
+							if field.ID == quote.Text ||
+								field.ID == quote.FinalText ||
+								field.ID == quote.Script {
+								continue
+							}
+							fieldWidth := float32(280)
+							if field.ID == quote.Flag {
+								fieldWidth = 116
+							}
+							ui.Column().Key(field.ID).
+								Style(style.Width(fieldWidth), style.MaxWidth(style.Percent(
+									100))).
+								Children(func() {
+									p.field(
+										entry,
+										field,
+										disabled,
+										fieldWidth,
+										true,
+									)
+								})
+						}
+					})
+				p.dialogueBody(entry, index, disabled)
 				for _, field := range entry.draft.Fields() {
-					if field.ID == quote.Text ||
-						field.ID == quote.FinalText ||
-						field.ID == quote.Script {
-						continue
+					if field.ID == quote.FinalText {
+						p.field(
+							entry,
+							field,
+							disabled,
+							available,
+							true,
+						)
 					}
-					fieldWidth := float32(280)
-					if field.ID == quote.Flag {
-						fieldWidth = 116
-					}
-					ui.Column(c.Key(field.ID)).
-						Width(fieldWidth).
-						MaxWidthPercent(100).
-						Children(func() {
-							p.field(
-								c,
-								entry,
-								field,
-								disabled,
-								fieldWidth,
-								true,
-							)
-						})
 				}
 			})
-			p.dialogueBody(c.Key("dialog"), entry, index, disabled)
-			for _, field := range entry.draft.Fields() {
-				if field.ID == quote.FinalText {
-					p.field(
-						c.Key(field.ID),
-						entry,
-						field,
-						disabled,
-						available,
-						true,
-					)
-				}
-			}
+			p.actions(entry, stale)
 		})
-		p.actions(c, entry, stale)
-	})
 }
 
 func (p *Page) addButton(
-	c *ui.Context,
 	entry *tableState,
 	disabled bool,
 ) ui.Element {
-	return components.ActionButton(c, icons.Lucide.Plus(), locales.QuoteAdd()).
+	return components.ActionButton(icons.Lucide.Plus(), locales.QuoteAdd()).
 		Disabled(disabled || len(entry.rows) >= quote.MaxEntries).
-		OnClick(func() {
+		OnClick(binding.Action(func() {
 			p.state.SetErr(p.addRecord(entry))
 			if p.state.Err == nil && p.filterUnit > 0 && p.filterUnit <= 255 {
 				p.state.SetErr(entry.draft.Set(
@@ -543,34 +542,34 @@ func (p *Page) addButton(
 				p.query = ""
 				p.selectIndex(entry, len(entry.draft.Entries())-1)
 			}
-		})
+		}))
 }
 
-func (p *Page) structure(c *ui.Context, entry *tableState, disabled bool) {
+func (p *Page) structure(entry *tableState, disabled bool) {
 	index := entry.index()
-	ui.Row(c).Wrap().Gap(6).Children(func() {
-		p.addButton(c, entry, disabled)
-		components.ActionButton(c, icons.Lucide.Copy(), locales.QuoteCopy()).
+	ui.Row().Style(style.Wrap(true), style.Gap(6)).Children(func() {
+		p.addButton(entry, disabled)
+		components.ActionButton(icons.Lucide.Copy(), locales.QuoteCopy()).
 			Disabled(disabled || index < 0 || entry.invalid() || len(entry.rows) >= quote.MaxEntries).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				p.state.SetErr(entry.draft.Duplicate(index))
 				if p.state.Err == nil {
 					entry.preview = nil
 					p.query = ""
 					p.selectIndex(entry, index+1)
 				}
-			})
-		components.ActionButton(c, icons.Lucide.Trash(), locales.QuoteDelete()).
+			}))
+		components.ActionButton(icons.Lucide.Trash(), locales.QuoteDelete()).
 			Disabled(disabled || index < 0).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				p.state.SetErr(entry.draft.Remove(index))
 				if p.state.Err == nil {
 					entry.preview = nil
 					entry.filtered = nil
 					entry.rows = entry.draft.Entries()
-					entry.list = ui.ListState{}
+					entry.list = binding.Cursor{}
 				}
-			})
+			}))
 		for _, direction := range []int{-1, 1} {
 			icon, caption := icons.Lucide.ArrowUp(), locales.MoveUp()
 			if direction > 0 {
@@ -581,15 +580,15 @@ func (p *Page) structure(c *ui.Context, entry *tableState, disabled bool) {
 				position < len(entry.filtered) {
 				destination = entry.filtered[position]
 			}
-			components.ActionButton(c.Key(direction), icon, caption).
+			components.ActionButton(icon, caption).
 				Tooltip(caption + "\n" + locales.QuoteOrderHelp()).
 				Disabled(disabled || index < 0 || destination < 0).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					p.state.SetErr(entry.draft.Move(index, destination))
 					if p.state.Err == nil {
 						entry.preview = nil
 					}
-				})
+				}))
 		}
 	})
 }
@@ -717,7 +716,6 @@ func (p *Page) fieldHelp(kind quote.Kind, field string) string {
 }
 
 func (p *Page) field(
-	c *ui.Context,
 	entry *tableState,
 	field quote.Field,
 	disabled bool,
@@ -736,15 +734,13 @@ func (p *Page) field(
 			entry.inputs[key] = current
 		}
 		label := fieldLabel(entry.draft.Kind(), field.ID)
-		ui.Column(c).Gap(4).Children(func() {
+		ui.Column().Style(style.Gap(4)).Children(func() {
 			if showLabel {
-				ui.Text(c, label).
-					FontSize(components.FontCaption).
-					Bold().
+				ui.Text(label).
+					Style(style.FontSize(components.FontCaption), style.FontWeight(style.Bold)).
 					Tooltip(p.fieldHelp(entry.draft.Kind(), field.ID))
 			}
 			components.TextReference(
-				c,
 				p.state,
 				&current.reference,
 				value,
@@ -779,29 +775,27 @@ func (p *Page) field(
 	}
 	label := fieldLabel(entry.draft.Kind(), field.ID)
 	help := p.fieldHelp(entry.draft.Kind(), field.ID)
-	ui.Column(c).Gap(4).Children(func() {
+	ui.Column().Style(style.Gap(4)).Children(func() {
 		if showLabel {
-			ui.Text(c, label).
-				FontSize(components.FontCaption).
-				Bold().
+			ui.Text(label).
+				Style(style.FontSize(components.FontCaption), style.FontWeight(style.Bold)).
 				Tooltip(help)
 		}
 		if extended {
-			ui.Text(c, locales.QuoteExtendedUnit()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.QuoteExtendedUnit()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		}
-		fieldRow := ui.Row(c).Gap(0).AlignItems(ui.Center)
+		fieldRow := ui.Row().Style(style.Gap(0), style.Align(style.Center))
 		if len(labels) == 0 {
-			fieldRow.Wrap().Gap(8)
+			fieldRow.Style(style.Wrap(true)).Style(style.Gap(8))
 		}
 		fieldRow.Children(func() {
 			if len(labels) > 0 {
 				components.TextDraft(
 					p.state,
-					ui.Combobox(c, &current.text, labels).
-						Width(max(100, width)).Grow(1).MinWidth(0).
-						MaxWidthPercent(100).
+					binding.Combobox(&current.text, labels).
+						Style(style.Width(max(100, width)), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(
+							100))).
 						Label(locales.QuoteEditor()+" / "+label).
 						Tooltip(help).
 						Disabled(disabled).
@@ -822,9 +816,9 @@ func (p *Page) field(
 			} else {
 				control := components.TextDraft(
 					p.state,
-					ui.TextInput(c, &current.text).
-						Width(min(200, max(100, width))).
-						MaxWidthPercent(100).
+					binding.Text(&current.text, ui.TextInput).
+						Style(style.Width(min(200, max(100, width))), style.MaxWidth(style.Percent(
+							100))).
 						Label(locales.QuoteEditor()+" / "+label).
 						Tooltip(help).
 						Disabled(disabled).
@@ -877,7 +871,6 @@ func (p *Page) field(
 				disabled := p.state.Busy || value == 0 || value > 255 ||
 					p.name(records.Units, value) == "" || p.openRecord == nil
 				components.ReferenceLink(
-					c,
 					locales.OpenReference(caption),
 					disabled,
 					func() {
@@ -897,7 +890,6 @@ func (p *Page) field(
 					) ||
 					p.name(records.Chapters, value) == "" || p.openRecord == nil
 				components.ReferenceLink(
-					c,
 					locales.OpenReference(caption),
 					disabled,
 					func() {
@@ -905,18 +897,17 @@ func (p *Page) field(
 					},
 				)
 			case quote.Script:
-				p.scriptLink(c, entry, index, p.state.Busy)
+				p.scriptLink(entry, index, p.state.Busy)
 			}
 		})
 		if current.invalid {
-			ui.Text(c, locales.QuoteInvalidInput()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
+			ui.Text(locales.QuoteInvalidInput()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 		}
 		if defeatTable(entry.draft.Kind()) {
 			if field.ID == quote.Flag && value == 0x65 {
-				ui.Text(c, locales.QuoteDeathHelp()).
-					FontSize(components.FontCaption)
+				ui.Text(locales.QuoteDeathHelp()).
+					Style(style.FontSize(components.FontCaption))
 			}
 			if field.ID == quote.Script && value == 0 &&
 				p.state.Session.Quotes.SilentDeath() {
@@ -925,15 +916,15 @@ func (p *Page) field(
 					quote.Text,
 				); err == nil &&
 					text == 0 {
-					ui.Text(c, locales.QuoteSilentDeath()).
-						FontSize(components.FontCaption)
+					ui.Text(locales.QuoteSilentDeath()).
+						Style(style.FontSize(components.FontCaption))
 				}
 			}
 		}
 	})
 }
 
-func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
+func (p *Page) actions(entry *tableState, stale bool) {
 	if next := entry.editText; next != nil {
 		index := entry.index()
 		id, err := entry.draft.Value(index, quote.Text)
@@ -949,11 +940,11 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 	if !modified && !invalid && !stale && entry.err == nil {
 		return
 	}
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		if invalid {
-			ui.Button(c, locales.QuoteInvalidInput()).
+			ui.Button(locales.QuoteInvalidInput()).
 				Disabled(p.state.Busy).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					for index, row := range entry.rows {
 						for key, input := range entry.inputs {
 							if key.row == row.ID && input.invalid {
@@ -965,91 +956,88 @@ func (p *Page) actions(c *ui.Context, entry *tableState, stale bool) {
 							}
 						}
 					}
-				})
+				}))
 		}
 		if entry.draft != nil {
-			ui.Button(c, locales.QuotePreview()).
+			ui.Button(locales.QuotePreview()).
 				Disabled(p.state.Busy || stale || !modified || invalid).
-				OnClick(func() {
+				OnClick(binding.Action(func() {
 					entry.editText = nil
 					preview, err := p.state.Session.Quotes.Plan(entry.draft)
 					entry.preview, entry.err = preview, err
 					p.state.SetErr(err)
-				})
+				}))
 		}
 		reload := locales.QuoteReload()
 		if modified || invalid {
 			reload = locales.DeployReload()
 		}
-		ui.Button(c, reload).
+		ui.Button(reload).
 			Disabled(p.state.Busy).
-			OnClick(func() {
+			OnClick(binding.Action(func() {
 				delete(p.drafts, p.tables[p.category].Kind)
-			})
+			}))
 	})
 	if plan := entry.preview; plan != nil {
-		components.ReviewSurface(c.Key("preview")).Children(func() {
-			ui.Textf(c, "%s · %d", p.tableLabel(entry.draft.Kind()), plan.Count()).
-				Bold()
-			ui.Textf(c, "0x%08X → 0x%08X", plan.Before(), plan.After()).
-				Font("monospace").
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted).
+		components.ReviewSurface().Children(func() {
+			ui.Textf("%s · %d", p.tableLabel(entry.draft.Kind()), plan.Count()).
+				Style(style.FontWeight(style.Bold))
+			ui.Textf("0x%08X → 0x%08X", plan.Before(), plan.After()).
+				Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
 				Selectable()
-			ui.Text(c, locales.QuotePreviewHelp()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.QuotePreviewHelp()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			for _, site := range plan.Pointers() {
-				ui.Textf(c, "0x%08X → 0x%08X", site, 0x08000000+plan.After()).
+				ui.Textf("0x%08X → 0x%08X", site, 0x08000000+plan.After()).
 					Selectable().
-					Font("monospace").
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+					Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
 			for _, kind := range plan.Shared() {
 				ui.Textf(
-					c,
 					"%s · %s",
 					locales.QuoteShared(),
 					locales.Label(string(kind)),
-				).FontSize(components.FontCaption)
+				).Style(style.FontSize(components.FontCaption))
 			}
-			ui.Text(c, locales.QuoteReferenceLimit()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				label := locales.QuoteApply()
-				if entry.editText != nil {
-					label = locales.QuoteApplyAndEdit()
-				}
-				ui.PrimaryButton(c, label).
-					Disabled(p.state.Busy || stale || entry.invalid() || !plan.Current(p.state.Session.Quotes)).
-					OnClick(func() {
-						next := entry.editText
-						p.state.SetErr(
-							p.state.Edit(
-								func() error {
-									return p.state.Session.Quotes.Apply(plan)
-								},
-							),
-						)
-						if p.state.Err == nil {
-							selected := entry.index()
-							delete(p.drafts, entry.draft.Kind())
-							fresh := p.draft(p.tables[p.category])
-							p.selectIndex(fresh, selected)
-							p.state.HistoryEpoch++
-							if next != nil && p.openText != nil {
-								p.openText(next.id)
+			ui.Text(locales.QuoteReferenceLimit()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					label := locales.QuoteApply()
+					if entry.editText != nil {
+						label = locales.QuoteApplyAndEdit()
+					}
+					ui.PrimaryButton(label).
+						Disabled(p.state.Busy || stale || entry.invalid() || !plan.Current(p.state.Session.Quotes)).
+						OnClick(binding.Action(func() {
+							next := entry.editText
+							p.state.SetErr(
+								p.state.ApplyDraft(
+									func() error {
+										return p.state.Session.Quotes.Apply(
+											plan,
+										)
+									},
+								),
+							)
+							if p.state.Err == nil {
+								selected := entry.index()
+								delete(p.drafts, entry.draft.Kind())
+								fresh := p.draft(p.tables[p.category])
+								p.selectIndex(fresh, selected)
+
+								if next != nil && p.openText != nil {
+									p.openText(next.id)
+								}
 							}
-						}
-					})
-				ui.Button(c, locales.Cancel()).
-					Disabled(p.state.Busy).
-					OnClick(func() {
-						entry.preview, entry.editText = nil, nil
-					})
-			})
+						}))
+					ui.Button(locales.Cancel()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							entry.preview, entry.editText = nil, nil
+						}))
+				})
 		})
 	}
 }

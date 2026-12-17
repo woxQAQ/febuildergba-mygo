@@ -5,12 +5,14 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/deployment"
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -28,14 +30,11 @@ type numberDraft struct {
 }
 
 func (v *Page) fields(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 ) {
-	ui.Row(c.Key("unit-fields")).
-		Wrap().
-		Gap(16).
-		AlignItems(ui.Start).
+	ui.Row().Key("unit-fields").
+		Style(style.Wrap(true), style.Gap(16), style.Align(style.Start)).
 		Children(func() {
 			for _, group := range []string{records.GroupGeneral, "deploy_position", "items", "deploy_ai"} {
 				var fields []deployment.Field
@@ -53,25 +52,21 @@ func (v *Page) fields(
 				case "deploy_ai":
 					basis = 220
 				}
-				ui.Column(c.Key(group)).
-					Basis(basis).
-					Grow(1).
-					MinWidth(0).
-					MaxWidthPercent(100).
-					Gap(6).
+				ui.Column().Key(group).
+					Style(style.Basis(basis), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(
+						100)), style.Gap(6)).
 					Children(func() {
-						ui.Text(c, locales.Label(group)).Bold()
+						ui.Text(locales.Label(group)).
+							Style(style.FontWeight(style.Bold))
 						if group == "deploy_position" {
-							v.positionFields(c, state, entry, fields)
+							v.positionFields(state, entry, fields)
 							return
 						}
-						ui.Row(c).
-							Wrap().
-							Gap(8).
-							AlignItems(ui.Center).
+						ui.Row().
+							Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 							Children(func() {
 								for _, field := range fields {
-									v.unitField(c, state, entry, field)
+									v.unitField(state, entry, field)
 								}
 							})
 					})
@@ -80,7 +75,6 @@ func (v *Page) fields(
 }
 
 func (v *Page) unitField(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
@@ -95,48 +89,50 @@ func (v *Page) unitField(
 		kind = records.Items
 	}
 	if kind != "" {
-		ui.Row(c.Key(field.ID)).
-			WidthPercent(100).
-			Gap(6).
-			AlignItems(ui.Center).
+		ui.Row().Key(field.ID).
+			Style(style.Width(style.Percent(100)), style.Gap(6), style.Align(style.Center)).
 			Children(func() {
-				ui.Text(c, locales.Label(field.ID)).MinWidth(76).Shrink(0)
-				v.unitReference(c, state, entry, field, kind)
+				ui.Text(locales.Label(field.ID)).
+					Style(style.MinWidth(76), style.NoShrink(true))
+				v.unitReference(state, entry, field, kind)
 			})
 		return
 	}
-	ui.Row(c.Key(field.ID)).Gap(6).AlignItems(ui.Center).Children(func() {
-		if field.ID == "deploy_autolevel" {
-			value, _ := entry.data.Value(entry.selected, field.ID)
-			enabled := value != 0
-			ui.Checkbox(c.Key("value"), &enabled, locales.Label(field.ID)).
-				Label(locales.Deployments() + " / " + locales.Label(field.ID)).
-				Tooltip(locales.DeployPositionHelp()).
-				Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
-				OnClick(func() {
-					var value int64
-					if enabled {
-						value = 1
-					}
-					state.SetErr(
-						entry.data.Set(entry.selected, field.ID, value),
-					)
-					entry.preview = nil
-				})
-			return
-		}
-		ui.Text(c, locales.Label(field.ID)).
-			Tooltip(locales.DeployPositionHelp())
-		if field.ID == "deploy_faction" {
-			v.unitFaction(c, state, entry, field)
-		} else {
-			v.number(c, state, entry, field)
-		}
-	})
+	ui.Row().
+		Key(field.ID).
+		Style(style.Gap(6), style.Align(style.Center)).
+		Children(func() {
+			if field.ID == "deploy_autolevel" {
+				value, _ := entry.data.Value(entry.selected, field.ID)
+				enabled := value != 0
+				binding.Checkbox(&enabled, locales.Label(field.ID)).
+					Key("value").
+					Label(locales.Deployments() + " / " + locales.Label(field.ID)).
+					Tooltip(locales.DeployPositionHelp()).
+					Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
+					OnChange(func() {
+						var value int64
+						if enabled {
+							value = 1
+						}
+						state.SetErr(
+							entry.data.Set(entry.selected, field.ID, value),
+						)
+						entry.preview = nil
+					})
+				return
+			}
+			ui.Text(locales.Label(field.ID)).
+				Tooltip(locales.DeployPositionHelp())
+			if field.ID == "deploy_faction" {
+				v.unitFaction(state, entry, field)
+			} else {
+				v.number(state, entry, field)
+			}
+		})
 }
 
 func (v *Page) positionFields(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	fields []deployment.Field,
@@ -149,44 +145,47 @@ func (v *Page) positionFields(
 		{locales.DeployStart(), "deploy_start_x", "deploy_start_y"},
 		{locales.DeployEnd(), "deploy_end_x", "deploy_end_y"},
 	} {
-		ui.Row(c.Key(pair.x)).Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, pair.label).
-				Width(76).
-				Shrink(0).
-				Tooltip(locales.DeployPositionHelp())
-			for _, field := range fields {
-				if field.ID != pair.x && field.ID != pair.y {
-					continue
+		ui.Row().
+			Key(pair.x).
+			Style(style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				ui.Text(pair.label).
+					Style(style.Width(76), style.NoShrink(true)).
+					Tooltip(locales.DeployPositionHelp())
+				for _, field := range fields {
+					if field.ID != pair.x && field.ID != pair.y {
+						continue
+					}
+					ui.Row().Key(field.ID).
+						Style(style.Gap(4), style.Align(style.Center)).
+						Children(func() {
+							axis := "X"
+							if field.ID == pair.y {
+								axis = "Y"
+							}
+							ui.Text(axis)
+							v.number(state, entry, field)
+						})
 				}
-				ui.Row(c.Key(field.ID)).
-					Gap(4).
-					AlignItems(ui.Center).
-					Children(func() {
-						axis := "X"
-						if field.ID == pair.y {
-							axis = "Y"
-						}
-						ui.Text(c, axis)
-						v.number(c, state, entry, field)
-					})
-			}
-		})
+			})
 	}
 	for _, field := range fields {
 		if field.Group != records.GroupAdvanced {
 			continue
 		}
-		ui.Row(c.Key(field.ID)).Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.Label(field.ID)).
-				Width(76).
-				Tooltip(locales.DeployPositionHelp())
-			v.number(c, state, entry, field)
-		})
+		ui.Row().
+			Key(field.ID).
+			Style(style.Gap(6), style.Align(style.Center)).
+			Children(func() {
+				ui.Text(locales.Label(field.ID)).
+					Style(style.Width(76)).
+					Tooltip(locales.DeployPositionHelp())
+				v.number(state, entry, field)
+			})
 	}
 }
 
 func (v *Page) unitReference(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
@@ -231,8 +230,8 @@ func (v *Page) unitReference(
 		draft.text, draft.value = choices[value-field.Min], value
 	}
 	components.TextDraft(state,
-		ui.Combobox(c.Key("value"), &draft.text, choices).
-			Grow(1).MinWidth(0).Height(26).
+		binding.Combobox(&draft.text, choices).Key("value").
+			Style(style.Grow(1), style.MinWidth(0), style.Height(26)).
 			Tooltip(draft.text).
 			Label(locales.Deployments()+" / "+locales.Label(field.ID)).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
@@ -247,7 +246,6 @@ func (v *Page) unitReference(
 	)
 	_, target, _, err := state.Session.Records.Resolve(kind, int(value), "id")
 	components.ReferenceLink(
-		c,
 		locales.OpenReference(fmt.Sprintf("%02X · %s", value, target.Name)),
 		state.Busy || value == 0 || err != nil || v.nav.Jump == nil,
 		func() {
@@ -257,7 +255,6 @@ func (v *Page) unitReference(
 }
 
 func (v *Page) unitFaction(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
@@ -282,9 +279,9 @@ func (v *Page) unitFaction(
 	if draft.value != value || !slices.Contains(choices, draft.text) {
 		draft.text, draft.value = choices[value], value
 	}
-	ui.Select(c.Key("value"), &draft.text, choices).
-		Width(110).
-		MaxWidthPercent(100).
+	binding.Choice(&draft.text, choices).Key("value").
+		Style(style.Width(110), style.MaxWidth(style.Percent(
+			100))).
 		Label(locales.Deployments() + " / " + locales.Label(field.ID)).
 		Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
 		OnChange(func() {
@@ -297,16 +294,14 @@ func (v *Page) unitFaction(
 }
 
 func (v *Page) number(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
 ) {
-	v.deploymentNumber(c, state, entry, field)
+	v.deploymentNumber(state, entry, field)
 }
 
 func (v *Page) deploymentNumber(
-	c *ui.Context,
 	state *editor.State,
 	entry *entryDraft,
 	field deployment.Field,
@@ -331,10 +326,8 @@ func (v *Page) deploymentNumber(
 	}
 	control := components.TextDraft(
 		state,
-		ui.TextInput(c.Key("value"), &draft.text).
-			Width(58).Height(26).Padding(3, 6).
-			FontFeatures("tnum").TextAlign(ui.End).
-			TextColor(c.Theme().Text).
+		binding.Text(&draft.text, ui.TextInput).Key("value").
+			Style(style.Width(58), style.Height(26), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End), style.TextColor(style.Palette.Text)).
 			Label(locales.Deployments()+" / "+locales.Label(field.ID)).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Deployments)).
 			OnChange(func() {
@@ -365,18 +358,17 @@ func (v *Page) deploymentNumber(
 }
 
 func (v *Page) eventNumber(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	field records.Field,
 ) {
 	if field.ID == event.TalkInitiator || field.ID == event.TalkTarget {
-		v.talkCharacter(c, state, entry, field)
+		v.talkCharacter(state, entry, field)
 		return
 	}
 	if field.ID == event.TurnPhase || field.ID == event.TurnRoute ||
 		field.ID == event.TalkMode {
-		v.eventChoice(c, state, entry, field)
+		v.eventChoice(state, entry, field)
 		return
 	}
 	if entry.inputs == nil {
@@ -408,12 +400,8 @@ func (v *Page) eventNumber(
 	}
 	control := components.TextDraft(
 		state,
-		ui.TextInput(c.Key("value"), &draft.text).
-			Width(92).
-			Height(26).
-			Padding(3, 6).
-			FontFeatures("tnum").
-			TextAlign(ui.End).
+		binding.Text(&draft.text, ui.TextInput).Key("value").
+			Style(style.Width(92), style.Height(26), style.Padding(3, 6), style.FontFeatures("tnum"), style.TextAlign(style.End)).
 			Label(v.labelsFor(entry.data.Table()).title+" / "+locales.Label(field.ID)).
 			Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
 			OnChange(func() {
@@ -442,7 +430,6 @@ func (v *Page) eventNumber(
 }
 
 func (v *Page) eventChoice(
-	c *ui.Context,
 	state *editor.State,
 	entry *eventState,
 	field records.Field,
@@ -451,7 +438,11 @@ func (v *Page) eventChoice(
 		entry.inputs = make(map[inputKey]*numberDraft)
 	}
 	values := []int64{0, 0x40, 0x80}
-	labels := []string{locales.TurnPhasePlayer(), locales.TurnPhaseAlly(), locales.TurnPhaseEnemy()}
+	labels := []string{
+		locales.TurnPhasePlayer(),
+		locales.TurnPhaseAlly(),
+		locales.TurnPhaseEnemy(),
+	}
 	if field.ID == event.TalkMode {
 		values = []int64{0, 3}
 		labels = []string{locales.TalkModeNone(), locales.TalkModeFlag()}
@@ -493,9 +484,9 @@ func (v *Page) eventChoice(
 	if draft.value != value || !slices.Contains(labels, draft.text) {
 		draft.text, draft.value = labels[selected], value
 	}
-	ui.Select(c.Key("value"), &draft.text, labels).
-		Width(180).
-		MaxWidthPercent(100).
+	binding.Choice(&draft.text, labels).Key("value").
+		Style(style.Width(180), style.MaxWidth(style.Percent(
+			100))).
 		Label(v.labelsFor(entry.data.Table()).title + " / " + locales.Label(field.ID)).
 		Disabled(state.Busy || !entry.data.Current(state.Session.Events)).
 		OnChange(func() {

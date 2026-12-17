@@ -7,11 +7,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -140,7 +142,7 @@ func (a *Page) applyRaw() {
 		a.raw.err = err
 		return
 	}
-	if err := a.state.Edit(
+	if err := a.state.ApplyDraft(
 		func() error {
 			return a.state.Session.Bytes.Apply(a.raw.region, data)
 		},
@@ -148,7 +150,7 @@ func (a *Page) applyRaw() {
 		a.raw.err = err
 		return
 	}
-	a.state.HistoryEpoch++
+
 	a.readRaw()
 }
 
@@ -158,137 +160,137 @@ func (a *Page) Open(address, length int) {
 	a.readRaw()
 }
 
-func (a *Page) View(c *ui.Context) {
-	t := c.Theme()
-	ui.Column(c.Key("hex-editor")).Fill().MinHeight(0).Children(func() {
-		ui.Row(c.Key("hex-tools")).
-			Wrap().
-			Gap(12).
-			Padding(8, 14).
-			AlignItems(ui.End).
-			Background(components.ChromeSurface(t)).
-			BorderWidth(0, 0, 1, 0).
-			BorderColor(t.Border).
-			Shrink(0).
-			Children(func() {
-				components.FieldCell(c.Key("address"), locales.RomAddress(), "", func() {
-					components.TextDraft(
-						a.state,
-						ui.TextInput(c, &a.raw.address).
-							Width(176).
-							MaxWidthPercent(100).
-							Label(locales.RomAddress()).
-							Font("monospace").
-							FontFeatures("tnum").
-							Disabled(a.state.Busy).
-							OnSubmit(a.readRaw),
+func (a *Page) View() {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Column().
+		Key("hex-editor").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0)).
+		Children(func() {
+			ui.Row().Key("hex-tools").
+				Style(style.Wrap(true), style.Gap(12), style.Padding(8, 14), style.Align(style.End), style.Background(components.ChromeSurface(t)), style.BorderColor(style.Palette.Border), style.NoShrink(true), style.BorderWidth(0, 0, 1, 0)).
+				Children(func() {
+					components.FieldCell(locales.RomAddress(), "", func() {
+						components.TextDraft(
+							a.state,
+							binding.Text(&a.raw.address, ui.TextInput).
+								OnSubmit(binding.Action(a.readRaw)).
+								Style(style.Width(176), style.MaxWidth(style.Percent(
+									100,
+								)), style.Font("monospace"), style.FontFeatures("tnum")).
+								Label(locales.RomAddress()).
+								Disabled(a.state.Busy),
+						)
+					})
+					components.FieldCell(locales.ByteCount(), "", func() {
+						components.TextDraft(
+							a.state,
+							binding.Text(&a.raw.length, ui.TextInput).
+								OnSubmit(binding.Action(a.readRaw)).
+								Style(style.Width(96), style.MaxWidth(style.Percent(
+									100,
+								)), style.FontFeatures("tnum"), style.TextAlign(style.End)).
+								Label(locales.ByteCount()).
+								Disabled(a.state.Busy),
+						)
+					})
+					ui.Button(locales.ReadBytes()).
+						Disabled(a.state.Busy).
+						OnClick(binding.Action(a.readRaw))
+					ui.Box().Style(style.Grow(1))
+					components.HelpButton(
+						locales.HexEditor(),
+						locales.HexScope(),
 					)
 				})
-				components.FieldCell(c.Key("length"), locales.ByteCount(), "", func() {
-					components.TextDraft(
-						a.state,
-						ui.TextInput(c, &a.raw.length).
-							Width(96).
-							MaxWidthPercent(100).
-							Label(locales.ByteCount()).
-							FontFeatures("tnum").
-							TextAlign(ui.End).
-							Disabled(a.state.Busy).
-							OnSubmit(a.readRaw),
-					)
-				})
-				ui.Button(c, locales.ReadBytes()).
-					Disabled(a.state.Busy).
-					OnClick(a.readRaw)
-				ui.Box(c).Grow(1)
-				components.HelpButton(
-					c.Key("hex-help"),
-					locales.HexEditor(),
-					locales.HexScope(),
-				)
-			})
-		ui.Column(c.Key("hex-body")).Grow(1).MinHeight(0).Padding(14).Gap(10).Children(func() {
-			components.InlineError(c, a.raw.err)
-			if a.raw.region == nil {
-				components.EmptyPane(c, locales.RawReadFirst())
-				return
-			}
-			original := a.raw.region.Bytes()
-			replacement, err := decodeHex(a.raw.text, len(original))
-			changed := 0
-			if err == nil {
-				for i, b := range replacement {
-					if b != original[i] {
-						changed++
+			ui.Column().
+				Key("hex-body").
+				Style(style.Grow(1), style.MinHeight(0), style.Padding(14), style.Gap(10)).
+				Children(func() {
+					components.InlineError(a.raw.err)
+					if a.raw.region == nil {
+						components.EmptyPane(locales.RawReadFirst())
+						return
 					}
-				}
-			}
-			address, length, rangeErr := a.rawRange()
-			moved := rangeErr != nil || address != a.raw.region.Address() ||
-				length != len(original)
-			stale := a.raw.region.Revision() != a.state.Session.Document.State().Revision
-			if stale {
-				components.StaleBanner(c.Key("stale"), locales.RawStale())
-			} else if moved {
-				ui.Text(c, locales.RawReadFirst()).
-					FontSize(components.FontCaption).
-					TextColor(t.TextMuted)
-			}
-			ui.Textf(c, "0x%08X – 0x%08X", a.raw.region.Address(), a.raw.region.Address()+len(original)-1).
-				Font("monospace").
-				FontSize(components.FontCaption).
-				TextColor(t.TextMuted).
-				Selectable()
-			ui.Row(c).Grow(1).MinHeight(120).Gap(14).AlignItems(ui.Stretch).Children(func() {
-				ui.Column(c.Key("original")).Grow(1).MinWidth(0).MinHeight(0).Gap(6).Children(func() {
-					caption := ui.Text(c, locales.OriginalBytes()).
-						FontSize(components.FontCaption).
-						FontWeight(600).
-						TextColor(t.TextMuted)
-					ui.TextArea(c.Key(a.raw.generation), &a.raw.original).
-						ReadOnly(true).
-						Font("monospace").
-						Grow(1).
-						MinHeight(0).
-						LabelledBy(caption)
+					original := a.raw.region.Bytes()
+					replacement, err := decodeHex(a.raw.text, len(original))
+					changed := 0
+					if err == nil {
+						for i, b := range replacement {
+							if b != original[i] {
+								changed++
+							}
+						}
+					}
+					address, length, rangeErr := a.rawRange()
+					moved := rangeErr != nil ||
+						address != a.raw.region.Address() ||
+						length != len(original)
+					stale := a.raw.region.Revision() != a.state.Session.Document.State().Revision
+					if stale {
+						components.StaleBanner(locales.RawStale())
+					} else if moved {
+						ui.Text(locales.RawReadFirst()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					}
+					ui.Textf("0x%08X – 0x%08X", a.raw.region.Address(), a.raw.region.Address()+len(original)-1).
+						Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
+						Selectable()
+					ui.Row().
+						Style(style.Grow(1), style.MinHeight(120), style.Gap(14), style.Align(style.Stretch)).
+						Children(func() {
+							ui.Column().
+								Key("original").
+								Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
+								Children(func() {
+									caption := ui.Text(locales.OriginalBytes()).
+										Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+									binding.Text(&a.raw.original, ui.TextArea).
+										Key(a.raw.generation).
+										ReadOnly(true).
+										Style(style.Font("monospace"), style.Grow(1), style.MinHeight(0)).
+										LabelledBy(caption)
+								})
+							ui.Column().
+								Key("replacement").
+								Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
+								Children(func() {
+									caption := ui.Text(locales.EditedBytes()).
+										Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+									components.TextDraft(
+										a.state,
+										binding.Text(&a.raw.text, ui.TextArea).
+											Key(a.raw.generation).
+											Style(style.Font("monospace"), style.Grow(1), style.MinHeight(0)).
+											Disabled(a.state.Busy).
+											LabelledBy(caption),
+									)
+								})
+						})
+					a.referencesSection()
+					ui.Row().
+						Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).
+						Children(func() {
+							canApply := !a.state.Busy && !stale && !moved &&
+								err == nil &&
+								changed > 0
+							applyButton := ui.Button[string]
+							if canApply {
+								applyButton = ui.PrimaryButton[string]
+							}
+							applyButton(locales.ApplyBytes()).
+								Disabled(!canApply).
+								OnClick(binding.Action(a.applyRaw))
+							if err != nil {
+								ui.Text(locales.InvalidHex()).
+									Style(style.TextColor(style.Palette.Danger))
+							} else {
+								ui.Textf("%d %s", changed, locales.ChangedBytes()).
+									Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+							}
+						})
 				})
-				ui.Column(c.Key("replacement")).Grow(1).MinWidth(0).MinHeight(0).Gap(6).Children(func() {
-					caption := ui.Text(c, locales.EditedBytes()).
-						FontSize(components.FontCaption).
-						FontWeight(600).
-						TextColor(t.TextMuted)
-					components.TextDraft(
-						a.state,
-						ui.TextArea(c.Key(a.raw.generation), &a.raw.text).
-							Font("monospace").
-							Grow(1).
-							MinHeight(0).
-							Disabled(a.state.Busy).
-							LabelledBy(caption),
-					)
-				})
-			})
-			a.referencesSection(c)
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
-				canApply := !a.state.Busy && !stale && !moved && err == nil && changed > 0
-				applyButton := ui.Button
-				if canApply {
-					applyButton = ui.PrimaryButton
-				}
-				applyButton(c, locales.ApplyBytes()).
-					Disabled(!canApply).
-					OnClick(a.applyRaw)
-				if err != nil {
-					ui.Text(c, locales.InvalidHex()).TextColor(t.Danger)
-				} else {
-					ui.Textf(c, "%d %s", changed, locales.ChangedBytes()).
-						FontSize(components.FontCaption).
-						FontFeatures("tnum").
-						TextColor(t.TextMuted)
-				}
-			})
 		})
-	})
 }
 
 type Page struct {

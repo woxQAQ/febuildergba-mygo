@@ -34,8 +34,7 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	if runtime.GOOS == "darwin" {
 		titleBarStyle = mygo.TitleBarHidden
 	}
-	var win *mygo.Window
-	win = mygo.NewWindow(mygo.WindowOptions{
+	win := mygo.NewWindow(mygo.WindowOptions{
 		Title:          locales.AppTitle(),
 		Width:          1150,
 		Height:         780,
@@ -47,14 +46,11 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 			X: 16,
 			Y: (pages.HeaderHeight - 14) / 2,
 		},
-		Content: ui.View(func(c *ui.Context) {
-			a.View(c)
-			m.refreshHexEditor(win)
-		}),
+		Content: ui.View(a.View),
 	})
 	m.windows[win] = a
 	a.Editor.Changed = func() {
-		win.Invalidate()
+		a.Refresh()
 		m.refreshHexEditor(win)
 	}
 	// Native menus can replace GTK widgets, so update them after the view
@@ -85,7 +81,6 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	a.Actions.OpenHex = func(address, length int) {
 		if tool := m.openHexEditor(win); tool != nil {
 			tool.page.Open(address, length)
-			tool.window.Invalidate()
 		}
 	}
 	a.Actions.Save = func(as bool) {
@@ -142,7 +137,7 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	}
 	player := newSongPlayer(func() {
 		win.Update(func() {
-			win.Invalidate()
+			a.Refresh()
 		})
 	})
 	a.Actions.Audio = player.actions()
@@ -315,13 +310,9 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 					closeWindow = true
 				}
 			}
-			err = fault.Wrap(
-				err,
-				"app.close_window",
-				fault.Context{
-					Path: doc.State().Path,
-				},
-			)
+			err = fault.Wrap(err, "app.close_window", fault.Context{
+				Path: doc.State().Path,
+			})
 			win.Update(func() {
 				a.Editor.SetBusy(false)
 				a.Editor.Report("app.close_window", err)
@@ -334,7 +325,12 @@ func (m *application) newWindow(session *game.Session) *mygo.Window {
 	})
 	win.OnClosed(func() {
 		player.Stop()
+		a.Editor.Changed = nil
 		delete(m.windows, win)
+		if tool := m.diagnosticWindows[win]; tool != nil {
+			delete(m.diagnosticWindows, win)
+			tool.window.Destroy()
+		}
 		if tool := m.hexWindows[win]; tool != nil {
 			delete(m.hexWindows, win)
 			tool.window.Destroy()
@@ -409,13 +405,9 @@ func background(
 	doc := a.Editor.Session.Document
 	revision := doc.State().Revision
 	go func() {
-		err := fault.Wrap(
-			work(),
-			operation,
-			fault.Context{
-				Path: doc.State().Path,
-			},
-		)
+		err := fault.Wrap(work(), operation, fault.Context{
+			Path: doc.State().Path,
+		})
 		changed, checkErr := doc.ExternalChanged()
 		win.Update(
 			func() {
@@ -440,5 +432,4 @@ func background(
 			},
 		)
 	}()
-	win.Invalidate()
 }

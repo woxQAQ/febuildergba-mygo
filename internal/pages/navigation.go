@@ -4,10 +4,12 @@ import (
 	"runtime"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -119,26 +121,28 @@ func workspacePageIcon(page workspacePage) *ui.SVG {
 	}
 }
 
-func (w *Workspace) railIsCompact(c *ui.Context) bool {
+func (w *Workspace) railIsCompact() bool {
+	c := ui.Current()
 	if w.railOverride {
 		return w.railCollapsed
 	}
-	width, _ := c.Size()
+	width := c.Size().Peek().Width
 	return width < railAutoCompactWidth
 }
 
-func (w *Workspace) toggleRail(c *ui.Context) {
-	compact := w.railIsCompact(c)
+func (w *Workspace) toggleRail() {
+	compact := w.railIsCompact()
 	w.railOverride = true
 	w.railCollapsed = !compact
 }
 
-func (w *Workspace) clampRailSize(c *ui.Context, size float32) float32 {
+func (w *Workspace) clampRailSize(size float32) float32 {
+	c := ui.Current()
 	if size <= 0 {
 		size = railExpandedWidth
 	}
-	minWidth := max(railMinWidth, c.TitleBar().Left+52)
-	width, _ := c.Size()
+	minWidth := max(railMinWidth, c.TitleBar().Peek().Left+52)
+	width := c.Size().Peek().Width
 	maxWidth := railMaxWidth
 	if width > 0 {
 		maxWidth = min(railMaxWidth, max(minWidth, width-540))
@@ -146,40 +150,42 @@ func (w *Workspace) clampRailSize(c *ui.Context, size float32) float32 {
 	return min(max(size, minWidth), maxWidth)
 }
 
-func (w *Workspace) syncRailSize(c *ui.Context) float32 {
+func (w *Workspace) syncRailSize() float32 {
+	c := ui.Current()
 	if w.railPreferred <= 0 {
 		w.railPreferred = railExpandedWidth
 	}
-	width, _ := c.Size()
+	width := c.Size().Peek().Width
 	if w.railSize <= 0 || width != w.railAvailable {
 		w.railAvailable = width
-		w.railSize = w.clampRailSize(c, w.railPreferred)
+		w.railSize = w.clampRailSize(w.railPreferred)
 	}
 	return w.railSize
 }
 
-func (w *Workspace) railWidth(c *ui.Context) float32 {
+func (w *Workspace) railWidth() float32 {
 	if w.Editor.Session == nil {
 		return 0
 	}
-	if w.railIsCompact(c) {
+	if w.railIsCompact() {
 		return railCompactWidth
 	}
-	return w.syncRailSize(c)
+	return w.syncRailSize()
 }
 
-func (w *Workspace) sidebarFullHeight(c *ui.Context) bool {
+func (w *Workspace) sidebarFullHeight() bool {
+	c := ui.Current()
 	if w.Editor.Session == nil {
 		return false
 	}
-	return w.railWidth(c) >= c.TitleBar().Left
+	return w.railWidth() >= c.TitleBar().Peek().Left
 }
 
-func (w *Workspace) railToggleButton(c *ui.Context) {
+func (w *Workspace) railToggleButton() {
 	if w.Editor.Session == nil {
 		return
 	}
-	compact := w.railIsCompact(c)
+	compact := w.railIsCompact()
 	icon := icons.Lucide.PanelLeftClose()
 	if compact {
 		icon = icons.Lucide.PanelLeftOpen()
@@ -189,61 +195,57 @@ func (w *Workspace) railToggleButton(c *ui.Context) {
 		shortcut = "⌘\\"
 	}
 	label := locales.WorkspaceToggleRail()
-	components.GhostIconButton(c.Key("toggle-rail"), icon, label, false).
+	components.GhostIconButton(icon, label, false).
 		Tooltip(label + " (" + shortcut + ")").
-		OnClick(func() {
-			w.toggleRail(c)
-		})
+		OnClick(binding.Action(func() {
+			w.toggleRail()
+		}))
 }
 
-func (w *Workspace) navigation(c *ui.Context, fullHeight, inSplit bool) {
+func (w *Workspace) navigation(fullHeight, inSplit bool) {
+	c := ui.Current()
 	worldMap := w.Editor.Session.WorldMap.Available()
 	if w.page == worldMapPage && !worldMap {
 		w.page = chaptersPage
 	}
-	compact := w.railIsCompact(c)
-	railWidth := w.railWidth(c)
-	t := c.Theme()
+	compact := w.railIsCompact()
+	railWidth := w.railWidth()
+	t := ui.Untrack(c.Theme)
 
-	column := ui.Column(c.Key("workspace-navigation")).
-		MinHeight(0).
-		Background(components.ChromeSurface(t)).
+	column := ui.Column().Key("workspace-navigation").
+		Style(style.MinHeight(0), style.Background(components.ChromeSurface(t))).
 		Role(ui.RoleNavigation).
 		Label(locales.WorkspacePages()).
 		DragWindow()
 	if inSplit {
-		column.Fill().MinWidth(0)
+		column.Style(style.Width(style.Fill), style.Height(style.Fill)).
+			Style(style.MinWidth(0))
 	} else {
-		column.Width(railWidth).
-			Shrink(0).
-			BorderWidth(0, 1, 0, 0).
-			BorderColor(t.Border)
+		column.Style(style.Width(railWidth)).Style(style.NoShrink(true)).
+			Style(style.BorderWidth(0, 1, 0, 0), style.BorderColor(style.Palette.Border))
 	}
 	column.Children(func() {
 		if fullHeight {
-			bar := c.TitleBar()
-			top := ui.Row(c.Key("workspace-rail-header")).
-				Height(max(components.HeaderHeight, bar.Height)).
-				Shrink(0).
-				AlignItems(ui.Center).
+			bar := c.TitleBar().Peek()
+			top := ui.Row().Key("workspace-rail-header").
+				Style(style.Height(max(components.HeaderHeight, bar.Height)), style.NoShrink(true), style.Align(style.Center)).
 				DragWindow()
 			if compact {
-				top.Justify(ui.Center)
+				top.Style(style.Justify(style.Center))
 			} else {
-				top.Padding(0, 10, 0, bar.Left+8).Justify(ui.End)
+				top.Style(style.Padding(0, 10, 0, bar.Left+8)).
+					Style(style.Justify(style.End))
 			}
 			top.Children(func() {
-				w.railToggleButton(c)
+				w.railToggleButton()
 			})
 		}
-		pagesScroll := ui.Scroll(c.Key("workspace-rail-pages")).
-			Grow(1).
-			MinHeight(0).
-			Gap(2)
+		pagesScroll := binding.ScrollView("workspace-rail-pages").
+			Style(style.Grow(1), style.MinHeight(0), style.Gap(2))
 		if fullHeight {
-			pagesScroll.Padding(4, 6, 8, 6)
+			pagesScroll.Style(style.Padding(4, 6, 8, 6))
 		} else {
-			pagesScroll.Padding(8, 6)
+			pagesScroll.Style(style.Padding(8, 6))
 		}
 		pagesScroll.Children(func() {
 			for groupIndex, groupPages := range workspaceGroups {
@@ -262,73 +264,71 @@ func (w *Workspace) navigation(c *ui.Context, fullHeight, inSplit bool) {
 				}
 				if groupIndex > 0 {
 					if compact {
-						ui.Row(c.Key(group)).
-							Justify(ui.Center).
-							Padding(4, 0).
+						ui.Row().Key(group).
+							Style(style.Justify(style.Center), style.Padding(4, 0)).
 							Children(func() {
-								ui.Box(c).
-									Width(20).
-									Height(1).
-									Background(t.Border)
+								ui.Box().
+									Style(style.Width(20), style.Height(1), style.Background(style.Palette.Border))
 							})
 					} else {
-						ui.Box(c).Height(4)
+						ui.Box().Style(style.Height(4))
 					}
 				}
 				if !compact {
-					ui.Text(c.Key(group), workspaceGroupLabel(group)).
-						Padding(3, 8, 2, 10).
-						FontSize(components.FontAnnotation).
-						FontWeight(600).
-						TextColor(t.TextMuted).
-						SingleLine()
+					ui.Text(workspaceGroupLabel(group)).Key(group).
+						Style(style.Padding(3, 8, 2, 10), style.FontSize(components.FontAnnotation), style.FontWeight(600), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
 				}
 				for _, destination := range pages {
-					w.railPageItem(c, destination, compact)
+					w.railPageItem(destination, compact)
 				}
 			}
 		})
-		w.toolWindows(c, compact)
+		w.toolWindows(compact)
 	})
 }
 
 func (w *Workspace) railPageItem(
-	c *ui.Context,
 	destination workspacePage,
 	compact bool,
 ) {
-	t := c.Theme()
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	active := w.page == destination
 	label := locales.Label(string(destination))
 	icon := workspacePageIcon(destination)
 
-	button := ui.ButtonBase(c.Key(destination)).
-		Height(26).
-		Radius(t.Radius).
+	button := ui.ButtonBase().Key(destination).
+		Style(style.Height(26), style.Radius(t.Radius)).
 		FocusRing(true).
 		Label(label).
-		OnClick(func() {
+		OnClick(binding.Action(func() {
 			w.page = destination
-		})
+		}))
 	if compact {
-		button.Width(38).AlignSelf(ui.Center).Justify(ui.Center).Tooltip(label)
+		button.Style(style.Width(38)).
+			Style(style.AlignSelf(style.Center)).
+			Style(style.Justify(style.Center)).
+			Tooltip(label)
 	} else {
-		button.WidthPercent(100).Padding(0, 8, 0, 12).Justify(ui.Start)
+		button.Style(style.Width(style.Percent(100))).
+			Style(style.Padding(0, 8, 0, 12)).
+			Style(style.Justify(style.Start))
 	}
 
-	activeFill := t.Accent.Alpha(0.11)
+	activeFill := style.Palette.Accent.Alpha(0.11)
 	if t.Dark {
-		activeFill = t.Accent.Alpha(0.20)
+		activeFill = style.Palette.Accent.Alpha(0.20)
 	}
 	if active {
-		button.Background(activeFill)
-	} else if button.Pressed() {
-		button.Background(t.SurfacePressed)
-	} else if button.Hovered() {
-		button.Background(t.SurfaceHover)
+		button.Style(style.Background(activeFill))
+	} else {
+		button.Style(
+			style.Hover(style.Background(style.Palette.SurfaceHover)),
+			style.Pressed(style.Background(style.Palette.SurfacePressed)),
+		)
 	}
 	if active {
-		accent := t.Accent
+		accent := style.Palette.Accent
 		button.DrawOver(func(p *ui.Painter, r ui.Rect) {
 			barH := float32(14)
 			p.Fill(
@@ -344,36 +344,36 @@ func (w *Workspace) railPageItem(
 		})
 	}
 
-	iconColor := t.TextMuted
+	iconColor := style.Palette.TextMuted
 	textColor := t.Text.Mix(t.TextMuted, 0.18)
 	if active {
-		iconColor = t.Accent
-		textColor = t.Text
-	} else if button.Hovered() {
-		iconColor = t.Text
-		textColor = t.Text
+		iconColor = style.Palette.Accent
+		textColor = style.Palette.Text
 	}
 
 	button.Children(func() {
 		if compact {
-			ui.Icon(c, icon).Size(16, 16).TextColor(iconColor)
+			ui.Icon(icon).
+				Style(style.Width(16), style.Height(16), style.TextColor(iconColor))
 			return
 		}
-		ui.Row(c).Gap(8).AlignItems(ui.Center).MinWidth(0).Children(func() {
-			ui.Icon(c, icon).Size(15, 15).TextColor(iconColor).Shrink(0)
-			text := ui.Text(c, label).
-				SingleLine().
-				TextColor(textColor).
-				MinWidth(0)
-			if active {
-				text.FontWeight(600)
-			}
-		})
+		ui.Row().
+			Style(style.Gap(8), style.Align(style.Center), style.MinWidth(0)).
+			Children(func() {
+				ui.Icon(icon).
+					Style(style.Width(15), style.Height(15), style.TextColor(iconColor), style.NoShrink(true))
+				text := ui.Text(label).
+					Style(style.SingleLine(true), style.TextColor(textColor), style.MinWidth(0))
+				if active {
+					text.Style(style.FontWeight(600))
+				}
+			})
 	})
 }
 
-func (w *Workspace) toolWindows(c *ui.Context, compact bool) {
-	t := c.Theme()
+func (w *Workspace) toolWindows(compact bool) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	hexShortcut, logShortcut := "Ctrl+Shift+H", "Ctrl+Shift+L"
 	if runtime.GOOS == "darwin" {
 		hexShortcut, logShortcut = "⌘⇧H", "⌘⇧L"
@@ -406,20 +406,12 @@ func (w *Workspace) toolWindows(c *ui.Context, compact bool) {
 			open:     w.Actions.OpenLog,
 		},
 	}
-	ui.Column(c.Key("tool-windows")).
-		Shrink(0).
-		Padding(6).
-		Gap(2).
-		BorderWidth(1, 0, 0, 0).
-		BorderColor(t.Border).
+	ui.Column().Key("tool-windows").
+		Style(style.NoShrink(true), style.Padding(6), style.Gap(2), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
 		Children(func() {
 			if !compact {
-				ui.Text(c, locales.WorkspaceToolWindows()).
-					Padding(2, 8, 3, 8).
-					FontSize(components.FontAnnotation).
-					FontWeight(600).
-					TextColor(t.TextMuted).
-					SingleLine()
+				ui.Text(locales.WorkspaceToolWindows()).
+					Style(style.Padding(2, 8, 3, 8), style.FontSize(components.FontAnnotation), style.FontWeight(600), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
 			}
 			for _, tool := range tools {
 				disabled := w.Editor.Busy || tool.open == nil
@@ -427,53 +419,61 @@ func (w *Workspace) toolWindows(c *ui.Context, compact bool) {
 				if tool.shortcut != "" {
 					tip += " (" + tool.shortcut + ")"
 				}
-				button := ui.ButtonBase(c.Key(tool.key)).
-					Height(26).
-					Radius(t.Radius).
+				button := ui.ButtonBase().Key(tool.key).
+					Style(style.Height(26), style.Radius(t.Radius)).
 					FocusRing(true).
 					Label(tool.label).
 					Tooltip(tip).
 					Disabled(disabled).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						if tool.open != nil {
 							tool.open()
 						}
-					})
+					}))
 				if compact {
-					button.Width(38).AlignSelf(ui.Center).Justify(ui.Center)
+					button.Style(style.Width(38)).
+						Style(style.AlignSelf(style.Center)).
+						Style(style.Justify(style.Center))
 				} else {
-					button.WidthPercent(100).Padding(0, 8, 0, 12).Justify(ui.Start)
+					button.Style(style.Width(style.Percent(100))).
+						Style(style.Padding(0, 8, 0, 12)).
+						Style(style.Justify(style.Start))
 				}
 				if !disabled {
-					if button.Pressed() {
-						button.Background(t.SurfacePressed)
-					} else if button.Hovered() {
-						button.Background(t.SurfaceHover)
-					}
+					button.Style(
+						style.Hover(
+							style.Background(style.Palette.SurfaceHover),
+						),
+						style.Pressed(
+							style.Background(style.Palette.SurfacePressed),
+						),
+					)
 				}
-				iconColor, textColor := t.TextMuted, t.Text.Mix(t.TextMuted, 0.22)
-				if !disabled && button.Hovered() {
-					iconColor, textColor = t.Text, t.Text
-				}
+				iconColor, textColor := style.Palette.TextMuted, t.Text.Mix(
+					t.TextMuted,
+					0.22,
+				)
+
 				button.Children(func() {
 					if compact {
-						ui.Icon(c, tool.icon).Size(15, 15).TextColor(iconColor)
+						ui.Icon(tool.icon).
+							Style(style.Width(15), style.Height(15), style.TextColor(iconColor))
 						return
 					}
-					ui.Row(c).Gap(8).AlignItems(ui.Center).MinWidth(0).Children(func() {
-						ui.Icon(c, tool.icon).Size(14, 14).TextColor(iconColor).Shrink(0)
-						ui.Text(c, tool.label).
-							FontSize(components.FontCaption).
-							SingleLine().
-							TextColor(textColor).
-							MinWidth(0)
-					})
+					ui.Row().
+						Style(style.Gap(8), style.Align(style.Center), style.MinWidth(0)).
+						Children(func() {
+							ui.Icon(tool.icon).
+								Style(style.Width(14), style.Height(14), style.TextColor(iconColor), style.NoShrink(true))
+							ui.Text(tool.label).
+								Style(style.FontSize(components.FontCaption), style.SingleLine(true), style.TextColor(textColor), style.MinWidth(0))
+						})
 				})
 			}
 		})
 }
 
-func (w *Workspace) editorPage(c *ui.Context, recordTab int) {
+func (w *Workspace) editorPage(recordTab int) {
 	if recordTab < 0 {
 		w.records.Deactivate()
 	}
@@ -489,33 +489,37 @@ func (w *Workspace) editorPage(c *ui.Context, recordTab int) {
 	if w.page != animationsPage {
 		w.animations.Deactivate()
 	}
-	if w.page != songsPage {
-		w.songs.Deactivate()
-	}
 	switch w.page {
 	case textsPage:
-		w.texts.View(c)
+		w.texts.View()
 	case scriptsPage:
-		w.scripts.View(c)
+		w.scripts.View()
 	case portraitsPage:
-		w.portraits.View(c)
+		w.portraits.View()
 	case shopsPage:
-		w.shops.View(c)
+		w.shops.View()
 	case quotesPage:
-		w.quotes.View(c)
+		w.quotes.View()
 	case supportsPage:
-		w.supports.View(c)
+		w.supports.View()
 	case arenaPage:
-		w.arenas.View(c)
+		w.arenas.View()
 	case songsPage:
-		w.songs.View(c)
+		// Refreshing the playback position also remounts these controls.
+		// Stop only when navigation takes us off the music page.
+		ui.OnCleanup(func() {
+			if w.page != songsPage {
+				w.songs.Deactivate()
+			}
+		})
+		w.songs.View()
 	case animationsPage:
-		w.animations.View(c)
+		w.animations.View()
 	case worldMapPage:
-		w.worldmap.View(c)
+		w.worldmap.View()
 	case patchesPage:
-		w.patches.View(c)
+		w.patches.View()
 	default:
-		w.records.View(c, recordTab)
+		w.records.View(recordTab)
 	}
 }

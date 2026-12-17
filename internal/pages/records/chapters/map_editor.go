@@ -5,11 +5,13 @@ import (
 	"image"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/mapview"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
@@ -22,7 +24,7 @@ type mapPainter struct {
 	bitmap        *ui.Bitmap
 	brush         *ui.Bitmap
 	view          mapview.View
-	scroll        ui.ScrollState
+	scroll        *ui.ScrollState
 	tool          int
 	tile          maps.Cell
 	restoreFocus  bool
@@ -47,14 +49,14 @@ type mapState struct {
 	err            error
 	resizing       bool
 	details        bool
-	editFocus      ui.Handle
-	reviewFocus    ui.Handle
-	historyFocus   ui.Handle
+	editFocus      ui.Element
+	reviewFocus    ui.Element
+	historyFocus   ui.Element
 	resizeWidth    string
 	resizeHeight   string
 	anchorChoice   string
 	anchor         maps.Anchor
-	impactList     ui.ListState
+	impactList     binding.Cursor
 	impactSelected int
 }
 
@@ -101,7 +103,7 @@ func (entry *mapState) refresh() {
 		entry.data.Height(),
 	)
 	entry.impactSelected = -1
-	entry.impactList = ui.ListState{}
+	entry.impactList = binding.Cursor{}
 }
 
 func (entry *mapPainter) choose(preview maps.Preview, point image.Point) {
@@ -115,7 +117,6 @@ func (entry *mapPainter) choose(preview maps.Preview, point image.Point) {
 }
 
 func (v *Page) mapEditor(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	width float32,
@@ -131,22 +132,22 @@ func (v *Page) mapEditor(
 		entry.tile, entry.brush = current.tile, current.brush
 	}
 	if entry.data == nil {
-		mapWorkspace(c, width, func(c *ui.Context) {
+		mapWorkspace(width, func() {
 			if definitions.data != nil {
-				v.tilesetMap(c, state, definitions)
+				v.tilesetMap(state, definitions)
 			} else {
-				ui.Text(c, components.ErrorText(entry.err)).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(entry.err)).
+					Style(style.TextColor(style.Palette.Danger))
 			}
-		}, func(c *ui.Context) {
-			v.tilesetControls(c, state, row, selectDefinition)
+		}, func() {
+			v.tilesetControls(state, row, selectDefinition)
 		})
 		return
 	}
 	stale := !entry.data.Current(state.Session.Maps)
 	disabled := state.Busy || stale
 	if entry.restoreFocus {
-		entry.editFocus.Focus(c)
+		entry.editFocus.Focus()
 		entry.restoreFocus = false
 	}
 	previewDefinitions := definitions
@@ -156,31 +157,32 @@ func (v *Page) mapEditor(
 	if !stale && previewDefinitions.data.Current(state.Session.Maps) {
 		entry.composeDefinitions(previewDefinitions)
 	}
-	ui.Column(c.Key("map-editor")).
-		Bind(&entry.historyFocus).
-		Gap(12).
+	ui.Column().Key("map-editor").
+		Ref(&entry.historyFocus).
+		Style(style.Gap(12)).
 		Children(func() {
 			if stale {
-				components.StaleBanner(c.Key("stale"), locales.DeployStale())
+				components.StaleBanner(locales.DeployStale())
 			}
-			v.mapActions(c, state, row, entry, disabled)
+			v.mapActions(state, row, entry, disabled)
 			if entry.preview != nil {
-				v.mapPreview(c, state, row, entry)
+				v.mapPreview(state, row, entry)
 				return
 			}
 			if entry.resizing {
-				entry.resizeControls(c, state, disabled)
+				entry.resizeControls(state, disabled)
 			}
-			mapWorkspace(c, width, func(c *ui.Context) {
-				entry.drawing(c, state, disabled || entry.err != nil)
-			}, func(c *ui.Context) {
-				entry.palette(c, disabled)
+			mapWorkspace(width, func() {
+				entry.drawing(state, disabled || entry.err != nil)
+			}, func() {
+				entry.palette(disabled)
 				if definitions.data != nil &&
 					int(entry.tile.Tile>>2) != definitions.selected {
 					definitions.selectDefinition(int(entry.tile.Tile >> 2))
 				}
-				ui.Text(c, locales.MapTilesetEditor()).Bold()
-				v.tilesetControls(c, state, row, selectDefinition)
+				ui.Text(locales.MapTilesetEditor()).
+					Style(style.FontWeight(style.Bold))
+				v.tilesetControls(state, row, selectDefinition)
 			})
 		})
 }
@@ -212,12 +214,10 @@ func (entry *mapState) composeDefinitions(definitions *tilesetState) {
 }
 
 func (entry *mapState) drawing(
-	c *ui.Context,
 	state *editor.State,
 	disabled bool,
 ) {
 	entry.view.Render(
-		c.Key("drawing"),
 		entry.image,
 		entry.err,
 		mapview.Overlay{
@@ -258,30 +258,25 @@ func (entry *mapState) drawing(
 	)
 }
 
-func (entry *mapPainter) palette(c *ui.Context, disabled bool) {
-	ui.Text(c, locales.MapTileset()).Bold()
-	ui.ScrollBoth(c.Key("map-tileset-scroll")).
-		Width(514).
-		MaxWidthPercent(100).
-		Height(194).
-		Shrink(0).
-		TrackScroll(&entry.scroll).
-		BorderWidth(1).
-		BorderColor(c.Theme().Border).
+func (entry *mapPainter) palette(disabled bool) {
+	ui.Text(locales.MapTileset()).Style(style.FontWeight(style.Bold))
+	ui.ScrollView().
+		Style(style.Overflow(style.ScrollBoth), style.Width(514), style.MaxWidth(style.Percent(
+			100),
+		), style.Height(194), style.NoShrink(true), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+		Key("map-tileset-scroll").
+		TrackScroll(binding.Scroll(&entry.scroll)).
 		Children(func() {
-			canvas := ui.Image(c, entry.bitmap).
-				Size(float32(entry.tileset.Width*32), float32(entry.tileset.Height*32)).
-				Shrink(0).
+			canvas := ui.Image(entry.bitmap).
+				Style(style.Width(float32(entry.tileset.Width*32)), style.Height(float32(entry.tileset.Height*32)), style.NoShrink(true)).
 				Label(locales.MapTilesetCanvas())
 			if !disabled {
-				canvas.Cursor(ui.CursorCrosshair).Focusable()
-				if canvas.Clicked() {
-					if x, y, over := canvas.PointerPosition(); over {
-						entry.choose(entry.tileset, image.Pt(int(x/32), int(y/32)))
-					}
-				}
+				canvas.Style(style.Cursor(style.CursorCrosshair)).Focusable()
+				binding.Pick(canvas, func(x, y float32) {
+					entry.choose(entry.tileset, image.Pt(int(x/32), int(y/32)))
+				})
 			}
-			accent := c.Theme().Accent
+			accent := style.Palette.Accent
 			canvas.DrawOver(func(p *ui.Painter, r ui.Rect) {
 				for i, cell := range entry.tileset.Cells {
 					if cell.Tile == entry.tile.Tile {
@@ -291,8 +286,8 @@ func (entry *mapPainter) palette(c *ui.Context, disabled bool) {
 							W: 32,
 							H: 32,
 						}
-						p.Stroke(box, ui.RGB(255, 255, 255), 0, 3)
-						p.Stroke(box, accent, 0, 2)
+						p.Border(box, style.RGB(255, 255, 255), 3, 0)
+						p.Border(box, accent, 2, 0)
 						break
 					}
 				}
@@ -301,7 +296,6 @@ func (entry *mapPainter) palette(c *ui.Context, disabled bool) {
 }
 
 func (v *Page) mapActions(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *mapState,
@@ -322,25 +316,21 @@ func (v *Page) mapActions(
 		}
 	}
 	// Disabling stale controls can clear focus; it must not select ROM history.
-	entry.historyActive = entry.historyFocus.FocusWithin(c) ||
-		(entry.historyActive && !c.Root().FocusWithin())
-	if entry.historyActive {
-		state.DraftHistory = &editor.History{}
-		if !disabled && entry.data.CanUndo() {
-			state.DraftHistory.Undo = undo
-		}
-		if !disabled && entry.data.CanRedo() {
-			state.DraftHistory.Redo = redo
-		}
+
+	history := &editor.History{}
+	if !disabled && entry.data.CanUndo() {
+		history.Undo = undo
 	}
+	if !disabled && entry.data.CanRedo() {
+		history.Redo = redo
+	}
+	binding.DraftFocus(entry.historyFocus, &entry.historyActive, state, history)
 	if entry.preview != nil {
 		return
 	}
 	components.CanvasToolbar(
-		c.Key("map-toolbar"),
 		func() {
 			components.IconSegments(
-				c.Key("map-tools"),
 				&entry.tool,
 				components.IconOption{
 					Icon:  icons.Lucide.Paintbrush(),
@@ -362,119 +352,115 @@ func (v *Page) mapActions(
 				Label(locales.MapTools()).
 				Tooltip(locales.MapEditHelp()).
 				Disabled(disabled)
-			ui.Image(c, entry.brush).Size(24, 24).Shrink(0)
-			ui.Textf(c, "0x%04X · %s 0x%02X", entry.tile.Tile, locales.MapTerrain(), entry.tile.Terrain).
-				FontSize(components.FontCaption).
-				FontFeatures("tnum").
-				TextColor(c.Theme().TextMuted)
+			ui.Image(entry.brush).
+				Style(style.Width(24), style.Height(24), style.NoShrink(true))
+			ui.Textf("0x%04X · %s 0x%02X", entry.tile.Tile, locales.MapTerrain(), entry.tile.Terrain).
+				Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
 		},
 		func() {
-			components.ActionButton(c, icons.Lucide.CornerUpLeft(), locales.MapUndo()).
+			components.ActionButton(icons.Lucide.CornerUpLeft(), locales.MapUndo()).
 				Disabled(disabled || !entry.data.CanUndo()).
-				OnClick(undo)
-			components.ActionButton(c, icons.Lucide.CornerUpRight(), locales.MapRedo()).
+				OnClick(binding.Action(undo))
+			components.ActionButton(icons.Lucide.CornerUpRight(), locales.MapRedo()).
 				Disabled(disabled || !entry.data.CanRedo()).
-				OnClick(redo)
+				OnClick(binding.Action(redo))
 		},
 		func() {
-			ui.Checkbox(c, &entry.resizing, locales.MapResizeOptions()).
-				Bind(&entry.editFocus).
+			binding.Checkbox(&entry.resizing, locales.MapResizeOptions()).
+				Ref(&entry.editFocus).
 				Disabled(disabled || entry.resizePending())
 		},
 		func() {
 			if entry.data.Modified() {
-				ui.Button(c, locales.MapPreviewEdit()).
+				ui.Button(locales.MapPreviewEdit()).
 					Disabled(disabled || entry.resizePending()).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						preview, err := state.Session.Maps.Plan(entry.data)
 						entry.preview = preview
 						state.SetErr(err)
 						entry.details = false
 						if state.Err == nil {
-							entry.reviewFocus.Focus(c)
+							entry.reviewFocus.Focus()
 						}
-					})
-				ui.Button(c, locales.MapReload()).
+					}))
+				ui.Button(locales.MapReload()).
 					Disabled(state.Busy).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						delete(v.mapDrafts, row.ID)
-					})
+					}))
 			}
 		},
 	)
 }
 
 func (v *Page) mapPreview(
-	c *ui.Context,
 	state *editor.State,
 	row records.Row,
 	entry *mapState,
 ) {
 	preview := entry.preview
-	ui.Column(c.Key("map-edit-preview")).Gap(16).Children(func() {
-		ui.Column(c.Key("summary")).Gap(6).Children(func() {
-			ui.Text(c, locales.MapPreviewEdit()).
-				FontSize(components.FontPanelTitle).
-				Bold()
-			ui.Row(c).Wrap().Gap(12).Children(func() {
+	ui.Column().Key("map-edit-preview").Style(style.Gap(16)).Children(func() {
+		ui.Column().Key("summary").Style(style.Gap(6)).Children(func() {
+			ui.Text(locales.MapPreviewEdit()).
+				Style(style.FontSize(components.FontPanelTitle), style.FontWeight(style.Bold))
+			ui.Row().Style(style.Wrap(true), style.Gap(12)).Children(func() {
 				if preview.Resized() {
 					before, after := preview.BeforeSize(), preview.AfterSize()
-					ui.Textf(c, "%d × %d → %d × %d", before.X, before.Y, after.X, after.Y).
-						FontFeatures("tnum").
-						Bold()
+					ui.Textf("%d × %d → %d × %d", before.X, before.Y, after.X, after.Y).
+						Style(style.FontFeatures("tnum"), style.FontWeight(style.Bold))
 				}
-				ui.Textf(c, "%s: %d", locales.MapChangedCells(), preview.ChangedCells()).
-					FontFeatures("tnum")
+				ui.Textf("%s: %d", locales.MapChangedCells(), preview.ChangedCells()).
+					Style(style.FontFeatures("tnum"))
 			})
 		})
-		mapUses(c, state, preview.Uses(), locales.MapCommitScope(), v.nav.Jump)
+		mapUses(state, preview.Uses(), locales.MapCommitScope(), v.nav.Jump)
 		if preview.Resized() {
-			ui.Column(c.Key("coordinate-impact")).Gap(6).Children(func() {
-				v.mapImpacts(c, state, entry)
-			})
+			ui.Column().
+				Key("coordinate-impact").
+				Style(style.Gap(6)).
+				Children(func() {
+					v.mapImpacts(state, entry)
+				})
 		}
-		ui.Column(c.Key("details")).Gap(6).Children(func() {
-			ui.Checkbox(c, &entry.details, locales.MapReviewDetails())
+		ui.Column().Key("details").Style(style.Gap(6)).Children(func() {
+			binding.Checkbox(&entry.details, locales.MapReviewDetails())
 			if entry.details {
-				ui.Textf(c, "0x%08X → 0x%08X · %d B", preview.Source(), preview.Destination(), preview.Length()).
-					FontFeatures("tnum").
+				ui.Textf("0x%08X → 0x%08X · %d B", preview.Source(), preview.Destination(), preview.Length()).
+					Style(style.FontFeatures("tnum")).
 					Selectable()
-				ui.Text(c, locales.MapCommitScope())
+				ui.Text(locales.MapCommitScope())
 				if preview.Resized() {
-					ui.Text(c, locales.MapImpactScope())
+					ui.Text(locales.MapImpactScope())
 				}
 			}
 		})
-		ui.Column(c.Key("apply")).Gap(6).Children(func() {
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				ui.PrimaryButton(c, locales.MapApply()).
+		ui.Column().Key("apply").Style(style.Gap(6)).Children(func() {
+			ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+				ui.PrimaryButton(locales.MapApply()).
 					Disabled(state.Busy || !entry.data.Current(state.Session.Maps) || entry.resizePending()).
-					OnClick(func() {
-						if state.SetErr(state.Edit(func() error {
+					OnClick(binding.Action(func() {
+						if state.SetErr(state.ApplyDraft(func() error {
 							return state.Session.Maps.Apply(
 								preview,
 							)
 						})); state.Err == nil {
 							delete(v.mapDrafts, row.ID)
-							state.HistoryEpoch++
 						}
-					})
-				ui.Button(c, locales.MapBackToEdit()).Disabled(state.Busy).
-					Bind(&entry.reviewFocus).
-					OnClick(func() {
+					}))
+				ui.Button(locales.MapBackToEdit()).Disabled(state.Busy).
+					Ref(&entry.reviewFocus).
+					OnClick(binding.Action(func() {
 						entry.preview = nil
-						entry.editFocus.Focus(c)
-					})
+						entry.editFocus.Focus()
+					}))
 			})
-			ui.Text(c, locales.MapEditScope()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().TextMuted)
+			ui.Text(locales.MapEditScope()).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		})
 	})
 }
 
 func mapUses(
-	c *ui.Context,
 	state *editor.State,
 	uses []maps.Use,
 	scope string,
@@ -494,18 +480,18 @@ func mapUses(
 		if count == 0 {
 			continue
 		}
-		ui.Column(c.Key(updated)).Gap(6).Children(func() {
-			ui.Text(c, label).Bold().Tooltip(scope)
-			ui.Row(c).Wrap().Gap(8).Children(func() {
+		ui.Column().Key(updated).Style(style.Gap(6)).Children(func() {
+			ui.Text(label).Style(style.FontWeight(style.Bold)).Tooltip(scope)
+			ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 				for _, use := range uses {
 					if use.Updated != updated {
 						continue
 					}
-					ui.Button(c, fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
+					ui.Button(fmt.Sprintf("%02X %s", use.Chapter, nameOf(state.Session, records.Chapters, use.Chapter))).
 						Disabled(state.Busy || jump == nil).
-						OnClick(func() {
+						OnClick(binding.Action(func() {
 							jump(records.Chapters, use.Chapter)
-						})
+						}))
 				}
 			})
 		})

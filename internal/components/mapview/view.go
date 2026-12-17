@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"image"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/maps"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -36,7 +38,7 @@ type Overlay struct {
 	Path    *Path
 	Drawing *Drawing
 	// Tools builds page-owned controls alongside zoom and grid controls.
-	Tools  func(*ui.Context)
+	Tools  func()
 	Prompt string
 }
 
@@ -47,10 +49,9 @@ type View struct {
 	err        error
 	zoom       int
 	grid       bool
-	scroll     ui.ScrollState
+	scroll     *ui.ScrollState
 	selection  image.Point
 	selected   bool
-	panning    bool
 	stroke     []image.Point
 	strokeTool Tool
 }
@@ -58,9 +59,9 @@ type View struct {
 // ResetInteraction clears selection, scrolling and incomplete gestures while
 // retaining the user's zoom and grid preferences.
 func (v *View) ResetInteraction() {
-	v.selected, v.panning = false, false
+	v.selected = false
 	v.stroke = nil
-	v.scroll = ui.ScrollState{}
+	v.scroll = nil
 }
 
 func (v *View) Selection() (image.Point, bool) {
@@ -74,12 +75,12 @@ func (v *View) focus(point image.Point) {
 	}
 	v.selection, v.selected = point, true
 	scale := v.scale()
-	v.scroll.X = max(0, (float32(point.X)+0.5)*16*scale-120)
+	binding.Scroll(&v.scroll).
+		ScrollTo(max(0, (float32(point.X)+0.5)*16*scale-120), 0)
 }
 
 // Render consumes a domain preview and page-owned error. It never reads ROMs.
 func (v *View) Render(
-	c *ui.Context,
 	preview maps.Preview,
 	err error,
 	overlay Overlay,
@@ -99,7 +100,7 @@ func (v *View) Render(
 		}
 	}
 	v.err = err
-	v.render(c, overlay)
+	v.render(overlay)
 }
 
 func (v *View) scale() float32 {
@@ -109,24 +110,24 @@ func (v *View) scale() float32 {
 // deviated reports whether the viewport differs from its initial zoom and
 // pan position; only then do we offer a reset affordance.
 func (v *View) deviated() bool {
-	return v.zoom != 1 || v.scroll.X != 0
+	return v.zoom != 1 || v.scroll != nil && v.scroll.X() != 0
 }
 
 func (v *View) resetView() {
 	v.zoom = 1
-	v.scroll = ui.ScrollState{}
+	v.scroll = nil
 }
 
 // resetButton offers the one-click recovery from a deviated viewport as a
 // compact icon button, keeping the toolbar free of it at the default view.
-func (v *View) resetButton(c *ui.Context) {
-	components.ActionButton(c.Key("reset-view"), icons.Lucide.RotateCcw(), locales.MapResetView()).
-		Size(24, 24).
+func (v *View) resetButton() {
+	components.ActionButton(icons.Lucide.RotateCcw(), locales.MapResetView()).
+		Style(style.Width(24), style.Height(24)).
 		Tooltip(locales.MapResetViewHelp()).
-		OnClick(v.resetView)
+		OnClick(binding.Action(v.resetView))
 }
 
-func (v *View) render(c *ui.Context, overlay Overlay) {
+func (v *View) render(overlay Overlay) {
 	if overlay.Focus != nil {
 		v.focus(*overlay.Focus)
 	}
@@ -137,50 +138,49 @@ func (v *View) render(c *ui.Context, overlay Overlay) {
 	if help == "" {
 		help = locales.MapPreviewScope()
 	}
-	ui.Column(c.Key("chapter-map")).Gap(8).Children(func() {
-		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, title).Bold().Tooltip(help)
-			if v.err == nil {
-				ui.Textf(c, "%d × %d", v.resource.Width, v.resource.Height).
-					FontFeatures("tnum").
-					TextColor(c.Theme().TextMuted)
-			}
-		})
+	ui.Column().Key("chapter-map").Style(style.Gap(8)).Children(func() {
+		ui.Row().
+			Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
+			Children(func() {
+				ui.Text(title).Style(style.FontWeight(style.Bold)).Tooltip(help)
+				if v.err == nil {
+					ui.Textf("%d × %d", v.resource.Width, v.resource.Height).
+						Style(style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+				}
+			})
 		if v.err == nil || overlay.Tools != nil {
-			ui.Row(c.Key("map-tools")).
-				Wrap().
-				Gap(12).
-				AlignItems(ui.Center).
+			ui.Row().Key("map-tools").
+				Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).
 				Children(func() {
 					if overlay.Tools != nil {
-						overlay.Tools(c)
+						overlay.Tools()
 					}
 					if v.err != nil {
 						return
 					}
-					before, beforeScale := v.zoom, v.scale()
-					ui.Segmented(c.Key("zoom"), &v.zoom, "50%", "100%", "200%").
-						Label(locales.MapZoom())
-					if before != v.zoom {
-						v.scroll.X *= v.scale() / beforeScale
-					}
+					beforeScale := v.scale()
+					binding.Segmented(&v.zoom, "50%", "100%", "200%").
+						Key("zoom").
+						Label(locales.MapZoom()).
+						OnChange(func() {
+							scroll := binding.Scroll(&v.scroll)
+							scroll.ScrollTo(scroll.X()*v.scale()/beforeScale, 0)
+						})
 					grid := &v.grid
 					components.ActionToggle(
-						c.Key("grid"),
 						grid,
 						icons.Lucide.Grid2x2(),
 						locales.MapGrid(),
 					)
-					if v.deviated() {
-						v.resetButton(c)
-					}
+					ui.Show(v.deviated, v.resetButton)
 				})
 		}
 		if overlay.Prompt != "" {
-			ui.Text(c.Key("map-prompt"), overlay.Prompt)
+			ui.Text(overlay.Prompt).Key("map-prompt")
 		}
 		if v.err != nil {
-			ui.Text(c, components.ErrorText(v.err)).TextColor(c.Theme().Danger)
+			ui.Text(components.ErrorText(v.err)).
+				Style(style.TextColor(style.Palette.Danger))
 			return
 		}
 		scale := v.scale()
@@ -189,25 +189,23 @@ func (v *View) render(c *ui.Context, overlay Overlay) {
 		)*scale, float32(
 			v.resource.Height*16,
 		)*scale
-		ui.ScrollHorizontal(c.Key("viewport")).
-			Width(width+2).
-			MaxWidthPercent(100).
-			Height(height+2).
-			Shrink(0).
-			TrackScroll(&v.scroll).
-			Border(1, c.Theme().Border).
+		ui.ScrollView().
+			Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(width+2), style.MaxWidth(style.Percent(
+				100),
+			), style.Height(height+2), style.NoShrink(true), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+			Key("viewport").
+			TrackScroll(binding.Scroll(&v.scroll)).
 			Children(func() {
-				canvas := ui.Image(c, v.bitmap).
-					Size(width, height).
-					Shrink(0).
-					Label(locales.MapCanvas()).
-					Cursor(ui.CursorCrosshair)
+				canvas := ui.Image(v.bitmap).
+					Style(style.Width(width), style.Height(height), style.NoShrink(true), style.Cursor(style.CursorCrosshair)).
+					Label(locales.MapCanvas())
+
 				if overlay.Drawing != nil && overlay.Drawing.Tool != Pan {
 					v.drawInput(canvas, scale, overlay.Drawing)
 				} else {
 					v.inspectInput(canvas, scale, overlay.Choose)
 				}
-				accent := c.Theme().Accent
+				accent := style.Palette.Accent
 				canvas.DrawOver(
 					func(p *ui.Painter, r ui.Rect) {
 						v.overlay(p, r, scale, accent, overlay)
@@ -216,12 +214,13 @@ func (v *View) render(c *ui.Context, overlay Overlay) {
 			})
 		if v.selected {
 			cell, _ := v.resource.Cell(v.selection.X, v.selection.Y)
-			ui.Textf(c, "X %d · Y %d · %s 0x%04X · %s 0x%02X", v.selection.X, v.selection.Y, locales.MapTile(), cell.Tile, locales.MapTerrain(), cell.Terrain).
+			ui.Textf("X %d · Y %d · %s 0x%04X · %s 0x%02X", v.selection.X, v.selection.Y, locales.MapTile(), cell.Tile, locales.MapTerrain(), cell.Terrain).
 				Label(locales.MapSelection()).
-				FontFeatures("tnum").
+				Style(style.FontFeatures("tnum")).
 				Selectable()
 		} else if overlay.Drawing == nil {
-			ui.Text(c, locales.MapChooseCell()).TextColor(c.Theme().TextMuted)
+			ui.Text(locales.MapChooseCell()).
+				Style(style.TextColor(style.Palette.TextMuted))
 		}
 	})
 }
@@ -230,7 +229,7 @@ func (v *View) overlay(
 	p *ui.Painter,
 	r ui.Rect,
 	scale float32,
-	accent ui.Color,
+	accent style.Color,
 	overlay Overlay,
 ) {
 	cell := 16 * scale
@@ -238,18 +237,18 @@ func (v *View) overlay(
 	if v.grid {
 		for x := 1; x < v.resource.Width; x++ {
 			at := r.X + float32(x)*cell
-			p.Line(at, r.Y, at, r.Y+r.H, 1, ui.RGBA(0, 0, 0, 0.4))
+			p.Line(at, r.Y, at, r.Y+r.H, 1, style.RGBA(0, 0, 0, 0.4))
 		}
 		for y := 1; y < v.resource.Height; y++ {
 			at := r.Y + float32(y)*cell
-			p.Line(r.X, at, r.X+r.W, at, 1, ui.RGBA(0, 0, 0, 0.4))
+			p.Line(r.X, at, r.X+r.W, at, 1, style.RGBA(0, 0, 0, 0.4))
 		}
 	}
-	colors := []ui.Color{
-		ui.RGB(45, 91, 166),
-		ui.RGB(45, 122, 74),
-		ui.RGB(172, 55, 47),
-		ui.RGB(90, 90, 90),
+	colors := []style.Color{
+		style.RGB(45, 91, 166),
+		style.RGB(45, 122, 74),
+		style.RGB(172, 55, 47),
+		style.RGB(90, 90, 90),
 	}
 	for _, marker := range overlay.Markers {
 		if _, valid := v.resource.Cell(
@@ -265,19 +264,22 @@ func (v *View) overlay(
 			H: cell - 2,
 		}
 		p.Fill(box, colors[marker.Faction&3], 0)
-		p.Stroke(box, ui.RGB(255, 255, 255), 0, 1)
+		p.Border(box, style.RGB(255, 255, 255), 1, 0)
 		if cell >= 16 {
 			p.Text(
+				p.ShapeText(
+					fmt.Sprintf("%02X", marker.Index),
+					style.FontSize(min(cell*0.6, 16)),
+					0,
+				),
 				box.X+1,
 				box.Y,
-				fmt.Sprintf("%02X", marker.Index),
-				min(cell*0.6, 16),
-				ui.RGB(255, 255, 255),
+				style.RGB(255, 255, 255),
 			)
 		}
 		if marker.Selected {
-			p.Stroke(box, ui.RGB(255, 255, 255), 0, 3)
-			p.Stroke(box, accent, 0, 1)
+			p.Border(box, style.RGB(255, 255, 255), 3, 0)
+			p.Border(box, accent, 1, 0)
 		}
 	}
 	v.path(p, r, cell, accent, overlay.Path)
@@ -289,7 +291,7 @@ func (v *View) overlay(
 			W: cell,
 			H: cell,
 		}
-		p.Stroke(selected, ui.RGB(255, 255, 255), 0, 3)
-		p.Stroke(selected, accent, 0, 2)
+		p.Border(selected, style.RGB(255, 255, 255), 3, 0)
+		p.Border(selected, accent, 2, 0)
 	}
 }

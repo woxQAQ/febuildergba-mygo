@@ -1,8 +1,6 @@
 package supports
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -61,13 +59,13 @@ func (p *Page) chooseDialogueText(target dialogueTextTarget) {
 	p.choice = choice
 }
 
-func (p *Page) textChoiceView(c *ui.Context) {
+func (p *Page) textChoiceView() {
 	choice := p.choice
 	if choice == nil {
 		return
 	}
 	target := choice.target
-	choice.view.Render(c, p.state, components.TextChoiceTask{
+	choice.view.Render(p.state, components.TextChoiceTask{
 		Field: rankLabel(target.rank),
 		Check: func() error {
 			_, err := p.targetText(target)

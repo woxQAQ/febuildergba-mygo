@@ -13,7 +13,7 @@ just dev
 
 也可直接执行 `devenv shell just dev`。使用 direnv 时，首次执行 `direnv allow`，之后进入仓库自动加载 `.envrc`。
 
-Linux 的开发环境设置 `LD_LIBRARY_PATH`，供 MyGo 的 purego 后端加载 GTK 3、GLib、Pango、Cairo 和 OpenGL；NixOS 图形驱动使用系统 `/run/opengl-driver/lib`。`XDG_DATA_DIRS` 前置 GTK 3 和桌面 GSettings schema，同时保留已有目录，供原生文件选择器读取设置。运行应用需要图形桌面会话。macOS 使用系统原生框架，不设置这些 Linux 路径。
+Linux 的开发环境设置 `LD_LIBRARY_PATH`，供 MyGo 的 purego 后端加载 GTK 4（最低 4.14）、GLib、Pango、Cairo 和 OpenGL；NixOS 图形驱动使用系统 `/run/opengl-driver/lib`。`XDG_DATA_DIRS` 前置 GTK 4 和桌面 GSettings schema，同时保留已有目录，供原生文件选择器读取设置。运行应用需要图形桌面会话。macOS 使用系统原生框架，不设置这些 Linux 路径。
 
 工具链要求和 `GOTOOLCHAIN=local` 约定见 [AGENTS](../AGENTS.md#命令与验证)。升级 `go.mod` 后，通过 Nix 更新工具链，并重启既有终端、语言服务器和开发进程。排查版本时可执行：
 
@@ -59,7 +59,7 @@ UI 复核的触发条件、临时性和停止规则见 [AGENTS](../AGENTS.md#命
 
 开发模式会记住成功打开的 ROM 路径。没有显式路径参数时，热重编译或重启后自动恢复；显式参数优先，另存为后更新记录。
 
-`internal/appstate/session.go` 将路径原子写入 `os.UserCacheDir()/febuildergba-mygo/dev-session.json`。生产构建及 `MYGO_ENV=production` 不读写它。该记录只保存路径，未保存的内存修改不会自动写入 ROM。`just dev` 下 MyGo v0.10.0 会按窗口创建顺序另存控件状态。它用每个进程独立的种子计算字符串键，热重启后的控件可能取不到原来的滚动位置。macOS 双窗口复核中，两份 ROM 正常恢复，人物详情回到了顶部。[控件缓存](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/devstate.go) · [键的计算](https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/context.go#L267-L311)
+`internal/appstate/session.go` 将路径原子写入 `os.UserCacheDir()/febuildergba-mygo/dev-session.json`。生产构建及 `MYGO_ENV=production` 不读写它。该记录只保存路径，未保存的内存修改不会自动写入 ROM。切换进程后，页面草稿、输入焦点和滚动位置不在应用的恢复范围内。
 
 ## 日志与诊断
 
@@ -101,7 +101,7 @@ with-env { MYGO_LOCALE: "en" } { just run }
 
 ## 打包
 
-使用 `just build`；平台、应用名称和产物位置查 `mygo.json`，附加参数查 MyGo CLI 帮助。平台与分发状态维护在[覆盖矩阵](coverage.md#待展开的旧版功能组)。
+使用 `just build`。应用名称和产物位置查 `mygo.json`，附加参数查 MyGo CLI 帮助。当前 CLI 生成的 macOS 应用最低支持 macOS 13。Linux 构建只使用原生控件，`linux.webview` 设为 `false`，无需为包引入 WebKitGTK。平台与分发状态维护在[覆盖矩阵](coverage.md#待展开的旧版功能组)。
 
 ## 补丁树
 

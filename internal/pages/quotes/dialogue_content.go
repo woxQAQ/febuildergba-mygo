@@ -5,6 +5,7 @@ import (
 
 	"github.com/woxQAQ/febuildergba-mygo/game/quote"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
 )
@@ -24,7 +25,6 @@ type dialogueTextChoice struct {
 // dialogueBody shares the normal text workflow. Native death conditions and
 // script-reference editing remain specific to their owning operation.
 func (p *Page) dialogueBody(
-	c *ui.Context,
 	entry *tableState,
 	index int,
 	disabled bool,
@@ -36,7 +36,7 @@ func (p *Page) dialogueBody(
 		if scriptErr == nil {
 			for _, field := range entry.draft.Fields() {
 				if field.ID == quote.Script {
-					p.field(c.Key(field.ID), entry, field, disabled, 240, true)
+					p.field(entry, field, disabled, 240, true)
 				}
 			}
 		}
@@ -66,12 +66,11 @@ func (p *Page) dialogueBody(
 			p.contentMenu(menu, entry, index, disabled)
 		}
 	}
-	p.dialog.Render(c, p.state, textID, disabled, empty, actions)
+	p.dialog.Render(p.state, textID, disabled, empty, actions)
 	if scriptErr == nil && (script != 0 || entry.scripts[row.ID]) {
 		for _, field := range entry.draft.Fields() {
 			if field.ID == quote.Script {
 				p.field(
-					c.Key(field.ID),
 					entry,
 					field,
 					disabled,
@@ -89,18 +88,19 @@ func (p *Page) contentMenu(
 	index int,
 	disabled bool,
 ) {
-	if _, err := entry.draft.Value(index, quote.Script); err == nil &&
-		menu.Item(locales.QuoteLinkScript()).Disabled(disabled).Chosen() {
-		entry.scripts[entry.rows[index].ID] = true
+	if _, err := entry.draft.Value(index, quote.Script); err == nil {
+		menu.Item(locales.QuoteLinkScript()).
+			Disabled(disabled).
+			OnClick(binding.Action(func() { entry.scripts[entry.rows[index].ID] = true }))
 	}
 	textID, err := entry.draft.Value(index, quote.Text)
-	if menu.Item(locales.QuoteClearText()).
+	menu.Item(locales.QuoteClearText()).
 		Disabled(disabled || err != nil || textID == 0).
-		Chosen() {
-		p.state.SetErr(entry.draft.Set(index, quote.Text, 0))
-		entry.preview, entry.editText = nil, nil
-		p.dialog.FocusChoose()
-	}
+		OnClick(binding.Action(func() {
+			p.state.SetErr(entry.draft.Set(index, quote.Text, 0))
+			entry.preview, entry.editText = nil, nil
+			p.dialog.FocusChoose()
+		}))
 }
 
 func (p *Page) editDialogueText(entry *tableState, id uint32) {
@@ -166,12 +166,12 @@ func (p *Page) beginTextChoice(entry *tableState, row uint64) {
 	p.textChoice = choice
 }
 
-func (p *Page) textChoiceView(c *ui.Context) {
+func (p *Page) textChoiceView() {
 	choice := p.textChoice
 	if choice == nil {
 		return
 	}
-	choice.view.Render(c, p.state, components.TextChoiceTask{
+	choice.view.Render(p.state, components.TextChoiceTask{
 		Check: func() error {
 			_, err := p.textChoiceIndex(choice)
 			return err

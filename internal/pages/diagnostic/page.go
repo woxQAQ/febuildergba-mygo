@@ -8,10 +8,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/diagnostic"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/romwrite"
@@ -49,10 +51,10 @@ type Page struct {
 	groups    []group
 	active    int
 	navPicked int
-	navList   ui.ListState
+	navList   binding.Cursor
 	sidebar   components.Sidebar
 	rows      []findingRow
-	list      ui.ListState
+	list      binding.Cursor
 	selected  int
 	split     float32
 }
@@ -179,238 +181,244 @@ func severityLabel(finding diagnostic.Finding) string {
 }
 
 // View draws the scan result.
-func (p *Page) View(c *ui.Context) {
-	components.ApplyTheme(c)
+func (p *Page) View() {
+	c := ui.Current()
+
 	if !p.scanned {
 		p.Scan()
 	}
-	t := c.Theme()
-	ui.Column(c.Key("diagnostic")).Fill().Children(func() {
-		ui.Row(c.Key("tools")).
-			Wrap().
-			Gap(10).
-			Padding(8, 12).
-			AlignItems(ui.Center).
-			Background(components.ChromeSurface(t)).
-			BorderWidth(0, 0, 1, 0).
-			BorderColor(t.Border).
-			Children(func() {
-				ui.Button(c, locales.DiagnosticRescan()).
-					Disabled(p.state.Busy).
-					OnClick(p.Scan)
-				ui.Checkbox(c.Key("only-errors"), &p.onlyErr, locales.DiagnosticOnlyErrors()).
-					OnChange(func() {
-						p.active = 0
-						p.regroup()
-						p.filter()
-					})
-				ui.Text(c, p.summary()).
-					FontSize(components.FontCaption).
-					FontFeatures("tnum").
-					TextColor(t.TextMuted)
-			})
-		if p.err != nil {
-			ui.Text(c, components.ErrorText(p.err)).
-				Padding(10, 12).
-				TextColor(t.Danger)
-			return
-		}
-		p.sidebar.Render(
-			c,
-			p.state,
-			components.SidebarCompact,
-			func() {
-				p.resourceList(c)
-			},
-			func() {
-				p.findings(c)
-			},
-		)
-	})
+	t := ui.Untrack(c.Theme)
+	ui.Column().
+		Key("diagnostic").
+		Style(style.Width(style.Fill), style.Height(style.Fill)).
+		Children(func() {
+			ui.Row().Key("tools").
+				Style(style.Wrap(true), style.Gap(10), style.Padding(8, 12), style.Align(style.Center), style.Background(components.ChromeSurface(t)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
+				Children(func() {
+					ui.Button(locales.DiagnosticRescan()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(p.Scan))
+					binding.Checkbox(&p.onlyErr, locales.DiagnosticOnlyErrors()).
+						Key("only-errors").
+						OnChange(func() {
+							p.active = 0
+							p.regroup()
+							p.filter()
+						})
+					ui.Text(p.summary()).
+						Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted))
+				})
+			if p.err != nil {
+				ui.Text(components.ErrorText(p.err)).
+					Style(style.Padding(10, 12), style.TextColor(style.Palette.Danger))
+				return
+			}
+			p.sidebar.Render(
+				p.state,
+				components.SidebarCompact,
+				func() {
+					p.resourceList()
+				},
+				func() {
+					p.findings()
+				},
+			)
+		})
 }
 
 // resourceList shows what the scan found, per resource, so a few hundred notes
 // can be read one resource at a time.
-func (p *Page) resourceList(c *ui.Context) {
-	ui.Column(c).Fill().Padding(12).Gap(8).Children(func() {
-		severity := diagnostic.Note
-		if p.onlyErr {
-			severity = diagnostic.Error
-		}
-		totalVisible := len(p.report.Severe(severity))
-		labels := make([]string, 1, len(p.groups)+1)
-		labels[0] = fmt.Sprintf(
-			"%s (%d)",
-			locales.DiagnosticAllResources(),
-			totalVisible,
-		)
-		for _, entry := range p.groups {
-			labels = append(labels, fmt.Sprintf(
+func (p *Page) resourceList() {
+	ui.Column().
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
+		Children(func() {
+			severity := diagnostic.Note
+			if p.onlyErr {
+				severity = diagnostic.Error
+			}
+			totalVisible := len(p.report.Severe(severity))
+			labels := make([]string, 1, len(p.groups)+1)
+			labels[0] = fmt.Sprintf(
 				"%s (%d)",
-				components.OwnerLabel(
-					romwrite.Owner{
-						Resource: entry.resource,
-						ID:       -1,
-					},
-				),
-				entry.count,
-			))
-		}
-		p.navPicked = p.active
-		if p.navPicked >= len(labels) {
-			p.navPicked = 0
-		}
-		p.navList.Selected = &p.navPicked
-		p.navList.Key = func(index int) any {
-			return index
-		}
-		ui.Table(c, &p.navList, []ui.TableColumn{
-			{
-				ID:    "resource",
-				Title: locales.DiagnosticResources(),
-			},
-		}, len(labels), func(row, _ int) {
-			components.TableCell(c, labels[row])
-		}).
-			Grow(1).
-			MinHeight(0).
-			OnChange(func() {
-				p.active = p.navPicked
-				p.selected = 0
-				p.list = ui.ListState{}
-				p.filter()
-			})
-	})
+				locales.DiagnosticAllResources(),
+				totalVisible,
+			)
+			for _, entry := range p.groups {
+				labels = append(labels, fmt.Sprintf(
+					"%s (%d)",
+					components.OwnerLabel(
+						romwrite.Owner{
+							Resource: entry.resource,
+							ID:       -1,
+						},
+					),
+					entry.count,
+				))
+			}
+			p.navPicked = p.active
+			if p.navPicked >= len(labels) {
+				p.navPicked = 0
+			}
+			p.navList.Selected = &p.navPicked
+			p.navList.Key = func(index int) any {
+				return index
+			}
+			binding.Table(&p.navList, []ui.TableColumn{
+				{
+					ID:    "resource",
+					Title: locales.DiagnosticResources(),
+				},
+			}, len(labels), func(row, _ int) {
+				components.TableCell(labels[row])
+			}).
+				Style(style.Grow(1), style.MinHeight(0)).
+				OnChange(func() {
+					p.active = p.navPicked
+					p.selected = 0
+					p.list = binding.Cursor{}
+					p.filter()
+				})
+		})
 }
 
 // findings draws the filtered rows of the scan.
-func (p *Page) findings(c *ui.Context) {
+func (p *Page) findings() {
 	if len(p.rows) == 0 {
-		components.EmptyPane(c, locales.DiagnosticNone())
+		components.EmptyPane(locales.DiagnosticNone())
 		return
 	}
 	if p.split <= 0 {
 		p.split = 66
 	}
-	ui.SplitVerticalPercent(c.Key("diagnostic-panes"), &p.split, func() {
-		ui.Column(c).Fill().MinHeight(0).Padding(12, 12, 6, 12).Children(func() {
-			p.list.Selected = &p.selected
-			p.list.Key = func(index int) any {
-				return index
-			}
-			ui.Table(c, &p.list, []ui.TableColumn{
-				{
-					ID:    "severity",
-					Title: locales.DiagnosticSeverity(),
-					Width: 84,
-					Fixed: true,
-				},
-				{
-					ID:       "finding",
-					Title:    locales.DiagnosticFinding(),
-					MinWidth: 200,
-				},
-				{
-					ID:    "resource",
-					Title: locales.DiagnosticResource(),
-					Width: 160,
-				},
-				{
-					ID:    "address",
-					Title: locales.DiagnosticAddress(),
-					Width: 184,
-					Fixed: true,
-				},
-			}, len(p.rows), func(row, column int) {
-				// The callback builds one cell per call: the table places each
-				// element in the column it asks about.
-				finding := p.rows[row].finding
-				// Every cell stays on one line: a row is laid out at the table's row
-				// height, so a wrapped cell is clipped rather than shown. The full
-				// value stays reachable through the tooltip.
-				switch column {
-				case 0:
-					cell := components.TableCell(c, severityLabel(finding))
-					if row != p.selected {
-						switch finding.Severity {
-						case diagnostic.Error:
-							cell.TextColor(c.Theme().Danger)
-						case diagnostic.Warning:
-							cell.TextColor(c.Theme().Warning)
-						}
-					}
-				case 1:
-					components.TableCell(c, codeLabel(finding))
-				case 2:
-					components.TableCell(c, components.OwnerLabel(finding.Owner))
-				case 3:
-					components.TableCell(c, addressLabel(finding)).
-						Font("monospace").
-						Selectable()
+	ui.SplitVerticalPercent(binding.Position(&p.split), func() {
+		ui.Column().
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Padding(12, 12, 6, 12)).
+			Children(func() {
+				p.list.Selected = &p.selected
+				p.list.Key = func(index int) any {
+					return index
 				}
-			}).Grow(1).MinHeight(0)
-		})
+				binding.Table(&p.list, []ui.TableColumn{
+					{
+						ID:    "severity",
+						Title: locales.DiagnosticSeverity(),
+						Width: 84,
+						Fixed: true,
+					},
+					{
+						ID:       "finding",
+						Title:    locales.DiagnosticFinding(),
+						MinWidth: 200,
+					},
+					{
+						ID:    "resource",
+						Title: locales.DiagnosticResource(),
+						Width: 160,
+					},
+					{
+						ID:    "address",
+						Title: locales.DiagnosticAddress(),
+						Width: 184,
+						Fixed: true,
+					},
+				}, len(p.rows), func(row, column int) {
+					// The callback builds one cell per call: the table places each
+					// element in the column it asks about.
+					finding := p.rows[row].finding
+					// Every cell stays on one line: a row is laid out at the table's row
+					// height, so a wrapped cell is clipped rather than shown. The full
+					// value stays reachable through the tooltip.
+					switch column {
+					case 0:
+						cell := components.TableCell(severityLabel(finding))
+						if row != p.selected {
+							switch finding.Severity {
+							case diagnostic.Error:
+								cell.Style(
+									style.TextColor(style.Palette.Danger),
+								)
+							case diagnostic.Warning:
+								cell.Style(
+									style.TextColor(style.Palette.Warning),
+								)
+							}
+						}
+					case 1:
+						components.TableCell(codeLabel(finding))
+					case 2:
+						components.TableCell(
+							components.OwnerLabel(finding.Owner),
+						)
+					case 3:
+						components.TableCell(addressLabel(finding)).
+							Style(style.Font("monospace")).
+							Selectable()
+					}
+				}).Style(style.Grow(1), style.MinHeight(0))
+			})
 	}, func() {
-		p.detailPane(c)
-	}).Fill()
+		p.detailPane()
+	}).Key("diagnostic-panes").
+		Style(style.Width(style.Fill), style.Height(style.Fill))
 }
 
 // detailPane expands the selected finding. A table cell keeps one line, so the
 // sentence it was cut from is only readable here; these lines wrap and can be
 // selected, and the numbers a finding carries appear as their own rows.
-func (p *Page) detailPane(c *ui.Context) {
-	t := c.Theme()
-	muted := t.TextMuted
-	ui.Column(c.Key("detail")).
-		Fill().
-		MinHeight(0).
-		Gap(8).
-		Padding(10, 12, 12, 12).
-		Background(components.StageSurface(t)).
+func (p *Page) detailPane() {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	muted := style.Palette.TextMuted
+	ui.Column().Key("detail").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Gap(8), style.Padding(10, 12, 12, 12), style.Background(components.StageSurface(t))).
 		Children(func() {
-			ui.Text(c, locales.DiagnosticDetail()).
-				FontSize(components.FontCaption).
-				FontWeight(600).
-				TextColor(muted)
+			ui.Text(locales.DiagnosticDetail()).
+				Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(muted))
 			if !p.current() {
-				ui.Text(c, locales.DiagnosticDetailNone()).TextColor(muted)
+				ui.Text(locales.DiagnosticDetailNone()).
+					Style(style.TextColor(muted))
 				return
 			}
 			finding := p.rows[p.selected].finding
-			ui.Scroll(c).Grow(1).MinHeight(0).Gap(4).Children(func() {
-				ui.Text(c, codeLabel(finding)).Selectable()
-				ui.Textf(c, "%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
-					Font("monospace").
-					FontSize(components.FontCaption).
-					TextColor(muted)
-				ui.Text(c, addressLabel(finding)).Font("monospace").Selectable()
-				if finding.Field != "" {
-					ui.Text(c, locales.DiagnosticField(finding.Field)).Selectable()
-				}
-				if finding.Value >= 0 {
-					ui.Text(c, locales.DiagnosticValueLimit(
-						strconv.FormatInt(finding.Value, 10),
-						strconv.FormatInt(finding.Limit, 10),
-					)).Selectable()
-				}
-			})
-			ui.Row(c).Wrap().Gap(8).Shrink(0).Children(func() {
-				ui.Button(c, locales.DiagnosticOpenOwner()).
-					Disabled(p.state.Busy || p.OpenOwner == nil).
-					OnClick(func() {
-						if p.OpenOwner != nil {
-							p.OpenOwner(finding.Owner)
-						}
-					})
-				ui.Button(c, locales.DiagnosticOpenBytes()).
-					Disabled(p.state.Busy || p.OpenHex == nil).
-					OnClick(func() {
-						if p.OpenHex == nil || !p.current() {
-							return
-						}
-						p.OpenHex(p.rows[p.selected].finding.Where, 16)
-					})
-			})
+			ui.ScrollView().
+				Style(style.Grow(1), style.MinHeight(0), style.Gap(4)).
+				Children(func() {
+					ui.Text(codeLabel(finding)).Selectable()
+					ui.Textf("%s · %s", components.OwnerLabel(finding.Owner), finding.Code).
+						Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(muted))
+					ui.Text(addressLabel(finding)).
+						Style(style.Font("monospace")).
+						Selectable()
+					if finding.Field != "" {
+						ui.Text(locales.DiagnosticField(finding.Field)).
+							Selectable()
+					}
+					if finding.Value >= 0 {
+						ui.Text(locales.DiagnosticValueLimit(
+							strconv.FormatInt(finding.Value, 10),
+							strconv.FormatInt(finding.Limit, 10),
+						)).Selectable()
+					}
+				})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.NoShrink(true)).
+				Children(func() {
+					ui.Button(locales.DiagnosticOpenOwner()).
+						Disabled(p.state.Busy || p.OpenOwner == nil).
+						OnClick(binding.Action(func() {
+							if p.OpenOwner != nil {
+								p.OpenOwner(finding.Owner)
+							}
+						}))
+					ui.Button(locales.DiagnosticOpenBytes()).
+						Disabled(p.state.Busy || p.OpenHex == nil).
+						OnClick(binding.Action(func() {
+							if p.OpenHex == nil || !p.current() {
+								return
+							}
+							p.OpenHex(p.rows[p.selected].finding.Where, 16)
+						}))
+				})
 		})
 }
 

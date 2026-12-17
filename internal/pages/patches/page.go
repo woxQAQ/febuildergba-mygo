@@ -6,10 +6,12 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/patch"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -33,7 +35,7 @@ type Page struct {
 	statusFilter int
 	filterLabel  string
 	selected     int
-	list         ui.ListState
+	list         binding.Cursor
 	sidebar      components.Sidebar
 	installs     map[installKey]*installState
 	detailsFor   int
@@ -104,6 +106,7 @@ func (p *Page) Reset() {
 	p.loading = false
 	p.generation++
 	p.catalog = patch.Catalog{}
+	p.index = nil
 	p.evals = nil
 	p.err = nil
 	p.selected = 0
@@ -111,7 +114,7 @@ func (p *Page) Reset() {
 	p.filterLabel = ""
 	p.detailsFor = -1
 	p.detailsOpen = false
-	p.list = ui.ListState{}
+	p.list = binding.Cursor{}
 	p.installs = nil
 }
 
@@ -140,7 +143,7 @@ func (p *Page) NavState() components.NavState {
 				p.query = ""
 				p.statusFilter = 0
 				p.selected = idx
-				p.list.ScrollTo(idx, ui.Center)
+				p.list.ScrollTo(idx, style.Center)
 			}
 		},
 	}
@@ -172,8 +175,11 @@ func (p *Page) refresh() {
 	want, generation := key, p.generation
 	p.actions.Load(
 		func(catalog patch.Catalog, evals []patch.Evaluation, index map[patch.DetectionKey][]int, err error) {
+			if generation != p.generation {
+				return
+			}
 			p.loading = false
-			if generation != p.generation || want != p.currentKey() {
+			if want != p.currentKey() {
 				return
 			}
 			p.key = want
@@ -259,34 +265,31 @@ func (p *Page) evaluation(index int) patch.Evaluation {
 	}
 }
 
-func (p *Page) statusColor(c *ui.Context, status patch.Status) ui.Color {
+func (p *Page) statusColor(status patch.Status) style.Color {
 	switch status {
 	case patch.StatusInstalled:
-		return c.Theme().Success
+		return style.Palette.Success
 	case patch.StatusConflict, patch.StatusMissing:
-		return c.Theme().Warning
+		return style.Palette.Warning
 	}
-	return c.Theme().TextMuted
+	return style.Palette.TextMuted
 }
 
-func (p *Page) View(c *ui.Context) {
+func (p *Page) View() {
 	if p.state.Session == nil {
 		return
 	}
 	p.refresh()
-	p.sidebar.Render(c, p.state, components.SidebarWide, func() {
-		ui.Column(c.Key("patch-browser")).
-			Fill().
-			MinHeight(0).
-			Padding(12).
-			Gap(8).
+	p.sidebar.Render(p.state, components.SidebarWide, func() {
+		ui.Column().Key("patch-browser").
+			Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Padding(12), style.Gap(8)).
 			Children(func() {
 				components.TextDraft(
 					p.state,
-					ui.SearchField(c.Key("search"), &p.query).
+					binding.Text(&p.query, ui.SearchField).
+						Placeholder(locales.PatchesSearch()).Key("search").
 						Label(locales.PatchesSearch()).
-						Placeholder(locales.PatchesSearch()).
-						Shrink(0).Disabled(p.state.Busy),
+						Style(style.NoShrink(true)).Disabled(p.state.Busy),
 				)
 				filterOptions := []string{
 					locales.PatchesFilterAll(),
@@ -298,48 +301,46 @@ func (p *Page) View(c *ui.Context) {
 					p.statusFilter = 0
 				}
 				p.filterLabel = filterOptions[p.statusFilter]
-				ui.Select(c.Key("status-filter"), &p.filterLabel, filterOptions).
+				binding.Choice(&p.filterLabel, filterOptions).
+					Key("status-filter").
 					Label(locales.PatchesStatus()).
 					Disabled(p.state.Busy).
-					Shrink(0).
+					Style(style.NoShrink(true)).
 					OnChange(func() {
 						for i, opt := range filterOptions {
 							if opt == p.filterLabel {
 								p.statusFilter = i
 								p.selected = 0
-								p.list = ui.ListState{}
+								p.list = binding.Cursor{}
 								break
 							}
 						}
 					})
 				if p.loading {
-					ui.Text(c.Key("patch-scan-status"), locales.PatchesLoading()).
+					ui.Text(locales.PatchesLoading()).Key("patch-scan-status").
 						Role(ui.RoleStatus).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 				}
-				p.navigation(c)
+				p.navigation()
 			})
 	}, func() {
 		if len(p.catalog.Definitions) == 0 {
 			switch {
 			case p.err != nil:
-				ui.Text(c, components.ErrorText(p.err)).
-					Padding(16).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(p.err)).
+					Style(style.Padding(16), style.TextColor(style.Palette.Danger))
 			case !p.loading:
 				components.EmptyPane(
-					c,
 					locales.PatchesEmpty(p.state.Session.Version()),
 				)
 			}
 			return
 		}
-		p.detail(c)
+		p.detail()
 	})
 }
 
-func (p *Page) navigation(c *ui.Context) {
+func (p *Page) navigation() {
 	if len(p.catalog.Definitions) == 0 {
 		return
 	}
@@ -350,10 +351,9 @@ func (p *Page) navigation(c *ui.Context) {
 		}
 	}
 	if len(filtered) == 0 {
-		ui.Text(c, locales.NoResults()).
-			FontSize(components.FontCaption).
-			TextColor(c.Theme().TextMuted)
-		components.RecordCount(c, 0)
+		ui.Text(locales.NoResults()).
+			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+		components.RecordCount(0)
 		return
 	}
 	p.list.Selected = &p.selected
@@ -376,8 +376,7 @@ func (p *Page) navigation(c *ui.Context) {
 			},
 		)
 	}
-	ui.Table(
-		c.Key("definitions"),
+	binding.Table(
 		&p.list,
 		columns,
 		len(filtered),
@@ -385,25 +384,24 @@ func (p *Page) navigation(c *ui.Context) {
 			index := filtered[row]
 			if column == 0 {
 				components.TableCell(
-					c,
 					p.catalog.Definitions[index].NameText(
 						i18n.Base(i18n.Locale()),
 					),
 				)
 			} else {
 				status := p.evaluation(index).Status
-				cell := components.TableCell(c, statusLabel[status]()).
-					FontSize(components.FontCaption)
+				cell := components.TableCell(statusLabel[status]()).
+					Style(style.FontSize(components.FontCaption))
 				if row != p.selected {
-					cell.TextColor(p.statusColor(c, status))
+					cell.Style(style.TextColor(p.statusColor(status)))
 				}
 			}
 		},
-	).
-		Grow(1).MinHeight(0).
+	).Key("definitions").
+		Style(style.Grow(1), style.MinHeight(0)).
 		Label(locales.PatchCatalog()).
 		Disabled(p.state.Busy)
-	components.RecordCount(c, len(filtered))
+	components.RecordCount(len(filtered))
 }
 
 func patchTypeLabel(kind string) string {
@@ -425,110 +423,109 @@ func patchTypeLabel(kind string) string {
 	}
 }
 
-func (p *Page) detail(c *ui.Context) {
+func (p *Page) detail() {
 	index, ok := p.selectedDefinition()
 	if !ok {
-		components.EmptyPane(c, locales.PatchesNoSelection())
+		components.EmptyPane(locales.PatchesNoSelection())
 		return
 	}
 	definition := p.catalog.Definitions[index]
 	evaluation := p.evaluation(index)
-	t := c.Theme()
-	ui.Scroll(c.Key(index)).Fill().Padding(16).Gap(14).Children(func() {
-		components.PageHeader(c.Key("patch-header"), components.PageHeaderOptions{
-			Title:        definition.NameText(i18n.Base(i18n.Locale())),
-			Status:       statusLabel[evaluation.Status](),
-			StatusAccent: p.statusColor(c, evaluation.Status),
-			Help:         infoText(definition, definition.Hint),
-		})
-		if evaluation.Detail != "" {
-			ui.Text(c, evaluation.Detail).
-				Font("monospace").
-				FontSize(components.FontCaption).
-				TextColor(t.TextMuted)
-		}
-		ui.Grid(c).
-			ColumnTracks(ui.FitContent(), ui.Fr(1)).
-			GapX(12).
-			GapY(6).
-			Children(func() {
-				fields := []struct {
-					label string
-					value string
-				}{
-					{locales.PatchesType(), patchTypeLabel(definition.Type)},
-					{locales.PatchesAuthor(), definition.Author},
-					{locales.PatchesTags(), definition.Tags},
-				}
-				for _, field := range fields {
-					if strings.TrimSpace(field.value) == "" {
-						continue
-					}
-					ui.Text(c, field.label).
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted)
-					ui.Text(c, field.value).Selectable()
-				}
+
+	binding.ScrollView(index).
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(16), style.Gap(14)).
+		Children(func() {
+			components.PageHeader(components.PageHeaderOptions{
+				Title:        definition.NameText(i18n.Base(i18n.Locale())),
+				Status:       statusLabel[evaluation.Status](),
+				StatusAccent: p.statusColor(evaluation.Status),
+				Help:         infoText(definition, definition.Hint),
 			})
-		if info := infoText(definition, definition.Info); info != "" {
-			ui.Text(c, info).Selectable()
-		}
-		p.install(c, index, definition)
-		p.uninstall(c, index, definition)
-		if evaluation.Status == patch.StatusMissing ||
-			evaluation.Status == patch.StatusConflict {
-			p.prerequisites(c, index, definition)
-		}
-		needsAttention := evaluation.Status == patch.StatusMissing ||
-			evaluation.Status == patch.StatusConflict
-		if p.detailsFor != index {
-			p.detailsFor = index
-			p.detailsOpen = needsAttention
-		}
-		ui.Collapsible(
-			c.Key("technical-details"),
-			locales.PatchesTechnicalDetails(),
-			&p.detailsOpen,
-			func() {
-				ui.Column(c).Gap(8).Padding(6, 0, 0, 0).Children(func() {
-					p.conditions(c, definition)
-					ui.Text(c, definition.Path).
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(t.TextMuted).
-						Selectable()
+			if evaluation.Detail != "" {
+				ui.Text(evaluation.Detail).
+					Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+			}
+			ui.Box().
+				Style(style.Columns(style.Tracks(style.FitContent(), style.Fr(1))), style.GapX(12), style.GapY(6)).
+				Children(func() {
+					fields := []struct {
+						label string
+						value string
+					}{
+						{
+							locales.PatchesType(),
+							patchTypeLabel(definition.Type),
+						},
+						{locales.PatchesAuthor(), definition.Author},
+						{locales.PatchesTags(), definition.Tags},
+					}
+					for _, field := range fields {
+						if strings.TrimSpace(field.value) == "" {
+							continue
+						}
+						ui.Text(field.label).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+						ui.Text(field.value).Selectable()
+					}
 				})
-			},
-		)
-	})
+			if info := infoText(definition, definition.Info); info != "" {
+				ui.Text(info).Selectable()
+			}
+			p.install(index, definition)
+			p.uninstall(index, definition)
+			if evaluation.Status == patch.StatusMissing ||
+				evaluation.Status == patch.StatusConflict {
+				p.prerequisites(index, definition)
+			}
+			needsAttention := evaluation.Status == patch.StatusMissing ||
+				evaluation.Status == patch.StatusConflict
+			if p.detailsFor != index {
+				p.detailsFor = index
+				p.detailsOpen = needsAttention
+			}
+			ui.Collapsible(
+				locales.PatchesTechnicalDetails(),
+				binding.Disclosure(&p.detailsOpen),
+				func() {
+					ui.Column().
+						Style(style.Gap(8), style.Padding(6, 0, 0, 0)).
+						Children(func() {
+							p.conditions(definition)
+							ui.Text(definition.Path).
+								Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
+								Selectable()
+						})
+				},
+			).Key("technical-details")
+		})
 }
 
 // install dispatches the definitions this build can write: ADDR value knobs,
 // BIN/BINF payload installs and SWITCH presets.
-func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
+func (p *Page) install(index int, definition *patch.Definition) {
 	switch definition.Type {
 	case "ADDR":
-		p.installAddr(c, index, definition)
+		p.installAddr(index, definition)
 	case "BIN":
 		if definition.Install != nil && len(definition.Install.Operations) > 0 {
-			p.reference(c, definition)
-			p.installBin(c, index, definition)
+			p.reference(definition)
+			p.installBin(index, definition)
 		}
 	case "SWITCH":
 		if definition.Install != nil && len(definition.Install.Options) > 0 {
-			p.installSwitch(c, index, definition)
+			p.installSwitch(index, definition)
 		}
 	case "EA":
 		if definition.Install != nil && definition.Install.Payload != "" {
-			p.installEA(c, index, definition)
+			p.installEA(index, definition)
 		}
 	case "IMAGE":
 		if definition.Install != nil && definition.Install.Image != nil {
-			p.installImage(c, index, definition)
+			p.installImage(index, definition)
 		}
 	case "STRUCT":
 		if definition.Install != nil && definition.Install.Struct != nil {
-			p.installStruct(c, index, definition)
+			p.installStruct(index, definition)
 		}
 	}
 }
@@ -536,7 +533,7 @@ func (p *Page) install(c *ui.Context, index int, definition *patch.Definition) {
 // reference offers the unmodified image a definition restores bytes from. Only
 // definitions that name such an operation need one, and the choice is held by the
 // session until it changes.
-func (p *Page) reference(c *ui.Context, definition *patch.Definition) {
+func (p *Page) reference(definition *patch.Definition) {
 	restores := false
 	for _, operation := range definition.Install.Operations {
 		if strings.HasPrefix(operation.Key, "UNINSTALL") {
@@ -548,32 +545,32 @@ func (p *Page) reference(c *ui.Context, definition *patch.Definition) {
 		return
 	}
 	_, supplied := p.state.Session.Reference()
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Button(c, locales.PatchesChooseReference()).
-			Disabled(p.state.Busy || p.actions.ChooseReference == nil).
-			OnClick(func() {
-				if p.actions.ChooseReference == nil {
-					return
-				}
-				p.actions.ChooseReference(func(err error) {
-					if err != nil {
-						p.state.SetErr(err)
+	ui.Row().
+		Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+		Children(func() {
+			ui.Button(locales.PatchesChooseReference()).
+				Disabled(p.state.Busy || p.actions.ChooseReference == nil).
+				OnClick(binding.Action(func() {
+					if p.actions.ChooseReference == nil {
+						return
 					}
-				})
-			})
-		if !supplied {
-			ui.Text(c, locales.PatchesReferenceMissing()).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger)
-		}
-	})
+					p.actions.ChooseReference(func(err error) {
+						if err != nil {
+							p.state.SetErr(err)
+						}
+					})
+				}))
+			if !supplied {
+				ui.Text(locales.PatchesReferenceMissing()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
+			}
+		})
 }
 
 // uninstall offers a revert for installs this session applied: the pinned
 // uninstaller needs an unmodified ROM, and this build instead remembers the bytes
 // it replaced.
 func (p *Page) uninstall(
-	c *ui.Context,
 	index int,
 	definition *patch.Definition,
 ) {
@@ -583,40 +580,39 @@ func (p *Page) uninstall(
 		return
 	}
 	st := p.installState(index, "UNINSTALL")
-	ui.Column(c.Key("uninstall")).Gap(6).Children(func() {
-		ui.Text(c, locales.PatchesUninstall()).Bold()
+	ui.Column().Key("uninstall").Style(style.Gap(6)).Children(func() {
+		ui.Text(locales.PatchesUninstall()).Style(style.FontWeight(style.Bold))
 		for position, record := range records {
 			if position >= uninstallListLimit {
-				ui.Text(c, locales.PatchesUninstallMore(
+				ui.Text(locales.PatchesUninstallMore(
 					strconv.Itoa(len(records)-uninstallListLimit),
 				)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 				break
 			}
 			current := record
-			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, locales.PatchesUninstallRecord(
-					strconv.Itoa(len(current.Moves)),
-					strconv.Itoa(current.Size),
-				)).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
-				ui.Button(c, locales.PatchesUninstallPreview()).
-					Disabled(p.state.Busy).
-					OnClick(func() {
-						st.plan, st.err = editor.PlanUninstall(current)
-					})
-			})
+			ui.Row().
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
+				Children(func() {
+					ui.Text(locales.PatchesUninstallRecord(
+						strconv.Itoa(len(current.Moves)),
+						strconv.Itoa(current.Size),
+					)).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					ui.Button(locales.PatchesUninstallPreview()).
+						Disabled(p.state.Busy).
+						OnClick(binding.Action(func() {
+							st.plan, st.err = editor.PlanUninstall(current)
+						}))
+				})
 		}
 		if st.err != nil {
-			ui.Text(c, components.ErrorText(st.err)).
-				FontSize(components.FontCaption).
-				TextColor(c.Theme().Danger).
+			ui.Text(components.ErrorText(st.err)).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger)).
 				Selectable()
 		}
 		if st.plan != nil {
-			p.installPlan(c, st.plan, locales.PatchesUninstallScope(), func() {
+			p.installPlan(st.plan, locales.PatchesUninstallScope(), func() {
 				st.err = p.commitInstall(st.plan)
 				if st.err == nil {
 					st.plan = nil
@@ -649,38 +645,35 @@ func (p *Page) installState(index int, kind string) *installState {
 	return st
 }
 
-func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {
+func (p *Page) conditions(definition *patch.Definition) {
 	if len(definition.Conditions) == 0 {
 		return
 	}
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, locales.PatchesConditions()).Bold()
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		ui.Text(locales.PatchesConditions()).Style(style.FontWeight(style.Bold))
 		data := p.state.Session.Document.Snapshot().Data
 		for _, result := range p.catalog.EvaluateConditions(data, definition) {
 			condition := result.Condition
 			label := conditionLabel[condition.Kind]()
-			ui.Row(c.Key(condition.Key)).Wrap().Gap(8).AlignItems(ui.Center).
+			ui.Row().
+				Key(condition.Key).
+				Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).
 				Children(func() {
-					ui.Text(c, label).
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
-					ui.Textf(c, "%s = % X", condition.Address, condition.Bytes).
-						Font("monospace").
-						FontSize(components.FontCaption).
+					ui.Text(label).
+						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					ui.Textf("%s = % X", condition.Address, condition.Bytes).
+						Style(style.Font("monospace"), style.FontSize(components.FontCaption)).
 						Selectable()
 					switch {
 					case result.Err != nil:
-						ui.Text(c, components.ErrorText(result.Err)).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().Danger)
+						ui.Text(components.ErrorText(result.Err)).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Danger))
 					case result.Matched:
-						ui.Text(c, locales.PatchesConditionMatch()).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().Success)
+						ui.Text(locales.PatchesConditionMatch()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Success))
 					default:
-						ui.Text(c, locales.PatchesConditionMiss()).
-							FontSize(components.FontCaption).
-							TextColor(c.Theme().TextMuted)
+						ui.Text(locales.PatchesConditionMiss()).
+							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 					}
 				})
 		}
@@ -690,12 +683,11 @@ func (p *Page) conditions(c *ui.Context, definition *patch.Definition) {
 // prerequisites lists the definitions whose install detection resolves to a
 // failing prerequisite's address and bytes; selecting one opens its details.
 func (p *Page) prerequisites(
-	c *ui.Context,
 	self int,
 	definition *patch.Definition,
 ) {
 	if comment := infoText(definition, definition.IfComment); comment != "" {
-		ui.Text(c, comment).Selectable()
+		ui.Text(comment).Selectable()
 	}
 	data := p.state.Session.Document.Snapshot().Data
 	seen := make(map[int]bool)
@@ -732,14 +724,14 @@ func (p *Page) prerequisites(
 		return
 	}
 	if len(candidates) > 0 {
-		ui.Column(c.Key("candidates")).Gap(4).Children(func() {
-			ui.Text(c, locales.PatchesPrerequisites()).Bold()
+		ui.Column().Key("candidates").Style(style.Gap(4)).Children(func() {
+			ui.Text(locales.PatchesPrerequisites()).
+				Style(style.FontWeight(style.Bold))
 			for _, candidate := range candidates {
 				other := p.catalog.Definitions[candidate]
 				evaluation := p.evaluation(candidate)
-				ui.Row(c.Key(candidate)).Children(func() {
+				ui.Row().Key(candidate).Children(func() {
 					components.ReferenceLink(
-						c,
 						other.NameText(
 							i18n.Base(i18n.Locale()),
 						)+" — "+statusLabel[evaluation.Status](),
@@ -756,7 +748,7 @@ func (p *Page) prerequisites(
 	// same-directory family, where the legacy tree keeps the related installer,
 	// editor and variants.
 	if uncovered {
-		p.relatedDefinitions(c, self, definition)
+		p.relatedDefinitions(self, definition)
 	}
 }
 
@@ -764,7 +756,6 @@ func (p *Page) prerequisites(
 // shown only when no detection candidate names the missing prerequisite; the
 // legacy tree keeps a patch's installer, editor and variants together.
 func (p *Page) relatedDefinitions(
-	c *ui.Context,
 	self int,
 	definition *patch.Definition,
 ) {
@@ -777,14 +768,13 @@ func (p *Page) relatedDefinitions(
 	if len(siblings) == 0 {
 		return
 	}
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, locales.PatchesRelated()).Bold()
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		ui.Text(locales.PatchesRelated()).Style(style.FontWeight(style.Bold))
 		for _, sibling := range siblings {
 			other := p.catalog.Definitions[sibling]
 			evaluation := p.evaluation(sibling)
-			ui.Row(c.Key(sibling)).Children(func() {
+			ui.Row().Key(sibling).Children(func() {
 				components.ReferenceLink(
-					c,
 					other.NameText(
 						i18n.Base(i18n.Locale()),
 					)+" — "+statusLabel[evaluation.Status](),
@@ -803,7 +793,7 @@ func (p *Page) openDefinition(index int) {
 	p.query = ""
 	p.statusFilter = 0
 	p.selected = index
-	p.list.ScrollTo(index, ui.Center)
+	p.list.ScrollTo(index, style.Center)
 }
 
 // selectedDefinition maps the filtered selection back to the catalog.

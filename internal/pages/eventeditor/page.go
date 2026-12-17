@@ -6,11 +6,13 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/woxQAQ/febuildergba-mygo/game/event"
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -40,7 +42,7 @@ type (
 		key        scriptKey
 		data       *event.ScriptDraft
 		selected   int
-		list       ui.ListState
+		list       binding.Cursor
 		inputs     map[operandKey]*numberDraft
 		preview    *event.ScriptPlan
 		command    string
@@ -51,7 +53,7 @@ type (
 
 func (draft *draftState) structuralChanged(selected int) {
 	draft.preview = nil
-	draft.list.Choose(selected)
+	draft.selected = selected
 	draft.list.ScrollIntoView(selected)
 	live := make(map[uint64]bool)
 	for _, row := range draft.data.Instructions() {
@@ -105,7 +107,7 @@ type Page struct {
 	query          string
 	selected       int
 	sidebar        components.Sidebar
-	list           ui.ListState
+	list           binding.Cursor
 	entries        []event.ScriptEntry
 	rows           []event.ScriptEntry
 	err            error
@@ -222,7 +224,7 @@ func (page *Page) NavState() components.NavState {
 			for i, row := range page.rows {
 				if row.Pointer == site && row.Source == source {
 					page.selected = i
-					page.list.ScrollTo(i, ui.Center)
+					page.list.ScrollTo(i, style.Center)
 					break
 				}
 			}
@@ -275,7 +277,7 @@ func (page *Page) Open(chapter, site int) {
 	page.chapterChoice = ""
 	page.refresh()
 	if page.selected >= 0 {
-		page.list.ScrollTo(page.selected, ui.Center)
+		page.list.ScrollTo(page.selected, style.Center)
 	}
 }
 
@@ -288,7 +290,7 @@ func (page *Page) OpenInstruction(chapter, site, address int, source string) {
 			continue
 		}
 		page.selected = index
-		page.list.ScrollTo(index, ui.Center)
+		page.list.ScrollTo(index, style.Center)
 		draft, err := page.draft(entry)
 		if err != nil {
 			page.state.SetErr(err)
@@ -300,8 +302,8 @@ func (page *Page) OpenInstruction(chapter, site, address int, source string) {
 		}
 		for row, instruction := range draft.data.Instructions() {
 			if instruction.Address == address {
-				draft.list.Choose(row)
-				draft.list.ScrollTo(row, ui.Center)
+				draft.selected = row
+				draft.list.ScrollTo(row, style.Center)
 				return
 			}
 		}
@@ -311,27 +313,24 @@ func (page *Page) OpenInstruction(chapter, site, address int, source string) {
 	page.state.SetErr(event.ErrScript)
 }
 
-func (page *Page) View(c *ui.Context) {
+func (page *Page) View() {
 	page.refresh()
 	page.sidebar.Render(
-		c,
 		page.state,
 		components.SidebarWide,
 		func() {
-			page.navigation(c)
+			page.navigation()
 		},
 		func() {
-			page.editor(c)
+			page.editor()
 		},
 	)
 }
 
-func (page *Page) navigation(c *ui.Context) {
+func (page *Page) navigation() {
 	state := page.state
-	ui.Column(c.Key("script-navigation")).
-		Fill().
-		Gap(8).
-		Padding(12).
+	ui.Column().Key("script-navigation").
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(8), style.Padding(12)).
 		Children(func() {
 			var chapters []int
 			var captions []string
@@ -363,8 +362,8 @@ func (page *Page) navigation(c *ui.Context) {
 				!slices.Contains(captions, page.chapterChoice) {
 				page.chapterChoice = captions[selected]
 			}
-			ui.Select(c.Key("script-chapter"), &page.chapterChoice, captions).
-				MaxWidthPercent(100).
+			binding.Choice(&page.chapterChoice, captions).Key("script-chapter").
+				Style(style.MaxWidth(style.Percent(100))).
 				Label(locales.ScriptChapter()).
 				Disabled(state.Busy).
 				OnChange(func() {
@@ -376,22 +375,22 @@ func (page *Page) navigation(c *ui.Context) {
 						page.selected = -1
 						page.site = 0
 						page.query = ""
-						page.list = ui.ListState{}
+						page.list = binding.Cursor{}
 					}
 				})
 			components.TextDraft(
 				state,
-				ui.SearchField(c.Key("search"), &page.query).
+				binding.Text(&page.query, ui.SearchField).
+					Placeholder(locales.ScriptSearch()).Key("search").
 					Label(locales.ScriptSearch()).
-					Placeholder(locales.ScriptSearch()).
 					Disabled(state.Busy).
 					OnChange(func() {
-						page.list = ui.ListState{}
+						page.list = binding.Cursor{}
 					}),
 			)
 			if page.err != nil {
-				ui.Text(c, components.ErrorText(page.err)).
-					TextColor(c.Theme().Danger)
+				ui.Text(components.ErrorText(page.err)).
+					Style(style.TextColor(style.Palette.Danger))
 				return
 			}
 			page.list.Selected = &page.selected
@@ -416,39 +415,38 @@ func (page *Page) navigation(c *ui.Context) {
 					Fixed: true,
 				})
 			}
-			ui.Table(c.Key("script-entries"), &page.list, columns, len(page.rows), func(index, column int) {
+			binding.Table(&page.list, columns, len(page.rows), func(index, column int) {
 				entry := page.rows[index]
 				if column == 0 {
-					ui.Row(c).Grow(1).Gap(4).AlignItems(ui.Center).
+					ui.Row().
+						Style(style.Grow(1), style.Gap(4), style.Align(style.Center)).
 						Tooltip(fmt.Sprintf("%s · 0x%08X → 0x%08X", entryCaption(entry), entry.Pointer, entry.Address)).
 						Children(func() {
 							caption := locales.Label(entry.Source)
 							if entry.Chapter == event.QuoteScripts {
 								caption = entryCaption(entry)
 							}
-							ui.Text(c, caption).
-								SingleLine().
-								Width(0).
-								Grow(1).
-								MinWidth(0)
+							ui.Text(caption).
+								Style(style.SingleLine(true), style.Width(0), style.Grow(1), style.MinWidth(0))
 							if entry.WorldMap && entry.EventID >= 0 {
-								ui.Textf(c, "%02X", entry.EventID).
-									Font("monospace").
-									Shrink(0)
+								ui.Textf("%02X", entry.EventID).
+									Style(style.Font("monospace"), style.NoShrink(true))
 							}
 						})
 				} else {
-					ui.Textf(c, "%08X", entry.Address).Font("monospace")
+					ui.Textf("%08X", entry.Address).
+						Style(style.Font("monospace"))
 				}
 			}).
-				Grow(1).
+				Key("script-entries").
+				Style(style.Grow(1)).
 				Label(locales.ScriptEntries()).
 				OnChange(func() {
 					if page.selected >= 0 && page.selected < len(page.rows) {
 						page.site = page.rows[page.selected].Pointer
 					}
 				})
-			components.RecordCount(c, len(page.rows))
+			components.RecordCount(len(page.rows))
 		})
 }
 
@@ -485,75 +483,68 @@ func (page *Page) draft(entry event.ScriptEntry) (*draftState, error) {
 	return draft, nil
 }
 
-func (page *Page) editor(c *ui.Context) {
+func (page *Page) editor() {
 	if page.err != nil || page.selected < 0 || page.selected >= len(page.rows) {
-		components.EmptyPane(c, locales.NoResults())
+		components.EmptyPane(locales.NoResults())
 		return
 	}
 	entry := page.rows[page.selected]
 	draft, err := page.draft(entry)
 	if err != nil {
-		ui.Text(c, components.ErrorText(err)).
-			Padding(16).
-			TextColor(c.Theme().Danger)
+		ui.Text(components.ErrorText(err)).
+			Style(style.Padding(16), style.TextColor(style.Palette.Danger))
 		return
 	}
-	available := components.ContentWidth(c, page.state, page.sidebar.Width(), 32)
-	ui.Column(c.Key(entry.Pointer)).
-		Fill().
-		MinHeight(0).
-		Padding(16).
-		Gap(12).
+	available := components.ContentWidth(page.state, page.sidebar.Width(), 32)
+	ui.Column().Key(entry.Pointer).
+		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Padding(16), style.Gap(12)).
 		Children(func() {
-			components.PageHeader(c.Key("script-header"), components.PageHeaderOptions{
+			components.PageHeader(components.PageHeaderOptions{
 				Title: entryCaption(entry),
 				Help:  locales.ScriptScope(),
 				Actions: func() {
-					ui.Textf(c, "0x%08X → 0x%08X", entry.Pointer, entry.Address).
+					ui.Textf("0x%08X → 0x%08X", entry.Pointer, entry.Address).
 						Selectable().
-						Font("monospace").
-						FontSize(components.FontCaption).
-						TextColor(c.Theme().TextMuted)
+						Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 					if page.chapter >= 0 && page.openChapter != nil {
-						ui.Button(c.Key("open-chapter"), locales.EventOpenChapter()).
+						ui.Button(locales.EventOpenChapter()).
+							Key("open-chapter").
 							Disabled(page.state.Busy).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								page.openChapter(page.chapter)
-							})
+							}))
 					}
 					if entry.Record >= 0 && page.openQuote != nil {
-						ui.Button(c, locales.ScriptOpenQuote()).
+						ui.Button(locales.ScriptOpenQuote()).
 							Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events)).
-							OnClick(func() {
+							OnClick(binding.Action(func() {
 								page.openQuote(
 									entry.Source,
 									entry.Record,
 									entry.Pointer,
 								)
-							})
+							}))
 					}
 				},
 			})
 			if !draft.data.Current(page.state.Session.Events) {
-				components.StaleBanner(c.Key("stale"), locales.DeployStale())
+				components.StaleBanner(locales.DeployStale())
 			}
 			if !draft.data.Complete() {
 				components.NoticeBanner(
-					c.Key("partial"),
-					c.Theme().Warning,
+					style.Palette.Warning,
 					locales.ScriptPartial(),
 				)
 			} else if !draft.data.Relocatable() {
-				ui.Text(c, locales.ScriptOpaque()).
-					FontSize(components.FontCaption).
-					TextColor(c.Theme().TextMuted)
+				ui.Text(locales.ScriptOpaque()).
+					Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 			}
 			rows := draft.data.Instructions()
 			if len(rows) == 0 {
-				ui.Button(c, locales.ScriptCreate()).
-					AlignSelf(ui.Start).
+				ui.Button(locales.ScriptCreate()).
+					Style(style.AlignSelf(style.Start)).
 					Disabled(page.state.Busy || !draft.data.Current(page.state.Session.Events) || !draft.data.Relocatable()).
-					OnClick(func() {
+					OnClick(binding.Action(func() {
 						page.state.SetErr(draft.data.Insert(
 							0,
 							event.ScriptEnd,
@@ -561,10 +552,9 @@ func (page *Page) editor(c *ui.Context) {
 						if page.state.Err == nil {
 							draft.structuralChanged(0)
 						}
-					})
+					}))
 			} else {
 				components.SplitPane(
-					c.Key("script-split"),
 					available,
 					components.SplitPaneOptions{
 						Breakpoint:        860,
@@ -575,32 +565,54 @@ func (page *Page) editor(c *ui.Context) {
 						FillHeight:        true,
 					},
 					func(_ float32) {
-						ui.Column(c.Key("script-list-pane")).Fill().MinHeight(0).Gap(8).Children(func() {
-							page.instructionTable(c, draft, rows)
-							if draft.selected >= 0 && draft.selected < len(rows) {
-								ui.Row(c.Key("script-structure")).Shrink(0).Children(func() {
-									page.commands(c, draft)
-								})
-							}
-						})
+						ui.Column().
+							Key("script-list-pane").
+							Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Gap(8)).
+							Children(func() {
+								page.instructionTable(draft, rows)
+								if draft.selected >= 0 &&
+									draft.selected < len(rows) {
+									ui.Row().
+										Key("script-structure").
+										Style(style.NoShrink(true)).
+										Children(func() {
+											page.commands(draft)
+										})
+								}
+							})
 					},
 					func(_ float32) {
-						ui.Scroll(c.Key("script-inspector")).Fill().MinHeight(0).Gap(12).Children(func() {
-							if draft.selected >= 0 && draft.selected < len(rows) {
-								ui.Column(c.Key("script-operands")).Gap(8).Children(func() {
-									components.SectionHeader(
-										c,
-										locales.Label(string(rows[draft.selected].Op)),
-										"",
-										nil,
-									)
-									page.operands(c, draft, rows[draft.selected])
-								})
-							}
-							ui.Column(c.Key("script-actions")).Gap(8).Children(func() {
-								page.actions(c, draft)
+						binding.ScrollView("script-inspector").
+							Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Gap(12)).
+							Children(func() {
+								if draft.selected >= 0 &&
+									draft.selected < len(rows) {
+									ui.Column().
+										Key("script-operands").
+										Style(style.Gap(8)).
+										Children(func() {
+											components.SectionHeader(
+												locales.Label(
+													string(
+														rows[draft.selected].Op,
+													),
+												),
+												"",
+												nil,
+											)
+											page.operands(
+												draft,
+												rows[draft.selected],
+											)
+										})
+								}
+								ui.Column().
+									Key("script-actions").
+									Style(style.Gap(8)).
+									Children(func() {
+										page.actions(draft)
+									})
 							})
-						})
 					},
 				)
 			}
