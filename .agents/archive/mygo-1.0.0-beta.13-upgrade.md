@@ -1,6 +1,6 @@
 # MyGo v0.10.0 → v1.0.0-beta.13 升级迁移计划
 
-**已在升级分支实施，合入前按第五阶段验收。** 本文记录以 `9f43f34c91bb9e23b905247153c0d117c6a3c3ce` 为基线，从 [v0.10.0][old] 迁到 [v1.0.0-beta.13][target] 的调研和原始方案。下文的代码现状、预检结果和命令均针对迁移前的基线。当前窗口和历史路由见[架构](architecture.md#撤销路由)，环境和复核要求见[开发说明](development.md#原生界面复核)。
+**已实施并归档。** 迁移提交为 `d2ffdd0`，当前依赖见 [go.mod](../../go.mod)。 本文记录以 `9f43f34c91bb9e23b905247153c0d117c6a3c3ce` 为基线，从 [v0.10.0][old] 迁到 [v1.0.0-beta.13][target] 的调研和原始方案。下文的代码现状、预检结果和命令均针对迁移前的基线。当前窗口和历史路由见[架构](../../docs/architecture.md#撤销路由)，环境和复核要求见[开发说明](../../docs/development.md#原生界面复核)。
 
 **建议在独立分支直接迁到 beta.13，主线保留 v0.10.0，直至完整工作流通过。** v0.11.1 能原样编译，可用来定位回归。它仍使用逐帧构建的 UI，先发布这个中间版本也省不掉 1.0 的状态迁移。项目通过 `go.mod` 同时锁定运行库和 CLI，预检时 Go 的 `@latest` 解析为 v0.11.1，必须显式指定 beta 标签。
 
@@ -47,7 +47,7 @@
 
 ### 谁持有状态，谁通知界面
 
-`rom.Document` 和 `game.Session` 继续负责数据、修订和写入。`internal/editor/state.go` 保留普通 Go 状态、历史路由与通知入口。信号是让界面知道某个值发生了变化的容器，放在 `internal/pages` 和 `internal/components`。窗口共用文档事实，各自持有焦点、筛选、收起状态和当前操作目标。页面继续按资源身份保存未提交输入、原始值和审核计划，切页卸载控件时保留这些数据。[架构约束](architecture.md#约束) · [信号与观察回调][signals]
+`rom.Document` 和 `game.Session` 继续负责数据、修订和写入。`internal/editor/state.go` 保留普通 Go 状态、历史路由与通知入口。信号是让界面知道某个值发生了变化的容器，放在 `internal/pages` 和 `internal/components`。窗口共用文档事实，各自持有焦点、筛选、收起状态和当前操作目标。页面继续按资源身份保存未提交输入、原始值和审核计划，切页卸载控件时保留这些数据。[架构约束](../../docs/architecture.md#约束) · [信号与观察回调][signals]
 
 ```mermaid
 flowchart TD
@@ -124,9 +124,9 @@ rg -n 'TODO\(mygo 1\.0\)|\.Invalidate\(|c\.After\(|HistoryEpoch\+\+' internal to
 `internal/pages/workspace.go` 直接组合各页，整应用要等第 4 步迁完所有页面才能联编。本步先定好窗口与页面之间传递的数据和事件，在升级分支内分批审阅。
 
 - **导航与布局。** `navigation.go`、`history.go`、`zoom.go` 用 `c.Size().Get()`、标题栏尺寸和页面选择驱动布局。记录导航历史改由选择变化触发，去掉 `syncNavigation` 的 `c.After(0)` 补帧。保留前进、后退、面包屑、窄窗图标轨与展开宽度。`SetZoom` 控制内容缩放，`Scale()` 读取屏幕倍率，地图坐标只再换算自身倍率。[缩放实现][zoom]
-- **撤销与菜单。** 把 `Workspace.View` 和 `HexEditor.View` 每帧清空再声明的历史目标，改为按窗口跟踪 `Focused()`／`FocusWithin()`、草稿可用性和卸载。`FocusTakesText()` 是即时查询，单独读取它无法订阅焦点变化。保留外层 `TextDraft` 优先、即时提交字段通过 `OnTextKey` 路由到文档、空或过期地图草稿仍占有目标的规则。菜单和快捷键共用 `State.History()`，命令执行时重查，菜单仍经 `Window.Update` 延后更新。[当前规则](architecture.md#撤销路由) · [焦点订阅][hooks] · [即时查询][takes] · [快捷键优先级][keys]
+- **撤销与菜单。** 把 `Workspace.View` 和 `HexEditor.View` 每帧清空再声明的历史目标，改为按窗口跟踪 `Focused()`／`FocusWithin()`、草稿可用性和卸载。`FocusTakesText()` 是即时查询，单独读取它无法订阅焦点变化。保留外层 `TextDraft` 优先、即时提交字段通过 `OnTextKey` 路由到文档、空或过期地图草稿仍占有目标的规则。菜单和快捷键共用 `State.History()`，命令执行时重查，菜单仍经 `Window.Update` 延后更新。[当前规则](../../docs/architecture.md#撤销路由) · [焦点订阅][hooks] · [即时查询][takes] · [快捷键优先级][keys]
 - **窗口联动。** 逐一处理主窗口、十六进制、诊断、日志四个入口及 9 处 `Invalidate`。覆盖打开、重载、保存、外部变更、字节跳转、播放状态与语言变化。诊断窗口保留扫描快照和显式重扫，日志窗口保留独立筛选。多个 ROM 窗口之间不共享控件引用和未提交输入。
-- **语言与开发重启。** 提交 `internal/locales/catalog_gen.go`。组合文案放在绑定内，避免切换语言重建整棵树。保留 `internal/app/app.go` 的菜单和标题更新。1.0 开发重启保留窗口位置，视图重新创建。继续让 `internal/appstate/session.go` 只恢复 ROM 路径，复测后更新[开发说明](development.md#开发启动)中 v0.10.0 的描述。[语言切换][lang] · [开发重启][dev]
+- **语言与开发重启。** 提交 `internal/locales/catalog_gen.go`。组合文案放在绑定内，避免切换语言重建整棵树。保留 `internal/app/app.go` 的菜单和标题更新。1.0 开发重启保留窗口位置，视图重新创建。继续让 `internal/appstate/session.go` 只恢复 ROM 路径，复测后更新[开发说明](../../docs/development.md#开发启动)中 v0.10.0 的描述。[语言切换][lang] · [开发重启][dev]
 
 ### 4. 按交互类型迁完页面
 
@@ -141,7 +141,7 @@ rg -n 'TODO\(mygo 1\.0\)|\.Invalidate\(|c\.After\(|HistoryEpoch\+\+' internal to
 
 ### 5. 验收、合入与回退
 
-按[原生界面复核约定](development.md#原生界面复核)使用合成样本和有界临时 Tester。查看 `Untracked()`、`OwnedWrites()`、`StaticEffects()` 和 `Remakes()`，逐项解释非预期读写与子树重建，检查操作后的真实目标和值。输入法、系统菜单和窗口行为在 macOS 原生窗口复核。开发重启隔离缓存，真实 ROM 只用临时副本。[新版 vet 检查范围][vet] · [Tester 诊断][tester]
+按[原生界面复核约定](../../docs/development.md#原生界面复核)使用合成样本和有界临时 Tester。查看 `Untracked()`、`OwnedWrites()`、`StaticEffects()` 和 `Remakes()`，逐项解释非预期读写与子树重建，检查操作后的真实目标和值。输入法、系统菜单和窗口行为在 macOS 原生窗口复核。开发重启隔离缓存，真实 ROM 只用临时副本。[新版 vet 检查范围][vet] · [Tester 诊断][tester]
 
 | 操作                                                                                          | 合入前应观察到的结果                                                                                               |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -152,11 +152,11 @@ rg -n 'TODO\(mygo 1\.0\)|\.Invalidate\(|c\.After\(|HistoryEpoch\+\+' internal to
 | 在不同界面及地图倍率下画一笔、取消一笔，拖动头像定位，反复切换播放页与日志窗口                | 命中正确，只有完成的笔画进入草稿历史。暂停、切页和关窗后无重复订阅，重新打开能恢复更新。                           |
 | macOS 系统菜单、缩放、窄窗导航、读屏状态及双窗口开发重启                                      | 菜单跟随焦点窗口，标题栏不遮挡控件，状态变化无重复播报，显式路径优先。重启不把未保存草稿写回文件。                 |
 
-移除临时入口，核对 `go mod tidy`、`just i18n` 可重复执行。运行 `just check` 和 `git diff --check`，复核自动修复的差异。`just check` 已含 MyGo vet、默认测试、普通与 `CGO_ENABLED=0` 构建。另跑 `just build` 并在 macOS 上打开产物，目标 CLI 打包的应用最低支持 macOS 13。若改到 `rom.Document` 历史或 race 覆盖包的并发，按 [AGENTS](../AGENTS.md#命令与验证) 追加 `just test-race`。[打包要求][mac]
+移除临时入口，核对 `go mod tidy`、`just i18n` 可重复执行。运行 `just check` 和 `git diff --check`，复核自动修复的差异。`just check` 已含 MyGo vet、默认测试、普通与 `CGO_ENABLED=0` 构建。另跑 `just build` 并在 macOS 上打开产物，目标 CLI 打包的应用最低支持 macOS 13。若改到 `rom.Document` 历史或 race 覆盖包的并发，按 [AGENTS](../../AGENTS.md#命令与验证) 追加 `just test-race`。[打包要求][mac]
 
 Linux 的 `devenv.nix` 目前提供 GTK 3。迁移时同步调整动态库搜索路径和 GSettings schema 至 GTK 4.14 或更新版本，在 Linux 图形会话复核启动、文件选择器、输入与渲染。纯原生窗口运行时无需 WebKitGTK 6.0，Linux 安装包默认仍会声明该依赖，打包时单独核对 `linux.webview`。缺少 Linux 实机结果时单列未验证范围。[Linux 加载条件][linux] · [打包依赖][dist]
 
-合入前同步 `docs/architecture.md` 的历史与线程说明、`docs/development.md`、`AGENTS.md` 及仓库中的 MyGo 维护指引，避免继续采用 0.x 的元素寿命与 `Handle` 规则。若发现错写记录、撤销目标错误、丢失草稿或过期计划仍可提交，停止合入，用相同输入对照 v0.10.0，必要时增加 v0.11.1 定位。合入后需回退时，整体撤回依赖、生成件、UI 和环境改动，恢复到升级前可构建的提交并重跑检查。新增控件和打包选项另行提交。完成或替代后按[文档生命周期](../AGENTS.md#文档维护)撤下本提案入口。
+合入前同步 `docs/architecture.md` 的历史与线程说明、`docs/development.md`、`AGENTS.md` 及仓库中的 MyGo 维护指引，避免继续采用 0.x 的元素寿命与 `Handle` 规则。若发现错写记录、撤销目标错误、丢失草稿或过期计划仍可提交，停止合入，用相同输入对照 v0.10.0，必要时增加 v0.11.1 定位。合入后需回退时，整体撤回依赖、生成件、UI 和环境改动，恢复到升级前可构建的提交并重跑检查。新增控件和打包选项另行提交。完成或替代后按[文档生命周期](../../AGENTS.md#文档维护)撤下本提案入口。
 
 [old]: https://github.com/egoist/mygo/blob/ebde9399baf2734b3361856a53f4036859973d1d/ui/doc.go
 [middle]: https://github.com/egoist/mygo/blob/a6b1443931c10e6308c5fec726ec9544ee54bba5/go.mod
