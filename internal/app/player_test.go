@@ -93,6 +93,9 @@ func TestSongPlayerLifecyclePauseSeekMuteAndFinish(t *testing.T) {
 	if err := player.PlaySong(data, song); err != nil {
 		t.Fatalf("PlaySong failed: %v", err)
 	}
+	if changes != 1 {
+		t.Fatalf("starting from idle sent %d changes, want 1", changes)
+	}
 	st := player.Status()
 	if !st.Active || !st.Playing || st.SongID != 7 {
 		t.Fatalf("unexpected status after play: %+v", st)
@@ -139,13 +142,18 @@ func TestSongPlayerLifecyclePauseSeekMuteAndFinish(t *testing.T) {
 		t.Fatalf("expected song to finish naturally")
 	}
 
-	// Stop cleans up completely.
+	// Natural completion leaves a song available to replay without a stream.
+	beforeStop := changes
 	player.Stop()
 	st = player.Status()
 	if st.Active || st.Playing || st.SongID != -1 {
 		t.Fatalf("expected inactive status after Stop, got %+v", st)
 	}
-	if changes == 0 {
-		t.Fatalf("expected change notifications")
+	if changes != beforeStop+1 {
+		t.Fatalf("stopping a finished song sent %d changes, want 1", changes-beforeStop)
+	}
+	player.Stop()
+	if changes != beforeStop+1 {
+		t.Fatal("stopping an idle player requested another window refresh")
 	}
 }

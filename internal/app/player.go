@@ -190,6 +190,11 @@ func (p *songPlayer) TogglePause() error {
 
 func (p *songPlayer) Stop() {
 	p.mu.Lock()
+	// A finished song still has a synth for replay, even without a stream.
+	if p.synth == nil {
+		p.mu.Unlock()
+		return
+	}
 	stream := p.stream
 	p.stream = nil
 	p.synth = nil
