@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
+	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/internal/pages"
 )
 
@@ -38,8 +39,12 @@ func exportFile(
 				},
 			},
 		})
+		written := ""
 		if err == nil && path != "" {
 			err = os.WriteFile(path, content, 0o600)
+			if err == nil {
+				written = filepath.Base(path)
+			}
 			err = fault.Wrap(err, "app.export_file", fault.Context{
 				Path: filepath.Base(path),
 			})
@@ -47,6 +52,9 @@ func exportFile(
 		win.Update(func() {
 			workspace.Editor.SetBusy(false)
 			workspace.Editor.Report("app.export_file", err)
+			if err == nil && written != "" {
+				workspace.Notify(locales.ToastExported(written))
+			}
 		})
 	}()
 }

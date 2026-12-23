@@ -14,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -26,6 +27,7 @@ const (
 
 type itemIconState struct {
 	query       string
+	viewMode    int
 	selected    int
 	list        binding.Cursor
 	visible     []int
@@ -187,17 +189,33 @@ func (a *Page) iconRecords() {
 		Key("icon-records").
 		Style(style.Width(style.Fill), style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(8), style.Padding(12)).
 		Children(func() {
-			components.TextDraft(
-				a.state,
-				binding.Text(&state.query, ui.SearchField).
-					Placeholder(locales.ItemIconSearch()).Key("search").
-					Ref(&state.search).
-					Label(locales.ItemIconSearch()).
-					Disabled(a.state.Busy).
-					OnChange(func() {
-						state.list = binding.Cursor{}
-					}),
-			)
+			ui.Row().
+				Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+				Children(func() {
+					components.TextDraft(
+						a.state,
+						binding.Text(&state.query, ui.SearchField).
+							Placeholder(locales.ItemIconSearch()).Key("search").
+							Ref(&state.search).
+							Style(style.Grow(1), style.MinWidth(0)).
+							Label(locales.ItemIconSearch()).
+							Disabled(a.state.Busy).
+							OnChange(func() {
+								state.list = binding.Cursor{}
+							}),
+					)
+					components.IconSegments(
+						&state.viewMode,
+						components.IconOption{
+							Icon:  icons.Lucide.LayoutGrid(),
+							Label: locales.ViewGrid(),
+						},
+						components.IconOption{
+							Icon:  icons.Lucide.List(),
+							Label: locales.ViewList(),
+						},
+					).Key("icon-view-mode")
+				})
 			if state.source.Err != nil {
 				ui.Text(components.ErrorText(state.source.Err)).
 					Style(style.TextColor(style.Palette.Danger))
@@ -209,41 +227,75 @@ func (a *Page) iconRecords() {
 			state.list.Key = func(index int) any {
 				return rows[index]
 			}
-			columns := []ui.TableColumn{
-				{
-					ID:    "id",
-					Title: "ID",
-					Width: 44,
-					Fixed: true,
-				},
-				{
-					ID:    "image",
-					Title: "",
-					Width: 28,
-					Fixed: true,
-				},
-				{
-					ID:    "uses",
-					Title: locales.ItemIconUses(),
-				},
+			state.list.Label = func(index int) string {
+				return fmt.Sprintf("%02X · %s", rows[index], state.caption(rows[index]))
 			}
-			binding.Table(&state.list, columns, len(rows), func(row, col int) {
-				id := rows[row]
-				switch col {
-				case 0:
-					ui.Textf("%02X", id).Style(style.FontFeatures("tnum"))
-				case 1:
-					if preview := state.preview(a, id); preview.bitmap != nil {
-						ui.Image(preview.bitmap).
-							Style(style.Width(24), style.Height(24)).
-							Label(fmt.Sprintf("%s %02X", locales.ItemIconTable(), id))
-					}
-				case 2:
-					ui.Text(state.caption(id)).Style(style.SingleLine(true))
+			state.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+				if row < 0 || row >= len(rows) {
+					return
 				}
-			}).Key("icons").
-				Style(style.Grow(1), style.MinHeight(0)).
-				Label(locales.ItemIconTable())
+				id := rows[row]
+				menu.Item(locales.CopyId()).OnClick(func() {
+					binding.Copy(fmt.Sprintf("0x%02X", id), locales.ToastCopied())
+				})
+			}
+			if state.viewMode == 0 {
+				binding.Grid(&state.list, len(rows), 54, 54, func(row int, _ ui.ListRow) {
+					id := rows[row]
+					ui.Column().
+						Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center), style.Gap(2), style.Padding(4)).
+						Tooltip(fmt.Sprintf("%02X · %s", id, state.caption(id))).
+						Children(func() {
+							if preview := state.preview(a, id); preview.bitmap != nil {
+								ui.Image(preview.bitmap).
+									Style(style.Width(24), style.Height(24)).
+									Label(fmt.Sprintf("%s %02X", locales.ItemIconTable(), id))
+							} else {
+								ui.Box().Style(style.Width(24), style.Height(24))
+							}
+							ui.Textf("%02X", id).
+								Style(style.FontSize(components.FontAnnotation), style.FontFeatures("tnum"))
+						})
+				}).Key("icons-grid").
+					Style(style.Grow(1), style.MinHeight(0)).
+					Label(locales.ItemIconTable())
+			} else {
+				columns := []ui.TableColumn{
+					{
+						ID:    "id",
+						Title: "ID",
+						Width: 44,
+						Fixed: true,
+					},
+					{
+						ID:    "image",
+						Title: "",
+						Width: 28,
+						Fixed: true,
+					},
+					{
+						ID:    "uses",
+						Title: locales.ItemIconUses(),
+					},
+				}
+				binding.Table(&state.list, columns, len(rows), func(row, col int) {
+					id := rows[row]
+					switch col {
+					case 0:
+						ui.Textf("%02X", id).Style(style.FontFeatures("tnum"))
+					case 1:
+						if preview := state.preview(a, id); preview.bitmap != nil {
+							ui.Image(preview.bitmap).
+								Style(style.Width(24), style.Height(24)).
+								Label(fmt.Sprintf("%s %02X", locales.ItemIconTable(), id))
+						}
+					case 2:
+						ui.Text(state.caption(id)).Style(style.SingleLine(true))
+					}
+				}).Key("icons").
+					Style(style.Grow(1), style.MinHeight(0)).
+					Label(locales.ItemIconTable())
+			}
 			components.RecordCount(len(rows))
 		})
 }

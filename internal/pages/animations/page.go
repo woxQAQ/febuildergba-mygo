@@ -1475,15 +1475,6 @@ func (p *Page) controls(modes []string, frames []int) {
 	for _, frame := range frames {
 		labels = append(labels, strconv.Itoa(frame))
 	}
-	stepFrame := func(delta int) {
-		if len(labels) == 0 {
-			return
-		}
-		p.playing = false
-		index := max(slices.Index(labels, p.frame), 0)
-		index = (index + delta + len(labels)) % len(labels)
-		p.frame = labels[index]
-	}
 	components.CanvasToolbar(
 		func() {
 			binding.Choice(&p.section, modes).Key("animation-mode-select").
@@ -1494,27 +1485,24 @@ func (p *Page) controls(modes []string, frames []int) {
 				Disabled(p.state.Busy)
 		},
 		func() {
-			components.ActionButton(
-				icons.Lucide.ChevronLeft(),
-				locales.AnimationFrameIndex(),
-			).
-				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(binding.Action(func() {
-					stepFrame(-1)
-				}))
+			frameIdx := int64(max(slices.Index(labels, p.frame), 0))
+			maxIdx := int64(max(len(labels)-1, 0))
 			binding.Choice(&p.frame, labels).Key("animation-frame-select").
 				Style(style.Width(68)).
 				Label(locales.AnimationFrameIndex()).
 				Tooltip(locales.AnimationFrameIndex()).
 				Disabled(p.state.Busy || p.playing)
-			components.ActionButton(
-				icons.Lucide.ChevronRight(),
-				locales.AnimationFrameIndex(),
-			).
+			binding.StepperInt(&frameIdx, 0, maxIdx, 1).
+				Key("animation-frame-step").
+				Style(style.Height(26)).
+				Label(locales.AnimationFrameIndex()).
 				Disabled(p.state.Busy || len(labels) <= 1).
-				OnClick(binding.Action(func() {
-					stepFrame(1)
-				}))
+				OnChange(func() {
+					p.playing = false
+					if int(frameIdx) >= 0 && int(frameIdx) < len(labels) {
+						p.frame = labels[frameIdx]
+					}
+				})
 			playIcon := icons.Lucide.Play()
 			playLabel := locales.AnimationPlay()
 			if p.playing {

@@ -315,45 +315,92 @@ func (a *form) profileTraits(
 			Style(style.Columns(style.Repeat(columns, style.Fr(1))), style.GapX(16), style.GapY(12)).
 			Children(func() {
 				for bank := range 4 {
-					ui.Column().Key(bank).Style(style.Gap(1)).Children(func() {
-						ui.Row().
-							Style(style.Gap(8), style.Align(style.Center), style.Padding(0, 0, 4, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
-							Children(func() {
-								ui.Textf("%s %d", locales.RecordTraits(), bank+1).
-									Style(style.FontSize(components.FontCaption), style.Grow(1))
-								ui.Textf("0x%02X", (flags>>(bank*8))&0xFF).
-									Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
-							})
-						for bit := range 8 {
-							trait := traits[bank*8+bit]
-							on := flags&(int64(1)<<trait.Bit) != 0
-							label := locales.Label(trait.Label)
-							if !trait.Known {
-								label = fmt.Sprintf(
-									"%s %d",
-									locales.RecordUnknownBit(),
-									trait.Bit,
-								)
+					bankTraits := traits[bank*8 : (bank+1)*8]
+					groupTitle := fmt.Sprintf(
+						"%s %d (0x%02X)",
+						locales.RecordTraits(),
+						bank+1,
+						(flags>>(bank*8))&0xFF,
+					)
+					knownMask := int64(0)
+					allKnownOn := true
+					hasKnown := false
+					for _, trait := range bankTraits {
+						if !trait.Known {
+							continue
+						}
+						hasKnown = true
+						bit := int64(1) << trait.Bit
+						knownMask |= bit
+						if flags&bit == 0 {
+							allKnownOn = false
+						}
+					}
+					ui.Column().Key(bank).Style(style.Gap(2)).Children(func() {
+						ui.CheckboxGroup(groupTitle, func() {
+							for _, trait := range bankTraits {
+								if !trait.Known {
+									continue
+								}
+								on := flags&(int64(1)<<trait.Bit) != 0
+								label := locales.Label(trait.Label)
+								binding.Checkbox(&on, label).Key(trait.Bit).
+									Style(style.Height(23), style.FontSize(components.FontCaption)).
+									Label(locales.RecordTraits() + " / " + label).
+									Tooltip(locales.Label(trait.Help)).
+									Disabled(a.state.Busy).
+									OnChange(func() {
+										a.state.SetErr(
+											a.state.Edit(
+												func() error {
+													return a.state.Session.Records.SetRecordTrait(
+														kind,
+														row.ID,
+														trait.Bit,
+														on,
+													)
+												},
+											),
+										)
+									})
 							}
+						}).
+							Style(style.FontSize(components.FontCaption)).
+							Disabled(a.state.Busy || !hasKnown).
+							OnChange(func() {
+								nextFlags := flags &^ knownMask
+								if !allKnownOn {
+									nextFlags |= knownMask
+								}
+								if nextFlags == flags {
+									return
+								}
+								a.state.SetErr(
+									a.state.Edit(func() error {
+										return a.state.Session.Records.Set(
+											kind,
+											[]int{row.ID},
+											"flags",
+											nextFlags,
+										)
+									}),
+								)
+								binding.Changed()
+							})
+						for _, trait := range bankTraits {
+							if trait.Known {
+								continue
+							}
+							on := flags&(int64(1)<<trait.Bit) != 0
+							label := fmt.Sprintf(
+								"%s %d",
+								locales.RecordUnknownBit(),
+								trait.Bit,
+							)
 							binding.Checkbox(&on, label).Key(trait.Bit).
-								Style(style.Height(23), style.FontSize(components.FontCaption)).
+								Style(style.Height(23), style.FontSize(components.FontCaption), style.Padding(0, 0, 0, 20)).
 								Label(locales.RecordTraits() + " / " + label).
-								Tooltip(locales.Label(trait.Help)).
-								Disabled(a.state.Busy || !trait.Known).
-								OnChange(func() {
-									a.state.SetErr(
-										a.state.Edit(
-											func() error {
-												return a.state.Session.Records.SetRecordTrait(
-													kind,
-													row.ID,
-													trait.Bit,
-													on,
-												)
-											},
-										),
-									)
-								})
+								Disabled(true)
 						}
 					})
 				}

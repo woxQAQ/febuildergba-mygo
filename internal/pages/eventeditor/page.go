@@ -13,6 +13,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 	"github.com/woxQAQ/febuildergba-mygo/rom"
@@ -112,6 +113,9 @@ type Page struct {
 	rows           []event.ScriptEntry
 	err            error
 	drafts         map[scriptKey]*draftState
+	findOpen       *ui.Signal[bool]
+	findQuery      *ui.Signal[string]
+	findCurrent    *ui.Signal[int]
 }
 
 func New(
@@ -126,7 +130,35 @@ func New(
 		openText:       openText,
 		openDeployment: openDeployment,
 		drafts:         make(map[scriptKey]*draftState),
+		findOpen:       ui.NewSignal(false),
+		findQuery:      ui.NewSignal(""),
+		findCurrent:    ui.NewSignal(0),
 	}
+}
+
+func scriptInstructionMatches(draft *draftState, rows []event.ScriptInstruction, query string) []int {
+	q := strings.ToLower(strings.TrimSpace(query))
+	if q == "" {
+		return nil
+	}
+	var hits []int
+	for idx, row := range rows {
+		label := strings.ToLower(locales.Label(string(row.Op)))
+		addr := fmt.Sprintf("%08x", row.Address)
+		if strings.Contains(label, q) || strings.Contains(addr, q) ||
+			strings.Contains(strings.ToLower(string(row.Op)), q) {
+			hits = append(hits, idx)
+			continue
+		}
+		for _, field := range draft.data.Fields(idx) {
+			v, _ := draft.data.Value(idx, field.ID)
+			if strings.Contains(fmt.Sprintf("%d 0x%x", v, v), q) {
+				hits = append(hits, idx)
+				break
+			}
+		}
+	}
+	return hits
 }
 
 func (page *Page) SetMapChangeOpener(
@@ -503,6 +535,11 @@ func (page *Page) editor() {
 				Title: entryCaption(entry),
 				Help:  locales.ScriptScope(),
 				Actions: func() {
+					components.ActionButton(icons.Lucide.Search(), locales.FindInPage()).
+						Disabled(page.state.Busy).
+						OnClick(func() {
+							page.findOpen.Set(true)
+						})
 					ui.Textf("0x%08X → 0x%08X", entry.Pointer, entry.Address).
 						Selectable().
 						Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
@@ -569,6 +606,36 @@ func (page *Page) editor() {
 							Key("script-list-pane").
 							Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Gap(8)).
 							Children(func() {
+								ui.Shortcut(ui.Cmd, ui.KeyF, func() {
+									page.findOpen.Set(true)
+								})
+								ui.FindBar(
+									page.findOpen,
+									page.findQuery,
+									func() int {
+										return len(scriptInstructionMatches(draft, rows, page.findQuery.Get()))
+									},
+									page.findCurrent,
+								)
+								ui.Watch(
+									func() int {
+										if !page.findOpen.Get() {
+											return -1
+										}
+										hits := scriptInstructionMatches(draft, rows, page.findQuery.Get())
+										idx := page.findCurrent.Get()
+										if len(hits) == 0 || idx < 0 || idx >= len(hits) {
+											return -1
+										}
+										return hits[idx]
+									},
+									func(rowIdx, prev int) {
+										if rowIdx >= 0 && rowIdx != prev && rowIdx != draft.selected {
+											draft.selected = rowIdx
+											draft.list.ScrollTo(rowIdx, style.Center)
+										}
+									},
+								)
 								page.instructionTable(draft, rows)
 								if draft.selected >= 0 &&
 									draft.selected < len(rows) {

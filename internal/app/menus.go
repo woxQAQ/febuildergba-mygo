@@ -154,6 +154,16 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 		},
 	)
 	hex.Disabled = save.Disabled
+	commandPalette := action(
+		locales.CommandPaletteOpen(),
+		"CmdOrCtrl+K",
+		func(w *mygo.Window) {
+			if workspace := m.windows[w]; workspace != nil {
+				workspace.OpenCommandPalette()
+			}
+		},
+	)
+	commandPalette.Disabled = main == nil || main.Editor.Busy
 	return mygo.NewMenu([]*mygo.MenuItem{
 		{
 			Role: mygo.RoleAppMenu,
@@ -202,6 +212,8 @@ func (m *application) windowMenu(win *mygo.Window) *mygo.Menu {
 		{
 			Label: locales.ViewMenu(),
 			Submenu: []*mygo.MenuItem{
+				commandPalette,
+				mygo.Separator(),
 				back,
 				forward,
 				mygo.Separator(),

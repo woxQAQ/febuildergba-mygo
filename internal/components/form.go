@@ -117,33 +117,30 @@ func FluidMatrix(
 
 // ToolbarDivider renders a quiet 1px vertical separator between toolbar groups.
 func ToolbarDivider() ui.Element {
-	return ui.Box().
-		Style(style.Width(1), style.Height(18), style.Background(style.Palette.Border), style.NoShrink(true))
+	return ui.Divider().Style(style.Height(18), style.NoShrink(true))
 }
 
 // CanvasToolbar combines related canvas controls (tone, tools, grid, history,
-// zoom) into a single horizontal bar with subtle dividers between groups
-// instead of stacking multiple single-purpose rows above a canvas.
+// zoom) into a native ui.Toolbar with roving keyboard focus, subtle dividers
+// between groups and automatic overflow when horizontal space tightens.
 func CanvasToolbar(groups ...func()) ui.Element {
-	return ui.Row().
-		Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Wrap(true), style.Gap(8), style.Align(style.Center)).
-		Children(func() {
-			rendered := 0
-			for index, group := range groups {
-				if group == nil {
-					continue
-				}
-				if rendered > 0 {
-					ToolbarDivider()
-				}
-				ui.Row().Key(struct {
-					g int
-				}{index}).
-					Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
-					Children(group)
-				rendered++
+	return ui.Toolbar(func() {
+		rendered := 0
+		for index, group := range groups {
+			if group == nil {
+				continue
 			}
-		})
+			if rendered > 0 {
+				ToolbarDivider()
+			}
+			ui.Row().Key(struct {
+				g int
+			}{index}).
+				Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+				Children(group)
+			rendered++
+		}
+	}).Style(style.Width(style.Percent(100)), style.MinWidth(0), style.Padding(0), style.Gap(8))
 }
 
 // SplitPaneOptions configures an adaptive two-pane layout that places primary

@@ -14,6 +14,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/records"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -53,6 +54,7 @@ type Page struct {
 	openRecord    func(records.Kind, int)
 	sidebar       components.Sidebar
 	query         string
+	viewMode      int
 	selected      int
 	list          binding.Cursor
 	rows          []portrait.Entry
@@ -195,20 +197,57 @@ func (page *Page) View() {
 	)
 }
 
+func (page *Page) thumbnail(entry portrait.Entry) *ui.Bitmap {
+	thumb, loaded := page.thumbnails[entry.ID]
+	if !loaded {
+		preview, _ := page.state.Session.Portraits.Mini(entry.ID)
+		if entry.ClassCard {
+			preview, _ = page.state.Session.Images.Preview(
+				graphics.Ref{
+					Kind: graphics.Portrait,
+					ID:   entry.ID,
+				},
+			)
+		}
+		if preview.Image != nil {
+			thumb = ui.NewBitmap(preview.Image)
+			thumb.Pixelated()
+		}
+		page.thumbnails[entry.ID] = thumb
+	}
+	return thumb
+}
+
 func (page *Page) navigation() {
 	ui.Column().
 		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
 		Children(func() {
-			components.TextDraft(
-				page.state,
-				binding.Text(&page.query, ui.SearchField).
-					Placeholder(locales.PortraitSearch()).Key("search").
-					Label(locales.PortraitSearch()).
-					Disabled(page.state.Busy).
-					OnChange(func() {
-						page.list = binding.Cursor{}
-					}),
-			)
+			ui.Row().
+				Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+				Children(func() {
+					components.TextDraft(
+						page.state,
+						binding.Text(&page.query, ui.SearchField).
+							Placeholder(locales.PortraitSearch()).Key("search").
+							Style(style.Grow(1), style.MinWidth(0)).
+							Label(locales.PortraitSearch()).
+							Disabled(page.state.Busy).
+							OnChange(func() {
+								page.list = binding.Cursor{}
+							}),
+					)
+					components.IconSegments(
+						&page.viewMode,
+						components.IconOption{
+							Icon:  icons.Lucide.List(),
+							Label: locales.ViewList(),
+						},
+						components.IconOption{
+							Icon:  icons.Lucide.LayoutGrid(),
+							Label: locales.ViewGrid(),
+						},
+					).Key("portrait-view-mode")
+				})
 			if page.err != nil {
 				ui.Text(components.ErrorText(page.err)).
 					Style(style.TextColor(style.Palette.Danger))
@@ -218,66 +257,97 @@ func (page *Page) navigation() {
 			page.list.Key = func(index int) any {
 				return page.rows[index].ID
 			}
-			columns := []ui.TableColumn{
-				{
-					ID:    "preview",
-					Title: "",
-					Width: 38,
-					Fixed: true,
-				},
-				{
-					ID:    "id",
-					Title: "ID",
-					Width: 48,
-					Fixed: true,
-				},
-				{
-					ID:    "name",
-					Title: locales.PortraitUses(),
-				},
+			page.list.Label = func(index int) string {
+				entry := page.rows[index]
+				name := entry.Name
+				if name == "" {
+					name = portraitKind(entry)
+				}
+				return fmt.Sprintf("%04X · %s", entry.ID, name)
 			}
-			binding.Table(&page.list, columns, len(page.rows), func(row, col int) {
+			page.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+				if row < 0 || row >= len(page.rows) {
+					return
+				}
 				entry := page.rows[row]
-				switch col {
-				case 0:
-					thumb, loaded := page.thumbnails[entry.ID]
-					if !loaded {
-						preview, _ := page.state.Session.Portraits.Mini(
-							entry.ID,
-						)
-						if entry.ClassCard {
-							preview, _ = page.state.Session.Images.Preview(
-								graphics.Ref{
-									Kind: graphics.Portrait,
-									ID:   entry.ID,
-								},
-							)
-						}
-						if preview.Image != nil {
-							thumb = ui.NewBitmap(preview.Image)
-							thumb.Pixelated()
-						}
-						page.thumbnails[entry.ID] = thumb
-					}
-					if thumb != nil {
-						ui.Image(thumb).Style(style.Width(28), style.Height(28))
-					} else {
-						ui.Box().Style(style.Width(28), style.Height(28))
-					}
-				case 1:
-					ui.Textf("%04X", entry.ID).
-						Style(style.FontFeatures("tnum"), style.FontSize(components.FontCaption))
-				case 2:
+				menu.Item(locales.CopyId()).OnClick(func() {
+					binding.Copy(fmt.Sprintf("0x%04X", entry.ID), locales.ToastCopied())
+				})
+				if entry.Name != "" {
+					menu.Item(locales.CopyName()).OnClick(func() {
+						binding.Copy(entry.Name, locales.ToastCopied())
+					})
+				}
+			}
+			if page.viewMode == 1 {
+				binding.Grid(&page.list, len(page.rows), 72, 74, func(row int, _ ui.ListRow) {
+					entry := page.rows[row]
 					name := entry.Name
 					if name == "" {
 						name = portraitKind(entry)
 					}
-					ui.Text(name).Style(style.SingleLine(true))
+					thumb := page.thumbnail(entry)
+					ui.Column().
+						Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center), style.Gap(3), style.Padding(4)).
+						Tooltip(fmt.Sprintf("%04X · %s", entry.ID, name)).
+						Children(func() {
+							if thumb != nil {
+								ui.Image(thumb).Style(style.Width(40), style.Height(40))
+							} else {
+								ui.Box().Style(style.Width(40), style.Height(40))
+							}
+							ui.Textf("%04X", entry.ID).
+								Style(style.FontSize(components.FontAnnotation), style.FontFeatures("tnum"))
+						})
+				}).
+					Key("portraits-grid").
+					Style(style.Grow(1)).
+					Label(locales.PortraitTable()).
+					Disabled(page.state.Busy)
+			} else {
+				columns := []ui.TableColumn{
+					{
+						ID:    "preview",
+						Title: "",
+						Width: 38,
+						Fixed: true,
+					},
+					{
+						ID:    "id",
+						Title: "ID",
+						Width: 48,
+						Fixed: true,
+					},
+					{
+						ID:    "name",
+						Title: locales.PortraitUses(),
+					},
 				}
-			}).
-				Style(style.Grow(1)).
-				Label(locales.PortraitTable()).
-				Disabled(page.state.Busy)
+				binding.Table(&page.list, columns, len(page.rows), func(row, col int) {
+					entry := page.rows[row]
+					switch col {
+					case 0:
+						thumb := page.thumbnail(entry)
+						if thumb != nil {
+							ui.Image(thumb).Style(style.Width(28), style.Height(28))
+						} else {
+							ui.Box().Style(style.Width(28), style.Height(28))
+						}
+					case 1:
+						ui.Textf("%04X", entry.ID).
+							Style(style.FontFeatures("tnum"), style.FontSize(components.FontCaption))
+					case 2:
+						name := entry.Name
+						if name == "" {
+							name = portraitKind(entry)
+						}
+						ui.Text(name).Style(style.SingleLine(true))
+					}
+				}).
+					Style(style.Grow(1)).
+					Label(locales.PortraitTable()).
+					Disabled(page.state.Busy)
+			}
 			components.RecordCount(len(page.rows))
 		})
 }

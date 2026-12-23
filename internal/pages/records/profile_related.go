@@ -91,6 +91,7 @@ func (a *form) relatedSupportsRow(row records.Row) {
 			if a.openSupport != nil {
 				a.relatedLinkButton(
 					locales.SupportRelationships(),
+					summary,
 					func() {
 						a.openSupport(row.ID)
 					},
@@ -99,6 +100,7 @@ func (a *form) relatedSupportsRow(row records.Row) {
 			if a.openSupportTalk != nil {
 				a.relatedLinkButton(
 					locales.SupportDialogues(),
+					summary,
 					func() {
 						a.openSupportTalk(row.ID, 0)
 					},
@@ -215,7 +217,7 @@ func (a *form) relatedQuotesRow(row records.Row, defeat bool) {
 
 	a.relatedSummaryRow(title, summary, errText, func() {
 		if a.openQuote != nil {
-			a.relatedLinkButton(title, func() {
+			a.relatedLinkButton(title, summary, func() {
 				a.openQuote(firstKind, row.ID)
 			})
 		}
@@ -278,9 +280,10 @@ func (a *form) relatedSummaryRow(
 
 func (a *form) relatedLinkButton(
 	label string,
+	preview string,
 	onClick func(),
 ) {
-	ui.Button("").
+	btn := ui.Button("").
 		Style(style.Height(26)).
 		Label(locales.OpenReference(label)).
 		Tooltip(locales.OpenReference(label)).
@@ -296,4 +299,13 @@ func (a *form) relatedLinkButton(
 						Style(style.Width(14), style.Height(14), style.NoShrink(true))
 				})
 		})
+	if preview != "" && preview != locales.RecordNone() && !a.state.Busy && onClick != nil {
+		ui.PreviewCard(btn, func(panel ui.Element) {
+			panel.Style(style.MaxWidth(320))
+			ui.Text(label).
+				Style(style.FontSize(components.FontCaption), style.FontWeight(style.Bold))
+			ui.Text(preview).
+				Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.Text))
+		})
+	}
 }

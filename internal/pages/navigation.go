@@ -240,49 +240,92 @@ func (w *Workspace) navigation(fullHeight, inSplit bool) {
 				w.railToggleButton()
 			})
 		}
-		pagesScroll := binding.ScrollView("workspace-rail-pages").
-			Style(style.Grow(1), style.MinHeight(0), style.Gap(2))
-		if fullHeight {
-			pagesScroll.Style(style.Padding(4, 6, 8, 6))
-		} else {
-			pagesScroll.Style(style.Padding(8, 6))
-		}
-		pagesScroll.Children(func() {
-			for groupIndex, groupPages := range workspaceGroups {
-				group := workspaceGroup(groupIndex)
-				pages := groupPages
-				if group == scenarioGroup && !worldMap {
-					pages = slices.DeleteFunc(
-						slices.Clone(pages),
-						func(page workspacePage) bool {
-							return page == worldMapPage
+		if !compact {
+			selected := ui.NewSignal(string(w.page))
+			sidebar := ui.Sidebar(selected, func() {
+				for groupIndex, groupPages := range workspaceGroups {
+					group := workspaceGroup(groupIndex)
+					pages := groupPages
+					if group == scenarioGroup && !worldMap {
+						pages = slices.DeleteFunc(
+							slices.Clone(pages),
+							func(page workspacePage) bool {
+								return page == worldMapPage
+							},
+						)
+					}
+					if len(pages) == 0 {
+						continue
+					}
+					ui.SidebarSection(
+						workspaceGroupLabel(group),
+						binding.Disclosure(&w.railGroupsOpen[group]),
+						func() {
+							for _, destination := range pages {
+								ui.SidebarItem(
+									string(destination),
+									workspacePageIcon(destination),
+									locales.Label(string(destination)),
+								)
+							}
 						},
-					)
+					).Key(group)
 				}
-				if len(pages) == 0 {
-					continue
-				}
-				if groupIndex > 0 {
-					if compact {
+			}).
+				Key("workspace-rail-pages").
+				Style(
+					style.Grow(1),
+					style.MinHeight(0),
+					style.Width(style.Fill),
+					style.Background(components.ChromeSurface(t)),
+				).
+				OnChange(func() {
+					if next := workspacePage(selected.Peek()); next != "" && next != w.page {
+						w.page = next
+						binding.Changed()
+					}
+				})
+			if fullHeight {
+				sidebar.Style(style.Padding(4, 6, 8, 6))
+			} else {
+				sidebar.Style(style.Padding(8, 6))
+			}
+		} else {
+			pagesScroll := binding.ScrollView("workspace-rail-pages").
+				Style(style.Grow(1), style.MinHeight(0), style.Gap(2))
+			if fullHeight {
+				pagesScroll.Style(style.Padding(4, 6, 8, 6))
+			} else {
+				pagesScroll.Style(style.Padding(8, 6))
+			}
+			pagesScroll.Children(func() {
+				for groupIndex, groupPages := range workspaceGroups {
+					group := workspaceGroup(groupIndex)
+					pages := groupPages
+					if group == scenarioGroup && !worldMap {
+						pages = slices.DeleteFunc(
+							slices.Clone(pages),
+							func(page workspacePage) bool {
+								return page == worldMapPage
+							},
+						)
+					}
+					if len(pages) == 0 {
+						continue
+					}
+					if groupIndex > 0 {
 						ui.Row().Key(group).
 							Style(style.Justify(style.Center), style.Padding(4, 0)).
 							Children(func() {
-								ui.Box().
-									Style(style.Width(20), style.Height(1), style.Background(style.Palette.Border))
+								ui.Divider().Style(style.Width(20))
 							})
-					} else {
-						ui.Box().Style(style.Height(4))
+					}
+					for _, destination := range pages {
+						w.railPageItem(destination, true)
 					}
 				}
-				if !compact {
-					ui.Text(workspaceGroupLabel(group)).Key(group).
-						Style(style.Padding(3, 8, 2, 10), style.FontSize(components.FontAnnotation), style.FontWeight(600), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
-				}
-				for _, destination := range pages {
-					w.railPageItem(destination, compact)
-				}
-			}
-		})
+			})
+		}
 		w.toolWindows(compact)
 	})
 }

@@ -54,6 +54,7 @@ func (viewer *HexEditor) Refresh() { viewer.window.Refresh() }
 
 func (viewer *HexEditor) View() {
 	components.ApplyTheme()
+	components.SetupToastViewport()
 	viewer.window.Mount(viewer.menu)
 	viewer.window.Content(func() {
 		viewer.syncSession()

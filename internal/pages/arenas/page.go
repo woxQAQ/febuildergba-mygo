@@ -345,6 +345,55 @@ func (p *Page) table(
 	list.Key = func(i int) any {
 		return rows[i].Key
 	}
+	if kind.ClassList() && !disabled && !entry.invalid() {
+		list.Reorder = func(moved []int, to int) {
+			from, dst, ok := binding.ReorderIndex(moved, to, len(rows))
+			if !ok {
+				return
+			}
+			entry.err = entry.draft.Move(kind, from, dst)
+			if entry.err == nil {
+				*entry.selected[kind] = dst
+				entry.plan = nil
+			}
+		}
+	} else {
+		list.Reorder = nil
+	}
+	list.CellMenu = func(menu *ui.Menu, rowIdx, _ int) {
+		if rowIdx < 0 || rowIdx >= len(rows) {
+			return
+		}
+		row := rows[rowIdx]
+		if row.Editable && row.Value > 0 && row.Value <= 255 && p.openRecord != nil {
+			menu.Item(locales.OpenReference(p.name(kind, row.Value))).
+				Disabled(p.state.Busy).
+				OnClick(binding.Action(func() {
+					p.openRecord(recordKind(kind), int(row.Value))
+				}))
+		}
+		if kind.ClassList() {
+			menu.Separator()
+			menu.Item(locales.ArenaCopy()).
+				Disabled(disabled || entry.invalid() || len(rows) >= arena.MaxClasses).
+				OnClick(binding.Action(func() {
+					entry.err = entry.draft.Insert(kind, rowIdx+1, int(row.Value))
+					if entry.err == nil {
+						*entry.selected[kind] = rowIdx + 1
+						entry.plan = nil
+					}
+				}))
+			menu.Item(locales.ArenaDelete()).
+				Disabled(disabled || entry.invalid()).
+				OnClick(binding.Action(func() {
+					entry.err = entry.draft.Delete(kind, rowIdx)
+					if entry.err == nil {
+						delete(entry.inputs, rowKey{kind, row.Key})
+						entry.plan = nil
+					}
+				}))
+		}
+	}
 	if len(rows) > 0 {
 		indexTitle, indexWidth, indexAlign := "#", float32(54), style.End
 		if kind == arena.BaseWeapons {

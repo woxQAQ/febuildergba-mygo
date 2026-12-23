@@ -411,6 +411,51 @@ func (p *Page) navigation(entry *tableState) {
 			entry.list.Key = func(index int) any {
 				return entry.rows[entry.filtered[index]].ID
 			}
+			canEditList := entry.draft != nil && !p.state.Busy &&
+				entry.draft.Current(p.state.Session.Quotes)
+			if canEditList {
+				entry.list.Reorder = func(moved []int, to int) {
+					from, dst, ok := binding.ReorderIndex(moved, to, len(entry.filtered))
+					if !ok {
+						return
+					}
+					srcIdx := entry.filtered[from]
+					dstIdx := entry.filtered[dst]
+					p.state.SetErr(entry.draft.Move(srcIdx, dstIdx))
+					if p.state.Err == nil {
+						entry.preview = nil
+						entry.selected = dst
+					}
+				}
+			} else {
+				entry.list.Reorder = nil
+			}
+			entry.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+				if !canEditList || row < 0 || row >= len(entry.filtered) {
+					return
+				}
+				idx := entry.filtered[row]
+				menu.Item(locales.QuoteCopy()).
+					Disabled(entry.invalid() || len(entry.rows) >= quote.MaxEntries).
+					OnClick(binding.Action(func() {
+						p.state.SetErr(entry.draft.Duplicate(idx))
+						if p.state.Err == nil {
+							entry.preview = nil
+							p.query = ""
+							p.selectIndex(entry, idx+1)
+						}
+					}))
+				menu.Item(locales.QuoteDelete()).
+					OnClick(binding.Action(func() {
+						p.state.SetErr(entry.draft.Remove(idx))
+						if p.state.Err == nil {
+							entry.preview = nil
+							entry.filtered = nil
+							entry.rows = entry.draft.Entries()
+							entry.list = binding.Cursor{}
+						}
+					}))
+			}
 			list := binding.Table(&entry.list, []ui.TableColumn{
 				{
 					ID:    "quote",

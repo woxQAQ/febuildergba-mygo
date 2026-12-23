@@ -78,6 +78,7 @@ func (m *application) exportResourceContent(
 		}
 	}
 	question, replace, cancel := locales.ReplaceQuestion(), locales.Replace(), locales.Cancel()
+	exported := ""
 	background(win, workspace, "app.export_resource", func() error {
 		content, err := encode()
 		if err != nil {
@@ -122,12 +123,16 @@ func (m *application) exportResourceContent(
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-		return fault.Wrap(
-			os.WriteFile(path, content, 0o600),
-			"app.write_resource",
-			fault.Context{
+		if err := os.WriteFile(path, content, 0o600); err != nil {
+			return fault.Wrap(err, "app.write_resource", fault.Context{
 				Path: path,
-			},
-		)
-	}, nil)
+			})
+		}
+		exported = filepath.Base(path)
+		return nil
+	}, func() {
+		if exported != "" {
+			workspace.Notify(locales.ToastExported(exported))
+		}
+	})
 }

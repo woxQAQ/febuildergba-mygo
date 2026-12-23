@@ -139,6 +139,16 @@ func (page *Page) number(
 	// Positions commit immediately, so undo belongs to the document history
 	// while this field holds the focus.
 	components.DocumentField(page.state, input)
+	stepVal := draft.value
+	binding.StepperInt(&stepVal, 0, 255, 1).
+		Key(name + "_step").
+		Style(style.Height(26)).
+		Label(locales.Label(name)).
+		Disabled(page.state.Busy).
+		OnChange(func() {
+			commit(stepVal)
+			draft.text = strconv.FormatInt(draft.value, 10)
+		})
 }
 
 func (page *Page) positionInputs(

@@ -30949,3 +30949,243 @@ func Help() string {
 func (msgs Messages) Help() string {
 	return Catalog.Format(msgs.locale, "help", nil)
 }
+
+// CommandPaletteTitle says "Command Palette"
+// in the language the app shows.
+func CommandPaletteTitle() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteTitle() })
+}
+
+// CommandPaletteTitle says "Command Palette"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteTitle() string {
+	return Catalog.Format(msgs.locale, "command_palette_title", nil)
+}
+
+// CommandPalettePlaceholder says "Jump to page, tool, record or action…"
+// in the language the app shows.
+func CommandPalettePlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPalettePlaceholder() })
+}
+
+// CommandPalettePlaceholder says "Jump to page, tool, record or action…"
+// in the language of msgs.
+func (msgs Messages) CommandPalettePlaceholder() string {
+	return Catalog.Format(msgs.locale, "command_palette_placeholder", nil)
+}
+
+// CommandPaletteOpen says "Command Palette…"
+// in the language the app shows.
+func CommandPaletteOpen() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteOpen() })
+}
+
+// CommandPaletteOpen says "Command Palette…"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteOpen() string {
+	return Catalog.Format(msgs.locale, "command_palette_open", nil)
+}
+
+// CommandPaletteSectionPages says "Workspace"
+// in the language the app shows.
+func CommandPaletteSectionPages() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteSectionPages() })
+}
+
+// CommandPaletteSectionPages says "Workspace"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteSectionPages() string {
+	return Catalog.Format(msgs.locale, "command_palette_section_pages", nil)
+}
+
+// CommandPaletteSectionTools says "Tools"
+// in the language the app shows.
+func CommandPaletteSectionTools() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteSectionTools() })
+}
+
+// CommandPaletteSectionTools says "Tools"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteSectionTools() string {
+	return Catalog.Format(msgs.locale, "command_palette_section_tools", nil)
+}
+
+// CommandPaletteSectionActions says "Actions"
+// in the language the app shows.
+func CommandPaletteSectionActions() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteSectionActions() })
+}
+
+// CommandPaletteSectionActions says "Actions"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteSectionActions() string {
+	return Catalog.Format(msgs.locale, "command_palette_section_actions", nil)
+}
+
+// CommandPaletteSectionRecords says "Records"
+// in the language the app shows.
+func CommandPaletteSectionRecords() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPaletteSectionRecords() })
+}
+
+// CommandPaletteSectionRecords says "Records"
+// in the language of msgs.
+func (msgs Messages) CommandPaletteSectionRecords() string {
+	return Catalog.Format(msgs.locale, "command_palette_section_records", nil)
+}
+
+// ToastSaved says "ROM saved"
+// in the language the app shows.
+func ToastSaved() string {
+	return i18n.Say(func(l string) string { return In(l).ToastSaved() })
+}
+
+// ToastSaved says "ROM saved"
+// in the language of msgs.
+func (msgs Messages) ToastSaved() string {
+	return Catalog.Format(msgs.locale, "toast_saved", nil)
+}
+
+// ToastCopied says "Copied to clipboard"
+// in the language the app shows.
+func ToastCopied() string {
+	return i18n.Say(func(l string) string { return In(l).ToastCopied() })
+}
+
+// ToastCopied says "Copied to clipboard"
+// in the language of msgs.
+func (msgs Messages) ToastCopied() string {
+	return Catalog.Format(msgs.locale, "toast_copied", nil)
+}
+
+// ToastExported says "Exported {name}"
+// in the language the app shows.
+func ToastExported(name string) string {
+	return i18n.Say(func(l string) string { return In(l).ToastExported(name) })
+}
+
+// ToastExported says "Exported {name}"
+// in the language of msgs.
+func (msgs Messages) ToastExported(name string) string {
+	return Catalog.Format(msgs.locale, "toast_exported", map[string]any{"name": name})
+}
+
+// ViewList says "List view"
+// in the language the app shows.
+func ViewList() string {
+	return i18n.Say(func(l string) string { return In(l).ViewList() })
+}
+
+// ViewList says "List view"
+// in the language of msgs.
+func (msgs Messages) ViewList() string {
+	return Catalog.Format(msgs.locale, "view_list", nil)
+}
+
+// ViewGrid says "Grid view"
+// in the language the app shows.
+func ViewGrid() string {
+	return i18n.Say(func(l string) string { return In(l).ViewGrid() })
+}
+
+// ViewGrid says "Grid view"
+// in the language of msgs.
+func (msgs Messages) ViewGrid() string {
+	return Catalog.Format(msgs.locale, "view_grid", nil)
+}
+
+// CopyId says "Copy ID"
+// in the language the app shows.
+func CopyId() string {
+	return i18n.Say(func(l string) string { return In(l).CopyId() })
+}
+
+// CopyId says "Copy ID"
+// in the language of msgs.
+func (msgs Messages) CopyId() string {
+	return Catalog.Format(msgs.locale, "copy_id", nil)
+}
+
+// CopyAddress says "Copy address"
+// in the language the app shows.
+func CopyAddress() string {
+	return i18n.Say(func(l string) string { return In(l).CopyAddress() })
+}
+
+// CopyAddress says "Copy address"
+// in the language of msgs.
+func (msgs Messages) CopyAddress() string {
+	return Catalog.Format(msgs.locale, "copy_address", nil)
+}
+
+// CopyName says "Copy name"
+// in the language the app shows.
+func CopyName() string {
+	return i18n.Say(func(l string) string { return In(l).CopyName() })
+}
+
+// CopyName says "Copy name"
+// in the language of msgs.
+func (msgs Messages) CopyName() string {
+	return Catalog.Format(msgs.locale, "copy_name", nil)
+}
+
+// HexDiffView says "Compare changes"
+// in the language the app shows.
+func HexDiffView() string {
+	return i18n.Say(func(l string) string { return In(l).HexDiffView() })
+}
+
+// HexDiffView says "Compare changes"
+// in the language of msgs.
+func (msgs Messages) HexDiffView() string {
+	return Catalog.Format(msgs.locale, "hex_diff_view", nil)
+}
+
+// HexEditView says "Edit bytes"
+// in the language the app shows.
+func HexEditView() string {
+	return i18n.Say(func(l string) string { return In(l).HexEditView() })
+}
+
+// HexEditView says "Edit bytes"
+// in the language of msgs.
+func (msgs Messages) HexEditView() string {
+	return Catalog.Format(msgs.locale, "hex_edit_view", nil)
+}
+
+// FindInPage says "Find"
+// in the language the app shows.
+func FindInPage() string {
+	return i18n.Say(func(l string) string { return In(l).FindInPage() })
+}
+
+// FindInPage says "Find"
+// in the language of msgs.
+func (msgs Messages) FindInPage() string {
+	return Catalog.Format(msgs.locale, "find_in_page", nil)
+}
+
+// PatchesStatusAny says "Any status"
+// in the language the app shows.
+func PatchesStatusAny() string {
+	return i18n.Say(func(l string) string { return In(l).PatchesStatusAny() })
+}
+
+// PatchesStatusAny says "Any status"
+// in the language of msgs.
+func (msgs Messages) PatchesStatusAny() string {
+	return Catalog.Format(msgs.locale, "patches_status_any", nil)
+}
+
+// LogLevelsAny says "Any level"
+// in the language the app shows.
+func LogLevelsAny() string {
+	return i18n.Say(func(l string) string { return In(l).LogLevelsAny() })
+}
+
+// LogLevelsAny says "Any level"
+// in the language of msgs.
+func (msgs Messages) LogLevelsAny() string {
+	return Catalog.Format(msgs.locale, "log_levels_any", nil)
+}

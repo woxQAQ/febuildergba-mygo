@@ -173,6 +173,42 @@ func (view *View) Render(
 		view.list.Key = func(index int) any {
 			return view.rows[index]
 		}
+		if !disabled {
+			view.list.Reorder = func(rows []int, to int) {
+				from, dst, ok := binding.ReorderIndex(rows, to, len(items))
+				if !ok {
+					return
+				}
+				if state.SetErr(inventory.Move(from, dst)); state.Err == nil {
+					row := view.rows[from]
+					view.rows = slices.Delete(view.rows, from, from+1)
+					view.rows = slices.Insert(view.rows, dst, row)
+					view.selected = dst
+					changed()
+				}
+			}
+		} else {
+			view.list.Reorder = nil
+		}
+		view.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+			if row < 0 || row >= len(items) {
+				return
+			}
+			item := items[row]
+			menu.Item(locales.CopyId()).OnClick(func() {
+				binding.Copy(fmt.Sprintf("0x%02X", item.ID), locales.ToastCopied())
+			})
+			menu.Separator()
+			menu.Item(locales.ShopRemove()).
+				Disabled(disabled).
+				OnClick(binding.Action(func() {
+					if state.SetErr(inventory.Remove(row)); state.Err == nil {
+						view.rows = slices.Delete(view.rows, row, row+1)
+						view.selected = min(row, max(0, inventory.Count()-1))
+						changed()
+					}
+				}))
+		}
 		binding.Table(&view.list, []ui.TableColumn{
 			{
 				ID:    "index",

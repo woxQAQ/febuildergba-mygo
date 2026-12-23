@@ -121,9 +121,8 @@ func (p *Page) playerBar(song sound.Song, readable bool) {
 	}
 
 	t := ui.Untrack(c.Theme)
-	ui.Row().Key("song-player").
-		Style(style.Wrap(true), style.Gap(8), style.Padding(6, 10), style.Align(style.Center), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.NoShrink(true)).
-		Children(func() {
+	ui.Toolbar(func() {
+		ui.ToggleGroup(func() {
 			playBtn := ui.Button[string]
 			if playingCurrent {
 				playBtn = ui.PrimaryButton[string]
@@ -146,92 +145,95 @@ func (p *Page) playerBar(song sound.Song, readable bool) {
 			components.ActionButton(icons.Lucide.Square(), locales.SongStop()).
 				Disabled(p.state.Busy || !status.Active).
 				OnClick(binding.Action(p.stopPlayback))
+		}).Label(locales.SongPlay())
 
-			var posSec, durSec float64
-			if isCurrent {
-				posSec = status.Position.Seconds()
-				durSec = status.Duration.Seconds()
-			}
-			if durSec < 0.1 {
-				durSec = 1.0
-			}
-			if posSec > durSec {
-				posSec = durSec
-			}
-			binding.Slider(&posSec, 0, durSec).Key("play-seek").
-				Style(style.Grow(1), style.MinWidth(110)).
-				Label(locales.SongSeek()).
-				Disabled(p.state.Busy || !isCurrent || p.Playback.Seek == nil).
-				OnChange(func() {
-					if p.Playback.Seek != nil {
-						p.Playback.Seek(
-							time.Duration(posSec * float64(time.Second)),
-						)
+		var posSec, durSec float64
+		if isCurrent {
+			posSec = status.Position.Seconds()
+			durSec = status.Duration.Seconds()
+		}
+		if durSec < 0.1 {
+			durSec = 1.0
+		}
+		if posSec > durSec {
+			posSec = durSec
+		}
+		binding.Slider(&posSec, 0, durSec).Key("play-seek").
+			Style(style.Grow(1), style.MinWidth(110)).
+			Label(locales.SongSeek()).
+			Disabled(p.state.Busy || !isCurrent || p.Playback.Seek == nil).
+			OnChange(func() {
+				if p.Playback.Seek != nil {
+					p.Playback.Seek(
+						time.Duration(posSec * float64(time.Second)),
+					)
+				}
+			})
+
+		timeText := "00:00 / 00:00"
+		if isCurrent {
+			timeText = fmt.Sprintf(
+				"%s / %s",
+				formatPlaybackTime(status.Position),
+				formatPlaybackTime(status.Duration),
+			)
+		}
+		ui.Text(timeText).
+			Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
+
+		components.ToolbarDivider()
+
+		loopOn := status.Loop
+		components.ActionToggle(
+			&loopOn,
+			icons.Lucide.Repeat(),
+			locales.SongLoop(),
+		).
+			Tooltip(locales.SongLoopHint()).
+			Disabled(p.state.Busy || p.Playback.SetLoop == nil).
+			OnChange(func() {
+				if p.Playback.SetLoop != nil {
+					p.Playback.SetLoop(loopOn)
+				}
+			})
+
+		vol := status.Volume * 100
+		muted := status.Volume <= 0.001
+		volIcon, volLabel := icons.Lucide.Volume2(), locales.SongMute()
+		if muted {
+			volIcon, volLabel = icons.Lucide.VolumeX(), locales.SongUnmute()
+		}
+		components.ActionButton(volIcon, volLabel).
+			Disabled(p.state.Busy || p.Playback.SetVolume == nil).
+			OnClick(binding.Action(func() {
+				if p.Playback.SetVolume == nil {
+					return
+				}
+				if muted {
+					restore := p.prevVolume
+					if restore <= 0.05 {
+						restore = 0.85
 					}
-				})
+					p.Playback.SetVolume(restore)
+				} else {
+					p.prevVolume = status.Volume
+					p.Playback.SetVolume(0)
+				}
+			}))
 
-			timeText := "00:00 / 00:00"
-			if isCurrent {
-				timeText = fmt.Sprintf(
-					"%s / %s",
-					formatPlaybackTime(status.Position),
-					formatPlaybackTime(status.Duration),
-				)
-			}
-			ui.Text(timeText).
-				Style(style.FontSize(components.FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
-
-			components.ToolbarDivider()
-
-			loopOn := status.Loop
-			components.ActionToggle(
-				&loopOn,
-				icons.Lucide.Repeat(),
-				locales.SongLoop(),
-			).
-				Tooltip(locales.SongLoopHint()).
-				Disabled(p.state.Busy || p.Playback.SetLoop == nil).
-				OnChange(func() {
-					if p.Playback.SetLoop != nil {
-						p.Playback.SetLoop(loopOn)
-					}
-				})
-
-			vol := status.Volume * 100
-			muted := status.Volume <= 0.001
-			volIcon, volLabel := icons.Lucide.Volume2(), locales.SongMute()
-			if muted {
-				volIcon, volLabel = icons.Lucide.VolumeX(), locales.SongUnmute()
-			}
-			components.ActionButton(volIcon, volLabel).
-				Disabled(p.state.Busy || p.Playback.SetVolume == nil).
-				OnClick(binding.Action(func() {
-					if p.Playback.SetVolume == nil {
-						return
-					}
-					if muted {
-						restore := p.prevVolume
-						if restore <= 0.05 {
-							restore = 0.85
-						}
-						p.Playback.SetVolume(restore)
-					} else {
-						p.prevVolume = status.Volume
-						p.Playback.SetVolume(0)
-					}
-				}))
-
-			binding.Slider(&vol, 0, 100).Key("play-volume").
-				Style(style.Width(76), style.NoShrink(true)).
-				Label(locales.SongVolume()).
-				Tooltip(fmt.Sprintf("%s %d%%", locales.SongVolume(), int(vol+0.5))).
-				Disabled(p.state.Busy || p.Playback.SetVolume == nil).
-				OnChange(func() {
-					if p.Playback.SetVolume != nil {
-						p.Playback.SetVolume(vol / 100.0)
-					}
-				})
-		})
+		binding.Slider(&vol, 0, 100).Key("play-volume").
+			Style(style.Width(76), style.NoShrink(true)).
+			Label(locales.SongVolume()).
+			Tooltip(fmt.Sprintf("%s %d%%", locales.SongVolume(), int(vol+0.5))).
+			Disabled(p.state.Busy || p.Playback.SetVolume == nil).
+			OnChange(func() {
+				if p.Playback.SetVolume != nil {
+					p.Playback.SetVolume(vol / 100.0)
+				}
+			})
+	}).Key("song-player").
+		Style(style.Gap(8), style.Padding(6, 10), style.Background(components.StageSurface(t)), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.NoShrink(true)).
+		Label(locales.SongPlay())
 }
 
 func formatPlaybackTime(d time.Duration) string {

@@ -2,6 +2,8 @@
 package patches
 
 import (
+	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -24,22 +26,23 @@ type Page struct {
 	state   *editor.State
 	actions Actions
 
-	key          patchKey
-	loading      bool
-	generation   int
-	catalog      patch.Catalog
-	evals        []patch.Evaluation
-	index        map[patch.DetectionKey][]int
-	err          error
-	query        string
-	statusFilter int
-	filterLabel  string
-	selected     int
-	list         binding.Cursor
-	sidebar      components.Sidebar
-	installs     map[installKey]*installState
-	detailsFor   int
-	detailsOpen  bool
+	key           patchKey
+	loading       bool
+	generation    int
+	catalog       patch.Catalog
+	evals         []patch.Evaluation
+	index         map[patch.DetectionKey][]int
+	err           error
+	query         string
+	statusFilters []string
+	selected      int
+	list          binding.Cursor
+	sort          ui.SortOrder
+	tableLayout   ui.TableLayout
+	sidebar       components.Sidebar
+	installs      map[installKey]*installState
+	detailsFor    int
+	detailsOpen   bool
 }
 
 type installKey struct {
@@ -110,8 +113,7 @@ func (p *Page) Reset() {
 	p.evals = nil
 	p.err = nil
 	p.selected = 0
-	p.statusFilter = 0
-	p.filterLabel = ""
+	p.statusFilters = nil
 	p.detailsFor = -1
 	p.detailsOpen = false
 	p.list = binding.Cursor{}
@@ -141,7 +143,7 @@ func (p *Page) NavState() components.NavState {
 		Restore: func() {
 			if idx >= 0 && idx < len(p.catalog.Definitions) {
 				p.query = ""
-				p.statusFilter = 0
+				p.statusFilters = nil
 				p.selected = idx
 				p.list.ScrollTo(idx, style.Center)
 			}
@@ -224,21 +226,21 @@ var (
 )
 
 func (p *Page) matches(index int, d *patch.Definition) bool {
-	if p.statusFilter != 0 {
+	if len(p.statusFilters) > 0 {
 		status := p.evaluation(index).Status
-		switch p.statusFilter {
-		case 1:
-			if status != patch.StatusInstalled {
-				return false
+		matched := false
+		for _, selected := range p.statusFilters {
+			switch selected {
+			case locales.PatchesFilterInstalled():
+				matched = matched || status == patch.StatusInstalled
+			case locales.PatchesFilterReady():
+				matched = matched || status == patch.StatusReady
+			case locales.PatchesFilterAttention():
+				matched = matched || status == patch.StatusMissing || status == patch.StatusConflict
 			}
-		case 2:
-			if status != patch.StatusReady {
-				return false
-			}
-		case 3:
-			if status != patch.StatusMissing && status != patch.StatusConflict {
-				return false
-			}
+		}
+		if !matched {
+			return false
 		}
 	}
 	query := strings.ToLower(strings.TrimSpace(p.query))
@@ -292,34 +294,36 @@ func (p *Page) View() {
 						Style(style.NoShrink(true)).Disabled(p.state.Busy),
 				)
 				filterOptions := []string{
-					locales.PatchesFilterAll(),
 					locales.PatchesFilterInstalled(),
 					locales.PatchesFilterReady(),
 					locales.PatchesFilterAttention(),
 				}
-				if p.statusFilter < 0 || p.statusFilter >= len(filterOptions) {
-					p.statusFilter = 0
-				}
-				p.filterLabel = filterOptions[p.statusFilter]
-				binding.Choice(&p.filterLabel, filterOptions).
-					Key("status-filter").
+				// Drop stale localized labels if the UI locale changed.
+				p.statusFilters = slices.DeleteFunc(p.statusFilters, func(v string) bool {
+					return !slices.Contains(filterOptions, v)
+				})
+				binding.MultiSelect(&p.statusFilters, filterOptions).
+					Placeholder(locales.PatchesStatusAny()).
 					Label(locales.PatchesStatus()).
+					Key("status-filter").
 					Disabled(p.state.Busy).
 					Style(style.NoShrink(true)).
 					OnChange(func() {
-						for i, opt := range filterOptions {
-							if opt == p.filterLabel {
-								p.statusFilter = i
-								p.selected = 0
-								p.list = binding.Cursor{}
-								break
-							}
-						}
+						p.selected = 0
+						p.list = binding.Cursor{}
 					})
 				if p.loading {
-					ui.Text(locales.PatchesLoading()).Key("patch-scan-status").
-						Role(ui.RoleStatus).
-						Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+					ui.Row().
+						Key("patch-scan-status").
+						Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
+						Children(func() {
+							ui.Spinner().
+								Style(style.Width(13), style.Height(13)).
+								Label(locales.PatchesLoading())
+							ui.Text(locales.PatchesLoading()).
+								Role(ui.RoleStatus).
+								Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
+						})
 				}
 				p.navigation()
 			})
@@ -340,16 +344,46 @@ func (p *Page) View() {
 	})
 }
 
-func (p *Page) navigation() {
-	if len(p.catalog.Definitions) == 0 {
-		return
-	}
+func (p *Page) filteredDefinitions() []int {
 	var filtered []int
 	for index, definition := range p.catalog.Definitions {
 		if p.matches(index, definition) {
 			filtered = append(filtered, index)
 		}
 	}
+	if p.sort.Column != "" {
+		lang := i18n.Base(i18n.Locale())
+		slices.SortStableFunc(filtered, func(a, b int) int {
+			var d int
+			switch p.sort.Column {
+			case "status":
+				d = cmp.Compare(p.evaluation(a).Status, p.evaluation(b).Status)
+				if d == 0 {
+					d = strings.Compare(
+						strings.ToLower(p.catalog.Definitions[a].NameText(lang)),
+						strings.ToLower(p.catalog.Definitions[b].NameText(lang)),
+					)
+				}
+			default:
+				d = strings.Compare(
+					strings.ToLower(p.catalog.Definitions[a].NameText(lang)),
+					strings.ToLower(p.catalog.Definitions[b].NameText(lang)),
+				)
+			}
+			if p.sort.Descending {
+				return -d
+			}
+			return d
+		})
+	}
+	return filtered
+}
+
+func (p *Page) navigation() {
+	if len(p.catalog.Definitions) == 0 {
+		return
+	}
+	filtered := p.filteredDefinitions()
 	if len(filtered) == 0 {
 		ui.Text(locales.NoResults()).
 			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
@@ -357,22 +391,26 @@ func (p *Page) navigation() {
 		return
 	}
 	p.list.Selected = &p.selected
+	p.list.Sort = &p.sort
+	p.list.Layout = &p.tableLayout
 	p.list.Key = func(index int) any {
 		return filtered[index]
 	}
 	columns := []ui.TableColumn{
 		{
-			ID:    "name",
-			Title: locales.PatchCatalog(),
+			ID:       "name",
+			Title:    locales.PatchCatalog(),
+			Sortable: true,
 		},
 	}
 	if p.sidebar.Width() >= 270 {
 		columns = append(
 			columns,
 			ui.TableColumn{
-				ID:    "status",
-				Title: locales.PatchesStatus(),
-				Width: 104,
+				ID:       "status",
+				Title:    locales.PatchesStatus(),
+				Width:    104,
+				Sortable: true,
 			},
 		)
 	}
@@ -791,22 +829,17 @@ func (p *Page) relatedDefinitions(
 // openDefinition selects a catalog definition, clearing the search and status filters.
 func (p *Page) openDefinition(index int) {
 	p.query = ""
-	p.statusFilter = 0
+	p.statusFilters = nil
+	p.sort = ui.SortOrder{}
 	p.selected = index
 	p.list.ScrollTo(index, style.Center)
 }
 
-// selectedDefinition maps the filtered selection back to the catalog.
+// selectedDefinition maps the filtered and sorted selection back to the catalog.
 func (p *Page) selectedDefinition() (int, bool) {
-	selected := -1
-	for index, definition := range p.catalog.Definitions {
-		if !p.matches(index, definition) {
-			continue
-		}
-		selected++
-		if selected == p.selected {
-			return index, true
-		}
+	filtered := p.filteredDefinitions()
+	if p.selected < 0 || p.selected >= len(filtered) {
+		return 0, false
 	}
-	return 0, false
+	return filtered[p.selected], true
 }

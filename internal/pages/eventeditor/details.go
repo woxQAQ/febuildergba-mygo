@@ -29,11 +29,12 @@ func (page *Page) commands(draft *draftState) {
 	disabled := page.state.Busy ||
 		!draft.data.Current(page.state.Session.Events) ||
 		!draft.data.Relocatable()
-	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+	ui.Toolbar(func() {
 		binding.Choice(&draft.command, labels).Key("new-command").
 			Style(style.Width(190)).
 			Label(locales.ScriptNewCommand()).
 			Disabled(disabled)
+		components.ToolbarDivider()
 		components.ActionButton(icons.Lucide.Plus(), locales.ScriptInsert()).
 			Disabled(disabled).
 			OnClick(binding.Action(func() {
@@ -88,7 +89,7 @@ func (page *Page) commands(draft *draftState) {
 					}
 				}))
 		}
-	})
+	}).Style(style.Padding(0), style.Gap(6)).Label(locales.ScriptInstructions())
 }
 
 func (page *Page) operands(

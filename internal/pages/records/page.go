@@ -2,7 +2,9 @@
 package records
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/style"
@@ -25,6 +27,8 @@ type pane struct {
 	visible     []records.Row
 	initialized bool
 	list        binding.Cursor
+	sort        ui.SortOrder
+	tableLayout ui.TableLayout
 	chosen      *ui.Set[any]
 	layout      layoutDraft
 	batch       batchDraft
@@ -206,16 +210,36 @@ func (a *Page) rows() []records.Row {
 		return nil
 	}
 	query := strings.ToLower(strings.TrimSpace(a.panes[a.tab].query))
-	if query == "" {
-		return table.Rows
-	}
 	var rows []records.Row
-	for _, row := range table.Rows {
-		if strings.Contains(strings.ToLower(row.Name), query) ||
-			strings.EqualFold(fmt.Sprintf("%02X", row.ID), query) ||
-			strings.EqualFold(fmt.Sprintf("0x%02X", row.ID), query) {
-			rows = append(rows, row)
+	if query == "" {
+		rows = slices.Clone(table.Rows)
+	} else {
+		for _, row := range table.Rows {
+			if strings.Contains(strings.ToLower(row.Name), query) ||
+				strings.EqualFold(fmt.Sprintf("%02X", row.ID), query) ||
+				strings.EqualFold(fmt.Sprintf("0x%02X", row.ID), query) {
+				rows = append(rows, row)
+			}
 		}
+	}
+	sortOrder := a.panes[a.tab].sort
+	if sortOrder.Column != "" {
+		slices.SortStableFunc(rows, func(x, y records.Row) int {
+			var d int
+			switch sortOrder.Column {
+			case "name":
+				d = strings.Compare(strings.ToLower(x.Name), strings.ToLower(y.Name))
+				if d == 0 {
+					d = cmp.Compare(x.ID, y.ID)
+				}
+			default:
+				d = cmp.Compare(x.ID, y.ID)
+			}
+			if sortOrder.Descending {
+				return -d
+			}
+			return d
+		})
 	}
 	return rows
 }
@@ -259,19 +283,37 @@ func (a *Page) records() {
 			}
 			pane.list.Selected = &pane.selected
 			pane.list.Selection = pane.chosen
+			pane.list.Sort = &pane.sort
+			pane.list.Layout = &pane.tableLayout
 			pane.list.Key = func(i int) any {
 				return rows[i].ID
 			}
+			pane.list.CellMenu = func(menu *ui.Menu, rowIdx, _ int) {
+				if rowIdx < 0 || rowIdx >= len(rows) {
+					return
+				}
+				rec := rows[rowIdx]
+				menu.Item(locales.CopyId()).OnClick(func() {
+					binding.Copy(fmt.Sprintf("0x%02X", rec.ID), locales.ToastCopied())
+				})
+				if rec.Name != "" {
+					menu.Item(locales.CopyName()).OnClick(func() {
+						binding.Copy(rec.Name, locales.ToastCopied())
+					})
+				}
+			}
 			cols := []ui.TableColumn{
 				{
-					ID:    "id",
-					Title: "ID",
-					Width: 52,
-					Fixed: true,
+					ID:       "id",
+					Title:    "ID",
+					Width:    52,
+					Fixed:    true,
+					Sortable: true,
 				},
 				{
-					ID:    "name",
-					Title: locales.Name(),
+					ID:       "name",
+					Title:    locales.Name(),
+					Sortable: true,
 				},
 			}
 			binding.Table(&pane.list, cols, len(rows), func(row, col int) {

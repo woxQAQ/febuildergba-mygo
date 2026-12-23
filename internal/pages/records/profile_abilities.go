@@ -194,10 +194,17 @@ func (a *form) profileTarget(
 	err error,
 ) {
 	label := locales.RecordTargetLevel()
+	lo, hi := int64(1), int64(20)
 	if kind == records.Classes {
 		label = locales.RecordGrowthCount()
+		lo, hi = 0, 19
 	}
-	ui.Row().Style(style.Gap(6), style.Align(style.Center)).Children(func() {
+	parsed, parseErr := strconv.ParseInt(strings.TrimSpace(entry.target), 10, 64)
+	stepVal := lo
+	if parseErr == nil {
+		stepVal = min(max(parsed, lo), hi)
+	}
+	ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
 		ui.Text(label).
 			Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted))
 		input := components.TextDraft(
@@ -210,6 +217,13 @@ func (a *form) profileTarget(
 		if err != nil {
 			input.Error(locales.RecordEstimateRange())
 		}
+		binding.StepperInt(&stepVal, lo, hi, 1).
+			Style(style.Height(26)).
+			Label(label).
+			Disabled(a.state.Busy).
+			OnChange(func() {
+				entry.target = strconv.FormatInt(stepVal, 10)
+			})
 	})
 }
 

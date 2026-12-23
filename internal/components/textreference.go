@@ -100,11 +100,18 @@ func TextReference(
 						}),
 				)
 				if actions.Open != nil {
-					ReferenceLink(
+					textID := id
+					ReferenceLinkPreview(
 						locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
 						state.Busy || id == 0 || id > 65535,
 						func() {
 							actions.Open(uint16(id))
+						},
+						func(panel ui.Element) {
+							panel.Style(style.MaxWidth(360))
+							ui.Textf("0x%04X", textID).
+								Style(style.Font("monospace"), style.FontSize(FontCaption), style.FontWeight(style.Bold))
+							TextPreview(state.Session.Texts, textID)
 						},
 					)
 					// #nosec G115 -- Enabled only for bounded IDs.
@@ -149,9 +156,17 @@ func TextReferences(
 					Style(style.Width(240), style.Grow(1), style.MinWidth(0), style.MaxWidth(style.Percent(100))).
 					Label(locales.EventTextRefs()).Disabled(state.Busy)
 				id := ids[max(0, slices.Index(labels, *selected))]
-				ReferenceLink(locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
-					state.Busy || id == 0 || open == nil, func() {
+				ReferenceLinkPreview(
+					locales.QuoteOpenText()+fmt.Sprintf(" %04X", id),
+					state.Busy || id == 0 || open == nil,
+					func() {
 						open(id)
+					},
+					func(panel ui.Element) {
+						panel.Style(style.MaxWidth(360))
+						ui.Textf("0x%04X", id).
+							Style(style.Font("monospace"), style.FontSize(FontCaption), style.FontWeight(style.Bold))
+						TextPreview(state.Session.Texts, uint32(id))
 					},
 				)
 			})

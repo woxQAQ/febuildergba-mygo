@@ -35,6 +35,7 @@ func (view *DiagnosticView) View() {
 	view.page.OpenHex = view.OpenHex
 	view.page.OpenOwner = view.OpenOwner
 	components.ApplyTheme()
+	components.SetupToastViewport()
 	view.window.Mount(nil)
 	view.window.Content(view.page.View)
 }

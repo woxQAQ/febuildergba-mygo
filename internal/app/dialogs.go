@@ -73,12 +73,14 @@ func (m *application) saveDocument(
 	}
 	doc := a.Editor.Session.Document
 	title, replaceQuestion, replace, cancel := locales.SaveAs(), locales.ReplaceQuestion(), locales.Replace(), locales.Cancel()
+	saved := false
 	background(win, a, "app.save", func() error {
 		if !as {
 			if err := doc.Save(); err != nil {
 				return err
 			}
 			logROMSaved(doc.State(), false)
+			saved = true
 			return nil
 		}
 		path, err := mygo.Dialog.Save(
@@ -121,8 +123,14 @@ func (m *application) saveDocument(
 			return err
 		}
 		logROMSaved(doc.State(), true)
+		saved = true
 		return nil
-	}, m.rememberROMs)
+	}, func() {
+		m.rememberROMs()
+		if saved {
+			a.Notify(locales.ToastSaved())
+		}
+	})
 }
 
 func reloadDocument(win *mygo.Window, a *pages.Workspace) {

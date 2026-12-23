@@ -115,12 +115,13 @@ type Page struct {
 	openSong int
 	// openGroup is a voice group address to reveal through the song that names it.
 	openGroup int
-	// query filters the list, showEmpty reveals the reserved rows, and rows holds the
-	// list's own selection and scroll.
-	query     string
-	showEmpty bool
-	rows      binding.Cursor
-	// picked is the list's selection, a row of the filtered index rather than a song ID.
+	// query filters the list, showEmpty reveals the reserved rows, and the tree
+	// keeps collapsible group expansion and scroll position across rebuilds.
+	query        string
+	showEmpty    bool
+	treeExpanded *ui.Set[any]
+	treeScroll   *ui.ScrollState
+	// picked is the selected song ID when visible, or -1 when nothing matches.
 	picked int
 	// names caches the resolved names for one document revision, so scrolling does not
 	// resolve the sound room again for every row.
@@ -344,11 +345,12 @@ func (p *Page) songs() {
 		})
 }
 
-// indexRow is one line of the song index: a group heading, or a song.
-type indexRow struct {
-	group string
-	count int
-	song  sound.Song
+// songTreeNode represents either a collapsible group root or a song leaf.
+type songTreeNode struct {
+	key      any
+	group    string
+	children []songTreeNode
+	song     sound.Song
 }
 
 const (
@@ -356,11 +358,22 @@ const (
 	songTracksWidth = 44
 )
 
-// The group headings keep named songs and reserved rows easy to find in a long table.
+// index renders the song table grouped into a collapsible native ui.Tree.
 func (p *Page) index(current *entry, songs []sound.Song) {
 	names := p.resolveNames(current)
-	rows := p.buildRows(songs, names)
+	roots, visibleSongs := p.buildTree(songs, names)
 	showTracks := p.split.Width() >= 220
+	if p.treeExpanded == nil {
+		p.treeExpanded = ui.NewSet[any]()
+		for _, root := range roots {
+			p.treeExpanded.Add(root.key)
+		}
+	}
+	if strings.TrimSpace(p.query) != "" {
+		for _, root := range roots {
+			p.treeExpanded.Add(root.key)
+		}
+	}
 	ui.Column().
 		Key("song-index").
 		Style(style.Width(style.Fill), style.Height(style.Fill), style.MinWidth(0), style.MinHeight(0), style.Padding(12), style.Gap(8)).
@@ -377,13 +390,22 @@ func (p *Page) index(current *entry, songs []sound.Song) {
 				Key("song-empty").
 				Style(style.NoShrink(true)).
 				Disabled(p.state.Busy)
-			if len(rows) == 0 {
+			if visibleSongs == 0 {
 				p.picked = -1
 				ui.Text(locales.SongNoMatch()).
 					Style(style.TextColor(style.Palette.TextMuted))
 				components.RecordCount(0)
 				return
 			}
+			// Keep selection on a visible song; fall back to the first visible
+			// song when filters hide the previous one.
+			if !treeHasSong(roots, current.song) {
+				if first, ok := firstTreeSong(roots); ok {
+					current.song = first
+				}
+			}
+			p.picked = current.song
+			selected := ui.NewSignal[any](current.song)
 			ui.Row().
 				Key("song-columns").
 				Style(style.Padding(4, 10), style.Gap(8), style.NoShrink(true), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
@@ -397,60 +419,49 @@ func (p *Page) index(current *entry, songs []sound.Song) {
 							Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.TextAlign(style.End), style.Width(songTracksWidth), style.NoShrink(true))
 					}
 				})
-			p.rows.Header = func(row int) bool {
-				return rows[row].group != ""
-			}
-			p.picked = rowOf(rows, current.song)
-			p.rows.Selected = &p.picked
-			p.rows.Key = func(index int) any {
-				row := rows[index]
-				if row.group != "" {
-					return row.group
-				}
-				return row.song.ID
-			}
-			binding.Rows(&p.rows, len(rows), func(index int, row ui.ListRow) {
-				item := rows[index]
-				if item.group != "" {
-					ui.Textf("%s (%d)", item.group, item.count).
-						Style(style.Padding(4, 10, 2, 10), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.FontWeight(style.Bold), style.SingleLine(true))
-					return
-				}
-				p.indexSong(
-					item.song,
-					names,
-					showTracks,
-					ui.Untrack(row.Selected),
-				)
-			}).Key("song-rows").Style(style.Grow(1), style.MinHeight(0)).OnChange(func() {
-				if entry := rowAt(
-					rows,
-					p.picked,
-				); entry != nil &&
-					entry.group == "" {
-					current.song = entry.song.ID
-				}
-			})
-			// A selection that is a heading, or that a filter hid, lands on the first song the
-			// list does show rather than on a reserved row nothing plays.
-			if entry := rowAt(
-				rows,
-				p.picked,
-			); entry != nil &&
-				entry.group == "" {
-				current.song = entry.song.ID
-			} else if first := firstSong(
-				rows,
-			); first >= 0 {
-				p.picked = first
-				current.song = rows[first].song.ID
-			}
-			visibleSongs := 0
-			for _, row := range rows {
-				if row.group == "" {
-					visibleSongs++
-				}
-			}
+			tree := ui.Tree(
+				roots,
+				func(node songTreeNode) any { return node.key },
+				func(node songTreeNode) []songTreeNode { return node.children },
+				func(node songTreeNode, row ui.TreeRow) {
+					if node.group != "" {
+						ui.Row().
+							Style(style.Grow(1), style.MinWidth(0), style.Gap(6), style.Align(style.Center)).
+							Children(func() {
+								ui.Text(node.group).
+									Style(style.FontSize(components.FontCaption), style.FontWeight(style.Bold), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+								ui.Badge(strconv.Itoa(len(node.children)))
+							})
+						return
+					}
+					p.indexSong(
+						node.song,
+						names,
+						showTracks,
+						ui.Untrack(row.Selected),
+					)
+				},
+			).
+				Expanded(p.treeExpanded).
+				Select(selected).
+				Indent(12).
+				RowLabel(func(node songTreeNode) string {
+					if node.group != "" {
+						return node.group
+					}
+					return fmt.Sprintf("%03d %s", node.song.ID, names[node.song.ID])
+				}).
+				Label(sectionLabel(sectionSongs))
+			tree.TrackScroll(binding.Scroll(&p.treeScroll)).
+				Key("song-rows").
+				Style(style.Grow(1), style.MinHeight(0)).
+				OnChange(func() {
+					if id, ok := selected.Peek().(int); ok {
+						current.song = id
+						p.picked = id
+						binding.Changed()
+					}
+				})
 			components.RecordCount(visibleSongs)
 		})
 }
@@ -466,7 +477,7 @@ func (p *Page) indexSong(
 		name = locales.SongUnnamed()
 	}
 	ui.Row().
-		Style(style.Padding(2, 10), style.Gap(8), style.Align(style.Center)).
+		Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).
 		Children(func() {
 			components.TableCellNumber(fmt.Sprintf("%03d", song.ID)).
 				Style(style.Width(songIDWidth)).
@@ -490,8 +501,8 @@ func (p *Page) indexSong(
 		})
 }
 
-// rows builds the index: one group per name state, with reserved rows only when asked for.
-func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
+// buildTree groups visible songs into collapsible roots for the song tree.
+func (p *Page) buildTree(songs []sound.Song, names map[int]string) ([]songTreeNode, int) {
 	query := strings.ToLower(strings.TrimSpace(p.query))
 	match := func(song sound.Song) bool {
 		if query == "" {
@@ -505,17 +516,18 @@ func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
 			strings.EqualFold(fmt.Sprintf("%02X", song.ID), query)
 	}
 	groups := []struct {
+		key   string
 		title string
 		keep  func(sound.Song, bool) bool
 		rows  []sound.Song
 	}{
-		{locales.SongGroupNamed(), func(song sound.Song, named bool) bool {
+		{"group:named", locales.SongGroupNamed(), func(song sound.Song, named bool) bool {
 			return !song.Empty && song.Err == nil && named
 		}, nil},
-		{locales.SongGroupUnnamed(), func(song sound.Song, named bool) bool {
+		{"group:unnamed", locales.SongGroupUnnamed(), func(song sound.Song, named bool) bool {
 			return !song.Empty && song.Err == nil && !named
 		}, nil},
-		{locales.SongGroupBroken(), func(song sound.Song, _ bool) bool {
+		{"group:broken", locales.SongGroupBroken(), func(song sound.Song, _ bool) bool {
 			return song.Err != nil
 		}, nil},
 	}
@@ -531,23 +543,22 @@ func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
 			}
 		}
 	}
-	rows := make([]indexRow, 0, len(songs)+len(groups))
+	roots := make([]songTreeNode, 0, len(groups)+1)
+	total := 0
 	for _, group := range groups {
 		if len(group.rows) == 0 {
 			continue
 		}
-		rows = append(
-			rows,
-			indexRow{
-				group: group.title,
-				count: len(group.rows),
-			},
-		)
-		for _, song := range group.rows {
-			rows = append(rows, indexRow{
-				song: song,
-			})
+		kids := make([]songTreeNode, len(group.rows))
+		for i, song := range group.rows {
+			kids[i] = songTreeNode{key: song.ID, song: song}
 		}
+		total += len(kids)
+		roots = append(roots, songTreeNode{
+			key:      group.key,
+			group:    group.title,
+			children: kids,
+		})
 	}
 	if p.showEmpty || query != "" {
 		reserved := make([]sound.Song, 0, 64)
@@ -557,21 +568,39 @@ func (p *Page) buildRows(songs []sound.Song, names map[int]string) []indexRow {
 			}
 		}
 		if len(reserved) > 0 {
-			rows = append(
-				rows,
-				indexRow{
-					group: locales.SongGroupEmpty(),
-					count: len(reserved),
-				},
-			)
-			for _, song := range reserved {
-				rows = append(rows, indexRow{
-					song: song,
-				})
+			kids := make([]songTreeNode, len(reserved))
+			for i, song := range reserved {
+				kids[i] = songTreeNode{key: song.ID, song: song}
+			}
+			total += len(kids)
+			roots = append(roots, songTreeNode{
+				key:      "group:empty",
+				group:    locales.SongGroupEmpty(),
+				children: kids,
+			})
+		}
+	}
+	return roots, total
+}
+
+func treeHasSong(roots []songTreeNode, id int) bool {
+	for _, root := range roots {
+		for _, child := range root.children {
+			if child.song.ID == id {
+				return true
 			}
 		}
 	}
-	return rows
+	return false
+}
+
+func firstTreeSong(roots []songTreeNode) (int, bool) {
+	for _, root := range roots {
+		if len(root.children) > 0 {
+			return root.children[0].song.ID, true
+		}
+	}
+	return -1, false
 }
 
 // names resolves the sound room's names once per document revision. A retail table names
@@ -590,32 +619,6 @@ func (p *Page) resolveNames(current *entry) map[int]string {
 	}
 	p.names, p.namesRevision = names, revision
 	return names
-}
-
-func rowOf(rows []indexRow, id int) int {
-	for index, row := range rows {
-		if row.group == "" && row.song.ID == id {
-			return index
-		}
-	}
-	return 0
-}
-
-// firstSong is the first row that holds a song rather than a group heading.
-func firstSong(rows []indexRow) int {
-	for index, row := range rows {
-		if row.group == "" {
-			return index
-		}
-	}
-	return -1
-}
-
-func rowAt(rows []indexRow, index int) *indexRow {
-	if index < 0 || index >= len(rows) {
-		return nil
-	}
-	return &rows[index]
 }
 
 // name reads the sound room's name: the Japanese releases write it inline, the

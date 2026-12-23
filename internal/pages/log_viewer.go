@@ -22,6 +22,7 @@ func NewLogViewer(source *applog.RingBuffer) *LogViewer {
 
 func (viewer *LogViewer) View() {
 	components.ApplyTheme()
+	components.SetupToastViewport()
 	viewer.window.Mount(nil)
 	viewer.window.Content(viewer.page.View)
 }

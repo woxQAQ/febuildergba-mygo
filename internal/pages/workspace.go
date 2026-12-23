@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/command"
 
 	"github.com/woxQAQ/febuildergba-mygo/game"
 	"github.com/woxQAQ/febuildergba-mygo/game/animation"
@@ -113,32 +114,34 @@ type Actions struct {
 }
 
 type Workspace struct {
-	window        binding.Window
-	crumbs        *ui.Signal[string]
-	Editor        *editor.State
-	Actions       Actions
-	page          workspacePage
-	railCollapsed bool
-	railOverride  bool
-	railPreferred float32
-	railSize      float32
-	railAvailable float32
-	records       *recordspage.Page
-	texts         *texteditor.Page
-	scripts       *eventeditor.Page
-	portraits     *portraits.Page
-	shops         *shops.Page
-	quotes        *quotes.Page
-	supports      *supports.Page
-	arenas        *arenas.Page
-	songs         *sound.Page
-	animations    *animations.Page
-	worldmap      *worldmaps.Page
-	patches       *patches.Page
-	zoomLevel     int
-	navHistory    navHistory
-	lastNavKey    string
-	menuState     struct {
+	window         binding.Window
+	crumbs         *ui.Signal[string]
+	palette        *command.State
+	Editor         *editor.State
+	Actions        Actions
+	page           workspacePage
+	railCollapsed  bool
+	railOverride   bool
+	railGroupsOpen [workspaceGroupCount]bool
+	railPreferred  float32
+	railSize       float32
+	railAvailable  float32
+	records        *recordspage.Page
+	texts          *texteditor.Page
+	scripts        *eventeditor.Page
+	portraits      *portraits.Page
+	shops          *shops.Page
+	quotes         *quotes.Page
+	supports       *supports.Page
+	arenas         *arenas.Page
+	songs          *sound.Page
+	animations     *animations.Page
+	worldmap       *worldmaps.Page
+	patches        *patches.Page
+	zoomLevel      int
+	navHistory     navHistory
+	lastNavKey     string
+	menuState      struct {
 		text    bool
 		draft   bool
 		undo    bool
@@ -153,11 +156,12 @@ type Workspace struct {
 
 func New() *Workspace {
 	w := &Workspace{
-		Editor:        editor.New(),
-		page:          charactersPage,
-		railPreferred: railExpandedWidth,
-		railSize:      railExpandedWidth,
-		zoomLevel:     1,
+		Editor:         editor.New(),
+		page:           charactersPage,
+		railGroupsOpen: [workspaceGroupCount]bool{true, true, true, true},
+		railPreferred:  railExpandedWidth,
+		railSize:       railExpandedWidth,
+		zoomLevel:      1,
 		navHistory: navHistory{
 			cursor: -1,
 		},
@@ -685,12 +689,17 @@ func (w *Workspace) UsesTextHistory() bool {
 // Refresh schedules the local changes made by an app command.
 func (w *Workspace) Refresh() { w.window.Refresh() }
 
+// Notify displays a brief non-blocking toast inside the workspace window.
+func (w *Workspace) Notify(message string) { w.window.Toast(message) }
+
 func (w *Workspace) View() {
 	c := ui.Current()
 	components.ApplyTheme()
+	components.SetupToastViewport()
 	w.crumbs = ui.NewSignal("")
 	w.window.Mount(w.menu)
 	w.zoomShortcuts()
+	w.mountCommandPalette()
 	ui.Effect(
 		func() { w.window.Version(); c.SetZoom(float32(w.ZoomPercent()) / 100) },
 	)
@@ -754,8 +763,9 @@ func (w *Workspace) shell() {
 				Breadcrumbs: func() {
 					w.headerBreadcrumbs(recordTab)
 				},
-				Save: w.Actions.Save,
-				Run:  w.Actions.Run,
+				Command: w.commandPaletteButton,
+				Save:    w.Actions.Save,
+				Run:     w.Actions.Run,
 				Controls: func() {
 					w.settingsControl()
 				},

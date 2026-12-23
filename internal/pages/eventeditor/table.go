@@ -19,6 +19,51 @@ func (page *Page) instructionTable(
 	draft.list.Key = func(index int) any {
 		return rows[index].ID
 	}
+	canEdit := !page.state.Busy &&
+		draft.data.Current(page.state.Session.Events) &&
+		draft.data.Relocatable()
+	if canEdit {
+		draft.list.Reorder = func(moved []int, to int) {
+			from, dst, ok := binding.ReorderIndex(moved, to, len(rows))
+			if !ok {
+				return
+			}
+			page.state.SetErr(draft.data.Move(from, dst))
+			if page.state.Err == nil {
+				draft.structuralChanged(dst)
+			}
+		}
+	} else {
+		draft.list.Reorder = nil
+	}
+	draft.list.CellMenu = func(menu *ui.Menu, rowIdx, _ int) {
+		if rowIdx < 0 || rowIdx >= len(rows) {
+			return
+		}
+		row := rows[rowIdx]
+		if row.Address > 0 {
+			menu.Item(locales.CopyAddress()).OnClick(func() {
+				binding.Copy(fmt.Sprintf("0x%08X", row.Address), locales.ToastCopied())
+			})
+		}
+		if canEdit {
+			if row.Address > 0 {
+				menu.Separator()
+			}
+			menu.Item(locales.ScriptCopy()).OnClick(binding.Action(func() {
+				page.state.SetErr(draft.data.Duplicate(rowIdx))
+				if page.state.Err == nil {
+					draft.structuralChanged(rowIdx + 1)
+				}
+			}))
+			menu.Item(locales.ScriptDelete()).OnClick(binding.Action(func() {
+				page.state.SetErr(draft.data.Remove(rowIdx))
+				if page.state.Err == nil {
+					draft.structuralChanged(max(0, rowIdx-1))
+				}
+			}))
+		}
+	}
 	columns := []ui.TableColumn{
 		{
 			ID:    "address",

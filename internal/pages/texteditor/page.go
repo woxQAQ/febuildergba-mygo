@@ -12,6 +12,7 @@ import (
 	"github.com/woxQAQ/febuildergba-mygo/game/text"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
 )
@@ -52,14 +53,44 @@ type Page struct {
 	filesFocus     ui.Element
 	fileName       string
 	reviewFocus    ui.Element
+	findOpen       *ui.Signal[bool]
+	findQuery      *ui.Signal[string]
+	findCurrent    *ui.Signal[int]
 }
 
 func New(state *editor.State, openUse func(text.Use)) *Page {
 	return &Page{
-		state:   state,
-		openUse: openUse,
-		drafts:  make(map[uint16]*draft),
+		state:       state,
+		openUse:     openUse,
+		drafts:      make(map[uint16]*draft),
+		findOpen:    ui.NewSignal(false),
+		findQuery:   ui.NewSignal(""),
+		findCurrent: ui.NewSignal(0),
 	}
+}
+
+func findTextMatches(body, query string) [][2]int {
+	q := strings.ToLower(query)
+	if q == "" {
+		return nil
+	}
+	hay := strings.ToLower(body)
+	var hits [][2]int
+	offset := 0
+	for offset < len(hay) {
+		pos := strings.Index(hay[offset:], q)
+		if pos < 0 {
+			break
+		}
+		startByte := offset + pos
+		endByte := startByte + len(q)
+		hits = append(hits, [2]int{
+			len([]rune(hay[:startByte])),
+			len([]rune(hay[:endByte])),
+		})
+		offset = startByte + max(1, len(q))
+	}
+	return hits
 }
 
 func (p *Page) Reset() {
@@ -284,10 +315,27 @@ func (p *Page) editor() {
 					" ",
 				),
 				Actions: func() {
+					components.ActionButton(icons.Lucide.Search(), locales.FindInPage()).
+						Disabled(p.state.Busy).
+						OnClick(func() {
+							p.findOpen.Set(true)
+						})
 					p.fileActions()
 				},
 			})
-			binding.Text(&d.text, ui.TextArea).Key(d).
+			ui.Shortcut(ui.Cmd, ui.KeyF, func() {
+				p.findOpen.Set(true)
+			})
+			ui.FindBar(
+				p.findOpen,
+				p.findQuery,
+				func() int {
+					return len(findTextMatches(d.text, p.findQuery.Get()))
+				},
+				p.findCurrent,
+			)
+			area := binding.Text(&d.text, ui.TextArea)
+			area.Key(d).
 				Style(style.Grow(1)).
 				Label(locales.TextContent()).
 				Tooltip(locales.DescriptionEditScope()).
@@ -296,6 +344,24 @@ func (p *Page) editor() {
 				OnChange(func() {
 					d.preview, d.err = nil, nil
 				})
+			ui.Watch(
+				func() [2]int {
+					if !p.findOpen.Get() {
+						return [2]int{-1, -1}
+					}
+					hits := findTextMatches(d.text, p.findQuery.Get())
+					idx := p.findCurrent.Get()
+					if len(hits) == 0 || idx < 0 || idx >= len(hits) {
+						return [2]int{-1, -1}
+					}
+					return hits[idx]
+				},
+				func(span, prev [2]int) {
+					if span[0] >= 0 && span != prev {
+						area.SetTextSelection(span[0], span[1])
+					}
+				},
+			)
 			if stale {
 				components.StaleBanner(locales.TextDraftStale())
 			} else if !value.Editable {

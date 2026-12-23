@@ -45,40 +45,68 @@ func (a *form) itemTraits(row records.Row, available float32) {
 					records.ItemTraitCombat,
 					records.ItemTraitRestrictions,
 				} {
-					ui.Column().
-						Key(group).
-						Style(style.MinWidth(0), style.Gap(1)).
-						Children(func() {
-							ui.Row().
-								Style(style.Gap(8), style.Align(style.Center), style.Padding(0, 0, 4, 0), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).
-								Children(func() {
-									ui.Text(locales.Label(group)).
-										Style(style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted), style.Grow(1))
-								})
-							for _, trait := range traits {
-								if !trait.Known || trait.Group != group {
-									continue
-								}
-								on := flags&(int64(1)<<trait.Bit) != 0
-								label := locales.Label(trait.Label)
-								binding.Checkbox(&on, label).Key(trait.Bit).
-									Style(style.Height(23)).
-									Label(locales.RecordTraits() + " / " + label).
-									Tooltip(locales.Label(trait.Help)).
-									Disabled(a.state.Busy).
-									OnChange(func() {
-										a.state.SetErr(
-											a.state.Edit(func() error {
-												return a.state.Session.Records.SetRecordTrait(
-													records.Items,
-													row.ID,
-													trait.Bit,
-													on,
-												)
-											}),
-										)
-									})
+					groupMask := int64(0)
+					allOn := true
+					hasAny := false
+					for _, trait := range traits {
+						if !trait.Known || trait.Group != group {
+							continue
+						}
+						hasAny = true
+						bit := int64(1) << trait.Bit
+						groupMask |= bit
+						if flags&bit == 0 {
+							allOn = false
+						}
+					}
+					ui.CheckboxGroup(locales.Label(group), func() {
+						for _, trait := range traits {
+							if !trait.Known || trait.Group != group {
+								continue
 							}
+							on := flags&(int64(1)<<trait.Bit) != 0
+							label := locales.Label(trait.Label)
+							binding.Checkbox(&on, label).Key(trait.Bit).
+								Style(style.Height(23)).
+								Label(locales.RecordTraits() + " / " + label).
+								Tooltip(locales.Label(trait.Help)).
+								Disabled(a.state.Busy).
+								OnChange(func() {
+									a.state.SetErr(
+										a.state.Edit(func() error {
+											return a.state.Session.Records.SetRecordTrait(
+												records.Items,
+												row.ID,
+												trait.Bit,
+												on,
+											)
+										}),
+									)
+								})
+						}
+					}).
+						Key(group).
+						Style(style.MinWidth(0)).
+						Disabled(a.state.Busy || !hasAny).
+						OnChange(func() {
+							nextFlags := flags &^ groupMask
+							if !allOn {
+								nextFlags |= groupMask
+							}
+							if nextFlags == flags {
+								return
+							}
+							a.state.SetErr(
+								a.state.Edit(func() error {
+									return a.state.Session.Records.Set(
+										records.Items,
+										[]int{row.ID},
+										"flags",
+										nextFlags,
+									)
+								}),
+							)
+							binding.Changed()
 						})
 				}
 			})

@@ -2,7 +2,12 @@
 // page owns the draft even while a filter or a tab hides its controls.
 package binding
 
-import "github.com/egoist/mygo/ui"
+import (
+	"math"
+	"slices"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // Changed publishes a user action to the window that owns the input. Tool
 // windows have separate roots, even when they edit the same document.
@@ -127,6 +132,45 @@ func Disclosure(dst *bool) *ui.Signal[bool] {
 	v := ui.NewSignal(*dst)
 	ui.Watch(v.Get, func(value, _ bool) { *dst = value })
 	return v
+}
+
+func DisclosureChanged(dst *bool) *ui.Signal[bool] {
+	v := ui.NewSignal(*dst)
+	ui.Watch(v.Get, func(value, _ bool) {
+		if value != *dst {
+			*dst = value
+			Changed()
+		}
+	})
+	return v
+}
+
+func MultiSelect(dst *[]string, options []string) *ui.MultiSelectElement {
+	v := ui.NewSignalFunc(slices.Clone(*dst), slices.Equal[[]string])
+	el := ui.MultiSelect(v, options)
+	el.OnChange(func() {
+		*dst = slices.Clone(v.Peek())
+		Changed()
+	})
+	return el
+}
+
+func StepperInt(dst *int64, lo, hi, step int64) ui.Element {
+	v := ui.NewSignal(float64(*dst))
+	return ui.Stepper(v, float64(lo), float64(hi), float64(step)).
+		OnChange(func() {
+			*dst = int64(math.Round(v.Peek()))
+			Changed()
+		})
+}
+
+func NumberInt(dst *int64, lo, hi, step int64) ui.Element {
+	v := ui.NewSignal(float64(*dst))
+	return ui.NumberInput(v, float64(lo), float64(hi), float64(step)).
+		OnChange(func() {
+			*dst = int64(math.Round(v.Peek()))
+			Changed()
+		})
 }
 
 func Slider(dst *float64, lo, hi float64) ui.Element {

@@ -25,6 +25,7 @@ type HeaderActions struct {
 	Embedded    bool
 	Leading     func()
 	Breadcrumbs func()
+	Command     func()
 	Save        func(bool)
 	Run         func()
 	Controls    func()
@@ -32,6 +33,18 @@ type HeaderActions struct {
 
 func ApplyTheme() {
 	ui.Current().SetThemes(theme(ui.LightTheme()), theme(ui.DarkTheme()))
+}
+
+// SetupToastViewport positions transient toasts in the bottom-right corner
+// above any document footer so notifications stay legible without covering
+// editing controls or table layout bars.
+func SetupToastViewport() {
+	ui.ToastViewport(func(v ui.Element) {
+		v.Style(
+			style.AlignSelf(style.End),
+			style.Margin(0, 16, 44, 0),
+		)
+	})
 }
 
 func theme(t *ui.Theme) *ui.Theme {
@@ -162,80 +175,78 @@ func Header(
 				ui.Row().Key("header-leading").
 					Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center)).
 					Children(actions.Leading)
-				ui.Box().
-					Style(style.Width(1), style.Height(14), style.Background(style.Palette.Border), style.NoShrink(true))
+				ui.Divider().Style(style.Height(14), style.NoShrink(true))
 			}
 			ui.Row().Key("header-center").
 				Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).
 				Children(func() {
 					headerDocumentIdentity(state, width)
 					if actions.Breadcrumbs != nil {
-						ui.Box().
-							Style(style.Width(1), style.Height(14), style.Background(style.Palette.Border), style.NoShrink(true))
+						ui.Divider().Style(style.Height(14), style.NoShrink(true))
 						actions.Breadcrumbs()
 					}
 				})
-			ui.Row().Key("document-actions").
-				Style(style.Gap(6), style.Align(style.Center), style.NoShrink(true)).
-				Role(ui.RoleToolbar).
-				Label(locales.File()).
-				Children(func() {
-					dirty := state.Session.Document.State().Dirty
-					if actions.Save != nil {
-						saveLabel := locales.Save()
-						saveAs := locales.SaveAs()
-						ui.Row().Key("save-rom").
-							Style(style.Gap(1), style.Align(style.Center), style.NoShrink(true)).
-							Children(func() {
-								GhostButton(
-									icons.Lucide.Save(),
-									saveLabel,
-									dirty,
-									state.Busy || !dirty,
-								).
-									Tooltip(saveLabel).
+			ui.Toolbar(func() {
+				if actions.Command != nil {
+					actions.Command()
+				}
+				dirty := state.Session.Document.State().Dirty
+				if actions.Save != nil {
+					saveLabel := locales.Save()
+					saveAs := locales.SaveAs()
+					var save ui.SplitButtonParts
+					if dirty && !state.Busy {
+						save = ui.PrimarySplitButton(saveLabel)
+					} else {
+						save = ui.SplitButton(saveLabel)
+					}
+					save.Group.Key("save-rom").
+						Style(style.Height(26)).
+						Disabled(state.Busy)
+					save.Button.
+						Style(style.Padding(0, 10)).
+						Tooltip(saveLabel).
+						Disabled(state.Busy || !dirty).
+						OnClick(binding.Action(func() {
+							actions.Save(false)
+						}))
+					save.Arrow.
+						Style(style.Padding(0, 7)).
+						Label(saveAs).
+						Tooltip(saveAs).
+						PopoverMenuButton(
+							func(menu *ui.Menu) {
+								menu.Item(saveAs).
+									Disabled(state.Busy).
 									OnClick(binding.Action(func() {
-										actions.Save(false)
+										actions.Save(true)
 									}))
-								GhostIconButton(
-									icons.Lucide.ChevronDown(),
-									saveAs,
-									state.Busy,
-								).
-									Style(style.Width(22), style.Height(26)).
-									PopoverMenuButton(
-										func(menu *ui.Menu) {
-											menu.Item(saveAs).
-												Disabled(state.Busy).
-												OnClick(binding.Action(func() {
-													actions.Save(true)
-												}))
-										},
-										ui.PopoverMenuButtonOptions{
-											Placement: ui.Placement{
-												Side:   ui.SideBottom,
-												Align:  style.End,
-												Offset: 4,
-											},
-										},
-									)
-							})
-					}
-					if actions.Run != nil {
-						GhostButton(
-							icons.Lucide.Gamepad2(),
-							locales.RunShort(),
-							false,
-							state.Busy,
-						).
-							Label(locales.Run()).
-							Tooltip(locales.Run()).
-							OnClick(binding.Action(actions.Run))
-					}
-				})
+							},
+							ui.PopoverMenuButtonOptions{
+								Placement: ui.Placement{
+									Side:   ui.SideBottom,
+									Align:  style.End,
+									Offset: 4,
+								},
+							},
+						)
+				}
+				if actions.Run != nil {
+					GhostButton(
+						icons.Lucide.Gamepad2(),
+						locales.RunShort(),
+						false,
+						state.Busy,
+					).
+						Label(locales.Run()).
+						Tooltip(locales.Run()).
+						OnClick(binding.Action(actions.Run))
+				}
+			}).Key("document-actions").
+				Style(style.Padding(0), style.Gap(6), style.NoShrink(true)).
+				Label(locales.File())
 			if actions.Controls != nil {
-				ui.Box().
-					Style(style.Width(1), style.Height(16), style.Background(style.Palette.Border), style.NoShrink(true))
+				ui.Divider().Style(style.Height(16), style.NoShrink(true))
 				ui.Row().Key("window-settings").
 					Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center)).
 					Children(actions.Controls)
@@ -276,10 +287,11 @@ func headerDocumentIdentity(
 				Style(style.SingleLine(true), style.MaxWidth(maxName), style.MinWidth(0), style.FontSize(FontBody), style.FontWeight(600))
 			if state.Busy {
 				ui.Row().Key("operation-status-group").
-					Style(style.Gap(4), style.Align(style.Center), style.NoShrink(true)).
+					Style(style.Gap(5), style.Align(style.Center), style.NoShrink(true)).
 					Children(func() {
-						ui.Box().
-							Style(style.Width(6), style.Height(6), style.Radius(3), style.Background(style.Palette.Accent), style.NoShrink(true))
+						ui.Spinner().
+							Style(style.Width(12), style.Height(12), style.TextColor(style.Palette.Accent)).
+							Label(locales.Working())
 						ui.Text(locales.Working()).Key("operation-status").
 							Role(ui.RoleStatus).
 							Style(style.FontSize(FontCaption), style.SingleLine(true), style.TextColor(style.Palette.Accent))
@@ -409,12 +421,15 @@ func documentMetadata(state *editor.State, showSize bool) {
 				ui.Textf("%.2f MiB", float64(document.Size)/(1<<20)).
 					Style(style.FontSize(FontCaption), style.FontFeatures("tnum"), style.TextColor(style.Palette.TextMuted), style.SingleLine(true), style.NoShrink(true))
 			}
-			ui.Box().
-				Style(style.Width(1), style.Height(12), style.Background(style.Palette.Border), style.NoShrink(true))
+			ui.Divider().Style(style.Height(12), style.NoShrink(true))
 			ui.Row().Key("operation-status-group").
 				Style(style.Gap(5), style.Align(style.Center), style.NoShrink(true)).
 				Children(func() {
-					if dotColor != style.Transparent {
+					if state.Busy {
+						ui.Spinner().
+							Style(style.Width(12), style.Height(12), style.TextColor(style.Palette.Accent)).
+							Label(locales.Working())
+					} else if dotColor != style.Transparent {
 						ui.Box().
 							Style(style.Width(6), style.Height(6), style.Radius(3), style.Background(dotColor), style.NoShrink(true))
 					}

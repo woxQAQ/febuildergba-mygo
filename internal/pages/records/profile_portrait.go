@@ -261,52 +261,40 @@ func (a *form) choosePortrait() {
 								portraitChoiceName(rows[index]),
 							)
 						}
-						columns := []ui.TableColumn{
-							{
-								ID:    "preview",
-								Title: "",
-								Width: 34,
-								Fixed: true,
-							},
-							{
-								ID:    "id",
-								Title: "ID",
-								Width: 48,
-								Fixed: true,
-							},
-							{
-								ID:    "name",
-								Title: locales.PortraitUses(),
-							},
-						}
-						binding.Table(&choice.list, columns, len(rows), func(row, col int) {
-							candidate := rows[row]
-							switch col {
-							case 0:
-								preview := choice.preview(a, candidate.ID)
-								bitmap := preview.mini
-								if bitmap == nil {
-									bitmap = preview.main
-								}
-								if bitmap != nil {
-									ui.Image(bitmap).
-										Style(style.Width(28), style.Height(28))
-								}
-							case 1:
-								ui.Textf("%04X", candidate.ID).
-									Style(style.FontFeatures("tnum"))
-							case 2:
-								ui.Text(portraitChoiceName(candidate)).
-									Style(style.SingleLine(true))
+						choice.list.OnActivate = func(row int) {
+							if row >= 0 && row < len(rows) {
+								choice.selected = row
+								a.commitPortraitChoice(choice)
 							}
+						}
+						binding.Grid(&choice.list, len(rows), 88, 86, func(row int, _ ui.ListRow) {
+							candidate := rows[row]
+							preview := choice.preview(a, candidate.ID)
+							bitmap := preview.mini
+							if bitmap == nil {
+								bitmap = preview.main
+							}
+							name := portraitChoiceName(candidate)
+							ui.Column().
+								Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center), style.Gap(3), style.Padding(4)).
+								Tooltip(fmt.Sprintf("%04X · %s", candidate.ID, name)).
+								Children(func() {
+									if bitmap != nil {
+										ui.Image(bitmap).
+											Style(style.Width(40), style.Height(40))
+									} else {
+										ui.Box().Style(style.Width(40), style.Height(40))
+									}
+									ui.Textf("%04X", candidate.ID).
+										Style(style.FontSize(components.FontAnnotation), style.FontFeatures("tnum"))
+									ui.Text(name).
+										Style(style.FontSize(components.FontAnnotation), style.SingleLine(true), style.MaxWidth(style.Percent(100)))
+								})
 						}).
 							Key("portrait-choices").
-							Style(style.Height(min(float32(240), max(float32(96), height/3)))).
+							Style(style.Height(min(float32(280), max(float32(120), height/2.5)))).
 							Label(locales.PortraitTable()).
-							Disabled(a.state.Busy).
-							OnShortcut(0, ui.KeyEnter, binding.Action(func() {
-								a.commitPortraitChoice(choice)
-							}))
+							Disabled(a.state.Busy)
 						if len(rows) == 0 {
 							ui.Text(locales.NoResults()).
 								Style(style.TextColor(style.Palette.TextMuted))

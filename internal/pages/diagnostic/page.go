@@ -3,6 +3,7 @@
 package diagnostic
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -48,15 +49,15 @@ type Page struct {
 	report    diagnostic.Report
 	// groups counts the report per resource; active is the selected entry, zero
 	// meaning every resource.
-	groups    []group
-	active    int
-	navPicked int
-	navList   binding.Cursor
-	sidebar   components.Sidebar
-	rows      []findingRow
-	list      binding.Cursor
-	selected  int
-	split     float32
+	groups      []group
+	active      int
+	sidebar     components.Sidebar
+	rows        []findingRow
+	list        binding.Cursor
+	sort        ui.SortOrder
+	tableLayout ui.TableLayout
+	selected    int
+	split       float32
 }
 
 // New binds the window to the session it scans.
@@ -137,6 +138,28 @@ func (p *Page) filter() {
 			finding: finding,
 		})
 	}
+	if p.sort.Column != "" {
+		slices.SortStableFunc(p.rows, func(a, b findingRow) int {
+			var d int
+			switch p.sort.Column {
+			case "severity":
+				d = cmp.Compare(a.finding.Severity, b.finding.Severity)
+			case "finding":
+				d = strings.Compare(codeLabel(a.finding), codeLabel(b.finding))
+			case "resource":
+				d = strings.Compare(
+					components.OwnerLabel(a.finding.Owner),
+					components.OwnerLabel(b.finding.Owner),
+				)
+			case "address":
+				d = cmp.Compare(a.finding.Where, b.finding.Where)
+			}
+			if p.sort.Descending {
+				return -d
+			}
+			return d
+		})
+	}
 	if p.selected < 0 || p.selected >= len(p.rows) {
 		p.selected = 0
 	}
@@ -186,6 +209,8 @@ func (p *Page) View() {
 
 	if !p.scanned {
 		p.Scan()
+	} else {
+		p.filter()
 	}
 	t := ui.Untrack(c.Theme)
 	ui.Column().
@@ -226,58 +251,60 @@ func (p *Page) View() {
 		})
 }
 
-// resourceList shows what the scan found, per resource, so a few hundred notes
-// can be read one resource at a time.
+// resourceList shows what the scan found, per resource, using a native
+// Sidebar with count Badges so a few hundred notes can be navigated cleanly.
 func (p *Page) resourceList() {
-	ui.Column().
-		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
-		Children(func() {
-			severity := diagnostic.Note
-			if p.onlyErr {
-				severity = diagnostic.Error
-			}
-			totalVisible := len(p.report.Severe(severity))
-			labels := make([]string, 1, len(p.groups)+1)
-			labels[0] = fmt.Sprintf(
-				"%s (%d)",
-				locales.DiagnosticAllResources(),
-				totalVisible,
-			)
-			for _, entry := range p.groups {
-				labels = append(labels, fmt.Sprintf(
-					"%s (%d)",
-					components.OwnerLabel(
-						romwrite.Owner{
-							Resource: entry.resource,
-							ID:       -1,
-						},
-					),
-					entry.count,
-				))
-			}
-			p.navPicked = p.active
-			if p.navPicked >= len(labels) {
-				p.navPicked = 0
-			}
-			p.navList.Selected = &p.navPicked
-			p.navList.Key = func(index int) any {
-				return index
-			}
-			binding.Table(&p.navList, []ui.TableColumn{
-				{
-					ID:    "resource",
-					Title: locales.DiagnosticResources(),
-				},
-			}, len(labels), func(row, _ int) {
-				components.TableCell(labels[row])
-			}).
-				Style(style.Grow(1), style.MinHeight(0)).
-				OnChange(func() {
-					p.active = p.navPicked
-					p.selected = 0
-					p.list = binding.Cursor{}
-					p.filter()
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	severity := diagnostic.Note
+	if p.onlyErr {
+		severity = diagnostic.Error
+	}
+	totalVisible := len(p.report.Severe(severity))
+	currentID := "all"
+	if p.active > 0 && p.active <= len(p.groups) {
+		currentID = p.groups[p.active-1].resource
+	}
+	selected := ui.NewSignal(currentID)
+	ui.Sidebar(selected, func() {
+		ui.SidebarSection(locales.DiagnosticResources(), nil, func() {
+			ui.SidebarItem("all", nil, locales.DiagnosticAllResources()).
+				Children(func() {
+					ui.Badge(strconv.Itoa(totalVisible))
 				})
+			for _, entry := range p.groups {
+				label := components.OwnerLabel(romwrite.Owner{
+					Resource: entry.resource,
+					ID:       -1,
+				})
+				ui.SidebarItem(entry.resource, nil, label).
+					Children(func() {
+						ui.Badge(strconv.Itoa(entry.count))
+					})
+			}
+		})
+	}).
+		Key("diagnostic-resources").
+		Style(
+			style.Width(style.Fill),
+			style.Height(style.Fill),
+			style.Background(components.BrowserSurface(t)),
+			style.Padding(8),
+		).
+		Label(locales.DiagnosticResources()).
+		OnChange(func() {
+			chosen := selected.Peek()
+			p.active = 0
+			for index, entry := range p.groups {
+				if entry.resource == chosen {
+					p.active = index + 1
+					break
+				}
+			}
+			p.selected = 0
+			p.list = binding.Cursor{}
+			p.filter()
+			binding.Changed()
 		})
 }
 
@@ -295,31 +322,73 @@ func (p *Page) findings() {
 			Style(style.Width(style.Fill), style.Height(style.Fill), style.MinHeight(0), style.Padding(12, 12, 6, 12)).
 			Children(func() {
 				p.list.Selected = &p.selected
+				p.list.Sort = &p.sort
+				p.list.Layout = &p.tableLayout
 				p.list.Key = func(index int) any {
 					return index
 				}
+				p.list.OnActivate = func(row int) {
+					if p.state.Busy || row < 0 || row >= len(p.rows) {
+						return
+					}
+					finding := p.rows[row].finding
+					if p.OpenOwner != nil && p.OpenOwner(finding.Owner) {
+						return
+					}
+					if p.OpenHex != nil {
+						p.OpenHex(finding.Where, 16)
+					}
+				}
+				p.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+					if row < 0 || row >= len(p.rows) {
+						return
+					}
+					finding := p.rows[row].finding
+					menu.Item(locales.DiagnosticOpenOwner()).
+						Disabled(p.state.Busy || p.OpenOwner == nil).
+						OnClick(binding.Action(func() {
+							if p.OpenOwner != nil {
+								p.OpenOwner(finding.Owner)
+							}
+						}))
+					menu.Item(locales.DiagnosticOpenBytes()).
+						Disabled(p.state.Busy || p.OpenHex == nil).
+						OnClick(binding.Action(func() {
+							if p.OpenHex != nil {
+								p.OpenHex(finding.Where, 16)
+							}
+						}))
+					menu.Separator()
+					menu.Item(locales.CopyAddress()).OnClick(func() {
+						binding.Copy(addressLabel(finding), locales.ToastCopied())
+					})
+				}
 				binding.Table(&p.list, []ui.TableColumn{
 					{
-						ID:    "severity",
-						Title: locales.DiagnosticSeverity(),
-						Width: 84,
-						Fixed: true,
+						ID:       "severity",
+						Title:    locales.DiagnosticSeverity(),
+						Width:    84,
+						Fixed:    true,
+						Sortable: true,
 					},
 					{
 						ID:       "finding",
 						Title:    locales.DiagnosticFinding(),
 						MinWidth: 200,
+						Sortable: true,
 					},
 					{
-						ID:    "resource",
-						Title: locales.DiagnosticResource(),
-						Width: 160,
+						ID:       "resource",
+						Title:    locales.DiagnosticResource(),
+						Width:    160,
+						Sortable: true,
 					},
 					{
-						ID:    "address",
-						Title: locales.DiagnosticAddress(),
-						Width: 184,
-						Fixed: true,
+						ID:       "address",
+						Title:    locales.DiagnosticAddress(),
+						Width:    184,
+						Fixed:    true,
+						Sortable: true,
 					},
 				}, len(p.rows), func(row, column int) {
 					// The callback builds one cell per call: the table places each

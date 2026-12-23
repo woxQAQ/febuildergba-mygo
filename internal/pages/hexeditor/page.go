@@ -9,11 +9,13 @@ import (
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	myeditor "github.com/egoist/mygo/ui/editor"
 
 	"github.com/woxQAQ/febuildergba-mygo/fault"
 	"github.com/woxQAQ/febuildergba-mygo/game/edit"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components"
 	"github.com/woxQAQ/febuildergba-mygo/internal/components/binding"
+	"github.com/woxQAQ/febuildergba-mygo/internal/components/icons"
 	"github.com/woxQAQ/febuildergba-mygo/internal/editor"
 	"github.com/woxQAQ/febuildergba-mygo/internal/input"
 	"github.com/woxQAQ/febuildergba-mygo/internal/locales"
@@ -198,11 +200,34 @@ func (a *Page) View() {
 						Disabled(a.state.Busy).
 						OnClick(binding.Action(a.readRaw))
 					ui.Box().Style(style.Grow(1))
+					if a.raw.region != nil {
+						components.ActionButton(icons.Lucide.Search(), locales.FindInPage()).
+							Disabled(a.state.Busy).
+							OnClick(func() {
+								a.findOpen.Set(true)
+							})
+						binding.Segmented(&a.viewMode, locales.HexEditView(), locales.HexDiffView()).
+							Key("hex-view-mode").
+							Disabled(a.state.Busy)
+					}
 					components.HelpButton(
 						locales.HexEditor(),
 						locales.HexScope(),
 					)
 				})
+			if a.raw.region != nil {
+				ui.Shortcut(ui.Cmd, ui.KeyF, func() {
+					a.findOpen.Set(true)
+				})
+				ui.FindBar(
+					a.findOpen,
+					a.findQuery,
+					func() int {
+						return len(hexMatches(a.raw.text, a.findQuery.Get()))
+					},
+					a.findCurrent,
+				)
+			}
 			ui.Column().
 				Key("hex-body").
 				Style(style.Grow(1), style.MinHeight(0), style.Padding(14), style.Gap(10)).
@@ -236,37 +261,66 @@ func (a *Page) View() {
 					ui.Textf("0x%08X – 0x%08X", a.raw.region.Address(), a.raw.region.Address()+len(original)-1).
 						Style(style.Font("monospace"), style.FontSize(components.FontCaption), style.TextColor(style.Palette.TextMuted)).
 						Selectable()
-					ui.Row().
-						Style(style.Grow(1), style.MinHeight(120), style.Gap(14), style.Align(style.Stretch)).
-						Children(func() {
-							ui.Column().
-								Key("original").
-								Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
-								Children(func() {
-									caption := ui.Text(locales.OriginalBytes()).
-										Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
-									binding.Text(&a.raw.original, ui.TextArea).
-										Key(a.raw.generation).
-										ReadOnly(true).
-										Style(style.Font("monospace"), style.Grow(1), style.MinHeight(0)).
-										LabelledBy(caption)
-								})
-							ui.Column().
-								Key("replacement").
-								Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
-								Children(func() {
-									caption := ui.Text(locales.EditedBytes()).
-										Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
-									components.TextDraft(
-										a.state,
-										binding.Text(&a.raw.text, ui.TextArea).
+					if a.viewMode == 1 {
+						diff := a.diffFor(a.raw.original, a.raw.text)
+						if c.Size().Peek().Width >= 820 {
+							diff.Layout = myeditor.DiffSplit
+						} else {
+							diff.Layout = myeditor.DiffUnified
+						}
+						myeditor.DiffView(diff).
+							Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(140))
+					} else {
+						ui.Row().
+							Style(style.Grow(1), style.MinHeight(120), style.Gap(14), style.Align(style.Stretch)).
+							Children(func() {
+								ui.Column().
+									Key("original").
+									Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
+									Children(func() {
+										caption := ui.Text(locales.OriginalBytes()).
+											Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+										binding.Text(&a.raw.original, ui.TextArea).
+											Key(a.raw.generation).
+											ReadOnly(true).
+											Style(style.Font("monospace"), style.Grow(1), style.MinHeight(0)).
+											LabelledBy(caption)
+									})
+								ui.Column().
+									Key("replacement").
+									Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0), style.Gap(6)).
+									Children(func() {
+										caption := ui.Text(locales.EditedBytes()).
+											Style(style.FontSize(components.FontCaption), style.FontWeight(600), style.TextColor(style.Palette.TextMuted))
+										textArea := binding.Text(&a.raw.text, ui.TextArea)
+										edited := textArea.
 											Key(a.raw.generation).
 											Style(style.Font("monospace"), style.Grow(1), style.MinHeight(0)).
 											Disabled(a.state.Busy).
-											LabelledBy(caption),
-									)
-								})
-						})
+											LabelledBy(caption)
+										components.TextDraft(a.state, edited)
+										ui.Watch(
+											func() [2]int {
+												if !a.findOpen.Get() {
+													return [2]int{-1, -1}
+												}
+												q := a.findQuery.Get()
+												idx := a.findCurrent.Get()
+												hits := hexMatches(a.raw.text, q)
+												if len(hits) == 0 || idx < 0 || idx >= len(hits) {
+													return [2]int{-1, -1}
+												}
+												return hits[idx]
+											},
+											func(span, prev [2]int) {
+												if span[0] >= 0 && span != prev {
+													textArea.SetTextSelection(span[0], span[1])
+												}
+											},
+										)
+									})
+							})
+					}
 					a.referencesSection()
 					ui.Row().
 						Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).
@@ -293,15 +347,71 @@ func (a *Page) View() {
 		})
 }
 
+type hexDiffCache struct {
+	before string
+	after  string
+	state  *myeditor.DiffState
+}
+
+func (a *Page) diffFor(before, after string) *myeditor.DiffState {
+	if a.diff == nil || a.diff.before != before || a.diff.after != after {
+		a.diff = &hexDiffCache{
+			before: before,
+			after:  after,
+			state: &myeditor.DiffState{
+				Old:             myeditor.NewBuffer(before),
+				New:             myeditor.NewBuffer(after),
+				Editable:        false,
+				HunkActions:     false,
+				Wrap:            false,
+				ExpandUnchanged: true,
+			},
+		}
+	}
+	return a.diff.state
+}
+
+// hexMatches returns rune [start, end] spans of case-insensitive matches in formatted hex text.
+func hexMatches(text, query string) [][2]int {
+	q := strings.ToUpper(strings.TrimSpace(query))
+	if q == "" {
+		return nil
+	}
+	hay := strings.ToUpper(text)
+	var hits [][2]int
+	offset := 0
+	for offset < len(hay) {
+		pos := strings.Index(hay[offset:], q)
+		if pos < 0 {
+			break
+		}
+		startByte := offset + pos
+		endByte := startByte + len(q)
+		startRune := len([]rune(hay[:startByte]))
+		endRune := len([]rune(hay[:endByte]))
+		hits = append(hits, [2]int{startRune, endRune})
+		offset = startByte + max(1, len(q))
+	}
+	return hits
+}
+
 type Page struct {
-	state *editor.State
-	raw   rawDraft
-	refs  referenceView
+	state       *editor.State
+	raw         rawDraft
+	refs        referenceView
+	viewMode    int
+	diff        *hexDiffCache
+	findOpen    *ui.Signal[bool]
+	findQuery   *ui.Signal[string]
+	findCurrent *ui.Signal[int]
 }
 
 func New(state *editor.State) *Page {
 	a := &Page{
-		state: state,
+		state:       state,
+		findOpen:    ui.NewSignal(false),
+		findQuery:   ui.NewSignal(""),
+		findCurrent: ui.NewSignal(0),
 	}
 	a.Reset()
 	return a
@@ -312,5 +422,12 @@ func (a *Page) Reset() {
 		address:    "00000000",
 		length:     "64",
 		generation: a.raw.generation + 1,
+	}
+	a.viewMode = 0
+	a.diff = nil
+	if a.findOpen != nil {
+		a.findOpen.Set(false)
+		a.findQuery.Set("")
+		a.findCurrent.Set(0)
 	}
 }

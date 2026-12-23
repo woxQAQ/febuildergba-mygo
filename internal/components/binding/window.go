@@ -52,6 +52,7 @@ func (w *Window) ResetSession() {
 	w.scrolls = make(map[any]*viewport)
 }
 
+// Refresh schedules a view update on the UI thread.
 func (w *Window) Refresh() {
 	if w.context == nil || w.pending {
 		return
@@ -64,6 +65,31 @@ func (w *Window) Refresh() {
 			version.Set(version.Peek() + 1)
 		}
 	})
+}
+
+// Toast shows a transient notification inside the mounted window.
+func (w *Window) Toast(message string) {
+	if w.context == nil || message == "" {
+		return
+	}
+	w.context.Toast(message)
+}
+
+// Toast shows a transient notification in the current UI context.
+func Toast(message string) {
+	if message == "" {
+		return
+	}
+	ui.Current().Toast(message)
+}
+
+// Copy copies text to the clipboard and shows a confirmation toast when message is non-empty.
+func Copy(text, message string) {
+	c := ui.Current()
+	c.WriteClipboard(text)
+	if message != "" {
+		c.Toast(message)
+	}
 }
 
 // PreserveFocus follows a draft across a structural layout change, such

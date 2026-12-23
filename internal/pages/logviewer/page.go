@@ -3,8 +3,10 @@ package logviewer
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,16 +36,18 @@ type Page struct {
 	entries          []logRow
 	rows             []int
 	query            string
-	level            string
-	allLabel         string
+	levels           []string
 	filteredQuery    string
-	filteredLevel    string
+	filteredLevels   []string
+	filteredSort     ui.SortOrder
 	filteredSequence uint64
 	filteredCutoff   uint64
 	paused           bool
 	selection        int
 	selected         *logRow
 	list             binding.Cursor
+	sort             ui.SortOrder
+	tableLayout      ui.TableLayout
 	split            float32
 	search           ui.Element
 }
@@ -85,53 +89,80 @@ func (viewer *Page) refresh() {
 
 func (viewer *Page) filter() {
 	if viewer.filteredQuery == viewer.query &&
-		viewer.filteredLevel == viewer.level &&
+		slices.Equal(viewer.filteredLevels, viewer.levels) &&
+		viewer.filteredSort == viewer.sort &&
 		viewer.filteredSequence == viewer.sequence &&
 		viewer.filteredCutoff == viewer.cutoff {
 		return
 	}
-	viewer.filteredQuery, viewer.filteredLevel = viewer.query, viewer.level
+	viewer.filteredQuery = viewer.query
+	viewer.filteredLevels = slices.Clone(viewer.levels)
+	viewer.filteredSort = viewer.sort
 	viewer.filteredSequence, viewer.filteredCutoff = viewer.sequence, viewer.cutoff
 	query := strings.ToLower(strings.TrimSpace(viewer.query))
-	minimum, restricted := map[string]slog.Level{
+	allowed := make(map[slog.Level]bool, len(viewer.levels))
+	levelMap := map[string]slog.Level{
 		"DEBUG": slog.LevelDebug,
 		"INFO":  slog.LevelInfo,
 		"WARN":  slog.LevelWarn,
 		"ERROR": slog.LevelError,
-	}[viewer.level]
+	}
+	for _, name := range viewer.levels {
+		if lv, ok := levelMap[name]; ok {
+			allowed[lv] = true
+		}
+	}
 	viewer.rows = viewer.rows[:0]
-	viewer.selection = -1
 	for index, row := range viewer.entries {
 		if row.entry.Sequence <= viewer.cutoff ||
-			restricted && row.entry.Level < minimum ||
+			(len(allowed) > 0 && !allowed[row.entry.Level]) ||
 			!strings.Contains(row.search, query) {
 			continue
 		}
-		if viewer.selected != nil &&
-			viewer.selected.entry.Sequence == row.entry.Sequence {
-			viewer.selection = len(viewer.rows)
-		}
 		viewer.rows = append(viewer.rows, index)
+	}
+	if viewer.sort.Column != "" {
+		slices.SortStableFunc(viewer.rows, func(a, b int) int {
+			ea, eb := viewer.entries[a].entry, viewer.entries[b].entry
+			var d int
+			switch viewer.sort.Column {
+			case "time":
+				d = ea.Time.Compare(eb.Time)
+			case "level":
+				d = cmp.Compare(ea.Level, eb.Level)
+			case "operation":
+				d = strings.Compare(ea.Operation, eb.Operation)
+			case "message":
+				d = strings.Compare(ea.Message, eb.Message)
+			}
+			if viewer.sort.Descending {
+				return -d
+			}
+			return d
+		})
+	}
+	viewer.selection = -1
+	if viewer.selected != nil {
+		for rowIdx, entryIdx := range viewer.rows {
+			if viewer.entries[entryIdx].entry.Sequence == viewer.selected.entry.Sequence {
+				viewer.selection = rowIdx
+				break
+			}
+		}
 	}
 }
 
 func (viewer *Page) copyFiltered() {
-	c := ui.Current()
 	var content strings.Builder
 	for _, index := range viewer.rows {
 		content.WriteString(viewer.entries[index].json)
 	}
-	c.WriteClipboard(content.String())
+	binding.Copy(content.String(), locales.ToastCopied())
 }
 
 func (viewer *Page) View() {
 	c := ui.Current()
 
-	all := locales.LogAllLevels()
-	if viewer.level == "" || viewer.level == viewer.allLabel {
-		viewer.level = all
-	}
-	viewer.allLabel = all
 	viewer.refresh()
 	viewer.filter()
 	if !viewer.paused {
@@ -151,10 +182,11 @@ func (viewer *Page) View() {
 						Style(style.Basis(260), style.Grow(1), style.MinWidth(200), style.MaxWidth(380)).
 						Label(locales.LogSearch())
 
-					binding.Choice(&viewer.level, []string{all, "DEBUG", "INFO", "WARN", "ERROR"}).
+					binding.MultiSelect(&viewer.levels, []string{"DEBUG", "INFO", "WARN", "ERROR"}).
+						Placeholder(locales.LogLevelsAny()).
+						Label(locales.LogMinimumLevel()).
 						Key("level").
-						Style(style.Width(128)).
-						Label(locales.LogMinimumLevel())
+						Style(style.Width(168))
 					ui.Box().Style(style.Grow(1))
 					viewer.actions()
 				})
@@ -230,33 +262,48 @@ func (viewer *Page) table() {
 		return
 	}
 	viewer.list.Selected = &viewer.selection
+	viewer.list.Sort = &viewer.sort
+	viewer.list.Layout = &viewer.tableLayout
 	viewer.list.Key = func(row int) any {
 		return viewer.entries[viewer.rows[row]].entry.Sequence
 	}
 	viewer.list.Label = func(row int) string {
 		return viewer.entries[viewer.rows[row]].entry.Message
 	}
+	viewer.list.CellMenu = func(menu *ui.Menu, row, _ int) {
+		if row < 0 || row >= len(viewer.rows) {
+			return
+		}
+		entry := viewer.entries[viewer.rows[row]]
+		menu.Item(locales.LogCopySelected()).OnClick(func() {
+			binding.Copy(entry.json, locales.ToastCopied())
+		})
+	}
 	columns := []ui.TableColumn{
 		{
-			ID:    "time",
-			Title: locales.LogTime(),
-			Width: 112,
-			Fixed: true,
+			ID:       "time",
+			Title:    locales.LogTime(),
+			Width:    112,
+			Fixed:    true,
+			Sortable: true,
 		},
 		{
-			ID:    "level",
-			Title: locales.LogLevel(),
-			Width: 72,
-			Fixed: true,
+			ID:       "level",
+			Title:    locales.LogLevel(),
+			Width:    72,
+			Fixed:    true,
+			Sortable: true,
 		},
 		{
-			ID:    "operation",
-			Title: locales.LogOperation(),
-			Width: 180,
+			ID:       "operation",
+			Title:    locales.LogOperation(),
+			Width:    180,
+			Sortable: true,
 		},
 		{
-			ID:    "message",
-			Title: locales.LogMessage(),
+			ID:       "message",
+			Title:    locales.LogMessage(),
+			Sortable: true,
 		},
 	}
 	binding.Table(&viewer.list, columns, len(viewer.rows), func(row, column int) {
@@ -292,7 +339,6 @@ func (viewer *Page) table() {
 }
 
 func (viewer *Page) details() {
-	c := ui.Current()
 	ui.Column().
 		Key("details").
 		Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(12), style.Gap(8)).
@@ -306,7 +352,7 @@ func (viewer *Page) details() {
 						Disabled(viewer.selected == nil).
 						OnClick(binding.Action(func() {
 							if viewer.selected != nil {
-								c.WriteClipboard(viewer.selected.json)
+								binding.Copy(viewer.selected.json, locales.ToastCopied())
 							}
 						}))
 				})
